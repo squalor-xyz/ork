@@ -1,0 +1,39 @@
+{
+  "id": "S1431",
+  "title": "Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261206-133034-8c8a20f6 for S1420 (discovered from S1420):\n\nAdd a CLI render fixture for `ork projects show` and for `projects set --ref-bundle`\nThere is no fixture for the `projects show` block. A UI pass cannot show the owner the new `ref_bundle` rows, or the `environment_line` and `permission` rows, on the approval card. The `projects-set` fixture uses none of the list flags (`--env-line`, `--ref-bundle`).\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

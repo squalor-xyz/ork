@@ -3165,6 +3165,8 @@ was already red.
     precedes the test-only paragraph; the Focused test lines are unchanged.
     ork does not run these tests. (S943, adj 903): in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect.
 
+    S1421 (adj 1015, `engine.fix-round-overlay`): at the start of each implementer fix round (round 2 on; not the finish round or a part) ork writes the worktree to a git tree through a temporary index (`git add -A`, `git write-tree` with `GIT_INDEX_FILE`) and saves its id as `roles[].start_tree`; the worktree, its index and refs are unchanged. The reviewer and the gate then get a `## Fix round overlays` section after Base overlays: for each non-test Go file changed since the newest fix round's tree (the first attempt's, when a retry of that round ran), at most 20, an overlay that reverts only that round's change, vetted, with a `go test -overlay` command and a Test sub-line for each test added in that round. *Proposed:* a failed tree write leaves the section out; a failed read later says the check is incomplete; neither blocks the run.
+
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. It adds that `git
     grep` is not on the read-only list. No `git grep` entry was added, because

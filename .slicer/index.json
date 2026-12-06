@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1430,
+  "next_id": 1437,
   "preamble": "",
   "passes": [
     {
@@ -46017,7 +46017,7 @@
       "title": "Wave spec-ahead: keep a buffer of ready slices by drafting specs at low priority",
       "short_title": "Wave spec-ahead buffer",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -46025,6 +46025,20 @@
           "kind": "",
           "text": "**2026-12-02** — Owner 2026-12-02: 'maybe we should set it up so that every wave we launch a subagent to review the queue and do the above for at least the next n slices ... so the work gets spread out a bit more' and 'yes, go ahead with both'. Proposal: `ork wave ... --spec-ahead N` (or a project setting) keeps at least N slices ready (default 2x the global cap). When the ready count drops below N, ork runs its spec-draft role on the next unspecced slices by priority, at lower priority than spec checks, so a draft never delays a wave's read-only spec check (seen 2026-12-01: spec checks queued behind a 10-slice draft batch). Drafts set size/effort/importance/urgency and must be detailed enough for a lower-tier implementer. Interim: the outer session does this by hand with an opus/medium subagent (buffer 8, batches of 5). Open: owner approval of drafted sections under scope.spec-drafting (adj 391), see the adj ask filed with this slice.",
           "created_at": "2026-12-02T12:57:19Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "af6b24cc-462e-466f-bc85-1b791ef6c5cc",
+          "kind": "",
+          "text": "**2026-12-06** — Specced 2026-12-06 for adj 972 (wave.spec-ahead-trigger) decided command and adj 857 batch-review. Not ready until adj 1021 (wave.spec-ahead-review-list) is decided; step 4 is written for its recommendation slicer-note and is respecced if decided otherwise. UI pass applies (CLI output).",
+          "created_at": "2026-12-06T14:13:45Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -46049,7 +46063,7 @@
         "pass": "v1.4",
         "group": "",
         "reason": "",
-        "importance": 3,
+        "importance": 2,
         "urgency": 2,
         "effort": 2,
         "attempts": 0
@@ -52713,7 +52727,7 @@
       "id": "S1030",
       "title": "when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection",
       "short_title": "when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -52730,7 +52744,7 @@
         "key": "tool-feedback-ork-f3951e8c",
         "pass": "v1.4",
         "group": "",
-        "reason": "",
+        "reason": "adj 990 (spec.stale-rejection-tests) decided drop by Jon Robbins 2026-12-06: go test ./... in every Check already turns such a test red",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -53930,10 +53944,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ec916e2e-eb8d-44b2-a917-9c5f7a5a8b3b",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 989 (spec.cited-fixture-ids) decided backticked-ids, 2026-12-06. Code span details are *proposed*.",
+          "created_at": "2026-12-06T14:13:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53946,8 +53975,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -55744,10 +55773,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a940694f-cb6f-41e4-82fa-2860cc42bb7b",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 988 (roles.api-outline-refs) decided env, 2026-12-06. Variable name ORK_REFS_DIR and refs-relative output paths are *proposed*. Closes S1321 (duplicate).",
+          "created_at": "2026-12-06T14:12:16Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -55761,7 +55805,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -58407,10 +58451,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7ecaac40-22b3-454e-a496-a1c8ac551474",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 979 (checks.slicer-from-worktree) decided both, 2026-12-06. Flag name --slicer-check and running in every runChecks call are *proposed*. S997 (retired) was the same request. UI pass applies (internal/cli output).",
+          "created_at": "2026-12-06T14:13:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -58424,7 +58483,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -60290,7 +60349,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "71be4c1b-eade-4120-814c-659f293f0e13",
+          "kind": "",
+          "text": "**2026-12-06** — adj 974 (roles.allowlist-trailing-redirect) decided all-roles 2026-12-06. S1225 covers claude-local only: dropStderrToStdout is used in ApprovalPolicy.evaluate, and Evaluate defers every non-deny answer to the CLI when PathsOnly (cloud claude, adj 498). Codex has no per-command allowlist (sandbox_mode). Both on-record calls (S1106, adj 955 run ork-20261204-232823-50699615) were claude-local. How to reach cloud claude is open: adj 1020 (roles.allowlist-trailing-redirect-cloud). Not ready until adj 1020 is decided.",
+          "created_at": "2026-12-06T14:10:51Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -60850,12 +60924,27 @@
       "title": "Base overlays: flag a new test that passes in well under a millisecond while it launches a fake subprocess, so the reviewer checks with -v that it ran (tool feedback adj 968, from S1218)",
       "short_title": "Base overlays: flag a new test that passes in well under a millisecond while it launches a fake subprocess, so the reviewer checks with -v that it ran (tool feedback adj 968, from S1218)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f38a338d-77bf-47d4-924f-dc92239ef8ca",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 978 (overlays.fast-fake-subprocess-test) decided gate-timing, 2026-12-06. Threshold (0.00s), cap 5 and one-level helper grep are *proposed*.",
+          "created_at": "2026-12-06T14:13:58Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -60867,9 +60956,9 @@
         "pass": "v1.4",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "importance": 1,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -60992,10 +61081,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cc2aa5a9-dde5-4e6d-a5cf-6aba22926231",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 975 (roles.local-git-status-fail) decided pause, 2026-12-06: test pins the pause, comment and design.md cite it; no behavior change.",
+          "created_at": "2026-12-06T14:11:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -61330,12 +61434,27 @@
       "title": "Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969)",
       "short_title": "Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d58934f8-196a-4813-853c-32d83d7a3b03",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 976 (review.js-syntax-check) decided go-test-node, 2026-12-06. Touches docs/dashboard.md, so the UI pass applies (rule u10).",
+          "created_at": "2026-12-06T14:11:58Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -61348,8 +61467,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -61358,12 +61477,27 @@
       "title": "Let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source (tool feedback adj 970)",
       "short_title": "Let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source (tool feedback adj 970)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "457e5e3a-a916-44fc-b578-2e8fb7ac86eb",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 977 (ui.pass-dashboard-render) decided text, 2026-12-06: new dashboard-text CLI render fixture. Element dropping and line markers are *proposed*. UI pass applies (rule u10).",
+          "created_at": "2026-12-06T14:12:36Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -61377,7 +61511,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -62478,6 +62612,20 @@
           "kind": "",
           "text": "**2026-12-05** — possible duplicate of S1111",
           "created_at": "2026-12-05T13:11:12Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b8d08ae4-7ca5-461e-9ec3-82d1a2987848",
+          "kind": "",
+          "text": "**2026-12-06** — Duplicate of S1111, specced 2026-12-06 for adj 988 (env): ork api outline/sym/refs read the run refs dir named in ORK_REFS_DIR. Retire S1321 when S1111 lands.",
+          "created_at": "2026-12-06T14:12:17Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -66081,7 +66229,7 @@
       "id": "S1421",
       "title": "Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013)",
       "short_title": "Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -66112,6 +66260,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "8af6beff-fe47-473c-a8a0-f58ca5d8d08d",
+          "kind": "",
+          "text": "**2026-12-06** — ork records the worktree as a git tree (roles[].start_tree) at the start of each implementer fix round, and the reviewer and gate get Fix round overlays that revert only that round's change; a retry of the same round keeps the first attempt's tree; full suite green (6422 passed, 0 failed).",
+          "created_at": "2026-12-06T14:21:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -66131,7 +66293,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -66349,6 +66511,217 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f417d5ce",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1430",
+      "title": "when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys",
+      "short_title": "when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c219c141",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1431",
+      "title": "Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle`",
+      "short_title": "Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1420",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261206-133034-8c8a20f6-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1432",
+      "title": "List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis",
+      "short_title": "List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1420",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261206-133034-8c8a20f6-later-2",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1433",
+      "title": "Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018)",
+      "short_title": "Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "538c1157-0e64-44b5-acc8-9b42aa6e8d19",
+          "kind": "",
+          "text": "**2026-12-06** — Filed from adj 1018 (tool-feedback.ork-5e122cbd), decided file by Jon Robbins 2026-12-06. Reviewer, run ork-20261206-063231-8442d098, slicer-go S68: under overlay-1-api, CompareFails_Warns, WriteFails_Warns and SecondMergeCheckUnderLock failed only because the seam is not wired on the base (merge probe ran 0 times).",
+          "created_at": "2026-12-06T14:09:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback.ork-5e122cbd",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1434",
+      "title": "The Reference copies brief text should not say the owner staged the copies.",
+      "short_title": "The Reference copies brief text should not say the owner staged the copies.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1420",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261206-133034-8c8a20f6-later-3",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1435",
+      "title": "Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief",
+      "short_title": "Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ed42d61b",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1436",
+      "title": "in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch",
+      "short_title": "in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1421",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-20deb643",
         "pass": "v1.4",
         "group": "",
         "reason": "",

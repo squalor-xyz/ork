@@ -2,10 +2,14 @@
 {
   "id": 989,
   "title": "Should the Cited decisions section skip adj ids a spec names only as test fixture text?",
-  "status": "open",
+  "status": "decided",
   "key": "spec.cited-fixture-ids",
   "asked_by": "Claude (spec-ahead)",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "Claude Code session afe4be19, AskUserQuestion, 2026-12-06 ~09:10 ET",
   "created": "2026-12-05",
+  "decided_at": "2026-12-06",
   "context": "S1061: S1043's Failing tests add fake adj show routes for id 46 and id 47 and a diff line written as `+*proposed* (adj 46)`; the spec draft and spec check Cited decisions section (internal/engine/citeddecisions.go, decisionIDs over every section) listed the real records adj 46 run.budgets and adj 47 testing.strategy. The harness fakes those ids and never reads the real store. Any fix must decide which text counts as a citation.",
   "options": [
     {
@@ -28,6 +32,8 @@
     "label": "backticked-ids",
     "reasoning": "Fixture text is code and lives in backticks, while real citations use plain adj N; it is deterministic and keeps Failing tests citations."
   },
+  "decision": "backticked-ids",
+  "rationale": "Jon chose 'backticked-ids' for adj 989 in the AskUserQuestion batch of 2026-12-06.",
   "refs": [
     "S1061"
   ],
@@ -35,6 +41,10 @@
     {
       "date": "2026-12-05",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-06",
+      "event": "decide"
     }
   ]
 }

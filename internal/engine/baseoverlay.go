@@ -291,7 +291,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			grown := maps.Clone(replace)
 			copied := true
 			for _, f := range next {
-				_, k, r, err := e.writeBaseCopy(ctx, rec, tmpDir, mergeBase, f)
+				_, k, r, err := e.writeRevCopy(ctx, rec, filepath.Join(tmpDir, "base"), mergeBase, f)
 				if err != nil {
 					copied = false
 					break
@@ -1180,24 +1180,26 @@ func namesForm(line string, forms []string) bool {
 // and value. A path that is not in the base maps to "", which `go` reads as a
 // file that does not exist.
 func (e *Engine) writeBaseOverlay(ctx context.Context, rec runrec.Record, tmpDir, mergeBase, p string, n int) (bool, string, string, error) {
-	isNew, key, replacement, err := e.writeBaseCopy(ctx, rec, tmpDir, mergeBase, p)
+	isNew, key, replacement, err := e.writeRevCopy(ctx, rec, filepath.Join(tmpDir, "base"), mergeBase, p)
 	if err != nil {
 		return false, "", "", err
 	}
 	return isNew, key, replacement, writeOverlayJSON(filepath.Join(tmpDir, fmt.Sprintf("overlay-%d.json", n)), map[string]string{key: replacement})
 }
 
-// writeBaseCopy writes the base copy of p to tmpDir/base/p unless the base
-// lacks it. It returns whether p is new in the slice and the Replace key and
-// value ("" for a new file).
-func (e *Engine) writeBaseCopy(ctx context.Context, rec runrec.Record, tmpDir, mergeBase, p string) (isNew bool, key, replacement string, err error) {
+// writeRevCopy writes the copy of p at the revision rev (a commit or a tree)
+// to dir/p unless rev lacks it. It returns whether p is new (rev lacks it) and
+// the Replace key and value ("" for a new file). The base overlays use the
+// merge base and dir tmpDir/base; the fix round overlays use a round's tree
+// (S1421).
+func (e *Engine) writeRevCopy(ctx context.Context, rec runrec.Record, dir, rev, p string) (isNew bool, key, replacement string, err error) {
 	if !filepath.IsLocal(p) || path.IsAbs(p) {
 		return false, "", "", fmt.Errorf("path %q is not a plain relative path", p)
 	}
-	content, err := e.gitRead(ctx, rec.Worktree, "show", mergeBase+":"+p)
+	content, err := e.gitRead(ctx, rec.Worktree, "show", rev+":"+p)
 	switch {
 	case err == nil:
-		replacement = filepath.Join(tmpDir, "base", filepath.FromSlash(p))
+		replacement = filepath.Join(dir, filepath.FromSlash(p))
 		if err := os.MkdirAll(filepath.Dir(replacement), 0o700); err != nil {
 			return false, "", "", err
 		}
