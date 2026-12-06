@@ -108,6 +108,60 @@ func TestFirstRoundBriefIgnoresTrackingOnlyChanges(t *testing.T) {
 	}
 }
 
+// S1336: a later attempt of the same first round, on a started slice, is told
+// an earlier attempt started it.
+func TestRetriedFirstRound(t *testing.T) {
+	clean := []BriefSection{{Title: "Round", Body: firstRoundBody(item, "", nil)}}
+	leftover := []BriefSection{{Title: "Round", Body: firstRoundBody(item, "started", []string{"internal/x.go"})}}
+	fix := []BriefSection{{Title: "Round", Body: "This is fix round 2. Apply the findings."}}
+	other := []BriefSection{{Title: "Findings", Body: firstRoundBody(item, "", nil)}}
+	for _, tc := range []struct {
+		name, status string
+		in, want     []BriefSection
+	}{
+		{"started", "started", clean, []BriefSection{{Title: "Round", Body: startedRetryBody}}},
+		{"open", "open", clean, clean},
+		{"review", "review", clean, clean},
+		{"unknown", "", clean, clean},
+		{"leftover", "started", leftover, leftover},
+		{"fix", "started", fix, fix},
+		{"no round", "started", other, other},
+		{"none", "started", nil, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			before := append([]BriefSection(nil), tc.in...)
+			got := retriedFirstRound(item, tc.status, tc.in)
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("sections = %+v, want %+v", got, tc.want)
+			}
+			if !reflect.DeepEqual(append([]BriefSection(nil), tc.in...), before) {
+				t.Fatalf("input changed: %+v, was %+v", tc.in, before)
+			}
+		})
+	}
+}
+
+func TestFallbackFirstRoundSaysStarted(t *testing.T) {
+	h := fallbackHarness(t, RoleImplementer)
+	h.runner.exits = map[string]ExitClass{"codex": ExitRateLimited}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	var impl []Request
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleImplementer {
+			impl = append(impl, req)
+		}
+	}
+	if len(impl) < 2 {
+		t.Fatalf("implementer requests = %d, want at least 2", len(impl))
+	}
+	if !strings.Contains(impl[0].Brief, cleanFirstRound) {
+		t.Fatalf("attempt 1 brief lacks the clean first round:\n%s", impl[0].Brief)
+	}
+	if !strings.Contains(impl[1].Brief, startedRetryBody) || strings.Contains(impl[1].Brief, "The slice is not started") {
+		t.Fatalf("attempt 2 brief does not say the slice is started:\n%s", impl[1].Brief)
+	}
+}
+
 func firstRoundBriefForStatus(t *testing.T, status string) string {
 	t.Helper()
 	h := newHarness(t, func(o *harnessOpts) {
