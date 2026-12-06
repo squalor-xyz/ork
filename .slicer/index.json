@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1462,
+  "next_id": 1463,
   "preamble": "",
   "passes": [
     {
@@ -67668,6 +67668,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-48306e56",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1462",
+      "title": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture",
+      "short_title": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "ad730853-6b9a-4711-9f4e-9ca15d0cdc38",
+          "kind": "",
+          "text": "**2026-12-06** — possible duplicate of S1459",
+          "created_at": "2026-12-06T21:17:12Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1431",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-716b2d90",
         "pass": "v1.4",
         "group": "",
         "reason": "",

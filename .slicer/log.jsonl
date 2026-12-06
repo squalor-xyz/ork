@@ -13903,3 +13903,6 @@
 {"when": "2026-12-06T21:04:13Z", "item": "S1460", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T21:14:55Z", "item": "S1461", "action": "add", "from": "", "to": "open", "note": "at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence"}
 {"when": "2026-12-06T21:14:55Z", "item": "S1461", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T21:17:11Z", "item": "S1462", "action": "add", "from": "", "to": "open", "note": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture"}
+{"when": "2026-12-06T21:17:12Z", "item": "S1462", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T21:17:13Z", "item": "S1462", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1459", "by": "Jon Robbins"}
