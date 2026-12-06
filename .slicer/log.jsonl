@@ -13814,3 +13814,5 @@
 {"when": "2026-12-06T16:41:02Z", "item": "S1283", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-06T18:28:50Z", "item": "S1283", "action": "note", "from": "", "to": "", "note": "All three reviewer findings were fixed — `inlineScripts` now", "by": "Jon Robbins"}
 {"when": "2026-12-06T18:28:51Z", "item": "S1283", "action": "status", "from": "started", "to": "done", "note": "All three reviewer findings were fixed — `inlineScripts` now skips the entire JSON element (not just the tag), `TestDashboardScriptsParseWithNode` rejects a syntax error sub-test uses `t.Fatal` instead of `t.Skip`, and each extracted script body is written to its own file with a `t.Fatalf` when a page yields no scripts.", "by": "Jon Robbins"}
+{"when": "2026-12-06T18:21:42Z", "item": "S1445", "action": "add", "from": "", "to": "open", "note": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script"}
+{"when": "2026-12-06T18:21:42Z", "item": "S1445", "action": "promote", "from": "", "to": "", "note": ""}
