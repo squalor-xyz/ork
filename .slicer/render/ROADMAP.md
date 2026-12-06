@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1414 items · — 272 · done 800 · retired 342
+1414 items · — 271 · done 801 · retired 342
 
 ## v1.4
 
@@ -348,7 +348,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 294 | [S1348](slices/S1348.md) | Let ork api outline take --match more than once, and tell every brief that --match is plain text, so a local implementer stops writing --match a\|b\|c (a shell pipe) | S | - |  |  | done |
 | 295 | [S1349](slices/S1349.md) | leave the adj check step out of the spec-check prompt for projects that have no .adjudicate.json |  | - |  |  | — |
 | 296 | [S1350](slices/S1350.md) | flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check |  | - |  |  | — |
-| 297 | [S1351](slices/S1351.md) | Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28` | S | 1 |  | discovered from S966 | — |
+| 297 | [S1351](slices/S1351.md) | Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28` | S | 1 |  | discovered from S966 | done |
 | 298 | S1352 | Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991) |  | - |  |  | — |
 | 299 | [S1353](slices/S1353.md) | add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record |  | - |  | discovered from S1291 | — |
 | 300 | [S1354](slices/S1354.md) | Allow a claude-local Bash call that pipes only read-only commands inside the worktree and ends in a head, tail or wc within the Read cap, instead of blocking on an owner question (adj 993) | M | 3 |  |  | done |

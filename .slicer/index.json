@@ -63195,10 +63195,25 @@
       "id": "S1351",
       "title": "Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28`",
       "short_title": "Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28`",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "338a5017-df64-4891-9e8e-2bbd14778685",
+          "kind": "",
+          "text": "**2026-12-06** — briefGrantPairs now cites its grant sites as internal/daemon/runner.go (claudeRunner.Run, writeTMP) and (claudeRunner.Run, writeDir), with no line numbers. The new TestBriefGrantSitesNameLiveCode fails when a cited path or identifier no longer exists, and the full suite passes (6398).",
+          "created_at": "2026-12-06T03:17:48Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -63216,7 +63231,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
