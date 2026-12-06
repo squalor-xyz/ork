@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1418 items · — 268 · done 808 · retired 342
+1418 items · — 267 · done 809 · retired 342
 
 ## v1.4
 
@@ -413,7 +413,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 359 | [S1413](slices/S1413.md) | allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied |  | - |  | discovered from S1400 | — |
 | 360 | [S1414](slices/S1414.md) | when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them |  | - |  | discovered from S1405 | — |
 | 361 | [S1415](slices/S1415.md) | when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief |  | - |  | discovered from S1410 | — |
-| 362 | [S1416](slices/S1416.md) | Unreached changes should count the slice's changed tests, not only its added ones | S | 2 |  | discovered from S1405 | — |
+| 362 | [S1416](slices/S1416.md) | Unreached changes should count the slice's changed tests, not only its added ones | S | 2 |  | discovered from S1405 | done |
 | 363 | [S1417](slices/S1417.md) | Allow implementers a go run form for the worktree CLI (tool feedback adj 987) | S | 2 |  |  | — |
 | 364 | [S1418](slices/S1418.md) | TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006) | S | 1 |  | discovered from S1400 | done |
 
