@@ -13897,3 +13897,7 @@
 {"when": "2026-12-06T21:01:48Z", "item": "S1457", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 (spec-ahead refill); no open adj ask.", "by": "Jon Robbins"}
 {"when": "2026-12-06T21:01:49Z", "item": "S1432", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 (spec-ahead refill); no open adj ask.", "by": "Jon Robbins"}
 {"when": "2026-12-06T21:01:49Z", "item": "S1431", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 (spec-ahead refill); no open adj ask.", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:04:11Z", "item": "S1459", "action": "add", "from": "", "to": "open", "note": "when a slice's Files include a new CLI render fixture, flag a Files list that lacks docs/guide.md, docs/design.md or internal/engine/brief_test.go"}
+{"when": "2026-12-06T21:04:11Z", "item": "S1459", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T21:04:12Z", "item": "S1460", "action": "add", "from": "", "to": "open", "note": "list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand"}
+{"when": "2026-12-06T21:04:13Z", "item": "S1460", "action": "promote", "from": "", "to": "", "note": ""}
