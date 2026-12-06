@@ -13939,3 +13939,5 @@
 {"when": "2026-12-06T22:35:21Z", "item": "S1469", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T22:35:21Z", "item": "S1469", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-06T23:35:22Z", "item": "S1464", "action": "note", "from": "", "to": "", "note": "Again 2026-12-06 18:35 ET: S1457 implementer round 3 ended o", "by": "Jon Robbins"}
+{"when": "2026-12-06T23:51:22Z", "item": "S1470", "action": "add", "from": "", "to": "open", "note": "allow the project check command as listed in the brief, or drop it from the allowed forms"}
+{"when": "2026-12-06T23:51:23Z", "item": "S1470", "action": "promote", "from": "", "to": "", "note": ""}

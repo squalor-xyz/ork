@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1470,
+  "next_id": 1471,
   "preamble": "",
   "passes": [
     {
@@ -68001,6 +68001,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1470",
+      "title": "allow the project check command as listed in the brief, or drop it from the allowed forms",
+      "short_title": "allow the project check command as listed in the brief, or drop it from the allowed forms",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1432",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1679183b",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
