@@ -1,0 +1,39 @@
+{
+  "id": "S1428",
+  "title": "fail the round check when a slice's implementer Check path does not exist after implementation",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-064119-8bfb7a4b, project slicer-go, item S32:\n\nfail the round check when a slice's implementer Check path does not exist after implementation\n\nEvidence: round check exited 0 while slicer check warned that ./internal/ai/ does not exist and go test ./internal/ai/ exits 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -13638,3 +13638,47 @@
 {"when": "2026-12-06T13:21:48Z", "item": "S1425", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T13:21:48Z", "item": "S1426", "action": "add", "from": "", "to": "open", "note": "add a base overlay that reverts only the current round's change to a file, so the new fix-round tests can be shown red without also reverting earlier rounds"}
 {"when": "2026-12-06T13:21:49Z", "item": "S1426", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:23:43Z", "item": "S1427", "action": "add", "from": "", "to": "open", "note": "put the current round's python-ref path in the implementer brief itself, not only in a slice note"}
+{"when": "2026-12-06T13:23:43Z", "item": "S1427", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:23:44Z", "item": "S1428", "action": "add", "from": "", "to": "open", "note": "fail the round check when a slice's implementer Check path does not exist after implementation"}
+{"when": "2026-12-06T13:23:44Z", "item": "S1428", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:24:53Z", "item": "S1420", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:24:54Z", "item": "S1421", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:24:54Z", "item": "S1237", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:24:59Z", "item": "S1429", "action": "add", "from": "", "to": "open", "note": "skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer"}
+{"when": "2026-12-06T13:25:00Z", "item": "S1429", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:25:30Z", "item": "S1331", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T13:25:30Z", "item": "S1331", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T13:25:31Z", "item": "S1331", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T13:25:31Z", "item": "S1331", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T13:25:31Z", "item": "S1331", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T13:25:31Z", "item": "S1331", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T13:25:36Z", "item": "S1331", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T13:26:10Z", "item": "S1237", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T13:26:10Z", "item": "S1237", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T13:26:10Z", "item": "S1237", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T13:26:10Z", "item": "S1237", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T13:26:11Z", "item": "S1237", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T13:26:11Z", "item": "S1237", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T13:26:11Z", "item": "S1237", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-06T13:26:24Z", "item": "S1237", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T13:27:29Z", "item": "S1420", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T13:27:29Z", "item": "S1420", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T13:27:29Z", "item": "S1420", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T13:27:29Z", "item": "S1420", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T13:27:29Z", "item": "S1420", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T13:27:30Z", "item": "S1420", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T13:27:30Z", "item": "S1420", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-06T13:28:48Z", "item": "S1421", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T13:28:49Z", "item": "S1421", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T13:28:49Z", "item": "S1421", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T13:28:49Z", "item": "S1421", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T13:28:49Z", "item": "S1421", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T13:28:50Z", "item": "S1421", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T13:28:50Z", "item": "S1421", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→3"}
+{"when": "2026-12-06T13:28:54Z", "item": "S1421", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T13:29:03Z", "item": "S1421", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T13:29:03Z", "item": "S1420", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1014 (roles.reference-bundle = pr", "by": "Jon Robbins"}
+{"when": "2026-12-06T13:29:03Z", "item": "S1421", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1015 (engine.fix-round-overlay = ", "by": "Jon Robbins"}
+{"when": "2026-12-06T13:29:04Z", "item": "S1331", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1016 (feedback.unregistered-tool ", "by": "Jon Robbins"}
+{"when": "2026-12-06T13:29:04Z", "item": "S1237", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1017 (poll.one-shot-freshness = s", "by": "Jon Robbins"}

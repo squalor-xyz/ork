@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1427,
+  "next_id": 1430,
   "preamble": "",
   "passes": [
     {
@@ -59833,7 +59833,7 @@
       "title": "ork status keeps listing decided adj asks as open: 949, 950 and 953-956, decided at 19:56 ET on 2026-12-04, still show under needs you at 20:20 ET, while 957 and 958, decided later, cleared; the daemon snapshot's Open part seems not to refresh. There is no command to force a refresh (observed by the orchestrator)",
       "short_title": "ork status keeps listing decided adj asks as open: 949, 950 and 953-956, decided at 19:56 ET on 2026-12-04, still show under needs you at 20:20 ET, while 957 and 958, decided later, cleared; the daemon snapshot's Open part seems not to refresh. There is no command to force a refresh (observed by the orchestrator)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -59849,11 +59849,25 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "533bf473-caa9-47bf-959f-3cbaa97eadec",
+          "kind": "",
+          "text": "**2026-12-06** — Specced 2026-12-06 for adj 1017 (poll.one-shot-freshness = stale-on-read, decided); adj 301 still holds.",
+          "created_at": "2026-12-06T13:29:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -59867,7 +59881,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -62718,6 +62732,20 @@
           "kind": "",
           "text": "**2026-12-06** — Not specced 2026-12-06: changes adj 412 (feedback.target); asked in adj 1016 (feedback.unregistered-tool).",
           "created_at": "2026-12-06T05:03:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "62a29440-4d7d-4ba1-9439-a3228901a123",
+          "kind": "",
+          "text": "**2026-12-06** — Specced 2026-12-06 for adj 1016 (feedback.unregistered-tool = harness-tools-to-ork, decided); refines adj 412 for harness tools, 412 not superseded.",
+          "created_at": "2026-12-06T13:29:04Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -65983,7 +66011,7 @@
       "title": "Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012)",
       "short_title": "Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -65999,11 +66027,25 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7f1407e0-773d-4d0e-a3a5-2288aff1cc9a",
+          "kind": "",
+          "text": "**2026-12-06** — Specced 2026-12-06 for adj 1014 (roles.reference-bundle = project-bundle, decided). S1425 duplicates it.",
+          "created_at": "2026-12-06T13:29:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -66017,7 +66059,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -66026,7 +66068,7 @@
       "title": "Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013)",
       "short_title": "Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -66042,11 +66084,25 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "230c19d0-612b-44e2-b2a5-cf9e0ebbc5d0",
+          "kind": "",
+          "text": "**2026-12-06** — Specced 2026-12-06 for adj 1015 (engine.fix-round-overlay = write-tree, decided). S1426 duplicates it.",
+          "created_at": "2026-12-06T13:29:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -66060,7 +66116,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 3,
         "attempts": 0
       }
     },
@@ -66195,6 +66251,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-21ff4ce8",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1427",
+      "title": "put the current round's python-ref path in the implementer brief itself, not only in a slice note",
+      "short_title": "put the current round's python-ref path in the implementer brief itself, not only in a slice note",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7b5dab7e",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1428",
+      "title": "fail the round check when a slice's implementer Check path does not exist after implementation",
+      "short_title": "fail the round check when a slice's implementer Check path does not exist after implementation",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-88c3f285",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1429",
+      "title": "skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer",
+      "short_title": "skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f417d5ce",
         "pass": "v1.4",
         "group": "",
         "reason": "",
