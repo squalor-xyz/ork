@@ -71,6 +71,13 @@ const unreachedTest = unreachedBaseTest + "\nfunc TestNew(t *testing.T) { A(fals
 // The diff read exits diffExit.
 func unreachedHarness(t *testing.T, tmp string, goExit, diffExit int) *harness {
 	t.Helper()
+	return unreachedHarnessFor(t, tmp, goExit, diffExit, unreachedTest, "TestNew")
+}
+
+// unreachedHarnessFor is unreachedHarness with the worktree test file and the
+// -run names (joined as the section joins them) given (S1416).
+func unreachedHarnessFor(t *testing.T, tmp string, goExit, diffExit int, testSource, run string) *harness {
+	t.Helper()
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{
@@ -79,7 +86,7 @@ func unreachedHarness(t *testing.T, tmp string, goExit, diffExit int) *harness {
 					Stderr: "fatal: path 'internal/y/y_test.go' does not exist in 'base'\n"},
 				{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "--no-renames", "base", "--", "internal/x/x.go"},
 					Stdout: "diff --git a/internal/x/x.go b/internal/x/x.go\n@@ -5,0 +6,3 @@\n+a\n+b\n+c\n", Exit: diffExit},
-				{Tool: "go", Args: []string{"-C", W, "test", "-count=1", "-run", "^(TestNew)$", "-covermode=set",
+				{Tool: "go", Args: []string{"-C", W, "test", "-count=1", "-run", "^(" + run + ")$", "-covermode=set",
 					"-coverprofile=" + filepath.Join(tmp, "unreached-1.out"), "./internal/x"}, Exit: goExit},
 			}
 		}
@@ -87,7 +94,7 @@ func unreachedHarness(t *testing.T, tmp string, goExit, diffExit int) *harness {
 	ucsWrite(t, h, map[string]string{
 		"go.mod":               "module example.com/m\n\ngo 1.27\n",
 		"internal/x/x.go":      unreachedProduct,
-		"internal/x/x_test.go": unreachedTest,
+		"internal/x/x_test.go": testSource,
 	})
 	if err := os.WriteFile(filepath.Join(tmp, "unreached-1.out"), []byte("mode: set\nexample.com/m/internal/x/x.go:6.2,8.3 1 0\n"), 0o600); err != nil {
 		t.Fatal(err)
@@ -114,9 +121,62 @@ func TestUnreachedChangesSectionListsTheGuard(t *testing.T) {
 	if !strings.HasPrefix(section.Body, unreachedIntro) {
 		t.Errorf("body does not open with the intro:\n%s", section.Body)
 	}
-	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added in ./internal/x reaches it."
+	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
+	}
+}
+
+// TestUnreachedChangesSectionCountsAChangedTest: a test the slice changed
+// (same name, new body) and none it added still runs with coverage (S1416).
+func TestUnreachedChangesSectionCountsAChangedTest(t *testing.T) {
+	tmp := t.TempDir()
+	changed := "package x\n\nimport \"testing\"\n\nfunc TestOld(t *testing.T) { A(false) }\n"
+	h := unreachedHarnessFor(t, tmp, 0, 0, changed, "TestOld")
+	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+	if section == nil {
+		t.Fatal("no Unreached changes section")
+	}
+	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
+	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
+		t.Errorf("lines = %q, want %q", lines, want)
+	}
+}
+
+func TestSliceTestNames(t *testing.T) {
+	base := "package x\n\nimport \"testing\"\n\nfunc TestA(t *testing.T) {}\n\nfunc TestB(t *testing.T) {}\n"
+	head := "package x\n\nimport \"testing\"\n\n"
+	for _, tc := range []struct {
+		name      string
+		source    string
+		baseKnown bool
+		want      []string
+	}{
+		{"changed and added", head + "func TestA(t *testing.T) {}\n\nfunc TestB(t *testing.T) { t.Log(1) }\n\nfunc TestC(t *testing.T) {}\n", true, []string{"TestB", "TestC"}},
+		{"base unknown", head + "func TestA(t *testing.T) {}\n\nfunc TestB(t *testing.T) { t.Log(1) }\n\nfunc TestC(t *testing.T) {}\n", false, []string{"TestA", "TestB", "TestC"}},
+		{"doc comment only", head + "// TestA has a doc comment now.\nfunc TestA(t *testing.T) {}\n\nfunc TestB(t *testing.T) {}\n", true, nil},
+		{"helper changed", head + "func helper() int { return 1 }\n\nfunc TestA(t *testing.T) {}\n\nfunc TestB(t *testing.T) {}\n", true, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(dir, "x_test.go"), []byte(tc.source), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if got := sliceTestNames(dir, "x_test.go", base, tc.baseKnown); !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("sliceTestNames = %v, want %v", got, tc.want)
+			}
+		})
+	}
+	// A helper whose body changed against a base that holds it is not listed.
+	dir := t.TempDir()
+	withHelper := func(n int) string {
+		return head + "func helper() int { return " + string(rune('0'+n)) + " }\n\nfunc TestA(t *testing.T) {}\n"
+	}
+	if err := os.WriteFile(filepath.Join(dir, "x_test.go"), []byte(withHelper(2)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got := sliceTestNames(dir, "x_test.go", withHelper(1), true); got != nil {
+		t.Errorf("sliceTestNames with a changed helper = %v, want none", got)
 	}
 }
 
@@ -127,7 +187,7 @@ func TestUnreachedChangesSectionIncompleteWhenTheTestsFail(t *testing.T) {
 	if section == nil {
 		t.Fatal("no Unreached changes section")
 	}
-	want := "Check incomplete for ./internal/x: the added tests did not pass with coverage; trace it yourself."
+	want := "Check incomplete for ./internal/x: the added or changed tests did not pass with coverage; trace it yourself."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
 	}
@@ -204,7 +264,7 @@ func TestUnreachedChangesSectionCountsAnUntrackedFileAsAllAdded(t *testing.T) {
 	if section == nil {
 		t.Fatal("no Unreached changes section for an untracked product file")
 	}
-	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added in ./internal/x reaches it."
+	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
 	}
@@ -291,13 +351,13 @@ func TestUnreachedChangesSectionCapsRangesAndNamesSingleLines(t *testing.T) {
 	if len(lines) != baseOverlayLimit+1 {
 		t.Fatalf("lines = %d, want %d:\n%s", len(lines), baseOverlayLimit+1, section.Body)
 	}
-	if want := "- `internal/x/x.go:2` (first line `var v2 = \"'2'\"`): no test this slice added in ./internal/x reaches it."; lines[0] != want {
+	if want := "- `internal/x/x.go:2` (first line `var v2 = \"'2'\"`): no test this slice added or changed in ./internal/x reaches it."; lines[0] != want {
 		t.Errorf("first line = %q, want %q", lines[0], want)
 	}
-	if want := "- `internal/x/x.go:4` (first line `var v4 = \"" + strings.Repeat("a", 70) + "`): no test this slice added in ./internal/x reaches it."; lines[1] != want {
+	if want := "- `internal/x/x.go:4` (first line `var v4 = \"" + strings.Repeat("a", 70) + "`): no test this slice added or changed in ./internal/x reaches it."; lines[1] != want {
 		t.Errorf("long line = %q, want %q", lines[1], want)
 	}
-	if want := "- `internal/x/x.go:40` (first line `var v40 = \"'40'\"`): no test this slice added in ./internal/x reaches it."; lines[baseOverlayLimit-1] != want {
+	if want := "- `internal/x/x.go:40` (first line `var v40 = \"'40'\"`): no test this slice added or changed in ./internal/x reaches it."; lines[baseOverlayLimit-1] != want {
 		t.Errorf("last range line = %q, want %q", lines[baseOverlayLimit-1], want)
 	}
 	if want := "2 more ranges were left out (ork lists at most 20)."; lines[baseOverlayLimit] != want {
@@ -335,7 +395,7 @@ func TestUnreachedChangesSectionRunsAtMostThreePackages(t *testing.T) {
 	}
 	var want []string
 	for _, p := range pkgs[:3] {
-		want = append(want, "- `internal/"+p+"/"+p+".go:3` (first line `var V = 1`): no test this slice added in ./internal/"+p+" reaches it.")
+		want = append(want, "- `internal/"+p+"/"+p+".go:3` (first line `var V = 1`): no test this slice added or changed in ./internal/"+p+" reaches it.")
 	}
 	want = append(want, "1 more packages were not run (ork runs at most 3).")
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, want) {
@@ -375,7 +435,7 @@ func TestUnreachedChangesSectionOnlyInTheReviewerBrief(t *testing.T) {
 		if want := req.Role == RoleReviewer; has != want {
 			t.Errorf("%s brief holds an Unreached changes section = %v, want %v", req.Role, has, want)
 		}
-		if req.Role == RoleReviewer && !strings.Contains(req.Brief, "Check incomplete for ./internal/x: the added tests did not pass with coverage; trace it yourself.") {
+		if req.Role == RoleReviewer && !strings.Contains(req.Brief, "Check incomplete for ./internal/x: the added or changed tests did not pass with coverage; trace it yourself.") {
 			t.Errorf("reviewer brief lacks the coverage run's Check incomplete line:\n%s", req.Brief)
 		}
 	}

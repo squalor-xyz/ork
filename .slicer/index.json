@@ -65676,10 +65676,25 @@
       "id": "S1416",
       "title": "Unreached changes should count the slice's changed tests, not only its added ones",
       "short_title": "Unreached changes should count the slice's changed tests, not only its added ones",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "678cbd56-2db1-4597-9d28-6ae1b4a4ec31",
+          "kind": "",
+          "text": "**2026-12-06** — The Unreached changes section now runs with coverage the tests a slice changed (declaration text differs from the base) as well as the ones it added, through the new sliceTestNames; wording says \"added or changed\" and docs/design.md marks it Proposed (S1416).",
+          "created_at": "2026-12-06T04:33:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -65697,7 +65712,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
