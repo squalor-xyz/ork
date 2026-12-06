@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1418 items · — 272 · done 804 · retired 342
+1418 items · — 270 · done 806 · retired 342
 
 ## v1.4
 
@@ -402,11 +402,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 348 | [S1402](slices/S1402.md) | Rewrap the two changed design.md Drain lines | S | 1 |  | discovered from S1365 | done |
 | 349 | [S1403](slices/S1403.md) | List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004) | S | 1 |  |  | done |
 | 350 | [S1404](slices/S1404.md) | list the spec's "Not covered" write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them |  | - |  | discovered from S1364 | — |
-| 351 | [S1405](slices/S1405.md) | For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first. | M | - |  |  | — |
+| 351 | [S1405](slices/S1405.md) | For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first. | M | - |  |  | done |
 | 352 | [S1406](slices/S1406.md) | add a cross-OS build step (GOOS=windows and GOOS=darwin go vet ./...) to the round check whenever a diff adds or changes a //go:build line or an _GOOS.go file |  | - |  |  | — |
 | 353 | [S1407](slices/S1407.md) | the absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path |  | - |  | discovered from S1402 | — |
 | 354 | [S1408](slices/S1408.md) | allow go list -tags and go env as read-only commands for reviewers |  | - |  |  | — |
-| 355 | [S1409](slices/S1409.md) | the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range | S | 1 |  | discovered from S1402 | — |
+| 355 | [S1409](slices/S1409.md) | the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range | S | 1 |  | discovered from S1402 | done |
 | 356 | [S1410](slices/S1410.md) | A claude-local attempt whose only denials are ork's own corrective denials (Read cap, unbounded Read, extra-tab Edit, shell write; pretool.go deny reasons meant as guidance) should not be classified 'exit error: permission denied' and should not advance the vendor fallback chain to cloud. Classify it by the model's own result (ok / unclassified) or retry on claude-local, and keep fallback for real vendor failures (credits, timeouts after N tries). | S | - |  |  | done |
 | 357 | [S1411](slices/S1411.md) | flag a spec that says no changelog entry when the project requires one per slice, before the run starts |  | - |  | discovered from S1402 | — |
 | 358 | [S1412](slices/S1412.md) | allow the project check command verbatim in the implementer allowlist, or show the failing sub-check first in the Checks failed section |  | - |  | discovered from S1390 | — |
