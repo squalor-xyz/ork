@@ -13776,3 +13776,4 @@
 {"when": "2026-12-06T14:20:18Z", "item": "S1435", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T14:21:35Z", "item": "S1436", "action": "add", "from": "", "to": "open", "note": "in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch"}
 {"when": "2026-12-06T14:21:36Z", "item": "S1436", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:35:24Z", "item": "S1437", "action": "add", "from": "", "to": "open", "note": "When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022)"}
