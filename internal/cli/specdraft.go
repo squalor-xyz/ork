@@ -121,7 +121,8 @@ func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 		return o.printJSON(draft)
 	}
 	if *apply {
-		return a.applyDraft(ctx, o, project, item, draft)
+		_, code := a.applyDraft(ctx, o, project, item, draft)
+		return code
 	}
 	input := a.Input
 	if input == nil {
@@ -180,8 +181,9 @@ func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 // every section that has neither, and prints the owner's question and the
 // count. It makes no apply call when no section can be applied, because the
 // daemon refuses an empty list. It exits 0 when the apply call succeeds, even
-// when it skipped sections with a problem.
-func (a *App) applyDraft(ctx context.Context, o *output, project, item string, draft daemon.SpecDraftResult) int {
+// when it skipped sections with a problem. It returns the number of sections
+// the daemon applied (S863).
+func (a *App) applyDraft(ctx context.Context, o *output, project, item string, draft daemon.SpecDraftResult) (applied, code int) {
 	w := o.stdout
 	fmt.Fprintf(w, "Spec draft of %s:\n", plainLine(draft.Item))
 	var names []string
@@ -200,11 +202,10 @@ func (a *App) applyDraft(ctx context.Context, o *output, project, item string, d
 		}
 		names = append(names, s.Name)
 	}
-	applied := 0
 	if len(names) > 0 {
 		var out daemon.SpecDraftApplyResult
 		if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecDraftApply, daemon.SpecDraftApplyParams{Project: project, Item: item, Sections: names}, &out); code != ExitOK {
-			return code
+			return 0, code
 		}
 		for _, name := range out.Applied {
 			fmt.Fprintf(w, "Applied %s (uncommitted)\n", plainLine(name))
@@ -215,7 +216,7 @@ func (a *App) applyDraft(ctx context.Context, o *output, project, item string, d
 		fmt.Fprintf(w, "\nOwner needed:\n%s\n", indent(text, "  "))
 	}
 	fmt.Fprintf(w, "\n%d of %d sections applied\n", applied, len(draft.Sections))
-	return ExitOK
+	return applied, ExitOK
 }
 
 // specDraftApplyCheck is ork spec draft PROJECT ID... --apply --check (S808,
@@ -232,33 +233,50 @@ func (a *App) specDraftApplyCheck(ctx context.Context, o *output, project string
 			// One blank line between each id's block (S847, adj 866).
 			fmt.Fprintln(w)
 		}
-		params := daemon.SpecDraftParams{Project: project, Item: item}
-		if len(answers) > 0 {
-			params.Answers, params.By = answers, os.Getenv("ADJ_DECIDED_BY")
-		}
-		var draft daemon.SpecDraftResult
-		if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecDraft, params, &draft); code != ExitOK {
+		if _, _, _, code := a.draftApplyCheckOne(ctx, o, project, item, answers); code != ExitOK {
 			return code
 		}
-		if text := strings.TrimSpace(draft.OwnerNeeded); text != "" {
-			fmt.Fprintf(w, "%s QUESTION:\n%s\n", plainLine(item), indent(text, "  "))
-			continue
-		}
-		if code := a.applyDraft(ctx, o, project, item, draft); code != ExitOK {
-			return code
-		}
-		var check daemon.SpecCheckResult
-		if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecCheck, daemon.SpecCheckParams{Project: project, Items: []string{item}}, &check); code != ExitOK {
-			return code
-		}
-		printSpecDraftCheck(w, item, check)
 	}
 	return ExitOK
 }
 
+// draftApplyCheckOne is the body of specDraftApplyCheck for one id, which
+// ork wave spec-ahead also calls (S863). It drafts, prints ID QUESTION: and
+// stops when the draft needs an owner answer (drafted is then false), else
+// applies, spec-checks and prints ID: ready or ID: held (ready says which).
+// applied is true when at least one section was written: a draft whose
+// sections are all unchanged or all have a problem is checked but applied
+// nothing. A nonzero code is a daemon error that is already printed.
+func (a *App) draftApplyCheckOne(ctx context.Context, o *output, project, item string, answers []string) (drafted, applied, ready bool, code int) {
+	w := o.stdout
+	params := daemon.SpecDraftParams{Project: project, Item: item}
+	if len(answers) > 0 {
+		params.Answers, params.By = answers, os.Getenv("ADJ_DECIDED_BY")
+	}
+	var draft daemon.SpecDraftResult
+	if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecDraft, params, &draft); code != ExitOK {
+		return false, false, false, code
+	}
+	if text := strings.TrimSpace(draft.OwnerNeeded); text != "" {
+		fmt.Fprintf(w, "%s QUESTION:\n%s\n", plainLine(item), indent(text, "  "))
+		return false, false, false, ExitOK
+	}
+	count, code := a.applyDraft(ctx, o, project, item, draft)
+	if code != ExitOK {
+		return true, false, false, code
+	}
+	var check daemon.SpecCheckResult
+	if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecCheck, daemon.SpecCheckParams{Project: project, Items: []string{item}}, &check); code != ExitOK {
+		// The draft is applied; the caller decides what that means for the id.
+		return true, count > 0, false, code
+	}
+	return true, count > 0, printSpecDraftCheck(w, item, check), ExitOK
+}
+
 // printSpecDraftCheck prints one spec.check result in the wording specCheck
-// already uses, then ID: ready or ID: held. It asks nothing.
-func printSpecDraftCheck(w io.Writer, id string, check daemon.SpecCheckResult) {
+// already uses, then ID: ready or ID: held. It asks nothing. It returns whether
+// the item is ready.
+func printSpecDraftCheck(w io.Writer, id string, check daemon.SpecCheckResult) bool {
 	var item *daemon.SpecItemResult
 	for i := range check.Items {
 		if check.Items[i].Item == id {
@@ -297,7 +315,8 @@ func printSpecDraftCheck(w io.Writer, id string, check daemon.SpecCheckResult) {
 	}
 	if ready {
 		fmt.Fprintf(w, "%s: ready\n", id)
-		return
+		return true
 	}
 	fmt.Fprintf(w, "%s: held\n", id)
+	return false
 }

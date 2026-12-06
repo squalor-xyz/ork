@@ -946,6 +946,8 @@ puts each further one alone in the next wave, with the reason `engine: ID`
 (S218, *proposed*). Such a slice runs alone unless you tick another slice
 with it.
 
+`ork wave spec-ahead PROJECT [--buffer N] [--batch K]` keeps a buffer of specced slices (S863, adj 972). It counts the slices `slicer plan-parallel` can place, and when there are fewer than N (default 8) it runs `ork spec draft --apply --check` on the next K (default 5) open slices with empty sections, in `slicer list` order. It spends model tokens only when you run it. Applied drafts are not reviewed by you (adj 857): each gets a slicer note that starts `spec-ahead (S863, adj 857)`. The note shows in `slicer show ID` and in the `notes` field of `slicer list --json` (add `--all` to include done slices); `slicer find` does not search notes. A draft that applies no section gets no note.
+
 Like `ork run`, `wave start` asks the spec-check questions on standard input
 unless `--spec-check off` skips the check for this start (also for saved waves),
 and prints each plan before it asks to start (`docs/design.md:1958-1973`,
@@ -1623,6 +1625,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork projects pin NAME [--relay N] [--adj M] | unpin NAME [--adj]
     ork run P ID [--slivers]
     ork wave suggest P
+    ork wave spec-ahead P [--buffer N] [--batch K]
     ork wave start P ITEM...
     ork wave define --project P NAME ITEM... [--replace]
     ork wave list [--project P]

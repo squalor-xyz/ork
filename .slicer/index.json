@@ -46016,7 +46016,7 @@
       "id": "S863",
       "title": "Wave spec-ahead: keep a buffer of ready slices by drafting specs at low priority",
       "short_title": "Wave spec-ahead buffer",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -46047,6 +46047,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "4d194600-54e8-43ba-b221-8f8c6972107c",
+          "kind": "",
+          "text": "**2026-12-06** — ork wave spec-ahead PROJECT [--buffer N] [--batch K] drafts, applies and spec-checks the next unspecced slices when fewer than N are ready and notes each slice that had a section applied as not reviewed; a draft that applies nothing gets no note; cli and docscheck tests pass.",
+          "created_at": "2026-12-06T18:55:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -46066,7 +46080,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

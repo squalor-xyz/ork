@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1444 items · — 280 · done 821 · retired 343
+1444 items · — 279 · done 822 · retired 343
 
 ## v1.4
 
@@ -58,7 +58,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 4 | [S1323](slices/S1323.md) | Fix the data race in captureRunErrors (internal/daemon/runs_test.go): it swaps os.Stderr while a cache goroutine started by the test (landingFetcher.Fetch -> checkMerged -> pruneRunsLocked, landed.go) still reads it; TestStatusSurvivesRunListError failed CI run 47522180487 under -race | S | - |  |  | done |
 | 5 | [S1324](slices/S1324.md) | Fix flaky TestPartsRunInParallelOnlyWhenFilesAreDisjoint (internal/engine/split_test.go): it asserts two parts overlap in time, which fails on a loaded CI runner when P1 ends before P2 starts | S | - |  |  | done |
 | 6 | S862 | Local models in other harnesses | S | 2 |  | Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855 | — |
-| 7 | [S863](slices/S863.md) | Wave spec-ahead buffer | M | 2 |  |  | — |
+| 7 | [S863](slices/S863.md) | Wave spec-ahead buffer | M | 2 |  |  | done |
 | 8 | S916 | ork stats report: add the model rows (work and effectiveness by role and model), their tests and the by_model recording once slicer relay-run stats ships by_model | S `[needs-owner]` | 2 |  | Split out of S839 by the owner's answer of 2026-12-02 (stats.report-model-rows: split). slicer has no by_model field and no item for one (adj 825 says slicer adds it); a slicer item still has to be filed in the slicer project. Not specced yet. | — |
 | 9 | [S949](slices/S949.md) | In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file | M | 2 |  | discovered from S385 | done |
 | 10 | [S959](slices/S959.md) | Make the snapshot age tick while the live page is open | S | 1 |  | discovered from S915 | done |

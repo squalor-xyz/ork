@@ -13811,3 +13811,6 @@
 {"when": "2026-12-06T15:36:06Z", "item": "S1443", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T15:37:53Z", "item": "S1444", "action": "add", "from": "", "to": "open", "note": "allow the Check line's `VAR=value go test ...` prefix form (or pass SLICER_PY_SRC to the implementer another way), so the parity Check can be run in the implementer round"}
 {"when": "2026-12-06T15:37:53Z", "item": "S1444", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T15:41:47Z", "item": "S863", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T18:55:42Z", "item": "S863", "action": "note", "from": "", "to": "", "note": "ork wave spec-ahead PROJECT [--buffer N] [--batch K] drafts,", "by": "Jon Robbins"}
+{"when": "2026-12-06T18:55:42Z", "item": "S863", "action": "status", "from": "started", "to": "done", "note": "ork wave spec-ahead PROJECT [--buffer N] [--batch K] drafts, applies and spec-checks the next unspecced slices when fewer than N are ready and notes each slice that had a section applied as not reviewed; a draft that applies nothing gets no note; cli and docscheck tests pass.", "by": "Jon Robbins"}

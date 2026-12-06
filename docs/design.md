@@ -520,6 +520,21 @@ ork (TUI)  ork status --json (CLI)
    draft and its questions stay in memory, and the same call can be repeated: a
    key already filed is then reported as already decided.
 
+   S863 (adj 972, `wave.spec-ahead-trigger` = command; adj 857,
+   `wave.spec-ahead-approval` = batch-review; adj 1021,
+   `wave.spec-ahead-review-list` = slicer-note): `ork wave spec-ahead PROJECT
+   [--buffer N] [--batch K]` is a one-shot CLI command, not a daemon job
+   (`internal/cli/wave.go`, `waveSpecAhead`). It reads `slicer plan-parallel`
+   and `slicer list` once; a slice placed in a wave or unplaced counts as
+   ready. Below N it drafts, applies and spec-checks the next K open, unheld,
+   unblocked slices that plan-parallel lists as unspecified, in list order,
+   with the same calls as `ork spec draft --apply --check`, and notes each
+   applied slice as not reviewed (`slicer note`; the note shows in `slicer show
+   ID` and in the `notes` field of `slicer list --json`, and `slicer find` does
+   not search notes). A draft that applies no section gets no note. Nothing
+   starts it but a caller. *Proposed:* the defaults 8 and 5, the ready rule and
+   the note text.
+
 5. **Approve.** The owner approves the wave. This is checkpoint 1.
 6. **Run.** Items start as slots free up under the global cap (default 2, `engine.default-cap`, adj 172)
    and the per-project cap (`wave.limits`) for frontier-primary runs. The
