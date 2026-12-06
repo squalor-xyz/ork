@@ -13437,3 +13437,5 @@
 {"when": "2026-12-06T02:20:16Z", "item": "S1411", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T02:20:30Z", "item": "S1412", "action": "add", "from": "", "to": "open", "note": "allow the project check command verbatim in the implementer allowlist, or show the failing sub-check first in the Checks failed section"}
 {"when": "2026-12-06T02:20:30Z", "item": "S1412", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T02:54:25Z", "item": "S1413", "action": "add", "from": "", "to": "open", "note": "allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied"}
+{"when": "2026-12-06T02:54:25Z", "item": "S1413", "action": "promote", "from": "", "to": "", "note": ""}

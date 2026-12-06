@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1413,
+  "next_id": 1414,
   "preamble": "",
   "passes": [
     {
@@ -65403,6 +65403,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c05b7b69",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1413",
+      "title": "allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied",
+      "short_title": "allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1400",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0b966b37",
         "pass": "v1.4",
         "group": "",
         "reason": "",
