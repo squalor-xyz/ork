@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1464 items · — 288 · done 829 · retired 347
+1464 items · — 287 · done 830 · retired 347
 
 ## v1.4
 
@@ -460,7 +460,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 406 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand |  | - |  | discovered from S1431 | — |
 | 407 | [S1461](slices/S1461.md) | at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence |  | - |  | discovered from S1456 | — |
 | 408 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture |  | - |  | discovered from S1431 | — |
-| 409 | [S1463](slices/S1463.md) | Set CLAUDE_STREAM_IDLE_TIMEOUT_MS (up to 1800000; default 300000) in the claude-local role env beside the API_TIMEOUT_MS that S1405 sets, so a local turn whose first token takes over 5 minutes (long prompt on a shared model server) is not killed as 'No data arrived for more than 5 minutes'. Keep the S1405 claudeEnv replace-inherited-value rule. | S | - |  |  | — |
+| 409 | [S1463](slices/S1463.md) | Set CLAUDE_STREAM_IDLE_TIMEOUT_MS (up to 1800000; default 300000) in the claude-local role env beside the API_TIMEOUT_MS that S1405 sets, so a local turn whose first token takes over 5 minutes (long prompt on a shared model server) is not killed as 'No data arrived for more than 5 minutes'. Keep the S1405 claudeEnv replace-inherited-value rule. | S | - |  |  | done |
 | 410 | S1464 | claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once |  | - |  |  | — |
 
 ---

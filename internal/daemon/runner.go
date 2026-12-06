@@ -480,10 +480,19 @@ const localBashOutputCap = "10000"
 // its "Request timed out" error.
 const localAPITimeout = "1800000"
 
+// localStreamIdleTimeout is Claude Code's stream idle timeout, in
+// milliseconds, for a claude-local role (S1463, adj 1008): 30 minutes (the
+// maximum Claude Code states), under the 90-minute local role limit (adj 315).
+// A long prompt on a busy shared local server can pass the 300000 ms default
+// before its first token. Claude Code names the variable, the default and the
+// maximum in its "No data arrived" error.
+const localStreamIdleTimeout = "1800000"
+
 // claudeEnv points the role's TMPDIR at its own temp directory (S271,
 // *proposed*), so it needs no "env TMPDIR=DIR" prefix or mkdir. The role's
 // directory wins over a vendor_env TMPDIR. A claude-local role also gets the
-// Bash output cap (S360) and the API timeout (S1405).
+// Bash output cap (S360), the API timeout (S1405) and the stream idle timeout
+// (S1463).
 func claudeEnv(base []string, tempDir, vendor string) []string {
 	set := map[string]string{}
 	if tempDir != "" {
@@ -492,6 +501,7 @@ func claudeEnv(base []string, tempDir, vendor string) []string {
 	if vendor == "claude-local" {
 		set["BASH_MAX_OUTPUT_LENGTH"] = localBashOutputCap
 		set["API_TIMEOUT_MS"] = localAPITimeout
+		set["CLAUDE_STREAM_IDLE_TIMEOUT_MS"] = localStreamIdleTimeout
 	}
 	return roleEnv(base, set)
 }

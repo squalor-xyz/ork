@@ -4536,7 +4536,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   and a cloud model (the cap is client-side): unset, an 18.9 KB output
   reached the model whole; with `BASH_MAX_OUTPUT_LENGTH=2000` the same
   output became a "persisted-output" notice (the full output saved to a
-  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles. It also sets `API_TIMEOUT_MS` to 1800000 (30 minutes; S1405, adj 1008), above Claude Code's 600000 ms default, which a busy local server exceeded.
+  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles. It also
+  sets `API_TIMEOUT_MS` to 1800000 (30 minutes; S1405, adj 1008), above Claude
+  Code's 600000 ms default, which a busy local server exceeded. It sets
+  `CLAUDE_STREAM_IDLE_TIMEOUT_MS` to 1800000 too (S1463, adj 1008), above the
+  300000 ms default, which a slow first token on that server exceeded.
   A cloud Claude role gets `--disallowedTools` (six tools, five for a UI pass) and
   `--disable-slash-commands` (omitted for a UI pass), and no Bash cap
   (S382, adj 408, `roles.cloud-fixed-context`).
