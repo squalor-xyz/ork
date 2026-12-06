@@ -4,6 +4,7 @@ package engine
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -19,13 +20,15 @@ type briefGrantPair struct {
 }
 
 // Add a row for each BuildBrief permission sentence whose runner grant applies
-// only to some vendors. Cite the runner site that grants the permission.
+// only to some vendors. Cite the runner site that grants the permission as
+// PATH (SYMBOL, IDENT...), without a line number (adj 409), so
+// TestBriefGrantSitesNameLiveCode can check it.
 var briefGrantPairs = []briefGrantPair{
 	{
 		// The gate joins the reviewer and architect (S966, adj 982).
 		name:     "Reviewer, architect and gate temp-write",
 		sentence: "You may create and change files under your temp directory with Edit or Write",
-		roles:    []string{RoleReviewer, RoleArchitect, RoleGate}, grantSite: "internal/daemon/runner.go:59",
+		roles:    []string{RoleReviewer, RoleArchitect, RoleGate}, grantSite: "internal/daemon/runner.go (claudeRunner.Run, writeTMP)",
 		vendors: []string{"claude", "claude-local"},
 		input: func(role, vendor string) BriefInput {
 			in := baseBrief()
@@ -37,7 +40,7 @@ var briefGrantPairs = []briefGrantPair{
 	},
 	{
 		name: "UI renders directory", sentence: "The UI renders directory",
-		roles: []string{RoleUI}, grantSite: "internal/daemon/runner.go:51-54,86-88,249-255",
+		roles: []string{RoleUI}, grantSite: "internal/daemon/runner.go (claudeRunner.Run, writeDir)",
 		// Codex uses the renders workspace after probe 13 (S670; adj 685,
 		// 851, 852); grok and grok-local are deferred (adj 686).
 		vendors: []string{"claude", "claude-local", "codex", "codex-local"},
@@ -115,6 +118,32 @@ func TestBriefGrantLintPassesAVendorGatedSentence(t *testing.T) {
 				t.Errorf("violation %q missing %q", violations[i], detail)
 			}
 		}
+	}
+}
+
+// TestBriefGrantSitesNameLiveCode checks that each grant site cites a file
+// that still holds the named symbols, so the citation cannot go stale.
+func TestBriefGrantSitesNameLiveCode(t *testing.T) {
+	form := regexp.MustCompile(`^(\S+) \(([^()]+)\)$`)
+	for _, pair := range briefGrantPairs {
+		t.Run(pair.name, func(t *testing.T) {
+			m := form.FindStringSubmatch(pair.grantSite)
+			if m == nil {
+				t.Fatalf("grant site %q is not PATH (NAME, NAME...)", pair.grantSite)
+			}
+			data, err := os.ReadFile(filepath.Join("..", "..", m[1]))
+			if err != nil {
+				t.Fatalf("grant site %q: %v", pair.grantSite, err)
+			}
+			for _, name := range strings.Split(m[2], ", ") {
+				parts := strings.Split(name, ".")
+				for _, ident := range parts {
+					if ident == "" || !regexp.MustCompile(`\b`+regexp.QuoteMeta(ident)+`\b`).Match(data) {
+						t.Errorf("grant site %q: %s does not hold %q", pair.grantSite, m[1], ident)
+					}
+				}
+			}
+		})
 	}
 }
 

@@ -9,6 +9,7 @@ import (
 	"os"
 	osexec "os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -42,6 +43,9 @@ type renderView struct {
 	name    string
 	general bool // one of the fixtures -renders writes with no -render-fixture
 	build   func(t *testing.T) *Model
+	// cut is the full status-line notice whose cut form the render run also
+	// shows (S1418, adj 1006).
+	cut string
 }
 
 // renderViews lists every fixture.
@@ -112,11 +116,15 @@ func renderViews() []renderView {
 			return h.m
 		}},
 		// S785: the status line while the daemon builds, and while it drains.
-		{name: "rebuild-building", general: false, build: func(t *testing.T) *Model {
+		{name: "rebuild-building", general: false, cut: "rebuild pending: building", build: func(t *testing.T) *Model {
 			return rebuildStatusModel(&source.Rebuild{State: "building", Message: "rebuild pending: building"})
 		}},
-		{name: "rebuild-draining", general: false, build: func(t *testing.T) *Model {
+		{name: "rebuild-draining", general: false, cut: "rebuild pending: waiting for 2 roles", build: func(t *testing.T) *Model {
 			return rebuildStatusModel(&source.Rebuild{State: "draining", Waiting: 2, Held: 1, Message: "rebuild pending: waiting for 2 roles"})
+		}},
+		// S1400: the status line after the drain hold limit released role starts (S1365, adj 997).
+		{name: "rebuild-released", general: false, cut: "rebuild pending: hold released; restarts when no role runs", build: func(t *testing.T) *Model {
+			return rebuildStatusModel(&source.Rebuild{State: "released", Waiting: 2, Message: "rebuild pending: hold released; restarts when no role runs"})
 		}},
 		// S829: the lineup editor and its run-only line.
 		{name: "lineup-editor", general: false, build: func(t *testing.T) *Model { h, _ := lineupHarness(t); return h.m }},
@@ -194,6 +202,25 @@ func paneLastCheckModel(t *testing.T, command string) *Model {
 
 // renderDims is a view's width and height.
 type renderDims struct{ w, h int }
+
+// cutSize finds the widest width, at height 24, where the status line cuts the
+// notice message to the text before its first colon: no row holds message and a
+// row holds the short form. It draws a fresh model at each width from 119 down to
+// 1, so one draw cannot change the next. It reports false when no width cuts it
+// (S1418, adj 1006).
+func cutSize(build func(t *testing.T) *Model, t *testing.T, message string) (renderDims, bool) {
+	t.Helper()
+	short, _, _ := strings.Cut(message, ":")
+	for w := 119; w >= 1; w-- {
+		m := build(t)
+		m.Update(tea.WindowSizeMsg{Width: w, Height: 24})
+		text := plainView(m)
+		if !strings.Contains(text, message) && strings.Contains(text, short) {
+			return renderDims{w, 24}, true
+		}
+	}
+	return renderDims{}, false
+}
 
 // renderViewTexts draws the model at 80x24 and 120x40, at each extra size, and
 // last in ASCII mode at 80x24. Keys are NAME-80x24, NAME-120x40, NAME-WxH and
@@ -367,6 +394,16 @@ func TestRenderTUIViews(t *testing.T) {
 		views[i] = renderViewByName(t, name) // an unknown name fails before any file is written
 	}
 	for _, view := range views {
+		sizes := sizes
+		if view.cut != "" {
+			cut, ok := cutSize(view.build, t, view.cut)
+			if !ok {
+				t.Fatalf("no width cuts the notice of %s", view.name)
+			}
+			if !slices.Contains(sizes, cut) {
+				sizes = append(slices.Clone(sizes), cut)
+			}
+		}
 		files := renderViewTexts(view.name, view.build(t), sizes...)
 		for _, key := range renderFileNames(view.name, sizes) {
 			if *renders != "" {
@@ -468,8 +505,29 @@ func TestTUIRenderFlagWritesFiles(t *testing.T) {
 		{name: "bad size", flags: []string{"-renders", "-render-fixture", "overview", "-render-size", "wide"}, failure: `render size "wide"`},
 	}
 	for _, name := range allRenderFixtures() {
-		cases = append(cases, renderCase{name: name, flags: []string{"-renders", "-render-fixture", name}, want: renderFixtureFiles(name)})
+		want := renderFixtureFiles(name)
+		if view := renderViewByName(t, name); view.cut != "" {
+			size, ok := cutSize(view.build, t, view.cut)
+			if !ok {
+				t.Fatalf("no width cuts the notice of %s", name)
+			}
+			want = append(want, fmt.Sprintf("%s-%dx%d.txt", name, size.w, size.h))
+			sort.Strings(want)
+		}
+		cases = append(cases, renderCase{name: name, flags: []string{"-renders", "-render-fixture", name}, want: want})
 	}
+	released := renderViewByName(t, "rebuild-released")
+	releasedSize, ok := cutSize(released.build, t, released.cut)
+	if !ok {
+		t.Fatal("no width cuts the notice of rebuild-released")
+	}
+	sameSize := append(renderFixtureFiles("rebuild-released"), fmt.Sprintf("rebuild-released-%dx%d.txt", releasedSize.w, releasedSize.h))
+	sort.Strings(sameSize)
+	cases = append(cases, renderCase{
+		name:  "rebuild cut with the same size",
+		flags: []string{"-renders", "-render-fixture", "rebuild-released", "-render-size", fmt.Sprintf("%dx%d", releasedSize.w, releasedSize.h)},
+		want:  sameSize,
+	})
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
@@ -593,6 +651,29 @@ func TestTUIRenderFlagPrintCreatesNoDir(t *testing.T) {
 	}
 }
 
+// A -render-size that names the cut size writes and prints it once (S1418, adj
+// 1006). The files of the render run cannot tell, so this reads the print.
+func TestTUIRenderFlagPrintsTheCutSizeOnce(t *testing.T) {
+	view := renderViewByName(t, "rebuild-released")
+	size, ok := cutSize(view.build, t, view.cut)
+	if !ok {
+		t.Fatal("no width cuts the notice of rebuild-released")
+	}
+	header := fmt.Sprintf("## rebuild-released-%dx%d\n", size.w, size.h)
+	for _, flags := range [][]string{
+		{"-test.v", "-render-print", "-render-fixture", "rebuild-released"},
+		{"-test.v", "-render-print", "-render-fixture", "rebuild-released", "-render-size", fmt.Sprintf("%dx%d", size.w, size.h)},
+	} {
+		out, err := renderRunArgs(t, t.TempDir(), flags...)
+		if err != nil {
+			t.Fatalf("render command: %v\n%s", err, renderHead(out))
+		}
+		if n := strings.Count(out, header); n != 1 {
+			t.Errorf("%v prints %q %d times, want 1:\n%s", flags, header, n, renderHead(out))
+		}
+	}
+}
+
 func TestTUIRenderFlagViewsFitTheirSize(t *testing.T) {
 	for _, name := range allRenderFixtures() {
 		t.Run(name, func(t *testing.T) {
@@ -624,13 +705,15 @@ func TestTUIRenderFlagViewsFitTheirSize(t *testing.T) {
 	}
 }
 
-// The rebuild-building and rebuild-draining fixtures (S785) show the daemon's
-// rebuild notice in the status line: each render has one row with the message and
-// none with the behind notice, which the rebuild notice replaces.
+// The rebuild-building and rebuild-draining fixtures (S785) and the
+// rebuild-released fixture (S1400) show the daemon's rebuild notice in the
+// status line: each render has one row with the message and none with the
+// behind notice, which the rebuild notice replaces.
 func TestRenderRebuildFixturesShowTheStatusLine(t *testing.T) {
 	for name, message := range map[string]string{
 		"rebuild-building": "rebuild pending: building",
 		"rebuild-draining": "rebuild pending: waiting for 2 roles",
+		"rebuild-released": "rebuild pending: hold released; restarts when no role runs",
 	} {
 		t.Run(name, func(t *testing.T) {
 			files := renderViewTexts(name, renderViewByName(t, name).build(t))
@@ -654,6 +737,49 @@ func TestRenderRebuildFixturesShowTheStatusLine(t *testing.T) {
 			}
 			if strings.ContainsAny(files[name+"-ascii"], "│─") {
 				t.Errorf("%s-ascii has box-drawing runes:\n%s", name, files[name+"-ascii"])
+			}
+		})
+	}
+}
+
+// The three rebuild fixtures also write a render at the widest width, at height
+// 24, where the status line cuts the notice to its short form (S1418, adj 1006).
+func TestRenderRebuildFixturesWriteACutSize(t *testing.T) {
+	for _, name := range []string{"rebuild-building", "rebuild-draining", "rebuild-released"} {
+		t.Run(name, func(t *testing.T) {
+			view := renderViewByName(t, name)
+			if view.cut == "" {
+				t.Fatalf("%s has no cut message", name)
+			}
+			size, ok := cutSize(view.build, t, view.cut)
+			if !ok {
+				t.Fatalf("no width cuts the notice of %s", name)
+			}
+			if size.h != 24 || size.w >= 80 {
+				t.Fatalf("cut size %dx%d, want height 24 and a width below 80", size.w, size.h)
+			}
+			key := fmt.Sprintf("%s-%dx%d", name, size.w, size.h)
+			text, found := renderViewTexts(name, view.build(t), size)[key]
+			if !found {
+				t.Fatalf("no %s render", key)
+			}
+			short, full := 0, 0
+			for _, row := range strings.Split(text, "\n") {
+				if strings.Contains(row, "rebuild pending") {
+					short++
+				}
+				if strings.Contains(row, view.cut) {
+					full++
+				}
+			}
+			if short == 0 || full != 0 {
+				t.Errorf("%s has %d short rows and %d full rows, want some short and no full:\n%s", key, short, full, text)
+			}
+			wider := renderDims{size.w + 1, 24}
+			key = fmt.Sprintf("%s-%dx%d", name, wider.w, wider.h)
+			text = renderViewTexts(name, view.build(t), wider)[key]
+			if !strings.Contains(text, view.cut) {
+				t.Errorf("%s has no row with %q, want one:\n%s", key, view.cut, text)
 			}
 		})
 	}

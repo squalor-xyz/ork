@@ -104,6 +104,9 @@ func renderViews() []renderView {
 		{name: "status-rebuild-building", text: func(t *testing.T) string {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
 		}},
+		{name: "status-rebuild-released", text: func(t *testing.T) string {
+			return renderOK(t, renderStatusApp(t, renderStatusRebuildReleasedReply), "status")
+		}},
 		{name: "api", text: renderAPI},
 		{name: "api-tests", text: renderAPITests},
 		{name: "feedback", text: renderFeedback},
@@ -729,6 +732,9 @@ func TestRenderReportFixtures(t *testing.T) {
 // renderAPI is ork api outline, sym, files and spec (S832; adj 823, adj 824) on
 // one temp directory that holds apiSample. The spec slice is shaped like real
 // slicer output, with a label-only boundary and an empty Git section (S834).
+// Then ork api config (S983, adj 983; S1375) prints a string, a list, the
+// --json form and a key slicer refuses, on the routes of TestAPIConfigText and
+// TestAPIConfigSlicerFails.
 func renderAPI(t *testing.T) string {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "sample.go"), []byte(apiSample), 0o644); err != nil {
@@ -754,6 +760,9 @@ func renderAPI(t *testing.T) string {
 		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", dir}, Stdout: string(spec)},
 		clitest.Route{Tool: "adj", Args: []string{"show", "12", "--json", "--root", dir}, Stdout: apiShow12},
 		clitest.Route{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", dir}, Stdout: apiCheck12},
+		clitest.Route{Tool: "slicer", Args: []string{"config", "done_dir", "--json", "--root", dir}, Stdout: `{"key": "done_dir", "value": "landed"}`},
+		clitest.Route{Tool: "slicer", Args: []string{"config", "changelog_categories", "--json", "--root", dir}, Stdout: `{"key": "changelog_categories", "value": ["Added", "Fixed"]}`},
+		clitest.Route{Tool: "slicer", Args: []string{"config", "nosuch", "--json", "--root", dir}, Stdout: `{"error": {"code": "usage", "message": "'nosuch' is not a config key"}}`, Exit: 2},
 	)
 	app := &App{
 		Getwd: func() (string, error) { return dir, nil },
@@ -772,6 +781,10 @@ func renderAPI(t *testing.T) string {
 		renderStep{app, []string{"api", "sym", "Draw"}},
 		renderStep{app, []string{"api", "files", "S1"}},
 		renderStep{app, []string{"api", "spec", "S10"}},
+		renderStep{app, []string{"api", "config", "done_dir"}},
+		renderStep{app, []string{"api", "config", "changelog_categories"}},
+		renderStep{app, []string{"api", "config", "changelog_categories", "--json"}},
+		renderStep{app, []string{"api", "config", "nosuch"}},
 	)
 }
 
@@ -960,6 +973,11 @@ const renderStatusReleaseTargetReply = `{"build_id":"dev","projects":[{"name":"o
 const renderStatusRebuildBuildingReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
 "rebuild":{"state":"building","message":"rebuild pending: building"}}]}`
 
+// renderStatusRebuildReleasedReply is a status whose daemon passed the drain hold
+// limit and released role starts while two roles still run (S1400, S1365).
+const renderStatusRebuildReleasedReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
+"rebuild":{"state":"released","waiting":2,"message":"rebuild pending: hold released; restarts when no role runs"}}]}`
+
 // The status-rebuild-building fixture (S785) prints the building line under the
 // project line, indented by two spaces, and not the drain line.
 func TestRenderStatusRebuildBuildingFixture(t *testing.T) {
@@ -969,6 +987,18 @@ func TestRenderStatusRebuildBuildingFixture(t *testing.T) {
 	}
 	if strings.Contains(text, "waiting for") {
 		t.Errorf("the building fixture prints a drain line:\n%s", text)
+	}
+}
+
+// The status-rebuild-released fixture (S1400) prints the released line under the
+// project line, indented by two spaces, and not the drain line.
+func TestRenderStatusRebuildReleasedFixture(t *testing.T) {
+	text := renderViewText(t, "status-rebuild-released")
+	if !slices.Contains(strings.Split(text, "\n"), "  rebuild pending: hold released; restarts when no role runs") {
+		t.Errorf("no indented released line:\n%s", text)
+	}
+	if strings.Contains(text, "waiting for") {
+		t.Errorf("the released fixture prints a drain line:\n%s", text)
 	}
 }
 
@@ -1143,7 +1173,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-help"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-help"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -1722,10 +1752,13 @@ func TestRenderStatsUsageFixture(t *testing.T) {
 
 // ork api outline, sym, files and spec on one sample file and slice (S832; adj
 // 823, adj 824). The first three print their goldens; spec prints the S834 text
-// of a real-shaped slice.
+// of a real-shaped slice. Then ork api config (S983, adj 983; S1375) prints a
+// string, a list, the --json form and a key slicer refuses.
 func TestRenderAPIFixture(t *testing.T) {
-	steps := renderStepTexts(t, "api", 4)
-	headers := []string{"api outline sample.go", "api sym Draw", "api files S1", "api spec S10"}
+	steps := renderStepTexts(t, "api", 8)
+	headers := []string{"api outline sample.go", "api sym Draw", "api files S1", "api spec S10",
+		"api config done_dir", "api config changelog_categories",
+		"api config changelog_categories --json", "api config nosuch (exit 1)"}
 	bodies := make([]string, len(steps))
 	for i, step := range steps {
 		header, body, _ := strings.Cut(step, "\n")
@@ -1747,6 +1780,17 @@ func TestRenderAPIFixture(t *testing.T) {
 		"## Why", "## Files", "## Cited decisions",
 		"- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry")
 	requireRender(t, "spec step", bodies[3], true, "## Git", "Not in this slice")
+	if want := "landed\n"; bodies[4] != want {
+		t.Errorf("config done_dir step prints %q, want %q", bodies[4], want)
+	}
+	if want := "[\"Added\",\"Fixed\"]\n"; bodies[5] != want {
+		t.Errorf("config changelog_categories step prints %q, want %q", bodies[5], want)
+	}
+	requireRender(t, "config --json step", bodies[6], false, `"key": "changelog_categories"`, `"Added"`)
+	if !strings.HasPrefix(bodies[7], "ork:") {
+		t.Errorf("config nosuch step does not start with ork:\n%s", bodies[7])
+	}
+	requireRender(t, "config nosuch step", bodies[7], false, "is not a config key")
 }
 
 // ork api tests passing with a skipped count, with a failed test and a failed

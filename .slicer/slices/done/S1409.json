@@ -1,0 +1,39 @@
+{
+  "id": "S1409",
+  "title": "the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Tool feedback from the spec check of S1402 (project ork): the brief's `## Two-dot git diff` list flagged `git diff $(git merge-base main HEAD) -- PATH`. That command compares one commit (the merge base) with the worktree and names no range, yet the brief said it \"also shows the changes $(git made after the two split\" and suggested `$(git...merge-base`, which is not a valid rewrite.\n\nMechanism (code): `twoDotDiffRevisions` (`internal/engine/twodotdiff.go`) splits the span with `strings.Fields`, so the command substitution becomes the words `$(git`, `merge-base`, `main` and `HEAD)`; every word before `--` that does not start with `-` counts as a revision, so it sees four and reports the first two. ork cannot tell from the text what a command substitution names, and the list is advisory (S1322), so a span whose revision words hold a command substitution is skipped. This follows S1322's own design; it needs no new decision. slicer has no such scan (`slicer --root ../slicer find 'two-dot'`: no such item)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/twodotdiff.go` (`twoDotDiffRevisions`)\n- `internal/engine/twodotdiff_test.go` (`TestTwoDotDiffFindings`)\n- `docs/design.md` (the S1322 paragraph line \"are skipped (`internal/engine/twodotdiff.go`, `twoDotDiffFindings`). The\")\n- `landed-changed/S1409.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/twodotdiff_test.go`, `TestTwoDotDiffFindings`, add these rows (count 0) built with `implementSliceJSON(t, \"S1\", ...)`:\n\n- `command substitution then path`: \"Run `git diff $(git merge-base main HEAD) -- a.go`.\" Fails now: 1 finding.\n- `substitution with stat`: \"Run `git diff --stat $(git merge-base main HEAD)`.\" Fails now: 1 finding.\n- `substitution and a revision`: \"Run `git diff $(git merge-base main HEAD) HEAD`.\" Fails now: 1 finding.\n\nThe existing rows keep their counts (guards)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/engine/twodotdiff.go`, `twoDotDiffRevisions`: in the loop over the words after `diff`, before `--` ends it, return `\"\", \"\", false` when a word holds `$(` (a command substitution). Extend the func comment with one sentence: a span with a command substitution among its revisions is skipped, because ork cannot tell what it names (S1409). No other behavior changes; a `$(` after `--` is a path and is not read, as today.\n\n3. `docs/design.md`, the S1322 paragraph: change the line \"are skipped (`internal/engine/twodotdiff.go`, `twoDotDiffFindings`). The\" to \"are skipped, and so is a span whose revisions hold a command substitution (S1409) (`internal/engine/twodotdiff.go`, `twoDotDiffFindings`). The\", and rewrap the paragraph if the line runs long. Do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n4. Changelog: `slicer changelog add S1409 --text 'The spec check no longer lists a git diff whose revision is a command substitution, such as $(git merge-base main HEAD), as a two-dot diff.'`\n\nNot in this slice: reading what a substitution names; spans with backtick substitutions (a backticked span cannot hold one)."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A backticked `git diff` in Implement or Check whose revision words hold `$(` gives no Two-dot git diff finding, with or without a path after `--` and with or without a second revision.\n- Every existing finding and skip of `TestTwoDotDiffFindings` is unchanged.\n- `docs/design.md` names the skip with S1409.\n\nCommands:\n- `go test -count=1 -run 'TestTwoDotDiff|TestSpecCheckBriefListsTwoDotDiff' ./internal/engine` exits 0.\n- `rg -n 'command substitution \\(S1409\\)' docs/design.md` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1409: skip a git diff with a command substitution in the two-dot scan\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

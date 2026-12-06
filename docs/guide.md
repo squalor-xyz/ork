@@ -987,7 +987,7 @@ Runs start as slots free. The global cap is 2 and a project's cap is its
 A paused frontier-primary run holds no slot, so other runs start while it waits
 for you. A paused local-primary run (the first implementer row of its admitted
 plan is `claude-local`, `codex-local` or `grok-local`) keeps its one slot in the
-shared local pool of four through pauses, approval waits and cloud review and
+shared local pool of two through pauses, approval waits and cloud review and
 gate rounds, until it stops or commits. It takes no global or project slot
 (`docs/design.md:434-444`). Answering or retrying it reuses that reservation
 and does not wait for a slot (`docs/design.md:486`). The rest of this paragraph
@@ -1147,14 +1147,16 @@ the applied lines and `S1: ready`, two slices with one held, and a question;
 S847), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
 tables, and the empty report), `status-rebuild-building` (S785, *proposed*;
-`ork status` while the daemon builds), `api` (`ork api outline`, `sym`,
-`files` and `spec` on one sample file and slice), `api-tests` (S1011,
-*proposed*; `ork api tests` passing with a skipped count, with a failed test
-and a failed package, exiting with no failure with and without a stderr tail,
-and the JSON form), `feedback` (`ork feedback`:
-a filed entry with possible-duplicate and possibly-covered lines, an entry
-already filed, and an asked adj record) and `stats-usage` (`ork stats --usage`:
-the per-role and model table with a known and an unknown cost, exits, rounds per
+`ork status` while the daemon builds), `status-rebuild-released` (S1400,
+*proposed*; `ork status` after the hold limit released role starts), `api`
+(`ork api outline`, `sym`, `files` and `spec` on one sample file and slice,
+then *proposed (S1375)* `ork api config` printing a string, a list, `--json`
+and a refused key), `api-tests` (S1011, *proposed*; `ork api tests` passing
+with a skipped count, with a failed test and a failed package, exiting with no
+failure with and without a stderr tail, and the JSON form), `feedback`
+(`ork feedback`: a filed entry with possible-duplicate and possibly-covered
+lines, an entry already filed, and an asked adj record) and `stats-usage`
+(`ork stats --usage`: the per-role and model table with a known and an unknown cost, exits, rounds per
 run, fix rounds with no fix finding and findings, and the empty report)
 (adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
 `stats-score` fixture (`ork stats --score`) shows the scorecard tables and the
@@ -1220,7 +1222,9 @@ showing ready, no-spec and Check-finding notes) and
 `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
 conflict, with the wrapped reason) and
 `rebuild-building` (S785, *proposed*; the status line with the build running) and
-`rebuild-draining` (S785, *proposed*; the status line while the daemon drains) and
+`rebuild-draining` (S785, *proposed*; the status line while the daemon
+drains) and `rebuild-released` (S1400, *proposed*; the status line after the
+hold limit; *proposed* (S1418, adj 1006): the three rebuild fixtures also write `NAME-WxH.txt` at the widest width, at height 24, where the notice is cut to `rebuild pending`) and
 `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
 says it waits for the daemon's build) and
 `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles

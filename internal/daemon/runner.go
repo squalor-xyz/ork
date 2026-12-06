@@ -189,19 +189,7 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 			}
 		}, FixtureDir: r.fixtureDir})
 	live.send("", 0, true)
-	class := engine.ExitError
-	switch round.Class {
-	case claude.ClassOK:
-		class = engine.ExitOK
-	case claude.ClassUnclassified:
-		class = engine.ExitUnclassified
-	case claude.ClassRateLimited:
-		class = engine.ExitRateLimited
-	case claude.ClassOutOfCredits:
-		class = engine.ExitOutOfCredits
-	case claude.ClassConnection:
-		class = engine.ExitConnection
-	}
+	class := exitClassOf(round.Class)
 	// CostUSD is the session's running cost; the engine records the step's own
 	// (engine.stepUsage, S380).
 	result := engine.Result{Exit: class, Reason: round.Reason, Session: round.SessionID, Report: round.Report, CostUSD: round.Usage.CostUSD,
@@ -222,15 +210,30 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	// them independently, without double-counting a vendor-reported copy.
 	hookDenials := finishApproval()
 	result.ApprovalDenials = len(hookDenials)
+	matched := 0
 	for _, denial := range result.Denials {
 		for i, hook := range hookDenials {
 			if hook == denial {
 				hookDenials = append(hookDenials[:i], hookDenials[i+1:]...)
+				matched++
 				break
 			}
 		}
 	}
 	result.Denials = append(result.Denials, hookDenials...)
+	// S1410, adj 1007: a hook deny does not end a Claude Code round (the model
+	// gets the reason and goes on), so when every reported denial is one of
+	// ork's own approval-hook denials, they are not the round's cause. Such a
+	// round is classified by its result alone, and by stderr as any
+	// unclassified round is. A stream-capped round keeps its error exit. The
+	// denials and their count stay in the result.
+	if round.Class == claude.ClassDenied && round.Result != nil && len(round.Denials) > 0 && matched == len(round.Denials) && !capped {
+		alone := *round.Result
+		alone.Denials = nil
+		c, reason := claude.ClassifyRound(round.ExitCode, &alone, round.Stderr)
+		class = exitClassOf(c)
+		result.Exit, result.Reason = class, reason
+	}
 	// A round that did not exit ok keeps the end of its stderr and stream tail,
 	// redacted, so a quick error exit with no report still says why (S1218,
 	// *proposed*). A cancelled round's stderr and tail are kept as well.
@@ -238,6 +241,24 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		result.ExitTail = exitTail(round.Stderr, round.Tail, secretValues(r.env))
 	}
 	return result, err
+}
+
+// exitClassOf maps a Claude round class to the engine's exit class. A class
+// it does not name, such as denied, is an error exit.
+func exitClassOf(c claude.Class) engine.ExitClass {
+	switch c {
+	case claude.ClassOK:
+		return engine.ExitOK
+	case claude.ClassUnclassified:
+		return engine.ExitUnclassified
+	case claude.ClassRateLimited:
+		return engine.ExitRateLimited
+	case claude.ClassOutOfCredits:
+		return engine.ExitOutOfCredits
+	case claude.ClassConnection:
+		return engine.ExitConnection
+	}
+	return engine.ExitError
 }
 
 // exitTailStderrBytes is how much of a failed round's stderr its exit log keeps
@@ -441,10 +462,17 @@ func roleEnv(base []string, set map[string]string) []string {
 // notice with a ~2.2 KB preview. The owner chose 10000 for local roles.
 const localBashOutputCap = "10000"
 
+// localAPITimeout is Claude Code's request timeout, in milliseconds, for a
+// claude-local role (S1405, adj 1008): 30 minutes, under the 90-minute local
+// role limit (adj 315). A turn on a busy shared local server can pass Claude
+// Code's 600000 ms default. Claude Code names the variable and the default in
+// its "Request timed out" error.
+const localAPITimeout = "1800000"
+
 // claudeEnv points the role's TMPDIR at its own temp directory (S271,
 // *proposed*), so it needs no "env TMPDIR=DIR" prefix or mkdir. The role's
 // directory wins over a vendor_env TMPDIR. A claude-local role also gets the
-// Bash output cap (S360).
+// Bash output cap (S360) and the API timeout (S1405).
 func claudeEnv(base []string, tempDir, vendor string) []string {
 	set := map[string]string{}
 	if tempDir != "" {
@@ -452,6 +480,7 @@ func claudeEnv(base []string, tempDir, vendor string) []string {
 	}
 	if vendor == "claude-local" {
 		set["BASH_MAX_OUTPUT_LENGTH"] = localBashOutputCap
+		set["API_TIMEOUT_MS"] = localAPITimeout
 	}
 	return roleEnv(base, set)
 }

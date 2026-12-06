@@ -2,10 +2,14 @@
 {
   "id": 1008,
   "title": "S1405: how does ork keep a claude-local round from failing on Claude Code's 600000 ms API timeout when several local roles share the server?",
-  "status": "open",
+  "status": "decided",
   "key": "roles.local-api-timeout",
   "asked_by": "claude",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "Claude Code session afe4be19, AskUserQuestion, 2026-12-05 ~22:25 ET",
   "created": "2026-12-05",
+  "decided_at": "2026-12-05",
   "context": "2026-12-05 ~19:03 ET: S1390 and S1362 claude-local round 1 exited unclassified 'Request timed out ... set API_TIMEOUT_MS above the limit in force (600000 by default)' after ~50 min each, while four local runs (ork S1390, S1362; slicer-go S64, S56) shared the server. claudeEnv (internal/daemon/runner.go) sets only TMPDIR and BASH_MAX_OUTPUT_LENGTH for claude-local. LocalSlotCap (internal/engine/vendors.go) is 4, one pool across projects (adj 187); a local run reserves one slot for its life.",
   "options": [
     {
@@ -33,6 +37,11 @@
     "label": "both",
     "reasoning": "The timeout loses about 50 minutes of work per hit; the 30-minute value stays under the 90-minute local limit (adj 315). The owner's working convention is 2 local runs total, so cap 2 matches how the owner already runs."
   },
+  "decision": "both",
+  "rationale": "Jon chose 'Both (Recommended)' for adj 1008: 30-min API_TIMEOUT_MS for claude-local and LocalSlotCap 2, superseding adj 187.",
+  "supersedes": [
+    187
+  ],
   "refs": [
     "S1405"
   ],
@@ -40,6 +49,15 @@
     {
       "date": "2026-12-05",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "decide"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "supersede",
+      "note": "supersedes 187"
     }
   ]
 }

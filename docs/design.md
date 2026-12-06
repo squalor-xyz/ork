@@ -525,11 +525,11 @@ ork (TUI)  ork status --json (CLI)
    and the per-project cap (`wave.limits`) for frontier-primary runs. The
    first implementer row in the admitted plan fixes the cap class for the
    run's lifetime (S301, owner answer 2026-11-09, PRIMARY). A local-primary
-   run instead reserves one slot in the shared local pool of four, taking
+   run instead reserves one slot in the shared local pool of two (S1405, adj 1008), taking
    no global or project slot (adj 192). This reservation covers cloud
    fallback, review and gate rounds, pauses and approval waits. Its local
    roles use that reservation one at a time (RESERVED-ONE); cloud roles
-   still obey their cloud vendor caps. A fifth local run stays queued until
+   still obey their cloud vendor caps. A third local run stays queued until
    a local slot is free. Frontier-primary runs retain their cap class even
    when they fall back to a local role; that role takes an ordinary shared
    local slot. A stop or committed result releases the lifetime reservation.
@@ -1026,13 +1026,16 @@ slice.
     `stats-friction` (`ork stats --friction`: the report with
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
-    builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice), `api-tests` (S1011, *proposed*; `ork api tests`
-    passing with a skipped count, with a failed test and a failed package,
-    exiting with no failure with and without a stderr tail, and the JSON
-    form), `feedback` (`ork feedback`: a filed entry with
-    possible-duplicate and possibly-covered lines, an entry already filed,
-    and an asked adj record) and `stats-usage` (`ork stats --usage`: the per-role
+    builds), `status-rebuild-released` (S1400, *proposed*; `ork status` after
+    the hold limit released role starts), `api` (`ork api outline`, `sym`,
+    `files` and `spec` on one sample file and slice, then *proposed (S1375)*
+    `ork api config` printing a string, a list, `--json` and a refused key),
+    `api-tests` (S1011, *proposed*; `ork api tests` passing with a skipped
+    count, with a failed test and a failed package, exiting with no failure
+    with and without a stderr tail, and the JSON form), `feedback`
+    (`ork feedback`: a filed entry with possible-duplicate and possibly-covered
+    lines, an entry already filed, and an asked adj record) and `stats-usage`
+    (`ork stats --usage`: the per-role
     and model table with a known and an unknown cost, exits, rounds per run,
     fix rounds with no fix finding and findings, and the empty report)
     (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858;
@@ -1166,7 +1169,9 @@ slice.
     `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
     conflict, with the wrapped reason) or
     `rebuild-building` (S785, *proposed*; the status line with the build running) or
-    `rebuild-draining` (S785, *proposed*; the status line while the daemon drains) or
+    `rebuild-draining` (S785, *proposed*; the status line while the daemon
+    drains) or `rebuild-released` (S1400, *proposed*; the status line after
+    the hold limit; *proposed* (S1418, adj 1006): the three rebuild fixtures also write `NAME-WxH.txt` at the widest width, at height 24, where the notice is cut to `rebuild pending`) or
     `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
     says it waits for the daemon's build) or
     `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
@@ -2875,8 +2880,9 @@ was already red.
     or Check section that names two revisions without `...`
     (`git diff A B` or `git diff A..B`), and says that `A...B` is the form
     for the changes B's own commits made; `--no-index` and paths after `--`
-    are skipped (`internal/engine/twodotdiff.go`, `twoDotDiffFindings`). The
-    list is advisory.
+    are skipped, and so is a span whose revisions hold a
+    command substitution (S1409) (`internal/engine/twodotdiff.go`,
+    `twoDotDiffFindings`). The list is advisory.
 
     (S1029, adj 986, `spec.struct-field-names`): the spec check brief lists
     under `## Struct field names` each backticked `Type.Field` span in a
@@ -4041,8 +4047,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     slot and frees it when the process ends, except a local role in a
     local-primary run, which uses its run's reservation serially. The
     built-in caps are `codex` 1
-    and `claude` unlimited. The three local launchers share four slots total
-    (S301, adj 187), independently of cloud vendor slots. Rounds on a full
+    and `claude` unlimited. The three local launchers share two slots total
+    (S301, adj 187; S1405, adj 1008), independently of cloud vendor slots. Rounds on a full
     vendor wait, oldest first. The
     wait comes before the ledger step and the role record, so it is not role
     run time (the budget never counts it) and not silence for the watchdog.
@@ -4487,7 +4493,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   and a cloud model (the cap is client-side): unset, an 18.9 KB output
   reached the model whole; with `BASH_MAX_OUTPUT_LENGTH=2000` the same
   output became a "persisted-output" notice (the full output saved to a
-  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles.
+  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles. It also sets `API_TIMEOUT_MS` to 1800000 (30 minutes; S1405, adj 1008), above Claude Code's 600000 ms default, which a busy local server exceeded.
   A cloud Claude role gets `--disallowedTools` (six tools, five for a UI pass) and
   `--disable-slash-commands` (omitted for a UI pass), and no Bash cap
   (S382, adj 408, `roles.cloud-fixed-context`).
@@ -4549,7 +4555,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   context kills the whole group. The report is the report file, else the
   result text (`role.report-io`). The exit class is:
   - ok: exit 0, `subtype` `success`, `is_error` false, including denials.
-  - denied: not ok and `permission_denials` is non-empty.
+  - denied: not ok and `permission_denials` is non-empty. When every
+    reported denial is one of ork's approval-hook denials, the round is
+    classified by its result alone (and stderr, as for any unclassified
+    round), because a hook deny does not end the round (S1410, adj 1007).
   - connection: `api_error` is `connection_failed` (S329, adj 291).
   - out of credits: the result text (or, for a round that would be
     unclassified, stderr) contains `You've hit your 5-hour limit`

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1414,
+  "next_id": 1419,
   "preamble": "",
   "passes": [
     {
@@ -56099,7 +56099,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -57393,7 +57393,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d822df57-c051-4021-a60d-1b0f7af980cb",
+          "kind": "",
+          "text": "**2026-12-06** — Spec-ahead 2026-12-06: likely covered by S1106 (commit f73821d9, 2026-12-05), which adds the \"No decision log\" brief section (noAdjBody in internal/engine/speccheck.go) for projects without adj. Check the run date of the S08 spec check against that landing before speccing; retire if it predates it.",
+          "created_at": "2026-12-06T03:41:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -63210,10 +63225,25 @@
       "id": "S1351",
       "title": "Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28`",
       "short_title": "Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28`",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "338a5017-df64-4891-9e8e-2bbd14778685",
+          "kind": "",
+          "text": "**2026-12-06** — briefGrantPairs now cites its grant sites as internal/daemon/runner.go (claudeRunner.Run, writeTMP) and (claudeRunner.Run, writeDir), with no line numbers. The new TestBriefGrantSitesNameLiveCode fails when a cited path or identifier no longer exists, and the full suite passes (6398).",
+          "created_at": "2026-12-06T03:17:48Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -63231,7 +63261,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -64202,10 +64232,25 @@
       "id": "S1375",
       "title": "Add an `ork api config` case to the `api` CLI render fixture",
       "short_title": "Add an `ork api config` case to the `api` CLI render fixture",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "673dddf8-21bb-400a-8956-132982124271",
+          "kind": "",
+          "text": "**2026-12-06** — The api CLI render fixture now shows ork api config for a string, a list, the --json form and a refused key (exit 1, ork: message) after its four existing steps; docs list them as proposed (S1375); no product code changed.",
+          "created_at": "2026-12-06T03:26:10Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -64223,7 +64268,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -64991,7 +65036,7 @@
       "id": "S1400",
       "title": "Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds",
       "short_title": "Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -65001,6 +65046,20 @@
           "text": "**2026-12-05** — 2026-12-05 spec-ahead: not specced. Its target, the RebuildReleased state and the 'rebuild pending: hold released; restarts when no role runs' message, exists only in the uncommitted S1365 worktree (.worktrees/S1365, internal/daemon/build.go), not on main. Depends on S1365; spec against main after S1365 lands (fixture list in internal/tui/render_views_test.go and TestRenderRebuildFixturesShowTheStatusLine).",
           "created_at": "2026-12-05T23:37:32Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "c57fb86a-d755-468e-b68a-9b83107c60b1",
+          "kind": "",
+          "text": "**2026-12-06** — The TUI render fixture rebuild-released and the CLI render fixture status-rebuild-released show the daemon rebuild line after the drain hold limit, guarded by TestRenderRebuildFixturesShowTheStatusLine and TestRenderStatusRebuildReleasedFixture, and every fixture list (renderFixtureNames, cliRenderFixtureFiles, defaultRenderFixtureNames, the UI brief tests, docs/guide.md, docs/design.md) names them.",
+          "created_at": "2026-12-06T03:04:48Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -65027,7 +65086,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -65221,7 +65280,7 @@
       "id": "S1405",
       "title": "For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first.",
       "short_title": "For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -65231,6 +65290,20 @@
           "text": "**2026-12-06** — Specced for adj 1008 (roles.local-api-timeout) recommendation both. Not ready until adj 1008 is decided; drop the cap steps if it is decided timeout, the env step if cap-2, respec if measure-first.",
           "created_at": "2026-12-06T03:00:15Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9c282671-23df-433a-8025-a7ad8a88f90f",
+          "kind": "",
+          "text": "**2026-12-06** — claude-local roles get API_TIMEOUT_MS=1800000 (30 minutes), the shared local pool (LocalSlotCap) is 2 instead of 4, pool tests use LocalSlotCap, and docs and code comments say two slots and cite adj 1008; full suite green.",
+          "created_at": "2026-12-06T03:45:24Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -65257,7 +65330,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -65348,13 +65421,28 @@
       "id": "S1409",
       "title": "the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range",
       "short_title": "the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c0f90f5f-7c2b-41bb-9c29-d51c723c0060",
+          "kind": "",
+          "text": "**2026-12-06** — The two-dot git diff scan now skips a span whose revision words hold a command substitution, so `git diff $(git merge-base main HEAD) -- a.go` gives no finding; verified by three new TestTwoDotDiffFindings rows and a green full suite.",
+          "created_at": "2026-12-06T03:58:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -65368,15 +65456,15 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
-        "attempts": 0
+        "effort": 1,
+        "attempts": 1
       }
     },
     {
       "id": "S1410",
       "title": "A claude-local attempt whose only denials are ork's own corrective denials (Read cap, unbounded Read, extra-tab Edit, shell write; pretool.go deny reasons meant as guidance) should not be classified 'exit error: permission denied' and should not advance the vendor fallback chain to cloud. Classify it by the model's own result (ok / unclassified) or retry on claude-local, and keep fallback for real vendor failures (credits, timeouts after N tries).",
       "short_title": "A claude-local attempt whose only denials are ork's own corrective denials (Read cap, unbounded Read, extra-tab Edit, shell write; pretool.go deny reasons meant as guidance) should not be classified 'exit error: permission denied' and should not advance the vendor fallback chain to cloud. Classify it by the model's own result (ok / unclassified) or retry on claude-local, and keep fallback for real vendor failures (credits, timeouts after N tries).",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -65386,6 +65474,20 @@
           "text": "**2026-12-06** — Specced for adj 1007 (roles.local-corrective-denials) recommendation reclassify. Not ready until adj 1007 is decided; respec step 2 and its tests if it is decided retry-local or reason-only.",
           "created_at": "2026-12-06T02:59:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a769b48f-0f65-4556-91d0-d5bd0deaa856",
+          "kind": "",
+          "text": "**2026-12-06** — A Claude round that fails with only ork approval-hook denials is now classified by its result and stderr alone (unclassified with the result's first line, connection, or out of credits from the result text or stderr) instead of error \"permission denied\"; a round with any vendor-only denial or a stream-capped round stays an error exit, and the denials and approval count are still recorded.",
+          "created_at": "2026-12-06T03:20:05Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -65412,7 +65514,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -65497,6 +65599,176 @@
         "urgency": 2,
         "effort": null,
         "attempts": 0
+      }
+    },
+    {
+      "id": "S1414",
+      "title": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them",
+      "short_title": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1405",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-104ad03b",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1415",
+      "title": "when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief",
+      "short_title": "when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1410",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-97293360",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1416",
+      "title": "Unreached changes should count the slice's changed tests, not only its added ones",
+      "short_title": "Unreached changes should count the slice's changed tests, not only its added ones",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1405",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-50c48473",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1417",
+      "title": "Allow implementers a go run form for the worktree CLI (tool feedback adj 987)",
+      "short_title": "Allow implementers a go run form for the worktree CLI (tool feedback adj 987)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "6b6cab1c-fc41-4022-9a1a-679ff0879c75",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 1010 (launch.implementer-go-run) recommendation temp-home. Not ready until adj 1010 is decided; drop the env prefix if pinned, retire if keep.",
+          "created_at": "2026-12-06T03:39:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6ad4892f",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1418",
+      "title": "TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)",
+      "short_title": "TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)",
+      "status": "done",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "3e32c8ad-ac4a-40bc-9584-3af6a9782069",
+          "kind": "",
+          "text": "**2026-12-06** — TestRenderTUIViews writes NAME-WxH.txt at the widest height-24 width where the rebuild notice is cut for the three rebuild fixtures (37, 54 and 78 wide), once even when -render-size names it; docs and changelog updated; the UI pass found nothing to fix; full suite 6403 passed, 0 failed.",
+          "created_at": "2026-12-06T04:00:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1400",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1a25f8b0",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 1
       }
     }
   ],
