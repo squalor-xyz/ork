@@ -64950,9 +64950,7 @@
       "short_title": "Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds",
       "status": "open",
       "has_slice": true,
-      "depends_on": [
-        "S1365"
-      ],
+      "depends_on": [],
       "note_records": [
         {
           "id": "82ff8b88-57b2-4964-85bc-bd5b3182948d",
@@ -65025,9 +65023,7 @@
       "short_title": "Rewrap the two changed design.md Drain lines",
       "status": "open",
       "has_slice": true,
-      "depends_on": [
-        "S1365"
-      ],
+      "depends_on": [],
       "note_records": [
         {
           "id": "c2f40641-07ba-48d8-bfe7-3dc871ee8eb4",
