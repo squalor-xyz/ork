@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1418 items · — 268 · done 808 · retired 342
+1418 items · — 267 · done 809 · retired 342
 
 ## v1.4
 
@@ -181,7 +181,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 127 | [S1176](slices/S1176.md) | allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer |  | - |  | discovered from S1020 | — |
 | 128 | [S1177](slices/S1177.md) | list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says "pending" can be checked against the outcome without adj show |  | - |  | discovered from S1099 | — |
 | 129 | [S1178](slices/S1178.md) | when a slice adds entries to cliRenderFixtureFiles, have the spec-check brief check each listed path against the rule in TestCLIRenderFixtureFilesCoverEveryFixture (non-test .go directly under internal/cli) |  | - |  | discovered from S1100 | — |
-| 130 | [S1179](slices/S1179.md) | include every moved Files anchor in "Files anchors moved after the spec", not only the first range of a line | S | 1 |  | discovered from S1100 | — |
+| 130 | [S1179](slices/S1179.md) | include every moved Files anchor in "Files anchors moved after the spec", not only the first range of a line | S | 1 |  | discovered from S1100 | done |
 | 131 | [S1180](slices/S1180.md) | in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests |  | - |  | discovered from S1100 | — |
 | 132 | [S1181](slices/S1181.md) | allow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK |  | - |  |  | — |
 | 133 | [S1182](slices/S1182.md) | when the brief lists "Files changed after the spec", also flag Files line anchors whose cited symbol moved in those commits, so stale ranges show up without a manual read |  | - |  |  | — |

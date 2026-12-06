@@ -55,13 +55,27 @@ func TestAnchorDriftFindings(t *testing.T) {
 			"- `a/x.go:722`: commits since the Files section was written changed lines in this range; read it again."}},
 		{"up", "- `a/x.go:50-55`", "@@ -10,4 +10 @@", []string{"- `a/x.go:50-55` is now `a/x.go:47-52` (moved up 3 lines since the Files section was written)."}},
 		{"single", "- `a/x.go:50`", "@@ -10,0 +11,3 @@", []string{"- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written)."}},
-		{"list markers and first anchor", "prose `a/x.go:50`\n  * `a/x.go:50` then `a/x.go:60`\n+ `a/x.go:50`", "@@ -10,0 +11,3 @@", []string{"- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written).", "- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written)."}},
+		{"list markers and every anchor", "prose `a/x.go:50`\n  * `a/x.go:50` then `a/x.go:60`\n+ `a/x.go:50`", "@@ -10,0 +11,3 @@", []string{"- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written).", "- `a/x.go:60` is now `a/x.go:63` (moved down 3 lines since the Files section was written).", "- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written)."}},
+		{"two anchors, second moved", "- `a/x.go:257-261` (`Cap`), `a/x.go:360-363` (`GlobalCap`; read only)", "@@ -300,0 +301,15 @@", []string{"- `a/x.go:360-363` is now `a/x.go:375-378` (moved down 15 lines since the Files section was written)."}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := anchorDriftFindings(tc.files, map[string]string{"a/x.go": tc.diff}, nil); !reflect.DeepEqual(got, tc.want) {
 				t.Fatalf("findings = %q; want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+// S1179: each anchor's note runs from its end to the next anchor on the line.
+func TestAnchorDriftFindingsSplitsTheNotePerAnchor(t *testing.T) {
+	var notes []string
+	lookup := func(path, note string) (string, string, int, int, bool) {
+		notes = append(notes, note)
+		return "", "", 0, 0, false
+	}
+	anchorDriftFindings("- `a/x.go:50-55` (`F`), `a/x.go:60` (`G`)", map[string]string{"a/x.go": "@@ -10,0 +11,3 @@"}, lookup)
+	if want := []string{" (`F`), ", " (`G`)"}; !reflect.DeepEqual(notes, want) {
+		t.Fatalf("notes = %q; want %q", notes, want)
 	}
 }
 
@@ -112,6 +126,26 @@ func TestFileAnchorDriftNamesTheTarget(t *testing.T) {
 	})
 	got := fileAnchorDrift(context.Background(), h.deps, root, item, "- `internal/x.go:50-55` (`F`)")
 	want := "- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it."
+	if !reflect.DeepEqual(got, []string{want}) {
+		t.Fatalf("findings = %q; want %q", got, want)
+	}
+}
+
+// S1179: every path anchored on a Files line gets its diff read.
+func TestFileAnchorDriftReadsEveryAnchorPath(t *testing.T) {
+	var root string
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			root = W
+			routes := driftRoutes(t, W, item, "base1", "", 0)
+			if err := os.WriteFile(filepath.Join(W, "internal/y.go"), []byte("package x\n"), 0644); err != nil {
+				t.Fatal(err)
+			}
+			return append(routes, clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "base1", "HEAD", "--", "internal/y.go"}, Stdout: "@@ -10,0 +11,3 @@"})
+		}
+	})
+	got := fileAnchorDrift(context.Background(), h.deps, root, item, "- `internal/x.go:50` (`F`), `internal/y.go:50`")
+	want := "- `internal/y.go:50` is now `internal/y.go:53` (moved down 3 lines since the Files section was written)."
 	if !reflect.DeepEqual(got, []string{want}) {
 		t.Fatalf("findings = %q; want %q", got, want)
 	}
