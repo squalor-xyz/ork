@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1461,
+  "next_id": 1463,
   "preamble": "",
   "passes": [
     {
@@ -66706,7 +66706,7 @@
       "id": "S1431",
       "title": "Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle`",
       "short_title": "Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle`",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -66716,6 +66716,20 @@
           "text": "**2026-12-06** — Specced 2026-12-06 (spec-ahead refill); no open adj ask.",
           "created_at": "2026-12-06T21:01:49Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3dca3a7c-e734-418a-aa43-d551c4b2bf1d",
+          "kind": "",
+          "text": "**2026-12-06** — Added the projects-show CLI render fixture and a projects-set step with --env-line and --ref-bundle, with no product output change; the full suite passes (6480 passed, 0 failed, 1 skipped).",
+          "created_at": "2026-12-06T21:28:06Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -66742,7 +66756,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -67654,6 +67668,77 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-909b835a",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1461",
+      "title": "at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence",
+      "short_title": "at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1456",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-48306e56",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1462",
+      "title": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture",
+      "short_title": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "ad730853-6b9a-4711-9f4e-9ca15d0cdc38",
+          "kind": "",
+          "text": "**2026-12-06** — possible duplicate of S1459",
+          "created_at": "2026-12-06T21:17:12Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1431",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-716b2d90",
         "pass": "v1.4",
         "group": "",
         "reason": "",

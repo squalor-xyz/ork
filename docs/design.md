@@ -1017,7 +1017,9 @@ slice.
     `status-summary-long.txt`, `show.txt` and `help.txt` using existing
     CLI fixtures, without editing the tree. `-render-fixture NAME[,NAME...]`
     writes only `NAME.txt` for each name: those five and `projects-set`,
-    `projects-set-refusals`, `wave-start`, `status-queued-held`,
+    `projects-set-refusals`, `projects-show` (*proposed*, S1431: `ork
+    projects show` with environment lines, a ref bundle, permissions and a
+    masked vendor key), `wave-start`, `status-queued-held`,
     `status-engine`, `summary-real`, `projects-setup`, `fake-reply`,
     `matrix-copy-preview`, `matrix-copy-ask`, `matrix-copy-stale-preview`,
     `wave-start-finding` (a wave start with `--yes` that holds one item on a
