@@ -1,0 +1,39 @@
+{
+  "id": "S1463",
+  "title": "Set CLAUDE_STREAM_IDLE_TIMEOUT_MS (up to 1800000; default 300000) in the claude-local role env beside the API_TIMEOUT_MS that S1405 sets, so a local turn whose first token takes over 5 minutes (long prompt on a shared model server) is not killed as 'No data arrived for more than 5 minutes'. Keep the S1405 claudeEnv replace-inherited-value rule.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Claude (orchestrator) filed this with ork feedback as tool feedback (friction) on ork in ork run ork-20261206-210312-66beb715, project ork, item :\n\nSet CLAUDE_STREAM_IDLE_TIMEOUT_MS (up to 1800000; default 300000) in the claude-local role env beside the API_TIMEOUT_MS that S1405 sets, so a local turn whose first token takes over 5 minutes (long prompt on a shared model server) is not killed as 'No data arrived for more than 5 minutes'. Keep the S1405 claudeEnv replace-inherited-value rule.\n\nEvidence: 2026-12-06 17:11 ET: S1432 (ork-20261206-210312-66beb715) and S1457 (ork-20261206-210415-5f645094), both claude-local qwen3.6-35b-a3b, exited unclassified in the same minute after about an hour with no code diff in either worktree: 'Request timed out. No data arrived for more than 5 minutes ... set CLAUDE_STREAM_IDLE_TIMEOUT_MS above the limit in force (300000 by default, up to 1800000)'. Earlier on 2026-12-06 S1275 (ork-20261206-141556-a2e7c84b) stopped with the same text at 11:40 ET. S1405 (landed) set only API_TIMEOUT_MS."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
