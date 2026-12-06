@@ -157,16 +157,35 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		return a.apiTests(ctx, o, root, testRun, testCount, pos, testCIPath)
 	}
 	note := a.codemapStaleNote(ctx, root)
+	getenv := a.Getenv
+	if getenv == nil {
+		getenv = os.Getenv
+	}
+	refsDir := getenv(refsDirEnv)
 	var doc any
 	var text string
 	var code int
 	switch sub {
 	case "outline":
-		doc, text, code = codemap.OutlineValue(root, pos[0], outlineMatch...)
+		// With the refs dir as root, `shown` makes the printed path absolute
+		// (adj 1023); under the worktree it stays "" and the path stays relative.
+		base, shown := root, ""
+		if refsAPIRoot(refsDir, pos[:1]) {
+			base, shown = refsDir, refsDir
+		}
+		doc, text, code = codemap.OutlineValueShown(base, shown, pos[0], outlineMatch...)
 	case "sym":
-		doc, text, code = codemap.SymValue(root, pos[0], pos[1:])
+		base, shown := root, ""
+		if refsAPIRoot(refsDir, pos[1:]) {
+			base, shown = refsDir, refsDir
+		}
+		doc, text, code = codemap.SymValueShown(base, shown, pos[0], pos[1:])
 	case "refs":
-		doc, text, code = codemap.RefsValue(root, pos[0], pos[1:], match)
+		base, shown := root, ""
+		if refsAPIRoot(refsDir, pos[1:]) {
+			base, shown = refsDir, refsDir
+		}
+		doc, text, code = codemap.RefsValueShown(base, shown, pos[0], pos[1:], match)
 	default:
 		raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, pos[0])
 		if err != nil {
@@ -187,6 +206,48 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	fmt.Fprint(o.stdout, text)
 	return code
+}
+
+// refsDirEnv names the run's refs dir. ork sets it for a Claude round that has
+// one (S1111, adj 988); the daemon declares the same name.
+const refsDirEnv = "ORK_REFS_DIR"
+
+// refsAPIRoot reports whether `ork api outline`, `sym` or `refs` may read paths
+// with refsDir as the root instead of the current directory (S1111, adj 988).
+// It is true only when refsDir is an absolute, clean path to a directory, paths
+// is not empty and every path is absolute and, once refsDir has its symlinks
+// resolved and the path is cleaned, lies under refsDir. A symlink inside the
+// refs dir that leaves it is refused later, by codemap.
+func refsAPIRoot(refsDir string, paths []string) bool {
+	if refsDir == "" || !filepath.IsAbs(refsDir) || refsDir != filepath.Clean(refsDir) || len(paths) == 0 {
+		return false
+	}
+	if st, err := os.Stat(refsDir); err != nil || !st.IsDir() {
+		return false
+	}
+	resolved, err := filepath.EvalSymlinks(refsDir)
+	if err != nil {
+		return false
+	}
+	for _, p := range paths {
+		if !filepath.IsAbs(p) {
+			return false
+		}
+		if !refsUnder(refsDir, p) && !refsUnder(resolved, p) {
+			return false
+		}
+	}
+	return true
+}
+
+// refsUnder reports whether the cleaned path lies under root, as codemap's
+// inside does.
+func refsUnder(root, path string) bool {
+	rel, err := filepath.Rel(root, filepath.Clean(path))
+	if err != nil {
+		return false
+	}
+	return rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 // codemapStaleNote is the note `ork api outline`, `sym`, `refs` and `files`

@@ -168,6 +168,97 @@ func TestRoundPassesRefsDirOnlyWhenStaged(t *testing.T) {
 	}
 }
 
+// S1420 (adj 1014, roles.reference-bundle): New copies the project's ref bundle
+// into the run's refs dir, read-only and flat under the base names; the
+// implementer and reviewer briefs name the files beside one staged by hand.
+func TestLaunchCopiesTheRefBundle(t *testing.T) {
+	h := newHarness(t)
+	src := t.TempDir()
+	a, b := filepath.Join(src, "cli_track.py"), filepath.Join(src, "errors.py")
+	if err := os.WriteFile(a, []byte("x = 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(b, []byte("class StateError(Exception): pass\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h.cfg.Project.RefBundle = []string{a, b}
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := e.Snapshot().ID
+	refs := runrec.RunRefsDir(filepath.Dir(h.store.Dir), id)
+	for path, want := range map[string]string{filepath.Join(refs, "cli_track.py"): "x = 1\n", filepath.Join(refs, "errors.py"): "class StateError(Exception): pass\n"} {
+		got, err := os.ReadFile(path)
+		if err != nil || string(got) != want {
+			t.Fatalf("%s: %q, %v, want %q", path, got, err, want)
+		}
+		if info, _ := os.Stat(path); info.Mode().Perm() != 0o444 {
+			t.Errorf("%s mode %v, want 0444", path, info.Mode().Perm())
+		}
+	}
+
+	seen := map[string]bool{}
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role != RoleImplementer && req.Role != RoleReviewer {
+			return Result{}, nil
+		}
+		seen[req.Role] = true
+		if req.RefsDir != refs {
+			t.Errorf("%s RefsDir %q, want %q", req.Role, req.RefsDir, refs)
+		}
+		names := []string{filepath.Join(refs, "cli_track.py"), filepath.Join(refs, "errors.py")}
+		if req.Role == RoleImplementer {
+			staged := filepath.Join(refs, "python-ref", "src")
+			if err := os.MkdirAll(staged, 0o700); err != nil {
+				t.Error(err)
+			}
+			if err := os.WriteFile(filepath.Join(staged, "ids.py"), []byte("y = 2\n"), 0o600); err != nil {
+				t.Error(err)
+			}
+		} else {
+			names = append(names, filepath.Join(refs, "python-ref", "src", "ids.py"))
+		}
+		if !strings.Contains(req.Brief, "## Reference copies") {
+			t.Errorf("%s brief has no Reference copies section", req.Role)
+		}
+		for _, name := range names {
+			if !strings.Contains(req.Brief, "- "+name+"\n") {
+				t.Errorf("%s brief does not name %s", req.Role, name)
+			}
+		}
+		return Result{}, nil
+	}
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	if !seen[RoleImplementer] || !seen[RoleReviewer] {
+		t.Fatalf("roles run: %v", seen)
+	}
+}
+
+func TestLaunchFailsWhenARefBundleFileIsMissing(t *testing.T) {
+	h := newHarness(t)
+	src := t.TempDir()
+	ok, missing := filepath.Join(src, "errors.py"), filepath.Join(src, "gone.py")
+	if err := os.WriteFile(ok, []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h.cfg.Project.RefBundle = []string{ok, missing}
+	_, err := New(context.Background(), h.deps, h.cfg)
+	if err == nil || !strings.Contains(err.Error(), missing) {
+		t.Fatalf("New: %v, want an error naming %s", err, missing)
+	}
+	runs, lerr := h.store.List()
+	if lerr != nil || len(runs) != 0 {
+		t.Fatalf("store holds %d runs (%v), want none", len(runs), lerr)
+	}
+	if _, serr := os.Stat(runrec.RunRefsDir(filepath.Dir(h.store.Dir), "ork-20261019-161200-a1b2")); serr == nil {
+		t.Error("a refs dir was created")
+	}
+}
+
 func TestApprovalDenialTimeoutFallback(t *testing.T) {
 	for _, tc := range []struct {
 		name                     string
@@ -2251,6 +2342,108 @@ func TestClaudeLocalRoundNeverResumes(t *testing.T) {
 			}
 		})
 	}
+}
+
+// S1417 (adj 1010, temp-home): the implementer round of a go-preset project
+// gets the one go run entry, with its own worktree and process TMPDIR, in the
+// runner's allowlist and in its brief. The read-only reviewer gets none.
+func TestImplementerRoundGetsGoRunEntry(t *testing.T) {
+	h := newHarness(t)
+	h.start()
+	var impl, rev *Request
+	reqs := h.runner.requests()
+	for i := range reqs {
+		switch reqs[i].Role {
+		case RoleImplementer:
+			if impl == nil {
+				impl = &reqs[i]
+			}
+		case RoleReviewer:
+			if rev == nil {
+				rev = &reqs[i]
+			}
+		}
+	}
+	if impl == nil || rev == nil {
+		t.Fatalf("roles run: %v", h.runner.roles())
+	}
+	want := ImplementerGoRun(impl.Worktree, impl.TMPDir)
+	if len(want) != 1 {
+		t.Fatalf("no go run entry for %q and %q", impl.Worktree, impl.TMPDir)
+	}
+	if n := strings.Count(strings.Join(impl.Allowlist, "\n"), want[0]); n != 1 {
+		t.Errorf("implementer allowlist holds %q %d times: %q", want[0], n, impl.Allowlist)
+	}
+	if !strings.Contains(impl.Brief, want[0]) {
+		t.Errorf("implementer brief does not list %q", want[0])
+	}
+	// The entry names the role's own TMPDIR, so the reviewer's would differ from
+	// the implementer's: check its own entry, and any go run entry at all.
+	revEntry := ImplementerGoRun(rev.Worktree, rev.TMPDir)
+	if len(revEntry) != 1 || revEntry[0] == want[0] {
+		t.Fatalf("the reviewer's own entry %q proves nothing against %q", revEntry, want)
+	}
+	for _, entry := range rev.Allowlist {
+		if strings.Contains(entry, " run ./cmd/") {
+			t.Errorf("the reviewer's allowlist holds a go run entry: %q", entry)
+		}
+	}
+	if strings.Contains(rev.Brief, revEntry[0]) || strings.Contains(rev.Brief, want[0]) {
+		t.Errorf("the reviewer brief lists a go run entry")
+	}
+}
+
+// The entry goes to an implementer or a part that holds the go preset's pinned
+// test entry, and to no other role or list (S1417, step 3).
+func TestWithGoRunGrantsOnlyTheGoPresetRoles(t *testing.T) {
+	goList := PinGitC(DefaultImplementerAllowlist(""), "/w")
+	entry := ImplementerGoRun("/w", "/t")[0]
+	for _, tc := range []struct {
+		name string
+		perm Permission
+		role string
+		want bool
+	}{
+		{"implementer", Permission{Allow: goList}, RoleImplementer, true},
+		{"part", Permission{Allow: goList}, RolePart, true},
+		{"reviewer", Permission{Allow: goList}, RoleReviewer, false},
+		{"read-only implementer", Permission{ReadOnly: true, Allow: goList}, RoleImplementer, false},
+		{"custom list without go test", Permission{Allow: []string{"Read", "Bash(make test*)"}}, RoleImplementer, false},
+		{"python preset", Permission{Allow: PinGitC(mustPreset(t, "python"), "/w")}, RoleImplementer, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// The input has spare capacity, so an append that shares its backing
+			// array writes into the slot after its last entry.
+			tc.perm.Allow = slices.Grow(slices.Clone(tc.perm.Allow), 2)
+			before := slices.Clone(tc.perm.Allow)
+			got := withGoRun(tc.perm, tc.role, "/w", "/t")
+			if spare := tc.perm.Allow[:len(before)+1][len(before)]; spare != "" {
+				t.Errorf("the append wrote %q into the input's backing array", spare)
+			}
+			if has := slices.Contains(got.Allow, entry); has != tc.want {
+				t.Errorf("holds the entry = %v, want %v: %q", has, tc.want, got.Allow)
+			}
+			if !tc.want && !slices.Equal(got.Allow, before) {
+				t.Errorf("allowlist changed: %q", got.Allow)
+			}
+			if !slices.Equal(tc.perm.Allow, before) {
+				t.Errorf("the input allowlist was changed: %q", tc.perm.Allow)
+			}
+		})
+	}
+	// An unsafe path adds nothing.
+	if got := withGoRun(Permission{Allow: goList}, RoleImplementer, "/w", "/a b"); !slices.Equal(got.Allow, goList) {
+		t.Errorf("unsafe temp dir changed the list: %q", got.Allow)
+	}
+}
+
+func mustPreset(t *testing.T, name string) []string {
+	t.Helper()
+	list, err := ImplementerPreset(name, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return list
 }
 
 // S1244: the same histories on a cloud row resume the stored session (adj 26).

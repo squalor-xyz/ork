@@ -13685,3 +13685,113 @@
 {"when": "2026-12-06T13:30:21Z", "item": "S1237", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-06T15:15:11Z", "item": "S1237", "action": "note", "from": "", "to": "", "note": "While idle, Cache.Get reads a part again before answering wh", "by": "Jon Robbins"}
 {"when": "2026-12-06T15:15:11Z", "item": "S1237", "action": "status", "from": "started", "to": "done", "note": "While idle, Cache.Get reads a part again before answering when the held value is an interval old or more, and a Get during that read joins it and returns the new value; the review findings are fixed and the full suite, vet and gofmt are clean.", "by": "Jon Robbins"}
+{"when": "2026-12-06T13:30:39Z", "item": "S1420", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:24:17Z", "item": "S1420", "action": "note", "from": "", "to": "", "note": "`ork projects set NAME --ref-bundle PATH...` stores `ref_bun", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:24:18Z", "item": "S1420", "action": "status", "from": "started", "to": "done", "note": "`ork projects set NAME --ref-bundle PATH...` stores `ref_bundle` in projects.json (validated, existing regular files, distinct base names), `projects show` lists it, and `engine.New` copies the files read-only (0444) into each run's refs dir at launch, failing the launch with no run record when a file cannot be read; the `projects set` help paragraph is rewrapped so no line ends early; full suite and gofmt are green.", "by": "Jon Robbins"}
+{"when": "2026-12-06T13:32:00Z", "item": "S1421", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:21:37Z", "item": "S1421", "action": "note", "from": "", "to": "", "note": "ork records the worktree as a git tree (roles[].start_tree) ", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:21:38Z", "item": "S1421", "action": "status", "from": "started", "to": "done", "note": "ork records the worktree as a git tree (roles[].start_tree) at the start of each implementer fix round, and the reviewer and gate get Fix round overlays that revert only that round's change; a retry of the same round keeps the first attempt's tree; full suite green (6422 passed, 0 failed).", "by": "Jon Robbins"}
+{"when": "2026-12-06T13:48:11Z", "item": "S1430", "action": "add", "from": "", "to": "open", "note": "when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys"}
+{"when": "2026-12-06T13:48:12Z", "item": "S1430", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:55:18Z", "item": "S1431", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle`"}
+{"when": "2026-12-06T13:55:19Z", "item": "S1431", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:55:19Z", "item": "S1431", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T13:55:20Z", "item": "S1432", "action": "add", "from": "", "to": "open", "note": "List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis"}
+{"when": "2026-12-06T13:55:20Z", "item": "S1432", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:55:21Z", "item": "S1432", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-06T14:09:35Z", "item": "S863", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:09:35Z", "item": "S1270", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:09:35Z", "item": "S1283", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:09:36Z", "item": "S1284", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:09:36Z", "item": "S1030", "action": "retire", "from": "open", "to": "retired", "note": "adj 990 (spec.stale-rejection-tests) decided drop by Jon Robbins 2026-12-06: go test ./... in every Check already turns such a test red"}
+{"when": "2026-12-06T14:09:40Z", "item": "S1433", "action": "add", "from": "", "to": "open", "note": "Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018)"}
+{"when": "2026-12-06T14:09:41Z", "item": "S1433", "action": "note", "from": "", "to": "", "note": "Filed from adj 1018 (tool-feedback.ork-5e122cbd), decided fi", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:10:51Z", "item": "S1250", "action": "note", "from": "", "to": "", "note": "adj 974 (roles.allowlist-trailing-redirect) decided all-role", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:11:18Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:11:18Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:11:18Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:11:18Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:11:19Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:11:19Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:11:19Z", "item": "S1275", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-06T14:11:22Z", "item": "S1275", "action": "note", "from": "", "to": "", "note": "Specced for adj 975 (roles.local-git-status-fail) decided pa", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:11:56Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:11:56Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:11:56Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:11:57Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:11:57Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:11:57Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:11:57Z", "item": "S1283", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T14:11:58Z", "item": "S1283", "action": "note", "from": "", "to": "", "note": "Specced for adj 976 (review.js-syntax-check) decided go-test", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:12:14Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:12:15Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:12:15Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:12:15Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:12:15Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:12:16Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:12:16Z", "item": "S1111", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-06T14:12:16Z", "item": "S1111", "action": "note", "from": "", "to": "", "note": "Specced for adj 988 (roles.api-outline-refs) decided env, 20", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:12:17Z", "item": "S1321", "action": "note", "from": "", "to": "", "note": "Duplicate of S1111, specced 2026-12-06 for adj 988 (env): or", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:12:34Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:12:34Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:12:34Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:12:35Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:12:35Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:12:35Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:12:36Z", "item": "S1284", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-06T14:12:36Z", "item": "S1284", "action": "note", "from": "", "to": "", "note": "Specced for adj 977 (ui.pass-dashboard-render) decided text,", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:13:04Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:13:05Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:13:05Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:13:05Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:13:06Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:13:06Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:13:06Z", "item": "S1061", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T14:13:07Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:13:07Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:13:07Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:13:07Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:13:08Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:13:08Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:13:08Z", "item": "S1197", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-06T14:13:09Z", "item": "S1061", "action": "note", "from": "", "to": "", "note": "Specced for adj 989 (spec.cited-fixture-ids) decided backtic", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:13:09Z", "item": "S1197", "action": "note", "from": "", "to": "", "note": "Specced for adj 979 (checks.slicer-from-worktree) decided bo", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:13:43Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:13:43Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:13:43Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:13:43Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:13:44Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:13:44Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:13:44Z", "item": "S863", "action": "set", "from": "", "to": "", "note": "importance 3→2"}
+{"when": "2026-12-06T14:13:45Z", "item": "S863", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 972 (wave.spec-ahead-trigger) dec", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:13:56Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:13:56Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:13:56Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:13:56Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:13:57Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:13:57Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:13:58Z", "item": "S1270", "action": "set", "from": "", "to": "", "note": "size -→M; importance 2→1; urgency 2→1; effort -→2"}
+{"when": "2026-12-06T14:13:58Z", "item": "S1270", "action": "note", "from": "", "to": "", "note": "Specced for adj 978 (overlays.fast-fake-subprocess-test) dec", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:15:20Z", "item": "S1434", "action": "add", "from": "", "to": "open", "note": "The Reference copies brief text should not say the owner staged the copies."}
+{"when": "2026-12-06T14:15:20Z", "item": "S1434", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:15:21Z", "item": "S1434", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T14:20:18Z", "item": "S1435", "action": "add", "from": "", "to": "open", "note": "Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief"}
+{"when": "2026-12-06T14:20:18Z", "item": "S1435", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:21:35Z", "item": "S1436", "action": "add", "from": "", "to": "open", "note": "in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch"}
+{"when": "2026-12-06T14:21:36Z", "item": "S1436", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:26:41Z", "item": "S1111", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T15:09:55Z", "item": "S1111", "action": "note", "from": "", "to": "", "note": "ork api outline, sym and refs print the absolute path for a ", "by": "Jon Robbins"}
+{"when": "2026-12-06T15:09:55Z", "item": "S1111", "action": "status", "from": "started", "to": "done", "note": "ork api outline, sym and refs print the absolute path for a file under the refs dir named in ORK_REFS_DIR (adj 1023) and keep relative worktree paths; tests, brief and docs/design.md say so; full suite 6433 passed, 0 failed.", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:22:13Z", "item": "S1417", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:35:43Z", "item": "S1417", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:50:41Z", "item": "S1417", "action": "note", "from": "", "to": "", "note": "An implementer or part round of a go-preset project gets one", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:50:41Z", "item": "S1417", "action": "status", "from": "started", "to": "done", "note": "An implementer or part round of a go-preset project gets one extra allowlist entry, Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/*), for its own worktree and process TMPDIR, and its brief lists it (S1417, adj 1010 temp-home); the claude-local hook allows that form, still asks without the prefix, and still denies a redirect and an outside HOME; no go build form was added.", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:35:24Z", "item": "S1437", "action": "add", "from": "", "to": "open", "note": "When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022)"}
+{"when": "2026-12-06T14:44:02Z", "item": "S1438", "action": "add", "from": "", "to": "open", "note": "flag a comment block that appears twice in a row around one added line in the diff"}
+{"when": "2026-12-06T14:44:02Z", "item": "S1438", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:55:20Z", "item": "S1439", "action": "add", "from": "", "to": "open", "note": "Restate the design.md S1417 sentence as decided rather than *Proposed*"}
+{"when": "2026-12-06T14:55:21Z", "item": "S1439", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:55:22Z", "item": "S1439", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T15:05:18Z", "item": "S1440", "action": "add", "from": "", "to": "open", "note": "allow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run"}
+{"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1112, S1241", "by": "Jon Robbins"}

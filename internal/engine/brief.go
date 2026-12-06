@@ -304,7 +304,7 @@ func BuildBrief(in BriefInput) (string, error) {
 		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory and your report path.%s\n\n", in.Worktree, refsWords)
 	}
 	if refs {
-		fmt.Fprintf(&b, "## Reference copies\n\nThe owner staged read-only copies of reference source for this run in `%s` (adj 959). Read them there, with Read, Grep or Glob and the absolute path. Do not read the original files in sibling repositories: the sandbox denies those paths. Do not copy them into the worktree. Files:\n\n", in.RefsDir)
+		fmt.Fprintf(&b, "## Reference copies\n\nThe owner staged read-only copies of reference source for this run in `%s` (adj 959). Read them there, with Read, Grep or Glob and the absolute path, or with ork api outline, sym and refs and the absolute path (adj 988); they print the absolute path of each file there (adj 1023). Do not read the original files in sibling repositories: the sandbox denies those paths. Do not copy them into the worktree. Files:\n\n", in.RefsDir)
 		for i, f := range in.RefFiles {
 			if i == maxRefFiles {
 				fmt.Fprintf(&b, "- ... and %d more\n", len(in.RefFiles)-maxRefFiles)

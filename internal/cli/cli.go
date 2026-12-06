@@ -294,7 +294,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               [--build CMD] [--auto-rebuild on|off] [--dry-run]
                               [--check-minutes N]
                               [--cap N] [--budget-minutes N] [--budget-tokens N]
-                              [--env-line LINE]... [--preset go|python]
+                              [--env-line LINE]... [--ref-bundle PATH]...
+                              [--preset go|python]
                               [--permission ROLE=read-only|ROLE=]...
                               [--allow ROLE=PATTERN]... [--replace-allow]
                               [--vendor-env VENDOR:KEY=VALUE]...
@@ -309,18 +310,22 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               (a listed row also leaves those chains; empty
                               restores the rule defaults); --env-line
                               repeats to give the whole list, and one empty
-                              --env-line clears it; --preset sets the
-                              implementer's full allowlist for a language,
-                              with the check command's pattern; --allow adds
-                              a pattern to the role's list (the default list
-                              when it has none) and --replace-allow makes the
-                              call's patterns the whole list; a role or a
-                              vendor key changes alone; --unset-vendor-env
-                              removes a key and an empty --vendor-env value
-                              is kept; --check and --round-check are refused
-                              when the command cannot run in the project's
-                              folder (first word not found, a named file
-                              missing) unless --no-verify, which ork remembers
+                              --env-line clears it; --ref-bundle repeats to
+                              give the reference files copied read-only into
+                              every run's refs dir at launch (absolute paths,
+                              distinct base names), and one empty --ref-bundle
+                              clears it; --preset sets the implementer's full
+                              allowlist for a language, with the check
+                              command's pattern; --allow adds a pattern to the
+                              role's list (the default list when it has none)
+                              and --replace-allow makes the call's patterns
+                              the whole list; a role or a vendor key changes
+                              alone; --unset-vendor-env removes a key and an
+                              empty --vendor-env value is kept; --check and
+                              --round-check are refused when the command
+                              cannot run in the project's folder (first word
+                              not found, a named file missing) unless
+                              --no-verify, which ork remembers
                               for the project; --bell sets the terminal bell
                               for the project, and the TUI reads it at start;
                               --auto-land is on unless set off: ork then
@@ -334,8 +339,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               and restarts itself; a failed build keeps the old
                               daemon;
                               while runs are unfinished only --cap, --bell,
-                              --notify, --file-later, the budgets and the
-                              worktree and branch patterns may change;
+                              --notify, --file-later, --ref-bundle, the
+                              budgets and the worktree and branch patterns may
+                              change;
                               --dry-run runs every check and shows the change
                               without saving
   ork settings show           show global_cap and daemon_idle_minutes, stored

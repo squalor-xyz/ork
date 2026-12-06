@@ -137,6 +137,51 @@ func ReviewerTempCopies(worktree, tmpDir string) []string {
 	return []string{"Bash(cp " + worktree + "/* " + tmpDir + ")"}
 }
 
+// ImplementerGoRun lets an implementer or a part of a go-preset project run its
+// worktree's CLI with `go run ./cmd/NAME ARGS` (S1417, adj 987, adj 1010,
+// launch.implementer-go-run, written for the owner's choice temp-home). It is
+// one entry. The command starts with HOME, XDG_CONFIG_HOME and XDG_STATE_HOME
+// set to the role's process temp dir, then `go -C WORKTREE run ./cmd/`, so a
+// run without the prefix, a run in another tree and a go build form do not
+// match.
+//
+// go run builds in Go's own temp dir and writes nothing itself. The env prefix
+// keeps the CLI's own state (a config or state file it keeps under HOME or the
+// XDG dirs) in the role temp dir, not in the owner's. The `*` admits only the
+// tail of the package path and the program's arguments, because go flags must
+// come before the package. go build stays out: every form of it writes a file
+// (`-o` names one, and `go build ./...` in a module whose only package is main
+// writes the binary into the module dir), and go vet already compiles every
+// package (adj 1010).
+//
+// Residual risk: a program argument with a relative path writes inside the
+// worktree, as an implementer's Edit may. Unsafe paths grant nothing. Each call
+// returns its own slice.
+func ImplementerGoRun(worktree, tmpDir string) []string {
+	for _, p := range []string{worktree, tmpDir} {
+		if !filepath.IsAbs(p) || filepath.Clean(p) != p || ShellWord(p) != p {
+			return nil
+		}
+	}
+	return []string{"Bash(HOME=" + tmpDir + " XDG_CONFIG_HOME=" + tmpDir + " XDG_STATE_HOME=" + tmpDir + " go -C " + worktree + " run ./cmd/*)"}
+}
+
+// withGoRun adds the ImplementerGoRun entry to the permission of an implementer
+// or a part whose allowlist holds the go preset's pinned test entry, the mark of
+// the go preset (S1417). Any other role, a read-only permission and a list
+// without that entry (a python preset or a custom list) come back as they were.
+// It never changes the list it is given.
+func withGoRun(perm Permission, role, worktree, tmpDir string) Permission {
+	if perm.ReadOnly || (role != RoleImplementer && role != RolePart) {
+		return perm
+	}
+	if !slices.Contains(perm.Allow, "Bash(go -C "+worktree+" test*)") {
+		return perm
+	}
+	perm.Allow = append(slices.Clone(perm.Allow), ImplementerGoRun(worktree, tmpDir)...)
+	return perm
+}
+
 // gitCTemplate and goCTemplate start entries whose `*` stands for the worktree
 // (S586, S595). The mid-pattern `*` also spans the subcommand: for example,
 // Bash(git -C * show*) matches `git -C /w commit -m show`, and

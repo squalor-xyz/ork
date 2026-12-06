@@ -81,6 +81,149 @@ func TestAPIOutlineJSON(t *testing.T) {
 	golden(t, "cli-api-outline.json", stdout)
 }
 
+// apiRefsFixture is apiFixture plus a refs dir that holds python-ref/ids.py and
+// lib/lib.go, named by ORK_REFS_DIR through app.Getenv (S1111, adj 988).
+func apiRefsFixture(t *testing.T) (*App, string) {
+	t.Helper()
+	app := apiFixture(t)
+	refs := t.TempDir()
+	for name, body := range map[string]string{
+		"python-ref/ids.py": "def parse():\n    pass\n",
+		"lib/lib.go":        "package lib\n\nfunc Draw() {}\n\nfunc Use() { Draw() }\n",
+	} {
+		p := filepath.Join(refs, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	app.Getenv = func(k string) string {
+		if k == "ORK_REFS_DIR" {
+			return refs
+		}
+		return ""
+	}
+	return app, refs
+}
+
+// TestAPIOutlineReadsRefsDirFromEnv checks that api outline reads a file under
+// the dir ORK_REFS_DIR names (S1111, adj 988).
+func TestAPIOutlineReadsRefsDirFromEnv(t *testing.T) {
+	app, refs := apiRefsFixture(t)
+	ids := filepath.Join(refs, "python-ref", "ids.py")
+	code, stdout, stderr := run(t, app, "api", "outline", ids)
+	if code != 0 || !strings.Contains(stdout, "parse") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	// adj 1023: a file under the refs dir prints as its absolute path.
+	if !strings.HasPrefix(stdout, ids+"  ") {
+		t.Fatalf("outline stdout %q does not start with the absolute path %s", stdout, ids)
+	}
+	code, stdout, stderr = run(t, app, "api", "outline", ids, "--json")
+	if code != 0 {
+		t.Fatalf("json: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	var doc struct {
+		Path string `json:"path"`
+	}
+	mustJSON(t, stdout, &doc)
+	if doc.Path != ids {
+		t.Fatalf("json path %q, want %q", doc.Path, ids)
+	}
+}
+
+// TestAPISymAndRefsReadRefsDirFromEnv checks that api sym and refs read a path
+// under the refs dir and print absolute file paths (S1111, adj 988, adj 1023).
+func TestAPISymAndRefsReadRefsDirFromEnv(t *testing.T) {
+	app, refs := apiRefsFixture(t)
+	ids := filepath.Join(refs, "python-ref", "ids.py")
+	lib := filepath.Join(refs, "lib", "lib.go")
+	code, stdout, stderr := run(t, app, "api", "sym", "parse", filepath.Join(refs, "python-ref"))
+	if code != 0 || !strings.Contains(stdout, "parse") || !strings.Contains(stdout, ids+":1-2") {
+		t.Fatalf("sym: exit %d, stdout %q, stderr %q, want %s:1-2", code, stdout, stderr, ids)
+	}
+	code, stdout, stderr = run(t, app, "api", "refs", "Draw", filepath.Join(refs, "lib"))
+	if code != 0 || !strings.Contains(stdout, "Use") || !strings.Contains(stdout, lib+":5") {
+		t.Fatalf("refs: exit %d, stdout %q, stderr %q, want %s:5", code, stdout, stderr, lib)
+	}
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"api", "sym", "parse", filepath.Join(refs, "python-ref"), "--json"}, ids},
+		{[]string{"api", "refs", "Draw", filepath.Join(refs, "lib"), "--json"}, lib},
+	} {
+		code, stdout, stderr = run(t, app, tc.args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d, stdout %q, stderr %q", tc.args, code, stdout, stderr)
+		}
+		var doc struct {
+			Path  string `json:"path"`
+			Items []struct {
+				Path string `json:"path"`
+			} `json:"items"`
+		}
+		mustJSON(t, stdout, &doc)
+		got := doc.Path
+		if len(doc.Items) > 0 {
+			got = doc.Items[0].Path
+		}
+		if got != tc.want {
+			t.Fatalf("%v: json path %q, want %q (stdout %q)", tc.args, got, tc.want, stdout)
+		}
+	}
+}
+
+// TestAPIRefsDirGuards checks that every path the refs dir does not cover is
+// still refused (S1111, adj 988).
+// ork:passes-on-base
+func TestAPIRefsDirGuards(t *testing.T) {
+	app, refs := apiRefsFixture(t)
+	other := t.TempDir()
+	if err := os.WriteFile(filepath.Join(other, "other.py"), []byte("def other():\n    pass\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(other, "other.py"), filepath.Join(refs, "link.py")); err != nil {
+		t.Fatal(err)
+	}
+	withRefs := app.Getenv
+	ids := filepath.Join(refs, "python-ref", "ids.py")
+	const want = "is outside the working directory"
+	cases := []struct {
+		name   string
+		getenv func(string) string
+		args   []string
+	}{
+		{"unset", func(string) string { return "" }, []string{"api", "outline", ids}},
+		{"relative", func(k string) string {
+			if k == "ORK_REFS_DIR" {
+				return "refs"
+			}
+			return ""
+		}, []string{"api", "outline", ids}},
+		{"sibling", withRefs, []string{"api", "outline", filepath.Join(other, "other.py")}},
+		{"dotdot", withRefs, []string{"api", "outline", refs + "/../" + filepath.Base(other) + "/other.py"}},
+		{"mixed", withRefs, []string{"api", "sym", "parse", filepath.Join(refs, "python-ref"), other}},
+		{"symlink", withRefs, []string{"api", "outline", filepath.Join(refs, "link.py")}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			app.Getenv = c.getenv
+			code, stdout, stderr := run(t, app, c.args...)
+			if code != 2 || !strings.Contains(stdout+stderr, want) {
+				t.Fatalf("exit %d, stdout %q, stderr %q, want exit 2 and %q", code, stdout, stderr, want)
+			}
+		})
+	}
+	app.Getenv = withRefs
+	code, stdout, stderr := run(t, app, "api", "outline", "sample.go")
+	if code != 0 || !strings.Contains(stdout, "Widget") || !strings.HasPrefix(stdout, "sample.go  ") {
+		t.Fatalf("worktree outline: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}
+
 // TestAPIOutlineRepeatedMatch checks that a repeated --match keeps the items
 // whose name contains any of the texts, in text and JSON output (S1348).
 func TestAPIOutlineRepeatedMatch(t *testing.T) {

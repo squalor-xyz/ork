@@ -251,6 +251,34 @@ func ValidateHelpCommand(cmd string) error {
 	return nil
 }
 
+// ValidateRefBundle checks the ref_bundle list (S1420; adj 1014,
+// roles.reference-bundle): each path is non-blank, has no NUL byte, is absolute
+// and clean, and has a base name other than "/"; no two paths share a base
+// name, because the files are copied flat. Each error starts with ref_bundle
+// and names the path.
+func ValidateRefBundle(paths []string) error {
+	seen := map[string]string{}
+	for _, p := range paths {
+		switch {
+		case strings.ContainsRune(p, 0):
+			return fmt.Errorf("ref_bundle path %q has a NUL byte", p)
+		case !filepath.IsAbs(p):
+			return fmt.Errorf("ref_bundle path %q is not absolute", p)
+		case filepath.Clean(p) != p:
+			return fmt.Errorf("ref_bundle path %q is not clean", p)
+		}
+		base := filepath.Base(p)
+		if base == string(filepath.Separator) {
+			return fmt.Errorf("ref_bundle path %q has no file name", p)
+		}
+		if first, dup := seen[base]; dup {
+			return fmt.Errorf("ref_bundle paths %q and %q share the base name %q", first, p, base)
+		}
+		seen[base] = p
+	}
+	return nil
+}
+
 // Project is one registry entry. Fields other than Name, Path and Adj are
 // optional; a zero value means unset and is not written. WorktreePattern and
 // BranchPattern accept {id} and {id_lower} (S124, *proposed*).
@@ -301,6 +329,11 @@ type Project struct {
 	// HelpCommand is the project's own CLI command prefix, run from the project
 	// root (S1090; adj 918 and 923, decided). Empty means none.
 	HelpCommand string `json:"help_command,omitempty"`
+
+	// RefBundle lists absolute paths of reference files that ork copies
+	// read-only into every run's refs dir at launch (S1420; adj 1014,
+	// roles.reference-bundle). A started run is not changed by a later set.
+	RefBundle []string `json:"ref_bundle,omitempty"`
 
 	// UIPassSkills names skills a Claude UI pass is advised to load (S209, *proposed*).
 	UIPassSkills []string `json:"ui_pass_skills,omitempty"`

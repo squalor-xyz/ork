@@ -144,7 +144,11 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	callCtx, endStream := context.WithCancel(ctx)
 	defer endStream()
 	streamed, capped := 0, false
-	round, err := call(callCtx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, RefsDir: req.RefsDir, WriteDir: writeDir, WriteTMP: writeTMP, Env: claudeEnv(r.env, processTemp, req.Vendor), Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
+	env := claudeEnv(r.env, processTemp, req.Vendor)
+	if req.RefsDir != "" {
+		env = roleEnv(env, map[string]string{refsDirEnv: req.RefsDir})
+	}
+	round, err := call(callCtx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, RefsDir: req.RefsDir, WriteDir: writeDir, WriteTMP: writeTMP, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
 		HookCommand: hookCommand, SystemPromptFile: systemFile,
 		ReadOnly: req.ReadOnly, Allowlist: allowlist, KeepSkills: req.Role == engine.RoleUI, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev claude.Event) {
 			if ev.ContextTokens > 0 {
@@ -431,6 +435,12 @@ func (r grokRunner) Run(ctx context.Context, req engine.Request) (engine.Result,
 	}
 	return engine.Result{Exit: class, Reason: round.Reason, Session: round.Session, Report: round.Report, Tokens: round.Tokens}, err
 }
+
+// refsDirEnv names the run's refs dir in a Claude round's environment, so
+// `ork api outline`, `sym` and `refs` can read it (S1111, adj 988). The name is
+// *proposed*; adj 988 decides a new variable, not its name. internal/cli
+// declares the same name.
+const refsDirEnv = "ORK_REFS_DIR"
 
 // roleEnv returns base (the process environment when nil) with each named
 // variable set to the given value, replacing every inherited entry of that

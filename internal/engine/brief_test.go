@@ -588,7 +588,7 @@ func TestFirstRowBriefIsUnchanged(t *testing.T) {
 		TempDir: req.TempDir, TMPDir: req.TMPDir, ReportPath: req.ReportPath,
 		SliceJSON: sliceJSON(), EnvLines: h.proj.EnvironmentLines,
 		CheckCommand: h.proj.CheckCommand,
-		Allow:        PinGitC(DefaultImplementerAllowlist(h.proj.CheckCommand), req.Worktree),
+		Allow:        append(PinGitC(DefaultImplementerAllowlist(h.proj.CheckCommand), req.Worktree), ImplementerGoRun(req.Worktree, req.TMPDir)...),
 		Sections:     []BriefSection{{Title: "Round", Body: "This is the first round. The slice is not started: run `slicer start " + item + " --render --strict` first."}},
 	})
 	if err != nil {
@@ -4577,7 +4577,7 @@ func TestBriefNamesReferenceCopies(t *testing.T) {
 			if after, _, _ := strings.Cut(got[strings.Index(got, "## Workspace limit"):], "## Reference copies"); strings.Count(after, "\n## ") != 0 {
 				t.Fatalf("a section sits between the Workspace limit and Reference copies:\n%s", after)
 			}
-			for _, want := range []string{"`" + testRefsDir + "`", "adj 959", "Do not read the original files in sibling repositories", "Do not copy them into the worktree"} {
+			for _, want := range []string{"`" + testRefsDir + "`", "adj 959", "Do not read the original files in sibling repositories", "Do not copy them into the worktree", "ork api outline, sym and refs", "adj 988", "they print the absolute path of each file there (adj 1023)"} {
 				if !strings.Contains(refs, want) {
 					t.Fatalf("Reference copies lacks %q:\n%s", want, refs)
 				}

@@ -2509,6 +2509,68 @@ func TestProjectsSetNewFieldsRefuseAnUnfinishedRun(t *testing.T) {
 	}
 }
 
+// S1420 (adj 1014, roles.reference-bundle): projects.set takes ref_bundle, the
+// whole list of absolute paths of regular files; [] clears it, and a started
+// run does not read it, so an unfinished run does not refuse the call.
+func TestProjectsSetRefBundle(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "cli_track.py"), filepath.Join(dir, "errors.py")
+	for _, path := range []string{a, b} {
+		if err := os.WriteFile(path, []byte("x = 1\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	var reply registry.Project
+	call := func(paths ...string) error {
+		paths = append([]string{}, paths...) // [] on the wire, never null
+		raw, _ := json.Marshal(map[string]any{"name": "p", "ref_bundle": paths})
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, string(raw)))
+		if err == nil {
+			reply = got.(SetProjectResult).Project
+		}
+		return err
+	}
+	saved := func() []string {
+		f, err := registry.Load(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.Projects[0].RefBundle
+	}
+	if err := call(a, b); err != nil {
+		t.Fatalf("set with an unfinished run: %v", err)
+	}
+	if got := saved(); !reflect.DeepEqual(got, []string{a, b}) {
+		t.Fatalf("saved %q, want [%s %s]", got, a, b)
+	}
+	before, _ := os.ReadFile(d.registryPath())
+	// "wire.go" is a regular file relative to this package and dir+"/./errors.py"
+	// exists, so only the shape check refuses them.
+	for _, path := range []string{filepath.Join(dir, "missing.py"), dir, "rel/x.py", "wire.go", dir + "/./errors.py"} {
+		err := call(path)
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, path) {
+			t.Errorf("%s: %v, want bad_params naming the path", path, err)
+		}
+	}
+	if got, _ := os.ReadFile(d.registryPath()); string(got) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", got)
+	}
+	if err := call(); err != nil {
+		t.Fatal(err)
+	}
+	if got := saved(); got != nil || reply.RefBundle != nil {
+		t.Fatalf("[] left %q and replied %q, want nil", got, reply.RefBundle)
+	}
+	if raw, _ := os.ReadFile(d.registryPath()); strings.Contains(string(raw), "ref_bundle") {
+		t.Fatalf("an empty list is written:\n%s", raw)
+	}
+}
+
 func TestProjectsSetOverTheSocket(t *testing.T) {
 	e := newEnv(t)
 	e.writeRegistry(t, 7, registry.Project{Name: "keep", Path: "/p/keep"})
