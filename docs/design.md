@@ -2072,7 +2072,12 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     own project. In the run's own project the title is `SLUG: PROPOSAL` unless the
     tool is that project, and `--discovered-from ITEM` is passed; in another
     project no `--discovered-from` is passed (`Client.Add` leaves the flag out
-    when it is empty).
+    when it is empty). S1331 (adj 1016, `feedback.unregistered-tool`, which refines
+    adj 412 for harness tools): an entry whose tool slug is `bash`, `read`,
+    `edit`, `write`, `grep`, `glob`, `adj`, `sandbox` or `allowlist` (a role
+    harness tool) is filed in the registered ork project, with the title `SLUG:
+    PROPOSAL` and no `--discovered-from`; when ork is the run's own project or is
+    not registered, the rule above applies.
   - **Filing.** `slicer add TITLE --key KEY` then `slicer promote` with a Why
     section that names the role, the run, the project, the item and the
     evidence; no scores. A key that slicer already knows, with its spec, returns
@@ -5627,7 +5632,7 @@ when a field holds a newline or, for the tool and the proposal, a `|`. Text
 output is `filed ID in PROJECT`, `ID in PROJECT is already filed` for an item
 the key already names, or `asked adj #N in PROJECT` for a `feature` entry, then
 `possible duplicate of ID, ...` when near items were found. *Proposed (S765):* when `covered` is non-empty, `possibly covered by done ID, ID` is printed after the filed line and after any possible-duplicate line. PROJECT in that text
-is where the entry went: the tool's registered project, else the one named.
+is where the entry went: the tool's registered project, ork for a role harness tool (adj 1016), else the one named.
 `--json` prints the result object.
 
 `ork note PROJECT ITEM [--] TEXT [--json]` calls `item.note` (S171).

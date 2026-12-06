@@ -13682,6 +13682,9 @@
 {"when": "2026-12-06T13:29:03Z", "item": "S1421", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1015 (engine.fix-round-overlay = ", "by": "Jon Robbins"}
 {"when": "2026-12-06T13:29:04Z", "item": "S1331", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1016 (feedback.unregistered-tool ", "by": "Jon Robbins"}
 {"when": "2026-12-06T13:29:04Z", "item": "S1237", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1017 (poll.one-shot-freshness = s", "by": "Jon Robbins"}
+{"when": "2026-12-06T13:30:21Z", "item": "S1331", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T15:29:22Z", "item": "S1331", "action": "note", "from": "", "to": "", "note": "Role tool feedback whose tool is bash, read, edit, write, gr", "by": "Jon Robbins"}
+{"when": "2026-12-06T15:29:23Z", "item": "S1331", "action": "status", "from": "started", "to": "done", "note": "Role tool feedback whose tool is bash, read, edit, write, grep, glob, adj, sandbox or allowlist is filed in the registered ork project (title SLUG: PROPOSAL, no discovered-from) unless ork is the run's project or is not registered; every other case keeps adj 412 behaviour, and the doc comment and the ork feedback docs now state this.", "by": "Jon Robbins"}
 {"when": "2026-12-06T13:30:21Z", "item": "S1237", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-06T15:15:11Z", "item": "S1237", "action": "note", "from": "", "to": "", "note": "While idle, Cache.Get reads a part again before answering wh", "by": "Jon Robbins"}
 {"when": "2026-12-06T15:15:11Z", "item": "S1237", "action": "status", "from": "started", "to": "done", "note": "While idle, Cache.Get reads a part again before answering when the held value is an interval old or more, and a Get during that read joins it and returns the new value; the review findings are fixed and the full suite, vet and gofmt are clean.", "by": "Jon Robbins"}
@@ -13798,3 +13801,13 @@
 {"when": "2026-12-06T15:17:30Z", "item": "S1270", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-06T15:38:48Z", "item": "S1270", "action": "note", "from": "", "to": "", "note": "Base overlays now runs go test -v on each added test that la", "by": "Jon Robbins"}
 {"when": "2026-12-06T15:38:48Z", "item": "S1270", "action": "status", "from": "started", "to": "done", "note": "Base overlays now runs go test -v on each added test that launches a fake subprocess (at most 5 per section) and lists one that passed in (0.00s) with its PASS line, marker and rerun command; all tests, vet and gofmt are green.", "by": "Jon Robbins"}
+{"when": "2026-12-06T15:35:19Z", "item": "S1441", "action": "add", "from": "", "to": "open", "note": "List `--contract-probe` in `ork help`"}
+{"when": "2026-12-06T15:35:20Z", "item": "S1441", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T15:35:20Z", "item": "S1441", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T15:35:21Z", "item": "S1442", "action": "add", "from": "", "to": "open", "note": "Show `slicer_check_command` in the TUI settings view"}
+{"when": "2026-12-06T15:35:21Z", "item": "S1442", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T15:35:21Z", "item": "S1442", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-06T15:36:06Z", "item": "S1443", "action": "add", "from": "", "to": "open", "note": "Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied"}
+{"when": "2026-12-06T15:36:06Z", "item": "S1443", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T15:37:53Z", "item": "S1444", "action": "add", "from": "", "to": "open", "note": "allow the Check line's `VAR=value go test ...` prefix form (or pass SLICER_PY_SRC to the implementer another way), so the parity Check can be run in the implementer round"}
+{"when": "2026-12-06T15:37:53Z", "item": "S1444", "action": "promote", "from": "", "to": "", "note": ""}
