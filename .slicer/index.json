@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1422,
+  "next_id": 1424,
   "preamble": "",
   "passes": [
     {
@@ -58420,7 +58420,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c2791066-f3d6-47f9-a8be-88ad047e79b3",
+          "kind": "",
+          "text": "**2026-12-06** — S1336 (specced 2026-12-06) covers this: a retried first round on a started slice is told an earlier attempt started it.",
+          "created_at": "2026-12-06T05:03:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -59313,7 +59328,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -59327,7 +59342,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -59790,7 +59805,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "352ba09f-3abd-4fa7-8738-6ccc657325ac",
+          "kind": "",
+          "text": "**2026-12-06** — Not specced 2026-12-06: idle cache (adj 301) never re-reads Open on a one-shot read; only ork's own adj writes refresh it. Asked in adj 1017 (poll.one-shot-freshness).",
+          "created_at": "2026-12-06T05:03:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -62652,7 +62682,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "23f9f6ad-0d65-4f79-bdeb-402e552b2a46",
+          "kind": "",
+          "text": "**2026-12-06** — Not specced 2026-12-06: changes adj 412 (feedback.target); asked in adj 1016 (feedback.unregistered-tool).",
+          "created_at": "2026-12-06T05:03:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -62825,7 +62870,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -62839,7 +62884,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -65895,7 +65940,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "70fd217d-8853-4724-a7ef-03dad6729f68",
+          "kind": "",
+          "text": "**2026-12-06** — Not specced 2026-12-06: ork has no refs staging code (adj 959); design asked in adj 1014 (roles.reference-bundle).",
+          "created_at": "2026-12-06T05:03:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -65923,7 +65983,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0070bcb3-e253-470d-aae2-23739f2cc37d",
+          "kind": "",
+          "text": "**2026-12-06** — Not specced 2026-12-06: ork keeps no per-round worktree snapshot; design asked in adj 1015 (engine.fix-round-overlay).",
+          "created_at": "2026-12-06T05:03:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -65935,6 +66010,62 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1422",
+      "title": "Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead",
+      "short_title": "Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1122",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2b9b9bc5",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1423",
+      "title": "put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one",
+      "short_title": "put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e70fd174",
         "pass": "v1.4",
         "group": "",
         "reason": "",

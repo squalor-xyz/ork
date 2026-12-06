@@ -13600,3 +13600,26 @@
 {"when": "2026-12-06T04:40:25Z", "item": "S1419", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1131", "by": "Jon Robbins"}
 {"when": "2026-12-06T04:55:37Z", "item": "S1420", "action": "add", "from": "", "to": "open", "note": "Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012)"}
 {"when": "2026-12-06T04:55:37Z", "item": "S1421", "action": "add", "from": "", "to": "open", "note": "Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013)"}
+{"when": "2026-12-06T04:58:05Z", "item": "S1422", "action": "add", "from": "", "to": "open", "note": "Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead"}
+{"when": "2026-12-06T04:58:05Z", "item": "S1422", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T04:58:41Z", "item": "S1423", "action": "add", "from": "", "to": "open", "note": "put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one"}
+{"when": "2026-12-06T04:58:42Z", "item": "S1423", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T05:02:57Z", "item": "S1222", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T05:02:58Z", "item": "S1222", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T05:02:58Z", "item": "S1222", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T05:02:58Z", "item": "S1222", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T05:02:59Z", "item": "S1222", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T05:02:59Z", "item": "S1222", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T05:02:59Z", "item": "S1222", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-06T05:03:00Z", "item": "S1336", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T05:03:00Z", "item": "S1336", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T05:03:01Z", "item": "S1336", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T05:03:01Z", "item": "S1336", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T05:03:01Z", "item": "S1336", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T05:03:02Z", "item": "S1336", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T05:03:02Z", "item": "S1336", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-06T05:03:08Z", "item": "S1198", "action": "note", "from": "", "to": "", "note": "S1336 (specced 2026-12-06) covers this: a retried first roun", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:03:09Z", "item": "S1420", "action": "note", "from": "", "to": "", "note": "Not specced 2026-12-06: ork has no refs staging code (adj 95", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:03:09Z", "item": "S1421", "action": "note", "from": "", "to": "", "note": "Not specced 2026-12-06: ork keeps no per-round worktree snap", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:03:10Z", "item": "S1331", "action": "note", "from": "", "to": "", "note": "Not specced 2026-12-06: changes adj 412 (feedback.target); a", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:03:10Z", "item": "S1237", "action": "note", "from": "", "to": "", "note": "Not specced 2026-12-06: idle cache (adj 301) never re-reads ", "by": "Jon Robbins"}
