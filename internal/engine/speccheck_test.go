@@ -2355,16 +2355,16 @@ func TestSpecCheckBriefCarriesCitedKeyLines(t *testing.T) {
 	if strings.Count(brief, "\n## Cited decisions\n") != 1 {
 		t.Fatalf("Cited decisions sections: %d", strings.Count(brief, "\n## Cited decisions\n"))
 	}
-	if strings.Count(brief, "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry") != 1 {
+	if strings.Count(brief, "- adj 12 (key changelog.correct-entry, decided: Edit the entry in place): Corrections edit the entry") != 1 {
 		t.Fatal("shared record is not one line")
 	}
-	if strings.Count(brief, "- adj 20 (key storage.only-second, decided): Second slice key") != 1 {
+	if strings.Count(brief, "- adj 20 (key storage.only-second, decided: LEAK-DECISION): Second slice key") != 1 {
 		t.Fatal("second slice key is not one line")
 	}
 	if !strings.Contains(brief, "these slices cite") {
 		t.Fatal("intro does not name these slices")
 	}
-	for _, leak := range []string{"LEAK-DECISION", "LEAK-RATIONALE", "Decision:", "Rationale:"} {
+	for _, leak := range []string{"LEAK-RATIONALE", "Decision:", "Rationale:"} {
 		if strings.Contains(brief, leak) {
 			t.Fatalf("brief holds %q", leak)
 		}

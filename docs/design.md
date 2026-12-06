@@ -2762,9 +2762,10 @@ was already red.
 
     *Proposed (S805, adj 822, `roles.spec-view-brief`):* the spec draft and
     spec check briefs use a separate `## Cited decisions` section that lists
-    only the status line of each cited key. That section does not include the
-    decision or the rationale. The worktree section above still includes both
-    for a decided record. Carve does not get the new section.
+    the status line of each cited key. A decided key's line also names its
+    decision's first line, cut at 200 runes (S1390, adj 1002). The section
+    does not include the rationale. The worktree section above still includes
+    both for a decided record. Carve does not get the new section.
 
     *Proposed (S1106):* when the project's registry entry has adj off, the spec draft and spec check briefs get a `## No decision log` section instead, which tells the role that adj commands fail there, not to run them, and to leave out a question's Decision key line.
 

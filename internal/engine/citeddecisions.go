@@ -121,12 +121,15 @@ func indentContinuation(s string) string {
 }
 
 // SpecKey is one adj record a slice cites, without its decision or rationale
-// (S805, adj 822, roles.spec-view-brief).
+// (S805, adj 822, roles.spec-view-brief). resolveSpecCites fills its
+// unexported decision field from the record, so specResolved.lines can use it
+// when building spec briefs (S1390, adj 1002).
 type SpecKey struct {
-	ID     int    `json:"id"`
-	Key    string `json:"key"`
-	Status string `json:"status"`
-	Title  string `json:"title"`
+	ID       int    `json:"id"`
+	Key      string `json:"key"`
+	Status   string `json:"status"`
+	Title    string `json:"title"`
+	decision string
 }
 
 // SpecView is one slice's sections and the status of every adj key they cite.
@@ -260,7 +263,7 @@ func specTextCited(raw []byte, check func(string) (string, *adjcli.Record, error
 	var b strings.Builder
 	b.WriteString("## Cited decisions\n\n")
 	b.WriteString(specTextIntro)
-	for _, line := range resolved.lines() {
+	for _, line := range resolved.lines(false) {
 		b.WriteString(line + "\n")
 	}
 	for _, item := range resolved.unreadable {
@@ -286,16 +289,40 @@ func specCiteIntro(plural bool) string {
 	return "These lines are the status of every adj key " + subject + ". The section text is in the Slice JSON above. The role does not run slicer show for a listed slice or adj check or adj show for a listed key or record.\n"
 }
 
+// decisionLabel returns the first line of the trimmed decision, cut to 200
+// runes with "..." appended when it was longer (S1390, adj 1002, brief-line).
+// It returns "" when the decision is empty.
+func decisionLabel(decision string) string {
+	trimmed := strings.TrimSpace(decision)
+	if trimmed == "" {
+		return ""
+	}
+	lines := strings.SplitN(trimmed, "\n", 2)
+	first := lines[0]
+	if runes := []rune(first); len(runes) > 200 {
+		return string(runes[:200]) + "..."
+	}
+	return first
+}
+
 // lines returns the one line per resolved key and per missing key, in order,
-// with no intro and no advisory.
-func (r specResolved) lines() []string {
+// with no intro and no advisory. When withDecision is true and the record
+// is decided with a non-empty decision, the status part reads
+// "decided: LABEL" (S1390, adj 1002).
+func (r specResolved) lines(withDecision bool) []string {
 	var out []string
 	for _, key := range r.keys {
+		status := key.Status
+		if withDecision && key.Status == "decided" {
+			if label := decisionLabel(key.decision); label != "" {
+				status = "decided: " + label
+			}
+		}
 		if key.Key != "" {
-			out = append(out, fmt.Sprintf("- adj %d (key %s, %s): %s", key.ID, key.Key, key.Status, key.Title))
+			out = append(out, fmt.Sprintf("- adj %d (key %s, %s): %s", key.ID, key.Key, status, key.Title))
 			continue
 		}
-		out = append(out, fmt.Sprintf("- adj %d (%s): %s", key.ID, key.Status, key.Title))
+		out = append(out, fmt.Sprintf("- adj %d (%s): %s", key.ID, status, key.Title))
 	}
 	for _, key := range r.missing {
 		out = append(out, "- "+key+": not found")
@@ -307,7 +334,7 @@ func (r specResolved) section() *BriefSection {
 	if len(r.keys) == 0 && len(r.missing) == 0 && len(r.unreadable) == 0 && len(r.proposedDecided) == 0 {
 		return nil
 	}
-	hits := append([]string{specCiteIntro(r.plural)}, r.lines()...)
+	hits := append([]string{specCiteIntro(r.plural)}, r.lines(true)...)
 	for _, line := range r.proposedDecided {
 		hits = append(hits, "- "+line)
 	}
@@ -386,7 +413,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 		if record.ID > 0 {
 			id = record.ID
 		}
-		entries[id] = SpecKey{ID: id, Key: record.Key, Status: record.Status, Title: record.Title}
+		entries[id] = SpecKey{ID: id, Key: record.Key, Status: record.Status, Title: record.Title, decision: record.Decision}
 	}
 	var cited []string
 	seenKeys := map[string]bool{}
@@ -432,10 +459,13 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 			if old.Title == "" {
 				old.Title = record.Title
 			}
+			if old.decision == "" {
+				old.decision = record.Decision
+			}
 			entries[id] = old
 			continue
 		}
-		entries[id] = SpecKey{ID: id, Key: keyName, Status: status, Title: record.Title}
+		entries[id] = SpecKey{ID: id, Key: keyName, Status: status, Title: record.Title, decision: record.Decision}
 	}
 	onRecord := map[string]bool{}
 	for _, key := range entries {
