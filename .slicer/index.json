@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1415,
+  "next_id": 1416,
   "preamble": "",
   "passes": [
     {
@@ -65517,6 +65517,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-104ad03b",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1415",
+      "title": "when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief",
+      "short_title": "when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1410",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-97293360",
         "pass": "v1.4",
         "group": "",
         "reason": "",
