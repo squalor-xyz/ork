@@ -246,7 +246,9 @@ const exitTailStderrBytes = 4096
 
 // exitTail is a failed round's exit log text: the last exitTailStderrBytes of
 // stderr, then the stream tail (already bounded by the adapter), each cut at a
-// rune start and with every secret value replaced by [redacted].
+// rune start and with every secret value replaced by [redacted]. A part with
+// nothing in it after that is written as (empty) (S1268, *proposed*), so a
+// reader can tell it from a lost one.
 func exitTail(stderr []byte, tail string, secrets []string) string {
 	redact := func(s string) string {
 		for _, secret := range secrets {
@@ -268,7 +270,13 @@ func exitTail(stderr []byte, tail string, secrets []string) string {
 		errText = errText[len(errText)-exitTailStderrBytes:]
 	}
 	errText, tail = runeStart(errText), runeStart(redact(tail))
-	return "stderr:\n" + strings.TrimRight(errText, "\n") + "\n\nstream tail:\n" + strings.TrimRight(tail, "\n") + "\n"
+	part := func(s string) string {
+		if s = strings.TrimRight(s, "\n"); s == "" {
+			return "(empty)"
+		}
+		return s
+	}
+	return "stderr:\n" + part(errText) + "\n\nstream tail:\n" + part(tail) + "\n"
 }
 
 // vendorRunner dispatches cloud identities and local launchers to the same

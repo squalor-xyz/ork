@@ -1071,6 +1071,34 @@ func TestClaudeRunnerKeepsTheExitTailOfACancelledRound(t *testing.T) {
 	}
 }
 
+// S1268: a part that is empty after trimming is written as (empty).
+func TestExitTailMarksEmptyParts(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		stderr []byte
+		tail   string
+		want   string
+	}{
+		{"both empty", nil, "", "stderr:\n(empty)\n\nstream tail:\n(empty)\n"},
+		{"stderr only", []byte("boom\n"), "", "stderr:\nboom\n\nstream tail:\n(empty)\n"},
+		{"tail only", nil, "last words\n", "stderr:\n(empty)\n\nstream tail:\nlast words\n"},
+		{"newlines only", []byte("\n\n"), "\n", "stderr:\n(empty)\n\nstream tail:\n(empty)\n"},
+	} {
+		if got := exitTail(tc.stderr, tc.tail, nil); got != tc.want {
+			t.Errorf("%s: exitTail = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// S1268: parts with text are written as before.
+// ork:passes-on-base
+func TestExitTailKeepsFullParts(t *testing.T) {
+	const want = "stderr:\nerr\n\nstream tail:\ntail\n"
+	if got := exitTail([]byte("err\n"), "tail\n", nil); got != want {
+		t.Fatalf("exitTail = %q, want %q", got, want)
+	}
+}
+
 // S1218: a secret env value is redacted, and stderr is cut to its last 4,096
 // bytes at a rune start.
 func TestExitTailIsRedactedAndBounded(t *testing.T) {

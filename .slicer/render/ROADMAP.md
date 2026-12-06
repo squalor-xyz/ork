@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1413 items · — 272 · done 799 · retired 342
+1413 items · — 271 · done 800 · retired 342
 
 ## v1.4
 
@@ -268,7 +268,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 214 | [S1265](slices/S1265.md) | flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read |  | - |  |  | — |
 | 215 | [S1266](slices/S1266.md) | Print tokens the same way in the Usage table and the Roles and models table |  | 1 |  | discovered from S1209 | — |
 | 216 | [S1267](slices/S1267.md) | Hide the empty Roles and models table header when no row matches the filters |  | 1 |  | discovered from S1209 | — |
-| 217 | [S1268](slices/S1268.md) | Mark an empty part of the exit log as empty | S | 1 |  | discovered from S1218 | — |
+| 217 | [S1268](slices/S1268.md) | Mark an empty part of the exit log as empty | S | 1 |  | discovered from S1218 | done |
 | 218 | [S1269](slices/S1269.md) | in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check |  | - |  |  | — |
 | 219 | S1270 | Base overlays: flag a new test that passes in well under a millisecond while it launches a fake subprocess, so the reviewer checks with -v that it ran (tool feedback adj 968, from S1218) |  | - |  |  | — |
 | 220 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran |  | - |  | discovered from S1218 | — |
