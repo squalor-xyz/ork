@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1415 items · — 271 · done 802 · retired 342
+1415 items · — 270 · done 803 · retired 342
 
 ## v1.4
 
@@ -402,7 +402,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 348 | [S1402](slices/S1402.md) | Rewrap the two changed design.md Drain lines | S | 1 |  | discovered from S1365 | done |
 | 349 | [S1403](slices/S1403.md) | List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004) | S | 1 |  |  | done |
 | 350 | [S1404](slices/S1404.md) | list the spec's "Not covered" write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them |  | - |  | discovered from S1364 | — |
-| 351 | [S1405](slices/S1405.md) | For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first. | M | - |  |  | — |
+| 351 | [S1405](slices/S1405.md) | For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first. | M | - |  |  | done |
 | 352 | [S1406](slices/S1406.md) | add a cross-OS build step (GOOS=windows and GOOS=darwin go vet ./...) to the round check whenever a diff adds or changes a //go:build line or an _GOOS.go file |  | - |  |  | — |
 | 353 | [S1407](slices/S1407.md) | the absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path |  | - |  | discovered from S1402 | — |
 | 354 | [S1408](slices/S1408.md) | allow go list -tags and go env as read-only commands for reviewers |  | - |  |  | — |

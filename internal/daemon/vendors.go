@@ -14,7 +14,7 @@ import (
 
 // defaultVendorCaps is the built-in slot cap per vendor (S169, *proposed*): one
 // Codex role at a time, Claude unlimited. engine.Vendors also enforces one
-// shared pool of four for the local launchers (adj 187). Neither is a
+// shared pool of two for the local launchers (adj 187; S1405, adj 1008). Neither is a
 // registry field.
 var defaultVendorCaps = map[string]int{"codex": 1}
 

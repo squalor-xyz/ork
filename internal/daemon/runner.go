@@ -454,10 +454,17 @@ func roleEnv(base []string, set map[string]string) []string {
 // notice with a ~2.2 KB preview. The owner chose 10000 for local roles.
 const localBashOutputCap = "10000"
 
+// localAPITimeout is Claude Code's request timeout, in milliseconds, for a
+// claude-local role (S1405, adj 1008): 30 minutes, under the 90-minute local
+// role limit (adj 315). A turn on a busy shared local server can pass Claude
+// Code's 600000 ms default. Claude Code names the variable and the default in
+// its "Request timed out" error.
+const localAPITimeout = "1800000"
+
 // claudeEnv points the role's TMPDIR at its own temp directory (S271,
 // *proposed*), so it needs no "env TMPDIR=DIR" prefix or mkdir. The role's
 // directory wins over a vendor_env TMPDIR. A claude-local role also gets the
-// Bash output cap (S360).
+// Bash output cap (S360) and the API timeout (S1405).
 func claudeEnv(base []string, tempDir, vendor string) []string {
 	set := map[string]string{}
 	if tempDir != "" {
@@ -465,6 +472,7 @@ func claudeEnv(base []string, tempDir, vendor string) []string {
 	}
 	if vendor == "claude-local" {
 		set["BASH_MAX_OUTPUT_LENGTH"] = localBashOutputCap
+		set["API_TIMEOUT_MS"] = localAPITimeout
 	}
 	return roleEnv(base, set)
 }

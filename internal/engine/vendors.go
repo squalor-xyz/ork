@@ -33,7 +33,9 @@ func IsLocalVendor(vendor string) bool {
 	return vendor == "claude-local" || vendor == "codex-local" || vendor == "grok-local"
 }
 
-const LocalSlotCap = 4
+// LocalSlotCap is the size of the one local pool shared by the three local
+// launchers and every project (S1405, adj 1008; supersedes adj 187's four).
+const LocalSlotCap = 2
 const localPoolName = "\x00local"
 
 // IsLocalRun uses the admitted primary implementer, never the active fallback.
@@ -82,7 +84,7 @@ type vendorWaiter struct {
 
 // NewVendors returns a Vendors with the given cloud slot caps by vendor. A
 // cloud vendor with no cap is unlimited. The three local launchers always
-// share four slots (adj 187).
+// share LocalSlotCap slots (adj 187; S1405, adj 1008).
 func NewVendors(caps map[string]int) *Vendors {
 	return &Vendors{
 		caps:    maps.Clone(caps),

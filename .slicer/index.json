@@ -65235,7 +65235,7 @@
       "id": "S1405",
       "title": "For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first.",
       "short_title": "For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -65245,6 +65245,20 @@
           "text": "**2026-12-06** — Specced for adj 1008 (roles.local-api-timeout) recommendation both. Not ready until adj 1008 is decided; drop the cap steps if it is decided timeout, the env step if cap-2, respec if measure-first.",
           "created_at": "2026-12-06T03:00:15Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9c282671-23df-433a-8025-a7ad8a88f90f",
+          "kind": "",
+          "text": "**2026-12-06** — claude-local roles get API_TIMEOUT_MS=1800000 (30 minutes), the shared local pool (LocalSlotCap) is 2 instead of 4, pool tests use LocalSlotCap, and docs and code comments say two slots and cite adj 1008; full suite green.",
+          "created_at": "2026-12-06T03:45:24Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -65271,7 +65285,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

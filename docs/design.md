@@ -525,11 +525,11 @@ ork (TUI)  ork status --json (CLI)
    and the per-project cap (`wave.limits`) for frontier-primary runs. The
    first implementer row in the admitted plan fixes the cap class for the
    run's lifetime (S301, owner answer 2026-11-09, PRIMARY). A local-primary
-   run instead reserves one slot in the shared local pool of four, taking
+   run instead reserves one slot in the shared local pool of two (S1405, adj 1008), taking
    no global or project slot (adj 192). This reservation covers cloud
    fallback, review and gate rounds, pauses and approval waits. Its local
    roles use that reservation one at a time (RESERVED-ONE); cloud roles
-   still obey their cloud vendor caps. A fifth local run stays queued until
+   still obey their cloud vendor caps. A third local run stays queued until
    a local slot is free. Frontier-primary runs retain their cap class even
    when they fall back to a local role; that role takes an ordinary shared
    local slot. A stop or committed result releases the lifetime reservation.
@@ -4045,8 +4045,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     slot and frees it when the process ends, except a local role in a
     local-primary run, which uses its run's reservation serially. The
     built-in caps are `codex` 1
-    and `claude` unlimited. The three local launchers share four slots total
-    (S301, adj 187), independently of cloud vendor slots. Rounds on a full
+    and `claude` unlimited. The three local launchers share two slots total
+    (S301, adj 187; S1405, adj 1008), independently of cloud vendor slots. Rounds on a full
     vendor wait, oldest first. The
     wait comes before the ledger step and the role record, so it is not role
     run time (the budget never counts it) and not silence for the watchdog.
@@ -4491,7 +4491,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   and a cloud model (the cap is client-side): unset, an 18.9 KB output
   reached the model whole; with `BASH_MAX_OUTPUT_LENGTH=2000` the same
   output became a "persisted-output" notice (the full output saved to a
-  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles.
+  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles. It also sets `API_TIMEOUT_MS` to 1800000 (30 minutes; S1405, adj 1008), above Claude Code's 600000 ms default, which a busy local server exceeded.
   A cloud Claude role gets `--disallowedTools` (six tools, five for a UI pass) and
   `--disable-slash-commands` (omitted for a UI pass), and no Bash cap
   (S382, adj 408, `roles.cloud-fixed-context`).

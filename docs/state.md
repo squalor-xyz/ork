@@ -1333,7 +1333,7 @@ or has a version this ork does not know, is reported on the daemon's standard
 error and starts the daemon with no owner marks; the next owner mark replaces
 the file. A stored mark of a vendor ork cannot run is not loaded, and the next
 write drops it. The cloud slot cap (`codex` 1, `claude` unlimited) and the
-shared four slots across `claude-local`, `codex-local` and `grok-local` are
+shared two slots across `claude-local`, `codex-local` and `grok-local` are
 built in, not registry fields. Each local vendor has its own out mark,
 independent of its cloud twin. A run whose admitted primary implementer is
 local reserves one shared local slot until it stops or commits, including
