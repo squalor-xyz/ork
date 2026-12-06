@@ -66010,7 +66010,7 @@
       "id": "S1420",
       "title": "Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012)",
       "short_title": "Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -66041,6 +66041,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "37ca85f6-d85c-46b2-91c6-13cd3eac84f5",
+          "kind": "",
+          "text": "**2026-12-06** — `ork projects set NAME --ref-bundle PATH...` stores `ref_bundle` in projects.json (validated, existing regular files, distinct base names), `projects show` lists it, and `engine.New` copies the files read-only (0444) into each run's refs dir at launch, failing the launch with no run record when a file cannot be read; the `projects set` help paragraph is rewrapped so no line ends early; full suite and gofmt are green.",
+          "created_at": "2026-12-06T14:24:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -66060,7 +66074,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

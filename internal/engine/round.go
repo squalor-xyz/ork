@@ -706,8 +706,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if err := os.MkdirAll(tmpDir, 0o700); err != nil {
 		return fail("process temp directory", err)
 	}
-	// The run's read-only reference copies (S1223, adj 959). ork never creates
-	// the dir: a role gets it only when the orchestrator staged files there.
+	// The run's read-only reference copies (S1223, adj 959). A role gets the dir
+	// only when it holds files: the project's ref bundle that New copied there
+	// (S1420, adj 1014) or copies the orchestrator staged by hand.
 	refsDir := ""
 	var refFiles []string
 	if refsBriefRole(r.role) {

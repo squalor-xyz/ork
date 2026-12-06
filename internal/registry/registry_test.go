@@ -981,6 +981,21 @@ func TestRegistryKeepsSpecCheckRows(t *testing.T) {
 	}
 }
 
+// TestValidateRefBundle covers the ref_bundle list (S1420, adj 1014).
+func TestValidateRefBundle(t *testing.T) {
+	for _, ok := range [][]string{nil, {}, {"/a/cli_track.py", "/b/errors.py"}} {
+		if err := ValidateRefBundle(ok); err != nil {
+			t.Errorf("%q: %v", ok, err)
+		}
+	}
+	for _, bad := range [][]string{{""}, {"a.py"}, {"/a/../b.py"}, {"/a/x\x00.py"}, {"/a/x.py", "/b/x.py"}, {"/"}} {
+		err := ValidateRefBundle(bad)
+		if err == nil || !strings.HasPrefix(err.Error(), "ref_bundle") {
+			t.Errorf("%q: error %v", bad, err)
+		}
+	}
+}
+
 func TestRegistryRefusesInvalidSpecCheckRows(t *testing.T) {
 	for _, bad := range []string{"", "r1x", "16", "R16", " r16", "r"} {
 		raw, _ := json.Marshal(map[string]any{"version": 2, "projects": []any{map[string]any{"name": "p", "path": "/p", "spec_check_rows": []string{bad}}}})
