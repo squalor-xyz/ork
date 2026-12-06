@@ -1,0 +1,39 @@
+{
+  "id": "S1403",
+  "title": "List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Tool feedback adj 1004 (decided `file`), from the reviewer of S1364 in run ork-20261205-230604-68fc9658: the `sed -ni`, `>&` and `>|` gaps in S1364's shell-write deny rule showed up only through a hand-written probe test. The proposal is to list a spec's \"Not covered\" write forms as probe rows in the brief for deny-rule slices.\n\nMechanism (code): the role checklist in `internal/engine/brief.go` (`doneWhen`) turns the slice's \"Failing tests\" and \"Check\" bullets into implementer rows (`sliceChecklistSections`, `checklistEntries`); the reviewer and gate cases add only fixed rows. No spec has a \"Not covered\" section today (S1364 has a \"Not in this slice:\" line in Implement), and ork has no notion of a deny-rule slice.\n\nOpen question: adj 1005 (`brief.deny-probe-rows`) asks where the rows come from (a new optional spec section, a fixed list of shell write forms in ork, both, or drop) and so which slices get them. Not specced until adj 1005 is decided. Role briefs are ork's own text (`roles.prompts`), not slicer's."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

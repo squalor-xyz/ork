@@ -191,6 +191,11 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 			return Approval{"ask", "Bash quoting is incomplete"}
 		}
 		if expansion {
+			// S1364, adj 998: a home-directory read is denied at once on
+			// claude-local; a brace form without a tilde still asks.
+			if !p.PathsOnly && homeWord(in.Command) {
+				return deny(homeReason)
+			}
 			return Approval{"ask", "Bash tilde or brace expansion requires owner approval"}
 		}
 	}
@@ -259,8 +264,21 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 	if !p.PathsOnly && call.ToolName == "Bash" && p.readOnlyPipe(in.Command) {
 		return Approval{"allow", "read-only pipe"}
 	}
+	// S1364, adj 998: on claude-local, an uncovered shell write or home read
+	// is denied at once with a corrective reason instead of asking the owner.
+	if !p.PathsOnly && call.ToolName == "Bash" {
+		if shellWrite(in.Command) {
+			return deny("edit files with the Edit tool only: Read the lines, then Edit them; a shell write (sed -i, perl -i, a > or >> redirect, tee, python -c) is denied")
+		}
+		if homeWord(in.Command) {
+			return deny(homeReason)
+		}
+	}
 	return Approval{"ask", "call is not covered by the role allowlist"}
 }
+
+// homeReason is the S1364 (adj 998) denial of a home-directory read.
+const homeReason = "only paths inside the worktree and the paths your brief names may be read; an earlier session's work is in your progress note, whose path the brief gives"
 
 // extraLeadingTab implements S1371, adj 999: it reports whether old is not in
 // content, every non-empty line of old starts with a tab, and old with one
@@ -734,6 +752,176 @@ func pipeStages(command string) ([][]shellWord, bool) {
 		}
 	}
 	return stages, true
+}
+
+// plainWord is a word of scanSimpleCommands. quoted reports that some part of
+// it was quoted or escaped.
+type plainWord struct {
+	text   string
+	quoted bool
+}
+
+// simpleCommands is the result of scanSimpleCommands (S1364, adj 998).
+type simpleCommands struct {
+	// commands holds the words of each simple command; a redirect's target
+	// is not one of them.
+	commands [][]plainWord
+	// fileRedirect reports an unquoted > or >> whose target is a file.
+	fileRedirect bool
+	// tilde reports an unquoted word that starts with ~.
+	tilde bool
+	// home reports $HOME or ${HOME} outside single quotes.
+	home bool
+}
+
+// scanSimpleCommands implements S1364, adj 998. It walks command with
+// scanShell's quote and escape rules and splits it into simple commands at
+// each unquoted |, ;, &, newline or CR (&& and || included); an unquoted <,
+// parenthesis or backtick ends a word, as in scanShell. An unquoted > or >>
+// (with an optional leading digit, or &>) is a redirect; its target, after
+// optional spaces, is a file unless it starts with & or is /dev/null.
+func scanSimpleCommands(command string) simpleCommands {
+	var out simpleCommands
+	out.commands = [][]plainWord{nil}
+	var word strings.Builder
+	var quote rune
+	started, quoted, redirect := false, false, false
+	flush := func() {
+		if started {
+			if redirect {
+				out.fileRedirect = out.fileRedirect || word.String() != "/dev/null"
+				redirect = false
+			} else {
+				last := len(out.commands) - 1
+				out.commands[last] = append(out.commands[last], plainWord{word.String(), quoted})
+			}
+		}
+		word.Reset()
+		started, quoted = false, false
+	}
+	runes := []rune(command)
+	// isHome reports $HOME or ${HOME} at the $ of runes[i]; $HOMEDIR is
+	// another variable.
+	isHome := func(i int) bool {
+		rest := runes[i+1:]
+		if strings.HasPrefix(string(rest), "{HOME}") {
+			return true
+		}
+		if !strings.HasPrefix(string(rest), "HOME") {
+			return false
+		}
+		if len(rest) == 4 {
+			return true
+		}
+		next := rest[4]
+		return next != '_' && !unicode.IsLetter(next) && !unicode.IsDigit(next)
+	}
+	for i := 0; i < len(runes); i++ {
+		r := runes[i]
+		if quote == '\'' {
+			if r == '\'' {
+				quote = 0
+			} else {
+				word.WriteRune(r)
+			}
+			continue
+		}
+		if r == '\\' {
+			if i+1 == len(runes) {
+				break
+			}
+			next := runes[i+1]
+			if quote == 0 || strings.ContainsRune("$`\"\\\n", next) {
+				i++
+				if next != '\n' {
+					word.WriteRune(next)
+					started, quoted = true, true
+				}
+				continue
+			}
+		}
+		if quote == '"' {
+			if r == '"' {
+				quote = 0
+			} else {
+				out.home = out.home || (r == '$' && isHome(i))
+				word.WriteRune(r)
+			}
+			continue
+		}
+		switch {
+		case r == '\'' || r == '"':
+			quote = r
+			started, quoted = true, true
+		case strings.ContainsRune("|;&\n\r", r):
+			flush()
+			redirect = false
+			out.commands = append(out.commands, nil)
+		case r == '>':
+			// The next word is the target. A descriptor copy such as 2>&1
+			// has none: its & ends the simple command and clears redirect.
+			flush()
+			redirect = true
+		case strings.ContainsRune("<()`", r) || unicode.IsSpace(r):
+			flush()
+		default:
+			if r == '~' && !started {
+				out.tilde = true
+			}
+			out.home = out.home || (r == '$' && isHome(i))
+			word.WriteRune(r)
+			started = true
+		}
+	}
+	flush()
+	return out
+}
+
+// shellWrite implements S1364, adj 998: it reports whether command writes a
+// file from the shell. That is a redirect to a file, or a simple command whose
+// unquoted first word is tee; sed with a later word that starts with -i or
+// --in-place; perl with a later word that starts with - and holds i, e or E;
+// or python, python3, ruby or node with a later word that starts with -c or
+// -e. A quoted word never counts as a program or a redirect.
+func shellWrite(command string) bool {
+	scan := scanSimpleCommands(command)
+	if scan.fileRedirect {
+		return true
+	}
+	for _, words := range scan.commands {
+		if len(words) == 0 || words[0].quoted {
+			continue
+		}
+		for _, word := range words[1:] {
+			arg := word.text
+			switch words[0].text {
+			case "sed":
+				if strings.HasPrefix(arg, "-i") || strings.HasPrefix(arg, "--in-place") {
+					return true
+				}
+			case "perl":
+				if strings.HasPrefix(arg, "-") && strings.ContainsAny(arg, "ieE") {
+					return true
+				}
+			case "python", "python3", "ruby", "node":
+				if strings.HasPrefix(arg, "-c") || strings.HasPrefix(arg, "-e") {
+					return true
+				}
+			}
+		}
+		if words[0].text == "tee" {
+			return true
+		}
+	}
+	return false
+}
+
+// homeWord implements S1364, adj 998: it reports whether an unquoted word of
+// command starts with ~, or command holds $HOME or ${HOME} outside single
+// quotes.
+func homeWord(command string) bool {
+	scan := scanSimpleCommands(command)
+	return scan.tilde || scan.home
 }
 
 // pipeBareWord is a later pipe stage of one capitalized word (adj 995), such as
