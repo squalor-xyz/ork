@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1414,
+  "next_id": 1415,
   "preamble": "",
   "passes": [
     {
@@ -65489,6 +65489,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-0b966b37",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1414",
+      "title": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them",
+      "short_title": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1405",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-104ad03b",
         "pass": "v1.4",
         "group": "",
         "reason": "",

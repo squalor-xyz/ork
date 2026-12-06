@@ -13491,3 +13491,5 @@
 {"when": "2026-12-06T03:02:41Z", "item": "S1268", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-06T03:02:41Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-06T03:02:42Z", "item": "S1375", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:08:57Z", "item": "S1414", "action": "add", "from": "", "to": "open", "note": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them"}
+{"when": "2026-12-06T03:08:57Z", "item": "S1414", "action": "promote", "from": "", "to": "", "note": ""}
