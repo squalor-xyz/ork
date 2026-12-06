@@ -824,7 +824,7 @@ func TestSpecDraftBriefCarriesCitedKeyLines(t *testing.T) {
 	if strings.Count(brief, "\n## Cited decisions\n") != 1 {
 		t.Fatalf("Cited decisions sections: %d", strings.Count(brief, "\n## Cited decisions\n"))
 	}
-	line := "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry"
+	line := "- adj 12 (key changelog.correct-entry, decided: Edit the entry in place): Corrections edit the entry"
 	if strings.Count(brief, line) != 1 {
 		t.Fatalf("merged record line count %d", strings.Count(brief, line))
 	}
@@ -837,7 +837,7 @@ func TestSpecDraftBriefCarriesCitedKeyLines(t *testing.T) {
 	if !strings.Contains(brief, "this slice cites") {
 		t.Fatal("intro does not name this slice")
 	}
-	for _, leak := range []string{"Decision:", "Rationale:", "Edit the entry in place", "One file per slice"} {
+	for _, leak := range []string{"Decision:", "Rationale:", "One file per slice"} {
 		if strings.Contains(brief, leak) {
 			t.Fatalf("brief holds %q", leak)
 		}
