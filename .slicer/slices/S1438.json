@@ -1,0 +1,39 @@
+{
+  "id": "S1438",
+  "title": "flag a comment block that appears twice in a row around one added line in the diff",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-140936-c9290fb0, project ork, item S1417:\n\nflag a comment block that appears twice in a row around one added line in the diff\n\nEvidence: round.go:709-711 and 713-715 hold the same three comment lines around the withGoRun call"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -3054,6 +3054,73 @@ func showBlock(t *testing.T, stdout, heading string) []string {
 	return nil
 }
 
+// S1420 (adj 1014): --ref-bundle repeats, one empty value sends [], and the
+// show block has one ref_bundle row per path or ref_bundle unset.
+func TestProjectsSetRefBundleFlag(t *testing.T) {
+	var sent []daemon.SetProjectParams
+	app := &App{Call: func(_ context.Context, method string, params, result any) error {
+		if method != daemon.MethodProjectsSet {
+			t.Errorf("unexpected method %s", method)
+		}
+		p := params.(daemon.SetProjectParams)
+		sent = append(sent, p)
+		var bundle []string
+		if p.RefBundle != nil {
+			bundle = *p.RefBundle
+		}
+		b, err := json.Marshal(daemon.SetProjectResult{Project: registry.Project{Name: p.Name, RefBundle: bundle}})
+		if err != nil {
+			return err
+		}
+		return json.Unmarshal(b, result)
+	}}
+	code, stdout, stderr := run(t, app, "projects", "set", "p", "--ref-bundle", "/a/cli_track.py", "--ref-bundle", "/a/errors.py")
+	if code != ExitOK || stdout != "updated p: ref_bundle=2 files\n" {
+		t.Fatalf("set two: exit %d: %q %q", code, stdout, stderr)
+	}
+	code, stdout, stderr = run(t, app, "projects", "set", "p", "--ref-bundle", "")
+	if code != ExitOK || stdout != "updated p: ref_bundle=unset\n" {
+		t.Fatalf("clear: exit %d: %q %q", code, stdout, stderr)
+	}
+	if len(sent) != 2 || sent[0].RefBundle == nil || !reflect.DeepEqual(*sent[0].RefBundle, []string{"/a/cli_track.py", "/a/errors.py"}) {
+		t.Fatalf("sent %+v", sent)
+	}
+	if sent[1].RefBundle == nil || len(*sent[1].RefBundle) != 0 {
+		t.Fatalf("one empty --ref-bundle sent %+v, want []", sent[1].RefBundle)
+	}
+	if raw, _ := json.Marshal(sent[1]); !strings.Contains(string(raw), `"ref_bundle":[]`) {
+		t.Fatalf("wire form %s", raw)
+	}
+
+	for _, tc := range []struct {
+		name   string
+		bundle []string
+		want   []string
+	}{
+		{"set", []string{"/a/cli_track.py", "/a/errors.py"}, []string{"ref_bundle /a/cli_track.py", "ref_bundle /a/errors.py"}},
+		{"unset", nil, []string{"ref_bundle unset"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res := showFixture
+			res.Project.RefBundle = tc.bundle
+			code, stdout, stderr := run(t, showApp(t, res, nil), "projects", "show", "ork")
+			if code != ExitOK || stderr != "" {
+				t.Fatalf("exit %d, stderr %q", code, stderr)
+			}
+			block := showBlock(t, stdout, "ork (projects.json)")
+			var got []string
+			for _, line := range block {
+				if strings.HasPrefix(line, "ref_bundle") {
+					got = append(got, line)
+				}
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("ref_bundle rows %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestProjectsShowContractProbe(t *testing.T) {
 	for _, tc := range []struct {
 		name, probe, want string

@@ -479,6 +479,12 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 	for _, line := range p.EnvironmentLines {
 		rows = append(rows, [2]string{"environment_line", text(line)})
 	}
+	if len(p.RefBundle) == 0 {
+		rows = append(rows, [2]string{"ref_bundle", "unset"})
+	}
+	for _, path := range p.RefBundle {
+		rows = append(rows, [2]string{"ref_bundle", text(path)})
+	}
 	if len(p.Permissions) == 0 {
 		rows = append(rows, [2]string{"permission", "unset"})
 	}
@@ -594,6 +600,8 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	replaceAllow := fs.Bool("replace-allow", false, "make the --allow patterns replace the role's list instead of adding to it")
 	var envLines, permissions, allows, vendorEnvs, unsetVendorEnvs stringList
 	fs.Var(&envLines, "env-line", "an environment line for the role briefs; repeat to give the list, one empty value clears it")
+	var refBundle stringList // S1420; adj 1014
+	fs.Var(&refBundle, "ref-bundle", "an absolute path of a reference file copied read-only into every run's refs dir at launch; repeat to give the list, one empty value clears it")
 	fs.Var(&permissions, "permission", "ROLE=read-only sets a role's preset, ROLE= removes its entry")
 	fs.Var(&allows, "allow", "ROLE=PATTERN adds a tool pattern to the role's list; repeat to add several")
 	fs.Var(&vendorEnvs, "vendor-env", "VENDOR:KEY=VALUE sets one vendor environment variable")
@@ -741,6 +749,13 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		}
 		p.EnvironmentLines = &lines
 	}
+	if given["ref-bundle"] {
+		paths := []string(slices.Clone(refBundle))
+		if len(paths) == 1 && paths[0] == "" {
+			paths = []string{}
+		}
+		p.RefBundle = &paths
+	}
 	if *replaceAllow && len(allows) == 0 {
 		return o.usage("projects set: --replace-allow needs --allow")
 	}
@@ -758,7 +773,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --ui-pass-skills, --spec-check-rows, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --ui-pass-skills, --spec-check-rows, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -856,6 +871,13 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 			changed = append(changed, "environment_lines=unset")
 		} else {
 			changed = append(changed, "environment_lines="+count(len(proj.EnvironmentLines), "line"))
+		}
+	}
+	if p.RefBundle != nil {
+		if len(proj.RefBundle) == 0 {
+			changed = append(changed, "ref_bundle=unset")
+		} else {
+			changed = append(changed, "ref_bundle="+count(len(proj.RefBundle), "file"))
 		}
 	}
 	if len(p.Permissions) != 0 || p.Preset != nil || len(p.AllowAdd) != 0 {

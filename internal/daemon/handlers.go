@@ -892,6 +892,13 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	if p.HelpCommand != nil {
 		proj.HelpCommand = *p.HelpCommand
 	}
+	if p.RefBundle != nil {
+		// S1420; adj 1014: a clone, nil when empty, so the file holds no `[]`.
+		proj.RefBundle = slices.Clone(*p.RefBundle)
+		if len(proj.RefBundle) == 0 {
+			proj.RefBundle = nil
+		}
+	}
 	if p.Push != nil {
 		proj.Push = *p.Push
 	}

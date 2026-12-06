@@ -168,6 +168,97 @@ func TestRoundPassesRefsDirOnlyWhenStaged(t *testing.T) {
 	}
 }
 
+// S1420 (adj 1014, roles.reference-bundle): New copies the project's ref bundle
+// into the run's refs dir, read-only and flat under the base names; the
+// implementer and reviewer briefs name the files beside one staged by hand.
+func TestLaunchCopiesTheRefBundle(t *testing.T) {
+	h := newHarness(t)
+	src := t.TempDir()
+	a, b := filepath.Join(src, "cli_track.py"), filepath.Join(src, "errors.py")
+	if err := os.WriteFile(a, []byte("x = 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(b, []byte("class StateError(Exception): pass\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h.cfg.Project.RefBundle = []string{a, b}
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := e.Snapshot().ID
+	refs := runrec.RunRefsDir(filepath.Dir(h.store.Dir), id)
+	for path, want := range map[string]string{filepath.Join(refs, "cli_track.py"): "x = 1\n", filepath.Join(refs, "errors.py"): "class StateError(Exception): pass\n"} {
+		got, err := os.ReadFile(path)
+		if err != nil || string(got) != want {
+			t.Fatalf("%s: %q, %v, want %q", path, got, err, want)
+		}
+		if info, _ := os.Stat(path); info.Mode().Perm() != 0o444 {
+			t.Errorf("%s mode %v, want 0444", path, info.Mode().Perm())
+		}
+	}
+
+	seen := map[string]bool{}
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role != RoleImplementer && req.Role != RoleReviewer {
+			return Result{}, nil
+		}
+		seen[req.Role] = true
+		if req.RefsDir != refs {
+			t.Errorf("%s RefsDir %q, want %q", req.Role, req.RefsDir, refs)
+		}
+		names := []string{filepath.Join(refs, "cli_track.py"), filepath.Join(refs, "errors.py")}
+		if req.Role == RoleImplementer {
+			staged := filepath.Join(refs, "python-ref", "src")
+			if err := os.MkdirAll(staged, 0o700); err != nil {
+				t.Error(err)
+			}
+			if err := os.WriteFile(filepath.Join(staged, "ids.py"), []byte("y = 2\n"), 0o600); err != nil {
+				t.Error(err)
+			}
+		} else {
+			names = append(names, filepath.Join(refs, "python-ref", "src", "ids.py"))
+		}
+		if !strings.Contains(req.Brief, "## Reference copies") {
+			t.Errorf("%s brief has no Reference copies section", req.Role)
+		}
+		for _, name := range names {
+			if !strings.Contains(req.Brief, "- "+name+"\n") {
+				t.Errorf("%s brief does not name %s", req.Role, name)
+			}
+		}
+		return Result{}, nil
+	}
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	if !seen[RoleImplementer] || !seen[RoleReviewer] {
+		t.Fatalf("roles run: %v", seen)
+	}
+}
+
+func TestLaunchFailsWhenARefBundleFileIsMissing(t *testing.T) {
+	h := newHarness(t)
+	src := t.TempDir()
+	ok, missing := filepath.Join(src, "errors.py"), filepath.Join(src, "gone.py")
+	if err := os.WriteFile(ok, []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h.cfg.Project.RefBundle = []string{ok, missing}
+	_, err := New(context.Background(), h.deps, h.cfg)
+	if err == nil || !strings.Contains(err.Error(), missing) {
+		t.Fatalf("New: %v, want an error naming %s", err, missing)
+	}
+	runs, lerr := h.store.List()
+	if lerr != nil || len(runs) != 0 {
+		t.Fatalf("store holds %d runs (%v), want none", len(runs), lerr)
+	}
+	if _, serr := os.Stat(runrec.RunRefsDir(filepath.Dir(h.store.Dir), "ork-20261019-161200-a1b2")); serr == nil {
+		t.Error("a refs dir was created")
+	}
+}
+
 func TestApprovalDenialTimeoutFallback(t *testing.T) {
 	for _, tc := range []struct {
 		name                     string

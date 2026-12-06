@@ -340,7 +340,7 @@ Notes on the fields:
   each value, refuses while the project has unfinished runs, and saves under
   its registry lock. *Proposed* (S265, owner answers 2026-11-03 and 2026-11-07):
   while runs are unfinished the daemon allows a call that sets only `cap`, `bell`,
-  `budgets.minutes`, `budgets.tokens`, `worktree_pattern`, `branch_pattern`, `build_command`, `wake_commit` and `file_later`,
+  `budgets.minutes`, `budgets.tokens`, `worktree_pattern`, `branch_pattern`, `build_command`, `wake_commit`, `file_later` and `ref_bundle` (S1420),
   fields that no started run reads (the cap is read at each admission, the
   budgets are copied into the run record at start, and the patterns are used
   only when a run is planned). S224 adds `bell` to that list: the TUI reads it
@@ -381,7 +381,7 @@ Notes on the fields:
   refuse still loads: `Load` does not apply them.
   A `TMPDIR` key does not reach a Claude or Codex role: ork sets `TMPDIR` to
   the role's process temp directory (S271; slice runs use the short
-  state-root path, S437, adj 491).
+  state-root path, S437, adj 491). `ref_bundle` (S1420, adj 1014) is replaced as a whole the same way: absolute clean paths of regular files with distinct base names, copied read-only (0444) under their base names into each run's refs dir when the run starts; *proposed:* a file that cannot be read then fails the launch. A started run does not read it, so a call that sets it is allowed while runs are unfinished.
 - `ork settings set` (*proposed*, S174, owner decision 2026-10-29) writes the
   file-level `global_cap` and `daemon_idle_minutes`; 0 clears one. Unlike
   `projects set` it is not refused while runs are unfinished: the cap is read

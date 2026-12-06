@@ -490,6 +490,7 @@ type SetProjectParams struct {
 	BudgetMinutes     *int                            `json:"budget_minutes,omitempty"`
 	BudgetTokens      *int                            `json:"budget_tokens,omitempty"`
 	EnvironmentLines  *[]string                       `json:"environment_lines,omitempty"`
+	RefBundle         *[]string                       `json:"ref_bundle,omitempty"` // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
 	Permissions       map[string]*registry.Permission `json:"permissions,omitempty"`
 	Preset            *string                         `json:"implementer_preset,omitempty"` // S265, *proposed*: go or python
 	AllowAdd          map[string][]string             `json:"allow_add,omitempty"`          // S265, *proposed*
@@ -511,7 +512,7 @@ type SetProjectResult struct {
 func (p SetProjectParams) SetsNothing() bool {
 	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
-		p.BudgetTokens == nil && p.EnvironmentLines == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
+		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
 
 // fieldsReadByARun names, as command line flags, the fields p sets that a
@@ -521,7 +522,9 @@ func (p SetProjectParams) SetsNothing() bool {
 // budgets are copied into the run record at start, the patterns are used only
 // when a run is planned, the TUI reads the bell at its start (S224, owner
 // 2026-11-11), and wake_commit and file_later are read only by a relay wake
-// (S803; adj 806, decided; S809; adj 808, decided).
+// (S803; adj 806, decided; S809; adj 808, decided). The ref bundle is not among
+// them either: like the budgets, it is copied only when a run starts (S1420;
+// adj 1014).
 // Auto-land is among them: a started run reads it at its gate (S331, *proposed*).
 func (p SetProjectParams) fieldsReadByARun() []string {
 	var names []string
