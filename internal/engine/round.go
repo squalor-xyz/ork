@@ -706,6 +706,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if err := os.MkdirAll(tmpDir, 0o700); err != nil {
 		return fail("process temp directory", err)
 	}
+	// S1417, adj 1010: the go run entry names this round's worktree and process
+	// temp dir, so it is added here, before the brief and the request read
+	// perm.Allow.
+	perm = withGoRun(perm, r.role, rec.Worktree, tmpDir)
 	// The run's read-only reference copies (S1223, adj 959). ork never creates
 	// the dir: a role gets it only when the orchestrator staged files there.
 	refsDir := ""

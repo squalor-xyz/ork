@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1436 items · — 278 · done 815 · retired 343</p>
+<p class="summary">1436 items · — 277 · done 816 · retired 343</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -414,7 +414,7 @@
 <tr class="open"><td>360</td><td>S1414</td><td>when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them</td><td></td><td>-</td><td></td><td>discovered from S1405</td><td class="status">—</td></tr>
 <tr class="open"><td>361</td><td>S1415</td><td>when a slice&#x27;s product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief</td><td></td><td>-</td><td></td><td>discovered from S1410</td><td class="status">—</td></tr>
 <tr class="done"><td>362</td><td>S1416</td><td>Unreached changes should count the slice&#x27;s changed tests, not only its added ones</td><td>S</td><td>2</td><td></td><td>discovered from S1405</td><td class="status">done</td></tr>
-<tr class="open"><td>363</td><td>S1417</td><td>Allow implementers a go run form for the worktree CLI (tool feedback adj 987)</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>363</td><td>S1417</td><td>Allow implementers a go run form for the worktree CLI (tool feedback adj 987)</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>364</td><td>S1418</td><td>TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)</td><td>S</td><td>1</td><td></td><td>discovered from S1400</td><td class="status">done</td></tr>
 <tr class="open"><td>365</td><td>S1419</td><td>add gofmt -l to the round check command</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>366</td><td>S1420</td><td>Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012)</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>

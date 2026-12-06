@@ -66029,7 +66029,7 @@
       "id": "S1417",
       "title": "Allow implementers a go run form for the worktree CLI (tool feedback adj 987)",
       "short_title": "Allow implementers a go run form for the worktree CLI (tool feedback adj 987)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -66039,6 +66039,20 @@
           "text": "**2026-12-06** — Specced for adj 1010 (launch.implementer-go-run) recommendation temp-home. Not ready until adj 1010 is decided; drop the env prefix if pinned, retire if keep.",
           "created_at": "2026-12-06T03:39:41Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5d12c722-5ae0-4e1e-9fe4-6befe5b177e9",
+          "kind": "",
+          "text": "**2026-12-06** — An implementer or part round of a go-preset project gets one extra allowlist entry, Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/*), for its own worktree and process TMPDIR, and its brief lists it (S1417, adj 1010 temp-home); the claude-local hook allows that form, still asks without the prefix, and still denies a redirect and an outside HOME; no go build form was added.",
+          "created_at": "2026-12-06T14:50:41Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -66065,7 +66079,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

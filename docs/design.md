@@ -4420,7 +4420,12 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `Bash(<check command>*)` when the command is set. `ork projects set --preset`
   writes the expanded list into the registry as plain patterns.
   The registry keeps the `Bash(go -C * ...)` templates until launch.
-  Broader Python forms such as `Bash(python3 *)` are left to `--allow`.
+  Broader Python forms such as `Bash(python3 *)` are left to `--allow`. (S1417, adj 1010, decided
+  `temp-home`:) An implementer or part round of a go-preset project also gets
+  `Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/*)`, with W
+  the worktree and T the role's process TMPDIR, so it can run the project CLI
+  with its state in the temp dir; no go build form is allowed, because each
+  writes a file.
   Stored lists are not rewritten when presets change. Run
   `ork projects set NAME --preset go|python` again to replace a stored list,
   or add individual entries with `--allow implementer=PATTERN` (adj 190).

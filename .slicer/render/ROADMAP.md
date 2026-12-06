@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1436 items · — 278 · done 815 · retired 343
+1436 items · — 277 · done 816 · retired 343
 
 ## v1.4
 
@@ -414,7 +414,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 360 | [S1414](slices/S1414.md) | when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them |  | - |  | discovered from S1405 | — |
 | 361 | [S1415](slices/S1415.md) | when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief |  | - |  | discovered from S1410 | — |
 | 362 | [S1416](slices/S1416.md) | Unreached changes should count the slice's changed tests, not only its added ones | S | 2 |  | discovered from S1405 | done |
-| 363 | [S1417](slices/S1417.md) | Allow implementers a go run form for the worktree CLI (tool feedback adj 987) | S | 2 |  |  | — |
+| 363 | [S1417](slices/S1417.md) | Allow implementers a go run form for the worktree CLI (tool feedback adj 987) | S | 2 |  |  | done |
 | 364 | [S1418](slices/S1418.md) | TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006) | S | 1 |  | discovered from S1400 | done |
 | 365 | [S1419](slices/S1419.md) | add gofmt -l to the round check command |  | - |  |  | — |
 | 366 | [S1420](slices/S1420.md) | Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012) | M | 2 |  |  | — |

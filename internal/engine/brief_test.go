@@ -588,7 +588,7 @@ func TestFirstRowBriefIsUnchanged(t *testing.T) {
 		TempDir: req.TempDir, TMPDir: req.TMPDir, ReportPath: req.ReportPath,
 		SliceJSON: sliceJSON(), EnvLines: h.proj.EnvironmentLines,
 		CheckCommand: h.proj.CheckCommand,
-		Allow:        PinGitC(DefaultImplementerAllowlist(h.proj.CheckCommand), req.Worktree),
+		Allow:        append(PinGitC(DefaultImplementerAllowlist(h.proj.CheckCommand), req.Worktree), ImplementerGoRun(req.Worktree, req.TMPDir)...),
 		Sections:     []BriefSection{{Title: "Round", Body: "This is the first round. The slice is not started: run `slicer start " + item + " --render --strict` first."}},
 	})
 	if err != nil {

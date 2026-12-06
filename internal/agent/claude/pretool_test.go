@@ -28,6 +28,36 @@ func TestApprovalAllowsRemovingAFileInTheWorktree(t *testing.T) {
 	}
 }
 
+// S1417 (adj 1010, temp-home): the hook allows the go run entry of an
+// implementer, with HOME and the XDG dirs set to the role's temp dir; the form
+// without the prefix still asks, a redirect is a shell write (adj 998) and a
+// HOME outside the permitted dirs is an outside path. The entry is a literal:
+// this package's policy reads the allowlist as the runner sends it.
+func TestApprovalAllowsTheGoRunForm(t *testing.T) {
+	root, tmp := t.TempDir(), t.TempDir()
+	fill := strings.NewReplacer("TMP", tmp, "ROOT", root).Replace
+	p := ApprovalPolicy{Worktree: root, TMPDir: tmp, Role: "implementer", Allowlist: []string{
+		fill("Bash(HOME=TMP XDG_CONFIG_HOME=TMP XDG_STATE_HOME=TMP go -C ROOT run ./cmd/*)"),
+	}}
+	prefixed := fill("HOME=TMP XDG_CONFIG_HOME=TMP XDG_STATE_HOME=TMP go -C ROOT run ./cmd/ork status")
+	for _, tc := range []struct {
+		name, command string
+		want          Approval
+	}{
+		{"prefixed", prefixed, Approval{"allow", "role allowlist"}},
+		{"no prefix", fill("go -C ROOT run ./cmd/ork status"), Approval{"ask", "call is not covered by the role allowlist"}},
+		{"redirect", prefixed + " > out.txt", Approval{"deny", "edit files with the Edit tool only: Read the lines, then Edit them; a shell write (sed -i, perl -i, a > or >> redirect, tee, python -c) is denied"}},
+		{"HOME outside", strings.Replace(prefixed, "HOME="+tmp, "HOME=/elsewhere", 1), Approval{"deny", `Bash token "HOME=/elsewhere" is outside worktree ` + root + " and its permitted directories"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := p.Evaluate(ToolCall{ToolName: "Bash", CWD: root, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got != tc.want {
+				t.Errorf("%q: %+v, want %+v", tc.command, got, tc.want)
+			}
+		})
+	}
+}
+
 // The run's reference copies may be read, never changed (S1223, adj 959):
 // Read, Grep and Glob under RefsDir pass the outside check; Edit, Write, a
 // Bash token and the tool cwd under it are still outside the worktree.

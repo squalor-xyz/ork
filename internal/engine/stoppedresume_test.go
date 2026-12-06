@@ -195,6 +195,23 @@ func TestRetryAllowReachesAResumedStoppedRun(t *testing.T) {
 	if len(lists) != 5 {
 		t.Fatalf("implementer rounds %d, want the 3 before the stop and fix rounds 5 and 6", len(lists))
 	}
+	// S1417: each round also holds the go run entry of its own process temp dir,
+	// after the grants. Compare the lists without it, and require exactly one.
+	for i, list := range lists {
+		var rest []string
+		runs := 0
+		for _, entry := range list {
+			if strings.HasPrefix(entry, "Bash(HOME=") && strings.Contains(entry, " go -C "+h.W+" run ./cmd/*)") {
+				runs++
+				continue
+			}
+			rest = append(rest, entry)
+		}
+		if runs != 1 {
+			t.Errorf("list %d holds %d go run entries, want 1: %v", i+1, runs, list)
+		}
+		lists[i] = rest
+	}
 	for i := 0; i < 3; i++ {
 		if !reflect.DeepEqual(lists[i], base) {
 			t.Errorf("round %d, before the stop: allowlist %v, want the project's", i+1, lists[i])
