@@ -1,0 +1,39 @@
+{
+  "id": "S1453",
+  "title": "fail the round check when a test named in the slice's Failing tests does not exist in the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-141517-8984f54c, project ork, item S1061:\n\nfail the round check when a test named in the slice's Failing tests does not exist in the worktree\n\nEvidence: go test -run TestOutsideCodeSpans ./internal/engine exits 0 with \"no tests to run\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

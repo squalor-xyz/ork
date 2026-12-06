@@ -2072,7 +2072,12 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     own project. In the run's own project the title is `SLUG: PROPOSAL` unless the
     tool is that project, and `--discovered-from ITEM` is passed; in another
     project no `--discovered-from` is passed (`Client.Add` leaves the flag out
-    when it is empty).
+    when it is empty). S1331 (adj 1016, `feedback.unregistered-tool`, which refines
+    adj 412 for harness tools): an entry whose tool slug is `bash`, `read`,
+    `edit`, `write`, `grep`, `glob`, `adj`, `sandbox` or `allowlist` (a role
+    harness tool) is filed in the registered ork project, with the title `SLUG:
+    PROPOSAL` and no `--discovered-from`; when ork is the run's own project or is
+    not registered, the rule above applies.
   - **Filing.** `slicer add TITLE --key KEY` then `slicer promote` with a Why
     section that names the role, the run, the project, the item and the
     evidence; no scores. A key that slicer already knows, with its spec, returns
@@ -3163,7 +3168,7 @@ was already red.
     `does not build: ERROR` without a command or Test sub-line. Separate
     notices count fixture entries and Test sub-lines left out. This block
     precedes the test-only paragraph; the Focused test lines are unchanged.
-    ork does not run these tests. (S943, adj 903): in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect.
+    ork does not run these tests. (S943, adj 903): in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect. For each test the slice added whose body, or a same-file function it calls, runs `exec.Command`, `exec.CommandContext` or `os.StartProcess` or holds a `#!/` string, ork runs (S1270, adj 978) `go test -v -count=1 -run '^NAME$'` on the worktree, at most five per section with the two-minute timeout, and lists a test that passed in (0.00s) under a Fast tests that launch a fake process paragraph with its PASS line and the rerun command; a failed, skipped or slower run adds nothing.
 
     S1421 (adj 1015, `engine.fix-round-overlay`): at the start of each implementer fix round (round 2 on; not the finish round or a part) ork writes the worktree to a git tree through a temporary index (`git add -A`, `git write-tree` with `GIT_INDEX_FILE`) and saves its id as `roles[].start_tree`; the worktree, its index and refs are unchanged. The reviewer and the gate then get a `## Fix round overlays` section after Base overlays: for each non-test Go file changed since the newest fix round's tree (the first attempt's, when a retry of that round ran), at most 20, an overlay that reverts only that round's change, vetted, with a `go test -overlay` command and a Test sub-line for each test added in that round. *Proposed:* a failed tree write leaves the section out; a failed read later says the check is incomplete; neither blocks the run.
 
@@ -5627,7 +5632,7 @@ when a field holds a newline or, for the tool and the proposal, a `|`. Text
 output is `filed ID in PROJECT`, `ID in PROJECT is already filed` for an item
 the key already names, or `asked adj #N in PROJECT` for a `feature` entry, then
 `possible duplicate of ID, ...` when near items were found. *Proposed (S765):* when `covered` is non-empty, `possibly covered by done ID, ID` is printed after the filed line and after any possible-duplicate line. PROJECT in that text
-is where the entry went: the tool's registered project, else the one named.
+is where the entry went: the tool's registered project, ork for a role harness tool (adj 1016), else the one named.
 `--json` prints the result object.
 
 `ork note PROJECT ITEM [--] TEXT [--json]` calls `item.note` (S171).

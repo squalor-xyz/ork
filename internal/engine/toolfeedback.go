@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
@@ -64,14 +65,32 @@ type FeedbackTarget struct {
 	DiscoveredFrom string
 }
 
+// harnessToolSlugs lists the tool slugs that belong to a role's harness (adj
+// 1016, feedback.unregistered-tool). They are routed to ork.
+var harnessToolSlugs = []string{"bash", "read", "edit", "write", "grep", "glob", "adj", "sandbox", "allowlist"}
+
+// harnessTool reports whether slug is a role harness tool (S1331; adj 1016).
+func harnessTool(slug string) bool {
+	return slices.Contains(harnessToolSlugs, slug)
+}
+
 // ToolFeedbackTarget picks the project an entry is filed in (adj 412): the
 // registered project that the tool's slug names, else the run's own project. In
 // the run's own project the title names the tool unless the tool is that
-// project, and the new slice is discovered from the run's item. lookup returns
-// a registered project by slug; nil resolves nothing.
+// project, and the new slice is discovered from the run's item. S1331 (adj
+// 1016, feedback.unregistered-tool, which refines adj 412 for harness tools): an entry whose tool slug is bash, read, edit, write, grep, glob, adj,
+// sandbox or allowlist (a role harness tool) is filed in the registered ork
+// project, with the title `SLUG: PROPOSAL` and no `--discovered-from`; when ork
+// is the run's own project or is not registered, the rule above applies. lookup
+// returns a registered project by slug; nil resolves nothing.
 func ToolFeedbackTarget(own registry.Project, item string, lookup func(name string) (registry.Project, bool), f ToolFeedback) FeedbackTarget {
 	slug := ToolFeedbackSlug(f.Tool)
 	ownTool := slug == ToolFeedbackSlug(own.Name)
+	if !ownTool && lookup != nil && harnessTool(slug) {
+		if p, ok := lookup("ork"); ok && p.Name != own.Name && p.Path != own.Path {
+			return FeedbackTarget{Project: p, Title: slug + ": " + f.Proposal}
+		}
+	}
 	if !ownTool && lookup != nil {
 		if p, ok := lookup(slug); ok && p.Name != own.Name && p.Path != own.Path {
 			return FeedbackTarget{Project: p, Title: f.Proposal}

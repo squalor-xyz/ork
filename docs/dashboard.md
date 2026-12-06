@@ -146,7 +146,7 @@ Adj 946 decided the drill-down and adj 947 plain JavaScript and SVG.
 page does, and one script (`internal/relayreport/dashboard.js`, embedded as
 `dashboardScript`) reads it. It loads no library and nothing from the
 network, and it exposes `window.orkDashboard` (rows, state, render and a
-panels list) so later views join the same render pass.
+panels list) so later views join the same render pass. A Go test (`TestDashboardScriptsParseWithNode`, S1283, adj 976) runs `node --check` on the script and on the pages' inline scripts, and skips when node is not on PATH.
 
 - Project filter: each project name in the Projects table is a button. A
   click shows only that project's Projects, Runs in progress and Needs you
