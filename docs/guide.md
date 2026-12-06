@@ -1177,7 +1177,7 @@ over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing
 and one held slice. *Proposed (S1101):* both are built by `ork dashboard` from
 a fixed daemon status, and the `dashboard-help` fixture is
-`ork dashboard --help`.
+`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line.
 
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain

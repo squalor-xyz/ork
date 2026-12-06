@@ -13811,3 +13811,6 @@
 {"when": "2026-12-06T15:36:06Z", "item": "S1443", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T15:37:53Z", "item": "S1444", "action": "add", "from": "", "to": "open", "note": "allow the Check line's `VAR=value go test ...` prefix form (or pass SLICER_PY_SRC to the implementer another way), so the parity Check can be run in the implementer round"}
 {"when": "2026-12-06T15:37:53Z", "item": "S1444", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:55:52Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T19:20:05Z", "item": "S1284", "action": "note", "from": "", "to": "", "note": "The UI pass has a dashboard-text CLI render fixture (the sta", "by": "Jon Robbins"}
+{"when": "2026-12-06T19:20:05Z", "item": "S1284", "action": "status", "from": "open", "to": "done", "note": "The UI pass has a dashboard-text CLI render fixture (the static all-projects dashboard as text, no markup or script, each chart one line), wired into the engine tables, UI brief lists, docs and changelog; the full suite passed on the last run, and slicer check in the worktree reports no failure (`slicer render` says render already current).", "by": "Jon Robbins"}

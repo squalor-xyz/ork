@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1444 items · — 280 · done 821 · retired 343
+1444 items · — 279 · done 822 · retired 343
 
 ## v1.4
 
@@ -284,7 +284,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 230 | [S1281](slices/S1281.md) | Show a message when the project filter leaves Trends empty | S | 1 |  | discovered from S1210 | done |
 | 231 | [S1282](slices/S1282.md) | list the Check's joined-pattern go test lines in the brief as their equivalent prefix form (-run TestLocal) when every name shares a prefix, so roles need not rewrite them |  | - |  | discovered from S1240 | — |
 | 232 | [S1283](slices/S1283.md) | Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969) | S | 1 |  |  | — |
-| 233 | [S1284](slices/S1284.md) | Let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source (tool feedback adj 970) | M | 2 |  |  | — |
+| 233 | [S1284](slices/S1284.md) | Let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source (tool feedback adj 970) | M | 2 |  |  | done |
 | 234 | [S1285](slices/S1285.md) | let ork api outline list the top-level functions of a .js file, or say which file types it reads in its help |  | - |  | discovered from S1211 | — |
 | 235 | [S1286](slices/S1286.md) | Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as "No *Proposed* marker" |  | - |  | discovered from S949 | — |
 | 236 | [S1287](slices/S1287.md) | List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch |  | - |  | discovered from S949 | — |
