@@ -987,7 +987,7 @@ Runs start as slots free. The global cap is 2 and a project's cap is its
 A paused frontier-primary run holds no slot, so other runs start while it waits
 for you. A paused local-primary run (the first implementer row of its admitted
 plan is `claude-local`, `codex-local` or `grok-local`) keeps its one slot in the
-shared local pool of four through pauses, approval waits and cloud review and
+shared local pool of two through pauses, approval waits and cloud review and
 gate rounds, until it stops or commits. It takes no global or project slot
 (`docs/design.md:434-444`). Answering or retrying it reuses that reservation
 and does not wait for a slot (`docs/design.md:486`). The rest of this paragraph
