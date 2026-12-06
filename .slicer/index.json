@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1416,
+  "next_id": 1419,
   "preamble": "",
   "passes": [
     {
@@ -56099,7 +56099,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -57393,7 +57393,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d822df57-c051-4021-a60d-1b0f7af980cb",
+          "kind": "",
+          "text": "**2026-12-06** — Spec-ahead 2026-12-06: likely covered by S1106 (commit f73821d9, 2026-12-05), which adds the \"No decision log\" brief section (noAdjBody in internal/engine/speccheck.go) for projects without adj. Check the run date of the S08 spec check against that landing before speccing; retire if it predates it.",
+          "created_at": "2026-12-06T03:41:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -65383,7 +65398,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -65397,7 +65412,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -65595,6 +65610,105 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1416",
+      "title": "Unreached changes should count the slice's changed tests, not only its added ones",
+      "short_title": "Unreached changes should count the slice's changed tests, not only its added ones",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1405",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-50c48473",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1417",
+      "title": "Allow implementers a go run form for the worktree CLI (tool feedback adj 987)",
+      "short_title": "Allow implementers a go run form for the worktree CLI (tool feedback adj 987)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "6b6cab1c-fc41-4022-9a1a-679ff0879c75",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 1010 (launch.implementer-go-run) recommendation temp-home. Not ready until adj 1010 is decided; drop the env prefix if pinned, retire if keep.",
+          "created_at": "2026-12-06T03:39:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6ad4892f",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1418",
+      "title": "TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)",
+      "short_title": "TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1400",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1a25f8b0",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
