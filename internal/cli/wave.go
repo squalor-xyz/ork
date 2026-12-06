@@ -20,13 +20,15 @@ import (
 )
 
 func (a *App) wave(ctx context.Context, o *output, args []string) int {
-	const needs = "wave needs define, list, rm, suggest or start"
+	const needs = "wave needs define, list, rm, suggest, spec-ahead or start"
 	if len(args) == 0 {
 		return o.usage(needs)
 	}
 	switch args[0] {
 	case "suggest":
 		return a.waveSuggest(ctx, o, args[1:])
+	case "spec-ahead":
+		return a.waveSpecAhead(ctx, o, args[1:])
 	case "start":
 		return a.waveStart(ctx, o, args[1:])
 	case "define":
@@ -251,6 +253,149 @@ func (a *App) waveSuggest(ctx context.Context, o *output, args []string) int {
 		return o.fail(ExitFailure, daemon.CodeNotFound, daemon.NoProjectsGuide)
 	}
 	return o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no project named %q", pos[0]))
+}
+
+// specAheadUsage names the command in every usage error of waveSpecAhead.
+const specAheadUsage = "usage: ork wave spec-ahead PROJECT [--buffer N] [--batch K]"
+
+// specAheadNote is the slicer note on each slice that spec-ahead applied a
+// draft to (S863, adj 857, adj 1021): the review list. The owner reads it in
+// slicer show ID and in the notes field of slicer list --json (--all adds done
+// slices); slicer find does not search notes. *Proposed:* the text.
+const specAheadNote = "spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner"
+
+// waveSpecAhead is ork wave spec-ahead PROJECT [--buffer N] [--batch K] (S863,
+// adj 972, adj 857). It is a one-shot command: it reads slicer plan-parallel and
+// slicer list once, counts the ready slices and, when there are fewer than
+// --buffer (default 8), drafts, applies and spec-checks the next --batch
+// (default 5) unspecced slices as ork spec draft --apply --check does
+// (draftApplyCheckOne). Each applied slice gets a slicer note that marks it
+// drafted and not reviewed (adj 1021, slicer-note). A draft with an Owner needed
+// question is printed and not applied. A daemon error stops the command.
+// *Proposed:* the defaults 8 and 5, the outer session's buffer and batch.
+func (a *App) waveSpecAhead(ctx context.Context, o *output, args []string) int {
+	fs := flag.NewFlagSet("wave spec-ahead", flag.ContinueOnError)
+	buffer := fs.Int("buffer", 8, "draft when fewer than N slices are ready")
+	batch := fs.Int("batch", 5, "draft at most K slices")
+	pos, err := parse(fs, args)
+	if errors.Is(err, flag.ErrHelp) {
+		// The message must end in the help error, so --help prints the usage text.
+		return o.usage("wave spec-ahead: %v", err)
+	}
+	if err != nil {
+		return o.usage("wave spec-ahead: %v; %s", err, specAheadUsage)
+	}
+	if len(pos) != 1 {
+		return o.usage("wave spec-ahead takes PROJECT; %s", specAheadUsage)
+	}
+	if *buffer < 1 || *batch < 1 {
+		return o.usage("wave spec-ahead: --buffer and --batch must be positive; %s", specAheadUsage)
+	}
+	var projects daemon.ProjectsResult
+	if code := a.call(ctx, o, daemon.MethodProjectsList, nil, &projects); code != ExitOK {
+		return code
+	}
+	for _, project := range projects.Projects {
+		if project.Name != pos[0] {
+			continue
+		}
+		client := slicercli.Client{Bin: a.Tools.Slicer}
+		plan, err := client.PlanParallel(ctx, project.Path)
+		if err != nil {
+			return o.failErr(err)
+		}
+		items, err := client.List(ctx, project.Path)
+		if err != nil {
+			return o.failErr(err)
+		}
+		w := o.stdout
+		ready, pick := specAheadPick(plan, items, *batch)
+		if ready >= *buffer {
+			fmt.Fprintf(w, "spec-ahead: %s has %d ready slices, buffer %d; nothing to draft\n", project.Name, ready, *buffer)
+			return ExitOK
+		}
+		if len(pick) == 0 {
+			fmt.Fprintln(w, "spec-ahead: no unspecced open slice to draft")
+			return ExitOK
+		}
+		fmt.Fprintf(w, "spec-ahead: %s has %d ready slices, buffer %d; drafting %s\n", project.Name, ready, *buffer, strings.Join(pick, ", "))
+		var drafted, readyCount, held, questions int
+		for i, id := range pick {
+			if i > 0 {
+				fmt.Fprintln(w)
+			}
+			done, applied, ok, code := a.draftApplyCheckOne(ctx, o, project.Name, id, nil)
+			if applied {
+				// A section is written, even when the check failed after it. A
+				// draft that applied nothing gets no note.
+				if err := (slicercli.Client{Bin: a.Tools.Slicer}).Note(ctx, runrec.Writer{}, project.Path, id, specAheadNote); err != nil {
+					fmt.Fprintf(w, "spec-ahead: note on %s failed: %v\n", id, err)
+				}
+			}
+			if code != ExitOK {
+				return code
+			}
+			switch {
+			case !done:
+				questions++
+			case ok:
+				readyCount++
+			default:
+				held++
+			}
+			if applied {
+				drafted++
+			}
+		}
+		fmt.Fprintf(w, "\nspec-ahead: %d ready of buffer %d; drafted %d, ready %d, held %d, questions %d\n", ready, *buffer, drafted, readyCount, held, questions)
+		return ExitOK
+	}
+	if len(projects.Projects) == 0 {
+		return o.fail(ExitFailure, daemon.CodeNotFound, daemon.NoProjectsGuide)
+	}
+	return o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no project named %q", pos[0]))
+}
+
+// specAheadPick counts the ready slices of a plan-parallel plan and picks the
+// slices to draft (S863, adj 972). *Proposed:* a ready slice is one the plan
+// places in a wave or lists as unplaced, counted once per id. The picks are the
+// first batch items in list order that are open, have a slice file and no claim,
+// and that the plan lists as unspecified and neither held nor blocked.
+func specAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch int) (ready int, pick []string) {
+	seen := map[string]bool{}
+	count := func(id string) {
+		if !seen[id] {
+			seen[id] = true
+			ready++
+		}
+	}
+	for _, wave := range plan.Waves {
+		for _, item := range wave.Items {
+			count(item.ID)
+		}
+	}
+	for _, item := range plan.Unplaced {
+		count(item.ID)
+	}
+	unspecified, skip := map[string]bool{}, map[string]bool{}
+	for _, item := range plan.Unspecified {
+		unspecified[item.ID] = true
+	}
+	for _, item := range plan.Held {
+		skip[item.ID] = true
+	}
+	for _, item := range plan.Blocked {
+		skip[item.ID] = true
+	}
+	for _, item := range items {
+		if len(pick) == batch {
+			break
+		}
+		if item.Status == "open" && item.HasSlice && item.Claim == nil && unspecified[item.ID] && !skip[item.ID] {
+			pick = append(pick, item.ID)
+		}
+	}
+	return ready, pick
 }
 
 // waveOptions are the flags of ork wave start that apply to every item.

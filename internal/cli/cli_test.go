@@ -2047,6 +2047,46 @@ func TestProjectsSetContractProbe(t *testing.T) {
 	}
 }
 
+// --slicer-check sets or clears the command run beside the installed slicer
+// check and names it in the summary (S1197, adj 979).
+func TestProjectsSetSlicerCheck(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "demo", Path: "/p/demo"})
+	const cmd = "PYTHONPATH=src python3 -m slicer check --json"
+	for _, value := range []string{cmd, ""} {
+		code, stdout, stderr := run(t, w.app, "projects", "set", "demo", "--slicer-check", value)
+		want := "updated demo: slicer_check_command=" + fmt.Sprintf("%q", value) + "\n"
+		if value == "" {
+			want = "updated demo: slicer_check_command=unset\n"
+		}
+		if code != 0 || stdout != want {
+			t.Fatalf("set %q: exit %d stdout %q stderr %q", value, code, stdout, stderr)
+		}
+		saved, err := registry.Load(w.regPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := json.Marshal(saved.Projects[0])
+		var fields map[string]any
+		if err := json.Unmarshal(b, &fields); err != nil {
+			t.Fatal(err)
+		}
+		got, has := fields["slicer_check_command"].(string)
+		if got != value || has != (value != "") {
+			t.Fatalf("stored slicer_check_command %q (present %v), want %q", got, has, value)
+		}
+	}
+}
+
+// The help names --slicer-check in the projects set synopsis and says what it does (S1197).
+func TestUsageNamesSlicerCheck(t *testing.T) {
+	flat := strings.Join(strings.Fields(usageText), " ")
+	for _, want := range []string{"[--slicer-check CMD]", "--slicer-check runs after the installed slicer check in every check and is logged for the reviewer, never the gate;"} {
+		if !strings.Contains(flat, want) {
+			t.Errorf("the usage text lacks %q", want)
+		}
+	}
+}
+
 // --round-check sets the round check command beside --check (S285, *proposed*).
 // The daemon refuses it while the project has no check command.
 func TestProjectsSetRoundCheck(t *testing.T) {
@@ -3139,6 +3179,29 @@ func TestProjectsShowContractProbe(t *testing.T) {
 			at := slices.Index(block, "build_command unset")
 			if at < 0 || at+1 >= len(block) || block[at+1] != tc.want {
 				t.Errorf("want %q immediately after build_command, got %q", tc.want, block)
+			}
+		})
+	}
+}
+
+func TestProjectsShowSlicerCheck(t *testing.T) {
+	for _, tc := range []struct {
+		name, cmd, want string
+	}{
+		{"set", "PYTHONPATH=src python3 -m slicer check --json", "slicer_check_command PYTHONPATH=src python3 -m slicer check --json"},
+		{"unset", "", "slicer_check_command unset"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res := showFixture
+			res.Project.SlicerCheckCommand = tc.cmd
+			code, stdout, stderr := run(t, showApp(t, res, nil), "projects", "show", "ork")
+			if code != ExitOK || stderr != "" {
+				t.Fatalf("exit %d, stderr %q", code, stderr)
+			}
+			block := showBlock(t, stdout, "ork (projects.json)")
+			at := slices.IndexFunc(block, func(l string) bool { return strings.HasPrefix(l, "contract_probe ") })
+			if at < 0 || at+1 >= len(block) || block[at+1] != tc.want {
+				t.Errorf("want %q immediately after contract_probe, got %q", tc.want, block)
 			}
 		})
 	}
