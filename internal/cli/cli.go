@@ -294,6 +294,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               [--ui-pass-rows rNN,rNN]
                               [--worktree-pattern P] [--branch-pattern P]
                               [--check CMD] [--round-check CMD] [--no-verify]
+                              [--slicer-check CMD]
                               [--build CMD] [--auto-rebuild on|off] [--dry-run]
                               [--check-minutes N]
                               [--cap N] [--budget-minutes N] [--budget-tokens N]
@@ -329,7 +330,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               cannot run in the project's folder (first word
                               not found, a named file missing) unless
                               --no-verify, which ork remembers
-                              for the project; --bell sets the terminal bell
+                              for the project; --slicer-check runs after the
+                              installed slicer check in every check and is
+                              logged for the reviewer, never the gate;
+                              --bell sets the terminal bell
                               for the project, and the TUI reads it at start;
                               --auto-land is on unless set off: ork then
                               approves and lands a run whose gate passes, with

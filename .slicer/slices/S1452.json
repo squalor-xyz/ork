@@ -1,0 +1,39 @@
+{
+  "id": "S1452",
+  "title": "before starting a reviewer, stop the round when the slice branch has no commits, no worktree changes and no untracked files against its base",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-153644-4104677d, project ork, item S1284:\n\nbefore starting a reviewer, stop the round when the slice branch has no commits, no worktree changes and no untracked files against its base\n\nEvidence: S1284 run ork-20261206-153644-4104677d reached reviewer-2 with \"ork api changed\" printing \"no changes\" and a green round check"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -747,6 +747,137 @@ func TestRoundCheckCommandUnsetChangesNothing(t *testing.T) {
 	}
 }
 
+const slicerCheckSetting = "PYTHONPATH=src python3 -m slicer check --json"
+
+func slicerCheckHarness(t *testing.T) *harness {
+	t.Helper()
+	return newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.SlicerCheckCommand = slicerCheckSetting }
+	})
+}
+
+// S1197, adj 979: the project's slicer_check_command runs in the worktree right
+// after the project command, and its output is logged after the installed slicer check.
+func TestRoundCheckLogsTheSlicerCheckCommandBesideTheGate(t *testing.T) {
+	h := slicerCheckHarness(t)
+	h.checks.outputs = []CheckOutput{{OK: true, Output: "ok project\n"}, {OK: true, Output: "worktree slicer says hi\n"}}
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	want := []string{h.W + "|go test ./...", h.W + "|" + slicerCheckSetting}
+	if len(h.checks.calls) < 2 || !reflect.DeepEqual(h.checks.calls[:2], want) {
+		t.Errorf("check calls %v, want them to start %v", h.checks.calls, want)
+	}
+	if got := len(h.calls("slicer", "check")); got != len(rec.Checks) {
+		t.Errorf("slicer check ran %d times for %d checks", got, len(rec.Checks))
+	}
+	log := h.readReport(rec, "checks-1.log")
+	installed := strings.Index(log, "$ slicer check --json\n")
+	heading := "$ " + slicerCheckSetting + " (worktree slicer, logged for the reviewer; the gate is the installed slicer check above)\nworktree slicer says hi\n"
+	extra := strings.Index(log, heading)
+	if installed < 0 || extra < installed {
+		t.Errorf("log lacks the installed check, then %q:\n%s", heading, log)
+	}
+	if c := rec.Checks[0]; c.Command != "go test ./..." || !c.OK {
+		t.Errorf("check row %+v", c)
+	}
+}
+
+// S1197, adj 979: the command's own result never decides the check, and a command
+// that cannot run does not pause the run.
+func TestSlicerCheckCommandNeverTurnsTheCheckRed(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		set  func(*fakeChecks)
+		want []string
+	}{
+		{"red", func(f *fakeChecks) {
+			f.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, {OK: false, Output: "warning: new"}, {OK: true, Output: "ok\n"}}
+		}, []string{"warning: new", "exit: not zero"}},
+		{"cannot run", func(f *fakeChecks) { f.errAt = map[int]error{1: errors.New("no python3")} }, []string{"could not run: no python3"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := slicerCheckHarness(t)
+			tc.set(h.checks)
+			e := h.start()
+			rec := requireState(t, e, runrec.StateAwaitingApproval)
+			if slices.Contains(h.runner.roles(), "implementer-2") {
+				t.Errorf("a fix round ran: %v", h.runner.roles())
+			}
+			if c := rec.Checks[0]; !c.OK || c.Command != "go test ./..." {
+				t.Errorf("check row %+v", c)
+			}
+			log := h.readReport(rec, "checks-1.log")
+			for _, w := range tc.want {
+				if !strings.Contains(log, w) {
+					t.Errorf("log lacks %q:\n%s", w, log)
+				}
+			}
+			if n := strings.Count(log, "(worktree slicer"); n != 1 {
+				t.Errorf("the command was logged %d times, want 1:\n%s", n, log)
+			}
+		})
+	}
+}
+
+// S1197, adj 979: the setting's output ends the check log but is not part of the
+// failure the implementer is shown, so a large advisory output cannot push the
+// gate's own failure out of the fix brief (the end of the log is what a brief shows).
+func TestSlicerCheckCommandOutputDoesNotHideAFailureFromTheFixBrief(t *testing.T) {
+	big := CheckOutput{OK: true, Output: strings.Repeat("worktree slicer noise line\n", 1300)} // over 30000 bytes
+	if len(big.Output) <= 30000 {
+		t.Fatalf("the advisory output is %d bytes, want over 30000", len(big.Output))
+	}
+	t.Run("installed slicer check red", func(t *testing.T) {
+		redJSON := `{"ok":false,"stale_render":["ROADMAP.md"],"stale_sync":[],"problems":[],"warnings":[]}`
+		green := `{"ok":true,"stale_render":[],"stale_sync":[],"problems":[],"warnings":[]}`
+		route := clitest.Route{Tool: "slicer", Args: []string{"check", "--json"}, Prefix: true,
+			Seq: []clitest.Reply{{Stdout: redJSON, Exit: 1}, {Stdout: green}}}
+		h := newHarness(t, func(o *harnessOpts) {
+			o.routes = []clitest.Route{route}
+			o.project = func(p *registry.Project) { p.SlicerCheckCommand = slicerCheckSetting }
+		})
+		h.checks.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, big, {OK: true, Output: "ok\n"}}
+		requireState(t, h.start(), runrec.StateAwaitingApproval)
+		brief := h.runner.requests()[1].Brief
+		if !strings.Contains(brief, "ROADMAP.md") {
+			t.Errorf("the red installed slicer check is not in the fix brief:\n%.2000s", brief)
+		}
+		if strings.Contains(brief, "worktree slicer noise line") {
+			t.Errorf("the advisory output is in the fix brief")
+		}
+	})
+	t.Run("project command red", func(t *testing.T) {
+		red := CheckOutput{TimedOut: true, Output: "FAILED tests/test_x.py::test_a - boom\n"} // a timeout is not rerun
+		h := newHarness(t, func(o *harnessOpts) {
+			o.project = func(p *registry.Project) { p.SlicerCheckCommand = slicerCheckSetting }
+		})
+		h.checks.outputs = []CheckOutput{red, big, {OK: true, Output: "ok\n"}}
+		requireState(t, h.start(), runrec.StateAwaitingApproval)
+		brief := h.runner.requests()[1].Brief
+		if !strings.Contains(brief, "tests/test_x.py::test_a - boom") {
+			t.Errorf("the project command's failure is not in the fix brief:\n%.2000s", brief)
+		}
+		if strings.Contains(brief, "worktree slicer noise line") {
+			t.Errorf("the advisory output is in the fix brief")
+		}
+	})
+}
+
+// S1197: with no slicer_check_command a check is what it was.
+//
+// ork:passes-on-base
+func TestChecksWithoutASlicerCheckCommandAreUnchanged(t *testing.T) {
+	h := newHarness(t)
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.ranCommands(), []string{"go test ./..."}; !reflect.DeepEqual(got, want) {
+		t.Errorf("commands %v, want %v", got, want)
+	}
+	if log := h.readReport(rec, "checks-1.log"); strings.Contains(log, "(worktree slicer") {
+		t.Errorf("the log names a worktree slicer:\n%s", log)
+	}
+}
+
 func TestRoundChecksRunTheRoundCommand(t *testing.T) {
 	h := roundCheckHarness(t)
 	e := h.start()

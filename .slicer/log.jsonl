@@ -13798,6 +13798,9 @@
 {"when": "2026-12-06T15:05:18Z", "item": "S1440", "action": "add", "from": "", "to": "open", "note": "allow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run"}
 {"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1112, S1241", "by": "Jon Robbins"}
+{"when": "2026-12-06T15:17:31Z", "item": "S1197", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T18:48:41Z", "item": "S1197", "action": "note", "from": "", "to": "", "note": "A project's slicer_check_command runs in the worktree after ", "by": "Jon Robbins"}
+{"when": "2026-12-06T18:48:41Z", "item": "S1197", "action": "status", "from": "started", "to": "done", "note": "A project's slicer_check_command runs in the worktree after the installed slicer check in every check and is logged for the reviewer; it never decides a check, and its output is left out of the fix and landing failure briefs so it cannot hide the gate's failure; the full suite passes (6451 passed, 0 failed).", "by": "Jon Robbins"}
 {"when": "2026-12-06T15:17:30Z", "item": "S1270", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-06T15:38:48Z", "item": "S1270", "action": "note", "from": "", "to": "", "note": "Base overlays now runs go test -v on each added test that la", "by": "Jon Robbins"}
 {"when": "2026-12-06T15:38:48Z", "item": "S1270", "action": "status", "from": "started", "to": "done", "note": "Base overlays now runs go test -v on each added test that launches a fake subprocess (at most 5 per section) and lists one that passed in (0.00s) with its PASS line, marker and rerun command; all tests, vet and gofmt are green.", "by": "Jon Robbins"}
@@ -13814,3 +13817,29 @@
 {"when": "2026-12-06T15:41:47Z", "item": "S863", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-06T18:55:42Z", "item": "S863", "action": "note", "from": "", "to": "", "note": "ork wave spec-ahead PROJECT [--buffer N] [--batch K] drafts,", "by": "Jon Robbins"}
 {"when": "2026-12-06T18:55:42Z", "item": "S863", "action": "status", "from": "started", "to": "done", "note": "ork wave spec-ahead PROJECT [--buffer N] [--batch K] drafts, applies and spec-checks the next unspecced slices when fewer than N are ready and notes each slice that had a section applied as not reviewed; a draft that applies nothing gets no note; cli and docscheck tests pass.", "by": "Jon Robbins"}
+{"when": "2026-12-06T16:41:02Z", "item": "S1283", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T18:28:50Z", "item": "S1283", "action": "note", "from": "", "to": "", "note": "All three reviewer findings were fixed — `inlineScripts` now", "by": "Jon Robbins"}
+{"when": "2026-12-06T18:28:51Z", "item": "S1283", "action": "status", "from": "started", "to": "done", "note": "All three reviewer findings were fixed — `inlineScripts` now skips the entire JSON element (not just the tag), `TestDashboardScriptsParseWithNode` rejects a syntax error sub-test uses `t.Fatal` instead of `t.Skip`, and each extracted script body is written to its own file with a `t.Fatalf` when a page yields no scripts.", "by": "Jon Robbins"}
+{"when": "2026-12-06T18:21:42Z", "item": "S1445", "action": "add", "from": "", "to": "open", "note": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script"}
+{"when": "2026-12-06T18:21:42Z", "item": "S1445", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:35:32Z", "item": "S1446", "action": "add", "from": "", "to": "open", "note": "In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage"}
+{"when": "2026-12-06T18:35:33Z", "item": "S1446", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:35:33Z", "item": "S1447", "action": "add", "from": "", "to": "open", "note": "when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them"}
+{"when": "2026-12-06T18:35:33Z", "item": "S1447", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:22Z", "item": "S1448", "action": "add", "from": "", "to": "open", "note": "stop before the reviewer starts when an implementer round leaves no diff against the merge base and the slice lists files to change"}
+{"when": "2026-12-06T18:39:23Z", "item": "S1448", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:23Z", "item": "S1449", "action": "add", "from": "", "to": "open", "note": "fail a Check line whose go test -run pattern names a test the slice requires but that matches no test"}
+{"when": "2026-12-06T18:39:24Z", "item": "S1450", "action": "add", "from": "", "to": "open", "note": "before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty"}
+{"when": "2026-12-06T18:39:24Z", "item": "S1449", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:24Z", "item": "S1450", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:27Z", "item": "S1451", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, stop or return to the implementer when the diff against the base touches no path outside tracking files and none of the slice's Files paths"}
+{"when": "2026-12-06T18:39:27Z", "item": "S1452", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, stop the round when the slice branch has no commits, no worktree changes and no untracked files against its base"}
+{"when": "2026-12-06T18:39:28Z", "item": "S1451", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:28Z", "item": "S1452", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:28Z", "item": "S1453", "action": "add", "from": "", "to": "open", "note": "fail the round check when a test named in the slice's Failing tests does not exist in the worktree"}
+{"when": "2026-12-06T18:39:29Z", "item": "S1454", "action": "add", "from": "", "to": "open", "note": "when the brief points to Earlier reports but has none to include, say so in the brief"}
+{"when": "2026-12-06T18:39:29Z", "item": "S1453", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:30Z", "item": "S1454", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:30Z", "item": "S1455", "action": "add", "from": "", "to": "open", "note": "when the brief points to Earlier reports and there is no implementer report, say so in the brief"}
+{"when": "2026-12-06T18:39:31Z", "item": "S1455", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:55:41Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Check"}
