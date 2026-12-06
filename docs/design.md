@@ -4249,7 +4249,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   path denies even alongside expansion or incomplete quoting. A trailing
   backslash retains its preceding token for this check. If no token denies,
   unquoted leading tilde (also after `=`), brace forms with a comma and
-  incomplete quoting ask the owner instead of passing as unexpanded paths.
+  incomplete quoting ask the owner instead of passing as unexpanded paths. *Decided (S1364, adj 998):* on claude-local, a call that is not allowlisted and writes a file from the shell (`sed -i`, `perl -i`, a `>` or `>>` redirect to a file other than `/dev/null`, `tee`, or a `python`, `python3`, `perl`, `ruby` or `node` `-c` or `-e` program) is denied at once with a reason that points to the Edit tool, and a leading `~` or `$HOME` word is denied with a reason that points to the progress note; other uncovered calls still ask (adj 330).
   A read-only role's supplied `Read` limit must be at most 500. An unbounded
   read of a file with more than 500 lines is denied with its count and
   guidance to Grep first and Read a range. Bounded reads may start beyond
@@ -4295,7 +4295,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   commands and to its `## Go module imports` section for import paths (S589).
   Other calls block on an owner permission question. `ork answer RUN allow`
   or `ork answer RUN deny` answers one call; the run pane offers the same
-  choices. The run stays active, with no `PendingQuestion` or resume request.
+  choices. The run stays active, with no `PendingQuestion` or resume request. *Proposed (S1362):* an `ork answer` that finds no waiting call on a run whose role runs is refused with a message that says no permission question waits now and names the run's last call: its number, how it ended (answered allow or deny, timed out, canceled when the hook call ended, or ended with its role) and how long ago.
   Concurrent calls are presented in arrival order. Each question has a call
   number so repeated calls remain distinct. *Proposed (S370):* the question
   title is a one-line preview of at most 120 characters (tool, start of the
@@ -6526,15 +6526,20 @@ and refuses clearing the command under it. A started run does not read it.
   behind that landing shows no wait text. The hold wait has priority when both
   apply.
 - **Drain.** After a good build, the daemon holds every new role start: an
-  engine run's role (before it takes its vendor slot, and again after it) and
-  each spec check role. The hold only blocks a start; no drain code path
-  cancels a role. A running role, a check or a landing finishes. A held run
-  reports the wait `waiting for daemon rebuild`, which does not include the
-  build time. Status, `ork status` and the TUI status line say
+  engine run's role (before it takes its vendor slot, and again after it), but
+  no spec check role (S1365; adj 997: it would keep the spec lock). The hold
+  only blocks a start; no drain code path cancels a role. A running role, a
+  check or a landing finishes. A held run reports the wait
+  `waiting for daemon rebuild`, which does not include the build time. Status,
+  `ork status` and the TUI status line say
   `rebuild pending: waiting for N roles` while roles run. A queued run, a pause
   and an approval wait count as nothing: none has a role. A run counts as held
   only when a start waits at the hold and none of its roles or checks runs. A
-  role that started during the build is waited for too.
+  role that started during the build is waited for too. After 20 minutes
+  (`daemon.RebuildHoldLimit`; S1365, adj 997 `selfhost.rebuild-drain-limit`) the
+  daemon releases the hold: held starts go on with the current build, status
+  says `rebuild pending: hold released; restarts when no role runs`, and the
+  daemon restarts at the first moment no role, check or job runs.
 - **Restart (adj 465).** The daemon closes admission under the manager lock and
   ends. Once `Run` has joined its runs, and before it releases the lock, it
   starts `ork daemon run` from the new executable, detached, in its own session

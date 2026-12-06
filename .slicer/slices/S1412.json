@@ -1,0 +1,39 @@
+{
+  "id": "S1412",
+  "title": "allow the project check command verbatim in the implementer allowlist, or show the failing sub-check first in the Checks failed section",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-230603-b55b0b3f, project ork, item S1390:\n\nallow the project check command verbatim in the implementer allowlist, or show the failing sub-check first in the Checks failed section\n\nEvidence: the round brief showed only slicer check warnings (cut), while the real failure was gofmt -l on citekeys_test.go; running the check command verbatim was denied as quoted text."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -751,6 +751,60 @@ func TestAutoRebuildHoldsRoleStartsAfterTheBuild(t *testing.T) {
 	roles.open()
 }
 
+// S1365 (adj 997 selfhost.rebuild-drain-limit = both): a drain holds role starts
+// for at most the hold limit. Then it releases the hold, so a held start goes on
+// with the current build, status says so, and the daemon restarts at the first
+// moment no role runs.
+func TestAutoRebuildReleasesTheHoldAfterTheLimit(t *testing.T) {
+	roles := newBlockingFirstRunner(t)
+	d, store, p, fake := rebuildDaemon(t, true, roles.run)
+	exited := captureExit(d)
+	pausedRun(t, d, store, p, "r1")
+	pausedRun(t, d, store, p, "r2")
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	roles.waitEntered(t)
+
+	d.cfg.Rebuild.HoldLimit = 200 * time.Millisecond
+	fake.blockBuild(t)
+	d.checkRebuild()
+	fake.waitBuilding(t)
+	fake.releaseBuild()
+	waitFor(t, "the hold is set", func() bool { return d.runs.deps.Hold.Held() })
+	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
+	waitFor(t, "r2's role start is held", func() bool { return engineRunWait(d, "r2") == engine.HoldReason })
+
+	// The limit passes while r1's role still runs: the hold is released and r2's
+	// role starts on the current build.
+	waitFor(t, "the hold is released", func() bool { return !d.runs.deps.Hold.Held() })
+	waitFor(t, "r2's role starts after the release", func() bool {
+		return slices.Contains(roles.starts(), "r2 implementer")
+	})
+	waitFor(t, "status says the hold is released", func() bool {
+		r := rebuildOf(t, d)
+		return r != nil && r.State == RebuildReleased && r.Message == "rebuild pending: hold released; restarts when no role runs"
+	})
+	neverExited(t, exited, "while r1's role still runs")
+
+	// r1's role ends: the daemon restarts once no role runs, with one build.
+	roles.open()
+	select {
+	case <-exited:
+	case <-time.After(10 * time.Second):
+		t.Fatal("the daemon did not end once no role ran")
+	}
+	endLikeRun(d)
+	if builds, starts := fake.counts(); builds != 1 || starts != 1 {
+		t.Fatalf("after the drain: %d builds and %d restarts, want 1 and 1", builds, starts)
+	}
+}
+
+// S1365: the default hold limit is adj 997's example value.
+func TestRebuildHoldLimitDefault(t *testing.T) {
+	if RebuildHoldLimit != 20*time.Minute {
+		t.Fatalf("RebuildHoldLimit = %v, want 20m", RebuildHoldLimit)
+	}
+}
+
 // A build that failed never held a role start: the hold stays unset from the
 // first look, and the head is kept so the build is not tried again.
 func TestAutoRebuildFailedBuildNeverHoldsRoles(t *testing.T) {

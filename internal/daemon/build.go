@@ -85,11 +85,19 @@ type RebuildConfig struct {
 	// Poll is how often a drain looks for the last running role to end; 0 means
 	// one second.
 	Poll time.Duration
+	// HoldLimit is how long a drain holds role starts; 0 means RebuildHoldLimit.
+	HoldLimit time.Duration
 }
+
+// RebuildHoldLimit is the longest a drain holds role starts before it releases
+// them (S1365; adj 997 selfhost.rebuild-drain-limit = both; 20 minutes is adj
+// 997's example value).
+const RebuildHoldLimit = 20 * time.Minute
 
 // Rebuild states, as a project's status reports them.
 const (
 	RebuildDraining = "draining"
+	RebuildReleased = "released"
 	RebuildBuilding = "building"
 	RebuildFailed   = "failed"
 )
@@ -466,7 +474,10 @@ func (d *Daemon) checkRebuild() {
 // finishes first, and a landing that wants to start waits for the build to end.
 // It never cancels a role: the hold only blocks a start, and the daemon ends only
 // when every run is held or at rest. A failed build keeps this daemon and never
-// sets the hold.
+// sets the hold. The hold lasts at most the hold limit (RebuildHoldLimit, or
+// RebuildConfig.HoldLimit; S1365, adj 997): then the drain releases it, held
+// starts go on with the current build, and the daemon ends at the first moment
+// no role, check or job runs (adj 464's idle form).
 func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 	hold := d.runs.deps.Hold
 	d.changed(p.Name, source.Runs)
@@ -542,6 +553,11 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 	hold.Set(true)
 	d.rebuildSetState(RebuildDraining)
 	d.changed(p.Name, source.Runs)
+	limit := d.cfg.Rebuild.HoldLimit
+	if limit <= 0 {
+		limit = RebuildHoldLimit
+	}
+	expire := time.After(limit)
 	tick := time.NewTicker(poll)
 	defer tick.Stop()
 	for {
@@ -560,6 +576,12 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 		case <-ctx.Done():
 		case <-tick.C:
 		case <-d.rebuild.wake:
+		case <-expire:
+			// The hold limit passed: held starts go on with the current build.
+			hold.Set(false)
+			d.rebuildSetState(RebuildReleased)
+			d.changed(p.Name, source.Runs)
+			expire = nil
 		}
 	}
 }
@@ -613,8 +635,8 @@ func (d *Daemon) rebuildFail(p registry.Project, head, reason string, lines []st
 // exitForRebuild ends the daemon, with start as its successor, when every run is
 // held or at rest. It checks under the manager lock and closes admission under
 // it, so no role starts between the check and the exit. It reports whether the
-// daemon is ending. The hold stays set: a held start must not go on while the
-// runs are being joined.
+// daemon is ending. The hold stays set, unless the hold limit released it: a
+// held start must not go on while the runs are being joined.
 func (d *Daemon) exitForRebuild(start func(context.Context) error) bool {
 	d.runs.mu.Lock()
 	if d.runs.closed {
@@ -725,7 +747,9 @@ func (d *Daemon) rebuildStatus(p registry.Project) *RebuildStatus {
 		waiting, held, _ := d.drainStateLocked()
 		d.runs.mu.Unlock()
 		message := "rebuild pending: building"
-		if state != RebuildBuilding {
+		if state == RebuildReleased {
+			message = "rebuild pending: hold released; restarts when no role runs"
+		} else if state != RebuildBuilding {
 			message = fmt.Sprintf("rebuild pending: waiting for %d roles", waiting)
 			if waiting == 1 {
 				message = "rebuild pending: waiting for 1 role"
