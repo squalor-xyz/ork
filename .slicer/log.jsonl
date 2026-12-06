@@ -13915,3 +13915,10 @@
 {"when": "2026-12-06T22:15:48Z", "item": "S1463", "action": "add", "from": "", "to": "open", "note": "Set CLAUDE_STREAM_IDLE_TIMEOUT_MS (up to 1800000; default 300000) in the claude-local role env beside the API_TIMEOUT_MS that S1405 sets, so a local turn whose first token takes over 5 minutes (long prompt on a shared model server) is not killed as 'No data arrived for more than 5 minutes'. Keep the S1405 claudeEnv replace-inherited-value rule."}
 {"when": "2026-12-06T22:15:49Z", "item": "S1463", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T22:15:51Z", "item": "S1464", "action": "add", "from": "", "to": "open", "note": "claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once"}
+{"when": "2026-12-06T22:16:29Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T22:16:29Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T22:16:30Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T22:16:30Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T22:16:31Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T22:16:31Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T22:16:31Z", "item": "S1463", "action": "set", "from": "", "to": "", "note": "size -→S"}
