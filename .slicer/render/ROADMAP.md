@@ -181,7 +181,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 127 | [S1176](slices/S1176.md) | allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer |  | - |  | discovered from S1020 | — |
 | 128 | [S1177](slices/S1177.md) | list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says "pending" can be checked against the outcome without adj show |  | - |  | discovered from S1099 | — |
 | 129 | [S1178](slices/S1178.md) | when a slice adds entries to cliRenderFixtureFiles, have the spec-check brief check each listed path against the rule in TestCLIRenderFixtureFilesCoverEveryFixture (non-test .go directly under internal/cli) |  | - |  | discovered from S1100 | — |
-| 130 | [S1179](slices/S1179.md) | include every moved Files anchor in "Files anchors moved after the spec", not only the first range of a line |  | - |  | discovered from S1100 | — |
+| 130 | [S1179](slices/S1179.md) | include every moved Files anchor in "Files anchors moved after the spec", not only the first range of a line | S | 1 |  | discovered from S1100 | — |
 | 131 | [S1180](slices/S1180.md) | in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests |  | - |  | discovered from S1100 | — |
 | 132 | [S1181](slices/S1181.md) | allow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK |  | - |  |  | — |
 | 133 | [S1182](slices/S1182.md) | when the brief lists "Files changed after the spec", also flag Files line anchors whose cited symbol moved in those commits, so stale ranges show up without a manual read |  | - |  |  | — |
@@ -297,7 +297,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 243 | [S1294](slices/S1294.md) | do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section |  | - |  | discovered from S1279 | — |
 | 244 | [S1295](slices/S1295.md) | For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit |  | - |  | discovered from S1279 | — |
 | 245 | [S1296](slices/S1296.md) | when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness |  | - |  | discovered from S965 | — |
-| 246 | [S1297](slices/S1297.md) | the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys |  | - |  | discovered from S1280 | — |
+| 246 | [S1297](slices/S1297.md) | the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys | S | 1 |  | discovered from S1280 | — |
 | 247 | [S1298](slices/S1298.md) | stop the cited-decision scan from reading a backticked file name such as dashboard.js as an adj key |  | - |  | discovered from S1280 | — |
 | 248 | [S1299](slices/S1299.md) | flag a new `git diff MERGEBASE -- FILE` read on a path that `branchChange` may list as untracked, since it returns empty for those files |  | - |  | discovered from S965 | — |
 | 249 | [S1300](slices/S1300.md) | For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command |  | - |  | discovered from S1280 | — |
@@ -378,7 +378,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 324 | [S1378](slices/S1378.md) | name the Python reference checkout as a read-only reference in the brief when a slice's Why cites ../slicer docs |  | - |  |  | — |
 | 325 | [S1379](slices/S1379.md) | Let the role allowlist accept the project check command line verbatim, or have the brief say it will be denied for its quoted text |  | - |  | discovered from S1354 | — |
 | 326 | [S1380](slices/S1380.md) | Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD |  | - |  |  | — |
-| 327 | [S1381](slices/S1381.md) | the Cited decisions "Proposed text cites decided" scan should skip a *Proposed* marker that Implement quotes as the anchor of an existing paragraph (for example after "the paragraph that starts"), and flag only marker text the slice would add |  | - |  | discovered from S983 | — |
+| 327 | [S1381](slices/S1381.md) | the Cited decisions "Proposed text cites decided" scan should skip a *Proposed* marker that Implement quotes as the anchor of an existing paragraph (for example after "the paragraph that starts"), and flag only marker text the slice would add | S | 2 |  | discovered from S983 | — |
 | 328 | [S1382](slices/S1382.md) | give the reviewer read access to the python-ref copy the slice note names, or copy it into the reviewer temp dir |  | - |  |  | — |
 | 329 | [S1383](slices/S1383.md) | flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads top-level *.json files |  | - |  |  | — |
 | 330 | [S1384](slices/S1384.md) | Before spawning the implementer, check that each read-only reference path the slice cites (Why or Check) is inside the role sandbox, and refuse to start otherwise |  | - |  |  | — |
@@ -413,7 +413,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 359 | [S1413](slices/S1413.md) | allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied |  | - |  | discovered from S1400 | — |
 | 360 | [S1414](slices/S1414.md) | when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them |  | - |  | discovered from S1405 | — |
 | 361 | [S1415](slices/S1415.md) | when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief |  | - |  | discovered from S1410 | — |
-| 362 | [S1416](slices/S1416.md) | Unreached changes should count the slice's changed tests, not only its added ones |  | - |  | discovered from S1405 | — |
+| 362 | [S1416](slices/S1416.md) | Unreached changes should count the slice's changed tests, not only its added ones | S | 2 |  | discovered from S1405 | — |
 | 363 | [S1417](slices/S1417.md) | Allow implementers a go run form for the worktree CLI (tool feedback adj 987) | S | 2 |  |  | — |
 | 364 | [S1418](slices/S1418.md) | TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006) | S | 1 |  | discovered from S1400 | done |
 
