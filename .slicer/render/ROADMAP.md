@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1415 items · — 272 · done 801 · retired 342
+1415 items · — 271 · done 802 · retired 342
 
 ## v1.4
 
@@ -372,7 +372,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 318 | [S1372](slices/S1372.md) | when a diff adds a new api subcommand with output strings, the brief could name the render fixture gap as a candidate fixture case so the approval card shows the new output |  | - |  | discovered from S983 | — |
 | 319 | [S1373](slices/S1373.md) | give the python-ref path in the slice note down to src/slicer/, or list its files in the brief |  | - |  |  | — |
 | 320 | [S1374](slices/S1374.md) | Flag a Base bodies or Unreached changes range that sits in a branch the slice's own tests never reach while the spec names that branch (here json.Compact) as the main path |  | - |  | discovered from S983 | — |
-| 321 | [S1375](slices/S1375.md) | Add an `ork api config` case to the `api` CLI render fixture | S | 1 |  | discovered from S983 | — |
+| 321 | [S1375](slices/S1375.md) | Add an `ork api config` case to the `api` CLI render fixture | S | 1 |  | discovered from S983 | done |
 | 322 | S1376 | Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD (tool feedback adj 996) |  | - |  |  | — |
 | 323 | [S1377](slices/S1377.md) | flag a Files path under parity/scenarios/ that names a subdirectory, since the harness only loads flat *.json files |  | - |  |  | — |
 | 324 | [S1378](slices/S1378.md) | name the Python reference checkout as a read-only reference in the brief when a slice's Why cites ../slicer docs |  | - |  |  | — |

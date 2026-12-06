@@ -732,6 +732,9 @@ func TestRenderReportFixtures(t *testing.T) {
 // renderAPI is ork api outline, sym, files and spec (S832; adj 823, adj 824) on
 // one temp directory that holds apiSample. The spec slice is shaped like real
 // slicer output, with a label-only boundary and an empty Git section (S834).
+// Then ork api config (S983, adj 983; S1375) prints a string, a list, the
+// --json form and a key slicer refuses, on the routes of TestAPIConfigText and
+// TestAPIConfigSlicerFails.
 func renderAPI(t *testing.T) string {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "sample.go"), []byte(apiSample), 0o644); err != nil {
@@ -757,6 +760,9 @@ func renderAPI(t *testing.T) string {
 		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", dir}, Stdout: string(spec)},
 		clitest.Route{Tool: "adj", Args: []string{"show", "12", "--json", "--root", dir}, Stdout: apiShow12},
 		clitest.Route{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", dir}, Stdout: apiCheck12},
+		clitest.Route{Tool: "slicer", Args: []string{"config", "done_dir", "--json", "--root", dir}, Stdout: `{"key": "done_dir", "value": "landed"}`},
+		clitest.Route{Tool: "slicer", Args: []string{"config", "changelog_categories", "--json", "--root", dir}, Stdout: `{"key": "changelog_categories", "value": ["Added", "Fixed"]}`},
+		clitest.Route{Tool: "slicer", Args: []string{"config", "nosuch", "--json", "--root", dir}, Stdout: `{"error": {"code": "usage", "message": "'nosuch' is not a config key"}}`, Exit: 2},
 	)
 	app := &App{
 		Getwd: func() (string, error) { return dir, nil },
@@ -775,6 +781,10 @@ func renderAPI(t *testing.T) string {
 		renderStep{app, []string{"api", "sym", "Draw"}},
 		renderStep{app, []string{"api", "files", "S1"}},
 		renderStep{app, []string{"api", "spec", "S10"}},
+		renderStep{app, []string{"api", "config", "done_dir"}},
+		renderStep{app, []string{"api", "config", "changelog_categories"}},
+		renderStep{app, []string{"api", "config", "changelog_categories", "--json"}},
+		renderStep{app, []string{"api", "config", "nosuch"}},
 	)
 }
 
@@ -1742,10 +1752,13 @@ func TestRenderStatsUsageFixture(t *testing.T) {
 
 // ork api outline, sym, files and spec on one sample file and slice (S832; adj
 // 823, adj 824). The first three print their goldens; spec prints the S834 text
-// of a real-shaped slice.
+// of a real-shaped slice. Then ork api config (S983, adj 983; S1375) prints a
+// string, a list, the --json form and a key slicer refuses.
 func TestRenderAPIFixture(t *testing.T) {
-	steps := renderStepTexts(t, "api", 4)
-	headers := []string{"api outline sample.go", "api sym Draw", "api files S1", "api spec S10"}
+	steps := renderStepTexts(t, "api", 8)
+	headers := []string{"api outline sample.go", "api sym Draw", "api files S1", "api spec S10",
+		"api config done_dir", "api config changelog_categories",
+		"api config changelog_categories --json", "api config nosuch (exit 1)"}
 	bodies := make([]string, len(steps))
 	for i, step := range steps {
 		header, body, _ := strings.Cut(step, "\n")
@@ -1767,6 +1780,17 @@ func TestRenderAPIFixture(t *testing.T) {
 		"## Why", "## Files", "## Cited decisions",
 		"- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry")
 	requireRender(t, "spec step", bodies[3], true, "## Git", "Not in this slice")
+	if want := "landed\n"; bodies[4] != want {
+		t.Errorf("config done_dir step prints %q, want %q", bodies[4], want)
+	}
+	if want := "[\"Added\",\"Fixed\"]\n"; bodies[5] != want {
+		t.Errorf("config changelog_categories step prints %q, want %q", bodies[5], want)
+	}
+	requireRender(t, "config --json step", bodies[6], false, `"key": "changelog_categories"`, `"Added"`)
+	if !strings.HasPrefix(bodies[7], "ork:") {
+		t.Errorf("config nosuch step does not start with ork:\n%s", bodies[7])
+	}
+	requireRender(t, "config nosuch step", bodies[7], false, "is not a config key")
 }
 
 // ork api tests passing with a skipped count, with a failed test and a failed
