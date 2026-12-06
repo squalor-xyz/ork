@@ -1149,14 +1149,14 @@ S847), `stats-friction`
 tables, and the empty report), `status-rebuild-building` (S785, *proposed*;
 `ork status` while the daemon builds), `status-rebuild-released` (S1400,
 *proposed*; `ork status` after the hold limit released role starts), `api`
-(`ork api outline`, `sym`,
-`files` and `spec` on one sample file and slice), `api-tests` (S1011,
-*proposed*; `ork api tests` passing with a skipped count, with a failed test
-and a failed package, exiting with no failure with and without a stderr tail,
-and the JSON form), `feedback` (`ork feedback`:
-a filed entry with possible-duplicate and possibly-covered lines, an entry
-already filed, and an asked adj record) and `stats-usage` (`ork stats --usage`:
-the per-role and model table with a known and an unknown cost, exits, rounds per
+(`ork api outline`, `sym`, `files` and `spec` on one sample file and slice,
+then *proposed (S1375)* `ork api config` printing a string, a list, `--json`
+and a refused key), `api-tests` (S1011, *proposed*; `ork api tests` passing
+with a skipped count, with a failed test and a failed package, exiting with no
+failure with and without a stderr tail, and the JSON form), `feedback`
+(`ork feedback`: a filed entry with possible-duplicate and possibly-covered
+lines, an entry already filed, and an asked adj record) and `stats-usage`
+(`ork stats --usage`: the per-role and model table with a known and an unknown cost, exits, rounds per
 run, fix rounds with no fix finding and findings, and the empty report)
 (adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
 `stats-score` fixture (`ork stats --score`) shows the scorecard tables and the

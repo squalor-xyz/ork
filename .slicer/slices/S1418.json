@@ -1,0 +1,39 @@
+{
+  "id": "S1418",
+  "title": "TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Tool feedback adj 1006 (`tool-feedback.ork-1a25f8b0`, decided `file`): the UI pass of S1400 (run `ork-20261206-023621-ad226f2a`) had to guess a size to see the cut rebuild notice; at 60x12 `rebuild-released` showed only \"rebuild pending | 4 projects\".\n\nMechanism (code): the status line cuts a rebuild notice that does not fit to the text before its colon (`internal/tui/view.go`, the `daemon.RebuildNotice` branch: `strings.SplitN(notice, \":\", 2)[0]`). The render flag (`internal/tui/render_views_test.go`, `TestRenderTUIViews`) writes 80x24, 120x40, ASCII and only the `-render-size` sizes the role names, and at 80x24 and 120x40 the three rebuild fixtures show the whole notice (`TestRenderRebuildFixturesShowTheStatusLine`). So no default render shows the cut form.\n\nThis slice lets a fixture name the notice whose cut form it should also show; the render run then finds, by drawing, the widest width at height 24 where that notice is cut, and writes `NAME-WxH.txt` there. The width is found by code, not picked by hand. The extra file and its docs text are *proposed*; adj 1006 decided only that ork files the work. slicer has no TUI render flag (`slicer --root ../slicer find 'render-size'`: no such item)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/render_views_test.go` (`renderView`, `renderViews`, `TestRenderTUIViews`, `TestTUIRenderFlagWritesFiles`; new helper `cutSize`)\n- `docs/guide.md` (the TUI render list line \"hold limit) and\" after \"`rebuild-released` (S1400, *proposed*; the status line after the\")\n- `docs/design.md` (the TUI render list line \"    the hold limit) or\")\n- `landed-changed/S1418.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All in `internal/tui/render_views_test.go`:\n\n- `TestRenderRebuildFixturesWriteACutSize` (new): for each of `rebuild-building`, `rebuild-draining` and `rebuild-released`, `cutSize(renderViewByName(t, name).build, view.cut)` returns ok with height 24 and a width below 80; `renderViewTexts` at that size gives a render with a row that holds \"rebuild pending\" and no row that holds the full message; at width + 1 (height 24) a row holds the full message. Fails now: `cutSize` and the `cut` field do not exist (compile error).\n- `TestTUIRenderFlagWritesFiles` (changed): the per-fixture case of a fixture with a `cut` message wants `renderFixtureFiles(name)` plus `NAME-WxH.txt` at its `cutSize`, sorted; and a new case `rebuild cut with the same size` passes `-render-size` with that WxH for `rebuild-released` and wants the file once. Fails now for the three rebuild fixtures.\n- `TestRenderRebuildFixturesShowTheStatusLine`, `TestTUIRenderFlagViewsFitTheirSize` and `TestRenderTUIFixtureDocsListEveryFixture` keep passing unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/tui/render_views_test.go`: add the field `cut string` to `renderView`, commented: the full status-line notice whose cut form the render run also shows (S1418, adj 1006). Set it on `rebuild-building`, `rebuild-draining` and `rebuild-released` to the `Message` each passes to `rebuildStatusModel`.\n\n3. Add `func cutSize(build func(t *testing.T) *Model, t *testing.T, message string) (renderDims, bool)` (any argument order the implementer prefers). It takes the text before the first colon of message as the short form. For width w from 119 down to 1, it builds a fresh model, draws it at w x 24 with `tea.WindowSizeMsg` and `plainView`, and returns `renderDims{w, 24}, true` at the first w where no row holds message and a row holds the short form. With none it returns false. A fresh model per width keeps one draw from changing the next.\n\n4. `TestRenderTUIViews`: for a view with a `cut` message, append its `cutSize` to that view's extra sizes before `renderViewTexts` and `renderFileNames`, unless `-render-size` already holds that size. When `cutSize` returns false, fail with \"no width cuts the notice of NAME\". Views with no `cut` are unchanged.\n\n5. `docs/guide.md`, the TUI render list: change the line \"hold limit) and\" that follows \"`rebuild-released` (S1400, *proposed*; the status line after the\" to \"hold limit; *proposed* (S1418, adj 1006): the three rebuild fixtures also write `NAME-WxH.txt` at the widest width, at height 24, where the notice is cut to `rebuild pending`) and\", and rewrap the paragraph if a line runs long. `docs/design.md`, the same list: change \"    the hold limit) or\" to \"    the hold limit; *proposed* (S1418, adj 1006): the three rebuild fixtures also write `NAME-WxH.txt` at the widest width, at height 24, where the notice is cut to `rebuild pending`) or\". Change lines in place; do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S1418 --text 'The TUI rebuild render fixtures also write a render at the widest width where the rebuild notice is cut, so the UI pass sees the short form without guessing a size.'`\n\nNot in this slice: the CLI `status-rebuild-*` fixtures; the behind-main notice's own short form; any change to `internal/tui/view.go`."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- `-renders DIR -render-fixture rebuild-released` (and each other rebuild fixture) writes the three default files plus one `NAME-WxH.txt`, at height 24 and the widest width where the status line shows `rebuild pending` without the full notice; one width wider shows the full notice.\n- Naming that size in `-render-size` too writes the file once.\n- Fixtures without a cut notice write exactly the files they write today.\n- `docs/guide.md` and `docs/design.md` describe the extra file with S1418 and adj 1006, marked *proposed*.\n\nCommands:\n- `go test -count=1 -run 'TestRenderRebuild|TestTUIRenderFlag|TestRenderTUIFixtureDocs' ./internal/tui` exits 0.\n- `rg -n 'S1418, adj 1006' docs/guide.md docs/design.md` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1418: render the rebuild fixtures at the widest width that cuts the notice\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}
