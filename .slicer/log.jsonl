@@ -13861,3 +13861,39 @@
 {"when": "2026-12-06T20:36:14Z", "item": "S1458", "action": "add", "from": "", "to": "open", "note": "ork wave spec-ahead counts unpromoted roadmap items as ready: on 2026-12-06 it said 'ork has 19 ready slices, buffer 8; nothing to draft' while ork wave suggest placed only S374 and ork run S1203 and S1187 said 'no slice spec; run slicer promote'. Count only slices ork run can start, so the buffer refills"}
 {"when": "2026-12-06T20:36:14Z", "item": "S1458", "action": "note", "from": "", "to": "", "note": "Seen in session 75648398, 2026-12-06 15:40 ET: wave suggest ", "by": "Jon Robbins"}
 {"when": "2026-12-06T20:36:21Z", "item": "S1458", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1457 (filed by another session minutes earlier)."}
+{"when": "2026-12-06T20:56:28Z", "item": "S1425", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1420 (landed; same adj 1012 proposal filed twice)."}
+{"when": "2026-12-06T20:56:29Z", "item": "S1426", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1421 (landed; same adj 1013 proposal filed twice)."}
+{"when": "2026-12-06T21:01:31Z", "item": "S1457", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T21:01:32Z", "item": "S1457", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T21:01:32Z", "item": "S1457", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T21:01:32Z", "item": "S1457", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T21:01:33Z", "item": "S1457", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T21:01:33Z", "item": "S1457", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T21:01:33Z", "item": "S1432", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T21:01:34Z", "item": "S1432", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T21:01:34Z", "item": "S1432", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T21:01:34Z", "item": "S1432", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T21:01:35Z", "item": "S1432", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T21:01:35Z", "item": "S1432", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T21:01:35Z", "item": "S1431", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T21:01:36Z", "item": "S1431", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T21:01:36Z", "item": "S1431", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T21:01:36Z", "item": "S1431", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T21:01:37Z", "item": "S1431", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T21:01:37Z", "item": "S1431", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T21:01:37Z", "item": "S1456", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T21:01:38Z", "item": "S1456", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T21:01:38Z", "item": "S1456", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T21:01:38Z", "item": "S1456", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T21:01:39Z", "item": "S1456", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T21:01:39Z", "item": "S1456", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T21:01:40Z", "item": "S1457", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-06T21:01:40Z", "item": "S1432", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-06T21:01:40Z", "item": "S1431", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-06T21:01:40Z", "item": "S1456", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-06T21:01:40Z", "item": "S1427", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1223 (landed): the implementer and reviewer briefs already name the run's refs dir and its files; the S32 copy was staged in a role temp dir, not the refs dir."}
+{"when": "2026-12-06T21:01:48Z", "item": "S1456", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-06T21:01:48Z", "item": "S1456", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1025 (roles.architect-temp-copy) ", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:01:48Z", "item": "S1457", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 (spec-ahead refill); no open adj ask.", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:01:49Z", "item": "S1432", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 (spec-ahead refill); no open adj ask.", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:01:49Z", "item": "S1431", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 (spec-ahead refill); no open adj ask.", "by": "Jon Robbins"}

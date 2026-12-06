@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1458 items · — 287 · done 827 · retired 344
+1458 items · — 284 · done 827 · retired 347
 
 ## v1.4
 
@@ -422,14 +422,14 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 368 | [S1422](slices/S1422.md) | Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead |  | - |  | discovered from S1122 | — |
 | 369 | [S1423](slices/S1423.md) | put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one |  | - |  |  | — |
 | 370 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | — |
-| 371 | [S1425](slices/S1425.md) | put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so `mutates` and the error-class hierarchy can be checked |  | - |  |  | — |
-| 372 | [S1426](slices/S1426.md) | add a base overlay that reverts only the current round's change to a file, so the new fix-round tests can be shown red without also reverting earlier rounds |  | - |  |  | — |
-| 373 | [S1427](slices/S1427.md) | put the current round's python-ref path in the implementer brief itself, not only in a slice note |  | - |  |  | — |
+| 371 | [S1425](slices/S1425.md) | put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so `mutates` and the error-class hierarchy can be checked |  | - |  | Duplicate of S1420 (landed; same adj 1012 proposal filed twice). | retired |
+| 372 | [S1426](slices/S1426.md) | add a base overlay that reverts only the current round's change to a file, so the new fix-round tests can be shown red without also reverting earlier rounds |  | - |  | Duplicate of S1421 (landed; same adj 1013 proposal filed twice). | retired |
+| 373 | [S1427](slices/S1427.md) | put the current round's python-ref path in the implementer brief itself, not only in a slice note |  | - |  | Duplicate of S1223 (landed): the implementer and reviewer briefs already name the run's refs dir and its files; the S32 copy was staged in a role temp dir, not the refs dir. | retired |
 | 374 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | — |
 | 375 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  |  | — |
 | 376 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  |  | — |
-| 377 | [S1431](slices/S1431.md) | Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle` |  | 1 |  | discovered from S1420 | — |
-| 378 | [S1432](slices/S1432.md) | List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis |  | 1 |  | discovered from S1420 | — |
+| 377 | [S1431](slices/S1431.md) | Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle` | S | 1 |  | discovered from S1420 | — |
+| 378 | [S1432](slices/S1432.md) | List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis | S | 1 |  | discovered from S1420 | — |
 | 379 | S1433 | Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018) |  | - |  |  | — |
 | 380 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |
 | 381 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  |  | — |
@@ -453,8 +453,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 399 | [S1453](slices/S1453.md) | fail the round check when a test named in the slice's Failing tests does not exist in the worktree |  | - |  | discovered from S1061 | — |
 | 400 | [S1454](slices/S1454.md) | when the brief points to Earlier reports but has none to include, say so in the brief |  | - |  | discovered from S1284 | — |
 | 401 | [S1455](slices/S1455.md) | when the brief points to Earlier reports and there is no implementer report, say so in the brief |  | - |  | discovered from S1061 | — |
-| 402 | [S1456](slices/S1456.md) | allow cp from the worktree into the role's own temp directory, so a read-only role can run go test -overlay mutations |  | - |  |  | — |
-| 403 | [S1457](slices/S1457.md) | ork wave spec-ahead should count only the ready slices a wave can place (ork wave suggest's placed set: no no_files or held slices), not every slice slicer marks ready, or it never drafts while the wave has nothing to start. |  | - |  |  | — |
+| 402 | [S1456](slices/S1456.md) | allow cp from the worktree into the role's own temp directory, so a read-only role can run go test -overlay mutations | S `[needs-owner]` | 1 |  |  | — |
+| 403 | [S1457](slices/S1457.md) | ork wave spec-ahead should count only the ready slices a wave can place (ork wave suggest's placed set: no no_files or held slices), not every slice slicer marks ready, or it never drafts while the wave has nothing to start. | S | 1 |  |  | — |
 | 404 | S1458 | ork wave spec-ahead counts unpromoted roadmap items as ready: on 2026-12-06 it said 'ork has 19 ready slices, buffer 8; nothing to draft' while ork wave suggest placed only S374 and ork run S1203 and S1187 said 'no slice spec; run slicer promote'. Count only slices ork run can start, so the buffer refills |  | - |  | Duplicate of S1457 (filed by another session minutes earlier). | retired |
 
 ---
