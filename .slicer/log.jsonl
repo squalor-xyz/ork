@@ -13816,3 +13816,7 @@
 {"when": "2026-12-06T18:28:51Z", "item": "S1283", "action": "status", "from": "started", "to": "done", "note": "All three reviewer findings were fixed — `inlineScripts` now skips the entire JSON element (not just the tag), `TestDashboardScriptsParseWithNode` rejects a syntax error sub-test uses `t.Fatal` instead of `t.Skip`, and each extracted script body is written to its own file with a `t.Fatalf` when a page yields no scripts.", "by": "Jon Robbins"}
 {"when": "2026-12-06T18:21:42Z", "item": "S1445", "action": "add", "from": "", "to": "open", "note": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script"}
 {"when": "2026-12-06T18:21:42Z", "item": "S1445", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:35:32Z", "item": "S1446", "action": "add", "from": "", "to": "open", "note": "In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage"}
+{"when": "2026-12-06T18:35:33Z", "item": "S1446", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:35:33Z", "item": "S1447", "action": "add", "from": "", "to": "open", "note": "when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them"}
+{"when": "2026-12-06T18:35:33Z", "item": "S1447", "action": "promote", "from": "", "to": "", "note": ""}

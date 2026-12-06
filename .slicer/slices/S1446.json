@@ -1,0 +1,39 @@
+{
+  "id": "S1446",
+  "title": "In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1018 was decided to file it:\n\nProposal: In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage\nRole: reviewer\nRun: ork-20261206-063231-8442d098\nProject: slicer-go\nItem: S68\nEvidence: under overlay-1-api, CompareFails_Warns, WriteFails_Warns and SecondMergeCheckUnderLock failed only because the seam is not wired on the base (merge probe ran 0 times)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
