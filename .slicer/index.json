@@ -61692,7 +61692,7 @@
       "id": "S1297",
       "title": "the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys",
       "short_title": "the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61702,6 +61702,20 @@
           "text": "**2026-12-06** — **2026-12-05** — Specced for adj 1011 (spec.cited-key-js-css) recommendation add-js-css. Not ready until adj 1011 is decided; retire if it is decided keep. Covers S1298.",
           "created_at": "2026-12-06T04:22:51Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2b6460c4-5920-4fff-ab57-1d284311817a",
+          "kind": "",
+          "text": "**2026-12-06** — Cited decisions no longer lists a js or css file name such as dashboard.js as a not-found adj key (adj 1011); js and css join keyFileExtensions, tested and documented.",
+          "created_at": "2026-12-06T04:50:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -61728,7 +61742,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

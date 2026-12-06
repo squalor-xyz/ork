@@ -62,10 +62,12 @@ func decisionIDs(text string) []string {
 }
 
 // keyFileExtensions are the last parts that make a dotted name a file name,
-// not an adj key. json is not one: cli.json is a real key (adj 861).
+// not an adj key. json is not one: cli.json is a real key (adj 861). js and css
+// join the list by adj 1011 (S1297).
 var keyFileExtensions = map[string]bool{
 	"go": true, "md": true, "txt": true, "sh": true, "py": true, "html": true,
 	"yml": true, "yaml": true, "toml": true, "mod": true, "sum": true, "jsonl": true,
+	"js": true, "css": true,
 }
 
 // adjKeyCandidate reports whether a cited dotted name may be an adj key. A

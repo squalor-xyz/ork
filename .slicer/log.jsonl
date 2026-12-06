@@ -13589,3 +13589,6 @@
 {"when": "2026-12-06T04:23:38Z", "item": "S1416", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-06T04:33:40Z", "item": "S1416", "action": "note", "from": "", "to": "", "note": "The Unreached changes section now runs with coverage the tes", "by": "Jon Robbins"}
 {"when": "2026-12-06T04:33:41Z", "item": "S1416", "action": "status", "from": "started", "to": "done", "note": "The Unreached changes section now runs with coverage the tests a slice changed (declaration text differs from the base) as well as the ones it added, through the new sliceTestNames; wording says \"added or changed\" and docs/design.md marks it Proposed (S1416).", "by": "Jon Robbins"}
+{"when": "2026-12-06T04:40:09Z", "item": "S1297", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T04:50:18Z", "item": "S1297", "action": "note", "from": "", "to": "", "note": "Cited decisions no longer lists a js or css file name such a", "by": "Jon Robbins"}
+{"when": "2026-12-06T04:50:18Z", "item": "S1297", "action": "status", "from": "started", "to": "done", "note": "Cited decisions no longer lists a js or css file name such as dashboard.js as a not-found adj key (adj 1011); js and css join keyFileExtensions, tested and documented.", "by": "Jon Robbins"}

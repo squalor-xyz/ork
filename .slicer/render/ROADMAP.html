@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1418 items · — 267 · done 809 · retired 342</p>
+<p class="summary">1418 items · — 266 · done 810 · retired 342</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -297,7 +297,7 @@
 <tr class="open"><td>243</td><td>S1294</td><td>do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section</td><td></td><td>-</td><td></td><td>discovered from S1279</td><td class="status">—</td></tr>
 <tr class="open"><td>244</td><td>S1295</td><td>For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit</td><td></td><td>-</td><td></td><td>discovered from S1279</td><td class="status">—</td></tr>
 <tr class="open"><td>245</td><td>S1296</td><td>when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness</td><td></td><td>-</td><td></td><td>discovered from S965</td><td class="status">—</td></tr>
-<tr class="open"><td>246</td><td>S1297</td><td>the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys</td><td>S</td><td>1</td><td></td><td>discovered from S1280</td><td class="status">—</td></tr>
+<tr class="done"><td>246</td><td>S1297</td><td>the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys</td><td>S</td><td>1</td><td></td><td>discovered from S1280</td><td class="status">done</td></tr>
 <tr class="open"><td>247</td><td>S1298</td><td>stop the cited-decision scan from reading a backticked file name such as dashboard.js as an adj key</td><td></td><td>-</td><td></td><td>discovered from S1280</td><td class="status">—</td></tr>
 <tr class="open"><td>248</td><td>S1299</td><td>flag a new `git diff MERGEBASE -- FILE` read on a path that `branchChange` may list as untracked, since it returns empty for those files</td><td></td><td>-</td><td></td><td>discovered from S965</td><td class="status">—</td></tr>
 <tr class="open"><td>249</td><td>S1300</td><td>For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command</td><td></td><td>-</td><td></td><td>discovered from S1280</td><td class="status">—</td></tr>

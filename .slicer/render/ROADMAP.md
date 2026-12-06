@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1418 items · — 267 · done 809 · retired 342
+1418 items · — 266 · done 810 · retired 342
 
 ## v1.4
 
@@ -297,7 +297,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 243 | [S1294](slices/S1294.md) | do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section |  | - |  | discovered from S1279 | — |
 | 244 | [S1295](slices/S1295.md) | For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit |  | - |  | discovered from S1279 | — |
 | 245 | [S1296](slices/S1296.md) | when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness |  | - |  | discovered from S965 | — |
-| 246 | [S1297](slices/S1297.md) | the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys | S | 1 |  | discovered from S1280 | — |
+| 246 | [S1297](slices/S1297.md) | the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys | S | 1 |  | discovered from S1280 | done |
 | 247 | [S1298](slices/S1298.md) | stop the cited-decision scan from reading a backticked file name such as dashboard.js as an adj key |  | - |  | discovered from S1280 | — |
 | 248 | [S1299](slices/S1299.md) | flag a new `git diff MERGEBASE -- FILE` read on a path that `branchChange` may list as untracked, since it returns empty for those files |  | - |  | discovered from S965 | — |
 | 249 | [S1300](slices/S1300.md) | For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command |  | - |  | discovered from S1280 | — |

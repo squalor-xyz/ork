@@ -2785,18 +2785,18 @@ was already red.
     (S838, adj 861, `spec.cited-key-shape`): a number after `adj` or
     `decision` that is followed by a hyphen and a digit is a date, not a
     record; a dotted name whose first part is one letter or whose last part is
-    a file extension (go, md, txt, sh, py, html, yml, yaml, toml, mod, sum,
-    jsonl) is not a key; a daemon wire method name that adj does not find is
-    not listed as not found. (S927, *proposed*): a dotted name in square
-    brackets right after a name or a closing bracket is a Go index, not a
-    key; and the proposed-text check ignores a record cited only inside the
-    backticked text a step replaces or adds after or before. *Proposed (S1381):*
-    it also ignores a double-quoted span after starts, ends, replace, change,
-    after, before, remove, drop or delete (such as the paragraph that starts
-    and a quoted opening), a backticked span after starts, ends, remove, drop
-    or delete, and a proposed word right after no, not or without.
-    (S993): a cited name adj does not find is also left out when its last
-    part is a symbol `ork api sym` finds in the project, such as
+    a file extension (go, md, txt, sh, py, html, js, css (adj 1011), yml,
+    yaml, toml, mod, sum, jsonl) is not a key; a daemon wire method name that
+    adj does not find is not listed as not found. (S927, *proposed*): a
+    dotted name in square brackets right after a name or a closing bracket is
+    a Go index, not a key; and the proposed-text check ignores a record cited
+    only inside the backticked text a step replaces or adds after or before.
+    *Proposed (S1381):* it also ignores a double-quoted span after starts,
+    ends, replace, change, after, before, remove, drop or delete (such as the
+    paragraph that starts and a quoted opening), a backticked span after
+    starts, ends, remove, drop or delete, and a proposed word right after no,
+    not or without. (S993): a cited name adj does not find is also left out
+    when its last part is a symbol `ork api sym` finds in the project, such as
     `watch.touch`, which is the Go method `(*roleWatch).touch`.
 
     (S850, adj 871, `spec.vendor-command-step`): the spec check and spec
