@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1414,
+  "next_id": 1416,
   "preamble": "",
   "passes": [
     {
@@ -63195,10 +63195,25 @@
       "id": "S1351",
       "title": "Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28`",
       "short_title": "Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28`",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "338a5017-df64-4891-9e8e-2bbd14778685",
+          "kind": "",
+          "text": "**2026-12-06** — briefGrantPairs now cites its grant sites as internal/daemon/runner.go (claudeRunner.Run, writeTMP) and (claudeRunner.Run, writeDir), with no line numbers. The new TestBriefGrantSitesNameLiveCode fails when a cited path or identifier no longer exists, and the full suite passes (6398).",
+          "created_at": "2026-12-06T03:17:48Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -63216,7 +63231,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -64976,7 +64991,7 @@
       "id": "S1400",
       "title": "Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds",
       "short_title": "Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -64986,6 +65001,20 @@
           "text": "**2026-12-05** — 2026-12-05 spec-ahead: not specced. Its target, the RebuildReleased state and the 'rebuild pending: hold released; restarts when no role runs' message, exists only in the uncommitted S1365 worktree (.worktrees/S1365, internal/daemon/build.go), not on main. Depends on S1365; spec against main after S1365 lands (fixture list in internal/tui/render_views_test.go and TestRenderRebuildFixturesShowTheStatusLine).",
           "created_at": "2026-12-05T23:37:32Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "c57fb86a-d755-468e-b68a-9b83107c60b1",
+          "kind": "",
+          "text": "**2026-12-06** — The TUI render fixture rebuild-released and the CLI render fixture status-rebuild-released show the daemon rebuild line after the drain hold limit, guarded by TestRenderRebuildFixturesShowTheStatusLine and TestRenderStatusRebuildReleasedFixture, and every fixture list (renderFixtureNames, cliRenderFixtureFiles, defaultRenderFixtureNames, the UI brief tests, docs/guide.md, docs/design.md) names them.",
+          "created_at": "2026-12-06T03:04:48Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -65012,7 +65041,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -65489,6 +65518,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-0b966b37",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1414",
+      "title": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them",
+      "short_title": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1405",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-104ad03b",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1415",
+      "title": "when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief",
+      "short_title": "when a slice's product code calls a classifier that an existing wrapper also post-processes (here claude.Classify plus the stderr rule in run.go), point that out in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1410",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-97293360",
         "pass": "v1.4",
         "group": "",
         "reason": "",

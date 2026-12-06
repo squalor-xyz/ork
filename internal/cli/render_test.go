@@ -104,6 +104,9 @@ func renderViews() []renderView {
 		{name: "status-rebuild-building", text: func(t *testing.T) string {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
 		}},
+		{name: "status-rebuild-released", text: func(t *testing.T) string {
+			return renderOK(t, renderStatusApp(t, renderStatusRebuildReleasedReply), "status")
+		}},
 		{name: "api", text: renderAPI},
 		{name: "api-tests", text: renderAPITests},
 		{name: "feedback", text: renderFeedback},
@@ -960,6 +963,11 @@ const renderStatusReleaseTargetReply = `{"build_id":"dev","projects":[{"name":"o
 const renderStatusRebuildBuildingReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
 "rebuild":{"state":"building","message":"rebuild pending: building"}}]}`
 
+// renderStatusRebuildReleasedReply is a status whose daemon passed the drain hold
+// limit and released role starts while two roles still run (S1400, S1365).
+const renderStatusRebuildReleasedReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
+"rebuild":{"state":"released","waiting":2,"message":"rebuild pending: hold released; restarts when no role runs"}}]}`
+
 // The status-rebuild-building fixture (S785) prints the building line under the
 // project line, indented by two spaces, and not the drain line.
 func TestRenderStatusRebuildBuildingFixture(t *testing.T) {
@@ -969,6 +977,18 @@ func TestRenderStatusRebuildBuildingFixture(t *testing.T) {
 	}
 	if strings.Contains(text, "waiting for") {
 		t.Errorf("the building fixture prints a drain line:\n%s", text)
+	}
+}
+
+// The status-rebuild-released fixture (S1400) prints the released line under the
+// project line, indented by two spaces, and not the drain line.
+func TestRenderStatusRebuildReleasedFixture(t *testing.T) {
+	text := renderViewText(t, "status-rebuild-released")
+	if !slices.Contains(strings.Split(text, "\n"), "  rebuild pending: hold released; restarts when no role runs") {
+		t.Errorf("no indented released line:\n%s", text)
+	}
+	if strings.Contains(text, "waiting for") {
+		t.Errorf("the released fixture prints a drain line:\n%s", text)
 	}
 }
 
@@ -1143,7 +1163,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-help"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-help"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

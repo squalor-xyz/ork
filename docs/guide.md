@@ -1147,7 +1147,9 @@ the applied lines and `S1: ready`, two slices with one held, and a question;
 S847), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
 tables, and the empty report), `status-rebuild-building` (S785, *proposed*;
-`ork status` while the daemon builds), `api` (`ork api outline`, `sym`,
+`ork status` while the daemon builds), `status-rebuild-released` (S1400,
+*proposed*; `ork status` after the hold limit released role starts), `api`
+(`ork api outline`, `sym`,
 `files` and `spec` on one sample file and slice), `api-tests` (S1011,
 *proposed*; `ork api tests` passing with a skipped count, with a failed test
 and a failed package, exiting with no failure with and without a stderr tail,
@@ -1220,7 +1222,9 @@ showing ready, no-spec and Check-finding notes) and
 `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
 conflict, with the wrapped reason) and
 `rebuild-building` (S785, *proposed*; the status line with the build running) and
-`rebuild-draining` (S785, *proposed*; the status line while the daemon drains) and
+`rebuild-draining` (S785, *proposed*; the status line while the daemon
+drains) and `rebuild-released` (S1400, *proposed*; the status line after the
+hold limit) and
 `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
 says it waits for the daemon's build) and
 `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
