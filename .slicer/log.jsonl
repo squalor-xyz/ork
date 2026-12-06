@@ -13598,3 +13598,5 @@
 {"when": "2026-12-06T04:40:24Z", "item": "S1419", "action": "add", "from": "", "to": "open", "note": "add gofmt -l to the round check command"}
 {"when": "2026-12-06T04:40:24Z", "item": "S1419", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T04:40:25Z", "item": "S1419", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1131", "by": "Jon Robbins"}
+{"when": "2026-12-06T04:55:37Z", "item": "S1420", "action": "add", "from": "", "to": "open", "note": "Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012)"}
+{"when": "2026-12-06T04:55:37Z", "item": "S1421", "action": "add", "from": "", "to": "open", "note": "Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013)"}
