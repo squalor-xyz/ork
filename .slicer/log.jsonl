@@ -13412,3 +13412,11 @@
 {"when": "2026-12-06T01:20:05Z", "item": "S1402", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-06T01:20:06Z", "item": "S1403", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-06T01:20:11Z", "item": "S1400", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T02:10:06Z", "item": "S1406", "action": "add", "from": "", "to": "open", "note": "add a cross-OS build step (GOOS=windows and GOOS=darwin go vet ./...) to the round check whenever a diff adds or changes a //go:build line or an _GOOS.go file"}
+{"when": "2026-12-06T02:10:07Z", "item": "S1406", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T02:10:08Z", "item": "S1407", "action": "add", "from": "", "to": "open", "note": "the absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path"}
+{"when": "2026-12-06T02:10:08Z", "item": "S1408", "action": "add", "from": "", "to": "open", "note": "allow go list -tags and go env as read-only commands for reviewers"}
+{"when": "2026-12-06T02:10:09Z", "item": "S1407", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T02:10:09Z", "item": "S1408", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T02:10:10Z", "item": "S1409", "action": "add", "from": "", "to": "open", "note": "the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range"}
+{"when": "2026-12-06T02:10:10Z", "item": "S1409", "action": "promote", "from": "", "to": "", "note": ""}
