@@ -825,10 +825,8 @@ func SpecOwnerText(body string) string {
 // round silent for the hung limit is ended as an error exit, so the next
 // lineup row runs the check and no vendor is marked out.
 func (d Deps) runSpecRole(ctx context.Context, req Request) (Result, error) {
-	// A daemon that drains for a rebuild holds every new role start (S431).
-	if err := d.Hold.WaitSpec(ctx); err != nil {
-		return Result{}, err
-	}
+	// A spec check role never waits at the rebuild hold, so it never keeps the
+	// spec lock behind a drain (S1365; adj 997).
 	if !IsLocalVendor(req.Vendor) {
 		return d.runCloudSpecRole(ctx, req)
 	}
