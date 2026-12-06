@@ -29,19 +29,25 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		return nil
 	}
 	var unavailable []string
-	var text strings.Builder
+	var sliceText strings.Builder
 	var detail slicercli.Detail
 	if json.Unmarshal(sliceJSON, &detail) != nil || detail.Slice == nil {
 		unavailable = append(unavailable, "slice text could not be read")
 	} else {
-		text.WriteString(strings.Join(detail.Slice.Lead, "\n"))
-		text.WriteString("\n" + detail.Slice.Boundary)
+		sliceText.WriteString(strings.Join(detail.Slice.Lead, "\n"))
+		sliceText.WriteString("\n" + detail.Slice.Boundary)
 		for _, section := range detail.Slice.Sections {
-			text.WriteString("\n" + section.Body)
+			sliceText.WriteString("\n" + section.Body)
 		}
 	}
+	var text strings.Builder
+	text.WriteString(sliceText.String())
 	text.WriteString("\n" + decisions)
 	text.WriteString("\n" + reports)
+	// An adj id named only inside backticks or fenced code of the slice, such as
+	// a test fixture id, is not read; the owner decisions and reports are
+	// scanned as they are, and keys are read from the full text (S1061, adj 989).
+	idText := outsideCodeSpans(sliceText.String()) + "\n" + decisions + "\n" + reports
 
 	type entry struct{ key, status, title, decision, rationale string }
 	entries := map[int]entry{}
@@ -55,7 +61,7 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		entries[id] = e
 	}
 	seen := map[int]bool{}
-	for _, num := range decisionIDs(text.String()) {
+	for _, num := range decisionIDs(idText) {
 		id, _ := strconv.Atoi(num)
 		if id <= 0 || seen[id] {
 			continue
@@ -399,7 +405,8 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 	entries := map[int]SpecKey{}
 	var unreadable []string
 	seen := map[int]bool{}
-	for _, num := range decisionIDs(text) {
+	// Ids inside backticks are fixture text and not read; keys use the full text (S1061, adj 989).
+	for _, num := range decisionIDs(outsideCodeSpans(text)) {
 		id, _ := strconv.Atoi(num)
 		if id <= 0 || seen[id] {
 			continue

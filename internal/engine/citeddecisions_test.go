@@ -348,6 +348,42 @@ func TestCitedDecisionsBriefNoAdj(t *testing.T) {
 	}
 }
 
+// TestCitedDecisionsBriefSkipsBacktickedIDs verifies that an adj id appearing
+// only inside backticked spans in the slice text is not read (S1061, adj 989).
+func TestCitedDecisionsBriefSkipsBacktickedIDs(t *testing.T) {
+	h, _ := citedHarness(t, "Fake route `adj 46`; see adj 12.", true, citedRoutes)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, body := range citedBodies(t, h, RoleImplementer)[RoleImplementer] {
+		if body == "" {
+			continue
+		}
+		if strings.Contains(body, "adj 46") {
+			t.Errorf("implementer brief lists adj 46, should not (backticked):\n%s", body)
+		}
+		if !strings.Contains(body, "- adj 12 ") {
+			t.Errorf("implementer brief lacks adj 12:\n%s", body)
+		}
+	}
+	// The decision paths section of each reviewer brief still reads every id of
+	// the slice, as the slice leaves it unchanged (Not in this slice). Any other
+	// read of 46 comes from the Cited decisions section.
+	reviewers := 0
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleReviewer {
+			reviewers++
+		}
+	}
+	reads := 0
+	for _, args := range citedAdjReads(h) {
+		if len(args) >= 2 && args[0] == "show" && args[1] == "46" {
+			reads++
+		}
+	}
+	if reads != reviewers {
+		t.Errorf("adj show 46 called %d times, want %d (one per reviewer brief, from decision paths only): %v", reads, reviewers, citedAdjReads(h))
+	}
+}
+
 func TestCitedDecisionsBriefSkipsDatesAndCodeNames(t *testing.T) {
 	h, _ := citedHarness(t, "decision 2026-11-17 and adj 12; call `e.stop` in `a.go`.", true, citedRoutes)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)

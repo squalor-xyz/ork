@@ -61,6 +61,87 @@ func decisionIDs(text string) []string {
 	return out
 }
 
+// outsideCodeSpans returns text with every byte inside a code span replaced by
+// a space. It keeps each newline and every byte outside spans (S1061, adj 989).
+// A code span is a run of N backticks up to the next run of exactly N backticks
+// on the same line, both runs included. A backtick run with no closing run of
+// the same length on its line is plain text. A line that starts (after spaces)
+// with three or more backticks opens a fenced block that runs through the next
+// such line; an unclosed fence runs to the end of text. These details are
+// proposed; adj 989 does not fix them.
+func outsideCodeSpans(text string) string {
+	out := []byte(text)
+	blank := func(from, to int) {
+		for i := from; i < to; i++ {
+			if out[i] != '\n' {
+				out[i] = ' '
+			}
+		}
+	}
+	fenceLine := func(line string) bool {
+		return strings.HasPrefix(strings.TrimLeft(line, " "), "```")
+	}
+	inFence := false
+	for start := 0; start < len(text); {
+		end := strings.IndexByte(text[start:], '\n')
+		if end < 0 {
+			end = len(text)
+		} else {
+			end += start
+		}
+		line := text[start:end]
+		switch {
+		case inFence:
+			blank(start, end)
+			if fenceLine(line) {
+				inFence = false
+			}
+		case fenceLine(line):
+			blank(start, end)
+			inFence = true
+		default:
+			blankInlineSpans(line, func(from, to int) { blank(start+from, start+to) })
+		}
+		start = end + 1
+	}
+	return string(out)
+}
+
+// blankInlineSpans calls blank with the range of each code span on one line.
+func blankInlineSpans(line string, blank func(from, to int)) {
+	for i := 0; i < len(line); {
+		if line[i] != '`' {
+			i++
+			continue
+		}
+		n := 0
+		for i+n < len(line) && line[i+n] == '`' {
+			n++
+		}
+		closed := false
+		for j := i + n; j < len(line); {
+			if line[j] != '`' {
+				j++
+				continue
+			}
+			m := 0
+			for j+m < len(line) && line[j+m] == '`' {
+				m++
+			}
+			if m == n {
+				blank(i, j+m)
+				i = j + m
+				closed = true
+				break
+			}
+			j += m
+		}
+		if !closed {
+			i += n
+		}
+	}
+}
+
 // keyFileExtensions are the last parts that make a dotted name a file name,
 // not an adj key. json is not one: cli.json is a real key (adj 861). js and css
 // join the list by adj 1011 (S1297).

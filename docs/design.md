@@ -2759,7 +2759,7 @@ was already red.
     once through the CLI in the project's main checkout, lists each record id
     once in id order as `adj N (key KEY, STATUS): TITLE`, and adds the
     decision and rationale of a decided record only. A failed read adds an
-    incomplete-check notice. The section is advisory and never blocks the run.
+    incomplete-check notice. The section is advisory and never blocks the run. S1061 (adj 989, `spec.cited-fixture-ids`): in this section and the spec draft and spec check section, an `adj N` or `decision N` that appears only inside backticked spans or fenced code of the slice is not read; keys are found as before.
 
     (S781, adj 868, `review.proposed-decided-implementer`): in an implementer
     or part brief whose section lists a decided record, the section ends with

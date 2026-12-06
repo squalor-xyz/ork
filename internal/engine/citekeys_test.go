@@ -117,6 +117,54 @@ func TestSpecCitedDecisionsProposedLineFormatting(t *testing.T) {
 	}
 }
 
+// TestSpecCitedDecisionsSkipsBacktickedIDs verifies that an adj id appearing
+// only inside backticked spans in the slice text is not read (S1061, adj 989).
+func TestSpecCitedDecisionsSkipsBacktickedIDs(t *testing.T) {
+	check, show, _, shown := citeKeysFakes(map[string]*adjcli.Record{"changelog.correct-entry": citeKeysEntry})
+	sec := SpecCitedDecisions(citeKeysSliceWith(t, slicercli.Section{Heading: "Why", Body: "See adj 12."}, slicercli.Section{Heading: "Failing tests", Body: "Add a fake `adj show` route for id 46 and diff `+*proposed* (adj 46)` and `adj 47`."}), check, show)
+	if sec == nil {
+		t.Fatal("no section")
+	}
+	for _, bad := range []string{"adj 46", "adj 47"} {
+		if strings.Contains(sec.Body, bad) {
+			t.Errorf("section lists %q, should not (backticked fixture):\n%s", bad, sec.Body)
+		}
+	}
+	if !strings.Contains(sec.Body, "adj 12") {
+		t.Errorf("section does not list adj 12:\n%s", sec.Body)
+	}
+	for _, id := range []int{46, 47} {
+		for _, got := range *shown {
+			if got == id {
+				t.Errorf("show called for %d, should be skipped (backticked fixture)", id)
+			}
+		}
+	}
+	if !slices.Equal(*shown, []int{12}) {
+		t.Errorf("shown = %v, want [12]", *shown)
+	}
+}
+
+// TestSpecCitedDecisionsKeepsAnIDCitedOutsideBackticksToo is a guard: an id
+// cited both outside backticks and inside them is still read (S1061).
+func TestSpecCitedDecisionsKeepsAnIDCitedOutsideBackticksToo(t *testing.T) {
+	check, show, checked, shown := citeKeysFakes(map[string]*adjcli.Record{"changelog.correct-entry": citeKeysEntry})
+	sec := SpecCitedDecisions(citeKeysSliceWith(t, slicercli.Section{Heading: "Why", Body: "adj 12 decides it"}, slicercli.Section{Heading: "Failing tests", Body: "`adj 12` and `changelog.correct-entry`"}), check, show)
+	if sec == nil {
+		t.Fatal("no section")
+	}
+	if !strings.Contains(sec.Body, "adj 12") {
+		t.Errorf("section does not list adj 12:\n%s", sec.Body)
+	}
+	if !slices.Equal(*shown, []int{12}) {
+		t.Errorf("shown = %v, want [12]", *shown)
+	}
+	// A backticked key such as `changelog.correct-entry` is still checked.
+	if !slices.Contains(*checked, "changelog.correct-entry") {
+		t.Errorf("check did not call changelog.correct-entry: %v", *checked)
+	}
+}
+
 func TestSpecCitedDecisionsProposedOnlySection(t *testing.T) {
 	sec := (specResolved{proposedDecided: []string{citeKeysProposedFlag}}).section()
 	if sec == nil || !strings.Contains(sec.Body, "- "+citeKeysProposedFlag) {
@@ -533,5 +581,43 @@ func TestAPISpecLinesOmitTheDecision(t *testing.T) {
 	}
 	if strings.Contains(string(b), "Edit the entry in place") {
 		t.Errorf("SpecView JSON holds the decision text: %s", b)
+	}
+}
+
+// TestOutsideCodeSpans verifies that outsideCodeSpans blanks code span text
+// and keeps the rest, so decisionIDs(outsideCodeSpans(X)) gives the correct ids
+// (S1061, adj 989).
+func TestOutsideCodeSpans(t *testing.T) {
+	for _, tc := range []struct {
+		name, text string
+		wantIDs    []string
+	}{
+		{"citedOutsideBacktick", "see adj 12 and `adj 46`", []string{"12"}},
+		{"backtickedDiff", "diff `+*proposed* (adj 47)` here", nil},
+		{"doubleBacktickSpan", "``a ` adj 46``, adj 7", []string{"7"}},
+		{"unclosedBacktick", "an odd ` adj 46 tick", []string{"46"}},
+		{"fencedBlock", "```\nadj 46\n```\nadj 8", []string{"8"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := decisionIDs(outsideCodeSpans(tc.text))
+			if !slices.Equal(got, tc.wantIDs) {
+				t.Errorf("decisionIDs(outsideCodeSpans(%q)) = %v, want %v", tc.text, got, tc.wantIDs)
+			}
+		})
+	}
+	// outsideCodeSpans keeps line breaks: returned text has same number of \n.
+	got := outsideCodeSpans("line1\nline2\nline3")
+	if got != "line1\nline2\nline3" {
+		t.Errorf("outsideCodeSpans kept line breaks = %q, want %q", got, "line1\nline2\nline3")
+	}
+	in := "see `adj 46`\nadj 7"
+	got = outsideCodeSpans(in)
+	if want := "see " + strings.Repeat(" ", len("`adj 46`")) + "\nadj 7"; got != want {
+		t.Errorf("outsideCodeSpans(%q) = %q, want %q", in, got, want)
+	}
+	for _, in := range []string{"a `x`\nb", "``a ` adj 46``, adj 7\n", "```\nadj 46\n```\nadj 8", "an odd ` adj 46 tick\n\n"} {
+		if got, want := strings.Count(outsideCodeSpans(in), "\n"), strings.Count(in, "\n"); got != want {
+			t.Errorf("outsideCodeSpans(%q) has %d line breaks, want %d", in, got, want)
+		}
 	}
 }

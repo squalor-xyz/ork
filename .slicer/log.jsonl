@@ -13795,3 +13795,6 @@
 {"when": "2026-12-06T15:05:18Z", "item": "S1440", "action": "add", "from": "", "to": "open", "note": "allow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run"}
 {"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1112, S1241", "by": "Jon Robbins"}
+{"when": "2026-12-06T15:17:42Z", "item": "S1061", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T20:21:37Z", "item": "S1061", "action": "note", "from": "", "to": "", "note": "Cited decisions (worktree brief and spec draft and spec chec", "by": "Jon Robbins"}
+{"when": "2026-12-06T20:21:37Z", "item": "S1061", "action": "status", "from": "started", "to": "done", "note": "Cited decisions (worktree brief and spec draft and spec check) no longer reads or lists an adj id that a slice names only inside backticked spans or fenced code; keys, dates, owner decisions and earlier reports behave as before (adj 989).", "by": "Jon Robbins"}

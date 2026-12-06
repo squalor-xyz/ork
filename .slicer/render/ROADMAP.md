@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1440 items · — 278 · done 819 · retired 343
+1440 items · — 277 · done 820 · retired 343
 
 ## v1.4
 
@@ -83,7 +83,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 29 | [S1030](slices/S1030.md) | when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection |  | - |  | adj 990 (spec.stale-rejection-tests) decided drop by Jon Robbins 2026-12-06: go test ./... in every Check already turns such a test red · discovered from S892 | retired |
 | 30 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end | S | - |  | discovered from S914 | done |
 | 31 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change | S | 1 |  | discovered from S923 | done |
-| 32 | [S1061](slices/S1061.md) | do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records | S | 1 |  | discovered from S1043 | — |
+| 32 | [S1061](slices/S1061.md) | do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records | S | 1 |  | discovered from S1043 | done |
 | 33 | [S1064](slices/S1064.md) | the Base overlays section could offer a ready "wiring-only revert" overlay for a states.go call-site change, not just "does not build" |  | - |  | discovered from S1047 | — |
 | 34 | [S1066](slices/S1066.md) | correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range |  | - |  | discovered from S977 | — |
 | 35 | [S1070](slices/S1070.md) | compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset |  | - |  | discovered from S1063 | — |
