@@ -2,13 +2,17 @@
 {
   "id": 1021,
   "title": "Where does ork keep the drafted-not-reviewed list of spec-ahead drafts (S863, adj 857)?",
-  "status": "open",
+  "status": "decided",
   "key": "wave.spec-ahead-review-list",
   "tags": [
     "wave"
   ],
   "asked_by": "Claude (spec-ahead)",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "Claude Code session afe4be19, AskUserQuestion, 2026-12-06 ~09:20 ET",
   "created": "2026-12-06",
+  "decided_at": "2026-12-06",
   "context": "adj 857 (wave.spec-ahead-approval = batch-review) says ork applies drafts that pass the spec check and lists them in a drafted-not-reviewed queue the owner reviews in one sitting; adj 972 (wave.spec-ahead-trigger = command) records them there from ork wave spec-ahead. Neither says where the list lives. S863's spec is written for the recommendation; its review-list step is rewritten if this is decided another way.",
   "options": [
     {
@@ -31,6 +35,8 @@
     "label": "slicer-note",
     "reasoning": "Uses slicer's own record instead of new ork state, keeps S863 at size M, and the owner already reads slicer notes."
   },
+  "decision": "slicer-note",
+  "rationale": "Jon chose 'slicer-note (Recommended)' for adj 1021 in the AskUserQuestion batch of 2026-12-06.",
   "refs": [
     "S863",
     "adj 857",
@@ -40,6 +46,10 @@
     {
       "date": "2026-12-06",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-06",
+      "event": "decide"
     }
   ]
 }
