@@ -1685,3 +1685,95 @@ func TestLiveRunStateChangeIsDeliveredWithinOneBatchedTick(t *testing.T) {
 		t.Fatalf("runs read by a part call: %d", n)
 	}
 }
+
+// With no client attached, a read of a cached part older than its interval
+// reads it again before Get answers (S1237, adj 1017 `poll.one-shot-freshness`
+// = `stale-on-read`).
+func TestIdleGetReadsAPartOlderThanItsIntervalAgain(t *testing.T) {
+	f := newFetcher()
+	clock := &fakeClock{}
+	c := newIdleCache(t, f, clock)
+	readAll(t, c, alpha)
+	clock.Advance(31 * time.Second)
+	f.setAnswer(func(p registry.Project, part source.Part) (any, error) {
+		if part == source.Open {
+			return []adjcli.Record{{ID: 949, Title: "decided ask"}}, nil
+		}
+		return defaultAnswer(p, part)
+	})
+	got := c.Get(context.Background(), alpha, source.Open)
+	if f.count("alpha", source.Open) != 2 {
+		t.Fatalf("Open read %d times after 31 s, want 2", f.count("alpha", source.Open))
+	}
+	records, ok := got.Value.([]adjcli.Record)
+	if !ok || len(records) != 1 || records[0].ID != 949 {
+		t.Fatalf("Open value: %+v, want []adjcli.Record{{ID: 949}}", got)
+	}
+	c.Get(context.Background(), alpha, source.Decided)
+	if f.count("alpha", source.Decided) != 1 {
+		t.Fatalf("Decided read %d times within GoalInterval, want 1", f.count("alpha", source.Decided))
+	}
+	clock.Advance(5 * time.Minute)
+	c.Get(context.Background(), alpha, source.Decided)
+	if f.count("alpha", source.Decided) != 2 {
+		t.Fatalf("Decided read %d times after 5 min, want 2", f.count("alpha", source.Decided))
+	}
+}
+
+// Within the interval, an idle cache Get makes no call (guard, S1237).
+// ork:passes-on-base
+func TestIdleGetWithinTheIntervalMakesNoCall(t *testing.T) {
+	f := newFetcher()
+	clock := &fakeClock{}
+	c := newIdleCache(t, f, clock)
+	readAll(t, c, alpha)
+	clock.Advance(4 * time.Second)
+	for _, part := range partsOf(alpha) {
+		c.Get(context.Background(), alpha, part)
+	}
+	settle()
+	for _, part := range partsOf(alpha) {
+		if n := f.count(alpha.Name, part); n != 1 {
+			t.Errorf("%s/%s read %d times within the interval, want 1", alpha.Name, part, n)
+		}
+	}
+}
+
+// Two concurrent Get calls of the same stale part share one read (S1237,
+// adj 1017).
+func TestIdleGetSharesTheStaleReadAcrossCallers(t *testing.T) {
+	f := newFetcher()
+	clock := &fakeClock{}
+	c := newIdleCache(t, f, clock)
+	readAll(t, c, alpha)
+	clock.Advance(31 * time.Second)
+	f.setAnswer(func(p registry.Project, part source.Part) (any, error) {
+		if part == source.Open {
+			return []adjcli.Record{{ID: 949, Title: "decided ask"}}, nil
+		}
+		return defaultAnswer(p, part)
+	})
+	gate := make(chan struct{})
+	f.setGateFor(source.Open, gate)
+	var wg sync.WaitGroup
+	got := make([]Value, 2)
+	for i := range got {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			got[i] = c.Get(context.Background(), alpha, source.Open)
+		}()
+	}
+	settle()
+	close(gate)
+	wg.Wait()
+	if n := f.count("alpha", source.Open); n != 2 {
+		t.Fatalf("Open read %d times for 2 concurrent Get of a stale part, want 2 (share one read)", n)
+	}
+	for i, v := range got {
+		records, ok := v.Value.([]adjcli.Record)
+		if !ok || len(records) != 1 || records[0].ID != 949 {
+			t.Errorf("caller %d got %+v, want the new Open value ([]adjcli.Record{{ID: 949}})", i, v)
+		}
+	}
+}

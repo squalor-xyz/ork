@@ -63,9 +63,9 @@ func RoleTMPDir(stateRoot, runID, label string, round int) string {
 }
 
 // RunRefsDir is the run's one refs dir of read-only reference copies, beside
-// its role temp dirs (adj 959, roles.reference-copies). ork never creates or
-// writes it: the orchestrator stages copies there by hand. Prune removes it
-// with the run's temp root.
+// its role temp dirs (adj 959, roles.reference-copies). ork writes the
+// project's ref bundle there at launch (S1420, adj 1014); the orchestrator may
+// stage more copies there by hand. Prune removes it with the run's temp root.
 func RunRefsDir(stateRoot, runID string) string {
 	return filepath.Join(roleTempRoot(stateRoot, runID), "refs")
 }

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 
@@ -14,9 +15,9 @@ import (
 	"github.com/squalor-xyz/ork/internal/registry"
 )
 
-// validateProjectExtras checks the environment_lines, permissions,
-// implementer_preset, allow_add and vendor_env values of a projects.set call
-// (S174 and S265, *proposed*), before the registry lock. A preset's name is
+// validateProjectExtras checks the environment_lines, ref_bundle (S1420),
+// permissions, implementer_preset, allow_add and vendor_env values of a
+// projects.set call (S174 and S265, *proposed*), before the registry lock. A preset's name is
 // checked when it is applied. Which roles may hold which permission is checked later, on
 // the project as it would be saved. A key removed with a nil value is not
 // checked, so an entry that a hand edit made odd can still be removed. No
@@ -29,6 +30,21 @@ func validateProjectExtras(p SetProjectParams) error {
 		for _, line := range *p.EnvironmentLines {
 			if err := registry.ValidateEnvLine(line); err != nil {
 				return bad(err)
+			}
+		}
+	}
+	if p.RefBundle != nil {
+		// S1420; adj 1014: each file must exist now, as a regular file.
+		if err := registry.ValidateRefBundle(*p.RefBundle); err != nil {
+			return bad(err)
+		}
+		for _, path := range *p.RefBundle {
+			info, err := os.Stat(path)
+			if err != nil {
+				return bad(fmt.Errorf("ref_bundle path %q: %w", path, err))
+			}
+			if !info.Mode().IsRegular() {
+				return bad(fmt.Errorf("ref_bundle path %q is not a regular file", path))
 			}
 		}
 	}

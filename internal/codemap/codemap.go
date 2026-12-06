@@ -53,10 +53,28 @@ func Outline(root, path, match string) (string, int) {
 // drops the empty ones; when any text is left, it keeps an item whose name
 // contains at least one of them, case-sensitive (S1348).
 func OutlineValue(root, path string, matches ...string) (any, string, int) {
+	return OutlineValueShown(root, "", path, matches...)
+}
+
+// shownPath is the path a command prints for a file whose path under the root
+// is rel: rel itself, or rel joined onto shown when shown is not empty
+// (S1111, adj 1023).
+func shownPath(shown, rel string) string {
+	if shown == "" {
+		return rel
+	}
+	return filepath.Join(shown, filepath.FromSlash(rel))
+}
+
+// OutlineValueShown is OutlineValue with the printed path joined onto shown
+// when shown is not empty; ork api passes the refs dir, so a file under it
+// prints as an absolute path (S1111, adj 1023).
+func OutlineValueShown(root, shown, path string, matches ...string) (any, string, int) {
 	abs, rel, code, msg := locate(root, path)
 	if code != 0 {
 		return nil, msg, code
 	}
+	rel = shownPath(shown, rel)
 	info, err := os.Stat(abs)
 	if err != nil {
 		return nil, err.Error() + "\n", 1
@@ -613,6 +631,12 @@ func Refs(root, name string, paths []string) (string, int) {
 // name gives the argument as typed. A nonempty match keeps uses whose enclosing
 // name contains match, case-sensitive (S1076).
 func RefsValue(root, name string, paths []string, match string) (any, string, int) {
+	return RefsValueShown(root, "", name, paths, match)
+}
+
+// RefsValueShown is RefsValue with each printed path joined onto shown when
+// shown is not empty (S1111, adj 1023).
+func RefsValueShown(root, shown, name string, paths []string, match string) (any, string, int) {
 	pkg, ident, qualified := strings.Cut(name, ".")
 	if !qualified {
 		pkg, ident = "", name
@@ -620,7 +644,7 @@ func RefsValue(root, name string, paths []string, match string) (any, string, in
 	if !token.IsIdentifier(ident) || (qualified && !token.IsIdentifier(pkg)) {
 		return nil, "refs takes NAME or PKG.NAME, each a Go identifier\n", 2
 	}
-	files, code, msg := goFiles(root, paths)
+	files, code, msg := goFiles(root, shown, paths)
 	if code != 0 {
 		return nil, msg, code
 	}
@@ -788,7 +812,13 @@ func renderRefs(name string, uses []refUse) (string, refsDoc, int) {
 // SymValue is Sym plus the value ork api encodes as JSON. The value is nil
 // when the exit code is not 0.
 func SymValue(root, name string, paths []string) (any, string, int) {
-	files, code, msg := goFiles(root, paths)
+	return SymValueShown(root, "", name, paths)
+}
+
+// SymValueShown is SymValue with each printed path joined onto shown when shown
+// is not empty (S1111, adj 1023).
+func SymValueShown(root, shown, name string, paths []string) (any, string, int) {
+	files, code, msg := goFiles(root, shown, paths)
 	if code != 0 {
 		return nil, msg, code
 	}
@@ -907,7 +937,9 @@ type goFile struct {
 	rel string
 }
 
-func goFiles(root string, paths []string) ([]goFile, int, string) {
+// goFiles lists the .go and .py files under paths, with rel joined onto shown
+// when shown is not empty (S1111, adj 1023).
+func goFiles(root, shown string, paths []string) ([]goFile, int, string) {
 	rootResolved, err := filepath.EvalSymlinks(filepath.Clean(root))
 	if err != nil {
 		rootResolved = filepath.Clean(root)
@@ -918,7 +950,7 @@ func goFiles(root string, paths []string) ([]goFile, int, string) {
 		if ext(abs) != ".go" && ext(abs) != ".py" {
 			return
 		}
-		files = append(files, goFile{abs: abs, rel: rel})
+		files = append(files, goFile{abs: abs, rel: shownPath(shown, rel)})
 	}
 	if len(paths) == 0 {
 		err := filepath.WalkDir(rootResolved, func(path string, d fs.DirEntry, err error) error {

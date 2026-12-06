@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/perm.go` (new func `ImplementerGoRun`)\n- `internal/engine/perm_test.go`\n- `internal/engine/round.go` (`Engine.runRound`, after `tmpDir` is made)\n- `internal/engine/round_test.go`\n- `internal/agent/claude/pretool_test.go`\n- `docs/design.md` (the preset paragraph line \"Broader Python forms such as `Bash(python3 *)` are left to `--allow`.\")\n- `landed-changed/S1417.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/engine/perm.go` (new func `ImplementerGoRun`, new func `withGoRun`)\n- `internal/engine/perm_test.go`\n- `internal/engine/round.go` (`Engine.runRound`, after `tmpDir` is made)\n- `internal/engine/round_test.go`\n- `internal/engine/brief_test.go` (`TestFirstRowBriefIsUnchanged`, exact implementer allowlist)\n- `internal/engine/engine_test.go` (`TestHappyPathReachesAwaitingApproval`, `TestChecksWithoutACheckCommandRunOnlySlicerCheck`, exact implementer allowlist)\n- `internal/engine/stoppedresume_test.go` (`TestRetryAllowReachesAResumedStoppedRun`, exact implementer allowlist)\n- `internal/agent/claude/pretool_test.go`\n- `docs/design.md` (the preset paragraph line \"Broader Python forms such as `Bash(python3 *)` are left to `--allow`.\")\n- `landed-changed/S1417.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

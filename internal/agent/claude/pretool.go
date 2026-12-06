@@ -159,6 +159,10 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 	if call.ToolName == "Bash" {
 		tokens, operators, valid := scanShell(in.Command)
 		expansion := false
+		// S1111, adj 988: one `ork api outline|sym|refs` command may name a
+		// path under the run's refs dir; no other command or subcommand may.
+		apiRead := operators == "" && len(tokens) >= 3 && tokens[0].text == "ork" && tokens[1].text == "api" &&
+			(tokens[2].text == "outline" || tokens[2].text == "sym" || tokens[2].text == "refs")
 		for _, word := range tokens {
 			expansion = expansion || word.expansion
 			token := word.text
@@ -169,7 +173,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 				path = after
 			}
 			if filepath.IsAbs(path) || strings.Contains(strings.ReplaceAll(path, "...", ""), "..") {
-				if !p.contains(path) {
+				if !p.contains(path) && !(apiRead && p.inRefs(path)) {
 					return deny(fmt.Sprintf("Bash token %q is outside worktree %s and its permitted directories", token, p.Worktree))
 				}
 			}

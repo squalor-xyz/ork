@@ -1,6 +1,6 @@
 {
-  "id": "S1111",
-  "title": "let ork api outline accept the read-only reference paths the brief names",
+  "id": "S1438",
+  "title": "flag a comment block that appears twice in a row around one added line in the diff",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S10, project slicer-go, item S10:\n\nlet ork api outline accept the read-only reference paths the brief names\n\nEvidence: `ork api outline /home/jon/code/squalor-xyz/slicer/src/slicer/vcs.py` -> \"/home/jon/code/squalor-xyz/slicer/src/slicer/vcs.py is outside the working directory\""
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-140936-c9290fb0, project ork, item S1417:\n\nflag a comment block that appears twice in a row around one added line in the diff\n\nEvidence: round.go:709-711 and 713-715 hold the same three comment lines around the withGoRun call"
     },
     {
       "heading": "Files",

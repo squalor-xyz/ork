@@ -871,6 +871,74 @@ func TestReviewerTempCopiesNeedSafeDirs(t *testing.T) {
 	}
 }
 
+// ImplementerGoRun is the one go run entry (S1417, adj 1010,
+// launch.implementer-go-run, temp-home): the env prefix names the role temp dir
+// three times, and go -C pins the worktree.
+func TestImplementerGoRunPinsWorktreeAndTempDir(t *testing.T) {
+	got := ImplementerGoRun("/w", "/t")
+	want := []string{"Bash(HOME=/t XDG_CONFIG_HOME=/t XDG_STATE_HOME=/t go -C /w run ./cmd/*)"}
+	if !slices.Equal(got, want) {
+		t.Errorf("ImplementerGoRun = %q, want %q", got, want)
+	}
+}
+
+// A path that is not absolute, clean and free of shell words gives no entry, as
+// ReviewerTempCopies does.
+func TestImplementerGoRunNeedsSafeDirs(t *testing.T) {
+	bads := []string{"", "w", "rel/t", "/w/../x", "/a b", "/a*b", "/a,b", "/a'b", `/a"b`, "/a(b", "/a)b"}
+	for _, bad := range bads {
+		t.Run("tmp "+bad, func(t *testing.T) {
+			if got := ImplementerGoRun("/w", bad); len(got) != 0 {
+				t.Errorf("unsafe temp dir %q: %q", bad, got)
+			}
+		})
+		t.Run("worktree "+bad, func(t *testing.T) {
+			if got := ImplementerGoRun(bad, "/t"); len(got) != 0 {
+				t.Errorf("unsafe worktree %q: %q", bad, got)
+			}
+		})
+	}
+	a := ImplementerGoRun("/w", "/t")
+	snapshot := slices.Clone(a)
+	b := ImplementerGoRun("/w", "/t")
+	if len(a) == 0 || len(b) == 0 {
+		t.Fatal("missing go run entry")
+	}
+	a[0] = "changed"
+	if !slices.Equal(b, snapshot) {
+		t.Errorf("calls share their backing array: %q", b)
+	}
+}
+
+// The entry admits the CLI package path and its arguments, and no go build form
+// (S1417, adj 1010).
+func TestImplementerGoRunMatchesOnlyTheRunForm(t *testing.T) {
+	list := ImplementerGoRun("/w", "/t")
+	if len(list) == 0 {
+		t.Fatal("no go run entry, so the cases prove nothing")
+	}
+	pre := "HOME=/t XDG_CONFIG_HOME=/t XDG_STATE_HOME=/t "
+	for _, tc := range []struct {
+		command string
+		want    bool
+	}{
+		{pre + "go -C /w run ./cmd/ork status", true},
+		{pre + "go -C /w run ./cmd/ork", true},
+		{"go -C /w run ./cmd/ork status", false},
+		{pre + "go -C /x run ./cmd/ork status", false},
+		{"HOME=/u XDG_CONFIG_HOME=/t XDG_STATE_HOME=/t go -C /w run ./cmd/ork", false},
+		{pre + "go -C /w build ./cmd/ork", false},
+		{pre + "go -C /w run -o x ./cmd/ork", false},
+		{pre + "go -C /w run ./internal/x", false},
+	} {
+		t.Run(tc.command, func(t *testing.T) {
+			if got := len(matchingEntries(list, tc.command)) > 0; got != tc.want {
+				t.Errorf("%q matches = %v, want %v", tc.command, got, tc.want)
+			}
+		})
+	}
+}
+
 func goWritesEndingIn(x string) []string {
 	return []string{
 		"go -C /w get example.com/m " + x,

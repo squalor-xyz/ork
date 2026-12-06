@@ -413,7 +413,7 @@ func TestHappyPathReachesAwaitingApproval(t *testing.T) {
 	}
 	reqs := h.runner.requests()
 	impl, rev, gate := reqs[0], reqs[1], reqs[2]
-	if impl.Resume != "" || impl.ReadOnly || !reflect.DeepEqual(impl.Allowlist, PinGitC(DefaultImplementerAllowlist("go test ./..."), h.W)) {
+	if impl.Resume != "" || impl.ReadOnly || !reflect.DeepEqual(impl.Allowlist, append(PinGitC(DefaultImplementerAllowlist("go test ./..."), h.W), ImplementerGoRun(h.W, impl.TMPDir)...)) {
 		t.Errorf("implementer request: %+v", impl)
 	}
 	// S586 (adj 579): the launch pins the implementer's git -C entries to the
@@ -1195,7 +1195,7 @@ func TestChecksWithoutACheckCommandRunOnlySlicerCheck(t *testing.T) {
 	if len(h.checks.calls) != 0 || len(h.calls("slicer", "check")) != 1 {
 		t.Fatalf("check calls %v, slicer check %v", h.checks.calls, h.calls("slicer", "check"))
 	}
-	if req := h.runner.requests()[0]; len(req.Allowlist) != 33 {
+	if req := h.runner.requests()[0]; len(req.Allowlist) != 34 { // the go preset's 33 and the S1417 go run entry
 		t.Errorf("allowlist without a check command: %v", req.Allowlist)
 	}
 }

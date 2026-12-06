@@ -450,6 +450,17 @@ func New(ctx context.Context, d Deps, cfg Config) (*Engine, error) {
 	if branch == "" {
 		branch = branchName(cfg.Project, cfg.Item)
 	}
+	// The project's ref bundle is read before the run record exists, so a file
+	// that cannot be read fails the launch with no run left behind (S1420; adj
+	// 1014, roles.reference-bundle).
+	bundle := make(map[string][]byte, len(cfg.Project.RefBundle))
+	for _, path := range cfg.Project.RefBundle {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return nil, fmt.Errorf("ref bundle %s: %w", path, err)
+		}
+		bundle[path] = data
+	}
 	// A run directory that already exists means two runs drew the same suffix in
 	// the same second: draw a new suffix and try again (S654, adj 657).
 	var run *runrec.Run
@@ -467,7 +478,31 @@ func New(ctx context.Context, d Deps, cfg Config) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Copy the bundle into the run's refs dir (S1420; adj 1014). A project with
+	// no bundle creates no dir.
+	if len(bundle) > 0 {
+		dir := runrec.RunRefsDir(filepath.Dir(d.Store.Dir), run.Snapshot().ID)
+		if err := stageRefBundle(dir, bundle); err != nil {
+			return nil, err
+		}
+	}
 	return newEngine(d, cfg.Project, run), nil
+}
+
+// stageRefBundle writes each bundle file (path to bytes) read-only (0444) under
+// its base name in dir, which it creates (S1420; adj 1014,
+// roles.reference-bundle). The paths are distinct by base name
+// (registry.ValidateRefBundle).
+func stageRefBundle(dir string, files map[string][]byte) error {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return fmt.Errorf("ref bundle: %w", err)
+	}
+	for path, data := range files {
+		if err := os.WriteFile(filepath.Join(dir, filepath.Base(path)), data, 0o444); err != nil {
+			return fmt.Errorf("ref bundle %s: %w", path, err)
+		}
+	}
+	return nil
 }
 
 // Load returns the engine of a stored run.
