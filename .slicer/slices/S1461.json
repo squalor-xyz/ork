@@ -1,0 +1,39 @@
+{
+  "id": "S1461",
+  "title": "at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-210839-6eaf83b1, project ork, item S1456:\n\nat spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence\n\nEvidence: S1456 Failing tests missed the architect row of TestReviewerBriefNamesTheExactCopyForm, which only the full suite caught"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
