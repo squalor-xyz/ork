@@ -729,6 +729,24 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	for _, p := range deferred {
 		fmt.Fprintf(&log, "deferred to land (branch behind %s): %s\n", base, p)
 	}
+	// S1197, adj 979: the project's slicer_check_command runs in the worktree and
+	// its output is logged for the reviewer. It never changes ok, failure, cmdOK,
+	// problems or deferred, never pauses and is never rerun: the installed slicer
+	// check above stays the gate.
+	if sc := e.proj.SlicerCheckCommand; sc != "" {
+		fmt.Fprintf(&log, "\n$ %s%s\n", sc, slicerCheckMarker)
+		if res, err := check(ctx, rec.Worktree, sc, timeout); err != nil {
+			fmt.Fprintf(&log, "could not run: %v\n", err)
+		} else {
+			fmt.Fprintf(&log, "%s\n", tail(res.Output, 30000))
+			if !res.OK {
+				log.WriteString("exit: not zero\n")
+			}
+			if res.TimedOut {
+				log.WriteString("timed out\n")
+			}
+		}
+	}
 
 	logName := fmt.Sprintf("%s-%d.log", prefix, rec.Round)
 	logPath := filepath.Join(e.run.Dir(), logName)

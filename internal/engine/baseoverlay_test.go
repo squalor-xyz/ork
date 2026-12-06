@@ -3317,3 +3317,183 @@ func TestBaseOverlayDiskReadOmitsImporterPassSentences(t *testing.T) {
 		t.Errorf("importer lines = %q, want %q", got, wantImporters)
 	}
 }
+
+// S1270, adj 978: the Fast fake-process block.
+const fastFakeIntroWant = "Fast tests that launch a fake process: ork ran each test below with go test -v on the worktree. It passed in under 5 ms although it starts a fake subprocess, which can mean the assertions never reached the fake. Read the test and confirm it checks the fake's output or its exit, then rerun the command if in doubt."
+
+const fastFakeHelperSource = "package x\n\nimport \"os\"\n\nfunc TestFake(t *testing.T) { writeFake(t) }\n\nfunc writeFake(t *testing.T) { os.WriteFile(\"f\", []byte(\"#!/bin/sh\\nexit 0\\n\"), 0o700) }\n"
+
+// fastFakeHarness keeps a_test.go on disk beside a changed a.go and answers
+// go test -v with vReply; the other go calls exit 0.
+func fastFakeHarness(t *testing.T, testSource string, vReply clitest.Reply) *harness {
+	t.Helper()
+	return ucsReviewerHarness(t, map[string]string{"internal/x/a.go": "package x\n", "internal/x/a_test.go": testSource}, "internal/x/a.go\x00internal/x/a_test.go\x00", func(W string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: []clitest.Reply{{}}},
+			{Tool: "go", Args: []string{"-C", W, "test", "-v"}, Prefix: true, Seq: []clitest.Reply{vReply}},
+			{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true},
+			baseOverlayShow(W, "internal/x/a.go", "package x\n"),
+			baseOverlayShow(W, "internal/x/a_test.go", "package x\n"),
+		}
+	})
+}
+
+func fastFakeLines(body string) []string {
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.Contains(line, " while it launches a fake process (") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func fastFakeVCalls(h *harness) [][]string {
+	return baseOverlayReviewerCalls(h, "-C", h.W, "test", "-v")
+}
+
+func TestBaseOverlayFlagsAFastTestThatLaunchesAFake(t *testing.T) {
+	h := fastFakeHarness(t, fastFakeHelperSource, clitest.Reply{Stdout: "=== RUN   TestFake\n--- PASS: TestFake (0.00s)\nPASS\n"})
+	_, body, _ := overlayVetResult(t, h)
+	want := "- `TestFake` (`internal/x/a_test.go`): `--- PASS: TestFake (0.00s)` while it launches a fake process (`#!/` in helper `writeFake`). Rerun: `go -C " + ShellWord(h.W) + " test -v -count=1 -run '^TestFake$' ./internal/x`"
+	if !strings.Contains(body, "\n\n"+fastFakeIntroWant+"\n\n"+want+"\n") {
+		t.Errorf("body lacks the intro and the line %q:\n%s", want, body)
+	}
+	wantCall := []string{"-C", h.W, "test", "-v", "-count=1", "-run", "^TestFake$", "./internal/x"}
+	if got := fastFakeVCalls(h); !reflect.DeepEqual(got, [][]string{wantCall}) {
+		t.Errorf("go test -v calls = %v, want %v", got, [][]string{wantCall})
+	}
+}
+
+// TestBaseOverlayFastFakeLineNamesAMarkerInTheTestBody covers the marker with no helper (Implement step 3).
+func TestBaseOverlayFastFakeLineNamesAMarkerInTheTestBody(t *testing.T) {
+	source := "package x\n\nimport \"os/exec\"\n\nfunc TestFake(t *testing.T) { exec.Command(\"sh\") }\n"
+	h := fastFakeHarness(t, source, clitest.Reply{Stdout: "--- PASS: TestFake (0.00s)\n"})
+	_, body, _ := overlayVetResult(t, h)
+	want := "- `TestFake` (`internal/x/a_test.go`): `--- PASS: TestFake (0.00s)` while it launches a fake process (`exec.Command`). Rerun: "
+	if got := fastFakeLines(body); len(got) != 1 || !strings.HasPrefix(got[0], want) {
+		t.Errorf("fast fake lines = %q, want one starting %q", got, want)
+	}
+}
+
+// fastFakeSevenSource has seven added tests that each launch a fake, and
+// fastFakeSevenReply a -v reply that holds a fast PASS line for each of them.
+func fastFakeSevenSource() (source, reply string) {
+	source = "package x\n\nimport \"os/exec\"\n\n"
+	for i := 1; i <= 7; i++ {
+		source += fmt.Sprintf("func TestFake%d(t *testing.T) { exec.Command(\"sh\") }\n\n", i)
+		reply += fmt.Sprintf("--- PASS: TestFake%d (0.00s)\n", i)
+	}
+	return source, reply
+}
+
+// fastFakeTimedOutSection runs the section with a go whose -v run never ends,
+// under a two-second deadline, and returns the section and the context.
+func fastFakeTimedOutSection(t *testing.T) (*BriefSection, context.Context) {
+	t.Helper()
+	h := fastFakeHarness(t, fastFakeHelperSource, clitest.Reply{})
+	bin := filepath.Join(t.TempDir(), "go")
+	script := "#!/bin/sh\ncase \"$*\" in *\" -v \"*) while :; do :; done;; esac\nexit 0\n"
+	if err := os.WriteFile(bin, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	h.deps.GoBin = bin
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	t.Cleanup(cancel)
+	e := &Engine{d: h.deps, proj: h.proj}
+	return e.baseOverlaySection(ctx, runrec.Record{Worktree: h.W}, t.TempDir(), branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go", "internal/x/a_test.go"}}, ""), ctx
+}
+
+// TestBaseOverlayNoFastFakeLine is a guard: nothing is flagged and no more
+// than the cap is run.
+// ork:passes-on-base
+func TestBaseOverlayNoFastFakeLine(t *testing.T) {
+	fast := clitest.Reply{Stdout: "--- PASS: TestFake (0.00s)\n"}
+	cases := []struct {
+		name, source string
+		reply        clitest.Reply
+		maxCalls     int
+	}{
+		{"launches nothing", "package x\n\nfunc TestFake(t *testing.T) {}\n", fast, 0},
+		{"slower pass", fastFakeHelperSource, clitest.Reply{Stdout: "--- PASS: TestFake (0.02s)\n"}, 1},
+		{"skip", fastFakeHelperSource, clitest.Reply{Stdout: "--- SKIP: TestFake (0.00s)\n"}, 1},
+		{"exit 1", fastFakeHelperSource, clitest.Reply{Stdout: "--- PASS: TestFake (0.00s)\n", Exit: 1}, 1},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			h := fastFakeHarness(t, tc.source, tc.reply)
+			_, body, _ := overlayVetResult(t, h)
+			if got := fastFakeLines(body); len(got) != 0 || strings.Contains(body, "Fast tests that launch a fake process") {
+				t.Errorf("unexpected fast fake block: %q\n%s", got, body)
+			}
+			if got := fastFakeVCalls(h); len(got) > tc.maxCalls {
+				t.Errorf("go test -v calls = %v, want at most %d", got, tc.maxCalls)
+			}
+		})
+	}
+	t.Run("timeout", func(t *testing.T) {
+		section, _ := fastFakeTimedOutSection(t)
+		if section == nil || strings.Contains(section.Body, "launches a fake process") {
+			t.Errorf("section after a timed-out run = %v", section)
+		}
+	})
+	t.Run("seven matching tests", func(t *testing.T) {
+		source, reply := fastFakeSevenSource()
+		h := fastFakeHarness(t, source, clitest.Reply{Stdout: reply})
+		_, body, _ := overlayVetResult(t, h)
+		if got := fastFakeVCalls(h); len(got) > 5 {
+			t.Errorf("%d go test -v runs, want at most 5", len(got))
+		}
+		if got := fastFakeLines(body); len(got) > 5 {
+			t.Errorf("%d fast fake lines, want at most 5", len(got))
+		}
+	})
+}
+
+// TestBaseOverlayFastFakeRunsEachCandidateOnceUpToFive covers the cap and the
+// rerun of every candidate that stays quiet (Implement step 2).
+func TestBaseOverlayFastFakeRunsEachCandidateOnceUpToFive(t *testing.T) {
+	source, reply := fastFakeSevenSource()
+	h := fastFakeHarness(t, source, clitest.Reply{Stdout: reply})
+	_, body, _ := overlayVetResult(t, h)
+	var names []string
+	for _, call := range fastFakeVCalls(h) {
+		names = append(names, call[6])
+	}
+	if want := []string{"^TestFake1$", "^TestFake2$", "^TestFake3$", "^TestFake4$", "^TestFake5$"}; !reflect.DeepEqual(names, want) {
+		t.Errorf("go test -v runs = %q, want %q", names, want)
+	}
+	if got := fastFakeLines(body); len(got) != 5 {
+		t.Errorf("fast fake lines = %q, want 5", got)
+	}
+}
+
+// TestBaseOverlayFastFakeQuietRunsStillRun covers a slower pass, a skip and a
+// failure: ork runs the test once and adds nothing (Implement step 2).
+func TestBaseOverlayFastFakeQuietRunsStillRun(t *testing.T) {
+	for name, reply := range map[string]clitest.Reply{
+		"slower": {Stdout: "--- PASS: TestFake (0.02s)\n"},
+		"skip":   {Stdout: "--- SKIP: TestFake (0.00s)\n"},
+		"exit 1": {Stdout: "--- PASS: TestFake (0.00s)\n", Exit: 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := fastFakeHarness(t, fastFakeHelperSource, reply)
+			overlayVetResult(t, h)
+			if got := fastFakeVCalls(h); len(got) != 1 {
+				t.Errorf("go test -v calls = %v, want one", got)
+			}
+		})
+	}
+}
+
+// TestBaseOverlayFastFakeTimeoutAddsNothing covers a -v run that ends only at
+// the deadline: the section has no fast fake block (Implement step 2).
+func TestBaseOverlayFastFakeTimeoutAddsNothing(t *testing.T) {
+	section, ctx := fastFakeTimedOutSection(t)
+	if ctx.Err() != context.DeadlineExceeded {
+		t.Error("the -v run did not reach its deadline")
+	}
+	if section == nil || strings.Contains(section.Body, "launches a fake process") {
+		t.Errorf("section after a timed-out run = %v", section)
+	}
+}

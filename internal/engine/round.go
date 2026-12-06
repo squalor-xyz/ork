@@ -879,7 +879,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	// the earlier reports (S1244, adj 960): one diff stat and one status read of
 	// the worktree, and a shape retry's refused report. The implementer's stat
 	// is also its S841 start-of-session baseline; a failed read ends its round
-	// below, before any session starts.
+	// below, before any session starts, and a failed `git status` pauses the
+	// round (S1275, adj 975).
 	var startStat string
 	var startStatErr error
 	if entry.Vendor == "claude-local" && (r.role == RoleImplementer || r.role == RolePart) {

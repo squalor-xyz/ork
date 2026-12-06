@@ -552,6 +552,73 @@ func TestUnreadableStartStatDoesNotStartTheImplementer(t *testing.T) {
 	}
 }
 
+// S1275, adj 975: a failed git status at the handoff of a claude-local
+// implementer or part round pauses before any session starts.
+func TestUnreadableHandoffStatusPausesTheLocalRound(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			// The implementer's round is the first to read the worktree status,
+			// so a plain failing route fails only the handoff read.
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"}, Exit: 1},
+				{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Stdout: stat},
+			}
+		}
+	})
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: crossesTheLimit}
+	h.deps.Runner = hr
+	rec := h.start().Snapshot()
+	if rec.State != runrec.StatePaused {
+		t.Fatalf("state %q, want paused", rec.State)
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError {
+		t.Fatalf("pending: %+v, want PendingError", rec.Pending)
+	}
+	if rec.Pending.Role != RoleImplementer {
+		t.Fatalf("pending.Role %q, want %q", rec.Pending.Role, RoleImplementer)
+	}
+	if !strings.Contains(rec.Pending.Reason, "handoff: git status") {
+		t.Fatalf("pending.Reason %q, want \"handoff: git status\"", rec.Pending.Reason)
+	}
+	if n := len(hr.requests()); n != 0 {
+		t.Fatalf("%d sessions started, want 0", n)
+	}
+}
+
+// S1275, adj 975: the same for a claude-local part round.
+func TestUnreadableHandoffStatusPausesTheLocalPart(t *testing.T) {
+	// The lead is a cloud implementer: its round reads `git status --porcelain`
+	// only for DirtyPaths (S1031), which leaves it nil on a failure and does not
+	// pause. Every read fails, so the first read that matters is the part's
+	// handoff read, the one that pauses.
+	h, _ := splitHarness(t, "M", []string{partOne}, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"}, Exit: 1},
+				{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Stdout: stat},
+			}
+		}
+	})
+	h.cfg.Lineup[RolePart] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	rec := h.start().Snapshot()
+	if rec.State != runrec.StatePaused {
+		t.Fatalf("state %q, want paused", rec.State)
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError {
+		t.Fatalf("pending: %+v, want PendingError", rec.Pending)
+	}
+	if rec.Pending.Role != RolePart {
+		t.Fatalf("pending.Role %q, want %q", rec.Pending.Role, RolePart)
+	}
+	if !strings.Contains(rec.Pending.Reason, "handoff: git status") {
+		t.Fatalf("pending.Reason %q, want \"handoff: git status\"", rec.Pending.Reason)
+	}
+	if n := len(requestsOf(h, RolePart)); n != 0 {
+		t.Fatalf("%d part requests sent, want 0", n)
+	}
+}
+
 // S841: only the implementer ends on an unchanged stat; a reviewer still gets
 // its fresh session and the restart is recorded.
 func TestFreshLocalReviewerRestartsOnUnchangedDiffStat(t *testing.T) {

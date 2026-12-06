@@ -728,6 +728,77 @@ func TestToolFeedbackTargetIsTheRegisteredToolElseTheRunsProject(t *testing.T) {
 	}
 }
 
+// Harness tools go to ork (S1331, adj 1016): when the tool is a harness tool
+// (Bash, Read, Edit, Write, Grep, Glob, adj, sandbox, allowlist) and ork is
+// registered but not the run's own project, file in ork with `SLUG: PROPOSAL`
+// and no discovered-from.
+func TestToolFeedbackTargetFilesHarnessToolsInOrk(t *testing.T) {
+	ork := registry.Project{Name: "ork", Path: "/p/ork"}
+	slicer := registry.Project{Name: "slicer", Path: "/p/slicer"}
+	sgo := registry.Project{Name: "slicer-go", Path: "/p/slicer-go"}
+	lookup := registeredProjects(ork, slicer, sgo)
+	fb := func(tool string) ToolFeedback {
+		return ToolFeedback{Role: "reviewer", Tool: tool, Kind: "friction", Proposal: "PROPOSAL", Evidence: "e"}
+	}
+	for name, tc := range map[string]struct {
+		ownName, tool, project, title, from string
+		lookup                              func(string) (registry.Project, bool)
+	}{
+		"Bash to ork":      {"slicer-go", "Bash", "ork", "bash: PROPOSAL", "", lookup},
+		"bash to ork":      {"slicer-go", "bash", "ork", "bash: PROPOSAL", "", lookup},
+		"Read to ork":      {"slicer-go", "Read", "ork", "read: PROPOSAL", "", lookup},
+		"Edit to ork":      {"slicer-go", "Edit", "ork", "edit: PROPOSAL", "", lookup},
+		"Write to ork":     {"slicer-go", "Write", "ork", "write: PROPOSAL", "", lookup},
+		"Grep to ork":      {"slicer-go", "Grep", "ork", "grep: PROPOSAL", "", lookup},
+		"Glob to ork":      {"slicer-go", "Glob", "ork", "glob: PROPOSAL", "", lookup},
+		"adj to ork":       {"slicer-go", "adj", "ork", "adj: PROPOSAL", "", lookup},
+		"sandbox to ork":   {"slicer-go", "sandbox", "ork", "sandbox: PROPOSAL", "", lookup},
+		"allowlist to ork": {"slicer-go", "allowlist", "ork", "allowlist: PROPOSAL", "", lookup},
+	} {
+		t.Run(name, func(t *testing.T) {
+			own := registry.Project{Name: tc.ownName, Path: "/p/" + tc.ownName}
+			got := ToolFeedbackTarget(own, "S04", tc.lookup, fb(tc.tool))
+			if got.Project.Name != tc.project || got.Title != tc.title || got.DiscoveredFrom != tc.from {
+				t.Errorf("target %+v, want project %s, title %q, discovered-from %q", got, tc.project, tc.title, tc.from)
+			}
+		})
+	}
+}
+
+// Guards for the harness rule (S1331, adj 1016): a project's own tool, a
+// registered tool, no lookup, ork not registered, ork as the run's project and
+// a near-miss slug all keep their target.
+//
+// ork:passes-on-base
+func TestToolFeedbackTargetKeepsOtherToolsInTheRunsProject(t *testing.T) {
+	ork := registry.Project{Name: "ork", Path: "/p/ork"}
+	slicer := registry.Project{Name: "slicer", Path: "/p/slicer"}
+	sgo := registry.Project{Name: "slicer-go", Path: "/p/slicer-go"}
+	lookup := registeredProjects(ork, slicer, sgo)
+	fb := func(tool string) ToolFeedback {
+		return ToolFeedback{Role: "reviewer", Tool: tool, Kind: "friction", Proposal: "PROPOSAL", Evidence: "e"}
+	}
+	for name, tc := range map[string]struct {
+		ownName, tool, project, title, from string
+		lookup                              func(string) (registry.Project, bool)
+	}{
+		"pytest stays sgo":      {"slicer-go", "pytest", "slicer-go", "pytest: PROPOSAL", "S04", lookup},
+		"slicer registered":     {"slicer-go", "slicer", "slicer", "PROPOSAL", "", lookup},
+		"Bash nil lookup":       {"slicer-go", "Bash", "slicer-go", "bash: PROPOSAL", "S04", nil},
+		"Bash ork not reg":      {"slicer-go", "Bash", "slicer-go", "bash: PROPOSAL", "S04", registeredProjects(slicer, sgo)},
+		"own ork Bash":          {"ork", "Bash", "ork", "bash: PROPOSAL", "S04", lookup},
+		"bash-wrapper no match": {"slicer-go", "bash-wrapper", "slicer-go", "bash-wrapper: PROPOSAL", "S04", lookup},
+	} {
+		t.Run(name, func(t *testing.T) {
+			own := registry.Project{Name: tc.ownName, Path: "/p/" + tc.ownName}
+			got := ToolFeedbackTarget(own, "S04", tc.lookup, fb(tc.tool))
+			if got.Project.Name != tc.project || got.Title != tc.title || got.DiscoveredFrom != tc.from {
+				t.Errorf("target %+v, want project %s, title %q, discovered-from %q", got, tc.project, tc.title, tc.from)
+			}
+		})
+	}
+}
+
 // toolFeedbackRun runs a slice to its approval card with the reviewer's
 // reports lines at the end of its first report, ork and slicer registered.
 func toolFeedbackRun(t *testing.T, slicerPath string, opts func(*harnessOpts), lines ...string) (*harness, *Engine) {

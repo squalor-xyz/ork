@@ -207,6 +207,25 @@ func cutLine(s string) string {
 // in a check log: "$ COMMAND (run again once: the first run failed)".
 const rerunMarker = " (run again once: the first run failed)"
 
+// slicerCheckMarker ends the heading line of the project's slicer_check_command
+// in a check log: "$ COMMAND (worktree slicer, ...)" (S1197, adj 979). Its
+// output is advisory and ends the log; checkFailureBody cuts the log there.
+const slicerCheckMarker = " (worktree slicer, logged for the reviewer; the gate is the installed slicer check above)"
+
+// beforeSlicerCheckOutput returns log without the advisory section of the
+// project's slicer_check_command, which starts at its heading line.
+func beforeSlicerCheckOutput(log string) string {
+	at := strings.Index(log, slicerCheckMarker+"\n")
+	if at < 0 {
+		return log
+	}
+	start := strings.LastIndex(log[:at], "\n$ ")
+	if start < 0 {
+		return log
+	}
+	return log[:start]
+}
+
 // aloneMarker ends the heading line of the focused rerun in a check log:
 // "$ COMMAND (run alone: the test failed in both runs)".
 const aloneMarker = " (run alone: the test failed in both runs)"
@@ -418,6 +437,9 @@ func aloneHeadingAt(s string) int {
 // A log of a check that ran twice says so, and names the tests that failed in
 // the first run only. A log with nothing to pick out is shown as it was.
 func checkFailureBody(log, cmd string, attempts int) string {
+	// S1197, adj 979: the advisory output of slicer_check_command ends the log
+	// and decides nothing, so it is not part of the failure shown.
+	log = beforeSlicerCheckOutput(log)
 	src := log
 	// Only a check recorded as run twice is split: a log of one run is never
 	// read as two, whatever its output says.

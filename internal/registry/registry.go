@@ -291,7 +291,9 @@ type Project struct {
 	BranchPattern   string `json:"branch_pattern,omitempty"`
 	CheckCommand    string `json:"check_command,omitempty"`
 	ContractProbe   string `json:"contract_probe,omitempty"` // adj 484: optional read-only relay contract command, run before fast-forward
-	BuildCommand    string `json:"build_command,omitempty"`  // S315, proposed: explicit self-host rebuild only
+	// S1197, adj 979: a command run in the worktree after the installed `slicer check` in every check; its output is logged beside it for the reviewer and never decides the check.
+	SlicerCheckCommand string `json:"slicer_check_command,omitempty"`
+	BuildCommand       string `json:"build_command,omitempty"` // S315, proposed: explicit self-host rebuild only
 	// AutoRebuild lets the daemon of a self-host project rebuild and restart
 	// itself after a landing that leaves it behind main (S431, *proposed*; adj
 	// 464). Off by default. It needs a non-empty BuildCommand and a self-host
