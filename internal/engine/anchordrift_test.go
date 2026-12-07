@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/codemap"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -70,9 +71,9 @@ func TestAnchorDriftFindings(t *testing.T) {
 // S1179: each anchor's note runs from its end to the next anchor on the line.
 func TestAnchorDriftFindingsSplitsTheNotePerAnchor(t *testing.T) {
 	var notes []string
-	lookup := func(path, note string) (string, string, int, int, bool) {
+	lookup := func(path, note string) []codemap.Target {
 		notes = append(notes, note)
-		return "", "", 0, 0, false
+		return nil
 	}
 	anchorDriftFindings("- `a/x.go:50-55` (`F`), `a/x.go:60` (`G`)", map[string]string{"a/x.go": "@@ -10,0 +11,3 @@"}, lookup)
 	if want := []string{" (`F`), ", " (`G`)"}; !reflect.DeepEqual(notes, want) {
@@ -99,13 +100,38 @@ func TestAnchorDriftFindingsNamesTheTarget(t *testing.T) {
 	} {
 		t.Run(tc.label, func(t *testing.T) {
 			note := fmt.Sprintf(" (`%s`; read only)", tc.symbol)
-			lookup := func(path, gotNote string) (string, string, int, int, bool) {
-				if path != "a/x.go" || gotNote != note {
-					return "", "", 0, 0, false
+			lookup := func(path, gotNote string) []codemap.Target {
+				if path != "a/x.go" || gotNote != note || !tc.found {
+					return nil
 				}
-				return "func", tc.symbol, tc.start, tc.end, tc.found
+				return []codemap.Target{{Kind: "func", Name: tc.symbol, Start: tc.start, End: tc.end}}
 			}
 			got := anchorDriftFindings(fmt.Sprintf("- `a/x.go:%s`%s", tc.anchor, note), map[string]string{"a/x.go": tc.diff}, lookup)
+			if !reflect.DeepEqual(got, []string{tc.want}) {
+				t.Fatalf("findings = %q; want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// S1492: one sentence for each named target the moved range does not hold.
+func TestAnchorDriftFindingsNamesEveryTarget(t *testing.T) {
+	const moved = "- `a/x.go:50-55` is now `a/x.go:53-58` (moved down 3 lines since the Files section was written)."
+	const namesF = " The bullet names func `F`, now at `a/x.go:53-60`; the moved range does not hold all of it."
+	const namesG = " The bullet names func `G`, now at `a/x.go:70-72`; the moved range does not hold all of it."
+	for _, tc := range []struct {
+		label      string
+		start, end int // G's range
+		want       string
+	}{
+		{"both outside", 70, 72, moved + namesF + namesG},
+		{"second held", 54, 57, moved + namesF},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			lookup := func(path, note string) []codemap.Target {
+				return []codemap.Target{{Kind: "func", Name: "F", Start: 53, End: 60}, {Kind: "func", Name: "G", Start: tc.start, End: tc.end}}
+			}
+			got := anchorDriftFindings("- `a/x.go:50-55` (`F`, `G`)", map[string]string{"a/x.go": "@@ -10,0 +11,3 @@"}, lookup)
 			if !reflect.DeepEqual(got, []string{tc.want}) {
 				t.Fatalf("findings = %q; want %q", got, tc.want)
 			}
@@ -127,6 +153,26 @@ func TestFileAnchorDriftNamesTheTarget(t *testing.T) {
 	})
 	got := fileAnchorDrift(context.Background(), h.deps, root, root, item, "- `internal/x.go:50-55` (`F`)")
 	want := "- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it."
+	if !reflect.DeepEqual(got, []string{want}) {
+		t.Fatalf("findings = %q; want %q", got, want)
+	}
+}
+
+// S1492: every symbol the bullet names is resolved in the checkout.
+func TestFileAnchorDriftNamesEveryTarget(t *testing.T) {
+	var root string
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			root = W
+			routes := driftRoutes(t, W, item, "base1", "@@ -10,0 +11,3 @@", 0)
+			if err := os.WriteFile(filepath.Join(W, "internal/x.go"), []byte("package x\n\nfunc F() {}\n\nfunc G() {}\n"), 0644); err != nil {
+				t.Fatal(err)
+			}
+			return routes
+		}
+	})
+	got := fileAnchorDrift(context.Background(), h.deps, root, root, item, "- `internal/x.go:50-55` (`F`, `G`)")
+	want := "- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it. The bullet names func `G`, now at `internal/x.go:5`; the moved range does not hold all of it."
 	if !reflect.DeepEqual(got, []string{want}) {
 		t.Fatalf("findings = %q; want %q", got, want)
 	}

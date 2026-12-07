@@ -68,7 +68,7 @@ func shiftRange(hunks []diffHunk, start, end int) (newStart, newEnd int, changed
 	return start + delta, end + delta, false
 }
 
-type namedTargetFunc func(path, note string) (kind, name string, start, end int, ok bool)
+type namedTargetFunc func(path, note string) []codemap.Target
 
 func anchorDriftFindings(files string, diffs map[string]string, lookup namedTargetFunc) []string {
 	var out []string
@@ -101,12 +101,16 @@ func anchorDriftFindings(files string, diffs map[string]string, lookup namedTarg
 					noteEnd = spans[k+1][0]
 				}
 				note := line[idx[1]:noteEnd]
-				if kind, name, s, e, ok := lookup(m[1], note); ok && (changed || s < a || e > b) {
-					anchor := fmt.Sprintf("%s:%d", m[1], s)
-					if e != s {
-						anchor += fmt.Sprintf("-%d", e)
+				// S1492 (proposed): a sentence for each target, in note order.
+				for _, t := range lookup(m[1], note) {
+					if !changed && t.Start >= a && t.End <= b {
+						continue
 					}
-					targetNote = fmt.Sprintf(" The bullet names %s `%s`, now at `%s`", kind, name, anchor)
+					anchor := fmt.Sprintf("%s:%d", m[1], t.Start)
+					if t.End != t.Start {
+						anchor += fmt.Sprintf("-%d", t.End)
+					}
+					targetNote += fmt.Sprintf(" The bullet names %s `%s`, now at `%s`", t.Kind, t.Name, anchor)
 					if !changed {
 						targetNote += "; the moved range does not hold all of it"
 					}
@@ -212,8 +216,8 @@ func fileAnchorDrift(ctx context.Context, d Deps, root, checkout, id, files stri
 			diffs[p] = string(res.Stdout)
 		}
 	}
-	return anchorDriftFindings(files, diffs, func(path, note string) (string, string, int, int, bool) {
-		return codemap.NamedTarget(root, path, note)
+	return anchorDriftFindings(files, diffs, func(path, note string) []codemap.Target {
+		return codemap.NamedTargets(root, path, note)
 	})
 }
 

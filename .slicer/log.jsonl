@@ -14247,6 +14247,14 @@
 {"when": "2026-12-07T17:17:58Z", "item": "S1512", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1510", "by": "Jon Robbins"}
 {"when": "2026-12-07T17:17:58Z", "item": "S1513", "action": "add", "from": "", "to": "open", "note": "allow the read-only git worktree list command for the spec-check role"}
 {"when": "2026-12-07T17:17:59Z", "item": "S1513", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T17:36:40Z", "item": "S1492", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T17:51:30Z", "item": "S1492", "action": "note", "from": "", "to": "", "note": "A Files note that names several Go symbols in backticks now ", "by": "Jon Robbins"}
+{"when": "2026-12-07T17:51:30Z", "item": "S1492", "action": "status", "from": "started", "to": "done", "note": "A Files note that names several Go symbols in backticks now resolves every one of them through codemap.NamedTargets, in the moved-anchors section and in Files changed after the spec; one-symbol text is unchanged, and go test ./..., go vet and gofmt are clean.", "by": "Jon Robbins"}
 {"when": "2026-12-07T17:28:13Z", "item": "S1514", "action": "add", "from": "", "to": "open", "note": "before starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed"}
 {"when": "2026-12-07T17:28:13Z", "item": "S1514", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T18:08:33Z", "item": "S1498", "action": "note", "from": "", "to": "", "note": "Relay report pages no longer embed report-data, What's left ", "by": "Jon Robbins"}
+{"when": "2026-12-07T17:58:15Z", "item": "S1515", "action": "add", "from": "", "to": "open", "note": "let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt"}
+{"when": "2026-12-07T17:58:15Z", "item": "S1515", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T17:58:23Z", "item": "S1497", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T18:03:30Z", "item": "S1516", "action": "add", "from": "", "to": "open", "note": "in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings"}
+{"when": "2026-12-07T18:03:31Z", "item": "S1516", "action": "promote", "from": "", "to": "", "note": ""}
