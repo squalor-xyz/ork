@@ -13960,3 +13960,6 @@
 {"when": "2026-12-07T02:04:29Z", "item": "S1070", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-07T02:05:05Z", "item": "S1070", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-07T02:08:02Z", "item": "S1083", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1080: the gate case in the title is fixed and tested (spec-ahead check 2026-12-06, recommendation taken)"}
+{"when": "2026-12-07T02:16:59Z", "item": "S1064", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:54:45Z", "item": "S1064", "action": "note", "from": "", "to": "", "note": "Base overlays now offers a vetted wiring-only revert that pa", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:54:46Z", "item": "S1064", "action": "status", "from": "started", "to": "done", "note": "Base overlays now offers a vetted wiring-only revert that passes the zero value for each parameter the slice added, so a reviewer can run the wiring test red without editing a copy by hand.", "by": "Jon Robbins"}

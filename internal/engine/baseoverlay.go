@@ -90,6 +90,12 @@ const baseOverlayAPIKeptIntro = "A \"Base bodies, this slice's API kept\" line r
 const baseOverlayAPIKeptLineFormat = "\n  - Base bodies, this slice's API kept (%s from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `%s`"
 const baseOverlayAPIKeptFailFormat = "\n  - Base bodies, this slice's API kept (%s from the branch): does not build: %s."
 
+// S1064, adj 1026: a base call builds against a signature that gained
+// parameters when it passes their zero values.
+const baseOverlayWiringIntro = "A \"Wiring-only revert\" line reverts this file's function bodies to the base, keeps the declarations this slice added to this file, and passes the zero value for each parameter this slice added to a function of the same package, so a test of what the call now passes should fail. It reverts this file only. Add -run NAME before the package to run one test."
+const baseOverlayWiringLineFormat = "\n  - Wiring-only revert (zero values passed for the parameters this slice added to %s): `%s`"
+const baseOverlayWiringFailFormat = "\n  - Wiring-only revert (zero values passed to %s): does not build: %s."
+
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
 // behind main (S598, *proposed*; adj 591): that binary may have no vet step, or
 // an older one, so the list may offer commands that do not build.
@@ -251,11 +257,26 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	}
 	var built []builtOverlay
 	type apiCandidate struct {
-		file, base string
-		n, index   int
-		built      bool
+		file     string
+		n, index int
+		built    bool
 	}
 	var apiCandidates []apiCandidate
+	// The base and branch sources of the listed files, by package directory
+	// (S1064). A file that cannot be read, such as a deleted one, is left out.
+	baseSources := make(map[string]map[string][]byte)
+	branchSources := make(map[string]map[string][]byte)
+	addSource := func(sources map[string]map[string][]byte, file, from string) {
+		content, err := os.ReadFile(from)
+		if err != nil {
+			return
+		}
+		dir := path.Dir(file)
+		if sources[dir] == nil {
+			sources[dir] = make(map[string][]byte)
+		}
+		sources[dir][file] = content
+	}
 	for _, p := range goFiles {
 		isNew, key, replacement, err := e.writeBaseOverlay(ctx, rec, tmpDir, mergeBase, p, len(entries)+1)
 		if err != nil {
@@ -318,8 +339,10 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			}
 		}
 		hasRevertedTests = hasRevertedTests || len(revertedTests) > 0
+		addSource(branchSources, p, key)
 		if !isNew {
-			apiCandidates = append(apiCandidates, apiCandidate{file: p, n: n, index: len(entries), base: replacement, built: !failed})
+			addSource(baseSources, p, replacement)
+			apiCandidates = append(apiCandidates, apiCandidate{file: p, n: n, index: len(entries), built: !failed})
 		}
 		if failed {
 			entries = append(entries, line+": does not build: "+vetMessage(output)+". Trace its base version with `git -C "+ShellWord(rec.Worktree)+" show "+ShellWord(mergeBase+":"+p)+"` instead.")
@@ -488,39 +511,56 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 	}
 
-	apiListed := false
+	apiListed, wiringListed := false, false
 	for _, candidate := range apiCandidates {
-		key := filepath.Join(rec.Worktree, filepath.FromSlash(candidate.file))
-		branch, err := os.ReadFile(key)
-		if err != nil {
-			continue
-		}
-		base, err := os.ReadFile(candidate.base)
-		if err != nil {
+		dir := path.Dir(candidate.file)
+		base, hasBase := baseSources[dir][candidate.file]
+		branch, hasBranch := branchSources[dir][candidate.file]
+		if !hasBase || !hasBranch {
 			continue
 		}
 		source, names, err := apiKeptSource(candidate.file, base, branch)
-		if err != nil || len(names) == 0 {
+		if err != nil {
 			continue
 		}
-		merged := filepath.Join(tmpDir, "api", filepath.FromSlash(candidate.file))
-		if os.MkdirAll(filepath.Dir(merged), 0o700) != nil || os.WriteFile(merged, source, 0o600) != nil {
-			continue
-		}
-		overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-%d-api.json", candidate.n))
-		if writeOverlayJSON(overlayFile, map[string]string{key: merged}) != nil {
-			continue
-		}
-		quoted := "`" + strings.Join(names, "`, `") + "`"
-		if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, packageArg(candidate.file)); failed {
-			entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptFailFormat, quoted, vetMessage(output))
-			if candidate.built {
-				entries[candidate.index] += " Use this file's plain revert command above instead."
+		key := filepath.Join(rec.Worktree, filepath.FromSlash(candidate.file))
+		pkg := packageArg(candidate.file)
+		start := base
+		if len(names) > 0 {
+			start = source
+			merged := filepath.Join(tmpDir, "api", filepath.FromSlash(candidate.file))
+			overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-%d-api.json", candidate.n))
+			if writeSourceOverlay(overlayFile, key, merged, source) == nil {
+				quoted := "`" + strings.Join(names, "`, `") + "`"
+				if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, pkg); failed {
+					entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptFailFormat, quoted, vetMessage(output))
+					if candidate.built {
+						entries[candidate.index] += " Use this file's plain revert command above instead."
+					}
+				} else {
+					command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(pkg))
+					entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptLineFormat, quoted, command)
+					apiListed = true
+				}
 			}
+		}
+		// S1064, adj 1026: pass zero values for the parameters the base calls lack.
+		wired, called, err := wiringRevertSource(candidate.file, start, baseSources[dir], branchSources[dir])
+		if err != nil || len(called) == 0 {
+			continue
+		}
+		copied := filepath.Join(tmpDir, "wiring", filepath.FromSlash(candidate.file))
+		overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-%d-wiring.json", candidate.n))
+		if writeSourceOverlay(overlayFile, key, copied, wired) != nil {
+			continue
+		}
+		quoted := "`" + strings.Join(called, "`, `") + "`"
+		if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, pkg); failed {
+			entries[candidate.index] += fmt.Sprintf(baseOverlayWiringFailFormat, quoted, vetMessage(output))
 		} else {
-			command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(packageArg(candidate.file)))
-			entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptLineFormat, quoted, command)
-			apiListed = true
+			command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(pkg))
+			entries[candidate.index] += fmt.Sprintf(baseOverlayWiringLineFormat, quoted, command)
+			wiringListed = true
 		}
 	}
 
@@ -550,6 +590,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	}
 	if apiListed {
 		body.WriteString(baseOverlayAPIKeptIntro + "\n\n")
+	}
+	if wiringListed {
+		body.WriteString(baseOverlayWiringIntro + "\n\n")
 	}
 	if len(entries) > 0 {
 		body.WriteString(strings.Join(entries, "\n"))
@@ -1220,6 +1263,18 @@ func (e *Engine) writeRevCopy(ctx context.Context, rec runrec.Record, dir, rev, 
 		return false, "", "", err
 	}
 	return isNew, filepath.Join(rec.Worktree, filepath.FromSlash(p)), replacement, nil
+}
+
+// writeSourceOverlay writes source to copyFile and an overlay file that maps
+// key to that copy.
+func writeSourceOverlay(overlayFile, key, copyFile string, source []byte) error {
+	if err := os.MkdirAll(filepath.Dir(copyFile), 0o700); err != nil {
+		return err
+	}
+	if err := os.WriteFile(copyFile, source, 0o600); err != nil {
+		return err
+	}
+	return writeOverlayJSON(overlayFile, map[string]string{key: copyFile})
 }
 
 // writeOverlayJSON writes an overlay file holding the Replace map.

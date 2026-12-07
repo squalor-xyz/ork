@@ -2989,6 +2989,20 @@ was already red.
     a function the slice added keeps its branch body; a failed API-kept line
     whose entry built points to the plain revert command.
 
+    (S1064, adj 1026): after that step, for each of those files, ork rewrites
+    the API-kept copy, or the base copy when there is none, so each call of a
+    function or method of the same package that gained parameters passes
+    `*new(T)`, the zero value, for each added one (`internal/engine/declmerge.go`,
+    `wiringRevertSource`). Only calls whose argument count fits the base
+    signature change. Any other signature change, an added variadic parameter
+    alone, a selector on an imported package, a method name that two such
+    methods share, and a call in another package are left as they are. When a
+    call changed, ork writes `TMPDIR/overlay-N-wiring.json`, vets it and adds
+    an indented "Wiring-only revert" line with a `go test -overlay` command, or
+    `does not build: ERROR`. A test of what the call now passes should fail
+    with it. ork does not run it. A failed write, or an API-kept copy that
+    cannot be made, omits the line.
+
     For each remaining file, the section names
     one plain `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1
     ./DIR` command, so a read-only reviewer can run the package's tests with

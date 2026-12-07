@@ -10,6 +10,7 @@ import (
 	"go/format"
 	"go/parser"
 	"go/token"
+	"maps"
 	"path"
 	"slices"
 	"strconv"
@@ -233,6 +234,180 @@ func apiKeptSource(file string, base, branch []byte) ([]byte, []string, error) {
 	}
 	out, err := fixImports(file, merged, branch)
 	return out, names, err
+}
+
+// funcSignature is what wiringRevertSource compares of one function or method.
+type funcSignature struct {
+	file, name string
+	method     bool
+	params     []signatureParam
+	// rest is the type parameters and the results.
+	rest string
+}
+
+type signatureParam struct{ name, typ string }
+
+// packageSignatures maps the declKey of each function of files to its
+// signature.
+func packageSignatures(files map[string][]byte) (map[string]funcSignature, error) {
+	signatures := make(map[string]funcSignature)
+	for _, file := range slices.Sorted(maps.Keys(files)) {
+		src := files[file]
+		fset := token.NewFileSet()
+		f, err := parser.ParseFile(fset, file, src, 0)
+		if err != nil {
+			return nil, err
+		}
+		text := func(n ast.Node) string {
+			return string(src[fset.Position(n.Pos()).Offset:fset.Position(n.End()).Offset])
+		}
+		for _, d := range f.Decls {
+			fn, ok := d.(*ast.FuncDecl)
+			if !ok {
+				continue
+			}
+			sig := funcSignature{file: file, name: fn.Name.Name, method: fn.Recv != nil}
+			for _, field := range fn.Type.Params.List {
+				typ := text(field.Type)
+				if len(field.Names) == 0 {
+					sig.params = append(sig.params, signatureParam{typ: typ})
+				}
+				for _, name := range field.Names {
+					sig.params = append(sig.params, signatureParam{name.Name, typ})
+				}
+			}
+			for _, list := range []*ast.FieldList{fn.Type.TypeParams, fn.Type.Results} {
+				if list != nil {
+					sig.rest += normalizedDecl(text(list))
+				}
+				sig.rest += "\x00"
+			}
+			signatures[declKey(fn, src, fset)] = sig
+		}
+	}
+	return signatures, nil
+}
+
+// addedArguments returns the zero values for the parameters branch added to
+// base, keyed by the index of the base argument each goes before. An added
+// variadic parameter needs no argument. ok is false when no argument is needed
+// and for any other signature change.
+func addedArguments(base, branch funcSignature) (inserts map[int][]string, ok bool) {
+	inserts = make(map[int][]string)
+	matched := 0
+	for _, p := range branch.params {
+		if matched < len(base.params) && p.name == base.params[matched].name && normalizedDecl(p.typ) == normalizedDecl(base.params[matched].typ) {
+			matched++
+		} else if !strings.HasPrefix(p.typ, "...") {
+			// *new(T) is the zero value of any type T.
+			inserts[matched] = append(inserts[matched], "*new("+p.typ+")")
+		}
+	}
+	return inserts, base.rest == branch.rest && matched == len(base.params) && len(inserts) > 0
+}
+
+// wiringRevertSource rewrites, in src, each call of a function or method that
+// gained parameters between bases and branches, passing the zero value for each
+// added one, so a base call builds against the branch signature (S1064,
+// adj 1026). bases and branches map each file of one package to its source, and
+// src is the copy of file to rewrite. It returns the result and the sorted
+// names of the rewritten functions, or nil, nil, nil when no call was rewritten.
+func wiringRevertSource(file string, src []byte, bases, branches map[string][]byte) ([]byte, []string, error) {
+	before, err := packageSignatures(bases)
+	if err != nil {
+		return nil, nil, err
+	}
+	after, err := packageSignatures(branches)
+	if err != nil {
+		return nil, nil, err
+	}
+	type target struct {
+		key, file string
+		fixed     int
+		variadic  bool
+		inserts   map[int][]string
+	}
+	funcs := make(map[string]target)
+	methods := make(map[string][]target)
+	for key, base := range before {
+		branch, found := after[key]
+		if !found {
+			continue
+		}
+		inserts, ok := addedArguments(base, branch)
+		if !ok {
+			continue
+		}
+		t := target{key: key, file: branch.file, fixed: len(base.params), inserts: inserts}
+		if t.fixed > 0 && strings.HasPrefix(base.params[t.fixed-1].typ, "...") {
+			t.fixed, t.variadic = t.fixed-1, true
+		}
+		if base.method {
+			methods[base.name] = append(methods[base.name], t)
+		} else {
+			funcs[base.name] = t
+		}
+	}
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, file, src, parser.ParseComments)
+	if err != nil {
+		return nil, nil, err
+	}
+	imported := make(map[string]bool)
+	for _, spec := range f.Imports {
+		imported[importLocalName(spec)] = true
+	}
+	var edits []declEdit
+	rewritten := make(map[string]bool)
+	declaring := make(map[string]bool)
+	ast.Inspect(f, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		var t target
+		found := false
+		switch fun := call.Fun.(type) {
+		case *ast.Ident:
+			t, found = funcs[fun.Name]
+		case *ast.SelectorExpr:
+			if x, ok := fun.X.(*ast.Ident); ok && imported[x.Name] {
+				return true
+			}
+			// The receiver's type is unknown here, so a shared name is skipped.
+			if m := methods[fun.Sel.Name]; len(m) == 1 {
+				t, found = m[0], true
+			}
+		}
+		args := len(call.Args)
+		if !found || args < t.fixed || !t.variadic && args != t.fixed {
+			return true
+		}
+		for index, values := range t.inserts {
+			at, text := call.Rparen, strings.Join(values, ", ")
+			switch {
+			case index < args:
+				at, text = call.Args[index].Pos(), text+", "
+			case args > 0:
+				at, text = call.Args[args-1].End(), ", "+text
+			}
+			offset := fset.Position(at).Offset
+			edits = append(edits, declEdit{offset, offset, text})
+		}
+		rewritten[t.key], declaring[t.file] = true, true
+		return true
+	})
+	if len(edits) == 0 {
+		return nil, nil, nil
+	}
+	out := applyDeclEdits(src, edits)
+	// The added types may need imports that only the declaring files have.
+	for _, name := range slices.Sorted(maps.Keys(declaring)) {
+		if out, err = fixImports(file, out, branches[name]); err != nil {
+			return nil, nil, err
+		}
+	}
+	return out, slices.Sorted(maps.Keys(rewritten)), nil
 }
 
 func normalizedDecl(text string) string { return strings.Join(strings.Fields(text), " ") }
