@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1487 items · — 299 · done 839 · retired 349
+1487 items · — 297 · done 839 · retired 351
 
 ## v1.4
 
@@ -203,7 +203,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 149 | [S1198](slices/S1198.md) | When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it |  | - |  |  | — |
 | 150 | [S1199](slices/S1199.md) | give the reviewer the same read-only python-ref copies the owner gave the implementer, so "as in Python" parity can be checked |  | - |  | merged into S1223 | retired |
 | 151 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  |  | — |
-| 152 | [S1201](slices/S1201.md) | flag a `go test -run TestParity/NAME` Check line when parity/scenarios/NAME.json does not exist, because it passes without running anything |  | - |  |  | — |
+| 152 | [S1201](slices/S1201.md) | flag a `go test -run TestParity/NAME` Check line when parity/scenarios/NAME.json does not exist, because it passes without running anything |  | - |  | Covered by S1481 (landed 2026-12-07): a go test Check row whose -run pattern runs no matching test now fails. | retired |
 | 153 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  |  | — |
 | 154 | S1203 | ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04 |  | - |  |  | — |
 | 155 | S1204 | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 |  | - |  |  | — |
@@ -446,7 +446,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 392 | [S1446](slices/S1446.md) | In the base overlays section, mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage |  | - |  |  | — |
 | 393 | [S1447](slices/S1447.md) | when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them |  | - |  |  | — |
 | 394 | [S1448](slices/S1448.md) | stop before the reviewer starts when an implementer round leaves no diff against the merge base and the slice lists files to change |  | - |  | discovered from S1275 | — |
-| 395 | [S1449](slices/S1449.md) | fail a Check line whose go test -run pattern names a test the slice requires but that matches no test |  | - |  | discovered from S1275 | — |
+| 395 | [S1449](slices/S1449.md) | fail a Check line whose go test -run pattern names a test the slice requires but that matches no test |  | - |  | Covered by S1481 (landed 2026-12-07): a go test Check row whose -run pattern runs no matching test now fails. · discovered from S1275 | retired |
 | 396 | [S1450](slices/S1450.md) | before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty |  | - |  | discovered from S1284 | — |
 | 397 | [S1451](slices/S1451.md) | before starting a reviewer, stop or return to the implementer when the diff against the base touches no path outside tracking files and none of the slice's Files paths |  | - |  | discovered from S1061 | — |
 | 398 | [S1452](slices/S1452.md) | before starting a reviewer, stop the round when the slice branch has no commits, no worktree changes and no untracked files against its base |  | - |  | discovered from S1284 | — |

@@ -14067,3 +14067,5 @@
 {"when": "2026-12-07T07:04:18Z", "item": "S1486", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1247", "by": "Jon Robbins"}
 {"when": "2026-12-07T07:05:28Z", "item": "S1487", "action": "add", "from": "", "to": "open", "note": "permit the read-only references and the Check commands the brief names, or fail the run before the implementer starts"}
 {"when": "2026-12-07T07:05:28Z", "item": "S1487", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T07:15:46Z", "item": "S1449", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1481 (landed 2026-12-07): a go test Check row whose -run pattern runs no matching test now fails."}
+{"when": "2026-12-07T07:15:46Z", "item": "S1201", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1481 (landed 2026-12-07): a go test Check row whose -run pattern runs no matching test now fails."}
