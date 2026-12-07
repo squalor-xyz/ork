@@ -1451,7 +1451,7 @@ every other outcome. Hard rows sum runs and fix rounds per slice. The page
 shows the 10 slices with the most fix rounds; the data file keeps every slice.
 Absent per-run measurements remain zero. Live counters, reviewer runs, UI
 runs and tokens stay zero. Model rows are deferred to S916; the summary
-sets `models_unavailable`.
+sets `models_unavailable`, and the page no longer says so (*proposed*, S1499).
 
 S915: the file also has `left` rows (open slices of the target release by
 state), `outage` and `outage_axis` rows (vendor failure windows in the last

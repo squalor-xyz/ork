@@ -582,6 +582,7 @@ func newSlotMeter(label string, used, limit int) slotMeter {
 type dashboardView struct {
 	Report              Report
 	Live                bool
+	Logo                template.HTML // the ork mark beside the header label (adj 1035)
 	Totals              dashViewRow
 	SlotMeters          []slotMeter // empty when the totals carry no slots
 	Projects            []dashViewRow
@@ -713,7 +714,7 @@ func dashboardExecute(text string, view dashboardView) ([]byte, error) {
 // dashboardViewOf decodes only the dash_* rows of r, the way renderPage picks
 // its kinds (S961), and lays out the tables and the chart.
 func dashboardViewOf(r Report, live bool) (dashboardView, error) {
-	view := dashboardView{Report: r, Live: live, Series: dashboardSeries, LabelH: dashLabelH, BarW: dashBarWidth}
+	view := dashboardView{Report: r, Live: live, Logo: brandLogo, Series: dashboardSeries, LabelH: dashLabelH, BarW: dashBarWidth}
 	var picked, modelRows, dayRows []map[string]any
 	for _, row := range r.Rows {
 		if kind, _ := row["kind"].(string); strings.HasPrefix(kind, "dash_") || kind == "outage" {

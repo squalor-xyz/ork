@@ -18,12 +18,13 @@ th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--surface2);o
 .warn{color:var(--gold);overflow-wrap:anywhere}
 .slot{display:inline-block;width:22px;height:14px;border:1px solid var(--teal);border-radius:3px;margin-right:4px}.slot.on{background:var(--teal)}
 svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10px}.axis{stroke:var(--surface2)}
+.brand{display:flex;align-items:center;gap:10px}.brand-logo{width:auto;height:28px;display:inline-block;flex:none}
 .p0{fill:var(--p0);background:var(--p0)}.p1{fill:var(--p1);background:var(--p1)}.p2{fill:var(--p2);background:var(--p2)}.p3{fill:var(--p3);background:var(--p3)}
 .p4{fill:var(--p4);background:var(--p4)}.p5{fill:var(--p5);background:var(--p5)}.p6{fill:var(--p6);background:var(--p6)}.p7{fill:var(--p7);background:var(--p7)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 12px;vertical-align:-1px}
 </style></head><body><main>
-{{with .Totals}}<header><div class="label">SQUALOR / Relay runs</div><h1>Relay runs across projects</h1>
+{{with .Totals}}<header><div class="label brand">{{$.Logo}}<span>SQUALOR / Relay runs</span></div><h1>Relay runs across projects</h1>
 {{if .LiveError}}<p>Not known: runs in progress, items that need you and runs landed in the last 24 hours across {{count .Projects "project" "projects"}}.</p>
 <p class="warn">Live data incomplete: {{.LiveError}}</p>
 {{else}}<p>{{count .Running "run" "runs"}} in progress across {{count .Projects "project" "projects"}}; {{count .NeedsYou "item needs" "items need"}} you; {{count .Landed24h "run" "runs"}} landed in the last 24 hours.</p>
