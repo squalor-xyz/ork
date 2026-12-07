@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-{{if not .Live}}<meta http-equiv="refresh" content="30">
+{{if not (or .Live .Static)}}<meta http-equiv="refresh" content="30">
 {{end}}<title>{{.Report.Project}} · Relay progress</title>
 <style>
 :root{color-scheme:dark;background:#0f1419;color:#fff;font-family:system-ui,sans-serif}
@@ -21,7 +21,7 @@ table.stuck{table-layout:auto}.stuck .fit{white-space:nowrap;overflow-wrap:norma
 ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14c;overflow-wrap:anywhere}
 </style></head><body><main>
 <header><div class="label">Squalor / Relay progress</div><h1>{{.Report.Project}}</h1>
-<p>Generated {{.Report.GeneratedAt}}<span id="snapshot-age" data-generated="{{.Report.GeneratedAt}}"></span>. UTC dates. {{if .Live}}Served live by ork dashboard --project NAME; reloads when a run, an open decision or a slice of this project changes.{{else}}Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.{{end}}</p>
+{{if .Static}}<p>Generated {{.Generated}}. Static copy; it does not refresh.</p>{{else}}<p>Generated {{.Report.GeneratedAt}}<span id="snapshot-age" data-generated="{{.Report.GeneratedAt}}"></span>. UTC dates. {{if .Live}}Served live by ork dashboard --project NAME; reloads when a run, an open decision or a slice of this project changes.{{else}}Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.{{end}}</p>{{end}}
 {{if .Live}}{{range .LiveRows.Errors}}<p class="warn">Live data incomplete: {{.Part}}: {{.Error}}</p>{{end}}{{end}}</header>
 <div class="grid">
 {{if .Live}}{{with .LiveRows}}{{if or .Stuck .RunsErr}}<section class="wide"><h2>Stuck</h2><p>Unfinished runs that wait, and who they wait on. Rows as of {{$.Report.GeneratedAt}}.</p>{{if .Stuck}}<table class="stuck"><thead><tr><th class="fit">Slice</th><th class="fit">Waits on</th><th class="grow">Reason</th><th class="fit">Minutes</th></tr></thead><tbody>
@@ -38,8 +38,8 @@ ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14
 <section><h2>Slices by release</h2><table><thead><tr><th>Release</th><th>Done / scope</th><th>Retired</th></tr></thead><tbody>
 {{range .Report.Rows}}{{if eq .kind "release"}}<tr><td>{{if .release}}{{.release}}{{else}}Unassigned{{end}}{{if .target}} (target){{end}}</td><td>{{.done}} / {{.scope}}<br>{{percent .percent}}%</td><td>{{.retired}}</td></tr>{{end}}{{end}}
 </tbody></table><p>Scope is done plus open. Retired slices do not enter the percentage.</p></section>
-{{if .Left}}<section class="wide"><h2>What's left for {{.Target}}</h2><p>Open target-release slices by state; running states cover only the runs ork still keeps.</p><table><thead><tr><th>Slice</th><th>Title</th><th>Size</th><th>State</th><th>Note</th></tr></thead><tbody>
-{{range .Left}}<tr><td>{{.Slice}}</td><td>{{.Title}}</td><td>{{.Size}}</td><td>{{.State}}</td><td>{{.Note}}</td></tr>{{end}}</tbody></table></section>{{end}}
+{{if .LeftTotal}}<section class="wide"><h2>What's left for {{.Target}}</h2><p>Open target-release slices by state; running states cover only the runs ork still keeps.</p><p>{{.LeftTotal}} open: {{.LeftCounts}}.</p><table><thead><tr><th>Slice</th><th>Title</th><th>Size</th><th>State</th><th>Note</th></tr></thead><tbody>
+{{range .LeftShown}}<tr><td>{{.Slice}}</td><td>{{.Title}}</td><td>{{.Size}}</td><td>{{.State}}</td><td>{{.Note}}</td></tr>{{end}}</tbody></table>{{with .LeftMore}}<p>{{.}} more in relay-report.json.</p>{{end}}</section>{{end}}
 <section class="wide"><h2>Implementer effort</h2>{{range .Report.Rows}}{{if eq .kind "effort"}}
 <div class="number">{{percent .first_pass_pct}}% first pass</div><p>{{.first_pass}} / {{.first_pass_runs}} pass runs with an implementer round.</p>
 <small>First pass: outcome pass, at least one implementer round and zero fix rounds. Denominator: pass runs with an implementer round. Stopped, failed and spec-check-only runs are excluded.</small>
@@ -69,9 +69,8 @@ ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14
 {{if .Live}}<section><h2>Vendors out</h2><p>Vendors the daemon holds as out, for every project. Rows as of {{.Report.GeneratedAt}}.</p>{{if .LiveRows.VendorsOut}}<ul>
 {{range .LiveRows.VendorsOut}}<li>{{.Vendor}} since {{.Since}} until {{if .Until}}{{.Until}}{{else}}back{{end}}{{with .Reason}}: {{.}}{{end}}</li>{{end}}</ul>{{end}}{{if .LiveRows.VendorsErr}}<p class="warn">Not known: {{.LiveRows.VendorsErr}} could not be read.</p>{{else if not .LiveRows.VendorsOut}}<p>No vendor is out.</p>{{end}}</section>{{end}}
 </div><p>Models unavailable: model rows are deferred to S916 until slicer provides by_model.{{if not .Live}} Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork dashboard --project NAME) and stay zero in the report file.{{end}}</p>
-<script id="report-data" type="application/json">{{.JSON}}</script>
-<script>
+{{if not .Static}}<script>
 function showAge(){var age=document.getElementById('snapshot-age');var minutes=Math.max(0,Math.floor((Date.now()-Date.parse(age.dataset.generated))/60000));age.textContent=' ('+minutes+' min old)';if(minutes>30){age.style.color='#f5b14c'}}addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});
 addEventListener('load',function(){showAge();setInterval(showAge,60000);try{scrollTo(0,Number(sessionStorage.getItem('ork-report-scroll:'+location.pathname)||0))}catch(e){}});
 {{if .Live}}new EventSource("events").addEventListener("report", function(){ location.reload(); });
-{{end}}</script></main></body></html>
+{{end}}</script>{{end}}</main></body></html>

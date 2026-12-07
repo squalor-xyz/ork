@@ -141,6 +141,28 @@ func TestStatsReportWritesFilesAndPrintsPaths(t *testing.T) {
 	}
 }
 
+func TestDashboardProjectHTMLStatic(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	app := reportApp(t, "")
+	dir := t.TempDir()
+	code, out, stderr := run(t, app, "dashboard", "--project", "p", "--html", "--static", "--out", dir)
+	want := filepath.Join(dir, "relay-report.json") + "\n" + filepath.Join(dir, "relay-report.html") + "\n"
+	if code != ExitOK || stderr != "" || out != want {
+		t.Fatalf("exit %d, stdout %q, stderr %q; want %q", code, out, stderr, want)
+	}
+	page, err := os.ReadFile(filepath.Join(dir, "relay-report.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(page), "<script") || !strings.Contains(string(page), "Static copy; it does not refresh.") {
+		t.Errorf("not the static page:\n%s", page)
+	}
+	code, _, stderr = run(t, app, "dashboard", "--project", "p", "--static")
+	if code != ExitUsage || !strings.Contains(stderr, "dashboard: --static requires --html") {
+		t.Errorf("--static without --html: exit %d, stderr %q", code, stderr)
+	}
+}
+
 func TestStatsWithoutReportIsUnchanged(t *testing.T) {
 	TestStatsPrintsTheLinesSlicerPrints(t)
 	TestStatsJSONIsSlicersOutputWithoutPerRun(t)

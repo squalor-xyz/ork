@@ -212,6 +212,19 @@ var reportHTML string
 // pageHardRows is how many hard rows the page shows (adj 893).
 const pageHardRows = 10
 
+// pageLeftRows is how many left rows the page shows (S1498); the data file
+// keeps every row.
+const pageLeftRows = 10
+
+// pageMode picks the form of the relay report page.
+type pageMode int
+
+const (
+	pageStatic  pageMode = iota // no script and no refresh (adj 1033)
+	pageRefresh                 // the written file that refreshes itself
+	pageLive                    // the served page
+)
+
 // reportRunRow is the typed template view of the flat run-derived rows.
 type reportRunRow struct {
 	Kind, Slice, Title, Size, State, Note string
@@ -325,7 +338,13 @@ func liveView(r Report) (liveRows, error) {
 }
 
 func renderReportHTML(r Report) ([]byte, error) {
-	return renderPage(r, false)
+	return renderPage(r, pageRefresh)
+}
+
+// StaticPage renders the page for published copies (S1498, adj 1033): no
+// script, no refresh and a fixed generated-at line.
+func StaticPage(r Report) ([]byte, error) {
+	return renderPage(r, pageStatic)
 }
 
 // LivePage renders the page that ork dashboard --project NAME serves (S859,
@@ -333,7 +352,7 @@ func renderReportHTML(r Report) ([]byte, error) {
 // "events" stream that reloads the page when the server sends a report event.
 // The static file Write produces stays the refreshing page.
 func LivePage(r Report) ([]byte, error) {
-	return renderPage(r, true)
+	return renderPage(r, pageLive)
 }
 
 // outageTime shortens an RFC 3339 time to MM-DD HH:MM in UTC (S960): the page
@@ -347,11 +366,7 @@ func outageTime(s string) string {
 	return t.UTC().Format("01-02 15:04")
 }
 
-func renderPage(r Report, live bool) ([]byte, error) {
-	data, err := json.Marshal(r)
-	if err != nil {
-		return nil, err
-	}
+func renderPage(r Report, mode pageMode) ([]byte, error) {
 	tmpl, err := template.New("report").Funcs(template.FuncMap{
 		"percent":    func(v any) string { return strconv.FormatFloat(v.(float64), 'f', 1, 64) },
 		"outageTime": outageTime,
@@ -416,19 +431,40 @@ func renderPage(r Report, live bool) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	// json.Marshal escapes HTML metacharacters, including script terminators.
+	// The left rows come ordered by state, so the states are counted in
+	// leftRows' order and a state with no row has no count.
+	var states []string
+	byState := map[string]int{}
+	for _, row := range left {
+		if byState[row.State] == 0 {
+			states = append(states, row.State)
+		}
+		byState[row.State]++
+	}
+	counts := make([]string, 0, len(states))
+	for _, state := range states {
+		counts = append(counts, fmt.Sprintf("%d %s", byState[state], state))
+	}
+	shown := left[:min(len(left), pageLeftRows)]
+	generated := r.GeneratedAt
+	if at, err := time.Parse(time.RFC3339, generated); err == nil {
+		generated = at.UTC().Format("2006-01-02 15:04 UTC")
+	}
 	view := struct {
 		Report              Report
-		JSON                template.JS
 		Hard                []map[string]any
-		Live                bool
-		Left, Outage, Trial []reportRunRow
+		Live, Static        bool
+		Generated           string
+		LeftShown           []reportRunRow
+		LeftTotal, LeftMore int
+		LeftCounts          string
+		Outage, Trial       []reportRunRow
 		Axis, Fallback      *reportRunRow
 		Paths               []fallbackPath
 		Vendors             []string
 		Target              string
 		LiveRows            liveRows
-	}{r, template.JS(data), hard, live, left, outage, trial, axis, fallback, paths, vendors, target, lv}
+	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, axis, fallback, paths, vendors, target, lv}
 	var out bytes.Buffer
 	if err := tmpl.Execute(&out, view); err != nil {
 		return nil, err
@@ -456,19 +492,36 @@ func atomicReportWrite(path string, write func(io.Writer) error) error {
 	return os.Rename(name, path)
 }
 
+// Write writes the data file into dir and, with html, the page that refreshes
+// itself.
 func Write(dir string, r Report, html bool) ([]string, error) {
-	data, err := json.MarshalIndent(r, "", "  ")
-	if err != nil {
-		return nil, err
-	}
-	data = append(data, '\n')
 	var page []byte
 	if html {
+		var err error
 		page, err = renderReportHTML(r)
 		if err != nil {
 			return nil, err
 		}
 	}
+	return writeFiles(dir, r, page)
+}
+
+// WriteStatic is Write with the static page (S1498, adj 1033).
+func WriteStatic(dir string, r Report) ([]string, error) {
+	page, err := StaticPage(r)
+	if err != nil {
+		return nil, err
+	}
+	return writeFiles(dir, r, page)
+}
+
+// writeFiles writes the data file and, when page is not nil, the page.
+func writeFiles(dir string, r Report, page []byte) ([]string, error) {
+	data, err := json.MarshalIndent(r, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	data = append(data, '\n')
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}

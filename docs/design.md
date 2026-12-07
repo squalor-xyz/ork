@@ -4802,7 +4802,7 @@ that run only (`lineup.override-scope`).
 S839 added the relay report, which `ork stats --report` wrote until S1103
 (adj 927). `ork dashboard --project NAME --html [--out DIR] [--since DATE]
 [--release KEY]` now reads slicer's per-run statistics and all list items.
-It writes version-1 display rows and an optional embedded-data HTML page,
+It writes version-1 display rows and an optional self-contained HTML page,
 then prints the paths. Each file uses a temporary file in its destination
 directory and a rename. Plain stats text and JSON keep their aggregate shape.
 The page refreshes every 30 seconds with scroll position held in session

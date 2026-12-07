@@ -1468,19 +1468,26 @@ attempt metrics use each attempt's vendor, including cloud attempts in a
 local run. Trial durations and time to first review are medians in minutes.
 Running, stuck and needs-you live rows are on the served page only
 (adj 897); in the file their counters stay zero.
-When there is no named target release, the page omits the What's left section.
+When there is no named target release, the page omits the What's left section;
+else What's left shows the count of open target slices by state and the first
+10 rows, and the data file keeps every row (*proposed*, S1498).
 Empty vendor and fallback sections say that there are no failure windows or
 fallbacks. Partial run-store read errors go to the command's stderr both when
 it writes and when it serves; readable records still appear in the report.
 
-The page is a self-contained static file with no network resources. Open
-the printed path locally. It refreshes every 30 seconds and restores scroll
+The page is a self-contained static file with no network resources; it embeds
+no copy of the rows, since `relay-report.json` beside it holds them
+(*proposed*, S1498). Open the printed path locally. It refreshes every 30 seconds and restores scroll
 position when browser session storage is available. The daemon rewrites the
 default project report when a run lands, stops or fails, and refreshes an
 existing page too. It uses all-time data and the default release target.
 Ends during a write coalesce into one follow-up write. Failures are logged
 and do not change the run. Copies written with `--out` are updated only by
 the command.
+
+*Proposed (S1498; adj 1033):* `ork dashboard --project NAME --html --static`
+writes the page with no script, no refresh and a fixed generated-at line, for
+published copies.
 
 `ork dashboard --project NAME [--addr HOST:PORT] [--since DATE]` (S859;
 adj 859, 880, 881; S1103) serves the same page live in the foreground until you

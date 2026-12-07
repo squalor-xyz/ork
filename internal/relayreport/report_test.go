@@ -44,8 +44,7 @@ func TestReportHTMLShowsEmptyRunSections(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			page, _, _ := strings.Cut(string(b), `<script id="report-data"`)
-			if !strings.Contains(page, want) {
+			if !strings.Contains(string(b), want) {
 				t.Fatalf("visible page missing %q", want)
 			}
 		})
@@ -60,13 +59,12 @@ func TestReportHTMLShowsRunSections(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	page, _, _ := strings.Cut(string(b), `<script id="report-data"`)
+	page := string(b)
 	for _, want := range []string{"Title S1", "out_of_credits", "codex/gpt-x -&gt; claude/opus-y: 1", "1 rounds; 1 first failed; 1 fell back (100.0%)", "<th>cloud</th>"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("visible page missing %q", want)
 		}
 	}
-	page = string(b)
 	for _, want := range []string{"What's left for v1.2", "Vendor availability", "Fallback", "Local trial", `id="snapshot-age" data-generated="` + r.GeneratedAt + `"`, "Date.now()", "#f5b14c", "min old)", "if(minutes>30)"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("page missing %q", want)
@@ -83,7 +81,7 @@ func TestReportHTMLShortensOutageTimes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	page, _, _ := strings.Cut(string(b), `<script id="report-data"`)
+	page := string(b)
 	if want := "<td>12-03 11:00</td><td>12-03 11:30</td><td>30</td>"; !strings.Contains(page, want) {
 		t.Errorf("visible page missing %q", want)
 	}
@@ -290,6 +288,151 @@ func TestReportHTMLIsSelfContained(t *testing.T) {
 		}
 	}
 	checkSelfContained(t, html, data)
+	var file Report
+	if err := json.Unmarshal(data, &file); err != nil {
+		t.Fatal(err)
+	}
+	built, err := json.Marshal(r.Rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want []map[string]any
+	if err := json.Unmarshal(built, &want); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(file.Rows, want) {
+		t.Errorf("JSON file rows differ from Build's: %d rows, want %d", len(file.Rows), len(want))
+	}
+}
+
+func TestReportPageHasNoEmbeddedData(t *testing.T) {
+	r := runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, nil)
+	for name, render := range map[string]func(Report) ([]byte, error){"refresh": renderReportHTML, "live": LivePage} {
+		b, err := render(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, bad := range []string{"report-data", "application/json"} {
+			if strings.Contains(string(b), bad) {
+				t.Errorf("%s page holds %q", name, bad)
+			}
+		}
+	}
+}
+
+func TestReportLeftCountsAndFirstTen(t *testing.T) {
+	// leftFixture has running slices (the highest ids), needs-owner slices
+	// next and ready slices last by id, so row order differs from item order.
+	leftFixture := func(ready, owner, running int) Report {
+		var items []slicercli.Item
+		var runs []runrec.Record
+		for i := 1; i <= ready+owner+running; i++ {
+			item := reportItem(fmt.Sprintf("S%02d", i), "open", "v1.2")
+			item.HasSlice = true
+			switch {
+			case i > ready+owner:
+				runs = append(runs, runrec.Record{ID: "r" + item.ID, Item: item.ID, State: runrec.StateImplement})
+			case i > ready:
+				item.Fields.Flags = []string{"needs-owner"}
+			}
+			items = append(items, item)
+		}
+		return runReport(items, runs)
+	}
+	section := func(t *testing.T, r Report) string {
+		t.Helper()
+		b, err := renderReportHTML(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return liveSection(string(b), "What's left for v1.2")
+	}
+	ids := func(section string) []string {
+		var got []string
+		for _, part := range strings.Split(section, "<tr><td>")[1:] {
+			id, _, _ := strings.Cut(part, "</td>")
+			got = append(got, id)
+		}
+		return got
+	}
+
+	t.Run("more than ten", func(t *testing.T) {
+		s := section(t, leftFixture(10, 1, 3))
+		count := strings.Index(s, "<p>14 open: 3 running, 1 needs owner, 10 ready.</p>")
+		if count < 0 || count > strings.Index(s, "<table>") {
+			t.Errorf("count line missing or below the table: %s", s)
+		}
+		want := []string{"S12", "S13", "S14", "S11", "S01", "S02", "S03", "S04", "S05", "S06"}
+		if got := ids(s); !reflect.DeepEqual(got, want) {
+			t.Errorf("rows = %v, want %v", got, want)
+		}
+		if !strings.Contains(s, "</table><p>4 more in relay-report.json.</p>") {
+			t.Errorf("more line missing after the table: %s", s)
+		}
+	})
+	t.Run("ten", func(t *testing.T) {
+		s := section(t, leftFixture(10, 0, 0))
+		if !strings.Contains(s, "<p>10 open: 10 ready.</p>") {
+			t.Errorf("count line missing: %s", s)
+		}
+		if got := ids(s); len(got) != 10 {
+			t.Errorf("rows = %v, want 10", got)
+		}
+		if strings.Contains(s, "more in relay-report.json") {
+			t.Errorf("more line with 10 rows: %s", s)
+		}
+	})
+}
+
+func TestReportStaticPage(t *testing.T) {
+	b, err := StaticPage(runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(b)
+	for _, bad := range []string{"<script", `http-equiv="refresh"`, "sessionStorage", "report-data", "application/json", "snapshot-age", "Refreshes every 30 seconds"} {
+		if strings.Contains(page, bad) {
+			t.Errorf("static page holds %q", bad)
+		}
+	}
+	for _, want := range []string{"<p>Generated 2026-12-03 12:00 UTC. Static copy; it does not refresh.</p>", "<h2>Progress</h2>", "<h2>Most fix rounds</h2>", "stay zero in the report file", "</main></body></html>"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("static page missing %q", want)
+		}
+	}
+}
+
+func TestWriteStatic(t *testing.T) {
+	r := runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, nil)
+	plain, dir := t.TempDir(), filepath.Join(t.TempDir(), "new")
+	if _, err := Write(plain, r, true); err != nil {
+		t.Fatal(err)
+	}
+	paths, err := WriteStatic(dir, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jsonPath, htmlPath := filepath.Join(dir, "relay-report.json"), filepath.Join(dir, "relay-report.html")
+	if want := []string{jsonPath, htmlPath}; !reflect.DeepEqual(paths, want) {
+		t.Errorf("paths = %v, want %v", paths, want)
+	}
+	static, err := StaticPage(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantData, err := os.ReadFile(filepath.Join(plain, "relay-report.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string][]byte{jsonPath: wantData, htmlPath: static} {
+		got, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("%s differs: %s", filepath.Base(path), got)
+		}
+	}
 }
 
 // TestReportPageTicksSnapshotAge checks that the static and the live page
@@ -314,7 +457,8 @@ func TestReportPageTicksSnapshotAge(t *testing.T) {
 }
 
 // checkSelfContained checks that a page loads nothing from outside, escapes
-// its data and embeds the same rows as data.
+// its content and embeds no copy of the rows, and that data, the file beside
+// it, parses as the report.
 func checkSelfContained(t *testing.T, html string, data []byte) {
 	t.Helper()
 	for _, bad := range []string{"<script src", "<link", "http://", "https://", "</script><img src=x>"} {
@@ -327,24 +471,15 @@ func checkSelfContained(t *testing.T, html string, data []byte) {
 			t.Errorf("page missing %q", want)
 		}
 	}
-	const start = "<script id=\"report-data\" type=\"application/json\">"
-	_, tail, ok := strings.Cut(html, start)
-	if !ok {
-		t.Fatal("embedded JSON missing")
+	if strings.Contains(html, "report-data") {
+		t.Error("page embeds report-data")
 	}
-	embedded, _, ok := strings.Cut(tail, "</script>")
-	if !ok {
-		t.Fatal("embedded JSON end missing")
-	}
-	var got, want any
-	if err := json.Unmarshal([]byte(embedded), &got); err != nil {
+	var got Report
+	if err := json.Unmarshal(data, &got); err != nil {
 		t.Fatal(err)
 	}
-	if err := json.Unmarshal(data, &want); err != nil {
-		t.Fatal(err)
-	}
-	if !reflect.DeepEqual(got, want) {
-		t.Error("HTML data differs from JSON file")
+	if got.Version != 1 || len(got.Rows) == 0 {
+		t.Errorf("data is not the report: version %d, %d rows", got.Version, len(got.Rows))
 	}
 }
 
@@ -359,9 +494,8 @@ func TestLivePageShowsLiveSections(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	html := string(b)
-	checkSelfContained(t, html, data)
-	page, _, _ := strings.Cut(html, `<script id="report-data"`)
+	page := string(b)
+	checkSelfContained(t, page, data)
 	for _, want := range []string{
 		"<h2>Stuck</h2>", `<td class="fit">S2</td><td class="fit">owner</td><td>Which option?</td><td class="fit">15</td>`,
 		"<h2>Running now</h2>", "S1 Running slice: implement, round 1, up 40 min; implementer claude/opus 39 min",
@@ -405,7 +539,7 @@ func TestLivePageShowsLiveSections(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	page, _, _ = strings.Cut(string(b), `<script id="report-data"`)
+	page = string(b)
 	for _, want := range []string{"Nothing running.", "No vendor is out.", "Nothing needs you."} {
 		if !strings.Contains(page, want) {
 			t.Errorf("empty live page missing %q", want)
@@ -479,7 +613,7 @@ func TestLivePageSaysWhatIsNotKnown(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			page, _, _ := strings.Cut(string(b), `<script id="report-data"`)
+			page := string(b)
 			for heading, texts := range tc.want {
 				section := liveSection(page, heading)
 				for _, text := range texts {
@@ -541,8 +675,8 @@ func TestReportHTMLRoundsMeanToOneDecimal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The embedded data keeps full precision; only the visible page rounds.
-	page, _, _ := strings.Cut(string(b), `<script id="report-data"`)
+	// The data file keeps full precision; only the page rounds.
+	page := string(b)
 	if !strings.Contains(page, "1.7 mean rounds") || strings.Contains(page, "1.666") {
 		t.Errorf("mean rounds not shown to one decimal: %s", page)
 	}

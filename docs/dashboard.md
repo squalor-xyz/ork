@@ -142,8 +142,8 @@ warning keeps its words.
 
 Adj 946 decided the drill-down and adj 947 plain JavaScript and SVG.
 *Proposed (S1208):* the page embeds the report as JSON in
-`<script id="dashboard-data" type="application/json">`, as the relay report
-page does, and one script (`internal/relayreport/dashboard.js`, embedded as
+`<script id="dashboard-data" type="application/json">`, and one script
+(`internal/relayreport/dashboard.js`, embedded as
 `dashboardScript`) reads it. It loads no library and nothing from the
 network, and it exposes `window.orkDashboard` (rows, state, render and a
 panels list) so later views join the same render pass. A Go test (`TestDashboardScriptsParseWithNode`, S1283, adj 976) runs `node --check` on the script and on the pages' inline scripts, and skips when node is not on PATH.
@@ -350,7 +350,7 @@ panel closes.
 *Proposed (S1101; adj 924, 929, 932, 940, 942).*
 
     ork dashboard [--all | --project NAME] [--html [--out DIR]]
-                  [--addr HOST:PORT] [--since DATE] [--release KEY]
+                  [--addr HOST:PORT] [--since DATE] [--release KEY] [--static]
 
 The command is `internal/cli/dashboard.go`, `dashboard`.
 
@@ -361,7 +361,11 @@ The command is `internal/cli/dashboard.go`, `dashboard`.
   directory is `$XDG_STATE_HOME/ork/reports/all/` (adj 932), falling back to
   `~/.local/state/ork/reports/all/`; a project report directory is a 64-hex
   key, so `all` never collides with one ([state.md](state.md)).
-- `--out DIR`: write there instead; needs `--html`.
+- `--out DIR`: write there instead; needs
+  `--html`.
+- `--static`, with `--html` only: with `--project`, `relay-report.html` is
+  written with no script, no refresh and a fixed generated-at line (adj 1033;
+  *proposed*, S1498). Without `--html` it is a usage error.
 - `--addr HOST:PORT`: the port to serve on; the host must be `127.0.0.1` or
   `localhost`. Without it a random free port is used. Not with `--html`.
 - `--project NAME`: that registered project's relay report page instead,
