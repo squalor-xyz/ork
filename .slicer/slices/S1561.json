@@ -1,0 +1,39 @@
+{
+  "id": "S1561",
+  "title": "Fail the round check when a test named in the slice's Failing tests section does not exist in the tree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261207-213612-dd02fef9, project ork, item S1506:\n\nFail the round check when a test named in the slice's Failing tests section does not exist in the tree\n\nEvidence: go test -run TestSpecChurn ./internal/relayreport prints \"no tests to run\" and exits 0"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

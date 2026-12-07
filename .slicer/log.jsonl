@@ -14419,6 +14419,9 @@
 {"when": "2026-12-07T20:15:20Z", "item": "S1546", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T20:15:20Z", "item": "S1547", "action": "add", "from": "", "to": "open", "note": "A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows."}
 {"when": "2026-12-07T20:15:21Z", "item": "S1547", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:25:32Z", "item": "S1501", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T20:46:39Z", "item": "S1501", "action": "note", "from": "", "to": "", "note": "The refreshing, live and static relay report pages draw runs", "by": "Jon Robbins"}
+{"when": "2026-12-07T20:46:39Z", "item": "S1501", "action": "status", "from": "started", "to": "done", "note": "The refreshing, live and static relay report pages draw runs per day, rounds per run, local trial shares and fallback paths as charts with no script, with the three SVG chart sections at full grid width; the full suite, vet, gofmt and slicer check pass.", "by": "Jon Robbins"}
 {"when": "2026-12-07T20:36:01Z", "item": "S1548", "action": "add", "from": "", "to": "open", "note": "Thin out the bar totals of the static Trends charts on a phone"}
 {"when": "2026-12-07T20:36:02Z", "item": "S1548", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T20:36:02Z", "item": "S1548", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
@@ -14428,3 +14431,44 @@
 {"when": "2026-12-07T20:46:38Z", "item": "S1502", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-07T22:55:37Z", "item": "S1502", "action": "note", "from": "", "to": "", "note": "Vendor failure-window strip drawn above the Vendor availabil", "by": "Jon Robbins"}
 {"when": "2026-12-07T22:55:37Z", "item": "S1502", "action": "status", "from": "started", "to": "done", "note": "Vendor failure-window strip drawn above the Vendor availability table on the interactive, live and static all-projects dashboard and on the relay report, with tests, docs and changelog; full suite passes.", "by": "Jon Robbins"}
+{"when": "2026-12-07T20:41:23Z", "item": "S1550", "action": "add", "from": "", "to": "open", "note": "list every cited adj number in Cited decisions, including later numbers in a list such as \"adj 926, 946, 947\""}
+{"when": "2026-12-07T20:41:24Z", "item": "S1550", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:43:57Z", "item": "S1551", "action": "add", "from": "", "to": "open", "note": "let ork show accept a report name without its .md suffix"}
+{"when": "2026-12-07T20:43:57Z", "item": "S1551", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:48Z", "item": "S1552", "action": "add", "from": "", "to": "open", "note": "Gate passes in code on a clean first round; cheaper gate model after a fix round (adj: owner 2026-12-07)"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1552", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:48Z", "item": "S1552", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1553", "action": "add", "from": "", "to": "open", "note": "Stop spending an implementer round on a missing changelog entry"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1553", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:48Z", "item": "S1553", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1554", "action": "add", "from": "", "to": "open", "note": "Check what the stats line fix rounds with no fix finding counts"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1554", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:48Z", "item": "S1554", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:47:49Z", "item": "S1555", "action": "add", "from": "", "to": "open", "note": "Reuse an unchanged go test result at landing instead of rerunning the suite"}
+{"when": "2026-12-07T20:47:49Z", "item": "S1555", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:49Z", "item": "S1555", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T21:02:15Z", "item": "S1504", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T21:07:42Z", "item": "S1504", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T21:30:03Z", "item": "S1504", "action": "note", "from": "", "to": "", "note": "The relay report now carries 14 burndown rows for the target", "by": "Jon Robbins"}
+{"when": "2026-12-07T21:30:03Z", "item": "S1504", "action": "status", "from": "started", "to": "done", "note": "The relay report now carries 14 burndown rows for the target release, counted back from slicer log, and draws them under the ring as a titled bar chart with its note; the full suite, vet, gofmt and slicer check pass.", "by": "Jon Robbins"}
+{"when": "2026-12-07T21:00:50Z", "item": "S1556", "action": "add", "from": "", "to": "open", "note": "The \"(new) file already exists\" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line."}
+{"when": "2026-12-07T21:00:50Z", "item": "S1556", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T21:20:16Z", "item": "S1557", "action": "add", "from": "", "to": "open", "note": "allow read-only slicer log for reviewers when the slice's code parses its output"}
+{"when": "2026-12-07T21:20:17Z", "item": "S1557", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:55:06Z", "item": "S1506", "action": "note", "from": "", "to": "", "note": "The relay report now has `spec_day` and `spec_slice` rows an", "by": "Jon Robbins"}
+{"when": "2026-12-07T22:55:07Z", "item": "S1506", "action": "status", "from": "open", "to": "done", "note": "The relay report now has `spec_day` and `spec_slice` rows and a Spec checks section; the full suite, `go vet`, `gofmt -l .` and `slicer check` pass.", "by": "Jon Robbins"}
+{"when": "2026-12-07T22:18:33Z", "item": "S1558", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing"}
+{"when": "2026-12-07T22:18:34Z", "item": "S1558", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:18:34Z", "item": "S1559", "action": "add", "from": "", "to": "open", "note": "check that every test named in the slice's Failing tests section exists in the tree before review"}
+{"when": "2026-12-07T22:18:35Z", "item": "S1559", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:36:16Z", "item": "S1560", "action": "add", "from": "", "to": "open", "note": "Before starting a reviewer, stop the round when the worktree has no diff against the base and the slice lists files to change"}
+{"when": "2026-12-07T22:36:16Z", "item": "S1560", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:36:17Z", "item": "S1560", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1448, S1450, S1452", "by": "Jon Robbins"}
+{"when": "2026-12-07T22:36:17Z", "item": "S1561", "action": "add", "from": "", "to": "open", "note": "Fail the round check when a test named in the slice's Failing tests section does not exist in the tree"}
+{"when": "2026-12-07T22:36:18Z", "item": "S1561", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:36:18Z", "item": "S1561", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1453, S1559", "by": "Jon Robbins"}
+{"when": "2026-12-07T22:36:19Z", "item": "S1562", "action": "add", "from": "", "to": "open", "note": "In a report-shape retry, leave out \"Keep your owner question as it was\" when the owner has already answered that question for another role"}
+{"when": "2026-12-07T22:36:19Z", "item": "S1562", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:55:16Z", "item": "S1563", "action": "add", "from": "", "to": "open", "note": "Count only ended spec-check runs as failed on the relay report"}
+{"when": "2026-12-07T22:55:17Z", "item": "S1563", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:55:17Z", "item": "S1563", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

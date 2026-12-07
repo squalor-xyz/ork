@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -216,6 +217,10 @@ const pageHardRows = 10
 // keeps every row.
 const pageLeftRows = 10
 
+// pageSpecRows is how many spec_slice rows the page shows (S1506); the data
+// file keeps every row.
+const pageSpecRows = 10
+
 // pageMode picks the form of the relay report page.
 type pageMode int
 
@@ -243,6 +248,10 @@ type reportRunRow struct {
 	Landed                                int
 	FirstReviewMin                        float64 `json:"first_review_min"`
 	FirstReviewN                          int     `json:"first_review_n"`
+	Day                                   string
+	Committed, Other                      int
+	Open, Done                            int
+	First, Recheck, Failed, Checks        int
 }
 
 // liveRow is the typed template view of the flat rows AddLive adds (S892).
@@ -366,6 +375,130 @@ func outageTime(s string) string {
 	return t.UTC().Format("01-02 15:04")
 }
 
+// pageRunDays is how many calendar days Runs per day draws (S1501); the data
+// file keeps every day.
+const pageRunDays = 14
+
+// runsPerDayChart draws the pageRunDays days that end at the newest of the day
+// rows, committed under other, a day with no row left at zero.
+func runsPerDayChart(rows []reportRunRow) (barChart, error) {
+	chart := barChart{ID: "runs-per-day", Label: "Runs per day, committed and other"}
+	newest := ""
+	for _, row := range rows {
+		newest = max(newest, row.Day)
+	}
+	if newest == "" {
+		return chart, nil
+	}
+	last, err := time.Parse(time.DateOnly, newest)
+	if err != nil {
+		return chart, fmt.Errorf("report day %q: %w", newest, err)
+	}
+	committed, other := make([]int, pageRunDays), make([]int, pageRunDays)
+	index := map[string]int{}
+	for i := range pageRunDays {
+		day := last.AddDate(0, 0, i+1-pageRunDays).Format(time.DateOnly)
+		chart.Days = append(chart.Days, day)
+		index[day] = i
+	}
+	for _, row := range rows {
+		if i, ok := index[row.Day]; ok {
+			committed[i], other[i] = row.Committed, row.Other
+		}
+	}
+	chart.Series = []barSeries{{Name: "committed", Fill: 0, Values: committed}, {Name: "other", Fill: 1, Values: other}}
+	return chart, nil
+}
+
+// burndownChart draws the open count of each burndown row, in row order, each
+// bar titled with its day, open and done (S1504). With no rows there is none.
+func burndownChart(release string, rows []reportRunRow) template.HTML {
+	if len(rows) == 0 {
+		return ""
+	}
+	chart := barChart{ID: "burndown", Label: "Open slices of " + release + " at the end of each day"}
+	var open []int
+	for _, row := range rows {
+		chart.Days = append(chart.Days, row.Day)
+		open = append(open, row.Open)
+		chart.Titles = append(chart.Titles, fmt.Sprintf("%s: %d open, %d done", barDay(row.Day), row.Open, row.Done))
+	}
+	chart.Series = []barSeries{{Name: "open", Fill: 0, Values: open}}
+	return chart.SVG()
+}
+
+// specView is the Spec checks section (S1506). With no spec_day row Chart is
+// empty.
+type specView struct {
+	Chart, Legend template.HTML
+	Line          string
+	Slices        []reportRunRow
+}
+
+// specChecksView draws the specDays days that end on the day of generated,
+// re-checks over first checks, a day with no row left at zero. The line counts
+// what the chart draws: one spec check for each slice a run names (adj 1049).
+// slices is the spec_slice rows, most checked first.
+func specChecksView(generated string, days, slices []reportRunRow) (specView, error) {
+	if len(days) == 0 {
+		return specView{}, nil
+	}
+	at, err := time.Parse(time.RFC3339, generated)
+	if err != nil {
+		return specView{}, fmt.Errorf("report time %q: %w", generated, err)
+	}
+	chart := barChart{ID: "spec-checks", Label: "Spec checks per day, first checks and re-checks"}
+	first, recheck := make([]int, specDays), make([]int, specDays)
+	index := map[string]int{}
+	for i := range specDays {
+		day := at.UTC().AddDate(0, 0, i+1-specDays).Format(time.DateOnly)
+		chart.Days = append(chart.Days, day)
+		index[day] = i
+	}
+	var checks, rechecks, failed int
+	for _, row := range days {
+		if i, ok := index[row.Day]; ok {
+			first[i], recheck[i] = row.First, row.Recheck
+			checks += row.First + row.Recheck
+			rechecks += row.Recheck
+			failed += row.Failed
+		}
+	}
+	chart.Series = []barSeries{{Name: "first checks", Fill: 0, Values: first}, {Name: "re-checks", Fill: 1, Values: recheck}}
+	count := func(n int, noun string) string {
+		if n == 1 {
+			return "1 " + noun
+		}
+		return fmt.Sprintf("%d %ss", n, noun)
+	}
+	line := fmt.Sprintf("%d days: %s, %s (%d%%), %s.", specDays, count(checks, "spec check"), count(rechecks, "re-check"),
+		int(math.Round(reportPercent(rechecks, checks))), count(failed, "failed run"))
+	return specView{chart.SVG(), chart.legend(), line, slices[:min(len(slices), pageSpecRows)]}, nil
+}
+
+// roundsChart draws one bar for each rounds row, in row order.
+func roundsChart(rows []reportRunRow) barChart {
+	var labels []string
+	var runs []int
+	for _, row := range rows {
+		labels = append(labels, strconv.Itoa(row.Rounds))
+		runs = append(runs, row.Runs)
+	}
+	return barChart{ID: "rounds-per-run", Label: "Runs by implementer round count", Categories: labels, Series: []barSeries{{Name: "runs", Values: runs}}}
+}
+
+// trialChart draws the share of each trial side, in whole percent rounded half
+// up.
+func trialChart(id, label, series string, rows []reportRunRow, share func(reportRunRow) float64) template.HTML {
+	var sides []string
+	var values []int
+	for _, row := range rows {
+		sides = append(sides, row.Side)
+		values = append(values, int(math.Round(share(row))))
+	}
+	return barChart{ID: id, Label: label, Categories: sides, Series: []barSeries{{Name: series, Values: values}}, Suffix: "%"}.SVG()
+}
+
 func renderPage(r Report, mode pageMode) ([]byte, error) {
 	tmpl, err := template.New("report").Funcs(template.FuncMap{
 		"percent":    func(v any) string { return strconv.FormatFloat(v.(float64), 'f', 1, 64) },
@@ -376,17 +509,14 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 	}
 	// The page shows the hardest slices; the data file keeps every hard row.
 	var hard []map[string]any
-	var left, outage, trial []reportRunRow
+	var left, outage, trial, rounds, days, burndown, specDay, specSlice []reportRunRow
 	var axis, fallback *reportRunRow
 	var paths []fallbackPath
 	var vendors []string
-	var target string
+	target := Target(r)
 	for _, row := range r.Rows {
 		if row["kind"] == "hard" && len(hard) < pageHardRows {
 			hard = append(hard, row)
-		}
-		if row["kind"] == "release" && row["target"] == true {
-			target, _ = row["release"].(string)
 		}
 	}
 	// Decode only the run-derived rows the switch reads, the way liveView
@@ -395,7 +525,7 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 	var picked []map[string]any
 	for _, row := range r.Rows {
 		switch row["kind"] {
-		case "left", "outage", "trial", "outage_axis", "fallback":
+		case "left", "outage", "trial", "outage_axis", "fallback", "rounds", "day", "burndown", "spec_day", "spec_slice":
 			picked = append(picked, row)
 		}
 	}
@@ -415,6 +545,16 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 			outage = append(outage, row)
 		case "trial":
 			trial = append(trial, row)
+		case "rounds":
+			rounds = append(rounds, row)
+		case "day":
+			days = append(days, row)
+		case "burndown":
+			burndown = append(burndown, row)
+		case "spec_day":
+			specDay = append(specDay, row)
+		case "spec_slice":
+			specSlice = append(specSlice, row)
 		case "outage_axis":
 			axis = &row
 			if err := json.Unmarshal([]byte(row.Vendors), &vendors); err != nil {
@@ -476,6 +616,19 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 	if at, err := time.Parse(time.RFC3339, generated); err == nil {
 		generated = at.UTC().Format("2006-01-02 15:04 UTC")
 	}
+	perDay, err := runsPerDayChart(days)
+	if err != nil {
+		return nil, err
+	}
+	spec, err := specChecksView(r.GeneratedAt, specDay, specSlice)
+	if err != nil {
+		return nil, err
+	}
+	slices.SortStableFunc(paths, func(a, b fallbackPath) int { return b.N - a.N })
+	var meters []meterItem
+	for _, p := range paths {
+		meters = append(meters, meterItem{Label: p.Path, N: p.N})
+	}
 	view := struct {
 		Report              Report
 		Hard                []map[string]any
@@ -486,13 +639,19 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 		LeftCounts          string
 		Outage, Trial       []reportRunRow
 		Axis, Fallback      *reportRunRow
-		Paths               []fallbackPath
 		Vendors             []string
 		Target              string
 		LiveRows            liveRows
 		Logo                template.HTML
-		OutageStrip         template.HTML
-	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, axis, fallback, paths, vendors, target, lv, brandLogo, strip}
+		Series              []string
+		Spec                specView
+
+		RunsPerDay, RunsPerDayLegend, RoundsChart, TrialOK, TrialLanded, FallbackMeters, Burndown, OutageStrip template.HTML
+	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, axis, fallback, vendors, target, lv, brandLogo, dashboardSeries, spec,
+		perDay.SVG(), perDay.legend(), roundsChart(rounds).SVG(),
+		trialChart("trial-ok", "OK share of implementer attempts", "OK", trial, func(row reportRunRow) float64 { return row.OKPct }),
+		trialChart("trial-landed", "Landed share of runs", "landed", trial, func(row reportRunRow) float64 { return reportPercent(row.Landed, row.Runs) }),
+		meterRows(meters), burndownChart(target, burndown), strip}
 	var out bytes.Buffer
 	if err := tmpl.Execute(&out, view); err != nil {
 		return nil, err

@@ -1,0 +1,43 @@
+{
+  "id": "S1553",
+  "title": "Stop spending an implementer round on a missing changelog entry",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Two runs since Dec 1 spent a whole fix round because the changelog entry was missing at the gate (`changelog-entry-1.md`, `internal/engine/states.go` `gate`). Tell the implementer in its brief to run `slicer changelog add` before it hands off, or have ork write a stub entry when the slice names one. Owner approved the filing on 2026-12-07."
+    }
+  ],
+  "notes": []
+}

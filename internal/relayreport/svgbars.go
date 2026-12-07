@@ -32,29 +32,42 @@ type barSeries struct {
 	Values []int
 }
 
-// barChart is a stacked bar per day, drawn in Go as SVG for a page with no
-// script (S1497; adj 1033). Days are consecutive YYYY-MM-DD, oldest first; the
-// series stack from the first one up. Height 0 is barChartH.
+// barChart is a stacked bar per day or per category, drawn in Go as SVG for a
+// page with no script (S1497; adj 1033). Days are consecutive YYYY-MM-DD,
+// oldest first; Categories, when set, are the slots instead (S1501). The series
+// stack from the first one up. Height 0 is barChartH. Suffix follows the value
+// in each title and total. Titles, when set, holds one title for each slot,
+// used for every part of its bar (S1504).
 type barChart struct {
-	ID, Label string
-	Days      []string
-	Series    []barSeries
-	Height    int
+	ID, Label  string
+	Days       []string
+	Categories []string
+	Series     []barSeries
+	Height     int
+	Suffix     string
+	Titles     []string
 }
 
-// SVG is the chart as one svg element. The y axis says 0 and the tallest day's
-// total, each part of a bar is titled "NAME: N, MM-DD" and the total is over
-// the bar; a day with no value draws nothing and keeps its place. The first
-// day, the last day and each Monday 3 or more days from another label are
-// written under the plot. The page CSS sizes the text. Every caller string is
-// escaped.
+// SVG is the chart as one svg element. The y axis says 0 and the tallest slot's
+// total, each part of a bar is titled "NAME: N, SLOT" (or as Titles says) and
+// the total is over the bar; a slot with no value draws nothing and keeps its
+// place. SLOT is the category, or the MM-DD of the day. Every category is
+// written under the plot; of the days, the first, the last and each Monday 3 or
+// more days from another label are. The page CSS sizes the text. Every caller
+// string is escaped.
 func (c barChart) SVG() template.HTML {
 	height := cmp.Or(c.Height, barChartH)
 	bottom := height - barAxisH
-	step := float64(barChartW-barPlotLeft) / float64(len(c.Days))
+	slots := c.Categories
+	if len(slots) == 0 {
+		for _, day := range c.Days {
+			slots = append(slots, barDay(day))
+		}
+	}
+	step := float64(barChartW-barPlotLeft) / float64(len(slots))
 	width := step * 0.7
 	peak := 0
-	for i := range c.Days {
+	for i := range slots {
 		total := 0
 		for _, s := range c.Series {
 			total += s.Values[i]
@@ -72,7 +85,7 @@ func (c barChart) SVG() template.HTML {
 	if peak > 0 {
 		text(barPlotLeft-4, barPlotTop+8, "end", barAxisCount(peak))
 	}
-	for i, day := range c.Days {
+	for i, slot := range slots {
 		x := barPlotLeft + float64(i)*step
 		y, total := float64(bottom), 0
 		for _, s := range c.Series {
@@ -83,27 +96,34 @@ func (c barChart) SVG() template.HTML {
 			h := max(1, float64(n)*float64(bottom-barPlotTop-barHeadroom)/float64(peak))
 			y -= h
 			total += n
-			title := fmt.Sprintf("%s: %d, %s", barName(s.Name), n, barDay(day))
+			title := fmt.Sprintf("%s: %d%s, %s", barName(s.Name), n, c.Suffix, slot)
+			if len(c.Titles) > 0 {
+				title = c.Titles[i]
+			}
 			fmt.Fprintf(&b, `<rect class="p%d" x="%s" y="%s" width="%s" height="%s"><title>%s</title></rect>`,
 				s.Fill, barUnits(x+(step-width)/2), barUnits(y), barUnits(width), barUnits(h), template.HTMLEscapeString(title))
 		}
 		if total > 0 {
-			text(x+step/2, y-3, "middle", strconv.Itoa(total))
+			text(x+step/2, y-3, "middle", strconv.Itoa(total)+c.Suffix)
 		}
 	}
 	// Mondays are 7 days apart, so only the first and last day can be too
 	// close to one.
-	last := len(c.Days) - 1
-	for i, day := range c.Days {
+	last := len(slots) - 1
+	for i, slot := range slots {
 		x, y := barPlotLeft+float64(i)*step, float64(height-4)
-		at, err := time.Parse(time.DateOnly, day)
+		if len(c.Categories) > 0 {
+			text(x+step/2, y, "middle", slot)
+			continue
+		}
+		at, err := time.Parse(time.DateOnly, c.Days[i])
 		switch {
 		case i == 0:
-			text(x, y, "start", barDay(day))
+			text(x, y, "start", slot)
 		case i == last:
-			text(x+step, y, "end", barDay(day))
+			text(x+step, y, "end", slot)
 		case err == nil && at.Weekday() == time.Monday && i > 2 && last-i > 2:
-			text(x+step/2, y, "middle", barDay(day))
+			text(x+step/2, y, "middle", slot)
 		}
 	}
 	b.WriteString("</svg>")
@@ -119,6 +139,28 @@ func (c barChart) legend() template.HTML {
 	var b strings.Builder
 	for _, s := range c.Series {
 		fmt.Fprintf(&b, `<span><span class="swatch p%d"></span>%s </span>`, s.Fill, template.HTMLEscapeString(barName(s.Name)))
+	}
+	return template.HTML(b.String())
+}
+
+// meterItem is one row of meterRows.
+type meterItem struct {
+	Label string
+	N     int
+}
+
+// meterRows is one horizontal bar per item, in the given order, each as wide as
+// its count is of the largest and titled with it, for a page with no script
+// (S1501). The page CSS draws it. The labels are escaped.
+func meterRows(items []meterItem) template.HTML {
+	peak := 0
+	for _, item := range items {
+		peak = max(peak, item.N)
+	}
+	var b strings.Builder
+	for _, item := range items {
+		fmt.Fprintf(&b, `<div class="meter"><span class="meter-label">%s</span><span class="meter-n">%d</span><span class="meter-track" title="%d"><span class="meter-bar" style="width:%d%%"></span></span></div>`,
+			template.HTMLEscapeString(item.Label), item.N, item.N, int(math.Round(reportPercent(item.N, peak))))
 	}
 	return template.HTML(b.String())
 }

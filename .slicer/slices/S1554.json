@@ -1,0 +1,43 @@
+{
+  "id": "S1554",
+  "title": "Check what the stats line fix rounds with no fix finding counts",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "`ork stats --usage` reports 41 fix rounds with no fix finding since Dec 1, but sampled round-2 runs (for example ork-20261207-191702-a540c5c9, ork-20261207-202220-3d902c5c) all have `[fix]` findings in findings-1.md. Find what the counter reads (`internal/cli/cli.go` usage output and its source), fix it or its label, and add a test. Owner approved the filing on 2026-12-07."
+    }
+  ],
+  "notes": []
+}

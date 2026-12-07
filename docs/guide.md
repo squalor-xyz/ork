@@ -1447,7 +1447,12 @@ First-pass rate counts passing runs with at least one implementer round and
 zero fix rounds over passing runs with at least one implementer round. Its
 denominator is `first_pass_runs`. Rounds group by implementer round count.
 Days use UTC end dates: committed counts pass outcomes and other counts
-every other outcome. Hard rows sum runs and fix rounds per slice. The page
+every other outcome. *Proposed (S1501):* with the inline SVG charts of
+adj 946 and 947, and no script, the page draws Runs per day (the newest 14
+days, committed and other stacked) and Rounds per run as bar charts, Local
+trial as OK-share and landed-share charts above its table, and Fallback paths
+as bars, largest first; the data file is unchanged. Hard rows sum runs and
+fix rounds per slice. The page
 shows the 10 slices with the most fix rounds; the data file keeps every slice.
 Absent per-run measurements remain zero. Live counters, reviewer runs, UI
 runs and tokens stay zero. Model rows are deferred to S916; the summary
@@ -1473,7 +1478,24 @@ else What's left shows the count of open target slices by state and the first
 10 rows, and the data file keeps every row (*proposed*, S1498).
 Empty vendor and fallback sections say that there are no failure windows or
 fallbacks. Partial run-store read errors go to the command's stderr both when
-it writes and when it serves; readable records still appear in the report.
+it writes and when it serves; readable records still appear in the report. Also
+*proposed* (S1504; adj 1034): `burndown` rows hold the target release's open
+slices at the end of each of the last 14 UTC days, and the slices done that
+day. They are counted back from today's open count with the done, added and
+retired events of `slicer log`, over the slices whose release target is the
+target now, and the page draws them under the ring, below a line that says
+what the bars count, each bar titled with its day, open and done. With no
+target release there are no rows and no chart. A failed `slicer log` call
+leaves them out; the command names the error on stderr and the daemon in its
+log. Also *proposed* (S1506; adj 1034): `spec_day` and `spec_slice` rows count
+spec-check-only relay runs of the last 14 UTC days as first checks and
+re-checks, and the slices checked twice or more, and the page draws them in a
+Spec checks section after Most fix rounds, with the 10 most checked slices.
+The counts are one for each slice a run names (adj 1049), and `failed` counts
+the runs whose outcome is not pass. A check is a first check when no earlier
+spec check in the whole ledger named the slice. A failed `slicer relay-run
+list` call leaves the rows out, so the page then says there were no spec
+checks; the command names the error on stderr and the daemon in its log.
 
 The page is a self-contained static file with no network resources; it embeds
 no copy of the rows, since `relay-report.json` beside it holds them
