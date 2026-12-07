@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1485,
+  "next_id": 1486,
   "preamble": "",
   "passes": [
     {
@@ -68630,6 +68630,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-b447e271",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1485",
+      "title": "keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief",
+      "short_title": "keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-110f6ffb",
         "pass": "v1.4",
         "group": "",
         "reason": "",

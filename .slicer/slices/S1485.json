@@ -1,0 +1,39 @@
+{
+  "id": "S1485",
+  "title": "keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-051252-22c956d7, project slicer-go, item S30:\n\nkeep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief\n\nEvidence: the S30 slice note names a python-ref directory that the round 2 hook denies"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

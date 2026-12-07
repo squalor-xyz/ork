@@ -14057,3 +14057,5 @@
 {"when": "2026-12-07T06:40:18Z", "item": "S1482", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-07T06:40:18Z", "item": "S1481", "action": "set", "from": "", "to": "", "note": "size -→M"}
 {"when": "2026-12-07T06:40:19Z", "item": "S1482", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-07T06:47:31Z", "item": "S1485", "action": "add", "from": "", "to": "open", "note": "keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief"}
+{"when": "2026-12-07T06:47:32Z", "item": "S1485", "action": "promote", "from": "", "to": "", "note": ""}
