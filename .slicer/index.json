@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1557,
+  "next_id": 1558,
   "preamble": "",
   "passes": [
     {
@@ -71010,6 +71010,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-b5dff039",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1557",
+      "title": "allow read-only slicer log for reviewers when the slice's code parses its output",
+      "short_title": "allow read-only slicer log for reviewers when the slice's code parses its output",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1504",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3e92d3e5",
         "pass": "v1.4",
         "group": "",
         "reason": "",

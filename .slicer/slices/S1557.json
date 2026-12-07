@@ -1,0 +1,39 @@
+{
+  "id": "S1557",
+  "title": "allow read-only slicer log for reviewers when the slice's code parses its output",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261207-210052-59b09ba3, project ork, item S1504:\n\nallow read-only slicer log for reviewers when the slice's code parses its output\n\nEvidence: both slicer log calls were denied with \"This command requires approval\", so the live event shapes behind StatusLog could not be checked"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

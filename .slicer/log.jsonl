@@ -14444,3 +14444,7 @@
 {"when": "2026-12-07T20:47:49Z", "item": "S1555", "action": "add", "from": "", "to": "open", "note": "Reuse an unchanged go test result at landing instead of rerunning the suite"}
 {"when": "2026-12-07T20:47:49Z", "item": "S1555", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T20:47:49Z", "item": "S1555", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T21:00:50Z", "item": "S1556", "action": "add", "from": "", "to": "open", "note": "The \"(new) file already exists\" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line."}
+{"when": "2026-12-07T21:00:50Z", "item": "S1556", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T21:20:16Z", "item": "S1557", "action": "add", "from": "", "to": "open", "note": "allow read-only slicer log for reviewers when the slice's code parses its output"}
+{"when": "2026-12-07T21:20:17Z", "item": "S1557", "action": "promote", "from": "", "to": "", "note": ""}
