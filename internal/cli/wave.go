@@ -357,10 +357,11 @@ func (a *App) waveSpecAhead(ctx context.Context, o *output, args []string) int {
 }
 
 // specAheadPick counts the ready slices of a plan-parallel plan and picks the
-// slices to draft (S863, adj 972). *Proposed:* a ready slice is one the plan
-// places in a wave or lists as unplaced, counted once per id. The picks are the
-// first batch items in list order that are open, have a slice file and no claim,
-// and that the plan lists as unspecified and neither held nor blocked.
+// slices to draft (S863, adj 972). *Proposed (S1457):* a ready slice is one the
+// plan places in a wave, counted once per id; an unplaced slice (for example one
+// with no Files) is not, because no wave can start it. The picks are the first
+// batch items in list order that are open, have a slice file and no claim, and
+// that the plan lists as unspecified and neither held nor blocked.
 func specAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch int) (ready int, pick []string) {
 	seen := map[string]bool{}
 	count := func(id string) {
@@ -373,9 +374,6 @@ func specAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch i
 		for _, item := range wave.Items {
 			count(item.ID)
 		}
-	}
-	for _, item := range plan.Unplaced {
-		count(item.ID)
 	}
 	unspecified, skip := map[string]bool{}, map[string]bool{}
 	for _, item := range plan.Unspecified {

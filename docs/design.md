@@ -525,8 +525,9 @@ ork (TUI)  ork status --json (CLI)
    `wave.spec-ahead-review-list` = slicer-note): `ork wave spec-ahead PROJECT
    [--buffer N] [--batch K]` is a one-shot CLI command, not a daemon job
    (`internal/cli/wave.go`, `waveSpecAhead`). It reads `slicer plan-parallel`
-   and `slicer list` once; a slice placed in a wave or unplaced counts as
-   ready. Below N it drafts, applies and spec-checks the next K open, unheld,
+   and `slicer list` once; a slice placed in a wave counts as ready; an
+   unplaced one, for example with no Files, does not (S1457). Below N it
+   drafts, applies and spec-checks the next K open, unheld,
    unblocked slices that plan-parallel lists as unspecified, in list order,
    with the same calls as `ork spec draft --apply --check`, and notes each
    applied slice as not reviewed (`slicer note`; the note shows in `slicer show

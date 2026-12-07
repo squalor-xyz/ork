@@ -1850,7 +1850,7 @@ func TestWaveProjectArgumentFollowsNWQ1(t *testing.T) {
 }
 
 // specAheadPlan is the plan-parallel answer of the spec-ahead tests: S1 in a
-// wave and S2 unplaced (2 ready); S3 to S7 unspecified, S5 also held.
+// wave and S2 unplaced (1 ready: S2 is unplaced); S3 to S7 unspecified, S5 also held.
 const specAheadPlan = `{"width":2,"waves":[{"wave":1,"items":[{"id":"S1","title":"One"}]}],"unplaced":[{"id":"S2","title":"Two","reason":"no_files"}],"blocked":[],"held":[{"id":"S5","title":"Five","flags":["hold"]}],"unspecified":[{"id":"S3","missing":["Why"]},{"id":"S4","missing":["Why"]},{"id":"S5","missing":["Why"]},{"id":"S6","missing":["Why"]},{"id":"S7","missing":["Why"]}]}`
 
 // specAheadList is the slicer list order: S6, S5, S3, S4; S7 has no slice file.
@@ -1935,9 +1935,9 @@ func TestWaveSpecAheadDraftsTheNextUnspecced(t *testing.T) {
 		}
 	}
 	for _, line := range []string{
-		"spec-ahead: p has 2 ready slices, buffer 4; drafting S6, S3\n",
+		"spec-ahead: p has 1 ready slices, buffer 4; drafting S6, S3\n",
 		"S6: ready\n", "S3: held\n",
-		"spec-ahead: 2 ready of buffer 4; drafted 2, ready 1, held 1, questions 0\n",
+		"spec-ahead: 1 ready of buffer 4; drafted 2, ready 1, held 1, questions 0\n",
 	} {
 		if !strings.Contains(out, line) {
 			t.Errorf("output lacks %q:\n%s", line, out)
@@ -1950,11 +1950,11 @@ func TestWaveSpecAheadDraftsTheNextUnspecced(t *testing.T) {
 
 func TestWaveSpecAheadSpendsNothingWhenTheBufferIsFull(t *testing.T) {
 	app, log, fake := specAheadApp(t, nil)
-	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "2")
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "1")
 	if code != ExitOK {
 		t.Fatalf("exit %d: %s %s", code, out, errs)
 	}
-	if !strings.Contains(out, "2 ready") || !strings.Contains(out, "nothing to draft") {
+	if !strings.Contains(out, "1 ready") || !strings.Contains(out, "nothing to draft") {
 		t.Errorf("output: %s", out)
 	}
 	if got := specCalls(log); len(got) != 0 {
@@ -2042,11 +2042,26 @@ func TestSpecAheadPickRules(t *testing.T) {
 		t.Fatal(err)
 	}
 	ready, pick := specAheadPick(&plan, items, 1)
-	if ready != 3 || !reflect.DeepEqual(pick, []string{"U3"}) {
+	if ready != 2 || !reflect.DeepEqual(pick, []string{"U3"}) {
 		t.Errorf("batch 1: ready %d, pick %v", ready, pick)
 	}
 	if _, pick := specAheadPick(&plan, items, 5); !reflect.DeepEqual(pick, []string{"U3", "U5", "U6"}) {
 		t.Errorf("batch 5: pick %v", pick)
+	}
+}
+
+// TestSpecAheadCountsOnlyPlacedSlices verifies that only slices placed in
+// a wave count toward the buffer: unplaced, held and blocked do not.
+func TestSpecAheadCountsOnlyPlacedSlices(t *testing.T) {
+	var plan slicercli.ParallelPlan
+	const planJSON = `{"waves":[{"wave":1,"items":[{"id":"A"},{"id":"B"}]}],"unplaced":[{"id":"C","reason":"no_files"},{"id":"D"}],"blocked":[{"id":"U","waiting_on":["A"]}],"held":[{"id":"H","flags":["hold"]}],"unspecified":[]}`
+	if err := json.Unmarshal([]byte(planJSON), &plan); err != nil {
+		t.Fatal(err)
+	}
+	var items []slicercli.Item
+	ready, _ := specAheadPick(&plan, items, 5)
+	if ready != 2 {
+		t.Errorf("ready %d, want 2", ready)
 	}
 }
 
