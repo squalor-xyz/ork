@@ -14073,3 +14073,7 @@
 {"when": "2026-12-07T08:07:56Z", "item": "S1488", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T08:09:35Z", "item": "S1489", "action": "add", "from": "", "to": "open", "note": "Before starting a role, check that every reference path the slice names is readable under that role's hook"}
 {"when": "2026-12-07T08:09:35Z", "item": "S1489", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T08:17:25Z", "item": "S1487", "action": "note", "from": "", "to": "", "note": "2026-12-07 spec pass: held for adj 1029 (roles.cited-referen", "by": "Jon Robbins"}
+{"when": "2026-12-07T08:17:26Z", "item": "S1488", "action": "note", "from": "", "to": "", "note": "2026-12-07 spec pass: held for adj 1029 (roles.cited-referen", "by": "Jon Robbins"}
+{"when": "2026-12-07T08:17:26Z", "item": "S1489", "action": "note", "from": "", "to": "", "note": "2026-12-07 spec pass: held for adj 1029 (roles.cited-referen", "by": "Jon Robbins"}
+{"when": "2026-12-07T08:17:27Z", "item": "S1486", "action": "note", "from": "", "to": "", "note": "2026-12-07 spec pass: covered by S1481 (landed): a go test C", "by": "Jon Robbins"}
