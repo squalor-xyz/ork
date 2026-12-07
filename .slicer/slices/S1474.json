@@ -1,0 +1,39 @@
+{
+  "id": "S1474",
+  "title": "ork wave spec-ahead should not abandon a draft with 'spec draft failed: main moved during the spec check' when main moved only by tracking or landing commits that do not touch the drafted slice; re-read the slice and re-run the check once, or apply on the new main when the slice's own files are unchanged.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Claude (orchestrator) filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nork wave spec-ahead should not abandon a draft with 'spec draft failed: main moved during the spec check' when main moved only by tracking or landing commits that do not touch the drafted slice; re-read the slice and re-run the check once, or apply on the new main when the slice's own files are unchanged.\n\nEvidence: 2026-12-06 ~21:20 ET, first real use of ork wave spec-ahead ork --buffer 8 --batch 5 (S863): drafting S1084, S1087, S1092, S1094, S1095 failed twice with 'ork: spec draft failed: main moved during the spec check' (the second pass printed 'S1087: ready' and '0 of 5 sections applied' for a draft). A run of S1066 (ork-20261207-020840-94766bdb) was in its checks and moving main at the time."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

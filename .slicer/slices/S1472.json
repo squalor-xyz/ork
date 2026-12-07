@@ -1,0 +1,39 @@
+{
+  "id": "S1472",
+  "title": "do not list the compound project check as an allowed form when the permission check denies it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-021655-7a59ab93, project ork, item S1064:\n\ndo not list the compound project check as an allowed form when the permission check denies it\n\nEvidence: brief allowed Bash(go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"*) and the call was denied with \"Quoted text in this command can't be checked before it runs\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

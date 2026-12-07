@@ -13981,3 +13981,9 @@
 {"when": "2026-12-07T02:23:11Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-07T02:25:42Z", "item": "S1087", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-07T02:27:17Z", "item": "S1084", "action": "retire", "from": "open", "to": "retired", "note": "Cloud Grok ends 2026-12-09 and leaves reviewer and gate rows; one brief sentence is not worth a run (spec-ahead check 2026-12-06, recommendation taken)"}
+{"when": "2026-12-07T02:28:47Z", "item": "S1472", "action": "add", "from": "", "to": "open", "note": "do not list the compound project check as an allowed form when the permission check denies it"}
+{"when": "2026-12-07T02:28:47Z", "item": "S1472", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T02:28:48Z", "item": "S1473", "action": "add", "from": "", "to": "open", "note": "check the Files anchors moved note against the symbol resolution before printing it"}
+{"when": "2026-12-07T02:28:48Z", "item": "S1473", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T02:29:28Z", "item": "S1474", "action": "add", "from": "", "to": "open", "note": "ork wave spec-ahead should not abandon a draft with 'spec draft failed: main moved during the spec check' when main moved only by tracking or landing commits that do not touch the drafted slice; re-read the slice and re-run the check once, or apply on the new main when the slice's own files are unchanged."}
+{"when": "2026-12-07T02:29:28Z", "item": "S1474", "action": "promote", "from": "", "to": "", "note": ""}
