@@ -1,0 +1,39 @@
+{
+  "id": "S1481",
+  "title": "fail a Check whose go test -run subtest pattern selects no subtest",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S30, project slicer-go, item S30:\n\nfail a Check whose go test -run subtest pattern selects no subtest\n\nEvidence: S30's TestParity/merge would pass with no merge scenario if the files sat in parity/scenarios/merge/, which parity/harness.go does not load"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

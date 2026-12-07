@@ -14010,3 +14010,7 @@
 {"when": "2026-12-07T03:25:31Z", "item": "S1478", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T04:52:47Z", "item": "S1479", "action": "add", "from": "", "to": "open", "note": "set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it"}
 {"when": "2026-12-07T04:52:47Z", "item": "S1479", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T04:58:26Z", "item": "S1480", "action": "add", "from": "", "to": "open", "note": "run the checks on a trial merge of the current main before asking the owner to approve"}
+{"when": "2026-12-07T04:58:27Z", "item": "S1480", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T05:12:48Z", "item": "S1481", "action": "add", "from": "", "to": "open", "note": "fail a Check whose go test -run subtest pattern selects no subtest"}
+{"when": "2026-12-07T05:12:48Z", "item": "S1481", "action": "promote", "from": "", "to": "", "note": ""}
