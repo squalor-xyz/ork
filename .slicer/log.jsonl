@@ -13980,3 +13980,4 @@
 {"when": "2026-12-07T02:23:11Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-07T02:23:11Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-07T02:25:42Z", "item": "S1087", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:27:17Z", "item": "S1084", "action": "retire", "from": "open", "to": "retired", "note": "Cloud Grok ends 2026-12-09 and leaves reviewer and gate rows; one brief sentence is not worth a run (spec-ahead check 2026-12-06, recommendation taken)"}

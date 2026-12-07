@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1471 items · — 291 · done 832 · retired 348
+1471 items · — 290 · done 832 · retired 349
 
 ## v1.4
 
@@ -89,7 +89,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 35 | [S1070](slices/S1070.md) | compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset |  | - |  | discovered from S1063 | — |
 | 36 | [S1071](slices/S1071.md) | the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role |  | - |  | discovered from S1057 | — |
 | 37 | [S1083](slices/S1083.md) | Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report. |  | - |  | Covered by S1080: the gate case in the title is fixed and tested (spec-ahead check 2026-12-06, recommendation taken) · discovered from S1080 | retired |
-| 38 | [S1084](slices/S1084.md) | Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run. |  | - |  | discovered from S1075 | — |
+| 38 | [S1084](slices/S1084.md) | Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run. |  | - |  | Cloud Grok ends 2026-12-09 and leaves reviewer and gate rows; one brief sentence is not worth a run (spec-ahead check 2026-12-06, recommendation taken) · discovered from S1075 | retired |
 | 39 | [S1086](slices/S1086.md) | let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses |  | - |  | duplicate of S1090 (both ask spec check to run the project's own CLI with --help; S1090 is the general form); kept S1090, adj 918 | retired |
 | 40 | [S1087](slices/S1087.md) | when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly) |  | - |  | discovered from S964 | — |
 | 41 | [S1090](slices/S1090.md) | allow read-only `--help` runs of the project's own CLI in spec-check sessions, so a role can confirm a cited subcommand's flags | M | - |  |  | done |
