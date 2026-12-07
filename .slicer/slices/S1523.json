@@ -1,0 +1,39 @@
+{
+  "id": "S1523",
+  "title": "do not report a file as marked (new) when the mark follows a backticked symbol in its note",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1503, project ork, item S1503:\n\ndo not report a file as marked (new) when the mark follows a backticked symbol in its note\n\nEvidence: internal/engine/newfilesexist.go matches (new) anywhere after the path, so S1503's slotUseLocked (new) and HeldLocal (new) flagged runs.go and vendors.go"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
