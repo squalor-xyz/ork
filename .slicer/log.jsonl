@@ -13947,3 +13947,16 @@
 {"when": "2026-12-06T23:35:22Z", "item": "S1464", "action": "note", "from": "", "to": "", "note": "Again 2026-12-06 18:35 ET: S1457 implementer round 3 ended o", "by": "Jon Robbins"}
 {"when": "2026-12-06T23:51:22Z", "item": "S1470", "action": "add", "from": "", "to": "open", "note": "allow the project check command as listed in the brief, or drop it from the allowed forms"}
 {"when": "2026-12-06T23:51:23Z", "item": "S1470", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T02:00:44Z", "item": "S1066", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T02:00:44Z", "item": "S1066", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T02:00:44Z", "item": "S1066", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T02:00:45Z", "item": "S1066", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T02:00:45Z", "item": "S1066", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T02:01:20Z", "item": "S1066", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:04:27Z", "item": "S1070", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T02:04:28Z", "item": "S1070", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T02:04:28Z", "item": "S1070", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T02:04:28Z", "item": "S1070", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T02:04:29Z", "item": "S1070", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T02:05:05Z", "item": "S1070", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:08:02Z", "item": "S1083", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1080: the gate case in the title is fixed and tested (spec-ahead check 2026-12-06, recommendation taken)"}
