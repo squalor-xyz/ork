@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1564,
+  "next_id": 1565,
   "preamble": "",
   "passes": [
     {
@@ -71287,6 +71287,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1564",
+      "title": "allow the brief's own check line to run for roles, or give the three parts in the brief",
+      "short_title": "allow the brief's own check line to run for roles, or give the three parts in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1505",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3c00d150",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
