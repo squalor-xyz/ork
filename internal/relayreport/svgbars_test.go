@@ -202,6 +202,74 @@ func TestBarChartPeakShortened(t *testing.T) {
 	}
 }
 
+func TestBarChartCategories(t *testing.T) {
+	svg := string(barChart{Categories: []string{"0", "1", "2"}, Series: []barSeries{{Name: "runs", Values: []int{1, 0, 2}}}}.SVG())
+	if got, want := barRects(svg), []string{
+		"p0 81.6 66 156.8 54 runs: 1, 0",
+		"p0 529.6 12 156.8 108 runs: 2, 2",
+	}; !reflect.DeepEqual(got, want) {
+		t.Errorf("rects = %q, want %q", got, want)
+	}
+	if got, want := barTexts(svg), []string{
+		"44 120 end 0",
+		"44 16 end 2",
+		"160 63 middle 1",
+		"608 9 middle 2",
+		"160 146 middle 0",
+		"384 146 middle 1",
+		"608 146 middle 2",
+	}; !reflect.DeepEqual(got, want) {
+		t.Errorf("texts = %q, want %q", got, want)
+	}
+
+	// A category that looks like a day is not read as one.
+	svg = string(barChart{Categories: []string{"2026-12-07", "<b>"}, Series: []barSeries{{Name: "runs", Values: []int{1, 1}}}}.SVG())
+	if got, want := barTexts(svg)[4:], []string{"216 146 middle 2026-12-07", "552 146 middle &lt;b&gt;"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("labels = %q, want %q", got, want)
+	}
+	for _, want := range []string{"<title>runs: 1, 2026-12-07</title>", "<title>runs: 1, &lt;b&gt;</title>"} {
+		if !strings.Contains(svg, want) {
+			t.Errorf("svg lacks %q:\n%s", want, svg)
+		}
+	}
+}
+
+func TestBarChartSuffix(t *testing.T) {
+	svg := string(barChart{Suffix: "%", Categories: []string{"local", "cloud"}, Series: []barSeries{{Name: "OK", Values: []int{26, 79}}}}.SVG())
+	var titles []string
+	for _, m := range regexp.MustCompile(`<title>([^<]*)</title>`).FindAllStringSubmatch(svg, -1) {
+		titles = append(titles, m[1])
+	}
+	if want := []string{"OK: 26%, local", "OK: 79%, cloud"}; !reflect.DeepEqual(titles, want) {
+		t.Errorf("titles = %q, want %q", titles, want)
+	}
+	// The y axis stays a bare count; the totals carry the suffix.
+	texts := barTexts(svg)
+	for i := range texts {
+		texts[i] = strings.SplitN(texts[i], " ", 4)[3]
+	}
+	if want := []string{"0", "79", "26%", "79%", "local", "cloud"}; !reflect.DeepEqual(texts, want) {
+		t.Errorf("texts = %q, want %q", texts, want)
+	}
+}
+
+func TestMeterRows(t *testing.T) {
+	// The track's title is the bar's: every bar says its value.
+	row := func(label string, n, width int) string {
+		return fmt.Sprintf(`<div class="meter"><span class="meter-label">%s</span><span class="meter-n">%d</span><span class="meter-track" title="%d"><span class="meter-bar" style="width:%d%%"></span></span></div>`, label, n, n, width)
+	}
+	if got, want := string(meterRows([]meterItem{{Label: "a -> b", N: 5}, {Label: "c -> d", N: 4}})), row("a -&gt; b", 5, 100)+row("c -&gt; d", 4, 80); got != want {
+		t.Errorf("rows = %q, want %q", got, want)
+	}
+	// The largest count need not come first; 12.5% rounds to 13.
+	if got, want := string(meterRows([]meterItem{{Label: "<b>", N: 1}, {Label: "x", N: 8}})), row("&lt;b&gt;", 1, 13)+row("x", 8, 100); got != want {
+		t.Errorf("rows = %q, want %q", got, want)
+	}
+	if got := meterRows(nil); got != "" {
+		t.Errorf("rows of nothing = %q, want none", got)
+	}
+}
+
 func TestBarChartHeight(t *testing.T) {
 	svg := string(barChart{Height: 200, Days: []string{"2026-12-01"}, Series: []barSeries{{Name: "alpha", Values: []int{1}}}}.SVG())
 	for _, want := range []string{`viewBox="0 0 720 200"`, `x1="48" y1="170" x2="720" y2="170"`, `x1="48" y1="8" x2="48" y2="170"`} {

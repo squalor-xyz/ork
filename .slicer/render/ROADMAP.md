@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1547 items · — 341 · done 848 · retired 358
+1547 items · — 340 · done 849 · retired 358
 
 ## v1.4
 
@@ -498,7 +498,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 444 | [S1498](slices/S1498.md) | Relay report pages drop report-data and show What is left as counts and the first 10 | M | 2 |  |  | done |
 | 445 | [S1499](slices/S1499.md) | Relay report branding to adj 945, logo on both dashboard pages, drop the stale S916 line | M | 2 |  |  | done |
 | 446 | [S1500](slices/S1500.md) | Phone layout for the dashboard and relay report pages | M | 2 |  |  | — |
-| 447 | [S1501](slices/S1501.md) | Relay report charts: runs per day, rounds per run, local trial, fallback paths | M | 2 |  |  | — |
+| 447 | [S1501](slices/S1501.md) | Relay report charts: runs per day, rounds per run, local trial, fallback paths | M | 2 |  |  | done |
 | 448 | [S1502](slices/S1502.md) | Vendor failure-window strip on both dashboard pages | S | 1 |  |  | — |
 | 449 | [S1503](slices/S1503.md) | Cap meter: cloud and local slots in daemon status and on the all-projects pages | M | 2 |  |  | done |
 | 450 | [S1504](slices/S1504.md) | Release burndown on the relay report, counted back from slicer log | M | 2 |  |  | — |

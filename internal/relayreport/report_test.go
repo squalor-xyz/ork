@@ -61,7 +61,7 @@ func TestReportHTMLShowsRunSections(t *testing.T) {
 		t.Fatal(err)
 	}
 	page := string(b)
-	for _, want := range []string{"Title S1", "out_of_credits", "codex/gpt-x -&gt; claude/opus-y: 1", "1 rounds; 1 first failed; 1 fell back (100.0%)", "<th>cloud</th>"} {
+	for _, want := range []string{"Title S1", "out_of_credits", `<span class="meter-label">codex/gpt-x -&gt; claude/opus-y</span><span class="meter-n">1</span>`, "1 rounds; 1 first failed; 1 fell back (100.0%)", "<th>cloud</th>"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("visible page missing %q", want)
 		}
@@ -790,6 +790,260 @@ func TestReportHTMLShowsTopTenHardRows(t *testing.T) {
 	}
 	if !strings.Contains(section, "The 10 slices with the most fix rounds, summed across their ended runs. The data file holds every slice.") {
 		t.Error("caption does not describe the top 10")
+	}
+}
+
+// chartSections returns the section under heading on each of the three forms
+// of the relay report page of r, by form.
+func chartSections(t *testing.T, r Report, heading string) map[string]string {
+	t.Helper()
+	sections := map[string]string{}
+	for name, render := range map[string]func(Report) ([]byte, error){"refreshing": renderReportHTML, "live": LivePage, "static": StaticPage} {
+		b, err := render(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sections[name] = liveSection(string(b), heading)
+	}
+	return sections
+}
+
+// barParts returns each rect of svg as "CLASS TITLE".
+func barParts(svg string) []string {
+	var parts []string
+	for _, rect := range barRects(svg) {
+		// CLASS x y width height TITLE
+		f := strings.SplitN(rect, " ", 6)
+		parts = append(parts, f[0]+" "+f[5])
+	}
+	return parts
+}
+
+func TestReportRunsPerDayChart(t *testing.T) {
+	// 21 calendar days from 11-12 with no run on 11-22: 20 day rows. The
+	// newest 14 days are 11-19 to 12-02.
+	first := time.Date(2026, 11, 12, 10, 0, 0, 0, time.UTC)
+	stats := &slicercli.RelayReportStats{}
+	run := func(offset int, outcome string) {
+		stats.PerRun = append(stats.PerRun, slicercli.RelayRunStats{ID: fmt.Sprintf("r%d", len(stats.PerRun)), Outcome: outcome, EndedAt: first.AddDate(0, 0, offset).Format(time.RFC3339)})
+	}
+	for offset := range 21 {
+		switch offset {
+		case 10: // 11-22
+		case 8: // 11-20
+			run(offset, "fail")
+		case 20: // 12-02
+			run(offset, "pass")
+			run(offset, "pass")
+			run(offset, "stopped")
+		default:
+			run(offset, "pass")
+		}
+	}
+	r := Build("p", "", "", stats, nil, nil, reportClock)
+	days := 0
+	for _, row := range r.Rows {
+		if row["kind"] == "day" {
+			days++
+		}
+	}
+	if days != 20 {
+		t.Fatalf("%d day rows, want 20", days)
+	}
+	want := []string{"p0 committed: 1, 11-19", "p1 other: 1, 11-20", "p0 committed: 1, 11-21"}
+	for _, day := range []string{"11-23", "11-24", "11-25", "11-26", "11-27", "11-28", "11-29", "11-30", "12-01"} {
+		want = append(want, "p0 committed: 1, "+day)
+	}
+	want = append(want, "p0 committed: 2, 12-02", "p1 other: 1, 12-02")
+	for name, s := range chartSections(t, r, "Runs per day") {
+		if n := strings.Count(s, "<svg"); n != 1 || !strings.Contains(s, `role="img" aria-label="Runs per day, committed and other">`) {
+			t.Errorf("%s: section has %d svg, want the one runs chart: %s", name, n, s)
+		}
+		if got := barParts(s); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: bar parts = %q, want %q", name, got, want)
+		}
+		texts := barTexts(s)
+		for _, label := range []string{"48 146 start 11-19", "720 146 end 12-02"} {
+			if !slices.Contains(texts, label) {
+				t.Errorf("%s: texts %q lack %q", name, texts, label)
+			}
+		}
+		if legend := `<span><span class="swatch p0"></span>committed </span><span><span class="swatch p1"></span>other </span>`; !strings.Contains(s, legend) {
+			t.Errorf("%s: legend missing: %s", name, s)
+		}
+		if strings.Contains(s, "<table") {
+			t.Errorf("%s: section keeps a table", name)
+		}
+		if !strings.Contains(s, "Committed counts outcome pass; other counts every other outcome.") {
+			t.Errorf("%s: section lost its note", name)
+		}
+	}
+
+	// A history younger than 14 days keeps the 14 slots, with the older
+	// ones empty.
+	young := Build("p", "", "", &slicercli.RelayReportStats{PerRun: stats.PerRun[len(stats.PerRun)-3:]}, nil, nil, reportClock)
+	for name, s := range chartSections(t, young, "Runs per day") {
+		if got, want := barParts(s), []string{"p0 committed: 2, 12-02", "p1 other: 1, 12-02"}; !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: one day: bar parts = %q, want %q", name, got, want)
+		}
+		if texts := barTexts(s); !slices.Contains(texts, "48 146 start 11-19") {
+			t.Errorf("%s: one day: texts %q do not start 13 days before it", name, texts)
+		}
+	}
+}
+
+func TestReportRoundsChart(t *testing.T) {
+	stats := &slicercli.RelayReportStats{}
+	for _, n := range []int{3, 1, 0, 1, 3, 1} {
+		stats.PerRun = append(stats.PerRun, slicercli.RelayRunStats{ID: fmt.Sprintf("r%d", len(stats.PerRun)), Outcome: "pass", ImplementerRounds: n})
+	}
+	for name, s := range chartSections(t, Build("p", "", "", stats, nil, nil, reportClock), "Rounds per run") {
+		if n := strings.Count(s, "<svg"); n != 1 || !strings.Contains(s, `role="img" aria-label="Runs by implementer round count">`) {
+			t.Errorf("%s: section has %d svg, want the one rounds chart: %s", name, n, s)
+		}
+		if got, want := barParts(s), []string{"p0 runs: 1, 0", "p0 runs: 3, 1", "p0 runs: 2, 3"}; !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: bar parts = %q, want %q", name, got, want)
+		}
+		var labels []string
+		for _, text := range barTexts(s) {
+			if f := strings.SplitN(text, " ", 4); f[1] == "146" {
+				labels = append(labels, f[3])
+			}
+		}
+		if want := []string{"0", "1", "3"}; !reflect.DeepEqual(labels, want) {
+			t.Errorf("%s: labels = %q, want %q", name, labels, want)
+		}
+		if strings.Contains(s, "<table") {
+			t.Errorf("%s: section keeps a table", name)
+		}
+		if !strings.Contains(s, "Ended runs grouped by implementer round count, including zero.") {
+			t.Errorf("%s: section lost its note", name)
+		}
+	}
+}
+
+func TestReportTrialCharts(t *testing.T) {
+	report := func(local, cloud map[string]any) Report {
+		r := Report{Version: 1, Project: "p", GeneratedAt: "2026-12-03T12:00:00Z"}
+		for _, row := range []map[string]any{local, cloud} {
+			row["kind"] = "trial"
+			r.Rows = append(r.Rows, row)
+		}
+		return r
+	}
+	charts := func(t *testing.T, name, s string) (string, string) {
+		t.Helper()
+		ok := strings.Index(s, `<div class="label">OK share of implementer attempts</div><svg `)
+		landed := strings.Index(s, `<div class="label">Landed share of runs</div><svg `)
+		table := strings.Index(s, "<table>")
+		if ok < 0 || landed < ok || table < landed {
+			t.Fatalf("%s: want the OK chart, the landed chart, then the table: %s", name, s)
+		}
+		if n := strings.Count(s, "<svg"); n != 2 {
+			t.Errorf("%s: section has %d svg, want 2", name, n)
+		}
+		return s[ok:landed], s[landed:table]
+	}
+	check := func(t *testing.T, name, svg, label string, parts, texts []string) {
+		t.Helper()
+		if !strings.Contains(svg, `role="img" aria-label="`+label+`">`) {
+			t.Errorf("%s: chart is not labelled %q: %s", name, label, svg)
+		}
+		if got := barParts(svg); !reflect.DeepEqual(got, parts) {
+			t.Errorf("%s: %s: bar parts = %q, want %q", name, label, got, parts)
+		}
+		var got []string
+		for _, text := range barTexts(svg) {
+			// The y axis texts are anchored "end".
+			if f := strings.SplitN(text, " ", 4); f[2] == "middle" {
+				got = append(got, f[3])
+			}
+		}
+		if !reflect.DeepEqual(got, texts) {
+			t.Errorf("%s: %s: totals and labels = %q, want %q", name, label, got, texts)
+		}
+	}
+
+	r := report(
+		map[string]any{"side": "local", "runs": 23, "landed": 2, "ok_pct": 25.6},
+		map[string]any{"side": "cloud", "runs": 69, "landed": 66, "ok_pct": 79.4})
+	for name, s := range chartSections(t, r, "Local trial") {
+		ok, landed := charts(t, name, s)
+		check(t, name, ok, "OK share of implementer attempts", []string{"p0 OK: 26%, local", "p0 OK: 79%, cloud"}, []string{"26%", "79%", "local", "cloud"})
+		check(t, name, landed, "Landed share of runs", []string{"p0 landed: 9%, local", "p0 landed: 96%, cloud"}, []string{"9%", "96%", "local", "cloud"})
+		if !strings.Contains(s, "<tr><th>Runs</th><td>23</td><td>69</td></tr>") {
+			t.Errorf("%s: table lost its rows: %s", name, s)
+		}
+	}
+
+	// 1 of 8 is 12.5%, rounded half up; a side with no run has no share.
+	r = report(
+		map[string]any{"side": "local", "runs": 8, "landed": 1, "ok_pct": 12.5},
+		map[string]any{"side": "cloud", "runs": 0, "landed": 0, "ok_pct": 0.0})
+	for name, s := range chartSections(t, r, "Local trial") {
+		ok, landed := charts(t, name, s)
+		check(t, name, ok, "OK share of implementer attempts", []string{"p0 OK: 13%, local"}, []string{"13%", "local", "cloud"})
+		check(t, name, landed, "Landed share of runs", []string{"p0 landed: 13%, local"}, []string{"13%", "local", "cloud"})
+	}
+}
+
+func TestReportFallbackMeters(t *testing.T) {
+	report := func(paths string) Report {
+		return Report{Version: 1, Project: "p", GeneratedAt: "2026-12-03T12:00:00Z", Rows: []map[string]any{
+			{"kind": "fallback", "rounds": 9, "first_failed": 8, "fell_back": 7, "pct": 77.8, "paths": paths},
+		}}
+	}
+	const summary = "<p>9 rounds; 8 first failed; 7 fell back (77.8%).</p>"
+	meter := func(label string, n, width int) string {
+		return fmt.Sprintf(`<div class="meter"><span class="meter-label">%s</span><span class="meter-n">%d</span><span class="meter-track" title="%d"><span class="meter-bar" style="width:%d%%"></span></span></div>`, label, n, n, width)
+	}
+	// The row's paths are smallest first, so the page has to order them.
+	r := report(`[{"path":"c/d -> e/f","n":2},{"path":"a/b -> c/d","n":5}]`)
+	for name, s := range chartSections(t, r, "Fallback") {
+		if want := summary + meter("a/b -&gt; c/d", 5, 100) + meter("c/d -&gt; e/f", 2, 40); !strings.HasSuffix(s, want) {
+			t.Errorf("%s: section does not end with %q: %s", name, want, s)
+		}
+		if strings.Contains(s, "<ul>") || strings.Contains(s, "No fallbacks.") {
+			t.Errorf("%s: section keeps the list or says there is none: %s", name, s)
+		}
+	}
+	for name, s := range chartSections(t, report("[]"), "Fallback") {
+		if !strings.HasSuffix(s, summary+"<p>No fallbacks.</p>") {
+			t.Errorf("%s: empty section does not say there is none: %s", name, s)
+		}
+	}
+}
+
+// A chart is drawn 720 units wide with 10 unit text, so in one grid column its
+// labels are too small to read: each section holding one spans the grid.
+func TestReportChartSectionsAreWide(t *testing.T) {
+	for name, page := range relayPages(t) {
+		for _, heading := range []string{"Rounds per run", "Runs per day", "Local trial"} {
+			if want := `<section class="wide"><h2>` + heading + `</h2>`; !strings.Contains(page, want) {
+				t.Errorf("%s page lacks %q", name, want)
+			}
+		}
+	}
+}
+
+// The charts take their size, fills and meters from the page CSS.
+func TestReportChartStyles(t *testing.T) {
+	wants := []string{
+		"svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10px}.axis{stroke:var(--surface2)}",
+		".swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 12px;vertical-align:-1px}",
+		".meter{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0}",
+		".meter-track{grid-column:1/-1;height:8px;background:var(--surface2);border-radius:4px}",
+		".meter-bar{display:block;height:8px;background:var(--teal);border-radius:4px}",
+	}
+	for i, color := range dashboardSeries {
+		wants = append(wants, fmt.Sprintf("--p%d:%s;", i, color), fmt.Sprintf(".p%d{fill:var(--p%d);background:var(--p%d)}", i, i, i))
+	}
+	for name, page := range relayPages(t) {
+		for _, want := range wants {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s page lacks %q", name, want)
+			}
+		}
 	}
 }
 

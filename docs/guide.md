@@ -1447,7 +1447,12 @@ First-pass rate counts passing runs with at least one implementer round and
 zero fix rounds over passing runs with at least one implementer round. Its
 denominator is `first_pass_runs`. Rounds group by implementer round count.
 Days use UTC end dates: committed counts pass outcomes and other counts
-every other outcome. Hard rows sum runs and fix rounds per slice. The page
+every other outcome. *Proposed (S1501):* with the inline SVG charts of
+adj 946 and 947, and no script, the page draws Runs per day (the newest 14
+days, committed and other stacked) and Rounds per run as bar charts, Local
+trial as OK-share and landed-share charts above its table, and Fallback paths
+as bars, largest first; the data file is unchanged. Hard rows sum runs and
+fix rounds per slice. The page
 shows the 10 slices with the most fix rounds; the data file keeps every slice.
 Absent per-run measurements remain zero. Live counters, reviewer runs, UI
 runs and tokens stay zero. Model rows are deferred to S916; the summary
