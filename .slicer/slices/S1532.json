@@ -1,0 +1,43 @@
+{
+  "id": "S1532",
+  "title": "Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs  (adj 1042)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs above size S; a well-specified S/1 slice is always slivered. Today the carve (internal/engine/carve.go, S359) runs only for local implementers above size S. Decided by Jon (adj 1042, role-matrix review 2026-12-07); unspecced."
+    }
+  ],
+  "notes": []
+}
