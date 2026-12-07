@@ -1,0 +1,43 @@
+{
+  "id": "S1555",
+  "title": "Reuse an unchanged go test result at landing instead of rerunning the suite",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "A landed run runs `go test ./...` three times, about 105 s each: the round check, the slice check and the landing check (see run ork-20261207-191702-a540c5c9, logs checks-2.log, slice-checks-2-5.log, land-slice-checks-2-5.log). When the worktree tree hash and the check command are unchanged since a green result, ork reuses that result and records it as reused. Any change in the tree, the command or the base reruns it. Local time, not cloud tokens. Owner approved the filing on 2026-12-07."
+    }
+  ],
+  "notes": []
+}

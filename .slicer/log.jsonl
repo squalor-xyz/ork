@@ -14432,3 +14432,15 @@
 {"when": "2026-12-07T20:41:24Z", "item": "S1550", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T20:43:57Z", "item": "S1551", "action": "add", "from": "", "to": "open", "note": "let ork show accept a report name without its .md suffix"}
 {"when": "2026-12-07T20:43:57Z", "item": "S1551", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:48Z", "item": "S1552", "action": "add", "from": "", "to": "open", "note": "Gate passes in code on a clean first round; cheaper gate model after a fix round (adj: owner 2026-12-07)"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1552", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:48Z", "item": "S1552", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1553", "action": "add", "from": "", "to": "open", "note": "Stop spending an implementer round on a missing changelog entry"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1553", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:48Z", "item": "S1553", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1554", "action": "add", "from": "", "to": "open", "note": "Check what the stats line fix rounds with no fix finding counts"}
+{"when": "2026-12-07T20:47:48Z", "item": "S1554", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:48Z", "item": "S1554", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:47:49Z", "item": "S1555", "action": "add", "from": "", "to": "open", "note": "Reuse an unchanged go test result at landing instead of rerunning the suite"}
+{"when": "2026-12-07T20:47:49Z", "item": "S1555", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:47:49Z", "item": "S1555", "action": "edit", "from": "", "to": "", "note": "Goal"}

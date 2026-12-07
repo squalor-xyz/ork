@@ -1,0 +1,43 @@
+{
+  "id": "S1552",
+  "title": "Gate passes in code on a clean first round; cheaper gate model after a fix round (adj: owner 2026-12-07)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Since Dec 1, 83 of 90 gate verdicts were PASS and 34 gates ran on a clean first pass (reviewer and UI pass reported no findings, ork checks green). Owner approved on 2026-12-07: when round 1 is clean, ork records the gate PASS itself with no model call, in `internal/engine/states.go` (`gate`). Keep the gate model call when the slice has a human check or an owner fix request. After a fix round the gate stays a model call, and its matrix row may drop to sonnet low or haiku (decide in the spec; record the choice in adj). Show the deterministic pass on the card and in stats so the saving can be counted."
+    }
+  ],
+  "notes": []
+}
