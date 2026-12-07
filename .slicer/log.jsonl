@@ -14008,3 +14008,5 @@
 {"when": "2026-12-07T03:23:29Z", "item": "S1477", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T03:25:31Z", "item": "S1478", "action": "add", "from": "", "to": "open", "note": "render after adding a slice note during a run, so the implementer's slicer check does not start stale"}
 {"when": "2026-12-07T03:25:31Z", "item": "S1478", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T04:52:47Z", "item": "S1479", "action": "add", "from": "", "to": "open", "note": "set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it"}
+{"when": "2026-12-07T04:52:47Z", "item": "S1479", "action": "promote", "from": "", "to": "", "note": ""}
