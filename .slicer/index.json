@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1491,
+  "next_id": 1492,
   "preamble": "",
   "passes": [
     {
@@ -68901,6 +68901,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-e7b26609",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1491",
+      "title": "let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied",
+      "short_title": "let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1487",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-78f5e027",
         "pass": "v1.4",
         "group": "",
         "reason": "",
