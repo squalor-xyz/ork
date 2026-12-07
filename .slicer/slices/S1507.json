@@ -1,0 +1,39 @@
+{
+  "id": "S1507",
+  "title": "grep: deny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on Grep in ork run ork-20261207-122142-ab243104, project slicer-go, item S36:\n\ndeny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions\n\nEvidence: a glob-only search printed generated renders"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

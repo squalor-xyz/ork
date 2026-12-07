@@ -14216,3 +14216,9 @@
 {"when": "2026-12-07T12:58:53Z", "item": "S1506", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-07T12:58:53Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-07T12:58:53Z", "item": "S1505", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T13:19:55Z", "item": "S1507", "action": "add", "from": "", "to": "open", "note": "grep: deny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions"}
+{"when": "2026-12-07T13:19:55Z", "item": "S1507", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T13:30:21Z", "item": "S1508", "action": "add", "from": "", "to": "open", "note": "list a slice's out-of-worktree references as allowed read-only paths in the brief, or stage them as it does for implementers"}
+{"when": "2026-12-07T13:30:22Z", "item": "S1508", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T13:31:41Z", "item": "S1509", "action": "add", "from": "", "to": "open", "note": "at launch, grant read access to reference paths a slice names outside the worktree, or refuse to start the round"}
+{"when": "2026-12-07T13:31:41Z", "item": "S1509", "action": "promote", "from": "", "to": "", "note": ""}
