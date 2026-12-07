@@ -2,13 +2,17 @@
 {
   "id": 1029,
   "title": "How should a role reach the out-of-worktree reference paths a slice cites (S1487, S1488, S1489)?",
-  "status": "open",
+  "status": "decided",
   "key": "roles.cited-reference-paths",
   "tags": [
     "roles"
   ],
   "asked_by": "Claude (spec subagent)",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "AskUserQuestion answer in the ork orchestrator session, 2026-12-07 03:2x ET",
   "created": "2026-12-07",
+  "decided_at": "2026-12-07",
   "context": "Three ork slices filed 2026-12-07 from slicer-go runs: S1487 (S31 implementer: Read, Glob, ork api outline and the SLICER_PY_SRC parity Check on /home/jon/code/squalor-xyz/slicer denied; 'permit them or fail the run before the implementer starts'), S1488 (S37 cites ../slicer/docs/tui.md; the brief's Workspace limit allows only the worktree, temp dir and report path) and S1489 (check before a role starts that each cited path is readable under its hook). Older open slices ask the same: S1112, S1126, S1138, S1140, S1241. Today a role reads outside the worktree only in the run's refs dir (adj 959, a read-only --add-dir grant) filled from the project's fixed ref bundle (adj 1014, files by base name); the brief says the sandbox denies the originals (internal/engine/brief.go, Reference copies). ork itself runs Check lines at the gate outside the sandbox, so only in-round reads and in-round Check runs fail. A run-failing preflight alone would stop every slicer-go slice whose Check sets SLICER_PY_SRC to a directory, since the bundle holds only files.",
   "options": [
     {
@@ -31,6 +35,8 @@
     "label": "grant-cited",
     "reasoning": "Eight feedback slices ask for in-round reads or the slice's own Check; copies cannot run a Check that names the original directory, and a read-only grant is the same kind the owner approved in adj 959."
   },
+  "decision": "grant-cited",
+  "rationale": "Jon chose grant-cited (the recommendation) for how a role reaches out-of-worktree reference paths a slice cites.",
   "refs": [
     "S1487",
     "S1488",
@@ -45,6 +51,10 @@
     {
       "date": "2026-12-07",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-07",
+      "event": "decide"
     }
   ]
 }

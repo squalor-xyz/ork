@@ -14079,3 +14079,5 @@
 {"when": "2026-12-07T08:17:27Z", "item": "S1486", "action": "note", "from": "", "to": "", "note": "2026-12-07 spec pass: covered by S1481 (landed): a go test C", "by": "Jon Robbins"}
 {"when": "2026-12-07T08:17:39Z", "item": "S1486", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1481 (landed 2026-12-07): a go test -run Check row (including TestParity/NAME) that selects no test now fails at the gate."}
 {"when": "2026-12-07T08:17:40Z", "item": "S1247", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1481 (landed 2026-12-07): a go test -run Check row (including TestParity/NAME) that selects no test now fails at the gate."}
+{"when": "2026-12-07T08:46:53Z", "item": "S1490", "action": "add", "from": "", "to": "open", "note": "allow go mod download and go mod tidy in the profile for slices that add dependencies"}
+{"when": "2026-12-07T08:46:53Z", "item": "S1490", "action": "promote", "from": "", "to": "", "note": ""}
