@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1550,
+  "next_id": 1551,
   "preamble": "",
   "passes": [
     {
@@ -70805,6 +70805,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1550",
+      "title": "list every cited adj number in Cited decisions, including later numbers in a list such as \"adj 926, 946, 947\"",
+      "short_title": "list every cited adj number in Cited decisions, including later numbers in a list such as \"adj 926, 946, 947\"",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1502",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-25e043dc",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
