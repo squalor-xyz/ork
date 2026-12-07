@@ -14033,3 +14033,5 @@
 {"when": "2026-12-07T06:09:28Z", "item": "S374", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S374):", "by": "Jon Robbins"}
 {"when": "2026-12-07T06:09:28Z", "item": "S374", "action": "note", "from": "", "to": "", "note": "Every cloud Grok row in the role matrix now follows a Claude", "by": "Jon Robbins"}
 {"when": "2026-12-07T06:09:29Z", "item": "S374", "action": "status", "from": "started", "to": "done", "note": "Every cloud Grok row in the role matrix now follows a Claude row, is marked retired 2026-12-09 and is pinned to grok-4.7, tests pin both what the owner mark skips and when a retired row still runs, and the guide and design say so.", "by": "Jon Robbins"}
+{"when": "2026-12-07T05:17:12Z", "item": "S1482", "action": "add", "from": "", "to": "open", "note": "cap \"Files changed after the spec\" to commit ids and short subjects of commits that touch the passages the slice names, or to the newest few with a count"}
+{"when": "2026-12-07T05:17:13Z", "item": "S1482", "action": "promote", "from": "", "to": "", "note": ""}
