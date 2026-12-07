@@ -105,6 +105,84 @@ func TestApprovalPolicyRefsDirAllowsReadsOnly(t *testing.T) {
 	}
 }
 
+// The paths a slice cites may be read, never changed (adj 1029): a cited file
+// itself and anything under a cited dir. A Bash word may name one only in a
+// command that is an exact allowlist entry.
+func TestApprovalPolicyCitedPathsAllowsReadsOnly(t *testing.T) {
+	root, dir, other, home := t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir()
+	t.Setenv("HOME", home)
+	under := filepath.Join(dir, "docs", "a.md")
+	file, sibling := filepath.Join(other, "f.md"), filepath.Join(other, "g.md")
+	secret := filepath.Join(home, ".ssh", "id_ed25519")
+	for _, path := range []string{under, file, sibling, secret} {
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("x\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exact := "SIB_SRC=" + dir + " go test ./x"
+	escape := filepath.Join(dir, "escape")
+	if err := os.Symlink(secret, escape); err != nil {
+		t.Fatal(err)
+	}
+	relative, err := filepath.Rel(root, under)
+	if err != nil {
+		t.Fatal(err)
+	}
+	allow := []string{"Read", "Grep", "Glob", "Edit", "Write", "Bash(cat *)", "Bash(" + exact + ")", "Bash(go test*)"}
+	input := func(key, value string) string { return `{"` + key + `":` + strconvQuote(value) + `}` }
+	type tc struct {
+		name, tool, input    string
+		local, cloud, reason string
+	}
+	read := func(name, tool, in string) tc { return tc{name, tool, in, "allow", DecisionDefer, ""} }
+	denied := func(name, tool, in, reason string) tc { return tc{name, tool, in, "deny", "deny", reason} }
+	cases := []tc{
+		read("read under the dir", "Read", input("file_path", under)),
+		read("read the file", "Read", input("file_path", file)),
+		read("grep the dir", "Grep", `{"pattern":"x","path":`+strconvQuote(dir)+`}`),
+		read("grep the file", "Grep", `{"pattern":"x","path":`+strconvQuote(file)+`}`),
+		read("glob path", "Glob", `{"pattern":"**/*.md","path":`+strconvQuote(dir)+`}`),
+		read("glob pattern", "Glob", input("pattern", dir+"/**/*.md")),
+		read("glob the file", "Glob", input("pattern", file)),
+		read("relative read under the dir", "Read", input("file_path", relative)),
+		denied("read a link out of the dir", "Read", input("file_path", escape), "outside worktree"),
+		denied("read beside the file", "Read", input("file_path", sibling), "outside worktree"),
+		denied("edit under the dir", "Edit", input("file_path", under), "outside worktree"),
+		denied("edit the file", "Edit", input("file_path", file), "outside worktree"),
+		denied("write under the dir", "Write", input("file_path", under), "outside worktree"),
+		denied("write the file", "Write", input("file_path", file), "outside worktree"),
+		denied("cat the file", "Bash", input("command", "cat "+file), "outside worktree"),
+		read("exact entry", "Bash", input("command", exact)),
+		denied("one more word", "Bash", input("command", exact+" -v"), "outside worktree"),
+		denied("read a secret", "Read", input("file_path", secret), "outside worktree"),
+		{"cat a home secret", "Bash", input("command", "cat ~/.ssh/id_ed25519"), "deny", DecisionDefer, ""},
+	}
+	for _, tc := range cases {
+		for _, paths := range []bool{false, true} {
+			want, mode := tc.local, "local"
+			if paths {
+				want, mode = tc.cloud, "cloud"
+			}
+			t.Run(mode+" "+tc.name, func(t *testing.T) {
+				p := ApprovalPolicy{Worktree: root, CitedPaths: []string{dir, file}, Allowlist: allow, PathsOnly: paths}
+				if tc.name == "cat a home secret" {
+					p.Allowlist = []string{"Read"}
+				}
+				got := p.Evaluate(ToolCall{ToolName: tc.tool, ToolInput: json.RawMessage(tc.input)})
+				if got.Decision != want || !strings.Contains(got.Reason, tc.reason) {
+					t.Fatalf("%+v, want %s with %q", got, want, tc.reason)
+				}
+				if tc.name == "cat a home secret" && !paths && got.Reason != homeReason {
+					t.Fatalf("%+v, want homeReason", got)
+				}
+			})
+		}
+	}
+}
+
 // refsAPIFixture builds a worktree, a refs dir with python-ref/ids.py, and a file
 // beside the refs dir (S1111, adj 988).
 func refsAPIFixture(t *testing.T) (root, refs, file, other string) {

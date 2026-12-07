@@ -461,6 +461,10 @@ func New(ctx context.Context, d Deps, cfg Config) (*Engine, error) {
 		}
 		bundle[path] = data
 	}
+	// The same holds for a path the slice cites that does not exist (adj 1029).
+	if err := CheckCitedPaths(ctx, d, cfg.Project.Path, cfg.Item, worktree); err != nil {
+		return nil, err
+	}
 	// A run directory that already exists means two runs drew the same suffix in
 	// the same second: draw a new suffix and try again (S654, adj 657).
 	var run *runrec.Run

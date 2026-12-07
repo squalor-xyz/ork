@@ -1991,6 +1991,46 @@ func TestClaudeCloudEnvHasNoBashCap(t *testing.T) {
 	}
 }
 
+// The round's cited paths reach the claude Spec and the approval policy (adj
+// 1029), on claude-local and on a cloud write role's path hook; a request
+// without them passes none.
+func TestClaudeRunnerPassesCitedPaths(t *testing.T) {
+	for _, vendor := range []string{"claude-local", "claude"} {
+		for _, cited := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s cited=%v", vendor, cited), func(t *testing.T) {
+				d, req := approvalRun(t)
+				req.Vendor = vendor
+				req.TempDir = t.TempDir()
+				var want []string
+				if cited {
+					want = []string{t.TempDir()}
+				}
+				req.CitedPaths = want
+				var spec claude.Spec
+				var policy claude.ApprovalPolicy
+				runner := claudeRunner{approval: d.prepareApproval, round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+					spec = s
+					words := strings.Fields(s.HookCommand)
+					token := strings.Trim(words[len(words)-1], "'")
+					d.runs.mu.Lock()
+					policy = d.runs.approvals[token].policy
+					d.runs.mu.Unlock()
+					return claude.Round{Class: claude.ClassOK}, nil
+				}}
+				if _, err := runner.Run(context.Background(), req); err != nil {
+					t.Fatal(err)
+				}
+				if !slices.Equal(spec.CitedPaths, want) {
+					t.Errorf("Spec.CitedPaths %q, want %q", spec.CitedPaths, want)
+				}
+				if !slices.Equal(policy.CitedPaths, want) {
+					t.Errorf("policy CitedPaths %q, want %q", policy.CitedPaths, want)
+				}
+			})
+		}
+	}
+}
+
 // S1111 (adj 988): a Claude round whose request has a refs dir gets ORK_REFS_DIR
 // set to it, for a cloud and a local role; a round without one gets no entry.
 func TestClaudeRoundEnvNamesRefsDir(t *testing.T) {

@@ -4,6 +4,7 @@ package claude
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -72,6 +73,7 @@ func EditRules(dir string) []string {
 //	   [--system-prompt-file F --tools a,b [--disable-slash-commands]]   (claude-local only)
 //	   [--disallowedTools a,b [--disable-slash-commands]]                (cloud Claude)
 //	   [--add-dir TMPDIR] [--add-dir REFS]                 (REFS: read-only, adj 959)
+//	   [--add-dir CITED ...]                               (read-only, adj 1029)
 //	   (--allowedTools a,b --permission-prompts none |
 //	    --add-dir DIR --allowedTools a,b,Edit(//DIR/**),Write(//DIR/**) --permission-prompts none)
 //	   [--permission-mode manual --settings JSON]          (claude-local only)
@@ -173,6 +175,21 @@ func (s Spec) Args() ([]string, error) {
 			return nil, errors.New("claude: refs directory is not an absolute clean path")
 		}
 		args = append(args, "--add-dir", s.RefsDir)
+	}
+	// The paths the slice cites (adj 1029), read-only like the refs dir. A
+	// cited file grants its parent (adj 1030 bounds which parents may be).
+	var citedDirs []string
+	for _, path := range s.CitedPaths {
+		if !filepath.IsAbs(path) || filepath.Clean(path) != path {
+			return nil, errors.New("claude: cited path is not an absolute clean path")
+		}
+		if info, err := os.Stat(path); err == nil && !info.IsDir() {
+			path = filepath.Dir(path)
+		}
+		if !slices.Contains(citedDirs, path) {
+			citedDirs = append(citedDirs, path)
+			args = append(args, "--add-dir", path)
+		}
 	}
 	allow := s.Allowlist
 	if s.ReadOnly && s.WriteDir != "" {

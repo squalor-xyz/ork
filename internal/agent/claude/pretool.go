@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -47,6 +48,10 @@ type ApprovalPolicy struct {
 	// Read, Grep and Glob may name a path under it; every other use of such a
 	// path is still outside the worktree.
 	RefsDir string
+	// CitedPaths are the files and dirs outside the worktree the slice cites
+	// (adj 1029). Read, Grep and Glob may name them; a Bash word may only in a
+	// command that is an exact Allowlist entry.
+	CitedPaths []string
 }
 
 const (
@@ -130,10 +135,11 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		return deny("invalid tool input: " + err.Error())
 	}
 	// A read tool may name a path under the run's reference copies (S1223,
-	// adj 959); contains stays unchanged, so nothing else may.
+	// adj 959) or one the slice cites (adj 1029); contains stays unchanged, so
+	// nothing else may, except as the Bash scan below says.
 	readTool := call.ToolName == "Read" || call.ToolName == "Grep" || call.ToolName == "Glob"
 	outside := func(path string) *Approval {
-		if path != "" && !p.contains(path) && !(readTool && p.inRefs(path)) {
+		if path != "" && !p.contains(path) && !(readTool && (p.inRefs(path) || p.inCited(path))) {
 			a := deny(fmt.Sprintf("path %q is outside worktree %s and its permitted directories", path, p.Worktree))
 			return &a
 		}
@@ -163,6 +169,9 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		// path under the run's refs dir; no other command or subcommand may.
 		apiRead := operators == "" && len(tokens) >= 3 && tokens[0].text == "ork" && tokens[1].text == "api" &&
 			(tokens[2].text == "outline" || tokens[2].text == "sym" || tokens[2].text == "refs")
+		// adj 1029: only a command the allowlist holds word for word, such as an
+		// admitted Check line, may name a cited path.
+		exact := slices.Contains(p.Allowlist, "Bash("+in.Command+")")
 		for _, word := range tokens {
 			expansion = expansion || word.expansion
 			token := word.text
@@ -173,7 +182,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 				path = after
 			}
 			if filepath.IsAbs(path) || strings.Contains(strings.ReplaceAll(path, "...", ""), "..") {
-				if !p.contains(path) && !(apiRead && p.inRefs(path)) {
+				if !p.contains(path) && !(apiRead && p.inRefs(path)) && !(exact && p.inCited(path)) {
 					return deny(fmt.Sprintf("Bash token %q is outside worktree %s and its permitted directories", token, p.Worktree))
 				}
 			}
@@ -1126,6 +1135,19 @@ func (p ApprovalPolicy) inRefs(path string) bool {
 	}
 	rel, err := filepath.Rel(resolveAncestor(p.RefsDir), resolveAncestor(path))
 	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+}
+
+// inCited reports whether a path is a file the slice cites or is under a dir it
+// cites, resolved like inRefs (adj 1029).
+func (p ApprovalPolicy) inCited(path string) bool {
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(p.Worktree, path)
+	}
+	path = resolveAncestor(path)
+	return slices.ContainsFunc(p.CitedPaths, func(cited string) bool {
+		rel, err := filepath.Rel(resolveAncestor(cited), path)
+		return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+	})
 }
 
 func resolveAncestor(path string) string {

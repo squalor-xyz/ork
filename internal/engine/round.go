@@ -721,6 +721,18 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			refsDir = dir
 		}
 	}
+	// The paths the slice cites outside the worktree (adj 1029). A Claude role
+	// may read them, and may run the slice's env-prefixed Check lines over them.
+	rootJSON, granted, err := runCitedPaths(ctx, e.d.Slicer, e.proj.Path, rec.Item, rec.Worktree, filepath.Dir(filepath.Dir(e.run.Dir())))
+	if err != nil {
+		return fail("cited paths", err)
+	}
+	citedChecks := sliceChecks(string(rootJSON), rec.Worktree)
+	var cited []string
+	if claudeVendor(entry.Vendor) {
+		cited = granted
+		perm.Allow = append(slices.Clone(perm.Allow), admittedCheckLines(citedChecks, cited, rec.Worktree, perm.Allow)...)
+	}
 	if r.role == RoleUI {
 		// A rerun starts with no renders: an earlier attempt's files are not
 		// this attempt's views (S121, *proposed*).
@@ -765,6 +777,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		SliceJSON: string(sliceJSON), SliceDone: sliceStatusDone(sliceJSON), EnvLines: e.proj.EnvironmentLines,
 		CheckCommand: e.proj.CheckCommand,
 		Allow:        perm.Allow,
+		CitedPaths:   cited,
 		UIDoc:        e.proj.UIDoc,
 		Vendor:       entry.Vendor,
 		UIPassSkills: e.proj.UIPassSkills,
@@ -905,6 +918,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return fail("implementer permissions", err)
 		}
 		in.Allow = PinGitC(implementerPerm.Allow, rec.Worktree)
+		// The implementer's admitted Check lines are listed here too (adj 1029).
+		// They follow the vendor that implemented, not the reader's.
+		if claudeVendor(implementedBy(rec)) {
+			in.Allow = append(in.Allow, admittedCheckLines(citedChecks, granted, rec.Worktree, in.Allow)...)
+		}
 	}
 	if r.role == RoleGate {
 		mergeBase, paths, err := e.branchChange(ctx, rec)
@@ -1110,7 +1128,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			RunID: rec.ID,
 			Role:  r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			Brief: brief, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
-			ProgressFile: progressFile, ReadLog: readLog, RefsDir: refsDir,
+			ProgressFile: progressFile, ReadLog: readLog, RefsDir: refsDir, CitedPaths: cited,
 			OnContext: func(tokens int) {
 				if entry.Vendor != "claude-local" {
 					return

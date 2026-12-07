@@ -33,6 +33,23 @@ func humanSlice(checks ...string) string {
 		`{"heading":"Git","body":"One commit: \"` + gitTitle + `\"."}]}}`
 }
 
+// withWorktreeShows answers the worktree's `slicer show` calls in order. seq
+// gets the reply holding checkOne. The main checkout's reads for the cited
+// paths (adj 1029) take no reply from the sequence.
+func withWorktreeShows(seq func(good clitest.Reply) []clitest.Reply) func(*harnessOpts) {
+	return func(o *harnessOpts) {
+		prev := o.routesFor
+		o.routesFor = func(P, W string) []clitest.Route {
+			var routes []clitest.Route
+			if prev != nil {
+				routes = prev(P, W)
+			}
+			return append(routes, clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W},
+				Seq: seq(clitest.Reply{Stdout: humanSlice(checkOne)})})
+		}
+	}
+}
+
 func withHumanChecks(checks ...string) func(*harnessOpts) {
 	return func(o *harnessOpts) {
 		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true, Stdout: humanSlice(checks...)})
@@ -534,11 +551,9 @@ func TestMarkCheckIsRefusedOutsideAwaitingApproval(t *testing.T) {
 // The slice cannot be read when the card is built: the card says so, and keeps
 // the verdict and the diff stat.
 func TestCardNamesHumanChecksItCouldNotRead(t *testing.T) {
-	h := newHarness(t, withDiff, func(o *harnessOpts) {
-		good := clitest.Reply{Stdout: humanSlice(checkOne)}
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true,
-			Seq: []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}}})
-	})
+	h := newHarness(t, withDiff, withWorktreeShows(func(good clitest.Reply) []clitest.Reply {
+		return []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}}
+	}))
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	c := rec.Card
@@ -584,11 +599,9 @@ func TestApprovalRefusedWhenTheChecksNoteFails(t *testing.T) {
 // Human checks that cannot be read at approval do not stop the approval: ork
 // approves and writes a slicer note that says they could not be read (S141).
 func TestApprovalNotesWhenChecksCannotBeRead(t *testing.T) {
-	h := newHarness(t, withDiff, func(o *harnessOpts) {
-		good := clitest.Reply{Stdout: humanSlice(checkOne)}
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true,
-			Seq: []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}})
-	})
+	h := newHarness(t, withDiff, withWorktreeShows(func(good clitest.Reply) []clitest.Reply {
+		return []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}
+	}))
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	if rec.Card == nil || rec.Card.ChecksError == "" || len(rec.Card.HumanChecks) != 0 {
@@ -613,11 +626,10 @@ func TestApprovalNotesWhenChecksCannotBeRead(t *testing.T) {
 // The note about unreadable checks is the owner's record like the marks: a
 // note that cannot be written refuses the approval, as it does for the marks.
 func TestApprovalRefusedWhenTheUnreadableChecksNoteFails(t *testing.T) {
-	h := newHarness(t, func(o *harnessOpts) {
-		good := clitest.Reply{Stdout: humanSlice(checkOne)}
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true,
-			Seq: []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}},
-			clitest.Route{Tool: "slicer", Args: []string{"note", item}, Prefix: true, Stderr: "slicer: cannot write the note\n", Exit: 1})
+	h := newHarness(t, withWorktreeShows(func(good clitest.Reply) []clitest.Reply {
+		return []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}
+	}), func(o *harnessOpts) {
+		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"note", item}, Prefix: true, Stderr: "slicer: cannot write the note\n", Exit: 1})
 	})
 	e := h.start()
 	requireState(t, e, runrec.StateAwaitingApproval)

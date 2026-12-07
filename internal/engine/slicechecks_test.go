@@ -145,7 +145,9 @@ func TestSliceChecksFailuresReachFixBrief(t *testing.T) {
 
 func TestSliceChecksRecordUnsupportedCommands(t *testing.T) {
 	// A chain with a part ork would not run stays one orchestrator row (S406).
-	commands := []string{"go test ./pkg | cat", "go test ./pkg && go -C /outside test ./pkg", "go -C /outside test ./pkg", "gofmt ./../../outside", "go test dir/../../other"}
+	// The outside dir is `/`: a cited path that does not exist fails the launch
+	// (adj 1029), and `/` is never granted.
+	commands := []string{"go test ./pkg | cat", "go test ./pkg && go -C / test ./pkg", "go -C / test ./pkg", "gofmt ./../../outside", "go test dir/../../other"}
 	body := ""
 	for _, cmd := range commands {
 		body += "- `" + cmd + "`\n"
@@ -1239,7 +1241,7 @@ func TestSliceChecksPipelineLaterStageCannotStartPauses(t *testing.T) {
 }
 
 func TestSliceChecksRecordUnsupportedPipelines(t *testing.T) {
-	commands := []string{"go test ./pkg | rg x", "ls . | cat", "ls . | rg --pre ./x y", "ls /outside | rg x", "A=1 ls . | rg x"}
+	commands := []string{"go test ./pkg | rg x", "ls . | cat", "ls . | rg --pre ./x y", "ls / | rg x", "A=1 ls . | rg x"}
 	var body string
 	for _, command := range commands {
 		body += "- `" + command + "`\n"

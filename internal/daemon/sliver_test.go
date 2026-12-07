@@ -64,6 +64,32 @@ func TestSliverRunsInTheParentWorktree(t *testing.T) {
 	}
 }
 
+// A missing cited path in a later sliver fails the start before the chain
+// creates a run (adj 1029).
+func TestSliverChainChecksEveryCitedPathFirst(t *testing.T) {
+	// A TMPDIR under ~/.local would make the dot-entry rule drop the path.
+	t.Setenv("HOME", t.TempDir())
+	gone := filepath.Join(t.TempDir(), "gone.md")
+	routes := sliverRoutes("S1", "S1a", "S1b")
+	for i, route := range routes {
+		if route.Args[0] == "show" && route.Args[1] == "S1b" {
+			routes[i].Stdout = `{"id":"S1b","parent":"S1","title":"t","slice":{"sections":[{"heading":"Why","body":"` + "`" + gone + "`" + `"},{"heading":"Git","body":"One commit."}]}}`
+		}
+	}
+	w := newWaveRigRoutes(t, 10, 0, routes...)
+	_, err := w.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1","slivers":true}`))
+	if err == nil || !strings.Contains(err.Error(), "S1b cites paths that do not exist: "+gone) {
+		t.Fatalf("start: %v, want S1b's missing %s", err, gone)
+	}
+	runs, err := w.store.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, run := range runs {
+		t.Errorf("run left behind: %s %s", run.Snapshot().Item, run.Snapshot().State)
+	}
+}
+
 // A second sliver of one parent does not start until the first run ends.
 func TestSecondSliverWaitsForTheFirst(t *testing.T) {
 	w := newWaveRigRoutes(t, 10, 0, sliverRoutes("S1", "S1a", "S1b")...)

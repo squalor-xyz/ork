@@ -3,6 +3,8 @@
 package claude
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strconv"
@@ -357,6 +359,71 @@ func TestArgsAddsReadOnlyRefsDir(t *testing.T) {
 	for _, refs := range []string{"state/refs", "/state/../t/refs", "/state/refs/"} {
 		if _, err := (Spec{Bin: "claude", RefsDir: refs, Prompt: "work", Allowlist: []string{"Read"}}).Args(); err == nil || !strings.Contains(err.Error(), "refs directory is not an absolute clean path") {
 			t.Fatalf("refs dir %q: err %v", refs, err)
+		}
+	}
+}
+
+// Each cited path is a read-only --add-dir on a Claude role: a dir itself, a
+// file's parent, each once, after the refs dir, with no Edit or Write rule (adj
+// 1029).
+func TestArgsAddsReadOnlyCitedPaths(t *testing.T) {
+	root := t.TempDir()
+	dir, other := filepath.Join(root, "d"), filepath.Join(root, "o")
+	file, second, inDir := filepath.Join(other, "f.md"), filepath.Join(other, "g.md"), filepath.Join(dir, "h.md")
+	for _, path := range []string{file, second, inDir} {
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("x\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const refs = "/state/t/0123456789abcdef/refs"
+	for _, bin := range []string{"claude", "claude-local"} {
+		for _, readOnly := range []bool{false, true} {
+			t.Run(bin+"/read-only="+strconv.FormatBool(readOnly), func(t *testing.T) {
+				s := Spec{Bin: bin, RefsDir: refs, CitedPaths: []string{dir, file, second, inDir}, Prompt: "work", ReadOnly: readOnly, SystemPromptFile: localSystemPath, Allowlist: []string{"Read", "Bash(go test*)"}}
+				got, err := s.Args()
+				if err != nil {
+					t.Fatal(err)
+				}
+				var added []string
+				for i, arg := range got {
+					if arg == "--add-dir" {
+						added = append(added, got[i+1])
+					}
+				}
+				if want := []string{refs, dir, other}; !slices.Equal(added, want) {
+					t.Fatalf("--add-dir %q, want %q: %q", added, want, got)
+				}
+				if slices.Index(got, "--allowedTools") < slices.Index(got, other) {
+					t.Fatalf("--add-dir is not before --allowedTools: %q", got)
+				}
+				for _, arg := range got {
+					if (strings.Contains(arg, "Edit(") || strings.Contains(arg, "Write(")) && (strings.Contains(arg, dir) || strings.Contains(arg, other)) {
+						t.Fatalf("a cited path got a write rule: %q", got)
+					}
+				}
+				if bin == "claude-local" && readOnly {
+					tools := got[slices.Index(got, "--tools")+1]
+					if strings.Contains(tools, "Edit") || strings.Contains(tools, "Write") {
+						t.Fatalf("read-only local role got write tools for the cited paths: %s", tools)
+					}
+				}
+				s.CitedPaths = nil
+				without, err := s.Args()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(without) != len(got)-4 || slices.Contains(without, dir) || slices.Contains(without, other) {
+					t.Fatalf("args without CitedPaths: %q", without)
+				}
+			})
+		}
+	}
+	for _, path := range []string{"state/sib", "/state/../sib", "/state/sib/"} {
+		if _, err := (Spec{Bin: "claude", CitedPaths: []string{path}, Prompt: "work", Allowlist: []string{"Read"}}).Args(); err == nil || !strings.Contains(err.Error(), "cited path is not an absolute clean path") {
+			t.Fatalf("cited path %q: err %v", path, err)
 		}
 	}
 }

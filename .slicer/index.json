@@ -68743,7 +68743,7 @@
       "id": "S1487",
       "title": "grant Claude roles read-only access to the existing paths outside the worktree that a slice cites, and admit its env-prefixed Check lines (adj 1029)",
       "short_title": "grant Claude roles read-only access to the existing paths outside the worktree that a slice cites, and admit its env-prefixed Check lines (adj 1029)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -68774,6 +68774,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2cf830c0-3fdc-4d8a-973b-0d0674f59fd4",
+          "kind": "",
+          "text": "**2026-12-07** — Claude roles can read the paths a slice cites outside the worktree, read-only, and run its env-prefixed Check lines; system directories are never granted (adj 1036), and a missing cited path fails the launch before any run exists, sliver chains included.",
+          "created_at": "2026-12-07T13:35:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -68793,7 +68807,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

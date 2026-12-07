@@ -1458,6 +1458,13 @@ func (d *Daemon) admitChainLocked(ctx context.Context, plan *RunPlan, p RunParam
 		return runrec.Record{}, "", nil, err
 	}
 	room := d.hasRoomLocked(f, plan.project.Name)
+	// engine.New checks one sliver at a time, after earlier ones have started, so
+	// check every sliver's cited paths before the first run (adj 1029).
+	for _, sliver := range plan.Slivers {
+		if err := engine.CheckCitedPaths(ctx, d.runDeps(plan.effective), plan.effective.Path, sliver.Item, plan.Worktree); err != nil {
+			return runrec.Record{}, "", nil, err
+		}
+	}
 	var first runrec.Record
 	for i, sliver := range plan.Slivers {
 		local := engine.IsLocalRun(sliver.Lineup)
