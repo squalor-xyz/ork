@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -65,7 +66,7 @@ func TestReportHTMLShowsRunSections(t *testing.T) {
 			t.Errorf("visible page missing %q", want)
 		}
 	}
-	for _, want := range []string{"What's left for v1.2", "Vendor availability", "Fallback", "Local trial", `id="snapshot-age" data-generated="` + r.GeneratedAt + `"`, "Date.now()", "#f5b14c", "min old)", "if(minutes>30)"} {
+	for _, want := range []string{"What's left for v1.2", "Vendor availability", "Fallback", "Local trial", `id="snapshot-age" data-generated="` + r.GeneratedAt + `"`, "Date.now()", "age.style.color='#f6c177'", "min old)", "if(minutes>30)"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("page missing %q", want)
 		}
@@ -282,10 +283,8 @@ func TestReportHTMLIsSelfContained(t *testing.T) {
 		t.Fatal(err)
 	}
 	html := string(page)
-	for _, want := range []string{"10 / 12 pass runs with an implementer round", "Models unavailable"} {
-		if !strings.Contains(html, want) {
-			t.Errorf("page missing %q", want)
-		}
+	if want := "10 / 12 pass runs with an implementer round"; !strings.Contains(html, want) {
+		t.Errorf("page missing %q", want)
 	}
 	checkSelfContained(t, html, data)
 	var file Report
@@ -503,8 +502,7 @@ func TestLivePageShowsLiveSections(t *testing.T) {
 		"<h2>Vendors out</h2>", "grok since 2026-12-03T11:40:00Z until back: rate limit",
 		"Rows as of " + r.GeneratedAt, "Served live by ork dashboard --project NAME;",
 		"reloads when a run, an open decision or a slice of this project changes.",
-		".warn{color:#f5b14c;overflow-wrap:anywhere}",
-		"Models unavailable: model rows are deferred to S916",
+		".warn{color:var(--gold);overflow-wrap:anywhere}",
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("live page missing %q", want)
@@ -654,14 +652,94 @@ func TestReportReleaseRingShowsProgress(t *testing.T) {
 		t.Fatal(err)
 	}
 	page := string(b)
-	if !strings.Contains(page, "conic-gradient(#6ee7d2 50%,#31434e 0)") {
+	if !strings.Contains(page, "conic-gradient(var(--teal) 50%,var(--surface2) 0)") {
 		t.Fatalf("ring does not show the 50 percent target")
 	}
-	if strings.Contains(page, "solid #6ee7d2") {
+	if strings.Contains(page, "solid var(--teal)") || strings.Contains(page, "solid #6ee7d2") {
 		t.Error("ring has a solid accent border that always looks complete")
 	}
-	if !strings.Contains(page, ".ring span{width:100px;height:100px;border-radius:50%;background:#18242d;") {
+	if !strings.Contains(page, ".ring span{width:100px;height:100px;border-radius:50%;background:var(--surface);") {
 		t.Error("ring number is not on an inner surface disc")
+	}
+}
+
+// relayPages renders the three forms of the relay report page, by name: the
+// refreshing file, the served page and the published static copy (S1498).
+func relayPages(t *testing.T) map[string]string {
+	t.Helper()
+	pages := map[string]string{}
+	for name, render := range map[string]func(Report) ([]byte, error){"refreshing": renderReportHTML, "live": LivePage, "static": StaticPage} {
+		b, err := render(liveFixture())
+		if err != nil {
+			t.Fatal(err)
+		}
+		pages[name] = string(b)
+	}
+	return pages
+}
+
+// The relay report uses the adj 945 palette, as the all-projects page does
+// (TestDashboardPageBrandPalette). The inline logo has its own colors (adj
+// 1035), so the color scan leaves it out.
+func TestReportPageBrandPalette(t *testing.T) {
+	for name, page := range relayPages(t) {
+		rest := strings.Replace(page, string(brandLogo), "", 1)
+		for _, color := range dashboardColor.FindAllString(rest, -1) {
+			if !slices.Contains(brandColors, strings.ToLower(color)) {
+				t.Errorf("%s page uses %s, which is not a squalor core or series color", name, color)
+			}
+		}
+		for _, want := range []string{
+			`font-family:"Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif`, `letter-spacing:.14em`, `>SQUALOR / Relay progress<`,
+			`h2{font-size:20px;margin-top:0;color:var(--teal)}`, `progress{width:100%;height:12px;appearance:none;border:0;background:var(--surface2)}`,
+			`progress::-webkit-progress-bar{background:var(--surface2)}`, `progress::-webkit-progress-value{background:var(--teal)}`, `progress::-moz-progress-bar{background:var(--teal)}`,
+			`border:1px solid var(--surface2)`, `border-bottom:1px solid var(--surface2)`,
+		} {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s page lacks %q", name, want)
+			}
+		}
+		for _, banned := range []string{"#f5b14c", "#31434e", "#bbcad4", "system-ui"} {
+			if strings.Contains(page, banned) {
+				t.Errorf("%s page holds %q", name, banned)
+			}
+		}
+	}
+}
+
+// Every relay report page shows the ork mark once, inline, before the label
+// (adj 1035), and the mark loads nothing.
+func TestReportPageLogo(t *testing.T) {
+	checkBrandLogo(t)
+	for name, page := range relayPages(t) {
+		if n := strings.Count(page, string(brandLogo)); brandLogo == "" || n != 1 {
+			t.Errorf("%s page holds the logo %d times, want 1", name, n)
+			continue
+		}
+		if want := `<div class="label brand">` + string(brandLogo) + `<span>SQUALOR / Relay progress</span></div>`; !strings.Contains(page, want) {
+			t.Errorf("%s page does not hold the logo in the header label before its text", name)
+		}
+		checkBrandCSS(t, name, page)
+		for _, banned := range []string{"<?xml", "<image", "href="} {
+			if strings.Contains(page, banned) {
+				t.Errorf("%s page holds %q", name, banned)
+			}
+		}
+	}
+}
+
+// The relay report says nothing of the held S916 model rows; the data file
+// still sets models_unavailable.
+func TestReportPageNoS916Line(t *testing.T) {
+	for name, page := range relayPages(t) {
+		for _, banned := range []string{"Models unavailable", "S916"} {
+			if strings.Contains(page, banned) {
+				t.Errorf("%s page holds %q", name, banned)
+			}
+		}
+	}
+	if data, err := json.Marshal(liveFixture()); err != nil || !strings.Contains(string(data), `"models_unavailable":true`) {
+		t.Errorf("data lost models_unavailable (err %v)", err)
 	}
 }
 

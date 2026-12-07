@@ -69258,13 +69258,28 @@
       "id": "S1499",
       "title": "Relay report branding to adj 945, logo on both dashboard pages, drop the stale S916 line",
       "short_title": "Relay report branding to adj 945, logo on both dashboard pages, drop the stale S916 line",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1496",
         "S1498"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "617ef983-cffc-46c3-a6a7-d4a8bf9c80c3",
+          "kind": "",
+          "text": "**2026-12-07** — The relay report uses the adj 945 palette, font and label, every dashboard page shows the inline ork mark 28 px high before the SQUALOR label (adj 1035), and the stale S916 models line is gone.",
+          "created_at": "2026-12-07T19:07:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -69282,7 +69297,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

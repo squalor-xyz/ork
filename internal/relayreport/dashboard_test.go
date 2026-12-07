@@ -219,6 +219,11 @@ func dashboardPage(t *testing.T, in DashboardInput, now time.Time, live bool) st
 	return string(b)
 }
 
+// withoutLogo is page without the inline ork mark, an svg that is no chart.
+func withoutLogo(page string) string {
+	return strings.Replace(page, string(brandLogo), "", 1)
+}
+
 // pageSection returns the page text from the first marker to the end of the
 // section that holds it.
 func pageSection(t *testing.T, page, marker string) string {
@@ -288,7 +293,7 @@ func TestDashboardPageHidesIdleProjects(t *testing.T) {
 func TestDashboardPageNoLandings(t *testing.T) {
 	in, now := dashboardFixture()
 	page := dashboardPage(t, in, now.Add(48*time.Hour), false)
-	if !strings.Contains(page, "No landings in the last 24 hours.") || strings.Contains(page, "<svg") {
+	if !strings.Contains(page, "No landings in the last 24 hours.") || strings.Contains(withoutLogo(page), "<svg") {
 		t.Error("page without landings: want the empty line and no chart")
 	}
 }
@@ -304,7 +309,7 @@ func TestDashboardPageEarlyLandingNotDrawn(t *testing.T) {
 	if !strings.Contains(page, "1 earlier landing (before 16:00) not drawn") {
 		t.Error("page lacks the undrawn landing line")
 	}
-	if strings.Contains(page, "No landings in the last 24 hours.") || strings.Contains(page, "<rect") {
+	if strings.Contains(page, "No landings in the last 24 hours.") || strings.Contains(withoutLogo(page), "<rect") {
 		t.Error("page says no landings or draws the early landing")
 	}
 }
@@ -326,7 +331,7 @@ func TestDashboardPageLiveError(t *testing.T) {
 		t.Errorf("page lacks the live error lede %q", want)
 	}
 	for _, unwanted := range []string{"runs landed in the last 24 hours.</p>\n", "No landings in the last 24 hours.", "<svg", `<div class="number">0</div>`} {
-		if strings.Contains(page, unwanted) {
+		if strings.Contains(withoutLogo(page), unwanted) {
 			t.Errorf("page holds %q under a live error", unwanted)
 		}
 	}
@@ -712,15 +717,88 @@ func dashboardDataCut(page string) (markup, data string, ok bool) {
 // dashboardColor matches a hex color of 3 to 8 digits.
 var dashboardColor = regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b`)
 
+// brandColors are the squalor core and series colors of adj 945.
+var brandColors = []string{"#0f1419", "#ffffff", "#b4c0c8", "#6ee7d2", "#f6c177", "#18242d", "#223542", "#000000",
+	"#3fb8a5", "#c99a52", "#a8f1e4", "#fbdcae", "#2b9a88", "#e0a95c"}
+
+// brandSVG matches the inline ork mark of a page, from its opening tag to the
+// first closing tag.
+var brandSVG = regexp.MustCompile(`(?s)<svg class="brand-logo".*?</svg>`)
+
+// checkBrandLogo checks that brandLogo is the mark of assets/logo.svg: the
+// whole file without its XML line and xmlns URL, plus the two attributes the
+// pages add.
+func checkBrandLogo(t *testing.T) {
+	t.Helper()
+	file, err := os.ReadFile(filepath.Join("..", "..", "assets", "logo.svg"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, svg, ok := strings.Cut(string(file), "?>")
+	if !ok {
+		t.Fatal("logo.svg has no XML line")
+	}
+	svg = strings.Replace(strings.TrimSpace(svg), ` xmlns="http://www.w3.org/2000/svg"`, "", 1)
+	want := strings.Replace(svg, "<svg", `<svg class="brand-logo" focusable="false"`, 1)
+	if got := string(brandLogo); got != want {
+		t.Errorf("brandLogo is not the inline form of assets/logo.svg:\n%s", got)
+	}
+	for _, keep := range []string{`role="img"`, `aria-label="ork"`} {
+		if !strings.Contains(string(brandLogo), keep) {
+			t.Errorf("brandLogo lacks %s", keep)
+		}
+	}
+}
+
+// checkBrandCSS checks that page sizes the mark 28 px high, in a rule after
+// any general svg rule, which would otherwise stretch it to full width.
+func checkBrandCSS(t *testing.T, name, page string) {
+	t.Helper()
+	rule := ".brand{display:flex;align-items:center;gap:10px}.brand-logo{width:auto;height:28px;display:inline-block;flex:none}"
+	at := strings.Index(page, rule)
+	if at < 0 {
+		t.Errorf("%s page lacks the brand CSS %q", name, rule)
+		return
+	}
+	if general := strings.Index(page, "\nsvg{"); general > at {
+		t.Errorf("%s page puts the brand CSS before the general svg rule", name)
+	}
+}
+
+// The interactive and the static dashboard page show the ork mark once, inline,
+// before the label (adj 1035).
+func TestDashboardPageLogo(t *testing.T) {
+	checkBrandLogo(t)
+	in, now := dashboardHistoryFixture()
+	for name, page := range map[string]string{
+		"static":    dashboardPage(t, in, now, false),
+		"live":      dashboardPage(t, in, now, true),
+		"published": staticPage(t, BuildDashboard(in, now)),
+	} {
+		if n := strings.Count(page, string(brandLogo)); brandLogo == "" || n != 1 {
+			t.Errorf("%s page holds the logo %d times, want 1", name, n)
+			continue
+		}
+		if want := `<div class="label brand">` + string(brandLogo) + `<span>SQUALOR / Relay runs</span></div>`; !strings.Contains(page, want) {
+			t.Errorf("%s page does not hold the logo in the header label before its text", name)
+		}
+		checkBrandCSS(t, name, page)
+	}
+}
+
 func TestDashboardPageBrandPalette(t *testing.T) {
 	in, now := dashboardHistoryFixture()
-	allowed := []string{"#0f1419", "#ffffff", "#b4c0c8", "#6ee7d2", "#f6c177", "#18242d", "#223542", "#000000",
-		"#3fb8a5", "#c99a52", "#a8f1e4", "#fbdcae", "#2b9a88", "#e0a95c"}
 	for _, live := range []bool{false, true} {
 		page := dashboardPage(t, in, now, live)
 		_, data, _ := dashboardDataCut(page)
-		for _, color := range dashboardColor.FindAllString(strings.Replace(page, data, "", 1), -1) {
-			if !slices.Contains(allowed, strings.ToLower(color)) {
+		// The mark has its own slice colors (adj 1035), so cut it out first.
+		logo := brandSVG.FindString(page)
+		if logo == "" || logo != string(brandLogo) {
+			t.Errorf("live=%v page logo is not brandLogo: %q", live, logo)
+		}
+		rest := strings.Replace(strings.Replace(page, data, "", 1), logo, "", 1)
+		for _, color := range dashboardColor.FindAllString(rest, -1) {
+			if !slices.Contains(brandColors, strings.ToLower(color)) {
 				t.Errorf("live=%v page uses %s, which is not a squalor core or series color", live, color)
 			}
 		}

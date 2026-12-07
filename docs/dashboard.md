@@ -173,7 +173,12 @@ and tints: #6ee7d2, #f6c177, #3fb8a5, #c99a52, #a8f1e4, #fbdcae, #2b9a88 and
 #e0a95c, each at least 3:1 against the surface. The font is "Avenir Next",
 "Segoe UI", "Helvetica Neue", sans-serif, and the label "SQUALOR / Relay runs"
 is uppercase with 0.14em tracking. Color is never the only signal: each
-warning keeps its words.
+warning keeps its words. Adj 945 sets that palette for the relay report too,
+and adj 1035 puts the ork mark on both pages. *Proposed (S1499):* the relay
+report uses the same palette and font, with the label "SQUALOR / Relay
+progress", and both pages show the mark (`assets/logo.svg`) inline, 28 px
+high, before the label. The inline copy drops the file's XML line and `xmlns`
+address, and the mark keeps its own colors.
 
 ### Drill-down
 

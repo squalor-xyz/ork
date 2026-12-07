@@ -3,24 +3,28 @@
 {{if not (or .Live .Static)}}<meta http-equiv="refresh" content="30">
 {{end}}<title>{{.Report.Project}} · Relay progress</title>
 <style>
-:root{color-scheme:dark;background:#0f1419;color:#fff;font-family:system-ui,sans-serif}
+:root{--bg:#0f1419;--surface:#18242d;--surface2:#223542;--text:#ffffff;--muted:#b4c0c8;--teal:#6ee7d2;--gold:#f6c177;--ink:#000000;
+color-scheme:dark;background:var(--bg);color:var(--text);font-family:"Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif}
 *{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,48px)}
 main{max-width:1200px;margin:auto;min-width:0}header{margin-bottom:24px}
-h1{font-size:clamp(24px,4vw,40px);margin:8px 0}h2{font-size:20px;margin-top:0}
-p{line-height:1.6;color:#bbcad4}small{color:#bbcad4;line-height:1.5}
+h1{font-size:clamp(24px,4vw,40px);margin:8px 0}h2{font-size:20px;margin-top:0;color:var(--teal)}
+p{line-height:1.6;color:var(--muted)}small{color:var(--muted);line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
-section{background:#18242d;border:1px solid #31434e;border-radius:16px;padding:22px;min-width:0;overflow-wrap:anywhere}
-.number{font-size:36px;color:#6ee7d2;font-variant-numeric:tabular-nums}
-progress{width:100%;height:12px;accent-color:#6ee7d2}
-.ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;margin:16px auto;background:#0f1419}
-.ring span{width:100px;height:100px;border-radius:50%;background:#18242d;display:grid;place-items:center}
+section{background:var(--surface);border:1px solid var(--surface2);border-radius:16px;padding:22px;min-width:0;overflow-wrap:anywhere}
+.number{font-size:36px;color:var(--teal);font-variant-numeric:tabular-nums}
+progress{width:100%;height:12px;appearance:none;border:0;background:var(--surface2)}
+progress::-webkit-progress-bar{background:var(--surface2)}progress::-webkit-progress-value{background:var(--teal)}
+progress::-moz-progress-bar{background:var(--teal)}
+.ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;margin:16px auto;background:var(--bg)}
+.ring span{width:100px;height:100px;border-radius:50%;background:var(--surface);display:grid;place-items:center}
 .ring .number{font-size:26px}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:10px 4px;border-bottom:1px solid #31434e;overflow-wrap:anywhere}th{color:#6ee7d2}
+th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--surface2);overflow-wrap:anywhere}th{color:var(--teal)}
 table.stuck{table-layout:auto}.stuck .fit{white-space:nowrap;overflow-wrap:normal}.stuck .grow{width:100%}
-.label{color:#6ee7d2;letter-spacing:.1em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
-ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14c;overflow-wrap:anywhere}
+.label{color:var(--teal);letter-spacing:.14em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
+ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:var(--gold);overflow-wrap:anywhere}
+.brand{display:flex;align-items:center;gap:10px}.brand-logo{width:auto;height:28px;display:inline-block;flex:none}
 </style></head><body><main>
-<header><div class="label">Squalor / Relay progress</div><h1>{{.Report.Project}}</h1>
+<header><div class="label brand">{{.Logo}}<span>SQUALOR / Relay progress</span></div><h1>{{.Report.Project}}</h1>
 {{if .Static}}<p>Generated {{.Generated}}. Static copy; it does not refresh.</p>{{else}}<p>Generated {{.Report.GeneratedAt}}<span id="snapshot-age" data-generated="{{.Report.GeneratedAt}}"></span>. UTC dates. {{if .Live}}Served live by ork dashboard --project NAME; reloads when a run, an open decision or a slice of this project changes.{{else}}Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.{{end}}</p>{{end}}
 {{if .Live}}{{range .LiveRows.Errors}}<p class="warn">Live data incomplete: {{.Part}}: {{.Error}}</p>{{end}}{{end}}</header>
 <div class="grid">
@@ -34,7 +38,7 @@ ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14
 <section><h2>Progress</h2>{{range .Report.Rows}}{{if eq .kind "progress"}}
 <div class="number">{{.done}} / {{.scope}}</div><progress max="100" value="{{.percent}}"></progress>
 <p>{{percent .percent}}% done. {{.open}} open; {{.retired}} retired.</p><small>Done divided by done plus open. Retired slices are shown separately.</small>{{end}}
-{{if and (eq .kind "release") .target}}<div class="ring" style="background:conic-gradient(#6ee7d2 {{.percent}}%,#31434e 0)"><span class="number">{{percent .percent}}%</span></div><p>Target {{.release}}: {{.done}} of {{.scope}} done.</p><small>Target release done divided by done plus open.</small>{{end}}{{end}}</section>
+{{if and (eq .kind "release") .target}}<div class="ring" style="background:conic-gradient(var(--teal) {{.percent}}%,var(--surface2) 0)"><span class="number">{{percent .percent}}%</span></div><p>Target {{.release}}: {{.done}} of {{.scope}} done.</p><small>Target release done divided by done plus open.</small>{{end}}{{end}}</section>
 <section><h2>Slices by release</h2><table><thead><tr><th>Release</th><th>Done / scope</th><th>Retired</th></tr></thead><tbody>
 {{range .Report.Rows}}{{if eq .kind "release"}}<tr><td>{{if .release}}{{.release}}{{else}}Unassigned{{end}}{{if .target}} (target){{end}}</td><td>{{.done}} / {{.scope}}<br>{{percent .percent}}%</td><td>{{.retired}}</td></tr>{{end}}{{end}}
 </tbody></table><p>Scope is done plus open. Retired slices do not enter the percentage.</p></section>
@@ -68,9 +72,9 @@ ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14
 </tbody></table></section>
 {{if .Live}}<section><h2>Vendors out</h2><p>Vendors the daemon holds as out, for every project. Rows as of {{.Report.GeneratedAt}}.</p>{{if .LiveRows.VendorsOut}}<ul>
 {{range .LiveRows.VendorsOut}}<li>{{.Vendor}} since {{.Since}} until {{if .Until}}{{.Until}}{{else}}back{{end}}{{with .Reason}}: {{.}}{{end}}</li>{{end}}</ul>{{end}}{{if .LiveRows.VendorsErr}}<p class="warn">Not known: {{.LiveRows.VendorsErr}} could not be read.</p>{{else if not .LiveRows.VendorsOut}}<p>No vendor is out.</p>{{end}}</section>{{end}}
-</div><p>Models unavailable: model rows are deferred to S916 until slicer provides by_model.{{if not .Live}} Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork dashboard --project NAME) and stay zero in the report file.{{end}}</p>
+</div>{{if not .Live}}<p>Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork dashboard --project NAME) and stay zero in the report file.</p>{{end}}
 {{if not .Static}}<script>
-function showAge(){var age=document.getElementById('snapshot-age');var minutes=Math.max(0,Math.floor((Date.now()-Date.parse(age.dataset.generated))/60000));age.textContent=' ('+minutes+' min old)';if(minutes>30){age.style.color='#f5b14c'}}addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});
+function showAge(){var age=document.getElementById('snapshot-age');var minutes=Math.max(0,Math.floor((Date.now()-Date.parse(age.dataset.generated))/60000));age.textContent=' ('+minutes+' min old)';if(minutes>30){age.style.color='#f6c177'}}addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});
 addEventListener('load',function(){showAge();setInterval(showAge,60000);try{scrollTo(0,Number(sessionStorage.getItem('ork-report-scroll:'+location.pathname)||0))}catch(e){}});
 {{if .Live}}new EventSource("events").addEventListener("report", function(){ location.reload(); });
 {{end}}</script>{{end}}</main></body></html>

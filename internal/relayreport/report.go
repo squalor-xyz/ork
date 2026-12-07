@@ -464,7 +464,8 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 		Vendors             []string
 		Target              string
 		LiveRows            liveRows
-	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, axis, fallback, paths, vendors, target, lv}
+		Logo                template.HTML
+	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, axis, fallback, paths, vendors, target, lv, brandLogo}
 	var out bytes.Buffer
 	if err := tmpl.Execute(&out, view); err != nil {
 		return nil, err
