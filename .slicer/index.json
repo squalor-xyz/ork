@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1514,
+  "next_id": 1515,
   "preamble": "",
   "passes": [
     {
@@ -69098,10 +69098,25 @@
       "id": "S1496",
       "title": "Static all-projects dashboard page: --html --static, no script or JSON",
       "short_title": "Static all-projects dashboard page: --html --static, no script or JSON",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e092a71a-021b-4a55-a3b4-8bff6999a09e",
+          "kind": "",
+          "text": "**2026-12-07** — ork dashboard --html --static writes dashboard.json and a dashboard.html with no script, embedded data or refresh (38,823 bytes on the 13-project, 135-run test fixture); the interactive and served pages are unchanged; the full test suite passes.",
+          "created_at": "2026-12-07T17:18:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -69119,7 +69134,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -69642,6 +69657,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-91800c8e",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1514",
+      "title": "before starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed",
+      "short_title": "before starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1498",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ff79735c",
         "pass": "v1.4",
         "group": "",
         "reason": "",

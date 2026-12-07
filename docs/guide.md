@@ -1200,7 +1200,7 @@ over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing
 and one held slice. *Proposed (S1101):* both are built by `ork dashboard` from
 a fixed daemon status, and the `dashboard-help` fixture is
-`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line.
+`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status.
 
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
@@ -1608,7 +1608,7 @@ are sums. Text columns are shortened to fit 80 columns; JSON keeps names.
 ### Web dashboard (S1101, proposed)
 
 `ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
-[--since DATE] [--release KEY]` is the web dashboard (adj 924; see
+[--since DATE] [--release KEY] [--static]` is the web dashboard (adj 924; see
 [dashboard.md](dashboard.md)). With no flag, or with `--all`, it serves the
 all-projects page live in the foreground until you press Ctrl-C, on the same
 server as the relay report page: 127.0.0.1 only, a random free port or the
@@ -1620,7 +1620,9 @@ the open adj records or the items of any project change.
 `--html` writes the static page instead, `dashboard.json` and
 `dashboard.html`, into `$XDG_STATE_HOME/ork/reports/all/` (adj 932), or
 into `--out DIR`, and prints both paths. The static page refreshes every 30
-seconds.
+seconds. *Proposed (S1496; adj 1033):* with `--static` as well, the page is a
+small one with no script, no embedded data and no refresh, for copies
+published to a phone.
 
 The page reads one `ork status` call and the registry's caps. When no daemon
 answers, the command starts one, as `ork status` does; when that fails too,
@@ -1634,7 +1636,7 @@ rebuilds the page on the next change notice.
 above): it replaced `ork stats NAME --serve` and, with `--html`,
 `ork stats NAME --report --html` (S1103). `--since` and `--release` need
 `--project`, and `--release` also needs `--html`. `--addr` and `--html`,
-`--all` and `--project`, `--out` without `--html`, `--json` and any
+`--all` and `--project`, `--out` or `--static` without `--html`, `--json` and any
 argument are usage errors (exit 2).
 
 ### Command list

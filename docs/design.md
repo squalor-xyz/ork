@@ -1080,7 +1080,7 @@ slice.
     is the page `ork dashboard --html --out DIR` writes from a fixed daemon
     status and registry, and `dashboard-live` is one build of the page
     `ork dashboard` serves. The `dashboard-help` fixture is
-    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line.
+    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry.
 
     A relative `-renders` path
     is resolved against the module root (the worktree), not the package

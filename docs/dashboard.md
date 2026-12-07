@@ -122,6 +122,26 @@ no refresh and an `EventSource` on the relative `events` stream that reloads
 on a report event, as the relay report's served page does. Neither loads
 anything from the network.
 
+### Static page
+
+*Proposed (S1496; adj 1033):* `ork dashboard --html --static` writes
+`dashboard.json` as `--html` does and a `dashboard.html` with no script, no
+embedded data and no reload, for copies published to a phone. The page is
+the size of what it draws (`internal/relayreport/dashboard.go`,
+`DashboardStaticPage`). It has no buttons, sorting, filters or run detail,
+and project names and run ids are plain text.
+
+It shows, in this order: the header, the three cards, Projects, Runs in
+progress, Needs you, Landings by hour with the same SVG chart and legend,
+Roles and models (the table of all projects over the last 24 hours), Trends
+(the day table, cut to the newest 14 days), Runs, Vendor availability, and
+Usage by vendor and model. Runs holds the newest 15 runs with the columns
+Project, Slice, State, Updated, Fix rounds, Gate runs and Cost; with more
+runs it says "Newest 15 of N runs.". Under the lede the header says
+"Generated YYYY-MM-DD HH:MM ZONE. Static copy; it does not refresh.", the
+time of the build. It says "Not known" where the page without `--static`
+does.
+
 ### Look
 
 Adj 945 decided the squalor palette of the style guide
@@ -361,9 +381,9 @@ The command is `internal/cli/dashboard.go`, `dashboard`.
   directory is `$XDG_STATE_HOME/ork/reports/all/` (adj 932), falling back to
   `~/.local/state/ork/reports/all/`; a project report directory is a 64-hex
   key, so `all` never collides with one ([state.md](state.md)).
-- `--out DIR`: write there instead; needs
-  `--html`.
-- `--static`, with `--html` only: with `--project`, `relay-report.html` is
+- `--out DIR`: write both files there instead; needs `--html`.
+- `--static`, with `--html` only: without `--project` it writes the small
+  page (adj 1033, Static page above); with `--project`, `relay-report.html` is
   written with no script, no refresh and a fixed generated-at line (adj 1033;
   *proposed*, S1498). Without `--html` it is a usage error.
 - `--addr HOST:PORT`: the port to serve on; the host must be `127.0.0.1` or

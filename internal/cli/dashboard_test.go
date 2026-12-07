@@ -98,6 +98,8 @@ func TestDashboardFlagRules(t *testing.T) {
 		{[]string{"--all", "--project", "p"}, "dashboard: --all and --project are separate"},
 		{[]string{"--addr", "127.0.0.1:0", "--html"}, "dashboard: --addr cannot be combined with --html"},
 		{[]string{"--out", "D"}, "dashboard: --out requires --html"},
+		{[]string{"--static"}, "dashboard: --static requires --html"},
+		{[]string{"--static", "--addr", "127.0.0.1:0"}, "dashboard: --static requires --html"},
 		{[]string{"--release", "v1"}, "dashboard: --release requires --project"},
 		{[]string{"--project", "p", "--release", "v1"}, "dashboard: --release requires --html"},
 		{[]string{"--since", "2026-12-01"}, "dashboard: --since requires --project"},
@@ -165,6 +167,48 @@ func TestDashboardHTMLWritesAllProjects(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(other, "dashboard.html")); err != nil {
 		t.Errorf("--out wrote no page: %v", err)
+	}
+}
+
+func TestDashboardHTMLStatic(t *testing.T) {
+	app, state := dashboardApp(t, dashboardTestStatus(), 0)
+	code, out, stderr := run(t, app, "dashboard", "--html", "--static")
+	dir := filepath.Join(state, "ork", "reports", "all")
+	if want := filepath.Join(dir, "dashboard.json") + "\n" + filepath.Join(dir, "dashboard.html") + "\n"; code != ExitOK || out != want {
+		t.Fatalf("exit %d, stdout %q, stderr %q; want %q", code, out, stderr, want)
+	}
+	page, err := os.ReadFile(filepath.Join(dir, "dashboard.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(page), "<script") || !strings.Contains(string(page), "<td>alpha</td>") {
+		t.Errorf("dashboard.html is not the static page:\n%s", page)
+	}
+}
+
+// Until S1498, --static does not change the relay report of one project.
+func TestDashboardHTMLStaticProjectIsTheRelayReport(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	app := reportApp(t, "")
+	plain, static := t.TempDir(), t.TempDir()
+	if code, _, stderr := run(t, app, "dashboard", "--project", "p", "--html", "--out", plain); code != ExitOK {
+		t.Fatalf("dashboard: exit %d, stderr %q", code, stderr)
+	}
+	if code, _, stderr := run(t, app, "dashboard", "--project", "p", "--html", "--static", "--out", static); code != ExitOK {
+		t.Fatalf("dashboard --static: exit %d, stderr %q", code, stderr)
+	}
+	for _, name := range []string{"relay-report.json", "relay-report.html"} {
+		got, err := os.ReadFile(filepath.Join(static, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := os.ReadFile(filepath.Join(plain, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("%s differs under --static", name)
+		}
 	}
 }
 
@@ -438,7 +482,10 @@ func TestDashboardHelp(t *testing.T) {
 		}
 	}
 	_, out, _ := run(t, &App{}, "dashboard", "--help")
-	if !strings.Contains(strings.Join(strings.Fields(out), " "), "--since and --release need --project") {
-		t.Errorf("dashboard --help lacks its description:\n%s", out)
+	for _, want := range []string{"--since and --release need --project", "[--addr HOST:PORT] [--since DATE] [--release KEY] [--static]",
+		"--static (with --html) writes the small page with no script, data or refresh"} {
+		if !strings.Contains(strings.Join(strings.Fields(out), " "), want) {
+			t.Errorf("dashboard --help lacks %q:\n%s", want, out)
+		}
 	}
 }

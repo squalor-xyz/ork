@@ -427,6 +427,9 @@ func dashboardDoing(roles []source.EngineRole) string {
 //go:embed dashboard.html
 var dashboardHTML string
 
+//go:embed dashboard_static.html
+var dashboardStaticHTML string
+
 // dashboardScript is the page's one script (S1208, *proposed*; adj 947 decided plain JavaScript): plain
 // JavaScript that reads the embedded rows and runs the project filter and the
 // table sort, with the view state in the URL hash.
@@ -440,6 +443,13 @@ const dashboardStaleMinutes = 30
 // dashboardRunsShown is how many runs the Runs table shows until Show all is
 // pressed (S1211); the script's runsShown is the same number.
 const dashboardRunsShown = 50
+
+// dashboardStaticRuns and dashboardStaticDays are how many runs and how many
+// Trends days the static page shows (S1496, adj 1033).
+const (
+	dashboardStaticRuns = 15
+	dashboardStaticDays = 14
+)
 
 // dashboardSeries are the chart fills, --p0 to --p7 (S1208, *proposed*; adj
 // 945): squalor teal and gold, then their shades and tints, each at least 3:1
@@ -568,10 +578,16 @@ type dashboardView struct {
 
 	// The page data and script (S1208): JSON is the report as json.Marshal
 	// writes it, which escapes <, > and &, script terminators too; Script is
-	// dashboard.js; Series the chart fills.
+	// dashboard.js; Series the chart fills. The static page has no JSON and no
+	// Script.
 	JSON   template.JS
 	Script template.JS
 	Series []string
+
+	// The static page only (S1496): RecordsShown is how many Records it kept,
+	// and Generated is its time, "YYYY-MM-DD HH:MM ZONE".
+	RecordsShown int
+	Generated    string
 }
 
 const (
@@ -594,6 +610,34 @@ func DashboardPage(r Report, live bool) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	all, err := json.Marshal(r)
+	if err != nil {
+		return nil, err
+	}
+	view.JSON, view.Script = template.JS(all), template.JS(dashboardScript)
+	return dashboardExecute(dashboardHTML, view)
+}
+
+// DashboardStaticPage renders the all-projects dashboard page for published
+// copies (S1496; adj 1033). It has no script, no data and no reload, so it is
+// the size of what it draws: the sections of DashboardPage as that page shows
+// them without JavaScript, the newest dashboardStaticRuns runs and the newest
+// dashboardStaticDays days of Trends, and the time of r's totals.
+func DashboardStaticPage(r Report) ([]byte, error) {
+	view, err := dashboardViewOf(r, false)
+	if err != nil {
+		return nil, err
+	}
+	view.Records = view.Records[:min(len(view.Records), dashboardStaticRuns)]
+	view.RecordsShown = len(view.Records)
+	view.Days = view.Days[:min(len(view.Days), dashboardStaticDays)]
+	view.Generated = dashboardWhen(view.Totals.Now) + " " + view.Totals.Zone
+	return dashboardExecute(dashboardStaticHTML, view)
+}
+
+// dashboardExecute executes the page template text on view, with the functions
+// both dashboard pages use.
+func dashboardExecute(text string, view dashboardView) ([]byte, error) {
 	tmpl, err := template.New("dashboard").Funcs(template.FuncMap{
 		// count says n with the singular or the plural phrase: "1 run", "3 runs".
 		"count": func(n int, one, many string) string {
@@ -605,7 +649,7 @@ func DashboardPage(r Report, live bool) ([]byte, error) {
 		"usd":       func(f float64) string { return fmt.Sprintf("$%.2f", f) },
 		"thousands": dashboardThousands,
 		"when":      dashboardWhen,
-	}).Parse(dashboardHTML)
+	}).Parse(text)
 	if err != nil {
 		return nil, err
 	}
@@ -619,12 +663,7 @@ func DashboardPage(r Report, live bool) ([]byte, error) {
 // dashboardViewOf decodes only the dash_* rows of r, the way renderPage picks
 // its kinds (S961), and lays out the tables and the chart.
 func dashboardViewOf(r Report, live bool) (dashboardView, error) {
-	view := dashboardView{Report: r, Live: live, Script: template.JS(dashboardScript), Series: dashboardSeries, LabelH: dashLabelH, BarW: dashBarWidth}
-	all, err := json.Marshal(r)
-	if err != nil {
-		return view, err
-	}
-	view.JSON = template.JS(all)
+	view := dashboardView{Report: r, Live: live, Series: dashboardSeries, LabelH: dashLabelH, BarW: dashBarWidth}
 	var picked, modelRows, dayRows []map[string]any
 	for _, row := range r.Rows {
 		if kind, _ := row["kind"].(string); strings.HasPrefix(kind, "dash_") || kind == "outage" {
@@ -985,15 +1024,31 @@ func (v *dashboardView) chart(hours []dashViewRow, projects []string) error {
 // the static dashboard.html into dir, each through a temporary file and a
 // rename, and returns their paths in that order (S1100, *proposed*).
 func WriteDashboard(dir string, r Report) ([]string, error) {
+	page, err := DashboardPage(r, false)
+	if err != nil {
+		return nil, err
+	}
+	return writeDashboardFiles(dir, r, page)
+}
+
+// WriteDashboardStatic is WriteDashboard with the page of DashboardStaticPage
+// as dashboard.html (S1496; adj 1033).
+func WriteDashboardStatic(dir string, r Report) ([]string, error) {
+	page, err := DashboardStaticPage(r)
+	if err != nil {
+		return nil, err
+	}
+	return writeDashboardFiles(dir, r, page)
+}
+
+// writeDashboardFiles writes r as dashboard.json and page as dashboard.html
+// into dir and returns the paths written, in that order.
+func writeDashboardFiles(dir string, r Report, page []byte) ([]string, error) {
 	data, err := json.MarshalIndent(r, "", "  ")
 	if err != nil {
 		return nil, err
 	}
 	data = append(data, '\n')
-	page, err := DashboardPage(r, false)
-	if err != nil {
-		return nil, err
-	}
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return nil, err
 	}
