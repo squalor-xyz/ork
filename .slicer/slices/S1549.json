@@ -1,0 +1,43 @@
+{
+  "id": "S1549",
+  "title": "Dashboard Runs table: keep the Project column visible on a phone (adj 1047)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "S1500 landed with the Project column of the Runs table marked `opt`, so it hides at 600 px or less. adj 1047 decided to keep Project visible on a phone on the all-projects pages and hide only Run. Remove `opt` from the Project `th` and `td` of Runs in `internal/relayreport/dashboard.html`, `internal/relayreport/dashboard_static.html` and `drawRuns` in `internal/relayreport/dashboard.js`, and update the S1500 tests and `docs/dashboard.md` to match."
+    }
+  ],
+  "notes": []
+}

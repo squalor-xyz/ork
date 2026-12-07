@@ -83,8 +83,8 @@ any out_of_credits (S915). Counts cover only the runs ork keeps
    "Global cap: N." follows when the registry sets a global cap.
 5. Runs in progress: project, slice, stage, running role, minutes since the
    last update and run id, a button that opens the run's detail, or says the
-   run has no record yet (Run detail below). Over 30 minutes reads "N stale"
-   in gold.
+   run has no record yet (Run detail below). The slice, when the run has one,
+   is the same button (adj 1046). Over 30 minutes reads "N stale" in gold.
 6. Needs you: project, kind, item and what.
 7. Landings by hour: 24 stacked bars for the 24 hours that end at the current
    hour, one fill per project from a palette of 8 (*proposed*, S1280: a
@@ -187,6 +187,20 @@ report uses the same palette and font, with the label "SQUALOR / Relay
 progress", and both pages show the mark (`assets/logo.svg`) inline, 28 px
 high, before the label. The inline copy drops the file's XML line and `xmlns`
 address, and the mark keeps its own colors.
+
+*Proposed (S1500):* on a screen 600 px wide or less, the pages tighten
+padding, write chart labels at 22 units (about 10 px), and hide secondary
+columns: Stage and Run of Runs in progress; Vendor, Tokens, Cost and Hours of
+Roles and models; Project, Run, Started, Steps, Gate runs, Tokens and Cost of
+Runs (the static page's Runs has Project, Gate runs and Cost of these);
+Running, OK, Tokens, Cost and Role time of the Usage table; Vendor, Tokens,
+Cost, Started and Ended of a run's Steps table; and on the relay report Size
+and Note of What's left and End and Minutes of Vendor availability. The data
+stays in the page, and wider screens show every column. The Slice cell still
+opens a run's detail there (adj 1046). A chart label at a chart's edge draws
+into the padding instead of being cut, and the script places its run timeline
+and day labels for the larger text, drawing again when the width crosses
+600 px.
 
 ### Drill-down
 
@@ -347,8 +361,9 @@ State, Started (created), Updated, Steps, Fix rounds, Gate runs, Tokens
   filter, and N counts that project's runs. When the filter leaves no row it
   says "No runs recorded for NAME.". It sorts like the other tables.
 - Each run cell is a button with `data-run="ID"`, as is the run cell of each
-  Runs in progress row. With no `dash_record` row the section says "No runs
-  recorded."
+  Runs in progress row. The Slice cell of a run with a slice is such a button
+  too, in both tables (adj 1046). With no `dash_record` row the section says
+  "No runs recorded."
 
 ### Run detail
 

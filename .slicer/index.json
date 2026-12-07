@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1548,
+  "next_id": 1552,
   "preamble": "",
   "passes": [
     {
@@ -69304,12 +69304,27 @@
       "id": "S1500",
       "title": "Phone layout for the dashboard and relay report pages",
       "short_title": "Phone layout for the dashboard and relay report pages",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1499"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9a68d18c-02ea-489c-bdfb-f5c12b4236be",
+          "kind": "",
+          "text": "**2026-12-07** — All five review findings are fixed, including the Slice button that opens a run on a phone; the full suite, vet, gofmt and slicer check pass, and nothing was viewed in a browser.",
+          "created_at": "2026-12-07T20:36:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -69327,7 +69342,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -70743,6 +70758,118 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-28ac25dd",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1548",
+      "title": "Thin out the bar totals of the static Trends charts on a phone",
+      "short_title": "Thin out the bar totals of the static Trends charts on a phone",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1500",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261207-191702-a540c5c9-later-5",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1549",
+      "title": "Dashboard Runs table: keep the Project column visible on a phone (adj 1047)",
+      "short_title": "Dashboard Runs table: keep the Project column visible on a phone (adj 1047)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1550",
+      "title": "list every cited adj number in Cited decisions, including later numbers in a list such as \"adj 926, 946, 947\"",
+      "short_title": "list every cited adj number in Cited decisions, including later numbers in a list such as \"adj 926, 946, 947\"",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1502",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-25e043dc",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1551",
+      "title": "let ork show accept a report name without its .md suffix",
+      "short_title": "let ork show accept a report name without its .md suffix",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1501",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b8d16be6",
         "pass": "v1.4",
         "group": "",
         "reason": "",

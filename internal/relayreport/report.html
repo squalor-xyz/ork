@@ -31,6 +31,7 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10
 .meter{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0}
 .meter-track{grid-column:1/-1;height:8px;background:var(--surface2);border-radius:4px}
 .meter-bar{display:block;height:8px;background:var(--teal);border-radius:4px}
+@media (max-width:600px){body{padding:12px}section{padding:14px}.number{font-size:28px}.opt{display:none}table{font-size:13px}th,td{padding:8px 3px}svg text{font-size:22px}section svg{overflow:visible}}
 </style></head><body><main>
 <header><div class="label brand">{{.Logo}}<span>SQUALOR / Relay progress</span></div><h1>{{.Report.Project}}</h1>
 {{if .Static}}<p>Generated {{.Generated}}. Static copy; it does not refresh.</p>{{else}}<p>Generated {{.Report.GeneratedAt}}<span id="snapshot-age" data-generated="{{.Report.GeneratedAt}}"></span>. UTC dates. {{if .Live}}Served live by ork dashboard --project NAME; reloads when a run, an open decision or a slice of this project changes.{{else}}Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.{{end}}</p>{{end}}
@@ -50,8 +51,8 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10
 <section><h2>Slices by release</h2><table><thead><tr><th>Release</th><th>Done / scope</th><th>Retired</th></tr></thead><tbody>
 {{range .Report.Rows}}{{if eq .kind "release"}}<tr><td>{{if .release}}{{.release}}{{else}}Unassigned{{end}}{{if .target}} (target){{end}}</td><td>{{.done}} / {{.scope}}<br>{{percent .percent}}%</td><td>{{.retired}}</td></tr>{{end}}{{end}}
 </tbody></table><p>Scope is done plus open. Retired slices do not enter the percentage.</p></section>
-{{if .LeftTotal}}<section class="wide"><h2>What's left for {{.Target}}</h2><p>Open target-release slices by state; running states cover only the runs ork still keeps.</p><p>{{.LeftTotal}} open: {{.LeftCounts}}.</p><table><thead><tr><th>Slice</th><th>Title</th><th>Size</th><th>State</th><th>Note</th></tr></thead><tbody>
-{{range .LeftShown}}<tr><td>{{.Slice}}</td><td>{{.Title}}</td><td>{{.Size}}</td><td>{{.State}}</td><td>{{.Note}}</td></tr>{{end}}</tbody></table>{{with .LeftMore}}<p>{{.}} more in relay-report.json.</p>{{end}}</section>{{end}}
+{{if .LeftTotal}}<section class="wide"><h2>What's left for {{.Target}}</h2><p>Open target-release slices by state; running states cover only the runs ork still keeps.</p><p>{{.LeftTotal}} open: {{.LeftCounts}}.</p><table><thead><tr><th>Slice</th><th>Title</th><th class="opt">Size</th><th>State</th><th class="opt">Note</th></tr></thead><tbody>
+{{range .LeftShown}}<tr><td>{{.Slice}}</td><td>{{.Title}}</td><td class="opt">{{.Size}}</td><td>{{.State}}</td><td class="opt">{{.Note}}</td></tr>{{end}}</tbody></table>{{with .LeftMore}}<p>{{.}} more in relay-report.json.</p>{{end}}</section>{{end}}
 <section class="wide"><h2>Implementer effort</h2>{{range .Report.Rows}}{{if eq .kind "effort"}}
 <div class="number">{{percent .first_pass_pct}}% first pass</div><p>{{.first_pass}} / {{.first_pass_runs}} pass runs with an implementer round.</p>
 <small>First pass: outcome pass, at least one implementer round and zero fix rounds. Denominator: pass runs with an implementer round. Stopped, failed and spec-check-only runs are excluded.</small>
@@ -63,7 +64,7 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10
 {{range .Hard}}<tr><td>{{.slice}}</td><td>{{.title}}</td><td>{{.runs}}</td><td>{{.fix_rounds}}</td></tr>{{end}}</tbody></table><p>The 10 slices with the most fix rounds, summed across their ended runs. The data file holds every slice.</p></section>
 <section class="wide"><h2>Vendor availability</h2><p>Failure windows in the last 24 hours, covering only the runs ork still keeps; a window ends at its last failure, not recovery.</p>
 {{with .Axis}}<small>{{.From}} to {{.To}}</small>{{end}}<p>Vendors: {{range .Vendors}}{{.}} {{else}}none{{end}}</p>
-<table><thead><tr><th>Vendor</th><th>Cause</th><th>Exits</th><th>Start</th><th>End</th><th>Minutes</th></tr></thead><tbody>{{range .Outage}}<tr><td>{{.Vendor}}</td><td>{{.Cause}}</td><td>{{.Exits}}</td><td>{{outageTime .Start}}</td><td>{{outageTime .End}}</td><td>{{.Minutes}}</td></tr>{{else}}<tr><td colspan="6">No failure windows in the last 24 hours.</td></tr>{{end}}</tbody></table></section>
+<table><thead><tr><th>Vendor</th><th>Cause</th><th>Exits</th><th>Start</th><th class="opt">End</th><th class="opt">Minutes</th></tr></thead><tbody>{{range .Outage}}<tr><td>{{.Vendor}}</td><td>{{.Cause}}</td><td>{{.Exits}}</td><td>{{outageTime .Start}}</td><td class="opt">{{outageTime .End}}</td><td class="opt">{{.Minutes}}</td></tr>{{else}}<tr><td colspan="4">No failure windows in the last 24 hours.</td><td class="opt" colspan="2"></td></tr>{{end}}</tbody></table></section>
 <section><h2>Fallback</h2><p>Implementer rounds started in the last 24 hours, covering only the runs ork still keeps.</p>{{with .Fallback}}<p>{{.Rounds}} rounds; {{.FirstFailed}} first failed; {{.FellBack}} fell back ({{percent .Pct}}%).</p>{{end}}{{if .FallbackMeters}}{{.FallbackMeters}}{{else}}<p>No fallbacks.</p>{{end}}</section>
 <section class="wide"><h2>Local trial</h2><p>Local and cloud runs and implementer attempts, covering only the runs ork still keeps; durations and time to first review are medians in minutes.</p>
 <div class="label">OK share of implementer attempts</div>{{.TrialOK}}

@@ -551,8 +551,8 @@ func TestDashboardPageVendorSections(t *testing.T) {
 	}
 	usage := pageSection(t, page, "<h2>Usage by vendor and model, last 24 hours</h2>")
 	for _, want := range []string{
-		"<td>codex</td><td>gpt-5</td><td>1</td><td>4 attempts</td><td>1</td><td>3</td><td>1</td><td>1000</td><td>$0.50</td><td>40 min</td>",
-		"<td>claude</td><td>opus</td><td>0</td><td>1 attempt</td><td>1</td><td>0</td><td>0</td><td>200</td><td>not reported</td><td>10 min</td>",
+		`<td>codex</td><td>gpt-5</td><td class="opt">1</td><td>4 attempts</td><td class="opt">1</td><td>3</td><td>1</td><td class="opt">1000</td><td class="opt">$0.50</td><td class="opt">40 min</td>`,
+		`<td>claude</td><td>opus</td><td class="opt">0</td><td>1 attempt</td><td class="opt">1</td><td>0</td><td>0</td><td class="opt">200</td><td class="opt">not reported</td><td class="opt">10 min</td>`,
 		"Counts cover the runs ork keeps (state.runs-retention).",
 	} {
 		if !strings.Contains(usage, want) {
@@ -579,7 +579,7 @@ func TestDashboardPageVendorSectionsLiveError(t *testing.T) {
 		t.Errorf("vendor section lacks %q:\n%s", want, vendors)
 	}
 	usage := pageSection(t, page, "<h2>Usage by vendor and model, last 24 hours</h2>")
-	if want := "<td>codex</td><td>gpt-5</td><td>Not known</td><td>4 attempts</td>"; !strings.Contains(usage, want) {
+	if want := `<td>codex</td><td>gpt-5</td><td class="opt">Not known</td><td>4 attempts</td>`; !strings.Contains(usage, want) {
 		t.Errorf("usage section lacks %q:\n%s", want, usage)
 	}
 	empty := dashboardPage(t, DashboardInput{LiveError: "daemon: connection refused"}, now, false)
@@ -1142,7 +1142,7 @@ func TestDashboardPageSortableTables(t *testing.T) {
 			t.Errorf("table id %s is used twice", m[1])
 		}
 		ids[m[1]] = true
-		heads := regexp.MustCompile(`<th[ >]`).Split(section, -1)[1:]
+		heads := regexp.MustCompile(`<th(?: class="[^"]*")?>`).Split(section, -1)[1:]
 		if len(heads) < 3 {
 			t.Errorf("%s: %d headers", marker, len(heads))
 		}
@@ -1262,13 +1262,13 @@ func TestDashboardStaticPageHasNoScriptOrData(t *testing.T) {
 		`<div class="label">Needs you</div><div class="number">4</div>`,
 		`<div class="label">Landed 24 h</div><div class="number">2</div>`,
 		"<h2>Projects</h2>", "<td>alpha</td>", "3 over cap", "<td>unset</td>", "Global cap: 4.",
-		"<h2>Runs in progress</h2>", "<td>implementer codex gpt-5</td>", "<td>r1</td></tr>", "40 stale",
+		"<h2>Runs in progress</h2>", "<td>implementer codex gpt-5</td>", `<td class="opt">r1</td></tr>`, "40 stale",
 		"<h2>Needs you</h2>", "design.x: Choose X",
 		"<h2>Landings by hour</h2>", `id="landings"`, "<title>alpha: 1 landed, 13:00</title>", `<span class="swatch p0"></span>alpha`,
-		"<h2>Roles and models</h2>", `<td>gate</td><td>grok</td><td>grok-4</td><td class="num">1</td><td class="num">100%</td><td class="num">-</td>`,
-		`<td>implementer</td><td>claude</td><td>opus</td><td class="num">2</td><td class="num">100%</td><td class="num">1</td><td class="num">1,200</td><td class="num">$0.60</td><td class="num">0.8</td>`,
+		"<h2>Roles and models</h2>", `<td>gate</td><td class="opt">grok</td><td>grok-4</td><td class="num">1</td><td class="num">100%</td><td class="num">-</td>`,
+		`<td>implementer</td><td class="opt">claude</td><td>opus</td><td class="num">2</td><td class="num">100%</td><td class="num">1</td><td class="num opt">1,200</td><td class="num opt">$0.60</td><td class="num opt">0.8</td>`,
 		"<h2>Trends</h2>", `<table id="trend-days">`, `<td>2026-11-24</td><td class="num">0</td><td class="num">1</td>`,
-		"<h2>Runs</h2>", `<tr><td>alpha</td><td>S5</td><td>committed</td><td>2026-12-04 13:50</td><td class="num">1</td><td class="num">1</td><td class="num">$0.60</td></tr>`,
+		"<h2>Runs</h2>", `<tr><td class="opt">alpha</td><td>S5</td><td>committed</td><td>2026-12-04 13:50</td><td class="num">1</td><td class="num opt">1</td><td class="num opt">$0.60</td></tr>`,
 		"<h2>Vendor availability</h2>", "<td>codex</td><td>available</td>",
 		"<h2>Usage by vendor and model, last 24 hours</h2>", "<td>grok</td><td>grok-4</td>",
 	} {
@@ -1329,14 +1329,14 @@ func TestDashboardStaticPageNewestRuns(t *testing.T) {
 	if want := []string{"Project", "Slice", "State", "Updated", "Fix rounds", "Gate runs", "Cost"}; !reflect.DeepEqual(heads, want) {
 		t.Errorf("headers = %v, want %v", heads, want)
 	}
-	for _, m := range regexp.MustCompile(`<tr><td>alpha</td><td>(S[0-9]+)</td>`).FindAllStringSubmatch(section, -1) {
+	for _, m := range regexp.MustCompile(`<tr><td class="opt">alpha</td><td>(S[0-9]+)</td>`).FindAllStringSubmatch(section, -1) {
 		items = append(items, m[1])
 	}
 	for i := 39; i >= 25; i-- {
 		want = append(want, fmt.Sprintf("S%02d", i))
 	}
-	if !reflect.DeepEqual(items, want) || strings.Count(section, "<tr><td>") != 15 {
-		t.Errorf("rows = %v (%d), want the newest 15, %v", items, strings.Count(section, "<tr><td>"), want)
+	if !reflect.DeepEqual(items, want) || strings.Count(section, `<tr><td class="opt">`) != 15 {
+		t.Errorf("rows = %v (%d), want the newest 15, %v", items, strings.Count(section, `<tr><td class="opt">`), want)
 	}
 	if !strings.Contains(section, "<p>Newest 15 of 40 runs.</p>") {
 		t.Errorf("runs section lacks the newest line:\n%s", section)
@@ -1757,10 +1757,10 @@ func TestDashboardPageModelPanelServerRows(t *testing.T) {
 		t.Errorf("model rows = %v, want %v", got, want)
 	}
 	// The numbers sort by their data-sort values.
-	if row := `<tr><td>implementer</td><td>claude</td><td>opus</td><td class="num" data-sort="2">2</td><td class="num" data-sort="100">100%</td><td class="num" data-sort="1">1</td><td class="num" data-sort="1200">1,200</td><td class="num" data-sort="0.60">$0.60</td><td class="num" data-sort="3000">0.8</td></tr>`; !strings.Contains(section, row) {
+	if row := `<tr><td>implementer</td><td class="opt">claude</td><td>opus</td><td class="num" data-sort="2">2</td><td class="num" data-sort="100">100%</td><td class="num" data-sort="1">1</td><td class="num opt" data-sort="1200">1,200</td><td class="num opt" data-sort="0.60">$0.60</td><td class="num opt" data-sort="3000">0.8</td></tr>`; !strings.Contains(section, row) {
 		t.Errorf("models section lacks %q:\n%s", row, section)
 	}
-	if row := `<td class="num" data-sort="-1">-</td><td class="num" data-sort="300">300</td><td class="num" data-sort="-1">not reported</td>`; !strings.Contains(section, row) {
+	if row := `<td class="num" data-sort="-1">-</td><td class="num opt" data-sort="300">300</td><td class="num opt" data-sort="-1">not reported</td>`; !strings.Contains(section, row) {
 		t.Errorf("models section lacks %q:\n%s", row, section)
 	}
 	if !strings.Contains(section, `<p id="models-empty" hidden>`) {
@@ -2233,7 +2233,8 @@ func runsSection(t *testing.T, page string) string {
 	return pageSection(t, markup, dashRunsOpen)
 }
 
-// runButtons returns the data-run ids of the run buttons in text, in order.
+// runButtons returns the data-run ids of the run buttons in text, in order: the
+// buttons that read as their id, not the slice buttons (S1500).
 func runButtons(text string) []string {
 	var ids []string
 	for _, m := range regexp.MustCompile(`<button type="button" class="run" data-run="([^"]*)">([^<]*)</button>`).FindAllStringSubmatch(text, -1) {
@@ -2276,9 +2277,9 @@ func TestDashboardPageRunsTable(t *testing.T) {
 		t.Errorf("run buttons = %v, want %v", got, want)
 	}
 	for _, want := range []string{
-		`<tr data-project="alpha"><td>alpha</td><td>S5</td><td><button type="button" class="run" data-run="r5">r5</button></td><td>committed</td><td>2026-12-04 12:20</td><td>2026-12-04 13:50</td>` +
-			`<td class="num" data-sort="5">5</td><td class="num" data-sort="1">1</td><td class="num" data-sort="1">1</td><td class="num" data-sort="1600">1,600</td><td class="num" data-sort="0.60">$0.60</td></tr>`,
-		`<td><button type="button" class="run" data-run="r9">r9</button></td><td>implement</td><td>2026-11-24 15:20</td><td>-</td><td class="num" data-sort="2">2</td><td class="num" data-sort="0">0</td><td class="num" data-sort="0">0</td><td class="num" data-sort="0">0</td><td class="num" data-sort="-1">not reported</td></tr>`,
+		`<tr data-project="alpha"><td class="opt">alpha</td><td><button type="button" class="run" data-run="r5">S5</button></td><td class="opt"><button type="button" class="run" data-run="r5">r5</button></td><td>committed</td><td class="opt">2026-12-04 12:20</td><td>2026-12-04 13:50</td>` +
+			`<td class="num opt" data-sort="5">5</td><td class="num" data-sort="1">1</td><td class="num opt" data-sort="1">1</td><td class="num opt" data-sort="1600">1,600</td><td class="num opt" data-sort="0.60">$0.60</td></tr>`,
+		`<td class="opt"><button type="button" class="run" data-run="r9">r9</button></td><td>implement</td><td class="opt">2026-11-24 15:20</td><td>-</td><td class="num opt" data-sort="2">2</td><td class="num" data-sort="0">0</td><td class="num opt" data-sort="0">0</td><td class="num opt" data-sort="0">0</td><td class="num opt" data-sort="-1">not reported</td></tr>`,
 	} {
 		if !strings.Contains(section, want) {
 			t.Errorf("runs section lacks %q:\n%s", want, section)
@@ -2392,7 +2393,7 @@ func TestDashboardScriptRunStepLive(t *testing.T) {
 // edge goes before its bar, end-anchored, so the last step's label is not
 // clipped (UI pass fix, S1211).
 func TestDashboardScriptRunTimelineLabelFits(t *testing.T) {
-	for _, want := range []string{"bx + w + 3 + s.label.length * 6 > right", `{ x: bx - 3, y: y + barH - 4, "text-anchor": "end" }`} {
+	for _, want := range []string{"bx + w + 3 + s.label.length * charW > right", `{ x: bx - 3, y: y + barH - drop, "text-anchor": "end" }`} {
 		if !strings.Contains(dashboardScript, want) {
 			t.Errorf("script lacks %q", want)
 		}
@@ -2446,5 +2447,305 @@ func TestDashboardPageRunsEmpty(t *testing.T) {
 	section := runsSection(t, dashboardPage(t, in, now, false))
 	if section != "<h2>Runs</h2><p>No runs recorded.</p>" {
 		t.Errorf("empty runs section = %q, want the heading and No runs recorded.", section)
+	}
+}
+
+// phoneBlock is the narrow-screen rule each page's style block ends with
+// (S1500).
+const phoneBlock = "@media (max-width:600px){body{padding:12px}section{padding:14px}.number{font-size:28px}.opt{display:none}table{font-size:13px}th,td{padding:8px 3px}svg text{font-size:22px}section svg{overflow:visible}}"
+
+// checkPhoneBlock checks that page holds one media rule, the phone one, at the
+// end of its style block, where it overrides the wide rules.
+func checkPhoneBlock(t *testing.T, name, page string) {
+	t.Helper()
+	if n := strings.Count(page, "@media"); n != 1 {
+		t.Errorf("%s page has %d @media blocks, want 1", name, n)
+	}
+	if !strings.Contains(page, "\n"+phoneBlock+"\n</style>") {
+		t.Errorf("%s page: the style block does not end with %q", name, phoneBlock)
+	}
+}
+
+// optColumns returns, for each table of markup with a hidden column, the
+// section heading and the names of the columns whose header carries opt
+// (S1500). Each cell must carry opt and num as its header does, and no element
+// outside those columns may carry opt.
+func optColumns(t *testing.T, name, markup string) map[string][]string {
+	t.Helper()
+	classes := func(attrs string) (opt, num bool) {
+		m := regexp.MustCompile(`class="([^"]*)"`).FindStringSubmatch(attrs)
+		if m == nil {
+			return false, false
+		}
+		f := strings.Fields(m[1])
+		return slices.Contains(f, "opt"), slices.Contains(f, "num")
+	}
+	got := map[string][]string{}
+	inCells := 0
+	for _, at := range regexp.MustCompile(`(?s)<table[^>]*>.*?</table>`).FindAllStringIndex(markup, -1) {
+		heads := regexp.MustCompile(`<h2>([^<]*)</h2>`).FindAllStringSubmatch(markup[:at[0]], -1)
+		heading := heads[len(heads)-1][1]
+		var opts, nums []bool
+		var names []string
+		hidden, bodyRows := false, 0
+		for r, row := range regexp.MustCompile(`(?s)<tr[^>]*>(.*?)</tr>`).FindAllStringSubmatch(markup[at[0]:at[1]], -1) {
+			cells := regexp.MustCompile(`(?s)<t[dh](\s[^>]*)?>(.*?)</t[dh]>`).FindAllStringSubmatch(row[1], -1)
+			if r > 0 {
+				bodyRows++
+				if len(cells) != len(opts) {
+					t.Errorf("%s %s: row has %d cells, header %d: %s", name, heading, len(cells), len(opts), row[1])
+					continue
+				}
+			}
+			for i, c := range cells {
+				opt, num := classes(c[1])
+				if opt {
+					inCells++
+				}
+				if r == 0 {
+					opts, nums = append(opts, opt), append(nums, num)
+					if opt {
+						hidden = true
+						names = append(names, regexp.MustCompile(`<[^>]*>`).ReplaceAllString(c[2], ""))
+					}
+				} else if opt != opts[i] || num != nums[i] {
+					t.Errorf("%s %s: column %d cell %q has opt=%t num=%t, header opt=%t num=%t", name, heading, i, c[0], opt, num, opts[i], nums[i])
+				}
+			}
+		}
+		if hidden {
+			got[heading] = names
+			if bodyRows == 0 {
+				t.Errorf("%s %s: no body row to check", name, heading)
+			}
+		}
+	}
+	all := 0
+	for _, m := range regexp.MustCompile(`\sclass="[^"]*"`).FindAllString(markup, -1) {
+		if opt, _ := classes(m); opt {
+			all++
+		}
+	}
+	if all != inCells {
+		t.Errorf("%s page: %d elements carry opt, %d of them table cells", name, all, inCells)
+	}
+	return got
+}
+
+func TestDashboardPagePhoneLayout(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	for name, page := range map[string]string{
+		"interactive": dashboardPage(t, in, now, false),
+		"live":        dashboardPage(t, in, now, true),
+		"static":      staticPage(t, BuildDashboard(in, now)),
+	} {
+		checkPhoneBlock(t, name, page)
+	}
+}
+
+func TestDashboardPageOptionalColumns(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	for name, tc := range map[string]struct {
+		page string
+		runs []string
+	}{
+		"interactive": {dashboardPage(t, in, now, false), []string{"Project", "Run", "Started", "Steps", "Gate runs", "Tokens", "Cost"}},
+		"live":        {dashboardPage(t, in, now, true), []string{"Project", "Run", "Started", "Steps", "Gate runs", "Tokens", "Cost"}},
+		"static":      {staticPage(t, BuildDashboard(in, now)), []string{"Project", "Gate runs", "Cost"}},
+	} {
+		markup, _, _ := dashboardDataCut(tc.page)
+		want := map[string][]string{
+			"Runs in progress": {"Stage", "Run"},
+			"Roles and models": {"Vendor", "Tokens", "Cost", "Hours"},
+			"Runs":             tc.runs,
+			"Usage by vendor and model, last 24 hours": {"Running", "OK", "Tokens", "Cost", "Role time"},
+		}
+		if got := optColumns(t, name, markup); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s page hides %v, want %v", name, got, want)
+		}
+	}
+}
+
+// A phone hides the Run column, so the Slice cell of a run opens its detail
+// too; a run with no slice keeps a plain cell (S1500, adj 1046).
+func TestDashboardPageSliceButton(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	// r10 is a live run with a record and no slice.
+	at := now.Add(-time.Minute)
+	in.Projects[1].Runs = append(in.Projects[1].Runs, source.EngineRun{ID: "r10", State: runrec.StateImplement, CreatedAt: at, UpdatedAt: at})
+	in.Records = append(in.Records, runrec.Record{ID: "r10", Project: "beta", State: runrec.StateImplement, CreatedAt: at, UpdatedAt: at})
+	for name, live := range map[string]bool{"interactive": false, "live": true} {
+		page := dashboardPage(t, in, now, live)
+		markup, _, _ := dashboardDataCut(page)
+		running, runs := pageSection(t, markup, "<h2>Runs in progress</h2>"), runsSection(t, page)
+		for _, tc := range []struct{ section, text, want string }{
+			{"Runs in progress", running, `<tr data-project="alpha"><td>alpha</td><td><button type="button" class="run" data-run="r1">S1</button></td>`},
+			{"Runs in progress", running, `<tr data-project="beta"><td>beta</td><td></td>`},
+			{"Runs", runs, `<tr data-project="alpha"><td class="opt">alpha</td><td><button type="button" class="run" data-run="r5">S5</button></td>`},
+			{"Runs", runs, `<tr data-project="beta"><td class="opt">beta</td><td></td><td class="opt"><button type="button" class="run" data-run="r10">r10</button></td>`},
+		} {
+			if !strings.Contains(tc.text, tc.want) {
+				t.Errorf("%s page: %s lacks %q:\n%s", name, tc.section, tc.want, tc.text)
+			}
+		}
+	}
+}
+
+// drawRuns draws the Slice cell as the server does (S1500, adj 1046).
+func TestDashboardScriptSliceButton(t *testing.T) {
+	body := scriptBlock(t, "function drawRuns() {", "\n  }\n")
+	if cells := cellList(t, body); len(cells) < 2 || cells[1] != "sliceCell" {
+		t.Errorf("drawRuns column 1 is not the slice cell: %q", cells)
+	}
+	if want := "if (r.item) { sliceCell.appendChild(runButton(r.run, r.item)); }"; !strings.Contains(body, want) {
+		t.Errorf("drawRuns lacks %q", want)
+	}
+	if strings.Contains(body, "sliceCell.className") || strings.Contains(body, "sliceCell.classList") {
+		t.Errorf("drawRuns gives the slice cell a class:\n%s", body)
+	}
+	button := scriptBlock(t, "function runButton(id, text) {", "\n  }\n")
+	for _, want := range []string{`button.setAttribute("data-run", id);`, "button.textContent = text || id;"} {
+		if !strings.Contains(button, want) {
+			t.Errorf("runButton lacks %q", want)
+		}
+	}
+}
+
+// On a phone chart text is 22 units, so the script gives the timeline and day
+// labels more room, and draws again when the width crosses 600 px (S1500).
+func TestDashboardScriptNarrowLabels(t *testing.T) {
+	for _, want := range []string{
+		`var phone = window.matchMedia ? window.matchMedia("(max-width:600px)") : null;`,
+		"function narrow() { return Boolean(phone && phone.matches); }",
+	} {
+		if !strings.Contains(dashboardScript, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+	days := scriptBlock(t, "function dayLabels(", "\n  }\n")
+	for _, want := range []string{"var gap = narrow() ? 84 : 48;", "x - lastX >= gap && endX - x >= gap"} {
+		if !strings.Contains(days, want) {
+			t.Errorf("dayLabels lacks %q", want)
+		}
+	}
+	timeline := scriptBlock(t, "function drawTimeline(", "\n  }\n")
+	for _, want := range []string{
+		"var charW = narrow() ? 12 : 6, drop = narrow() ? 0 : 4;",
+		"w >= text.length * charW + 6",
+		"w >= label.length * charW + 6",
+		`x: bx + 3, y: y + barH - drop }`,
+		`x: bx + w + 3, y: y + barH - drop }`,
+	} {
+		if !strings.Contains(timeline, want) {
+			t.Errorf("drawTimeline lacks %q", want)
+		}
+	}
+	change := scriptBlock(t, `phone.addEventListener("change", function () {`, "});")
+	if clear, draw := strings.Index(change, `drawnRun = "";`), strings.Index(change, "render();"); clear < 0 || draw < clear {
+		t.Errorf("the width change does not clear drawnRun and then render:\n%s", change)
+	}
+}
+
+// scriptBlock returns the script text between the first open and the next
+// end, or "" with a test error when the script lacks either.
+func scriptBlock(t *testing.T, open, end string) string {
+	t.Helper()
+	_, rest, ok := strings.Cut(dashboardScript, open)
+	block, _, ok2 := strings.Cut(rest, end)
+	if !ok || !ok2 {
+		t.Errorf("script lacks %q followed by %q", open, end)
+		return ""
+	}
+	return block
+}
+
+// cellList splits the array of cells a draw function appends to a row at its
+// top-level commas.
+func cellList(t *testing.T, body string) []string {
+	t.Helper()
+	_, rest, ok := strings.Cut(body, "\n      [\n")
+	list, _, ok2 := strings.Cut(rest, "].forEach(function (td)")
+	if !ok || !ok2 {
+		t.Fatalf("no cell list in:\n%s", body)
+	}
+	var cells []string
+	depth, start, quoted := 0, 0, false
+	for i, c := range list {
+		switch {
+		case c == '"':
+			quoted = !quoted
+		case quoted:
+		case c == '(' || c == '[':
+			depth++
+		case c == ')' || c == ']':
+			depth--
+		case c == ',' && depth == 0:
+			cells = append(cells, strings.TrimSpace(list[start:i]))
+			start = i + 1
+		}
+	}
+	return append(cells, strings.TrimSpace(list[start:]))
+}
+
+// The cells the script draws are hidden in the same columns as the cells of
+// the server-rendered tables, and the run detail Steps table hides Vendor,
+// Tokens, Cost, Started and Ended (S1500, owner decision 2026-12-07).
+func TestDashboardScriptOptionalColumns(t *testing.T) {
+	for _, tc := range []struct {
+		draw    string
+		columns int
+		opt     []int
+	}{
+		{"drawRuns", 11, []int{0, 2, 4, 6, 8, 9, 10}},
+		{"drawModels", 9, []int{1, 6, 7, 8}},
+	} {
+		body := scriptBlock(t, "function "+tc.draw+"() {", "\n  }\n")
+		cells := cellList(t, body)
+		if len(cells) != tc.columns {
+			t.Fatalf("%s draws %d cells, want %d: %q", tc.draw, len(cells), tc.columns, cells)
+		}
+		for i, cell := range cells {
+			calls, opts := strings.Count(cell, "modelCell("), strings.Count(cell, `"opt"`)
+			switch {
+			case !slices.Contains(tc.opt, i):
+				if opts != 0 || cell == "runCell" && strings.Contains(body, `runCell.className = "opt"`) {
+					t.Errorf("%s column %d is opt: %s", tc.draw, i, cell)
+				}
+			case cell == "runCell":
+				if !strings.Contains(body, `runCell.className = "opt";`) {
+					t.Errorf("%s: the run cell is not opt", tc.draw)
+				}
+			case calls == 0 || opts != calls:
+				t.Errorf("%s column %d: %d of %d cells are opt: %s", tc.draw, i, opts, calls, cell)
+			}
+		}
+	}
+
+	for _, fn := range []string{"function modelCell(text, num, sort, opt) {", "function cellText(tr, text, num, warn, opt) {"} {
+		if body := scriptBlock(t, fn, "\n  }\n"); !strings.Contains(body, "if (opt) { td.classList.add(opt); }") {
+			t.Errorf("%s does not add the opt class:\n%s", fn, body)
+		}
+	}
+
+	head := `[["Role", ""], ["Vendor", "opt"], ["Model", ""], ["Round", "num"], ["Exit", ""], ["Tokens", "num opt"], ["Cost", "num opt"], ["Started", "opt"], ["Ended", "opt"], ["Time", "num"]].forEach(function (col) {`
+	if !strings.Contains(dashboardScript, head) {
+		t.Errorf("script lacks the Steps header %q", head)
+	}
+	if want := `element(headRow, "th", col[0], col[1] ? { class: col[1] } : {});`; !strings.Contains(dashboardScript, want) {
+		t.Errorf("script lacks %q", want)
+	}
+	var cells []string
+	for _, line := range strings.Split(scriptBlock(t, "steps.forEach(function (s) {\n        var tr", "\n      });\n"), "\n") {
+		if line = strings.TrimSpace(line); strings.HasPrefix(line, "cellText(tr, ") {
+			cells = append(cells, line)
+		}
+	}
+	if len(cells) != 10 {
+		t.Fatalf("a Steps row draws %d cells, want 10: %q", len(cells), cells)
+	}
+	for i, cell := range cells {
+		if got, want := strings.HasSuffix(cell, `, "opt");`), slices.Contains([]int{1, 5, 6, 7, 8}, i); got != want {
+			t.Errorf("Steps column %d: opt = %t, want %t: %s", i, got, want, cell)
+		}
 	}
 }
