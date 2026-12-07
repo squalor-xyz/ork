@@ -8,20 +8,35 @@ package engine
 // enumerates a struct's fields or line kinds can then be checked against a
 // field a later slice added. The section is advisory, so a lookup failure
 // (slicer log or git log) skips the slice instead of failing the check.
+//
+// S1482 (proposed) caps the section. A path whose Files entry names a passage
+// lists only the commits git log -L finds in it, any other path lists its
+// newest few and a count of the rest, and long labels are cut. A failed
+// git log -L call leaves its path to the second rule.
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/codemap"
 )
 
-// changedLogFormat is the git log format parseChangedLog reads.
+// changedLogFormat is the git log format parseChangedLog and changedLabels read.
 const changedLogFormat = "--format=commit %h %s"
+
+const (
+	// changedNewest is how many commits a path with no named passage lists.
+	changedNewest = 5
+	// changedLabelMax is the most characters a commit label keeps.
+	changedLabelMax = 80
+)
 
 // parseChangedLog reads the output of git log --format="commit %h %s"
 // --name-only: each path maps to the labels of the commits that changed it,
@@ -43,26 +58,133 @@ func parseChangedLog(out string) map[string][]string {
 	return byPath
 }
 
-// filesChangedFindings is one line per path, in the order of paths, that
-// names the path and every commit with its subject (S941, S1063).
-func filesChangedFindings(paths []string, byPath map[string][]string) []string {
+// changedLabels reads the labels of git log -s output in changedLogFormat, in
+// log order. It is empty, not nil, when there are none (S1482, proposed).
+func changedLabels(out string) []string {
+	labels := []string{}
+	for _, line := range strings.Split(out, "\n") {
+		if label, ok := strings.CutPrefix(line, "commit "); ok {
+			labels = append(labels, label)
+		}
+	}
+	return labels
+}
+
+// filesPassages maps each path of paths to the line ranges that the Files
+// bullets name for it (S1482, proposed). A path's note is the bullet's text
+// from its backticked span to the next span that names one of paths. The ranges
+// are every symbol a Go note names, or the target codemap.NamedTarget finds in
+// another note, else the span's own line anchor. A path with neither has no
+// entry.
+func filesPassages(root, files string, paths []string) map[string][][2]int {
+	out := map[string][][2]int{}
+	for _, line := range strings.Split(files, "\n") {
+		if !anchorListMarker.MatchString(line) {
+			continue
+		}
+		type entry struct {
+			path       string
+			start, end int // the backticked span in line
+		}
+		var entries []entry
+		for _, idx := range backticked.FindAllStringIndex(line, -1) {
+			named := checkFilesPaths(line[idx[0]:idx[1]])
+			for _, p := range paths {
+				if named[p] {
+					entries = append(entries, entry{p, idx[0], idx[1]})
+				}
+			}
+		}
+		for i, e := range entries {
+			noteEnd := len(line)
+			if i+1 < len(entries) {
+				noteEnd = entries[i+1].start
+			}
+			note := line[e.end:noteEnd]
+			// NamedTarget takes one symbol from a Go note, so ask once per span.
+			asks := []string{note}
+			if strings.EqualFold(filepath.Ext(e.path), ".go") {
+				asks = backticked.FindAllString(note, -1)
+			}
+			var ranges [][2]int
+			for _, ask := range asks {
+				if _, _, start, end, ok := codemap.NamedTarget(root, e.path, ask); ok {
+					ranges = append(ranges, [2]int{start, end})
+				}
+			}
+			if m := anchorSpan.FindStringSubmatch(line[e.start:e.end]); len(ranges) == 0 && m != nil {
+				start, _ := strconv.Atoi(m[2])
+				end := start
+				if m[3] != "" {
+					end, _ = strconv.Atoi(m[3])
+				}
+				ranges = append(ranges, [2]int{start, end})
+			}
+			for _, r := range ranges {
+				if !slices.Contains(out[e.path], r) {
+					out[e.path] = append(out[e.path], r)
+				}
+			}
+		}
+	}
+	return out
+}
+
+// shortChangedLabel cuts a commit label longer than changedLabelMax characters
+// and ends the cut one with "..." (S1482, proposed).
+func shortChangedLabel(label string) string {
+	if r := []rune(label); len(r) > changedLabelMax {
+		return string(r[:changedLabelMax-3]) + "..."
+	}
+	return label
+}
+
+func joinChangedLabels(labels []string) string {
+	short := make([]string, len(labels))
+	for i, label := range labels {
+		short[i] = shortChangedLabel(label)
+	}
+	return strings.Join(short, "; ")
+}
+
+// filesChangedFindings is one line per path with commits in byPath, in the
+// order of paths (S941, S1063). passages has a path whose Files entry names a
+// passage, with the commits git log -L found there; its line lists those, or
+// says none of byPath's commits is among them. Any other path lists its newest
+// changedNewest commits and counts the older ones (S1482, proposed).
+func filesChangedFindings(paths []string, byPath, passages map[string][]string) []string {
 	var out []string
 	for _, p := range paths {
 		labels := byPath[p]
 		if len(labels) == 0 {
 			continue
 		}
-		line := "- `" + p + "`: " + strings.Join(labels, "; ")
+		line := "- `" + p + "`"
+		touched, named := passages[p]
+		switch {
+		case !named:
+			line += ": " + joinChangedLabels(labels[:min(len(labels), changedNewest)])
+			if older := len(labels) - changedNewest; older > 0 {
+				line += fmt.Sprintf("; and %d older commits since the spec, not listed", older)
+			}
+		case len(touched) > 0:
+			line += " (commits in the passages its Files entry names): " + joinChangedLabels(touched)
+		default:
+			line += fmt.Sprintf(": %d commits since the spec, none in the passages its Files entry names", len(labels))
+		}
 		out = append(out, line)
 	}
 	return out
 }
 
 // filesChangedAfterSpec lists the Files paths of the slice in raw that
-// commits changed after the spec's last write. Any lookup failure gives nil.
+// commits changed after the spec's last write. For a path whose entry names a
+// passage it also asks git log -L for the commits in it (S1482, proposed).
+// A slicer log or --name-only git log failure gives nil.
 func filesChangedAfterSpec(ctx context.Context, d Deps, root, id string, raw []byte) []string {
+	files := filesBodyFromSlice(string(raw))
 	var paths []string
-	for p := range checkFilesPaths(filesBodyFromSlice(string(raw))) {
+	for p := range checkFilesPaths(files) {
 		if filepath.IsAbs(p) || strings.HasPrefix(p, "..") {
 			continue
 		}
@@ -80,12 +202,30 @@ func filesChangedAfterSpec(ctx context.Context, d Deps, root, id string, raw []b
 	if err != nil || !found {
 		return nil
 	}
-	args := []string{"-C", root, "log", "--since=" + wrote.UTC().Format(time.RFC3339), changedLogFormat, "--name-only", "--relative", "HEAD", "--"}
+	since := "--since=" + wrote.UTC().Format(time.RFC3339)
+	args := []string{"-C", root, "log", since, changedLogFormat, "--name-only", "--relative", "HEAD", "--"}
 	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: append(args, paths...), Timeout: 30 * time.Second})
 	if err != nil {
 		return nil
 	}
-	return filesChangedFindings(paths, parseChangedLog(string(res.Stdout)))
+	byPath := parseChangedLog(string(res.Stdout))
+	ranges := filesPassages(root, files, paths)
+	passages := map[string][]string{}
+	for _, p := range paths {
+		if len(ranges[p]) == 0 || len(byPath[p]) == 0 {
+			continue
+		}
+		args := []string{"-C", root, "log", since, "-s", changedLogFormat}
+		for _, r := range ranges[p] {
+			args = append(args, "-L", fmt.Sprintf("%d,%d:%s", r[0], r[1], p))
+		}
+		res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: append(args, "HEAD"), Timeout: 30 * time.Second})
+		if err != nil {
+			continue
+		}
+		passages[p] = changedLabels(string(res.Stdout))
+	}
+	return filesChangedFindings(paths, byPath, passages)
 }
 
 // filesChangedSection is the advisory brief section, or nil when no slice
