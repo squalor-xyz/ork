@@ -20,7 +20,8 @@ import (
 // dashboard is ork dashboard (S1101, *proposed*; adj 924, 929, 932, 940,
 // 942). With no flag it serves the all-projects page live on 127.0.0.1 until
 // ctx ends, through the report server (serveReport); --html writes the static
-// page and its data instead. --project NAME is that project's relay report
+// page and its data instead, and --static with it writes the small page with
+// no script (S1496, adj 1033). --project NAME is that project's relay report
 // page, served (statsServe) or written (statsReport); it replaced ork stats
 // --serve and --report (S1103, adj 927).
 func (a *App) dashboard(ctx context.Context, o *output, args []string) int {
@@ -29,6 +30,7 @@ func (a *App) dashboard(ctx context.Context, o *output, args []string) int {
 	project := fs.String("project", "", "one project's relay report page")
 	html := fs.Bool("html", false, "write the static page instead of serving")
 	out := fs.String("out", "", "the directory --html writes to")
+	static := fs.Bool("static", false, "with --html, write the small page with no script, data or refresh (adj 1033)")
 	addr := fs.String("addr", "", "the loopback HOST:PORT to serve on")
 	since := fs.String("since", "", "pass the date through to slicer; needs --project")
 	release := fs.String("release", "", "the report's target release; needs --project and --html")
@@ -48,6 +50,8 @@ func (a *App) dashboard(ctx context.Context, o *output, args []string) int {
 		return o.usage("dashboard: --addr cannot be combined with --html")
 	case !*html && *out != "":
 		return o.usage("dashboard: --out requires --html")
+	case *static && !*html:
+		return o.usage("dashboard: --static requires --html")
 	case *project == "" && *since != "":
 		return o.usage("dashboard: --since requires --project")
 	case *project == "" && *release != "":
@@ -66,7 +70,7 @@ func (a *App) dashboard(ctx context.Context, o *output, args []string) int {
 		return a.statsServe(ctx, o, p, p.Path, *since, *addr)
 	}
 	if *html {
-		return a.dashboardHTML(ctx, o, *out)
+		return a.dashboardHTML(ctx, o, *out, *static)
 	}
 	return a.dashboardServe(ctx, o, *addr)
 }
@@ -81,8 +85,9 @@ func (a *App) dashboardNow() time.Time {
 
 // dashboardHTML writes the static all-projects page and its data into out,
 // else into reports/all of ork's state directory (adj 932), and prints each
-// path on its own line.
-func (a *App) dashboardHTML(ctx context.Context, o *output, out string) int {
+// path on its own line. static picks the page with no script, data or refresh
+// (relayreport.WriteDashboardStatic).
+func (a *App) dashboardHTML(ctx context.Context, o *output, out string, static bool) int {
 	in, err := a.dashboardInput(ctx, o.stderr)
 	if err != nil {
 		return o.failErr(err)
@@ -94,7 +99,11 @@ func (a *App) dashboardHTML(ctx context.Context, o *output, out string) int {
 		}
 		out = filepath.Join(paths.Dir, "reports", "all")
 	}
-	files, err := relayreport.WriteDashboard(out, relayreport.BuildDashboard(in, a.dashboardNow()))
+	write := relayreport.WriteDashboard
+	if static {
+		write = relayreport.WriteDashboardStatic
+	}
+	files, err := write(out, relayreport.BuildDashboard(in, a.dashboardNow()))
 	if err != nil {
 		return o.failErr(err)
 	}

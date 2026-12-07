@@ -118,6 +118,7 @@ func renderViews() []renderView {
 		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPage(t, false) }},
 		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPage(t, true) }},
 		{name: "dashboard-text", text: func(t *testing.T) string { return pageText(renderDashboardPage(t, false)) }},
+		{name: "dashboard-static", text: func(t *testing.T) string { return renderDashboardPage(t, false, "--static") }},
 		{name: "dashboard-help", text: func(t *testing.T) string { return renderOK(t, &App{}, "dashboard", "--help") }},
 	}
 }
@@ -587,8 +588,9 @@ func renderReportLive(t *testing.T) string {
 // a decision whose title is over 80 runes, beta with no cap, one landing and
 // one held slice, and an idle gamma; the global cap is 4. The static page is
 // the one ork dashboard --html --out DIR writes; live picks the served page,
-// one build of the server.
-func renderDashboardPage(t *testing.T, live bool) string {
+// one build of the server. flags are added to the --html command: --static is
+// the page of relayreport.DashboardStaticPage (S1496).
+func renderDashboardPage(t *testing.T, live bool, flags ...string) string {
 	t.Helper()
 	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
 	status := daemon.StatusResult{BuildID: "dev", Projects: []daemon.ProjectStatus{
@@ -646,7 +648,7 @@ func renderDashboardPage(t *testing.T, live bool) string {
 		return string(page)
 	}
 	dir := t.TempDir()
-	renderOK(t, app, "dashboard", "--html", "--out", dir)
+	renderOK(t, app, append([]string{"dashboard", "--html", "--out", dir}, flags...)...)
 	page, err := os.ReadFile(filepath.Join(dir, "dashboard.html"))
 	if err != nil {
 		t.Fatal(err)
@@ -763,6 +765,20 @@ func TestRenderReportFixtures(t *testing.T) {
 		requireRender(t, "dashboard-text", text, true, "<", "dashboard-data", "location.reload", "setTimeout")
 		if len(text) >= 65536 {
 			t.Errorf("dashboard-text is %d bytes, want under 65,536", len(text))
+		}
+	})
+	// The static page of ork dashboard --html --static (S1496, adj 1033): the
+	// same fixture as dashboard-html, with no script.
+	t.Run("dashboard-static", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-static")
+		if !strings.HasPrefix(text, "<!doctype html>") {
+			t.Error("dashboard-static does not start with <!doctype html>")
+		}
+		requireRender(t, "dashboard-static", text, false, "Static copy; it does not refresh.", "Relay runs across projects", "3 over cap",
+			"grok is out until back (since 11:40; rate limit)", "<h2>Runs</h2>")
+		requireRender(t, "dashboard-static", text, true, "<script")
+		if len(text) >= 65536 {
+			t.Errorf("dashboard-static is %d bytes, want under 65,536", len(text))
 		}
 	})
 	t.Run("dashboard-help", func(t *testing.T) {
@@ -1217,7 +1233,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-help"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-static", "dashboard-help"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

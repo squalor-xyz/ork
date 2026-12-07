@@ -230,13 +230,16 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               model and slice size, with its scorecard
   ork dashboard [--all | --project NAME] [--html [--out DIR]]
                               [--addr HOST:PORT] [--since DATE] [--release KEY]
+                              [--static]
                               serve the web dashboard live on 127.0.0.1
                               until Ctrl-C (all projects by default);
                               --html writes a static page instead and
                               prints its paths; --project NAME is that
                               project's relay report page; --since and
                               --release need --project, and --release
-                              also needs --html
+                              also needs --html; --static (with --html)
+                              writes the small page with no script, data
+                              or refresh
   ork status [--project P] [--summary]
                               projects, needs-you counts, runs in progress
                               and active relays; a run row starts with its

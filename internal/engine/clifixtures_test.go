@@ -110,7 +110,7 @@ func TestCLIFixturesForFeedback(t *testing.T) {
 // UI pass at the report fixtures as well as its own.
 func TestCLIFixturesForDashboard(t *testing.T) {
 	path := "internal/cli/dashboard.go"
-	want := []string{"report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-help"}
+	want := []string{"report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-static", "dashboard-help"}
 	if got := cliFixturesFor(cliRenderFixtureFiles, path); !reflect.DeepEqual(got, want) {
 		t.Errorf("cliFixturesFor(%s) = %v, want %v", path, got, want)
 	}

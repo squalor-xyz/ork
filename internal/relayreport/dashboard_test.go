@@ -1046,6 +1046,238 @@ func TestWriteDashboard(t *testing.T) {
 	}
 }
 
+// staticPage renders the static page of r (S1496, adj 1033), failing the test
+// on an error.
+func staticPage(t *testing.T, r Report) string {
+	t.Helper()
+	b, err := DashboardStaticPage(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func TestDashboardStaticPageHasNoScriptOrData(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := staticPage(t, BuildDashboard(in, now))
+	if !strings.HasPrefix(page, "<!doctype html>") {
+		t.Error("page does not start with <!doctype html>")
+	}
+	for _, banned := range []string{"<script", "dashboard-data", `http-equiv="refresh"`, "location.reload", "<noscript", "EventSource",
+		// Nothing that only the script reads or works.
+		"data-", "<button", "<input", "<select", "sortable", "http://", "https://"} {
+		if strings.Contains(page, banned) {
+			t.Errorf("page holds %q", banned)
+		}
+	}
+	last := 0
+	for _, want := range []string{
+		"<title>Relay runs across projects</title>", "SQUALOR / Relay runs", "<h1>Relay runs across projects</h1>",
+		"3 runs in progress across 2 projects; 4 items need you; 2 runs landed in the last 24 hours.",
+		`<div class="label">Running now</div><div class="number">3</div>`,
+		`<div class="label">Needs you</div><div class="number">4</div>`,
+		`<div class="label">Landed 24 h</div><div class="number">2</div>`,
+		"<h2>Projects</h2>", "<td>alpha</td>", "3 over cap", "<td>unset</td>", "Global cap: 4.",
+		"<h2>Runs in progress</h2>", "<td>implementer codex gpt-5</td>", "<td>r1</td></tr>", "40 stale",
+		"<h2>Needs you</h2>", "design.x: Choose X",
+		"<h2>Landings by hour</h2>", `id="landings"`, "<title>alpha: 1 landed, 13:00</title>", `<span class="swatch p0"></span>alpha`,
+		"<h2>Roles and models</h2>", `<td>gate</td><td>grok</td><td>grok-4</td><td class="num">1</td><td class="num">100%</td><td class="num">-</td>`,
+		`<td>implementer</td><td>claude</td><td>opus</td><td class="num">2</td><td class="num">100%</td><td class="num">1</td><td class="num">1,200</td><td class="num">$0.60</td><td class="num">0.8</td>`,
+		"<h2>Trends</h2>", `<table id="trend-days">`, `<td>2026-11-24</td><td class="num">0</td><td class="num">1</td>`,
+		"<h2>Runs</h2>", `<tr><td>alpha</td><td>S5</td><td>committed</td><td>2026-12-04 13:50</td><td class="num">1</td><td class="num">1</td><td class="num">$0.60</td></tr>`,
+		"<h2>Vendor availability</h2>", "<td>codex</td><td>available</td>",
+		"<h2>Usage by vendor and model, last 24 hours</h2>", "<td>grok</td><td>grok-4</td>",
+	} {
+		// In page order, so the sections keep the order of the spec.
+		i := strings.Index(page[last:], want)
+		if i < 0 {
+			t.Errorf("page lacks %q after offset %d", want, last)
+			continue
+		}
+		last += i + len(want)
+	}
+	if strings.Contains(page, "runs.</p>") {
+		t.Error("page with 4 runs says it shows only the newest")
+	}
+}
+
+// With the daemon status unknown the static page says Not known where the
+// interactive page does (S1496).
+func TestDashboardStaticPageLiveError(t *testing.T) {
+	history, now := dashboardHistoryFixture()
+	in := DashboardInput{LiveError: "daemon: connection refused", Projects: []DashboardProject{{Name: "alpha", Cap: 2}}, Records: history.Records}
+	page := staticPage(t, BuildDashboard(in, now))
+	for _, want := range []string{
+		"Not known: runs in progress, items that need you and runs landed in the last 24 hours across 1 project.",
+		"Live data incomplete: daemon: connection refused",
+		`<div class="number warn">Not known</div>`,
+		"<td>alpha</td><td>Not known</td><td>2</td><td>Not known</td><td>Not known</td>",
+		`<td class="num">Not known</td>`,
+		`<td>2026-11-24</td><td class="num">Not known</td>`,
+		"Not known whether a vendor is out: the daemon status could not be read.",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+}
+
+func TestDashboardStaticPageGeneratedLine(t *testing.T) {
+	now := time.Date(2026, 12, 7, 7, 38, 0, 0, time.FixedZone("EST", -5*3600))
+	page := staticPage(t, BuildDashboard(DashboardInput{}, now))
+	if want := "<p><small>Generated 2026-12-07 07:38 EST. Static copy; it does not refresh.</small></p>"; !strings.Contains(page, want) {
+		t.Errorf("page lacks %q:\n%s", want, page)
+	}
+}
+
+func TestDashboardStaticPageNewestRuns(t *testing.T) {
+	now := dashboardNow
+	var in DashboardInput
+	// S00 to S39, updated from 40 to 1 minutes ago, given oldest first.
+	for i := range 40 {
+		in.Records = append(in.Records, runrec.Record{ID: fmt.Sprintf("x%02d", i), Project: "alpha", Item: fmt.Sprintf("S%02d", i), State: runrec.StateStopped, CreatedAt: now.Add(-2 * time.Hour), UpdatedAt: now.Add(time.Duration(i-40) * time.Minute)})
+	}
+	section := pageSection(t, staticPage(t, BuildDashboard(in, now)), "<h2>Runs</h2>")
+	var heads, items, want []string
+	for _, m := range regexp.MustCompile(`<th[^>]*>([^<]*)</th>`).FindAllStringSubmatch(section, -1) {
+		heads = append(heads, m[1])
+	}
+	if want := []string{"Project", "Slice", "State", "Updated", "Fix rounds", "Gate runs", "Cost"}; !reflect.DeepEqual(heads, want) {
+		t.Errorf("headers = %v, want %v", heads, want)
+	}
+	for _, m := range regexp.MustCompile(`<tr><td>alpha</td><td>(S[0-9]+)</td>`).FindAllStringSubmatch(section, -1) {
+		items = append(items, m[1])
+	}
+	for i := 39; i >= 25; i-- {
+		want = append(want, fmt.Sprintf("S%02d", i))
+	}
+	if !reflect.DeepEqual(items, want) || strings.Count(section, "<tr><td>") != 15 {
+		t.Errorf("rows = %v (%d), want the newest 15, %v", items, strings.Count(section, "<tr><td>"), want)
+	}
+	if !strings.Contains(section, "<p>Newest 15 of 40 runs.</p>") {
+		t.Errorf("runs section lacks the newest line:\n%s", section)
+	}
+	if strings.Contains(section, "<button") {
+		t.Error("runs section holds a button")
+	}
+
+	in.Records = in.Records[:15]
+	if section := pageSection(t, staticPage(t, BuildDashboard(in, now)), "<h2>Runs</h2>"); strings.Contains(section, "Newest 15 of") {
+		t.Error("runs section with 15 runs says it shows only the newest")
+	}
+}
+
+func TestDashboardStaticPageNewestDays(t *testing.T) {
+	now := dashboardNow
+	var in DashboardInput
+	// One step on each of 20 days, 2026-11-15 to 2026-12-04.
+	for i := range 20 {
+		end := now.AddDate(0, 0, -i)
+		in.Records = append(in.Records, runrec.Record{ID: fmt.Sprintf("x%02d", i), Project: "alpha", State: runrec.StateStopped, UpdatedAt: end,
+			Roles: []runrec.RoleRecord{{Role: "implementer", Round: 1, Vendor: "codex", Model: "gpt-5", Exit: "ok", StartedAt: end.Add(-time.Minute), EndedAt: end}}})
+	}
+	section := pageSection(t, staticPage(t, BuildDashboard(in, now)), "<h2>Trends</h2>")
+	var days, want []string
+	for _, m := range regexp.MustCompile(`<tr><td>([0-9]{4}-[0-9]{2}-[0-9]{2})</td>`).FindAllStringSubmatch(section, -1) {
+		days = append(days, m[1])
+	}
+	for i := range 14 {
+		want = append(want, now.AddDate(0, 0, -i).Format("2006-01-02"))
+	}
+	if !reflect.DeepEqual(days, want) {
+		t.Errorf("days = %v, want the newest 14, %v", days, want)
+	}
+}
+
+// dashboardSizeFixture is a dashboard of the size S1496 measured: 13 projects,
+// 135 run records of 5 role steps each, 10 needs and 6 vendors, with runs in
+// progress and landings in the last 24 hours.
+func dashboardSizeFixture() (DashboardInput, time.Time) {
+	now := dashboardNow
+	ago := func(d time.Duration) time.Time { return now.Add(-d) }
+	vendors := []struct{ vendor, model string }{{"claude", "claude-opus-5-5"}, {"opencode", "claude-sonnet-5-5"}, {"codex", "gpt-6.1-sol"}, {"grok", "grok-4"}, {"claude-local", "qwen3-coder-30b"}, {"gemini", "gemini-3-pro"}}
+	roles := []string{"implementer", "reviewer", "gate", "implementer", "ui"}
+	in := DashboardInput{GlobalCap: 4, VendorsOut: []source.VendorOut{{Vendor: "grok", Reason: "out of credits", Since: ago(20 * time.Minute)}}}
+	for p := range 13 {
+		project := DashboardProject{Name: fmt.Sprintf("project-name-%02d", p), Cap: 2, NeedsYou: 1}
+		if p < 10 {
+			project.Needs = []DashboardNeed{{Kind: "decision", ID: fmt.Sprintf("#%d", 1000+p), Title: "ui.dashboard-section: " + strings.Repeat("which one? ", 10)}}
+		}
+		if p < 4 {
+			project.Runs = []source.EngineRun{{ID: fmt.Sprintf("ork-20261204-150000-%08d", p), Item: fmt.Sprintf("S%d", 1400+p), State: runrec.StateImplement, CreatedAt: ago(time.Hour), UpdatedAt: ago(time.Minute),
+				Roles: []source.EngineRole{{Role: "implementer", Round: 1, Vendor: "codex", Model: "gpt-6.1-sol", StartedAt: ago(time.Minute)}}}}
+		}
+		for i := range 24 {
+			if i%2 == p%2 {
+				project.Runs = append(project.Runs, source.EngineRun{ID: fmt.Sprintf("landed-%02d-%02d", p, i), Item: "S1", State: runrec.StateCommitted, UpdatedAt: ago(time.Duration(i) * time.Hour)})
+			}
+		}
+		in.Projects = append(in.Projects, project)
+	}
+	for i := range 135 {
+		updated := ago(time.Duration(i) * 5 * time.Hour)
+		rec := runrec.Record{ID: fmt.Sprintf("ork-20261204-120000-%08d", i), Project: fmt.Sprintf("project-name-%02d", i%13), Item: fmt.Sprintf("S%d", 1000+i), State: runrec.StateCommitted, CreatedAt: updated.Add(-time.Hour), UpdatedAt: updated}
+		for j, role := range roles {
+			v := vendors[(i+j)%len(vendors)]
+			exit := "ok"
+			if (i+j)%7 == 0 {
+				exit = "error"
+			}
+			end := updated.Add(time.Duration(j-len(roles)) * time.Minute)
+			rec.Roles = append(rec.Roles, runrec.RoleRecord{Role: role, Round: 1 + j/3, Vendor: v.vendor, Model: v.model, Effort: "medium", Exit: exit, StartedAt: end.Add(-time.Minute), EndedAt: end, Tokens: 1234567, CostUSD: 1.23})
+		}
+		in.Records = append(in.Records, rec)
+	}
+	return in, now
+}
+
+func TestDashboardStaticPageSize(t *testing.T) {
+	in, now := dashboardSizeFixture()
+	r := BuildDashboard(in, now)
+	for kind, want := range map[string]int{"dash_project": 13, "dash_record": 135, "dash_step": 675, "dash_vendor": 6} {
+		if got := len(dashRows(r, kind)); got != want {
+			t.Fatalf("fixture has %d %s rows, want %d", got, kind, want)
+		}
+	}
+	if got := len(dashRows(r, "dash_need")); got != 10 {
+		t.Fatalf("fixture has %d dash_need rows, want 10", got)
+	}
+	if page := staticPage(t, r); len(page) >= 40000 {
+		t.Errorf("page is %d bytes, want under 40,000", len(page))
+	}
+}
+
+func TestWriteDashboardStatic(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	r := BuildDashboard(in, now)
+	dir, other := filepath.Join(t.TempDir(), "out"), t.TempDir()
+	paths, err := WriteDashboardStatic(dir, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{filepath.Join(dir, "dashboard.json"), filepath.Join(dir, "dashboard.html")}; !reflect.DeepEqual(paths, want) {
+		t.Fatalf("paths = %v, want %v", paths, want)
+	}
+	interactive, err := WriteDashboard(other, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := func(path string) string {
+		t.Helper()
+		b, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	if got, want := read(paths[0]), read(interactive[0]); got != want {
+		t.Errorf("dashboard.json differs from the one WriteDashboard writes:\n%s", got)
+	}
+	if got, want := read(paths[1]), staticPage(t, r); got != want {
+		t.Errorf("dashboard.html is not the static page:\n%s", got)
+	}
+}
+
 // dashModelsOpen opens the Roles and models section (S1209).
 const dashModelsOpen = `<section class="wide" id="models">`
 
