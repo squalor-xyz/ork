@@ -1,0 +1,39 @@
+{
+  "id": "S1567",
+  "title": "Tell hours outside the 168-hour window apart from hours with no landing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261207-230544-a8088585 for S1505 (discovered from S1505):\n\nTell hours outside the 168-hour window apart from hours with no landing\nIn the 7-day grid, the hours before the window on the first row and the hours still to come on the last row use the same `h0` fill as an hour with no landing (`internal/relayreport/svggrid.go:42-44`). At 07:38 the last row shows 16 future hours as if nothing landed in them. The slice asks for this fill on zero cells, so it is not a defect here. A later slice could leave those cells undrawn or outline them.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
