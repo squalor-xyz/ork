@@ -221,7 +221,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 167 | [S1216](slices/S1216.md) | name the Python reference checkout as an allowed read-only reference in the brief (or say plainly that it is not one), because the session lists it as an extra working directory while the brief's workspace limit forbids reading it |  | - |  |  | — |
 | 168 | [S1217](slices/S1217.md) | When a slice ports code from a sibling reference repo, add that repo to the role's permitted read paths or name it in the brief, and fail the preflight when it is missing |  | - |  |  | — |
 | 169 | [S1218](slices/S1218.md) | Keep the stderr or transcript of an implementer round that exits error, and show it in ork show | M | 2 |  |  | done |
-| 170 | [S1219](slices/S1219.md) | in the "Proposed text cites a decided record" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line |  | - |  | discovered from S1103 | — |
+| 170 | [S1219](slices/S1219.md) | in the "Proposed text cites a decided record" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line | S | - |  | discovered from S1103 | — |
 | 171 | [S1220](slices/S1220.md) | flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously |  | - |  |  | — |
 | 172 | [S1221](slices/S1221.md) | Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief |  | - |  |  | — |
 | 173 | [S1222](slices/S1222.md) | State the allowed Decision key character set in the relay prompt | S | 1 |  |  | done |
@@ -489,7 +489,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 435 | [S1489](slices/S1489.md) | Before starting a role, check that every reference path the slice names is readable under that role's hook |  | - |  | Duplicate of S1487 (adj 1029, grant-cited): S1487 grants the cited paths under the role's hook and fails the launch, or pauses the round before the role starts, when a cited path does not exist. | retired |
 | 436 | [S1490](slices/S1490.md) | allow go mod download and go mod tidy in the profile for slices that add dependencies |  | - |  |  | — |
 | 437 | [S1491](slices/S1491.md) | let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied |  | - |  | discovered from S1487 | — |
-| 438 | [S1492](slices/S1492.md) | let a Files note with several backticked symbols resolve every one of them as a passage |  | - |  | discovered from S1482 | — |
+| 438 | [S1492](slices/S1492.md) | let a Files note with several backticked symbols resolve every one of them as a passage | M | - |  | discovered from S1482 | — |
 | 439 | [S1493](slices/S1493.md) | Permit read-only access to a port slice's reference checkout, and its SLICER_PY_SRC check command, or refuse the run before the role starts |  | - |  |  | — |
 
 ---
