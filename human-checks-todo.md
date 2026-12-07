@@ -569,3 +569,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1071 (run ork-20261207-022137-5c2580cc, 2026-12-07)
 
 - [ ] After landing and a daemon rebuild, look at the report of the first claude reviewer or gate whose brief lists a quoted joined -run command as runnable. It should name no denial of that command. A denial means the vendor CLI refuses what ork's matchers allow, and adj 1027 needs another look.
+
+## S374 (run ork-20261207-051716-19b3012b, 2026-12-07)
+
+- [ ] [AFTER LAND] `` On 2026-12-08 the orchestrator runs `ork vendor out grok --reason "accounts end 2026-12-09"` and `ork vendor` shows grok out with no end time.
