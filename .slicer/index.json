@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1511,
+  "next_id": 1512,
   "preamble": "",
   "passes": [
     {
@@ -69513,6 +69513,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-8986fe2c",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1511",
+      "title": "provide a mutation runner that applies one listed edit, runs one test, restores the file byte for byte and prints the report line",
+      "short_title": "provide a mutation runner that applies one listed edit, runs one test, restores the file byte for byte and prints the report line",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-14dc78fd",
         "pass": "v1.4",
         "group": "",
         "reason": "",
