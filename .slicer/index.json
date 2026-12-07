@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1494,
+  "next_id": 1495,
   "preamble": "",
   "passes": [
     {
@@ -69000,6 +69000,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-da78b977",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1494",
+      "title": "in the \"Proposed text cites decided\" check, ignore a record cited only inside a double-quoted example introduced by \"such as\"",
+      "short_title": "in the \"Proposed text cites decided\" check, ignore a record cited only inside a double-quoted example introduced by \"such as\"",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1219",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8e4ba414",
         "pass": "v1.4",
         "group": "",
         "reason": "",
