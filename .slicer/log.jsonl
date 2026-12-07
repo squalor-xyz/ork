@@ -14448,3 +14448,7 @@
 {"when": "2026-12-07T21:07:42Z", "item": "S1504", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-07T21:30:03Z", "item": "S1504", "action": "note", "from": "", "to": "", "note": "The relay report now carries 14 burndown rows for the target", "by": "Jon Robbins"}
 {"when": "2026-12-07T21:30:03Z", "item": "S1504", "action": "status", "from": "started", "to": "done", "note": "The relay report now carries 14 burndown rows for the target release, counted back from slicer log, and draws them under the ring as a titled bar chart with its note; the full suite, vet, gofmt and slicer check pass.", "by": "Jon Robbins"}
+{"when": "2026-12-07T21:00:50Z", "item": "S1556", "action": "add", "from": "", "to": "open", "note": "The \"(new) file already exists\" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line."}
+{"when": "2026-12-07T21:00:50Z", "item": "S1556", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T21:20:16Z", "item": "S1557", "action": "add", "from": "", "to": "open", "note": "allow read-only slicer log for reviewers when the slice's code parses its output"}
+{"when": "2026-12-07T21:20:17Z", "item": "S1557", "action": "promote", "from": "", "to": "", "note": ""}
