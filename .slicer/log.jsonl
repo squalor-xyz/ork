@@ -14382,3 +14382,15 @@
 {"when": "2026-12-07T20:12:57Z", "item": "S1535", "action": "add", "from": "", "to": "open", "note": "A live matrix default (adj 1045)"}
 {"when": "2026-12-07T20:12:57Z", "item": "S1535", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T20:12:57Z", "item": "S1535", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:13:47Z", "item": "S1536", "action": "add", "from": "", "to": "open", "note": "Fit the day table and the Role column of the dashboard on a phone"}
+{"when": "2026-12-07T20:13:48Z", "item": "S1536", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:13:48Z", "item": "S1536", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-07T20:13:49Z", "item": "S1537", "action": "add", "from": "", "to": "open", "note": "Thin out chart labels on a phone so 22-unit text does not overlap"}
+{"when": "2026-12-07T20:13:50Z", "item": "S1537", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:13:51Z", "item": "S1537", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-07T20:14:04Z", "item": "S1538", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` read .js files (adj 1038)"}
+{"when": "2026-12-07T20:14:04Z", "item": "S1538", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:14:04Z", "item": "S1538", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:14:04Z", "item": "S1539", "action": "add", "from": "", "to": "open", "note": "let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout (adj 1039)"}
+{"when": "2026-12-07T20:14:04Z", "item": "S1539", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:14:04Z", "item": "S1539", "action": "edit", "from": "", "to": "", "note": "Goal"}
