@@ -13900,3 +13900,50 @@
 {"when": "2026-12-06T21:04:24Z", "item": "S1457", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-07T01:42:14Z", "item": "S1457", "action": "note", "from": "", "to": "", "note": "Deleted the `plan.Unplaced` loop in `specAheadPick` (wave.go", "by": "Jon Robbins"}
 {"when": "2026-12-07T01:42:14Z", "item": "S1457", "action": "status", "from": "started", "to": "done", "note": "Deleted the `plan.Unplaced` loop in `specAheadPick` (wave.go:377-379) and updated all spec-ahead tests and design docs to count only placed slices toward the buffer; all 387 tests pass, mutation checks confirmed.", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:03:23Z", "item": "S1432", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T23:55:04Z", "item": "S1432", "action": "note", "from": "", "to": "", "note": "docs/guide.md has a --ref-bundle row and names the flags all", "by": "Jon Robbins"}
+{"when": "2026-12-06T23:55:04Z", "item": "S1432", "action": "status", "from": "started", "to": "done", "note": "docs/guide.md has a --ref-bundle row and names the flags allowed while runs are unfinished as docs/state.md does, and the docs/design.md projects set synopsis names --ref-bundle (S1420, adj 1014).", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:04:18Z", "item": "S1431", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:28:06Z", "item": "S1431", "action": "note", "from": "", "to": "", "note": "Added the projects-show CLI render fixture and a projects-se", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:28:06Z", "item": "S1431", "action": "status", "from": "started", "to": "done", "note": "Added the projects-show CLI render fixture and a projects-set step with --env-line and --ref-bundle, with no product output change; the full suite passes (6480 passed, 0 failed, 1 skipped).", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:04:11Z", "item": "S1459", "action": "add", "from": "", "to": "open", "note": "when a slice's Files include a new CLI render fixture, flag a Files list that lacks docs/guide.md, docs/design.md or internal/engine/brief_test.go"}
+{"when": "2026-12-06T21:04:11Z", "item": "S1459", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T21:04:12Z", "item": "S1460", "action": "add", "from": "", "to": "open", "note": "list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand"}
+{"when": "2026-12-06T21:04:13Z", "item": "S1460", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T21:08:42Z", "item": "S1456", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:29:23Z", "item": "S1456", "action": "note", "from": "", "to": "", "note": "A read-only claude or claude-local architect with a process ", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:29:23Z", "item": "S1456", "action": "status", "from": "started", "to": "done", "note": "A read-only claude or claude-local architect with a process temp dir now gets the pinned `Bash(cp WORKTREE/* TMPDIR)` grant and the matching copy sentences in its brief (adj 1025), with the full suite at 6478 passed and 0 failed.", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:14:55Z", "item": "S1461", "action": "add", "from": "", "to": "open", "note": "at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence"}
+{"when": "2026-12-06T21:14:55Z", "item": "S1461", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T21:17:11Z", "item": "S1462", "action": "add", "from": "", "to": "open", "note": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture"}
+{"when": "2026-12-06T21:17:12Z", "item": "S1462", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T21:17:13Z", "item": "S1462", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1459", "by": "Jon Robbins"}
+{"when": "2026-12-06T22:15:48Z", "item": "S1463", "action": "add", "from": "", "to": "open", "note": "Set CLAUDE_STREAM_IDLE_TIMEOUT_MS (up to 1800000; default 300000) in the claude-local role env beside the API_TIMEOUT_MS that S1405 sets, so a local turn whose first token takes over 5 minutes (long prompt on a shared model server) is not killed as 'No data arrived for more than 5 minutes'. Keep the S1405 claudeEnv replace-inherited-value rule."}
+{"when": "2026-12-06T22:15:49Z", "item": "S1463", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:15:51Z", "item": "S1464", "action": "add", "from": "", "to": "open", "note": "claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once"}
+{"when": "2026-12-06T22:16:29Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T22:16:29Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T22:16:30Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T22:16:30Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T22:16:31Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T22:16:31Z", "item": "S1463", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T22:16:31Z", "item": "S1463", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-06T22:17:11Z", "item": "S1463", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T22:26:15Z", "item": "S1463", "action": "note", "from": "", "to": "", "note": "claude-local roles now get CLAUDE_STREAM_IDLE_TIMEOUT_MS=180", "by": "Jon Robbins"}
+{"when": "2026-12-06T22:26:15Z", "item": "S1463", "action": "status", "from": "started", "to": "done", "note": "claude-local roles now get CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000, replacing an inherited value, and cloud Claude roles keep their own.", "by": "Jon Robbins"}
+{"when": "2026-12-06T22:18:43Z", "item": "S1465", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths"}
+{"when": "2026-12-06T22:18:43Z", "item": "S1465", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:18:44Z", "item": "S1465", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1451", "by": "Jon Robbins"}
+{"when": "2026-12-06T22:18:44Z", "item": "S1466", "action": "add", "from": "", "to": "open", "note": "include the Earlier reports section, or say that the implementer left no report"}
+{"when": "2026-12-06T22:18:45Z", "item": "S1466", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:18:47Z", "item": "S1467", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, fail the round when the diff touches none of the slice's Files paths, and run the slice's rg Check lines in the round check"}
+{"when": "2026-12-06T22:18:48Z", "item": "S1467", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:18:48Z", "item": "S1467", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1465", "by": "Jon Robbins"}
+{"when": "2026-12-06T22:18:49Z", "item": "S1468", "action": "add", "from": "", "to": "open", "note": "Before starting the reviewer and UI pass, check that the worktree has a change outside tracking files, and return to the implementer when it has none"}
+{"when": "2026-12-06T22:18:49Z", "item": "S1468", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:35:20Z", "item": "S1469", "action": "add", "from": "", "to": "open", "note": "Name `--notify` and `--auto-rebuild` wherever the docs and help list the flags allowed while runs are unfinished"}
+{"when": "2026-12-06T22:35:21Z", "item": "S1469", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:35:21Z", "item": "S1469", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T23:35:22Z", "item": "S1464", "action": "note", "from": "", "to": "", "note": "Again 2026-12-06 18:35 ET: S1457 implementer round 3 ended o", "by": "Jon Robbins"}
+{"when": "2026-12-06T23:51:22Z", "item": "S1470", "action": "add", "from": "", "to": "open", "note": "allow the project check command as listed in the brief, or drop it from the allowed forms"}
+{"when": "2026-12-06T23:51:23Z", "item": "S1470", "action": "promote", "from": "", "to": "", "note": ""}

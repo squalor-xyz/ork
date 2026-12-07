@@ -1000,7 +1000,9 @@ func TestArchitectBriefSaysItMayWriteItsTempDir(t *testing.T) {
 	}
 }
 
-func TestArchitectBriefHasNoCopySentence(t *testing.T) {
+// The architect holds the pinned copy grant too (S1456, adj 1025), so its
+// brief carries the same copy sentences as the reviewer and gate brief.
+func TestArchitectBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 	for _, vendor := range []string{"claude", "claude-local"} {
 		t.Run(vendor, func(t *testing.T) {
 			in := baseBrief()
@@ -1016,16 +1018,16 @@ func TestArchitectBriefHasNoCopySentence(t *testing.T) {
 				"You may copy a file from the worktree into your temp directory",
 				"The destination must be exactly the temp directory path printed under \"Your temp directory\"",
 			} {
-				if strings.Contains(got, sentence) {
-					t.Errorf("architect has reviewer copy sentence %q", sentence)
+				if !strings.Contains(got, sentence) {
+					t.Errorf("architect copy sentence %q is missing", sentence)
 				}
 			}
 		})
 	}
 }
 
-// The reviewer and gate copy sentence (S668, adj 726; S966, adj 982) names the
-// form the grant allows.
+// The reviewer, gate and architect copy sentence (S668, adj 726; S966, adj
+// 982; S1456, adj 1025) names the form the grant allows.
 func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 	const copySentence = "You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe."
 	for _, tc := range []struct {
@@ -1043,7 +1045,8 @@ func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 		{"local gate", "claude-local", RoleGate, "/state/t/r1/gate-1", true},
 		{"codex gate", "codex", RoleGate, "/state/t/r1/gate-1", false},
 		{"gate without a process temp dir", "claude", RoleGate, "", false},
-		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
+		{"codex architect", "codex", RoleArchitect, "/state/t/r1/architect-1", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := baseBrief()
@@ -1082,7 +1085,7 @@ func TestReviewerBriefNamesTheExactCopyForm(t *testing.T) {
 		{"local gate", "claude-local", RoleGate, "/state/t/r1/gate-1", true},
 		{"codex gate", "codex", RoleGate, "/state/t/r1/gate-1", false},
 		{"gate without a process temp dir", "claude", RoleGate, "", false},
-		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := baseBrief()
@@ -2460,7 +2463,7 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
 		"`-render-fixture NAME[,NAME...]`",
 		"writes only NAME.txt for each name",
-		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, status-rebuild-released, api, api-tests, feedback, stats-usage, stats-score, report-html, report-live, dashboard-html, dashboard-live, dashboard-text and dashboard-help",
+		"projects-set, projects-set-refusals, projects-show, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, status-rebuild-released, api, api-tests, feedback, stats-usage, stats-score, report-html, report-live, dashboard-html, dashboard-live, dashboard-text and dashboard-help",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("UI brief lacks %q", want)
@@ -2537,7 +2540,7 @@ func TestUIPassBriefNamesWorktreeRenderFixtures(t *testing.T) {
 // With no readable renderFixtureNames in the worktree, the UI brief keeps the
 // list built into ork (S936).
 func TestUIPassBriefFallsBackToBuiltInFixtureNames(t *testing.T) {
-	const builtIn = "The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, status-rebuild-released, api, api-tests, feedback, stats-usage, stats-score, report-html, report-live, dashboard-html, dashboard-live, dashboard-text and dashboard-help."
+	const builtIn = "The names are the five above (without .txt) and projects-set, projects-set-refusals, projects-show, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, status-rebuild-released, api, api-tests, feedback, stats-usage, stats-score, report-html, report-live, dashboard-html, dashboard-live, dashboard-text and dashboard-help."
 	for name, wt := range map[string]string{
 		"no file": t.TempDir(),
 		"no line": writeCLIRenderTest(t, "package cli\n\nvar otherNames = []string{\"only-here\"}\n"),

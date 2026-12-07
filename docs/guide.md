@@ -280,8 +280,9 @@ ork does not check whether a skill exists or read vendor files. With no list, th
 gets only the neutral prompt; a Codex UI pass always gets no skills line.
 
 An empty value or 0 clears a field. While the project has unfinished runs the
-command is refused, except a call that sets only `--cap`, `--budget-minutes`,
-`--budget-tokens`, `--worktree-pattern` or `--branch-pattern`, which no running
+command is refused, except a call that sets only `--cap`, `--bell`,
+`--budget-minutes`, `--budget-tokens`, `--worktree-pattern`, `--branch-pattern`,
+`--build`, `--wake-commit`, `--file-later` or `--ref-bundle`, which no running
 slice reads (*proposed*, S265). The refusal names the fields it will not change
 now; set them after the runs finish or stop. The daemon needs no restart: the
 next run uses the new values (`docs/design.md:2704-2716`, `docs/state.md:188-211`).
@@ -291,6 +292,7 @@ Three more fields take repeatable flags (*proposed*, S174):
 | Flag | What it sets |
 |---|---|
 | `--env-line LINE` | an environment line for the role briefs; the lines given replace the list, and one empty `--env-line ""` clears it |
+| `--ref-bundle PATH` | a reference file that ork copies read-only into every run's refs dir at launch (S1420, adj 1014); the paths given replace the list, each absolute and clean, a regular file, with distinct base names, and one empty `--ref-bundle ""` clears it |
 | `--permission ROLE=read-only` | the role's preset; `--permission ROLE=` removes the role's entry, so the default applies |
 | `--preset go\|python` | the implementer's full allowlist for a language, written as plain patterns with the check command's pattern from the same call; for a Python project run `ork projects set NAME --check "python3 -m unittest discover -s tests -t tests" --preset python` (*proposed*, S265) |
 | `--allow ROLE=PATTERN` | adds a tool pattern to the role's list, starting from the default list when the role has none, and skips a pattern already there (*proposed*, S265, adj 190; before S265 it replaced the list) |
@@ -1128,7 +1130,9 @@ package directory `go test` runs in, so `-renders .scratch/NAME` writes into
 the ignored `.scratch/NAME` at the worktree root; an absolute path is used as
 given (S770). Add `-render-fixture NAME[,NAME...]` to
 write only `NAME.txt` for each name. The names are the five above (without
-`.txt`) and `projects-set`, `projects-set-refusals`, `wave-start`,
+`.txt`) and `projects-set`, `projects-set-refusals`, `projects-show`
+(*proposed*, S1431: `ork projects show` with environment lines, a ref bundle,
+permissions and a masked vendor key), `wave-start`,
 `status-queued-held`, `status-engine`, `summary-real`, `projects-setup`,
 `fake-reply`, `matrix-copy-preview`, `matrix-copy-ask`,
 `matrix-copy-stale-preview`, `wave-start-finding` (a wave start with `--yes` that holds one
