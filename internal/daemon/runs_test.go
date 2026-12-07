@@ -2744,6 +2744,39 @@ func (w *waveRig) endBusy(t *testing.T, id string) {
 	w.d.startQueuedLocked(f)
 }
 
+// S1503 (adj 1034): the status carries the slots held as admission counts
+// them: busy frontier runs, not paused ones, and the local pool apart.
+func TestStatusSlots(t *testing.T) {
+	w := newWaveRig(t, 3, 0)
+	localLaunchers(t)
+	w.start(t, "S1")
+	w.start(t, "S2")
+	w.startLocal(t, "S3")
+	w.expectStarts(t, "S1", "S2", "S3")
+	w.mkBusy(t, "paused", "P1", runrec.StatePaused)
+	w.d.runs.mu.Lock()
+	w.d.runs.runs["paused"].busy = false
+	w.d.runs.mu.Unlock()
+
+	status := func() string {
+		t.Helper()
+		return string(request(t, w.d, "status", `{}`))
+	}
+	if got, want := status(), `"slots":{"cloud_used":2,"cloud_cap":3,"local_used":1,"local_cap":2}`; !strings.Contains(got, want) {
+		t.Errorf("status lacks %s: %s", want, got)
+	}
+	if err := registry.Save(w.d.cfg.RegistryPath, &registry.File{Version: registry.Version, Projects: []registry.Project{w.p}}); err != nil {
+		t.Fatal(err)
+	}
+	var out StatusResult
+	if err := json.Unmarshal([]byte(status()), &out); err != nil {
+		t.Fatal(err)
+	}
+	if want := (SlotUse{CloudUsed: 2, CloudCap: 2, LocalUsed: 1, LocalCap: 2}); out.Slots == nil || *out.Slots != want {
+		t.Errorf("slots with global_cap 0 = %+v, want %+v", out.Slots, want)
+	}
+}
+
 func TestLandingRunHoldsNoFrontierSlot(t *testing.T) {
 	w := newWaveRig(t, 2, 0)
 	w.mkBusy(t, "busy", "B1", runrec.StateImplement)

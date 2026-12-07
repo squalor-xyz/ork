@@ -154,6 +154,16 @@ func (v *Vendors) TryAcquire(vendor string) (release func(), ok bool) {
 	return v.releaser(pool), true
 }
 
+// HeldLocal is how many slots of the local pool are held now (S1503; adj 1034).
+func (v *Vendors) HeldLocal() int {
+	if v == nil {
+		return 0
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.held[localPoolName]
+}
+
 // SlotChanges wakes the daemon when a shared local slot is released. It is
 // memory only, and has one consumer. A nil Vendors supplies no notifications.
 func (v *Vendors) SlotChanges() <-chan struct{} {

@@ -26,7 +26,7 @@ neither slicer nor adj, so adj-off projects show too. Counts follow
 
 | Kind | Key | Fields | Source |
 |---|---|---|---|
-| `dash_totals` | `totals` | running, needs_you, landed_24h, active_projects, projects, global_cap, live_error, now, zone | sums of the rows below; global cap from the registry; now and its zone abbreviation from the builder's clock |
+| `dash_totals` | `totals` | running, needs_you, landed_24h, active_projects, projects, global_cap, live_error, now, zone, cloud_used, cloud_cap, local_used, local_cap | sums of the rows below; global cap from the registry; now and its zone abbreviation from the builder's clock; the last four from the daemon status's slots, absent when it sends none or cannot be read (proposed, S1503; adj 1034) |
 | `dash_project` | `project:NAME` | project, running, cap, over_cap, needs_you, landed_24h, unavailable | running from the status runs; cap from the registry (0 is unset); needs_you is the daemon's own count |
 | `dash_run` | `run:ID` | project, item, run, state, section, updated, minutes, doing, wait | each status run that is not hidden; doing is the role, vendor and model of the last role that has not ended; wait is cut to 140 runes |
 | `dash_need` | `need:PROJECT:KIND:ID` | project, type, id, title | the status needs (decision, held slice, spec question), then one `run` need per run that waits on the owner |
@@ -69,18 +69,24 @@ any out_of_credits (S915). Counts cover only the runs ork keeps
 1. A lede: "N runs in progress across M projects; K items need you; L runs
    landed in the last 24 hours."
 2. Three cards: Running now, Needs you, Landed 24 h.
-3. Projects: running, cap ("unset" when none), needs you and landed in 24 h.
+3. Slots: cloud slots used of the global cap and local slots used of the local
+   pool, as the daemon's status counts them, each as a row of boxes
+   (proposed, S1503; adj 1034). It reads "Cloud slots: N of CAP" and "Local
+   slots: N of CAP", with one box per slot of the cap, used ones filled. Over
+   the cap reads "N of CAP, over cap" in gold. With no slot data from the
+   daemon the section is left out.
+4. Projects: running, cap ("unset" when none), needs you and landed in 24 h.
    A running count over the cap reads "N over cap" in gold. A project the
    daemon marks unavailable has "(project unavailable)" after its landed
    count. Projects with nothing running, nothing that needs you, no landing
    and no cap are left out, with a line "N idle projects not shown". A line
    "Global cap: N." follows when the registry sets a global cap.
-4. Runs in progress: project, slice, stage, running role, minutes since the
+5. Runs in progress: project, slice, stage, running role, minutes since the
    last update and run id, a button that opens the run's detail, or says the
    run has no record yet (Run detail below). Over 30 minutes reads "N stale"
    in gold.
-5. Needs you: project, kind, item and what.
-6. Landings by hour: 24 stacked bars for the 24 hours that end at the current
+6. Needs you: project, kind, item and what.
+7. Landings by hour: 24 stacked bars for the 24 hours that end at the current
    hour, one fill per project from a palette of 8 (*proposed*, S1280: a
    project's fill comes from its place in name order among the projects of
    this chart and the Trends landings chart, so it has the same fill in
@@ -90,12 +96,12 @@ any out_of_credits (S915). Counts cover only the runs ork keeps
    the hour before the first bar is not drawn; the page says "N earlier
    landing(s) (before HH:00) not drawn", and the Landed 24 h count includes
    it. With no landing it says "No landings in the last 24 hours."
-7. Vendor availability (S1102): one row per vendor with its state now, the
+8. Vendor availability (S1102): one row per vendor with its state now, the
    word "out" and the sentence `ork status` prints, or "available", and its
    failure windows of the last 24 hours as "HH:MM-HH:MM, N exits, CAUSE" in
    now's zone, or "none". With no vendor row it says "No vendor is out and no
    failures in the last 24 hours."
-8. Usage by vendor and model, last 24 hours (S1102): vendor, model, roles
+9. Usage by vendor and model, last 24 hours (S1102): vendor, model, roles
    running now, attempts ("4 attempts"), ok, failed, out of credits, tokens,
    cost ("not reported" when no role reports one) and role time in minutes,
    with the note "Counts cover the runs ork keeps (state.runs-retention)."
@@ -110,7 +116,9 @@ projects.", with "Live data incomplete: TEXT" under it. Running now, Landed
 24 h, Runs in progress, Needs you, Landings by hour and each project's
 running, needs-you and landed cells say "Not known": landings come from the
 same status, so a zero would be false (adj 940). Projects and caps still
-show, and no project is left out as idle, since its activity is not known.
+show, and no project is left out as idle, since its activity is not known. Slots
+says "Not known: the daemon status could not be read." (proposed, S1503; adj
+1034).
 
 The vendor and usage rows still show from the run records, but each vendor's
 state now and each usage row's running count say "Not known"; with no vendor
@@ -131,7 +139,7 @@ the size of what it draws (`internal/relayreport/dashboard.go`,
 `DashboardStaticPage`). It has no buttons, sorting, filters or run detail,
 and project names and run ids are plain text.
 
-It shows, in this order: the header, the three cards, Projects, Runs in
+It shows, in this order: the header, the three cards, Slots, Projects, Runs in
 progress, Needs you, Landings by hour with the same SVG chart and legend,
 Roles and models (the table of all projects over the last 24 hours), Trends
 (three charts, then the day table cut to the newest 14 days), Runs, Vendor
@@ -195,9 +203,9 @@ panels list) so later views join the same render pass. A Go test (`TestDashboard
   table or chart is hidden and the section says "Nothing running for NAME.",
   "Nothing needs you for NAME." or "No landings for NAME in the last 24
   hours.". The filter bar under the lede reads "All projects", or
-  "Showing NAME" with a "Show all projects" button that clears it. Vendor
-  availability and Usage by vendor and model have no per-project rows; while
-  a filter is on they say "All projects; this section does not filter by
+  "Showing NAME" with a "Show all projects" button that clears it. Slots,
+  Vendor availability and Usage by vendor and model have no per-project rows;
+  while a filter is on they say "All projects; this section does not filter by
   project." Under a live error the filter still works on the rows shown, and
   every "Not known" stays.
 - Sorting: each table's headers are buttons, so the mouse and the keyboard

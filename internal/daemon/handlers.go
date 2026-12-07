@@ -464,6 +464,10 @@ func (d *Daemon) status(ctx context.Context, p StatusParams) (*StatusResult, err
 
 	now := d.cfg.Clock.Now()
 	out := &StatusResult{BuildID: d.cfg.BuildID, RolesRunning: d.cfg.WaveRunning() || d.activeRuns(), VendorsOut: d.vendorsOut(), Projects: make([]ProjectStatus, 0, len(projects))}
+	d.runs.mu.Lock()
+	slots := d.slotUseLocked(f)
+	d.runs.mu.Unlock()
+	out.Slots = &slots
 	for i, s := range snaps {
 		ps := projectStatus(projects[i], s, now)
 		d.addSpecQuestions(ctx, projects[i], &ps)

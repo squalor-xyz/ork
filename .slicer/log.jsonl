@@ -14265,3 +14265,6 @@
 {"when": "2026-12-07T18:03:31Z", "item": "S1516", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T18:12:16Z", "item": "S1517", "action": "add", "from": "", "to": "open", "note": "ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`"}
 {"when": "2026-12-07T18:12:16Z", "item": "S1517", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T19:04:00Z", "item": "S1503", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T19:27:17Z", "item": "S1503", "action": "note", "from": "", "to": "", "note": "ork status data now carries the cloud and local slots held a", "by": "Jon Robbins"}
+{"when": "2026-12-07T19:27:18Z", "item": "S1503", "action": "status", "from": "started", "to": "done", "note": "ork status data now carries the cloud and local slots held and their caps, and the interactive, live and static all-projects pages draw them as two box meters after the cards (Not known under a live error, left out without slot data); `go test ./...`, `go vet ./...`, `gofmt -l .` and `slicer check` pass.", "by": "Jon Robbins"}
