@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1525,
+  "next_id": 1526,
   "preamble": "",
   "passes": [
     {
@@ -70024,6 +70024,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-60e33e9a",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1525",
+      "title": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the inline script",
+      "short_title": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the inline script",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "f54344f1-8a7e-423f-a431-eb3dd1556c7c",
+          "kind": "",
+          "text": "**2026-12-07** — possible duplicate of S1445",
+          "created_at": "2026-12-07T19:04:37Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1499",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-28582b7f",
         "pass": "v1.4",
         "group": "",
         "reason": "",

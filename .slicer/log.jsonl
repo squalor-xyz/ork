@@ -14265,3 +14265,21 @@
 {"when": "2026-12-07T18:03:31Z", "item": "S1516", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T18:12:16Z", "item": "S1517", "action": "add", "from": "", "to": "open", "note": "ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`"}
 {"when": "2026-12-07T18:12:16Z", "item": "S1517", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T18:26:30Z", "item": "S1518", "action": "add", "from": "", "to": "open", "note": "do not treat a dotted config key in slice text as a cited adj key, or skip the adj key lines when the project has no decision log"}
+{"when": "2026-12-07T18:26:31Z", "item": "S1518", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T18:27:52Z", "item": "S1519", "action": "add", "from": "", "to": "open", "note": "name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified"}
+{"when": "2026-12-07T18:27:52Z", "item": "S1519", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T18:27:52Z", "item": "S1519", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1146", "by": "Jon Robbins"}
+{"when": "2026-12-07T18:37:23Z", "item": "S1520", "action": "add", "from": "", "to": "open", "note": "Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines"}
+{"when": "2026-12-07T18:37:23Z", "item": "S1520", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T18:40:37Z", "item": "S1521", "action": "add", "from": "", "to": "open", "note": "add a mutation helper that applies one replacement, runs one test and restores the file byte for byte"}
+{"when": "2026-12-07T18:40:37Z", "item": "S1521", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T18:46:58Z", "item": "S1522", "action": "add", "from": "", "to": "open", "note": "slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them"}
+{"when": "2026-12-07T18:46:58Z", "item": "S1522", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T18:57:06Z", "item": "S1523", "action": "add", "from": "", "to": "open", "note": "do not report a file as marked (new) when the mark follows a backticked symbol in its note"}
+{"when": "2026-12-07T18:57:06Z", "item": "S1523", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T18:57:07Z", "item": "S1524", "action": "add", "from": "", "to": "open", "note": "make the Held text check match a held marker rather than the ordinary verb"}
+{"when": "2026-12-07T18:57:07Z", "item": "S1524", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T19:04:36Z", "item": "S1525", "action": "add", "from": "", "to": "open", "note": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the inline script"}
+{"when": "2026-12-07T19:04:36Z", "item": "S1525", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T19:04:37Z", "item": "S1525", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1445", "by": "Jon Robbins"}
