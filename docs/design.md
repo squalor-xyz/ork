@@ -318,7 +318,11 @@ ork (TUI)  ork status --json (CLI)
    `Codex` maps to `codex` and `Grok` maps to `grok`, matched without regard to
    case (`engine.adapter-key`, decision 155; the `Grok` key is S72, *proposed*).
    A Grok row is an alternate: nothing makes it a first choice, so it comes
-   first only where the matrix recommends it.
+   first only where the matrix recommends it. The grok accounts end on
+   2026-12-09, so in this project's matrix every `Grok` row now follows a
+   Claude row and its note says it is retired; the `grok-local` row stays
+   (adj 380, adj 381; S374). Those `Grok` rows are pinned to `grok-4.7`, so a
+   plan does not run `grok models` for them (adj 1028).
    *Proposed (S305; adj 373):* a `grok` or `grok-local` row of any role is kept,
    the implementer included, and a launch override may name either as the
    implementer. S268's skip (`skipped: ... grok has no write mode`, and the
@@ -4165,7 +4169,17 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     mark began, and the year when that differs; a start that is not today
     takes the day too. The note also gives `ork vendor back NAME`. `ork status`
     and `ork vendor` say it the same way. A plan the owner confirmed before the
-    note changed is refused as changed.
+    note changed is refused as changed. The plan keeps the rows of a vendor
+    that is out and still resolves their `FAMILY@latest` models, so a list that
+    cannot be read refuses it (`internal/daemon/modelcache.go`,
+    `resolveEntries`); the spec check chain drops such a row before it resolves
+    (`internal/daemon/speccheck.go`, `specChain`). A cancelled account is
+    retired with an owner mark with no end: at each round the engine passes over
+    its row for a later row of a vendor that is in, if there is one (adj 380).
+    The skip looks only forward, so when there is none, for example after the
+    rows before a retired row fail, the retired row is still tried, and a
+    failed login there stops the run (`internal/engine/vendors.go`,
+    `skipVendorsOut`).
   - *Wire.* `vendors.list` and `vendors.set` (params
     `{vendor, out, reason, until}`). `until` is an RFC 3339 time that only an
     `out` call may set and that must be after now. The vendor must be one ork

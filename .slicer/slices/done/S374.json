@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "\n- `.slicer/` relay roles (via `slicer relay-roles` commands; no hand edits)\n- `docs/guide.md` (the vendor-out step for a cancelled account)\n- `docs/design.md`\n- `landed-changed/S374.md` (new)"
+      "body": "- `.slicer/` relay roles (via `slicer relay-roles` commands; no hand edits)\n- `docs/guide.md` (the vendor-out step for a cancelled account)\n- `docs/design.md`\n- `internal/engine/fallback_test.go` (`TestPlanSkipsGrokWhenVendorOut`)\n- `landed-changed/S374.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestPlanSkipsGrokWhenVendorOut`: with grok marked out and no `--until`, `ork run` plans each role on its next non-grok row (existing behaviour; pinned for the cutover)."
+      "body": "- `TestPlanSkipsGrokWhenVendorOut` (`internal/engine/fallback_test.go`): with grok marked out and no `--until`, `ork run` plans each role on its next non-grok row (existing behaviour; pinned for the cutover)."
     },
     {
       "heading": "Implement",

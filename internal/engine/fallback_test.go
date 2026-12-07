@@ -786,6 +786,51 @@ func TestNewRoundSkipsRowsOfAVendorThatIsOut(t *testing.T) {
 	}
 }
 
+// TestPlanSkipsGrokWhenVendorOut pins the grok cutover (S374; adj 380): an
+// owner mark with no end, as `ork vendor out grok` sets without --until, keeps
+// every role of a run off the grok rows, on its next row of another vendor.
+//
+// ork:passes-on-base
+func TestPlanSkipsGrokWhenVendorOut(t *testing.T) {
+	h, vendors, clock := vendorHarness(t)
+	grok := runrec.LineupEntry{Vendor: "grok", Model: "grok-4.7", Effort: "medium"}
+	next := map[string]runrec.LineupEntry{
+		RoleArchitect:   {Vendor: "claude", Model: "opus", Effort: "high"},
+		RoleImplementer: {Vendor: "codex", Model: "sol", Effort: "medium"},
+		RoleReviewer:    {Vendor: "claude", Model: "opus", Effort: "medium"},
+		RoleGate:        {Vendor: "claude", Model: "opus", Effort: "low"},
+	}
+	later := runrec.LineupEntry{Vendor: "claude", Model: "sonnet", Effort: "high"}
+	for role, entry := range next {
+		h.cfg.Lineup[role] = []runrec.LineupEntry{grok, grok, entry, later}
+	}
+	if err := vendors.MarkOutOwner("grok", "accounts end 2026-12-09", clock.Now()); err != nil {
+		t.Fatal(err)
+	}
+	clock.Advance(30 * 24 * time.Hour) // far past the 60 minutes of an exit mark
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleArchitect {
+			res.Report = cleanReview
+		}
+		return res, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ran := map[string]bool{}
+	for _, req := range h.runner.requests() {
+		ran[req.Role] = true
+		want := next[req.Role]
+		if req.Vendor != want.Vendor || req.Model != want.Model || req.Effort != want.Effort {
+			t.Errorf("%s ran on %s %s %s, want %s %s %s", req.Role, req.Vendor, req.Model, req.Effort, want.Vendor, want.Model, want.Effort)
+		}
+	}
+	for role := range next {
+		if !ran[role] {
+			t.Errorf("%s did not run", role)
+		}
+	}
+}
+
 func TestVendorThatIsBackIsUsedAgain(t *testing.T) {
 	h, vendors, clock := vendorHarness(t)
 	vendors.MarkOut("codex", "usage limit", clock.Now())
@@ -816,6 +861,41 @@ func TestOutVendorWithNoOtherVendorRowStillRunsTheRow(t *testing.T) {
 	reqs := h.runner.requests()
 	if reqs[0].Role != RoleImplementer || reqs[0].Vendor != "codex" || reqs[0].Effort != "high" {
 		t.Fatalf("the first row must run anyway: %+v", reqs[0])
+	}
+}
+
+// TestRetiredLastRowIsStillTriedAfterEarlierRowsFail pins what the guide says
+// about a retired row behind another vendor (S374; adj 380): the skip looks only
+// at later rows, so with none the out row runs, and a failed login stops the run.
+//
+// ork:passes-on-base
+func TestRetiredLastRowIsStillTriedAfterEarlierRowsFail(t *testing.T) {
+	for _, class := range []ExitClass{ExitAuth, ExitOutOfCredits} {
+		t.Run(string(class), func(t *testing.T) {
+			h, vendors, clock := vendorHarness(t)
+			h.cfg.Lineup[RoleReviewer] = []runrec.LineupEntry{
+				{Vendor: "claude", Model: "opus", Effort: "medium"},
+				{Vendor: "grok", Model: "grok-4.7", Effort: "medium"},
+			}
+			if err := vendors.MarkOutOwner("grok", "accounts end 2026-12-09", clock.Now()); err != nil {
+				t.Fatal(err)
+			}
+			var reviewers []string
+			h.runner.script = func(req Request, _ int) (Result, error) {
+				if req.Role != RoleReviewer {
+					return defaultResult(req), nil
+				}
+				reviewers = append(reviewers, req.Vendor)
+				if req.Vendor == "claude" {
+					return Result{Exit: ExitRateLimited}, nil
+				}
+				return Result{Exit: class}, nil
+			}
+			requireState(t, h.start(), runrec.StateStopped)
+			if got := strings.Join(reviewers, " "); got != "claude grok" {
+				t.Fatalf("reviewer rows tried: %q, want claude grok", got)
+			}
+		})
 	}
 }
 

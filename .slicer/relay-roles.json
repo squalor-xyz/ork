@@ -252,24 +252,6 @@
       "note": "Claude stand-in for a whole slice at sonnet high: used when Codex is out of credits or the owner picks Claude (owner 2026-10-29)"
     },
     {
-      "id": "r22",
-      "role": "reviewer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": null
-      },
-      "agent": "Grok",
-      "vendor": "xAI",
-      "model": "grok-*@latest",
-      "reasoning": "medium",
-      "note": "Grok reviewer, first choice (owner 2026-11-03); Claude opus (r5) is the fallback. cross-vendor review is allowed by review.cross-vendor (#25). Model 'latest' = the grok CLI default. Grok runs in plan mode, which can run read-only shell commands (probe 13, 2026-11-03)."
-    },
-    {
       "id": "r17",
       "role": "reviewer",
       "when": {
@@ -328,6 +310,24 @@
       "note": ""
     },
     {
+      "id": "r22",
+      "role": "reviewer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Grok",
+      "vendor": "xAI",
+      "model": "grok-4.7",
+      "reasoning": "medium",
+      "note": "Retired 2026-12-09: the grok accounts end (adj 380), so this row follows the Claude reviewer rows. Grok reviewer (owner 2026-11-03); cross-vendor review is allowed by review.cross-vendor (#25). Model pinned to grok-4.7, so no run plan reads the grok model list (adj 1028). Grok runs in plan mode, which can run read-only shell commands (probe 13, 2026-11-03)."
+    },
+    {
       "id": "r14",
       "role": "reviewer",
       "when": {
@@ -344,24 +344,6 @@
       "model": "opus",
       "reasoning": "medium",
       "note": "UI pass, only for a slice that touches the UI (rule u10)"
-    },
-    {
-      "id": "r23",
-      "role": "gate",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": null
-      },
-      "agent": "Grok",
-      "vendor": "xAI",
-      "model": "grok-*@latest",
-      "reasoning": "medium",
-      "note": "Grok gate, first choice (owner 2026-11-03); Claude opus (r6) is the fallback. cross-vendor gate is allowed by review.cross-vendor (#25). Model 'latest' = the grok CLI default. Grok runs in plan mode, which can run read-only shell commands (probe 13, 2026-11-03)."
     },
     {
       "id": "r18",
@@ -440,12 +422,10 @@
       "note": ""
     },
     {
-      "id": "r31",
-      "role": "architect",
+      "id": "r23",
+      "role": "gate",
       "when": {
-        "size": [
-          "L"
-        ],
+        "size": [],
         "effort": [],
         "importance": [],
         "urgency": [],
@@ -455,9 +435,9 @@
       },
       "agent": "Grok",
       "vendor": "xAI",
-      "model": "grok-*@latest",
-      "reasoning": "high",
-      "note": "Grok architect, size L (owner 2026-11-03): first choice, Claude opus (r7) is the fallback; model 'latest' = the grok CLI default; grok runs read-only in plan mode, which can run read-only shell commands (probe 13, 2026-11-03)"
+      "model": "grok-4.7",
+      "reasoning": "medium",
+      "note": "Retired 2026-12-09: the grok accounts end (adj 380), so this row follows the Claude gate rows. Grok gate (owner 2026-11-03); cross-vendor gate is allowed by review.cross-vendor (#25). Model pinned to grok-4.7, so no run plan reads the grok model list (adj 1028). Grok runs in plan mode, which can run read-only shell commands (probe 13, 2026-11-03)."
     },
     {
       "id": "r7",
@@ -478,6 +458,26 @@
       "model": "opus",
       "reasoning": "high",
       "note": ""
+    },
+    {
+      "id": "r31",
+      "role": "architect",
+      "when": {
+        "size": [
+          "L"
+        ],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Grok",
+      "vendor": "xAI",
+      "model": "grok-4.7",
+      "reasoning": "high",
+      "note": "Retired 2026-12-09: the grok accounts end (adj 380), so this row follows Claude opus (r7). Grok architect, size L (owner 2026-11-03); model pinned to grok-4.7, so no run plan reads the grok model list (adj 1028); grok runs read-only in plan mode, which can run read-only shell commands (probe 13, 2026-11-03)."
     },
     {
       "id": "r10",
@@ -529,9 +529,9 @@
       },
       "agent": "Grok",
       "vendor": "xAI",
-      "model": "grok-*@latest",
+      "model": "grok-4.7",
       "reasoning": "medium",
-      "note": "Grok orchestrator alternative (owner 2026-11-02). Model 'latest' = do not pin a version: use the grok CLI default (grok-4.7 on 2026-11-02); owner 2026-11-02: default to the latest unless asked. ork cannot run Grok until S72 lands, so it is used by hand until then"
+      "note": "Retired 2026-12-09: the grok accounts end (adj 380). Grok orchestrator alternative to r10 (owner 2026-11-02). Model pinned to grok-4.7, so no run plan reads the grok model list (adj 1028)."
     },
     {
       "id": "r24",
@@ -547,9 +547,9 @@
       },
       "agent": "Grok",
       "vendor": "xAI",
-      "model": "grok-*@latest",
+      "model": "grok-4.7",
       "reasoning": "medium",
-      "note": "Spec check row on Grok (owner 2026-11-02): one read-only pass over every ticked slice before a wave (rule u11); an alternative to r16"
+      "note": "Retired 2026-12-09: the grok accounts end (adj 380). Spec check row on Grok (owner 2026-11-02): one read-only pass over every ticked slice before a wave (rule u11); an alternative to r16. Model pinned to grok-4.7 (adj 1028)"
     },
     {
       "id": "r35",

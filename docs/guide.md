@@ -711,6 +711,22 @@ not brought back. The 60-minute marks that ork makes on its own are not kept,
 and a restart clears them. ork does not read a reset time out of a vendor's
 message, so give the end yourself.
 
+When a vendor account is cancelled, move its role matrix rows behind a row of
+another vendor and note the date on them (`slicer relay-roles`). Then, before
+the end date, run `ork vendor out NAME --reason TEXT` with no `--until`. The
+mark has no end and a daemon restart keeps it, so a new round that would start
+on one of those rows takes a later row on a vendor that is in, if there is one.
+The skip looks only at later rows. When there is none, for example after the
+rows before a retired row fail, ork still tries the retired row, and a failed
+login there stops the run. A run plan still reads the vendor's model list for a
+`FAMILY@latest` row of that vendor, and a list that fails or has no match
+refuses the plan, so pin each retired row to one model name. This project's
+Grok rows are pinned to `grok-4.7` (adj 1028). The grok accounts end on
+2026-12-09 (adj 380): on 2026-12-08 run
+`ork vendor out grok --reason "accounts end 2026-12-09"` and check that
+`ork vendor` prints `grok is out until back`. The mark does not cover
+`grok-local`, which stays in use (adj 381).
+
 On the command line, `ork status [--project P]` prints the same counts and
 rows, plus open spec questions, which the TUI does not show yet.
 *Proposed (S340, adj 475):* an item whose spec check left questions open

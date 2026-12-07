@@ -22186,7 +22186,7 @@
       "id": "S374",
       "title": "Grok cutover before the accounts end on 2026-12-09",
       "short_title": "Grok cutover by 2026-12-09",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -22231,6 +22231,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "4a707ec0-335a-4f1c-ac3e-c0ec01feb3d7",
+          "kind": "",
+          "text": "**2026-12-07** — Human checks at approval (S374):\n- later: deferred to land: `` On 2026-12-08 the orchestrator runs `ork vendor out grok --reason \"accounts end 2026-12-09\"` and `ork vendor` shows grok out with no end time.",
+          "created_at": "2026-12-07T06:09:28Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8b4f58fe-dc3c-49e6-8c2e-28ecdce6137d",
+          "kind": "",
+          "text": "**2026-12-07** — Every cloud Grok row in the role matrix now follows a Claude row, is marked retired 2026-12-09 and is pinned to grok-4.7, tests pin both what the owner mark skips and when a retired row still runs, and the guide and design say so.",
+          "created_at": "2026-12-07T06:09:28Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -22250,7 +22278,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
