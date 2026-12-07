@@ -14249,3 +14249,4 @@
 {"when": "2026-12-07T17:17:59Z", "item": "S1513", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T17:28:13Z", "item": "S1514", "action": "add", "from": "", "to": "open", "note": "before starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed"}
 {"when": "2026-12-07T17:28:13Z", "item": "S1514", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T18:08:33Z", "item": "S1498", "action": "note", "from": "", "to": "", "note": "Relay report pages no longer embed report-data, What's left ", "by": "Jon Robbins"}

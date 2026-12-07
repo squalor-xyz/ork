@@ -186,8 +186,9 @@ func TestDashboardHTMLStatic(t *testing.T) {
 	}
 }
 
-// Until S1498, --static does not change the relay report of one project.
-func TestDashboardHTMLStaticProjectIsTheRelayReport(t *testing.T) {
+// --static changes only the page of one project's relay report (S1498): the
+// data file is the same, and the page without it still runs and refreshes.
+func TestDashboardHTMLStaticProjectChangesOnlyThePage(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	app := reportApp(t, "")
 	plain, static := t.TempDir(), t.TempDir()
@@ -197,17 +198,22 @@ func TestDashboardHTMLStaticProjectIsTheRelayReport(t *testing.T) {
 	if code, _, stderr := run(t, app, "dashboard", "--project", "p", "--html", "--static", "--out", static); code != ExitOK {
 		t.Fatalf("dashboard --static: exit %d, stderr %q", code, stderr)
 	}
-	for _, name := range []string{"relay-report.json", "relay-report.html"} {
-		got, err := os.ReadFile(filepath.Join(static, name))
+	read := func(dir, name string) []byte {
+		b, err := os.ReadFile(filepath.Join(dir, name))
 		if err != nil {
 			t.Fatal(err)
 		}
-		want, err := os.ReadFile(filepath.Join(plain, name))
-		if err != nil {
-			t.Fatal(err)
+		return b
+	}
+	if !bytes.Equal(read(static, "relay-report.json"), read(plain, "relay-report.json")) {
+		t.Error("relay-report.json differs under --static")
+	}
+	for _, want := range []string{"<script", `http-equiv="refresh"`} {
+		if !bytes.Contains(read(plain, "relay-report.html"), []byte(want)) {
+			t.Errorf("page without --static missing %q", want)
 		}
-		if !bytes.Equal(got, want) {
-			t.Errorf("%s differs under --static", name)
+		if bytes.Contains(read(static, "relay-report.html"), []byte(want)) {
+			t.Errorf("page with --static holds %q", want)
 		}
 	}
 }
