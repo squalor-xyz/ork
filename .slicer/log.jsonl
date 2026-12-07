@@ -14466,3 +14466,6 @@
 {"when": "2026-12-07T22:36:18Z", "item": "S1561", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1453, S1559", "by": "Jon Robbins"}
 {"when": "2026-12-07T22:36:19Z", "item": "S1562", "action": "add", "from": "", "to": "open", "note": "In a report-shape retry, leave out \"Keep your owner question as it was\" when the owner has already answered that question for another role"}
 {"when": "2026-12-07T22:36:19Z", "item": "S1562", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:55:16Z", "item": "S1563", "action": "add", "from": "", "to": "open", "note": "Count only ended spec-check runs as failed on the relay report"}
+{"when": "2026-12-07T22:55:17Z", "item": "S1563", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:55:17Z", "item": "S1563", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
