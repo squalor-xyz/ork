@@ -14254,3 +14254,5 @@
 {"when": "2026-12-07T17:58:23Z", "item": "S1497", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-07T18:03:30Z", "item": "S1516", "action": "add", "from": "", "to": "open", "note": "in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings"}
 {"when": "2026-12-07T18:03:31Z", "item": "S1516", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T18:12:16Z", "item": "S1517", "action": "add", "from": "", "to": "open", "note": "ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`"}
+{"when": "2026-12-07T18:12:16Z", "item": "S1517", "action": "promote", "from": "", "to": "", "note": ""}

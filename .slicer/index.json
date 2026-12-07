@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1517,
+  "next_id": 1518,
   "preamble": "",
   "passes": [
     {
@@ -69741,6 +69741,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1bb49483",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1517",
+      "title": "ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`",
+      "short_title": "ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1497",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-permission-hook-8b76deb8",
         "pass": "v1.4",
         "group": "",
         "reason": "",
