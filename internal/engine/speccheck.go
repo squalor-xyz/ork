@@ -488,7 +488,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		changedLines[id] = filesChangedAfterSpec(ctx, d, root, id, raw)
 		c := specPathCandidates(string(raw))
 		ignoredLines[id] = ignoredPathFindings(root, c, gitIgnoredPaths(ctx, d, root, c))
-		driftLines[id] = fileAnchorDrift(ctx, d, root, id, sliceChecklistSections(string(raw))["Files"])
+		driftLines[id] = fileAnchorDrift(ctx, d, root, root, id, sliceChecklistSections(string(raw))["Files"])
 		newLines[id] = newFilesThatExist(root, string(raw))
 		testLines[id] = failingTestsOutsideFiles(string(raw))
 		promptLines[id] = promptHelperFindings(root, string(raw))

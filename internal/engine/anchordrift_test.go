@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -124,7 +125,7 @@ func TestFileAnchorDriftNamesTheTarget(t *testing.T) {
 			return routes
 		}
 	})
-	got := fileAnchorDrift(context.Background(), h.deps, root, item, "- `internal/x.go:50-55` (`F`)")
+	got := fileAnchorDrift(context.Background(), h.deps, root, root, item, "- `internal/x.go:50-55` (`F`)")
 	want := "- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it."
 	if !reflect.DeepEqual(got, []string{want}) {
 		t.Fatalf("findings = %q; want %q", got, want)
@@ -144,10 +145,94 @@ func TestFileAnchorDriftReadsEveryAnchorPath(t *testing.T) {
 			return append(routes, clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "base1", "HEAD", "--", "internal/y.go"}, Stdout: "@@ -10,0 +11,3 @@"})
 		}
 	})
-	got := fileAnchorDrift(context.Background(), h.deps, root, item, "- `internal/x.go:50` (`F`), `internal/y.go:50`")
+	got := fileAnchorDrift(context.Background(), h.deps, root, root, item, "- `internal/x.go:50` (`F`), `internal/y.go:50`")
 	want := "- `internal/y.go:50` is now `internal/y.go:53` (moved down 3 lines since the Files section was written)."
 	if !reflect.DeepEqual(got, []string{want}) {
 		t.Fatalf("findings = %q; want %q", got, want)
+	}
+}
+
+// reflogRoute answers the HEAD reflog call of the checkout at root.
+func reflogRoute(root, stdout string, exit int) clitest.Route {
+	return clitest.Route{Tool: "git", Args: []string{"-C", root, "log", "-g", "--date=unix", "--format=%H%x09%gd", "HEAD"}, Stdout: stdout, Exit: exit}
+}
+
+// ancestorRoute answers whether the HEAD of the checkout at root contains hash:
+// exit 0 for yes, 1 for no.
+func ancestorRoute(root, hash string, exit int) clitest.Route {
+	return clitest.Route{Tool: "git", Args: []string{"-C", root, "merge-base", "--is-ancestor", hash, "HEAD"}, Exit: exit}
+}
+
+// reflogLine is one reflog entry, offset seconds from the Files write that
+// driftRoutes logs.
+func reflogLine(hash string, offset int) string {
+	wrote := time.Date(2026, 11, 26, 2, 0, 0, 0, time.UTC).Unix()
+	return fmt.Sprintf("%s\tHEAD@{%d}\n", hash, wrote+int64(offset))
+}
+
+// S1070: the diff's base is what HEAD held at the Files write, not the newest
+// commit dated before it. A commit the diff root's HEAD does not contain is not
+// a base, and neither is an older entry in its place.
+func TestFileAnchorDriftBaseIsTheHeadHeldAtTheWrite(t *testing.T) {
+	for _, tc := range []struct {
+		name, reflog          string
+		exit, ancestor, moved int
+	}{
+		{"held before the write", reflogLine("base3", 60) + reflogLine("base2", -60) + reflogLine("base0", -3600), 0, 0, 10},
+		{"same second as the write", reflogLine("base3", 60) + reflogLine("base2", 0) + reflogLine("base0", -3600), 0, 0, 10},
+		{"reflog does not reach back", reflogLine("base2", 60) + reflogLine("base2", 1), 0, 0, 5},
+		{"reflog fails", reflogLine("base2", -60), 128, 0, 5},
+		{"held commit not in HEAD", reflogLine("base2", -60) + reflogLine("base0", -3600), 0, 1, 5},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var root string
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route {
+					root = W
+					return append(driftRoutes(t, W, item, "base1", "@@ -10,0 +11,5 @@", 0),
+						reflogRoute(W, tc.reflog, tc.exit),
+						ancestorRoute(W, "base2", tc.ancestor),
+						ancestorRoute(W, "base0", 0),
+						clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "base2", "HEAD", "--", "internal/x.go"}, Stdout: "@@ -10,0 +11,10 @@"})
+				}
+			})
+			got := fileAnchorDrift(context.Background(), h.deps, root, root, item, "- `internal/x.go:50`")
+			want := fmt.Sprintf("- `internal/x.go:50` is now `internal/x.go:%d` (moved down %d lines since the Files section was written).", 50+tc.moved, tc.moved)
+			if !reflect.DeepEqual(got, []string{want}) {
+				t.Fatalf("findings = %q; want %q", got, want)
+			}
+		})
+	}
+}
+
+// S1070: a worktree's own HEAD reflog starts when the worktree is made, so the
+// brief reads the main checkout's and diffs in the worktree.
+func TestImplementerBriefAnchorBaseComesFromTheMainCheckout(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return append(driftRoutes(t, W, item, "base1", driftDiff, 0),
+				reflogRoute(P, reflogLine("base2", -60), 0),
+				ancestorRoute(W, "base2", 0),
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "base2", "HEAD", "--", "internal/x.go"}, Stdout: "@@ -10,0 +11,3 @@"},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--show-toplevel"}, Stdout: W},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git")},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "symbolic-ref", "--short", "HEAD"}, Stdout: item},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "status", "--porcelain=v1", "-z", "--untracked-files=all"}},
+				clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: sectionsSliceJSON(t, item, [2]string{"Files", "- `internal/x.go:579-582`"})})
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	var brief string
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleImplementer {
+			brief = req.Brief
+			break
+		}
+	}
+	body, has := section(brief, "## Files anchors moved")
+	const want = "- `internal/x.go:579-582` is now `internal/x.go:582-585` (moved down 3 lines since the Files section was written)."
+	if !has || !strings.Contains(body, want) {
+		t.Fatalf("implementer drift section = %q; want %q", body, want)
 	}
 }
 
@@ -202,6 +287,37 @@ func TestSpecCheckBriefListsMovedFilesAnchors(t *testing.T) {
 				t.Fatalf("wrong drift section: %s", body)
 			}
 		})
+	}
+}
+
+// S1070: the spec check runs in the main checkout, so its root is both the diff
+// root and the checkout whose reflog gives the base.
+func TestSpecCheckBriefAnchorBaseComesFromTheReflog(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return append(driftRoutes(t, P, "S10", "base1", driftDiff, 0),
+				reflogRoute(P, reflogLine("base2", -60), 0),
+				ancestorRoute(P, "base2", 0),
+				clitest.Route{Tool: "git", Args: []string{"-C", P, "diff", "-U0", "base2", "HEAD", "--", "internal/x.go"}, Stdout: "@@ -10,0 +11,3 @@"},
+				clitest.Route{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc"},
+				clitest.Route{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
+				clitest.Route{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
+				clitest.Route{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: sectionsSliceJSON(t, "S10", [2]string{"Files", "- `internal/x.go:579-582`"})},
+				clitest.Route{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: specSliceJSON("S11", "eleven")})
+		}
+	})
+	var brief string
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		brief = req.Brief
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	body, has := section(brief, "## Files anchors moved after the spec")
+	const want = "- S10: `internal/x.go:579-582` is now `internal/x.go:582-585` (moved down 3 lines since the Files section was written)."
+	if !has || !strings.Contains(body, want) {
+		t.Fatalf("spec-check drift section = %q; want %q", body, want)
 	}
 }
 

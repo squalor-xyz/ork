@@ -136,7 +136,44 @@ func anchorDriftFindings(files string, diffs map[string]string, lookup namedTarg
 	return out
 }
 
-func fileAnchorDrift(ctx context.Context, d Deps, root, id, files string) []string {
+var headReflogEntry = regexp.MustCompile(`^([^\t]+)\tHEAD@\{([0-9]+)\}$`)
+
+// anchorBase returns the commit the checkout's HEAD held at wrote, from its
+// reflog, whose entry times say when a commit arrived, if root's HEAD contains
+// it. A Files section written in a worktree can be newer than a landing on main
+// that the worktree does not hold, and a diff from that commit would count its
+// lines as removed. Then, and when the reflog does not reach back, it returns
+// root's newest commit dated before wrote. It returns "" when neither lookup
+// finds one.
+func anchorBase(ctx context.Context, d Deps, root, checkout string, wrote time.Time) string {
+	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", checkout, "log", "-g", "--date=unix", "--format=%H%x09%gd", "HEAD"}, Timeout: 30 * time.Second})
+	if err == nil {
+		// Newest first.
+		for _, line := range strings.Split(string(res.Stdout), "\n") {
+			m := headReflogEntry.FindStringSubmatch(line)
+			if m == nil {
+				continue
+			}
+			if at, err := strconv.ParseInt(m[2], 10, 64); err == nil && at <= wrote.Unix() {
+				if _, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", root, "merge-base", "--is-ancestor", m[1], "HEAD"}, Timeout: 30 * time.Second}); err == nil {
+					return m[1]
+				}
+				break
+			}
+		}
+	}
+	res, err = clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", root, "rev-list", "-1", "--before=" + wrote.UTC().Format(time.RFC3339), "HEAD"}, Timeout: 30 * time.Second})
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(res.Stdout))
+}
+
+// fileAnchorDrift maps the Files anchors of slice id from the base anchorBase
+// finds to root's HEAD. checkout is the main checkout. Commit dates alone cannot
+// give the base: a slice commit is dated before it lands, so one dated before
+// the Files write can reach the checkout after it.
+func fileAnchorDrift(ctx context.Context, d Deps, root, checkout, id, files string) []string {
 	paths := map[string]bool{}
 	for _, line := range strings.Split(files, "\n") {
 		if !anchorListMarker.MatchString(line) {
@@ -159,11 +196,7 @@ func fileAnchorDrift(ctx context.Context, d Deps, root, id, files string) []stri
 	if err != nil || !found {
 		return nil
 	}
-	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", root, "rev-list", "-1", "--before=" + wrote.UTC().Format(time.RFC3339), "HEAD"}, Timeout: 30 * time.Second})
-	if err != nil {
-		return nil
-	}
-	base := strings.TrimSpace(string(res.Stdout))
+	base := anchorBase(ctx, d, root, checkout, wrote)
 	if base == "" {
 		return nil
 	}

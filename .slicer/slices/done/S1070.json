@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/anchordrift.go:139-185` (`fileAnchorDrift`)\n- `internal/engine/anchordrift_test.go:115-231` (the new tests; the two direct callers of `fileAnchorDrift` take the new argument)\n- `internal/engine/speccheck.go:491` (the spec-check call)\n- `internal/engine/round.go:1016` (the implementer, lead and part brief call)\n- `docs/design.md:3552-3560` (the S950 and S954 paragraph)\n- `landed-changed/S1070.md` (new)"
+      "body": "- `internal/engine/anchordrift.go:139-185` (`fileAnchorDrift`)\n- `internal/engine/anchordrift_test.go:115-231` (the new tests; the two direct callers of `fileAnchorDrift` take the new argument)\n- `internal/engine/speccheck.go:491` (the spec-check call)\n- `internal/engine/round.go:1016` (the implementer, lead and part brief call)\n- `docs/design.md:3576-3584` (the S950 and S954 paragraph)\n- `landed-changed/S1070.md` (new)"
     },
     {
       "heading": "Failing tests",
