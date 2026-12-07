@@ -427,7 +427,7 @@ func TestDashboardReadsRunStore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"<td>codex</td><td>gpt-5</td><td>1</td><td>2 attempts</td><td>2</td>", "grok is out until back (since 11:40; rate limit)"} {
+	for _, want := range []string{`<td>codex</td><td>gpt-5</td><td class="opt">1</td><td>2 attempts</td><td class="opt">2</td>`, "grok is out until back (since 11:40; rate limit)"} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("page lacks %q", want)
 		}

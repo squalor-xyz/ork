@@ -83,7 +83,7 @@ func TestReportHTMLShortensOutageTimes(t *testing.T) {
 		t.Fatal(err)
 	}
 	page := string(b)
-	if want := "<td>12-03 11:00</td><td>12-03 11:30</td><td>30</td>"; !strings.Contains(page, want) {
+	if want := `<td>12-03 11:00</td><td class="opt">12-03 11:30</td><td class="opt">30</td>`; !strings.Contains(page, want) {
 		t.Errorf("visible page missing %q", want)
 	}
 	if bad := "<td>2026-12-03T11:00:00Z"; strings.Contains(page, bad) {
@@ -790,6 +790,44 @@ func TestReportHTMLShowsTopTenHardRows(t *testing.T) {
 	}
 	if !strings.Contains(section, "The 10 slices with the most fix rounds, summed across their ended runs. The data file holds every slice.") {
 		t.Error("caption does not describe the top 10")
+	}
+}
+
+// The three forms of the relay report page hold the dashboard's phone rule
+// and hide Size and Note of What's left and End and Minutes of Vendor
+// availability (S1500).
+func TestReportPagePhoneLayout(t *testing.T) {
+	r := runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, []runrec.Record{{Roles: []runrec.RoleRecord{ended("error", -60), ended("error", -30)}}})
+	AddLive(&r, source.Snapshot{}, reportClock)
+	for name, render := range map[string]func(Report) ([]byte, error){"refreshing": renderReportHTML, "live": LivePage, "static": StaticPage} {
+		b, err := render(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		page := string(b)
+		checkPhoneBlock(t, name, page)
+		want := map[string][]string{"What's left for v1.2": {"Size", "Note"}, "Vendor availability": {"End", "Minutes"}}
+		if got := optColumns(t, name, page); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s page hides %v, want %v", name, got, want)
+		}
+	}
+}
+
+// A phone shows four columns of Vendor availability, so the row that says there
+// is no failure window spans those, and an opt cell spans the other two
+// (S1500).
+func TestReportPageEmptyOutagesPhone(t *testing.T) {
+	r := runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, nil)
+	AddLive(&r, source.Snapshot{}, reportClock)
+	for name, render := range map[string]func(Report) ([]byte, error){"refreshing": renderReportHTML, "live": LivePage, "static": StaticPage} {
+		b, err := render(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := `<tbody><tr><td colspan="4">No failure windows in the last 24 hours.</td><td class="opt" colspan="2"></td></tr></tbody>`
+		if !strings.Contains(string(b), want) {
+			t.Errorf("%s page lacks %q", name, want)
+		}
 	}
 }
 

@@ -318,10 +318,12 @@
   }
 
   // modelCell is a cell with text; a number cell is right-aligned and sorts
-  // by sort when it is not null.
-  function modelCell(text, num, sort) {
+  // by sort when it is not null. opt is the class of a column a narrow screen
+  // hides (S1500), as the builder's markup has it.
+  function modelCell(text, num, sort, opt) {
     var td = document.createElement("td");
     if (num) { td.className = "num"; }
+    if (opt) { td.classList.add(opt); }
     if (num && sort !== null) { td.setAttribute("data-sort", String(sort)); }
     td.textContent = text;
     return td;
@@ -365,12 +367,12 @@
       var spent = Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
       var tr = document.createElement("tr");
       [
-        modelCell(s.role, false), modelCell(s.vendor, false), modelCell(s.model, false),
+        modelCell(s.role, false), modelCell(s.vendor, false, null, "opt"), modelCell(s.model, false),
         modelCell(String(s.steps), true, s.steps), modelCell(share + "%", true, share),
         totals.live_error ? modelCell("Not known", true, null) : s.role === "implementer" ? modelCell(String(s.landed), true, s.landed) : modelCell("-", true, -1),
-        modelCell(thousands(s.tokens), true, s.tokens),
-        s.known ? modelCell("$" + spent, true, spent) : modelCell("not reported", true, -1),
-        modelCell(Math.floor(tenths / 10) + "." + (tenths % 10), true, s.seconds)
+        modelCell(thousands(s.tokens), true, s.tokens, "opt"),
+        s.known ? modelCell("$" + spent, true, spent, "opt") : modelCell("not reported", true, -1, "opt"),
+        modelCell(Math.floor(tenths / 10) + "." + (tenths % 10), true, s.seconds, "opt")
       ].forEach(function (td) { tr.appendChild(td); });
       return tr;
     });
@@ -534,19 +536,25 @@
     svgAdd(parent, "text", { x: x, y: y, "text-anchor": anchor }).textContent = text;
   }
 
+  // phone matches while the pages' narrow-screen rule applies; chart text is
+  // then 22 units, so labels need more room (S1500).
+  var phone = window.matchMedia ? window.matchMedia("(max-width:600px)") : null;
+  function narrow() { return Boolean(phone && phone.matches); }
+
   // dayLabels marks the first day, the last day and the first day (Monday) of
   // each week, leaving out a week label too close to another label to read.
   function dayLabels(svg, days, step, y) {
     var last = days.length - 1;
     var lastX = -Infinity;
     var endX = plotLeft + last * step;
+    var gap = narrow() ? 84 : 48;
     days.forEach(function (d, i) {
       var x = plotLeft + i * step;
       var monday = new Date(Date.parse(d + "T00:00:00Z")).getUTCDay() === 1;
       if (i === 0 || i === last) {
         svgText(svg, i === 0 ? x : x + step, y, i === 0 ? "start" : "end", d.slice(5));
         lastX = x;
-      } else if (monday && x - lastX >= 48 && endX - x >= 48) {
+      } else if (monday && x - lastX >= gap && endX - x >= gap) {
         svgText(svg, x + step / 2, y, "middle", d.slice(5));
         lastX = x;
       }
@@ -797,9 +805,10 @@
 
   // The Runs section (S1211): one row per dash_record row of the page-wide
   // project filter, newest update first, the newest runsShown of them until
-  // Show all sets runs=all in the view state. Each run cell is a button that
-  // sets run in the view state; the run detail under the table shows that
-  // run's dash_step rows and a timeline of them.
+  // Show all sets runs=all in the view state. Each run cell, and each slice
+  // cell with a slice, is a button that sets run in the view state; the run
+  // detail under the table shows that run's dash_step rows and a timeline of
+  // them.
   var runTable = document.getElementById("run-rows");
   var runsAll = document.getElementById("runs-all");
   var runsShown = 50;
@@ -823,12 +832,13 @@
 
   function cost(n) { return n > 0 ? money(n) : "not reported"; }
 
-  function runButton(id) {
+  // runButton opens run id's detail; it reads as text, or as the id.
+  function runButton(id, text) {
     var button = document.createElement("button");
     button.type = "button";
     button.className = "run";
     button.setAttribute("data-run", id);
-    button.textContent = id;
+    button.textContent = text || id;
     return button;
   }
 
@@ -845,15 +855,19 @@
     var fresh = (all ? list : list.slice(0, runsShown)).map(function (r) {
       var tr = document.createElement("tr");
       tr.setAttribute("data-project", r.project);
+      // A phone hides the run cell, so the slice opens the run too (adj 1046).
+      var sliceCell = document.createElement("td");
+      if (r.item) { sliceCell.appendChild(runButton(r.run, r.item)); }
       var runCell = document.createElement("td");
+      runCell.className = "opt";
       runCell.appendChild(runButton(r.run));
       var cents = Math.round(r.cost_usd * 100);
       [
-        modelCell(r.project, false), modelCell(r.item, false), runCell, modelCell(r.state, false),
-        modelCell(fmtWhen(r.created), false), modelCell(fmtWhen(r.updated), false),
-        modelCell(String(r.steps), true, r.steps), modelCell(String(r.fix_rounds), true, r.fix_rounds),
-        modelCell(String(r.gate_runs), true, r.gate_runs), modelCell(thousands(r.tokens), true, r.tokens),
-        modelCell(cost(r.cost_usd), true, r.cost_usd > 0 ? Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0") : -1)
+        modelCell(r.project, false, null, "opt"), sliceCell, runCell, modelCell(r.state, false),
+        modelCell(fmtWhen(r.created), false, null, "opt"), modelCell(fmtWhen(r.updated), false),
+        modelCell(String(r.steps), true, r.steps, "opt"), modelCell(String(r.fix_rounds), true, r.fix_rounds),
+        modelCell(String(r.gate_runs), true, r.gate_runs, "opt"), modelCell(thousands(r.tokens), true, r.tokens, "opt"),
+        modelCell(cost(r.cost_usd), true, r.cost_usd > 0 ? Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0") : -1, "opt")
       ].forEach(function (td) { tr.appendChild(td); });
       return tr;
     });
@@ -954,9 +968,10 @@
       whenAt(step.start, offset) + " to " + (step.running ? "now (running)" : whenAt(step.end, offset)) + ", " + minSec(step.end - step.start);
   }
 
-  function cellText(tr, text, num, warn) {
+  function cellText(tr, text, num, warn, opt) {
     var td = document.createElement("td");
     if (num) { td.className = "num"; }
+    if (opt) { td.classList.add(opt); }
     if (warn) {
       var gold = document.createElement("span");
       gold.className = "warn";
@@ -992,6 +1007,9 @@
       return (ia < 0 ? laneOrder.length : ia) - (ib < 0 ? laneOrder.length : ib) || byText(a, b);
     });
     var left = 96, right = 712, top = 22, laneH = 24, barH = 16;
+    // About 6 units a character at 10px, and 12 at the phone rule's 22px,
+    // whose step labels also sit at the foot of their bar.
+    var charW = narrow() ? 12 : 6, drop = narrow() ? 0 : 4;
     var height = top + (roles.length + 1) * laneH + 4;
     svg.setAttribute("viewBox", "0 0 720 " + height);
     svg.textContent = "";
@@ -1023,15 +1041,15 @@
       var kind = s.running ? "running" : s.row.exit === "ok" ? "ok" : "fail";
       svgAdd(g, "rect", { class: "tbar " + kind, x: bx, y: y, width: w, height: barH });
       var text = s.label ? s.label + ", " + exitText(s) : exitText(s);
-      // About 6 units a character at 10px; the label goes after a bar too
-      // narrow for it, or before the bar when after it would pass the right
-      // edge, so a fix round or a gate retry is always labelled.
-      if (w >= text.length * 6 + 6) {
-        svgAdd(g, "text", { class: s.running ? "" : "on", x: bx + 3, y: y + barH - 4 }).textContent = text;
-      } else if (s.label && bx + w + 3 + s.label.length * 6 > right) {
-        svgAdd(g, "text", { x: bx - 3, y: y + barH - 4, "text-anchor": "end" }).textContent = s.label;
+      // The label goes after a bar too narrow for it, or before the bar when
+      // after it would pass the right edge, so a fix round or a gate retry is
+      // always labelled.
+      if (w >= text.length * charW + 6) {
+        svgAdd(g, "text", { class: s.running ? "" : "on", x: bx + 3, y: y + barH - drop }).textContent = text;
+      } else if (s.label && bx + w + 3 + s.label.length * charW > right) {
+        svgAdd(g, "text", { x: bx - 3, y: y + barH - drop, "text-anchor": "end" }).textContent = s.label;
       } else if (s.label) {
-        svgAdd(g, "text", { x: bx + w + 3, y: y + barH - 4 }).textContent = s.label;
+        svgAdd(g, "text", { x: bx + w + 3, y: y + barH - drop }).textContent = s.label;
       }
     });
     var waitY = top + roles.length * laneH;
@@ -1042,7 +1060,7 @@
       var g = svgAdd(svg, "g", { class: "twaitg", tabindex: "0" });
       svgAdd(g, "title").textContent = label + ", " + whenAt(wait.from, offset) + " to " + whenAt(wait.to, offset);
       svgAdd(g, "rect", { class: "twait", x: wx, y: waitY, width: w, height: barH });
-      if (w >= label.length * 6 + 6) {
+      if (w >= label.length * charW + 6) {
         svgText(g, wx + w / 2, waitY + barH - 4, "middle", label);
       }
     });
@@ -1125,22 +1143,22 @@
     } else {
       var table = element(detail, "table", "", { id: "run-steps" });
       var headRow = element(element(table, "thead"), "tr");
-      ["Role", "Vendor", "Model", "Round", "Exit", "Tokens", "Cost", "Started", "Ended", "Time"].forEach(function (name, i) {
-        element(headRow, "th", name, i === 3 || i === 5 || i === 6 || i === 9 ? { class: "num" } : {});
+      [["Role", ""], ["Vendor", "opt"], ["Model", ""], ["Round", "num"], ["Exit", ""], ["Tokens", "num opt"], ["Cost", "num opt"], ["Started", "opt"], ["Ended", "opt"], ["Time", "num"]].forEach(function (col) {
+        element(headRow, "th", col[0], col[1] ? { class: col[1] } : {});
       });
       var body = element(table, "tbody");
       steps.forEach(function (s) {
         var tr = element(body, "tr");
         var r = s.row;
         cellText(tr, r.role, false);
-        cellText(tr, r.vendor, false);
+        cellText(tr, r.vendor, false, false, "opt");
         cellText(tr, r.model, false);
         cellText(tr, String(r.round) + (s.label ? " (" + s.label + ")" : ""), true);
         cellText(tr, exitText(s), false, !s.running && r.exit !== "ok");
-        cellText(tr, thousands(r.tokens), true);
-        cellText(tr, cost(r.cost_usd), true);
-        cellText(tr, fmtWhen(r.started), false);
-        cellText(tr, s.running ? "running" : fmtWhen(r.ended), false);
+        cellText(tr, thousands(r.tokens), true, false, "opt");
+        cellText(tr, cost(r.cost_usd), true, false, "opt");
+        cellText(tr, fmtWhen(r.started), false, false, "opt");
+        cellText(tr, s.running ? "running" : fmtWhen(r.ended), false, false, "opt");
         cellText(tr, minSec(s.end - s.start), true);
       });
       element(detail, "div", "Timeline", { class: "label" });
@@ -1215,6 +1233,14 @@
     readHash();
     render();
   });
+  // Turning a phone moves chart labels between their two placements, so draw
+  // again, the run timeline too.
+  if (phone && phone.addEventListener) {
+    phone.addEventListener("change", function () {
+      drawnRun = "";
+      render();
+    });
+  }
 
   window.orkDashboard = { rows: rows, state: state, render: render, panels: panels, fmtTime: fmtTime, fmtDay: fmtDay };
   readHash();
