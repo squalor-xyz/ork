@@ -1,0 +1,39 @@
+{
+  "id": "S1489",
+  "title": "Before starting a role, check that every reference path the slice names is readable under that role's hook",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261207-080757-0ce30c76, project slicer-go, item S37:\n\nBefore starting a role, check that every reference path the slice names is readable under that role's hook\n\nEvidence: S37 names ../slicer/docs/tui.md and the session lists /home/jon/code/squalor-xyz/slicer as a working directory, but the PreToolUse hook denies it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

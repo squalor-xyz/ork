@@ -14069,3 +14069,7 @@
 {"when": "2026-12-07T07:05:28Z", "item": "S1487", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T07:15:46Z", "item": "S1449", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1481 (landed 2026-12-07): a go test Check row whose -run pattern runs no matching test now fails."}
 {"when": "2026-12-07T07:15:46Z", "item": "S1201", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1481 (landed 2026-12-07): a go test Check row whose -run pattern runs no matching test now fails."}
+{"when": "2026-12-07T08:07:56Z", "item": "S1488", "action": "add", "from": "", "to": "open", "note": "name the read-only reference paths a slice cites in the brief's Workspace limit"}
+{"when": "2026-12-07T08:07:56Z", "item": "S1488", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T08:09:35Z", "item": "S1489", "action": "add", "from": "", "to": "open", "note": "Before starting a role, check that every reference path the slice names is readable under that role's hook"}
+{"when": "2026-12-07T08:09:35Z", "item": "S1489", "action": "promote", "from": "", "to": "", "note": ""}

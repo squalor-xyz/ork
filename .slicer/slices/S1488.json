@@ -1,0 +1,39 @@
+{
+  "id": "S1488",
+  "title": "name the read-only reference paths a slice cites in the brief's Workspace limit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S37, project slicer-go, item S37:\n\nname the read-only reference paths a slice cites in the brief's Workspace limit\n\nEvidence: S37 cites ../slicer/docs/tui.md, but the Workspace limit allows only the worktree, temp directory and report path"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
