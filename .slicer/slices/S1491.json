@@ -1,0 +1,39 @@
+{
+  "id": "S1491",
+  "title": "let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1487, project ork, item S1487:\n\nlet a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied\n\nEvidence: `slicer find \"`/api\" --root /home/jon/code/squalor-xyz/ork` and `slicer find \"`/tmp\" --root /home/jon/code/squalor-xyz/ork` were both denied with \"Permission for this tool use was denied\" and \"What required approval: Parse error\"; neither question above depends on these searches."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

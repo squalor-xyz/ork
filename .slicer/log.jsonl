@@ -14082,3 +14082,29 @@
 {"when": "2026-12-07T12:02:19Z", "item": "S1482", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-07T12:26:18Z", "item": "S1482", "action": "note", "from": "", "to": "", "note": "The spec-check section \"Files changed after the spec\" now ch", "by": "Jon Robbins"}
 {"when": "2026-12-07T12:26:18Z", "item": "S1482", "action": "status", "from": "started", "to": "done", "note": "The spec-check section \"Files changed after the spec\" now checks every symbol a Go Files bullet names, so it lists the commits in all the named passages (or says none), else a path's newest five with a count of older ones, with every label cut to 80 characters.", "by": "Jon Robbins"}
+{"when": "2026-12-07T08:46:53Z", "item": "S1490", "action": "add", "from": "", "to": "open", "note": "allow go mod download and go mod tidy in the profile for slices that add dependencies"}
+{"when": "2026-12-07T08:46:53Z", "item": "S1490", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:06:53Z", "item": "S1487", "action": "set", "from": "", "to": "", "note": "title permit the read-only references and the Check commands the brief names, or fail the run before the implementer starts→grant Claude roles read-only access to the existing paths outside the worktree that a slice cites, and admit its env-prefixed Check lines (adj 1029); size -→L; short_title permit the read-only references and the Check commands the brief names, or fail the run before the implementer starts→grant Claude roles read-only access to the existing paths outside the worktree that a slice cites, and admit its env-prefixed Check lines (adj 1029)"}
+{"when": "2026-12-07T12:06:53Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:06:53Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:06:53Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:06:54Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:06:59Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:07:00Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-07T12:07:00Z", "item": "S1487", "action": "note", "from": "", "to": "", "note": "2026-12-07: adj 1029 decided grant-cited; specced as one L s", "by": "Jon Robbins"}
+{"when": "2026-12-07T12:07:04Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-07T12:07:11Z", "item": "S1488", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1487 (adj 1029, grant-cited): S1487 names the cited read-only paths in the brief's Workspace limit. The spec-check case is in S1487's follow-up scope."}
+{"when": "2026-12-07T12:07:11Z", "item": "S1489", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1487 (adj 1029, grant-cited): S1487 grants the cited paths under the role's hook and fails the launch, or pauses the round before the role starts, when a cited path does not exist."}
+{"when": "2026-12-07T12:07:12Z", "item": "S1112", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 (adj 1029, grant-cited): the slice's own env-prefixed Check lines (SLICER_PY_SRC set to a cited path) are admitted verbatim for Claude roles."}
+{"when": "2026-12-07T12:07:12Z", "item": "S1126", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 (adj 1029, grant-cited): Claude roles get read-only Read, Grep and Glob of the reference checkout a slice cites, including a Check line env value such as SLICER_PY_SRC."}
+{"when": "2026-12-07T12:07:13Z", "item": "S1241", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 (adj 1029, grant-cited): the env-prefixed SLICER_PY_SRC Check line runs verbatim in the Claude implementer sandbox and the cited Python source is readable read-only."}
+{"when": "2026-12-07T12:10:08Z", "item": "S1491", "action": "add", "from": "", "to": "open", "note": "let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied"}
+{"when": "2026-12-07T12:10:09Z", "item": "S1491", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:10:39Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:21:08Z", "item": "S1492", "action": "add", "from": "", "to": "open", "note": "let a Files note with several backticked symbols resolve every one of them as a passage"}
+{"when": "2026-12-07T12:21:09Z", "item": "S1492", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:23:46Z", "item": "S1493", "action": "add", "from": "", "to": "open", "note": "Permit read-only access to a port slice's reference checkout, and its SLICER_PY_SRC check command, or refuse the run before the role starts"}
+{"when": "2026-12-07T12:23:47Z", "item": "S1493", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:24:19Z", "item": "relay-roles.r35", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T12:24:19Z", "item": "relay-roles.r36", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T12:24:29Z", "item": "relay-roles.u12", "action": "relay-roles", "from": "", "to": "", "note": "rule-remove"}
