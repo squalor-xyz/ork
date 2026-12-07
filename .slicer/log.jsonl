@@ -14122,3 +14122,5 @@
 {"when": "2026-12-07T12:39:53Z", "item": "S1219", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-07T12:39:58Z", "item": "S1219", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-07T12:40:06Z", "item": "S1492", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:40:53Z", "item": "S1494", "action": "add", "from": "", "to": "open", "note": "in the \"Proposed text cites decided\" check, ignore a record cited only inside a double-quoted example introduced by \"such as\""}
+{"when": "2026-12-07T12:40:54Z", "item": "S1494", "action": "promote", "from": "", "to": "", "note": ""}
