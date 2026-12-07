@@ -340,6 +340,8 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 		with(clitest.Route{Tool: "slicer", Args: []string{"relay-run", "ask"}, Prefix: true}, `{"question":{"id":"q1"}}`),
 		with(clitest.Route{Tool: "slicer", Args: []string{"relay-run", "answer"}, Prefix: true}, `{}`),
 		with(s("show", item, "--json", "--lean", "--root", W), sliceJSON()),
+		// ork reads the cited paths from the main checkout (adj 1029).
+		with(s("show", item, "--json", "--lean", "--root", P), sliceJSON()),
 		with(s("config", "implement_finish", "--json", "--root", W), `{"key":"implement_finish","value":"done"}`),
 		// The changelog entry folder is off by default (S332): no gate test needs an entry file.
 		with(s("config", "--json", "--root", W), `{"changelog_path":"","changelog_entries_dir":"landed-changed"}`),

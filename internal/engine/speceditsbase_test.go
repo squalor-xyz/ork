@@ -135,8 +135,9 @@ func TestExtractSlicerArchive(t *testing.T) {
 }
 
 // specEditsBaseReads returns the roots of the slicer show calls that read
-// neither the worktree nor the main checkout: the merge base's temp dirs.
-func specEditsBaseReads(h *harness) (base []string, mainRead bool) {
+// neither the worktree nor the main checkout (the merge base's temp dirs), and
+// how often the main checkout was read.
+func specEditsBaseReads(h *harness) (base []string, mainReads int) {
 	for _, call := range h.fake.CallsTo("slicer") {
 		if len(call.Args) != 6 || call.Args[0] != "show" || call.Args[4] != "--root" {
 			continue
@@ -144,12 +145,12 @@ func specEditsBaseReads(h *harness) (base []string, mainRead bool) {
 		switch call.Args[5] {
 		case h.W:
 		case h.P:
-			mainRead = true
+			mainReads++
 		default:
 			base = append(base, call.Args[5])
 		}
 	}
-	return base, mainRead
+	return base, mainReads
 }
 
 func TestSpecEditsSectionComparesWithTheMergeBase(t *testing.T) {
@@ -184,9 +185,11 @@ func TestSpecEditsSectionComparesWithTheMergeBase(t *testing.T) {
 					t.Errorf("%s did not run", role)
 				}
 			}
-			base, mainRead := specEditsBaseReads(h)
-			if mainRead {
-				t.Errorf("the main checkout's slice was read")
+			base, mainReads := specEditsBaseReads(h)
+			// The cited paths are read from the main checkout once at launch and
+			// once per round (adj 1029). The spec edits add no read of it.
+			if want := 1 + len(h.runner.requests()); mainReads != want {
+				t.Errorf("main checkout slice reads = %d; want %d, for the cited paths only", mainReads, want)
 			}
 			if len(base) != 4 {
 				t.Errorf("merge base reads = %d; want 4 (reviewer, gate, architect, UI)", len(base))

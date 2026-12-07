@@ -2635,7 +2635,22 @@ was already red.
     reviewer and architect briefs name its absolute path and files in a
     Reference copies section, and the workspace limit lets them read it;
     Claude roles get it as a read-only `--add-dir`, and Codex and Grok roles
-    get no grant;
+    get no grant. *Decided (S1487, adj 1029):* this narrows the rule that the
+    originals stay unread: ork also grants a Claude role read-only access to
+    each existing path outside the worktree that the slice cites in backticks
+    or in a Check line env value (`internal/engine/citedpaths.go`,
+    `citedPaths`), read from the slice on the main checkout, never the home
+    dir, its ancestors, a dot entry under it or ork's run store (nor a dir
+    that holds the store, nor a file whose parent does), names them in the
+    workspace limit, admits the slice's own env-prefixed Check lines verbatim
+    (`admittedCheckLines`), and fails the launch when a cited path does not
+    exist (*Decided (adj 1030):* the project root and its ancestors get no
+    grant, nor does a file whose parent is the home dir, the project root or
+    an ancestor of either). *Decided (adj 1036):* nothing in `/etc`, `/dev`,
+    `/proc`, `/sys`, `/usr`, `/bin`, `/sbin`, `/run`, `/boot`, `/root`,
+    `/System` or `/Library`, or in `/var` or `/private` outside the temp dir,
+    is granted or reported missing. A sliver chain checks the cited paths of
+    every sliver before it creates its first run;
   - the environment lines from the project's AGENTS.md;
   - the role's own temp directory;
   - the report path. *Proposed (S256):* for a read-only role (reviewer,

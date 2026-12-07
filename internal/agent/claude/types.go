@@ -170,6 +170,7 @@ type Spec struct {
 	AddDir      string   // additional directory for the exact progress-note permission
 	TMPDir      string   // assigned process TMPDIR, separate from run assets
 	RefsDir     string   // the run's read-only reference copies: --add-dir with no Edit or Write rule (adj 959)
+	CitedPaths  []string // paths the slice cites outside the worktree: --add-dir (a file's parent) with no Edit or Write rule (adj 1029)
 	Bin         string   // default "claude"
 	Dir         string   // working directory
 	Env         []string // full environment; nil inherits

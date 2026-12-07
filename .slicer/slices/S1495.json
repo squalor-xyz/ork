@@ -1,0 +1,39 @@
+{
+  "id": "S1495",
+  "title": "Let a slice's Files note with several backticked symbols resolve every one of them as a passage, so 'Files changed after the spec' (S1482) narrows to all of them, not only the first.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Filed with ork feedback by Claude (orchestrator), and adj #1032 was decided to file it:\n\nProposal: Let a slice's Files note with several backticked symbols resolve every one of them as a passage, so 'Files changed after the spec' (S1482) narrows to all of them, not only the first.\nFiled by: Claude (orchestrator)\nSource: outside a run\nProject: ork\nItem: \nEvidence: adj 1031, raised from the S1482 run (ork-20261207-120208-6b93d6ac); decided file on 2026-12-07 by the standing take-the-recommendation rule."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

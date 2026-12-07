@@ -144,6 +144,10 @@ type BriefInput struct {
 	// (S1223, adj 959).
 	RefsDir  string
 	RefFiles []string
+	// CitedPaths are the paths outside the worktree the slice cites, which a
+	// Claude role may read but not change; empty for every other vendor (adj
+	// 1029).
+	CitedPaths []string
 	// Handoff is a claude-local implementer or part round's handoff (S1244,
 	// adj 960); nil for every other round.
 	Handoff *Handoff
@@ -299,13 +303,18 @@ func BuildBrief(in BriefInput) (string, error) {
 	if refs {
 		refsWords = fmt.Sprintf(" You may also read, but not change, the run's reference copies in `%s`.", in.RefsDir)
 	}
+	originals := "Do not read the original files in sibling repositories: the sandbox denies those paths."
+	if len(in.CitedPaths) > 0 {
+		refsWords += fmt.Sprintf(" You may also read, but not change, these paths the slice cites (adj 1029): `%s`.", strings.Join(in.CitedPaths, "`, `"))
+		originals = "Do not read other original files in sibling repositories: the sandbox denies every path outside the worktree except the cited paths above."
+	}
 	if localImplementer && in.ProgressFile != "" {
 		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory, your report path and your progress note `%s`.%s\n\n", in.Worktree, in.ProgressFile, refsWords)
 	} else {
 		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory and your report path.%s\n\n", in.Worktree, refsWords)
 	}
 	if refs {
-		fmt.Fprintf(&b, "## Reference copies\n\nThe owner staged read-only copies of reference source for this run in `%s` (adj 959). Read them there, with Read, Grep or Glob and the absolute path, or with ork api outline, sym and refs and the absolute path (adj 988); they print the absolute path of each file there (adj 1023). Do not read the original files in sibling repositories: the sandbox denies those paths. Do not copy them into the worktree. Files:\n\n", in.RefsDir)
+		fmt.Fprintf(&b, "## Reference copies\n\nThe owner staged read-only copies of reference source for this run in `%s` (adj 959). Read them there, with Read, Grep or Glob and the absolute path, or with ork api outline, sym and refs and the absolute path (adj 988); they print the absolute path of each file there (adj 1023). %s Do not copy them into the worktree. Files:\n\n", in.RefsDir, originals)
 		for i, f := range in.RefFiles {
 			if i == maxRefFiles {
 				fmt.Fprintf(&b, "- ... and %d more\n", len(in.RefFiles)-maxRefFiles)
@@ -2017,6 +2026,10 @@ func shellSyntaxOutsideQuotes(command, unquoted string) bool {
 }
 
 func checkCommandRunnable(command, worktree string, allow []string) bool {
+	// adj 1029: an admitted Check line has its own exact entry.
+	if slices.Contains(allow, "Bash("+command+")") {
+		return true
+	}
 	if regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`).MatchString(command) {
 		return false
 	}

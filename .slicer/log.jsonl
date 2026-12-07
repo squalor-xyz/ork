@@ -14098,6 +14098,14 @@
 {"when": "2026-12-07T12:07:12Z", "item": "S1112", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 (adj 1029, grant-cited): the slice's own env-prefixed Check lines (SLICER_PY_SRC set to a cited path) are admitted verbatim for Claude roles."}
 {"when": "2026-12-07T12:07:12Z", "item": "S1126", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 (adj 1029, grant-cited): Claude roles get read-only Read, Grep and Glob of the reference checkout a slice cites, including a Check line env value such as SLICER_PY_SRC."}
 {"when": "2026-12-07T12:07:13Z", "item": "S1241", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 (adj 1029, grant-cited): the env-prefixed SLICER_PY_SRC Check line runs verbatim in the Claude implementer sandbox and the cited Python source is readable read-only."}
+{"when": "2026-12-07T12:10:45Z", "item": "S1487", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T12:11:15Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:11:16Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T13:12:50Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T13:12:51Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T13:12:53Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T13:35:18Z", "item": "S1487", "action": "note", "from": "", "to": "", "note": "Claude roles can read the paths a slice cites outside the wo", "by": "Jon Robbins"}
+{"when": "2026-12-07T13:35:18Z", "item": "S1487", "action": "status", "from": "started", "to": "done", "note": "Claude roles can read the paths a slice cites outside the worktree, read-only, and run its env-prefixed Check lines; system directories are never granted (adj 1036), and a missing cited path fails the launch before any run exists, sliver chains included.", "by": "Jon Robbins"}
 {"when": "2026-12-07T12:10:08Z", "item": "S1491", "action": "add", "from": "", "to": "open", "note": "let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied"}
 {"when": "2026-12-07T12:10:09Z", "item": "S1491", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T12:10:39Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Implement"}
@@ -14124,3 +14132,107 @@
 {"when": "2026-12-07T12:40:06Z", "item": "S1492", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-07T17:06:42Z", "item": "S1219", "action": "note", "from": "", "to": "", "note": "S1219 implemented successfully. All 4 new test cases pass, a", "by": "Jon Robbins"}
 {"when": "2026-12-07T17:06:42Z", "item": "S1219", "action": "status", "from": "open", "to": "done", "note": "S1219 implemented successfully. All 4 new test cases pass, all existing tests pass, go vet passes, gofmt passes, full test suite passes, docscheck passes, slicer check passes (renders regenerated), adj lint passes.", "by": "Jon Robbins"}
+{"when": "2026-12-07T12:40:53Z", "item": "S1494", "action": "add", "from": "", "to": "open", "note": "in the \"Proposed text cites decided\" check, ignore a record cited only inside a double-quoted example introduced by \"such as\""}
+{"when": "2026-12-07T12:40:54Z", "item": "S1494", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:55:36Z", "item": "S1495", "action": "add", "from": "", "to": "open", "note": "Let a slice's Files note with several backticked symbols resolve every one of them as a passage, so 'Files changed after the spec' (S1482) narrows to all of them, not only the first."}
+{"when": "2026-12-07T12:55:37Z", "item": "S1495", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:57:34Z", "item": "S1496", "action": "add", "from": "", "to": "open", "note": "Static all-projects dashboard page: --html --static, no script or JSON"}
+{"when": "2026-12-07T12:57:34Z", "item": "S1497", "action": "add", "from": "", "to": "open", "note": "Go-drawn SVG bar charts for the static dashboard page"}
+{"when": "2026-12-07T12:57:35Z", "item": "S1498", "action": "add", "from": "", "to": "open", "note": "Relay report pages drop report-data and show What is left as counts and the first 10"}
+{"when": "2026-12-07T12:57:35Z", "item": "S1499", "action": "add", "from": "", "to": "open", "note": "Relay report branding to adj 945, logo on both dashboard pages, drop the stale S916 line"}
+{"when": "2026-12-07T12:57:36Z", "item": "S1500", "action": "add", "from": "", "to": "open", "note": "Phone layout for the dashboard and relay report pages"}
+{"when": "2026-12-07T12:57:36Z", "item": "S1501", "action": "add", "from": "", "to": "open", "note": "Relay report charts: runs per day, rounds per run, local trial, fallback paths"}
+{"when": "2026-12-07T12:57:36Z", "item": "S1502", "action": "add", "from": "", "to": "open", "note": "Vendor failure-window strip on both dashboard pages"}
+{"when": "2026-12-07T12:57:37Z", "item": "S1503", "action": "add", "from": "", "to": "open", "note": "Cap meter: cloud and local slots in daemon status and on the all-projects pages"}
+{"when": "2026-12-07T12:57:37Z", "item": "S1504", "action": "add", "from": "", "to": "open", "note": "Release burndown on the relay report, counted back from slicer log"}
+{"when": "2026-12-07T12:57:37Z", "item": "S1505", "action": "add", "from": "", "to": "open", "note": "Landings per hour over 7 days, with rate, on the all-projects pages"}
+{"when": "2026-12-07T12:57:38Z", "item": "S1506", "action": "add", "from": "", "to": "open", "note": "Spec-check churn on the relay report from the slicer relay-run ledger"}
+{"when": "2026-12-07T12:58:11Z", "item": "S1496", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:11Z", "item": "S1497", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:11Z", "item": "S1498", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:12Z", "item": "S1499", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:12Z", "item": "S1500", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:12Z", "item": "S1501", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:13Z", "item": "S1502", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:13Z", "item": "S1503", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:13Z", "item": "S1504", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:14Z", "item": "S1505", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:14Z", "item": "S1506", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:58:14Z", "item": "S1496", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:14Z", "item": "S1496", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:15Z", "item": "S1496", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:15Z", "item": "S1496", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:15Z", "item": "S1496", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:16Z", "item": "S1497", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:16Z", "item": "S1497", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:16Z", "item": "S1497", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:16Z", "item": "S1497", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:17Z", "item": "S1497", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:17Z", "item": "S1498", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:17Z", "item": "S1498", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:18Z", "item": "S1498", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:18Z", "item": "S1498", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:18Z", "item": "S1498", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:18Z", "item": "S1499", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:19Z", "item": "S1499", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:19Z", "item": "S1499", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:19Z", "item": "S1499", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:20Z", "item": "S1499", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:20Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:20Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:20Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:21Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:21Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:21Z", "item": "S1501", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:22Z", "item": "S1501", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:22Z", "item": "S1501", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:22Z", "item": "S1501", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:22Z", "item": "S1501", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:23Z", "item": "S1502", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:23Z", "item": "S1502", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:23Z", "item": "S1502", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:24Z", "item": "S1502", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:24Z", "item": "S1502", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:24Z", "item": "S1503", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:24Z", "item": "S1503", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:25Z", "item": "S1503", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:25Z", "item": "S1503", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:25Z", "item": "S1503", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:25Z", "item": "S1504", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:26Z", "item": "S1504", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:26Z", "item": "S1504", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:26Z", "item": "S1504", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:27Z", "item": "S1504", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:27Z", "item": "S1505", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:27Z", "item": "S1505", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:27Z", "item": "S1505", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:28Z", "item": "S1505", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:28Z", "item": "S1505", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:28Z", "item": "S1506", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:29Z", "item": "S1506", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:29Z", "item": "S1506", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T12:58:29Z", "item": "S1506", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:58:29Z", "item": "S1506", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T12:58:50Z", "item": "S1496", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:50Z", "item": "S1497", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:50Z", "item": "S1498", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:51Z", "item": "S1499", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:51Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:51Z", "item": "S1501", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:52Z", "item": "S1502", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:52Z", "item": "S1503", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:52Z", "item": "S1504", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:52Z", "item": "S1505", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:53Z", "item": "S1506", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T12:58:53Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T12:58:53Z", "item": "S1505", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T13:19:55Z", "item": "S1507", "action": "add", "from": "", "to": "open", "note": "grep: deny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions"}
+{"when": "2026-12-07T13:19:55Z", "item": "S1507", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T13:30:21Z", "item": "S1508", "action": "add", "from": "", "to": "open", "note": "list a slice's out-of-worktree references as allowed read-only paths in the brief, or stage them as it does for implementers"}
+{"when": "2026-12-07T13:30:22Z", "item": "S1508", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T13:31:41Z", "item": "S1509", "action": "add", "from": "", "to": "open", "note": "at launch, grant read access to reference paths a slice names outside the worktree, or refuse to start the round"}
+{"when": "2026-12-07T13:31:41Z", "item": "S1509", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T13:41:14Z", "item": "S1510", "action": "add", "from": "", "to": "open", "note": "in the \"New files that already exist\" check, apply a (new) mark to a path only when it follows the path itself, not a symbol inside the parentheses"}
+{"when": "2026-12-07T13:41:14Z", "item": "S1510", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T14:12:28Z", "item": "S1511", "action": "add", "from": "", "to": "open", "note": "provide a mutation runner that applies one listed edit, runs one test, restores the file byte for byte and prints the report line"}
+{"when": "2026-12-07T14:12:28Z", "item": "S1511", "action": "promote", "from": "", "to": "", "note": ""}

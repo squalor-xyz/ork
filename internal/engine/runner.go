@@ -70,6 +70,7 @@ type Request struct {
 	TempDir      string   // the run's asset directory for this round; the UI renders directory is under it (S1074)
 	TMPDir       string   // the role's process temp directory, the one its brief names; empty keeps TempDir for callers without a run
 	RefsDir      string   // the run's read-only reference copies dir; empty when none is staged (adj 959)
+	CitedPaths   []string // paths outside the worktree the slice cites, readable only; Claude vendors only (adj 1029)
 	Worktree     string   // the role's working directory
 	ReportPath   string   // where the role writes its final report
 	Allowlist    []string // tools the role may use; empty when ReadOnly
