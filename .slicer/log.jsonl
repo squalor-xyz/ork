@@ -14454,3 +14454,15 @@
 {"when": "2026-12-07T21:20:17Z", "item": "S1557", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T22:55:06Z", "item": "S1506", "action": "note", "from": "", "to": "", "note": "The relay report now has `spec_day` and `spec_slice` rows an", "by": "Jon Robbins"}
 {"when": "2026-12-07T22:55:07Z", "item": "S1506", "action": "status", "from": "open", "to": "done", "note": "The relay report now has `spec_day` and `spec_slice` rows and a Spec checks section; the full suite, `go vet`, `gofmt -l .` and `slicer check` pass.", "by": "Jon Robbins"}
+{"when": "2026-12-07T22:18:33Z", "item": "S1558", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing"}
+{"when": "2026-12-07T22:18:34Z", "item": "S1558", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:18:34Z", "item": "S1559", "action": "add", "from": "", "to": "open", "note": "check that every test named in the slice's Failing tests section exists in the tree before review"}
+{"when": "2026-12-07T22:18:35Z", "item": "S1559", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:36:16Z", "item": "S1560", "action": "add", "from": "", "to": "open", "note": "Before starting a reviewer, stop the round when the worktree has no diff against the base and the slice lists files to change"}
+{"when": "2026-12-07T22:36:16Z", "item": "S1560", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:36:17Z", "item": "S1560", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1448, S1450, S1452", "by": "Jon Robbins"}
+{"when": "2026-12-07T22:36:17Z", "item": "S1561", "action": "add", "from": "", "to": "open", "note": "Fail the round check when a test named in the slice's Failing tests section does not exist in the tree"}
+{"when": "2026-12-07T22:36:18Z", "item": "S1561", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:36:18Z", "item": "S1561", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1453, S1559", "by": "Jon Robbins"}
+{"when": "2026-12-07T22:36:19Z", "item": "S1562", "action": "add", "from": "", "to": "open", "note": "In a report-shape retry, leave out \"Keep your owner question as it was\" when the owner has already answered that question for another role"}
+{"when": "2026-12-07T22:36:19Z", "item": "S1562", "action": "promote", "from": "", "to": "", "note": ""}
