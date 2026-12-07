@@ -14095,3 +14095,6 @@
 {"when": "2026-12-07T12:07:12Z", "item": "S1112", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 (adj 1029, grant-cited): the slice's own env-prefixed Check lines (SLICER_PY_SRC set to a cited path) are admitted verbatim for Claude roles."}
 {"when": "2026-12-07T12:07:12Z", "item": "S1126", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 (adj 1029, grant-cited): Claude roles get read-only Read, Grep and Glob of the reference checkout a slice cites, including a Check line env value such as SLICER_PY_SRC."}
 {"when": "2026-12-07T12:07:13Z", "item": "S1241", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 (adj 1029, grant-cited): the env-prefixed SLICER_PY_SRC Check line runs verbatim in the Claude implementer sandbox and the cited Python source is readable read-only."}
+{"when": "2026-12-07T12:10:08Z", "item": "S1491", "action": "add", "from": "", "to": "open", "note": "let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied"}
+{"when": "2026-12-07T12:10:09Z", "item": "S1491", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:10:39Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Implement"}
