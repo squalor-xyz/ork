@@ -13960,3 +13960,23 @@
 {"when": "2026-12-07T02:04:29Z", "item": "S1070", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-07T02:05:05Z", "item": "S1070", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-07T02:08:02Z", "item": "S1083", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1080: the gate case in the title is fixed and tested (spec-ahead check 2026-12-06, recommendation taken)"}
+{"when": "2026-12-07T02:10:54Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T02:10:54Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T02:10:55Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T02:10:55Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T02:10:55Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T02:11:43Z", "item": "S1064", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:13:57Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T02:13:57Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T02:13:57Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T02:13:58Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T02:13:58Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T02:15:00Z", "item": "S1471", "action": "add", "from": "", "to": "open", "note": "list a Command reply sequences line only when the slice's Implement adds or changes a call to that command, not when only its Check or its prose names it"}
+{"when": "2026-12-07T02:15:00Z", "item": "S1471", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T02:15:01Z", "item": "S1071", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:23:09Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T02:23:10Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T02:23:10Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T02:23:11Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T02:23:11Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T02:25:42Z", "item": "S1087", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
