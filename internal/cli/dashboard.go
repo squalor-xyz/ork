@@ -23,7 +23,8 @@ import (
 // page and its data instead, and --static with it writes the small page with
 // no script (S1496, adj 1033). --project NAME is that project's relay report
 // page, served (statsServe) or written (statsReport); it replaced ork stats
-// --serve and --report (S1103, adj 927).
+// --serve and --report (S1103, adj 927). With --project and --html, --static
+// writes that page with no script or refresh (S1498, adj 1033).
 func (a *App) dashboard(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("dashboard", flag.ContinueOnError)
 	all := fs.Bool("all", false, "every registered project (the default)")
@@ -65,7 +66,7 @@ func (a *App) dashboard(ctx context.Context, o *output, args []string) int {
 			return code
 		}
 		if *html {
-			return a.statsReport(ctx, o, p, p.Path, *since, *release, *out, true)
+			return a.statsReport(ctx, o, p, p.Path, *since, *release, *out, *static)
 		}
 		return a.statsServe(ctx, o, p, p.Path, *since, *addr)
 	}

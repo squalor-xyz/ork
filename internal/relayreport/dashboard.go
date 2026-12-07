@@ -578,7 +578,7 @@ type dashboardView struct {
 	RecordCount int
 
 	// The page data and script (S1208): JSON is the report as json.Marshal
-	// writes it, which escapes <, > and &, as renderPage does; Script is
+	// writes it, which escapes <, > and &, script terminators too; Script is
 	// dashboard.js; Series the chart fills. The static page has no JSON and no
 	// Script.
 	JSON   template.JS

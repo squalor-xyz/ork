@@ -17,8 +17,9 @@ import (
 
 // statsReport writes one project's relay report and its page: ork dashboard
 // --project NAME --html (S1101), which replaced ork stats --report (S1103,
-// adj 927).
-func (a *App) statsReport(ctx context.Context, o *output, project registry.Project, root, since, release, out string, html bool) int {
+// adj 927). static writes the page with no script or refresh (--static, S1498,
+// adj 1033).
+func (a *App) statsReport(ctx context.Context, o *output, project registry.Project, root, since, release, out string, static bool) int {
 	// The registry name is the identity used by the daemon; unregistered cwd
 	// reports use the absolute path, so unrelated checkouts cannot collide.
 	identity := project.Name
@@ -52,7 +53,12 @@ func (a *App) statsReport(ctx context.Context, o *output, project registry.Proje
 		}
 		out = relayreport.Dir(paths.Dir, identity)
 	}
-	files, err := relayreport.Write(out, r, html)
+	var files []string
+	if static {
+		files, err = relayreport.WriteStatic(out, r)
+	} else {
+		files, err = relayreport.Write(out, r, true)
+	}
 	if err != nil {
 		return o.failErr(err)
 	}

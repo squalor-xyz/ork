@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1516,
+  "next_id": 1518,
   "preamble": "",
   "passes": [
     {
@@ -69201,10 +69201,39 @@
       "id": "S1498",
       "title": "Relay report pages drop report-data and show What is left as counts and the first 10",
       "short_title": "Relay report pages drop report-data and show What is left as counts and the first 10",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "43514bc0-bc8d-43f3-b7ae-35b966f7f98e",
+          "kind": "",
+          "text": "**2026-12-07** — Relay report pages no longer embed report-data, What's left shows state counts and the first 10 rows, and `ork dashboard --project NAME --html --static` writes a page with no script or refresh; 6538 tests pass, 0 fail, 1 skipped.",
+          "created_at": "2026-12-07T17:41:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6ef33972-b920-4457-a02a-a909db592522",
+          "kind": "",
+          "text": "**2026-12-07** — Relay report pages no longer embed report-data, What's left shows state counts and the first 10 rows, and `ork dashboard --project NAME --html --static` writes a page with no script or refresh; 6547 tests pass, 0 fail, 1 skipped.",
+          "created_at": "2026-12-07T18:08:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -69222,7 +69251,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -69728,6 +69757,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-baaf5108",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1516",
+      "title": "in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings",
+      "short_title": "in the landing-blocked brief, put the failing test lines first and cut the slicer check warnings",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1498",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1bb49483",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1517",
+      "title": "ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`",
+      "short_title": "ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1497",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-permission-hook-8b76deb8",
         "pass": "v1.4",
         "group": "",
         "reason": "",
