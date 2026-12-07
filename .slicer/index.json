@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1551,
+  "next_id": 1552,
   "preamble": "",
   "passes": [
     {
@@ -70827,6 +70827,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-25e043dc",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1551",
+      "title": "let ork show accept a report name without its .md suffix",
+      "short_title": "let ork show accept a report name without its .md suffix",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1501",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b8d16be6",
         "pass": "v1.4",
         "group": "",
         "reason": "",

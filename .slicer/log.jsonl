@@ -14425,3 +14425,7 @@
 {"when": "2026-12-07T20:36:08Z", "item": "S1549", "action": "add", "from": "", "to": "open", "note": "Dashboard Runs table: keep the Project column visible on a phone (adj 1047)"}
 {"when": "2026-12-07T20:36:08Z", "item": "S1549", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T20:36:08Z", "item": "S1549", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:41:23Z", "item": "S1550", "action": "add", "from": "", "to": "open", "note": "list every cited adj number in Cited decisions, including later numbers in a list such as \"adj 926, 946, 947\""}
+{"when": "2026-12-07T20:41:24Z", "item": "S1550", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:43:57Z", "item": "S1551", "action": "add", "from": "", "to": "open", "note": "let ork show accept a report name without its .md suffix"}
+{"when": "2026-12-07T20:43:57Z", "item": "S1551", "action": "promote", "from": "", "to": "", "note": ""}
