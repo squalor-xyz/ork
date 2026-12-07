@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/registry"
@@ -1668,6 +1669,13 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 				c.OK = timeoutErr == nil && exitErr != nil && c.Exit == row.exit
 			} else {
 				c.OK = runErr == nil
+				// S1481: go test exits 0 when -run selects no test or subtest, so
+				// a row such as "-run TestParity/merge" passed with no merge
+				// scenario at all (S30 of slicer-go).
+				if c.OK && row.runPattern != "" && !goTestRunMatched(row.runPattern, output) {
+					c.OK = false
+					log += "\ncheck ran no test that matches -run " + row.runPattern + "\n"
+				}
 			}
 			if runErr != nil {
 				log += "\n" + runErr.Error() + "\n"
@@ -1703,6 +1711,78 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 		}
 	}
 	return failed, false, nil
+}
+
+// goTestRunMatched reports whether one "=== RUN" line of go test -v output
+// names a test that matches every level of pattern (S1481). It reads the
+// pattern as package testing does (splitRegexp, rewrite): "|" outside brackets
+// separates alternatives, "/" outside brackets separates levels, and a space
+// is "_". A level that does not compile counts as matched, because go test
+// reports that error itself.
+func goTestRunMatched(pattern, output string) bool {
+	var alternatives [][]*regexp.Regexp
+	var levels []*regexp.Regexp
+	level := func(text string) bool {
+		re, err := regexp.Compile(strings.Map(func(r rune) rune {
+			if unicode.IsSpace(r) {
+				return '_'
+			}
+			return r
+		}, text))
+		levels = append(levels, re)
+		return err == nil
+	}
+	square, paren, start := 0, 0, 0
+	for i := 0; i < len(pattern); i++ {
+		switch c := pattern[i]; c {
+		case '[':
+			square++
+		case ']':
+			square = max(square-1, 0)
+		case '(':
+			if square == 0 {
+				paren++
+			}
+		case ')':
+			if square == 0 {
+				paren--
+			}
+		case '\\':
+			i++
+		case '/', '|':
+			if square != 0 || paren != 0 {
+				continue
+			}
+			if !level(pattern[start:i]) {
+				return true
+			}
+			start = i + 1
+			if c == '|' {
+				alternatives, levels = append(alternatives, levels), nil
+			}
+		}
+	}
+	if !level(pattern[start:]) {
+		return true
+	}
+	alternatives = append(alternatives, levels)
+	for line := range strings.SplitSeq(output, "\n") {
+		rest, ok := strings.CutPrefix(line, "=== RUN")
+		if !ok {
+			continue
+		}
+		name := strings.Split(strings.TrimSpace(rest), "/")
+		for _, want := range alternatives {
+			matched := len(name) >= len(want)
+			for i := 0; matched && i < len(want); i++ {
+				matched = want[i].MatchString(name[i])
+			}
+			if matched {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // spendRecheck clears the retry mark once a slice check has seen it (S545).

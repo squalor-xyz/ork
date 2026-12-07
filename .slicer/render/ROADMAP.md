@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1484 items · — 297 · done 838 · retired 349
+1484 items · — 296 · done 839 · retired 349
 
 ## v1.4
 
@@ -478,7 +478,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 424 | [S1478](slices/S1478.md) | render after adding a slice note during a run, so the implementer's slicer check does not start stale |  | - |  |  | — |
 | 425 | [S1479](slices/S1479.md) | set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it |  | - |  |  | — |
 | 426 | [S1480](slices/S1480.md) | run the checks on a trial merge of the current main before asking the owner to approve |  | - |  |  | — |
-| 427 | [S1481](slices/S1481.md) | fail a Check whose go test -run subtest pattern selects no subtest | M | - |  |  | — |
+| 427 | [S1481](slices/S1481.md) | fail a Check whose go test -run subtest pattern selects no subtest | M | - |  |  | done |
 | 428 | [S1482](slices/S1482.md) | cap "Files changed after the spec" to commit ids and short subjects of commits that touch the passages the slice names, or to the newest few with a count | M | - |  | discovered from S374 | — |
 | 429 | [S1483](slices/S1483.md) | ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices. |  | - |  |  | — |
 | 430 | [S1484](slices/S1484.md) | permit the staged Python reference (or the SLICER_PY_SRC path) in the implementer's hook when a slice Check needs it |  | - |  |  | — |

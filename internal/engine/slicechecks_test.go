@@ -330,6 +330,191 @@ func TestPrintsNothingOtherCommandExit1Fails(t *testing.T) {
 	}
 }
 
+// S1481: go test exits 0 when -run selects nothing, so ork looks for a
+// "=== RUN" line that matches every level of the pattern.
+func TestGoTestRunNoMatchingSubtestFails(t *testing.T) {
+	row, log := printsNothingRow(t, "- `go test -count=1 -run TestParity/merge ./parity`", "go",
+		"echo '=== RUN   TestParity'\necho '=== RUN   TestParity/split'\necho '--- PASS: TestParity (0.00s)'\necho 'ok  x/parity 0.01s'")
+	if row.OK || row.NotRun != "" || !strings.Contains(log, "check ran no test that matches -run TestParity/merge\n") {
+		t.Errorf("row = %+v, want red naming the pattern\n%s", row, log)
+	}
+}
+
+func TestGoTestRunNoTopLevelTestFails(t *testing.T) {
+	row, log := printsNothingRow(t, "- `go test -run TestMissing ./x`", "go",
+		"echo 'testing: warning: no tests to run'\necho 'ok  x 0.01s [no tests to run]'")
+	if row.OK || row.NotRun != "" || !strings.Contains(log, "check ran no test that matches -run TestMissing\n") {
+		t.Errorf("row = %+v, want red naming the pattern\n%s", row, log)
+	}
+}
+
+// A guard against a false red: a matching subtest keeps the row green.
+//
+// ork:passes-on-base
+func TestGoTestRunMatchingSubtestPasses(t *testing.T) {
+	row, log := printsNothingRow(t, "- `go test -count=1 -run TestParity/merge ./parity`", "go",
+		"echo '=== RUN   TestParity'\necho '=== RUN   TestParity/merge_two'")
+	if !row.OK || row.NotRun != "" || strings.Contains(log, "check ran no test") {
+		t.Errorf("row = %+v, want OK\n%s", row, log)
+	}
+}
+
+func TestGoTestRunAddsVerbose(t *testing.T) {
+	for _, tc := range []struct{ name, line, args string }{
+		{"added", "go -C DIR test -count=1 -run TestA ./x", " test -v -count=1 -run TestA ./x"},
+		{"kept", "go -C DIR test -v -count=1 -run TestA ./x", " test -v -count=1 -run TestA ./x"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// The harness picks the worktree, so the fake's ARGS line is the
+			// only place that shows where DIR went.
+			h := sliceChecksHarness(t, "- `"+tc.line+"`")
+			writeCheckTool(t, h.W, "go", "echo \"ARGS $*\"\necho '=== RUN   TestA'")
+			e, rows := runSliceCheckRows(t, h)
+			if len(rows) != 1 {
+				t.Fatalf("got %d rows, want 1: %+v", len(rows), rows)
+			}
+			if want := strings.Replace(tc.line, "DIR", h.W, 1); rows[0].Command != want || !rows[0].OK {
+				t.Errorf("row = %+v, want OK with command %q as written", rows[0], want)
+			}
+			b, err := os.ReadFile(filepath.Join(e.run.Dir(), rows[0].Log))
+			if want := "ARGS -C " + h.W + tc.args + "\n"; err != nil || !strings.Contains(string(b), want) {
+				t.Errorf("log = %q, %v; want it to hold %q", b, err, want)
+			}
+		})
+	}
+}
+
+// A go test that fails keeps its own failure: ork judges the pattern only after
+// exit 0.
+//
+// ork:passes-on-base
+func TestGoTestRunFailedRowKeepsItsError(t *testing.T) {
+	row, log := printsNothingRow(t, "- `go test -run TestA ./x`", "go", "echo 'FAIL x [build failed]'\nexit 1")
+	if row.OK || row.Exit != 1 || strings.Contains(log, "check ran no test") {
+		t.Errorf("row = %+v, want red from exit 1 alone\n%s", row, log)
+	}
+}
+
+// S1481: a part of an && chain is judged as its own go test row.
+func TestGoTestRunInChainIsJudged(t *testing.T) {
+	h := sliceChecksHarness(t, "- `go test -run TestMissing ./x && true`")
+	_, rows := runSliceCheckRows(t, h)
+	if len(rows) != 2 || rows[0].OK || rows[1].NotRun != notRunChainFailed {
+		t.Errorf("rows = %+v, want a red first part and the second not run", rows)
+	}
+}
+
+// S1481: only a row that expects exit 0 is rewritten and judged.
+func TestGoTestRunRowGate(t *testing.T) {
+	const line = "go test -run X ./a"
+	for _, tc := range []struct {
+		name    string
+		command sliceCheckCommand
+		pattern string
+	}{
+		{"exit 0", sliceCheckCommand{command: line}, "X"},
+		{"prints nothing", sliceCheckCommand{command: line, empty: true}, ""},
+		{"exits nonzero", sliceCheckCommand{command: line, nonzero: true}, ""},
+		{"exits 1", sliceCheckCommand{command: line, exit: 1}, ""},
+	} {
+		row := plainCheckRow(tc.command, t.TempDir())
+		want := line
+		if tc.pattern != "" {
+			want = "go test -v -run X ./a"
+		}
+		if got := strings.Join(row.argv, " "); row.runPattern != tc.pattern || got != want || row.command != line {
+			t.Errorf("%s: runPattern = %q, argv = %q, command = %q; want %q and %q", tc.name, row.runPattern, got, row.command, tc.pattern, want)
+		}
+	}
+}
+
+func TestGoTestRunPattern(t *testing.T) {
+	for _, tc := range []struct{ line, pattern, out string }{
+		{"go test -run X ./a", "X", "go test -v -run X ./a"},
+		{"go test -run=X ./a", "X", "go test -v -run=X ./a"},
+		{"go test -test.run=X ./a", "X", "go test -v -test.run=X ./a"},
+		{"go test -test.run X ./a", "X", "go test -v -test.run X ./a"},
+		{"go -C D test -run A/B", "A/B", "go -C D test -v -run A/B"},
+		{"go test -run X -run=Y ./a", "Y", "go test -v -run X -run=Y ./a"},
+		{"go test -run X -v ./a", "X", "go test -run X -v ./a"},
+		{"go test -run X -test.v ./a", "X", "go test -run X -test.v ./a"},
+		{"go test -run X -v=true ./a", "X", "go test -run X -v=true ./a"},
+		{"go test -run X -test.v=true ./a", "X", "go test -run X -test.v=true ./a"},
+		{"go vet -run X", "", ""},
+		{"gotool test -run X", "", ""},
+		{"go test ./a", "", ""},
+		{"go test ./a -run", "", ""},
+		{"go test -run ^$ ./a", "", ""},
+		{"go test -json -run X ./a", "", ""},
+		{"go test -run X -test.json ./a", "", ""},
+		{"go", "", ""},
+	} {
+		pattern, out, ok := goTestRunPattern(strings.Fields(tc.line))
+		if ok != (tc.pattern != "") || ok && (pattern != tc.pattern || strings.Join(out, " ") != tc.out) {
+			t.Errorf("%q: pattern = %q, out = %q, ok = %v; want %q and %q", tc.line, pattern, out, ok, tc.pattern, tc.out)
+		}
+	}
+}
+
+func TestGoTestRunMatched(t *testing.T) {
+	for _, tc := range []struct {
+		pattern, output string
+		want            bool
+	}{
+		{"A/b", "=== RUN   TestA/abc\n", true},
+		{"A/b", "=== RUN   TestA\n", false},
+		{"A/b", "=== RUN   TestA\n=== RUN   TestA/abc\n", true},
+		{"TestA|TestB", "=== RUN   TestB\n", true},
+		{"Test(A|B)/c", "=== RUN   TestB/c1\n", true},
+		{"Test(A|B)/c", "=== RUN   TestC/c1\n", false},
+		{"TestA[/]x/c", "=== RUN   TestA/c\n", false},
+		{"A/b/c", "=== RUN   TestA/b\n", false},
+		{"A/b/c", "=== RUN   TestA/b/c\n", true},
+		{"A", "--- PASS: TestA (0.00s)\n    x_test.go:1: === RUN   TestA\n", false},
+		{"A/(", "ok  x 0.01s\n", true},
+		// As testing.splitRegexp: a "|" outside brackets separates whole
+		// alternatives, each with its own levels, and a space is "_".
+		{"TestA/x|TestB/y", "=== RUN   TestB/y\n", true},
+		{"TestA/x|TestB/y", "=== RUN   TestB/x\n", false},
+		{"TestA/two words", "=== RUN   TestA/two_words\n", true},
+		// A closed or unmatched bracket ends its group, a "(" in a class opens
+		// none, an escaped "|" splits nothing, and a bad first level counts.
+		{"Test[AB]/c", "=== RUN   TestB/c\n", true},
+		{"TestA]?/c", "=== RUN   TestA/c\n", true},
+		{"Test[(]?A/c", "=== RUN   TestA/c\n", true},
+		{`TestA\|TestB`, "=== RUN   TestB\n", false},
+		{"*/b", "ok  x 0.01s\n", true},
+	} {
+		if got := goTestRunMatched(tc.pattern, tc.output); got != tc.want {
+			t.Errorf("goTestRunMatched(%q, %q) = %v, want %v", tc.pattern, tc.output, got, tc.want)
+		}
+	}
+}
+
+// Rows S1481 does not judge: another expected exit, no output, and -json.
+//
+// ork:passes-on-base
+func TestGoTestRunLeftAlone(t *testing.T) {
+	for _, tc := range []struct {
+		name, entry, script string
+		logged              bool
+	}{
+		{"exits 1", "- `go test -run TestNone ./x` exits 1.", "echo \"ARGS $*\"\nexit 1", true},
+		{"prints nothing", "- `go test -run TestNone ./x` prints nothing.", "exit 0", false},
+		{"json", "- `go test -json -run TestNone ./x`", "echo \"ARGS $*\"", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			row, log := printsNothingRow(t, tc.entry, "go", tc.script)
+			if !row.OK || row.NotRun != "" {
+				t.Errorf("row = %+v, want OK\n%s", row, log)
+			}
+			if tc.logged && (!strings.Contains(log, "ARGS test ") || strings.Contains(log, " -v ")) {
+				t.Errorf("want the args as written, with no -v\n%s", log)
+			}
+		})
+	}
+}
+
 // S1315 (checks.expected-exit, adj 980): only the words right after a command's
 // closing backtick set the exit the line expects.
 func TestCheckExpectedExitWording(t *testing.T) {

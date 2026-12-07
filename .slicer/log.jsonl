@@ -14057,3 +14057,6 @@
 {"when": "2026-12-07T06:40:18Z", "item": "S1482", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-07T06:40:18Z", "item": "S1481", "action": "set", "from": "", "to": "", "note": "size -→M"}
 {"when": "2026-12-07T06:40:19Z", "item": "S1482", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-07T06:42:40Z", "item": "S1481", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T06:57:56Z", "item": "S1481", "action": "note", "from": "", "to": "", "note": "a plain go test Check row with a -run pattern is now red whe", "by": "Jon Robbins"}
+{"when": "2026-12-07T06:57:56Z", "item": "S1481", "action": "status", "from": "started", "to": "done", "note": "a plain go test Check row with a -run pattern is now red when no \"=== RUN\" line matches every level of the pattern; full suite, vet and gofmt are clean.", "by": "Jon Robbins"}

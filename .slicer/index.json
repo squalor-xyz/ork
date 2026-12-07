@@ -68531,10 +68531,25 @@
       "id": "S1481",
       "title": "fail a Check whose go test -run subtest pattern selects no subtest",
       "short_title": "fail a Check whose go test -run subtest pattern selects no subtest",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6c653f87-e61f-4632-bef2-2c51d6ccadd0",
+          "kind": "",
+          "text": "**2026-12-07** — a plain go test Check row with a -run pattern is now red when no \"=== RUN\" line matches every level of the pattern; full suite, vet and gofmt are clean.",
+          "created_at": "2026-12-07T06:57:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -68552,7 +68567,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

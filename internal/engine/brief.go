@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -1689,6 +1690,55 @@ type sliceCheck struct {
 	pipe      [][]string // stages after argv, executed without a shell (S524)
 	notRun    string
 	chain     int // nonzero for a part of an && chain: the parts of one line share it (S406)
+	// runPattern is the -run pattern of a go test row that must have run a
+	// matching test (S1481); empty for every other row.
+	runPattern string
+}
+
+// goTestRunPattern reports the -run pattern of a go test command and the argv
+// to run it with: argv with -v added after "test" unless it is there, so the
+// output names each test that ran (S1481). The last -run wins, as in go test.
+// ok is false with no -run, with the run-nothing pattern ^$, and with -json,
+// whose output has no "=== RUN" lines.
+func goTestRunPattern(argv []string) (pattern string, out []string, ok bool) {
+	if len(argv) == 0 || argv[0] != "go" {
+		return "", nil, false
+	}
+	test := 1
+	for test < len(argv) && strings.HasPrefix(argv[test], "-") {
+		if argv[test] == "-C" {
+			test++
+		}
+		test++
+	}
+	if test >= len(argv) || argv[test] != "test" {
+		return "", nil, false
+	}
+	verbose := false
+	for i := test + 1; i < len(argv); i++ {
+		name, value, hasValue := strings.Cut(argv[i], "=")
+		switch name {
+		case "-run", "-test.run":
+			if !hasValue && i+1 < len(argv) {
+				i++
+				value, hasValue = argv[i], true
+			}
+			if hasValue {
+				pattern, ok = value, true
+			}
+		case "-v", "-test.v":
+			verbose = true
+		case "-json", "-test.json":
+			return "", nil, false
+		}
+	}
+	if !ok || pattern == "^$" {
+		return "", nil, false
+	}
+	if verbose {
+		return pattern, argv, true
+	}
+	return pattern, slices.Insert(slices.Clone(argv), test+1, "-v"), true
 }
 
 // notRunChainFailed is the record of a chain part that follows a failed one.
@@ -1817,6 +1867,13 @@ func plainCheckRow(command sliceCheckCommand, worktree string) sliceCheck {
 	row := checkStage(parts[0], worktree)
 	row.sliceCheckCommand = command
 	if len(parts) == 1 {
+		// S1481: only a row that expects exit 0 must have run a matching test.
+		// row.command stays as written, for the check cache and the gate.
+		if row.notRun == "" && !command.empty && !command.nonzero && command.exit == 0 {
+			if pattern, argv, ok := goTestRunPattern(row.argv); ok {
+				row.runPattern, row.argv = pattern, argv
+			}
+		}
 		return row
 	}
 	for i, part := range parts {

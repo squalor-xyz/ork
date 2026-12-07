@@ -2472,6 +2472,14 @@ count. A line worded "prints nothing" is judged by that rule, and each part of
 an `&&` chain must exit 0, as before. The log of such a red row ends with
 "check expects exit N" or "check expects a nonzero exit".
 
+*Proposed (S1481):* a plain `go test` row that ork runs, that expects exit 0
+and has a `-run` pattern (not `^$`, and no `-json`), runs with `-v` added after
+`test` when the line lacks it; the row keeps the command as written. After exit
+0 the row is red unless one `=== RUN` line names a test that matches every
+slash-separated level of the pattern, as go test matches it, so a pattern that
+selects no top-level test or no subtest does not pass. The log of such a red
+row ends with "check ran no test that matches -run PATTERN".
+
 *Proposed (S419, `checks.prints-nothing-exit`, adj 468):* a line worded "prints
 nothing" or "must print nothing" (any case) is an empty-output check. Its row is
 ok when the output is empty and the exit is 0, or 1 from `rg`, `grep` or
