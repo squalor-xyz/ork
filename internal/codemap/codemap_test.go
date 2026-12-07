@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -58,6 +59,49 @@ func TestNamedTarget(t *testing.T) {
 				t.Fatalf("target = %q %q %d-%d %v; want %q %q %d-%d %v", kind, name, start, end, ok, tc.kind, tc.name, tc.start, tc.end, tc.ok)
 			}
 		})
+	}
+}
+
+// S1492: every backticked identifier that resolves is a target.
+func TestNamedTargets(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "root")
+	writeFile(t, filepath.Join(base, "a.go"), "package p\nfunc F() {}\n")
+	writeFile(t, filepath.Join(root, "a.go"), "package p\n\nfunc F() {\n\n\n\n\n\n}\nvar V = 1\n")
+	writeFile(t, filepath.Join(root, "dup.go"), "package p\nfunc F() {}\nfunc F() {}\n")
+	writeFile(t, filepath.Join(root, "d.md"), "## Slice state machine\n\nheading text\n\n## Other heading\n\nS851 begins here.\nsecond line\nthird line\n")
+	writeFile(t, filepath.Join(root, "a.txt"), "func F() {}\n")
+	f := Target{Kind: "func", Name: "F", Start: 3, End: 9}
+	v := Target{Kind: "var", Name: "V", Start: 10, End: 10}
+	for _, tc := range []struct {
+		label, path, note string
+		want              []Target
+	}{
+		{"every identifier", "a.go", "(`not an identifier`, `F`, `V`)", []Target{f, v}},
+		{"unknown first", "a.go", "(new `Missing`; `V`)", []Target{v}},
+		{"repeat", "a.go", "(`F`, `F`)", []Target{f}},
+		{"heading", "d.md", "(Slice state machine)", []Target{{Kind: "h2", Name: "Slice state machine", Start: 1, End: 4}}},
+		{"duplicate", "dup.go", "(`F`)", nil},
+		{"unsupported", "a.txt", "(`F`)", nil},
+		{"missing", "missing.go", "(`F`)", nil},
+		{"outside", "../a.go", "(`F`)", nil},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			if got := NamedTargets(root, tc.path, tc.note); !slices.Equal(got, tc.want) {
+				t.Fatalf("targets = %+v; want %+v", got, tc.want)
+			}
+		})
+	}
+}
+
+// S1492: NamedTarget does not go on to a later identifier of a Go note.
+//
+// ork:passes-on-base
+func TestNamedTargetStopsAtTheFirstIdentifier(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "a.go"), "package p\nvar V = 1\n")
+	if kind, name, start, end, ok := NamedTarget(root, "a.go", "(new `Missing`; `V`)"); ok {
+		t.Fatalf("target = %q %q %d-%d; want none", kind, name, start, end)
 	}
 }
 

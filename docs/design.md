@@ -3610,10 +3610,11 @@ was already red.
   resolution section names it and says its ranges are read from the changed
   file, while the spec's anchors count lines in the committed file.
 
-  *Proposed (S1042):* when the Files bullet names a Go symbol in backticks,
-  a full heading or the SNNN paragraph, a moved or changed line also gives
-  that target's current range from the checkout, and a moved line says when
-  the shifted range does not hold all of it.
+  *Proposed (S1042):* when the Files bullet names Go symbols in backticks
+  (every one since S1492, *proposed*), a full heading or the SNNN paragraph,
+  a moved or changed line also gives each such target's current range from the
+  checkout, and a moved line says when the shifted range does not hold all of
+  it.
 
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost

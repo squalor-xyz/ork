@@ -73,9 +73,8 @@ func changedLabels(out string) []string {
 // filesPassages maps each path of paths to the line ranges that the Files
 // bullets name for it (S1482, proposed). A path's note is the bullet's text
 // from its backticked span to the next span that names one of paths. The ranges
-// are every symbol a Go note names, or the target codemap.NamedTarget finds in
-// another note, else the span's own line anchor. A path with neither has no
-// entry.
+// are the targets codemap.NamedTargets finds in the note (S1492, proposed),
+// else the span's own line anchor. A path with neither has no entry.
 func filesPassages(root, files string, paths []string) map[string][][2]int {
 	out := map[string][][2]int{}
 	for _, line := range strings.Split(files, "\n") {
@@ -100,17 +99,9 @@ func filesPassages(root, files string, paths []string) map[string][][2]int {
 			if i+1 < len(entries) {
 				noteEnd = entries[i+1].start
 			}
-			note := line[e.end:noteEnd]
-			// NamedTarget takes one symbol from a Go note, so ask once per span.
-			asks := []string{note}
-			if strings.EqualFold(filepath.Ext(e.path), ".go") {
-				asks = backticked.FindAllString(note, -1)
-			}
 			var ranges [][2]int
-			for _, ask := range asks {
-				if _, _, start, end, ok := codemap.NamedTarget(root, e.path, ask); ok {
-					ranges = append(ranges, [2]int{start, end})
-				}
+			for _, t := range codemap.NamedTargets(root, e.path, line[e.end:noteEnd]) {
+				ranges = append(ranges, [2]int{t.Start, t.End})
 			}
 			if m := anchorSpan.FindStringSubmatch(line[e.start:e.end]); len(ranges) == 0 && m != nil {
 				start, _ := strconv.Atoi(m[2])

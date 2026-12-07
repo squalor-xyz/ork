@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -154,50 +155,78 @@ func ResolveFiles(root, id, filesBody string) (any, string, int) {
 	return capFiles(id, files, chunks, code)
 }
 
-// NamedTarget resolves the target named in a Files bullet note (S1042).
-// Missing, outside, unsupported and ambiguous targets return ok false.
+// Target is a symbol, heading or paragraph that a Files bullet note names.
+type Target struct {
+	Kind, Name string
+	Start, End int
+}
+
+// NamedTarget resolves the target named in a Files bullet note (S1042). In a
+// Go note only the first identifier counts. Missing, outside, unsupported and
+// ambiguous targets return ok false.
 func NamedTarget(root, path, note string) (kind, name string, start, end int, ok bool) {
-	abs, _, code, _ := locate(root, path)
-	if code != 0 {
-		return
-	}
-	info, err := os.Stat(abs)
-	if err != nil || !info.Mode().IsRegular() {
-		return
-	}
-	src, err := os.ReadFile(abs)
-	if err != nil {
-		return
-	}
-	var target item
-	switch ext(abs) {
-	case ".go":
-		var identifier string
+	if ext(path) == ".go" {
+		first := ""
 		for _, span := range bulletSymbol.FindAllStringSubmatch(note, -1) {
 			if bulletIdentifier.MatchString(span[1]) {
-				identifier = span[1]
+				first = span[0]
 				break
 			}
 		}
-		if identifier == "" {
-			return
-		}
+		note = first
+	}
+	targets := NamedTargets(root, path, note)
+	if len(targets) == 0 {
+		return
+	}
+	t := targets[0]
+	return t.Kind, t.Name, t.Start, t.End, true
+}
+
+// NamedTargets resolves the targets named in a Files bullet note (S1492,
+// proposed). A Go note gives each backticked identifier that names one symbol,
+// in note order and without repeats. A Markdown note is read whole and gives at
+// most one heading or paragraph. Missing, outside and unsupported paths give
+// none.
+func NamedTargets(root, path, note string) []Target {
+	abs, _, code, _ := locate(root, path)
+	if code != 0 {
+		return nil
+	}
+	info, err := os.Stat(abs)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil
+	}
+	src, err := os.ReadFile(abs)
+	if err != nil {
+		return nil
+	}
+	var out []Target
+	switch ext(abs) {
+	case ".go":
 		items, _ := itemsOf(abs, src)
 		items = append(items, goValues(abs, src)...)
-		target, ok = namedItem(items, identifier)
-	case ".md":
-		items, _ := itemsOf(abs, src)
-		target, ok = namedHeading(items, note)
-		if !ok {
-			if block, found := namedParagraph(splitLines(string(src)), note); found {
-				return "paragraph", blockText(block.first), block.start, block.end, true
+		for _, span := range bulletSymbol.FindAllStringSubmatch(note, -1) {
+			if !bulletIdentifier.MatchString(span[1]) {
+				continue
+			}
+			it, ok := namedItem(items, span[1])
+			if !ok {
+				continue
+			}
+			if t := (Target{it.Kind, it.Name, it.Start, it.End}); !slices.Contains(out, t) {
+				out = append(out, t)
 			}
 		}
+	case ".md":
+		items, _ := itemsOf(abs, src)
+		if h, ok := namedHeading(items, note); ok {
+			out = append(out, Target{h.Kind, h.Name, h.Start, h.End})
+		} else if block, found := namedParagraph(splitLines(string(src)), note); found {
+			out = append(out, Target{"paragraph", blockText(block.first), block.start, block.end})
+		}
 	}
-	if !ok {
-		return "", "", 0, 0, false
-	}
-	return target.Kind, target.Name, target.Start, target.End, true
+	return out
 }
 
 type filesDoc struct {
