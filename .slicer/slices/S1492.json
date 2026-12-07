@@ -1,0 +1,39 @@
+{
+  "id": "S1492",
+  "title": "let a Files note with several backticked symbols resolve every one of them as a passage",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1031 was decided to file it:\n\nProposal: let a Files note with several backticked symbols resolve every one of them as a passage\nRole: implementer\nRun: ork-20261207-120208-6b93d6ac\nProject: ork\nItem: S1482\nEvidence: codemap.NamedTarget stops at the first identifier (internal/codemap/codemap.go:176-181)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

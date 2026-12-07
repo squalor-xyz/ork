@@ -14098,3 +14098,10 @@
 {"when": "2026-12-07T12:10:08Z", "item": "S1491", "action": "add", "from": "", "to": "open", "note": "let a spec check search slice text for a string that holds a backtick, or say in the brief that such a command is denied"}
 {"when": "2026-12-07T12:10:09Z", "item": "S1491", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T12:10:39Z", "item": "S1487", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T12:21:08Z", "item": "S1492", "action": "add", "from": "", "to": "open", "note": "let a Files note with several backticked symbols resolve every one of them as a passage"}
+{"when": "2026-12-07T12:21:09Z", "item": "S1492", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:23:46Z", "item": "S1493", "action": "add", "from": "", "to": "open", "note": "Permit read-only access to a port slice's reference checkout, and its SLICER_PY_SRC check command, or refuse the run before the role starts"}
+{"when": "2026-12-07T12:23:47Z", "item": "S1493", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T12:24:19Z", "item": "relay-roles.r35", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T12:24:19Z", "item": "relay-roles.r36", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T12:24:29Z", "item": "relay-roles.u12", "action": "relay-roles", "from": "", "to": "", "note": "rule-remove"}
