@@ -14469,3 +14469,4 @@
 {"when": "2026-12-07T22:55:16Z", "item": "S1563", "action": "add", "from": "", "to": "open", "note": "Count only ended spec-check runs as failed on the relay report"}
 {"when": "2026-12-07T22:55:17Z", "item": "S1563", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T22:55:17Z", "item": "S1563", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-07T23:05:42Z", "item": "S1505", "action": "edit", "from": "", "to": "", "note": "Implement"}
