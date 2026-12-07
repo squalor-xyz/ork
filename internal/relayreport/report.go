@@ -427,6 +427,32 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 			}
 		}
 	}
+	// The vendor strip (S1502): the outage rows drawn over the outage_axis row's
+	// times, in UTC; no strip without a failure window.
+	var strip template.HTML
+	if axis != nil && len(outage) > 0 {
+		from, err := time.Parse(time.RFC3339, axis.From)
+		if err != nil {
+			return nil, err
+		}
+		to, err := time.Parse(time.RFC3339, axis.To)
+		if err != nil {
+			return nil, err
+		}
+		windows := make([]outageWindow, 0, len(outage))
+		for _, row := range outage {
+			start, err := time.Parse(time.RFC3339, row.Start)
+			if err != nil {
+				return nil, err
+			}
+			end, err := time.Parse(time.RFC3339, row.End)
+			if err != nil {
+				return nil, err
+			}
+			windows = append(windows, outageWindow{Vendor: row.Vendor, Cause: row.Cause, Exits: row.Exits, Start: start, End: end})
+		}
+		strip = outageStrip(from, to, windows, time.UTC)
+	}
 	lv, err := liveView(r)
 	if err != nil {
 		return nil, err
@@ -465,7 +491,8 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 		Target              string
 		LiveRows            liveRows
 		Logo                template.HTML
-	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, axis, fallback, paths, vendors, target, lv, brandLogo}
+		OutageStrip         template.HTML
+	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, axis, fallback, paths, vendors, target, lv, brandLogo, strip}
 	var out bytes.Buffer
 	if err := tmpl.Execute(&out, view); err != nil {
 		return nil, err

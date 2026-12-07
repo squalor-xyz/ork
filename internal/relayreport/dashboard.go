@@ -499,6 +499,9 @@ type dashViewRow struct {
 	CostKnown                                  bool    `json:"cost_known"`
 	RoleMinutes                                int     `json:"role_minutes"`
 
+	// The outage_axis fields (S1502): the first and the last time of the axis.
+	From, To string
+
 	// The dash_record fields (S1211).
 	Created            string
 	Steps              int
@@ -595,6 +598,10 @@ type dashboardView struct {
 	Undrawn             int    // landings in an hour before the first bar
 	FirstHour           string // the first bar's hour, HH:00
 	LabelH, BarW        int    // room above the tallest bar and a bar's width, for the script's redraw
+
+	// The vendor strip (S1502), drawn above the Vendor availability table; empty
+	// with no failure window.
+	OutageStrip template.HTML
 
 	// The Roles and models panel (S1209): Models are the 24h dash_model rows
 	// summed over projects, the no-script view; ModelProjects and ModelRoles
@@ -717,7 +724,7 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 	view := dashboardView{Report: r, Live: live, Logo: brandLogo, Series: dashboardSeries, LabelH: dashLabelH, BarW: dashBarWidth}
 	var picked, modelRows, dayRows []map[string]any
 	for _, row := range r.Rows {
-		if kind, _ := row["kind"].(string); strings.HasPrefix(kind, "dash_") || kind == "outage" {
+		if kind, _ := row["kind"].(string); strings.HasPrefix(kind, "dash_") || kind == "outage" || kind == "outage_axis" {
 			picked = append(picked, row)
 		}
 		switch row["kind"] {
@@ -742,6 +749,7 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 		return view, err
 	}
 	var hours, outages []dashViewRow
+	var axis *dashViewRow
 	for _, row := range rows {
 		switch row.Kind {
 		case "dash_totals":
@@ -763,6 +771,8 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 			view.Usage = append(view.Usage, row)
 		case "outage":
 			outages = append(outages, row)
+		case "outage_axis":
+			axis = &row
 		case "dash_record":
 			row.CostText, row.CostSort = "not reported", "-1"
 			if row.CostUSD > 0 {
@@ -788,6 +798,11 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 	if len(outages) > 0 {
 		if err := view.windows(outages); err != nil {
 			return view, err
+		}
+		if axis != nil {
+			if err := view.strip(outages, *axis); err != nil {
+				return view, err
+			}
 		}
 	}
 	if view.Totals.LiveError == "" {
@@ -1015,6 +1030,35 @@ func dashboardThousands(n int) string {
 		s = s[:i] + "," + s[i:]
 	}
 	return sign + s
+}
+
+// strip sets the page's vendor strip (S1502) from the outage rows and the
+// outage_axis row, in the zone of the totals row's now, as windows reads them.
+func (v *dashboardView) strip(outages []dashViewRow, axis dashViewRow) error {
+	now, err := time.Parse(time.RFC3339, v.Totals.Now)
+	if err != nil {
+		return fmt.Errorf("dashboard totals now: %w", err)
+	}
+	from, err := time.Parse(time.RFC3339, axis.From)
+	if err != nil {
+		return fmt.Errorf("dashboard outage axis from: %w", err)
+	}
+	to, err := time.Parse(time.RFC3339, axis.To)
+	if err != nil {
+		return fmt.Errorf("dashboard outage axis to: %w", err)
+	}
+	windows := make([]outageWindow, 0, len(outages))
+	for _, o := range outages {
+		var at [2]time.Time
+		for i, text := range []string{o.Start, o.End} {
+			if at[i], err = time.Parse(time.RFC3339, text); err != nil {
+				return fmt.Errorf("dashboard outage %q: %w", o.Key, err)
+			}
+		}
+		windows = append(windows, outageWindow{Vendor: o.Vendor, Cause: o.Cause, Exits: o.Exits, Start: at[0], End: at[1]})
+	}
+	v.OutageStrip = outageStrip(from, to, windows, now.Location())
+	return nil
 }
 
 // windows sets each vendor row's failure windows from the outage rows, as

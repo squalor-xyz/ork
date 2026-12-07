@@ -591,6 +591,63 @@ func TestDashboardPageVendorSectionsLiveError(t *testing.T) {
 	}
 }
 
+// TestDashboardPageOutageStrip checks the vendor failure strip (S1502): the
+// interactive, live and static pages draw it in Vendor availability above the
+// table when there is a failure window, with its hatch defined once, and draw
+// none when there is no window.
+func TestDashboardPageOutageStrip(t *testing.T) {
+	in, now := dashboardVendorFixture()
+	// grok runs out of credits 40 minutes ago: a window of its own, hatched.
+	in.Records = append(in.Records, runrec.Record{ID: "g1", Project: "beta", Roles: []runrec.RoleRecord{
+		{Role: "reviewer", Round: 1, Vendor: "grok", Model: "grok-4", Exit: "out_of_credits", StartedAt: now.Add(-45 * time.Minute), EndedAt: now.Add(-40 * time.Minute)},
+	}})
+	const marker = `<svg role="img" aria-label="Vendor failure windows, last 24 hours"`
+	for name, page := range map[string]string{
+		"interactive": dashboardPage(t, in, now, false),
+		"live":        dashboardPage(t, in, now, true),
+		"static":      staticPage(t, BuildDashboard(in, now)),
+	} {
+		vendors := pageSection(t, page, "<h2>Vendor availability</h2>")
+		strip := strings.Index(vendors, marker)
+		if strip < 0 {
+			t.Errorf("%s page: vendor section lacks the strip", name)
+			continue
+		}
+		if table := strings.Index(vendors, "<table"); table < strip {
+			t.Errorf("%s page: the strip is below the vendor table", name)
+		}
+		for _, want := range []string{
+			`<rect class="out credits" `,
+			`<rect class="out" `,
+			"<title>grok: out_of_credits, 1 exit, 14:40-14:40</title>",
+			"<title>codex: error, 3 exits, 12:20-12:35</title>",
+			"Gold bars are failure windows; hatched bars are out of credits.",
+		} {
+			if !strings.Contains(vendors, want) {
+				t.Errorf("%s page: vendor section lacks %q:\n%s", name, want, vendors)
+			}
+		}
+		if n := strings.Count(page, `id="credits-hatch"`); n != 1 {
+			t.Errorf("%s page defines the credits hatch %d times, want 1", name, n)
+		}
+		for _, want := range []string{".out{fill:var(--gold)}", ".out.credits{fill:url(#credits-hatch)}"} {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s page lacks the strip CSS %q", name, want)
+			}
+		}
+	}
+
+	none := DashboardInput{Projects: []DashboardProject{{Name: "alpha"}}}
+	for name, page := range map[string]string{
+		"interactive": dashboardPage(t, none, now, false),
+		"static":      staticPage(t, BuildDashboard(none, now)),
+	} {
+		if strings.Contains(page, marker) || strings.Contains(page, `id="credits-hatch"`) || strings.Contains(page, "Gold bars are failure windows") {
+			t.Errorf("%s page without a window draws the strip", name)
+		}
+	}
+}
+
 // dashboardHistoryFixture is dashboardFixture with the run records of the
 // history rows (S1207): alpha's r5 lands after a failed codex attempt, a claude
 // fix round, a review and a gate; alpha's r6 landed 30 hours ago; beta's r8

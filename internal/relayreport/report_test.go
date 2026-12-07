@@ -94,6 +94,56 @@ func TestReportHTMLShortensOutageTimes(t *testing.T) {
 	}
 }
 
+// TestReportOutageStrip checks the vendor failure strip on the relay report
+// (S1502): it is drawn in Vendor availability above the table when there is a
+// failure window, its titles read UTC times, its hatch is defined once, and no
+// strip is drawn without a window.
+func TestReportOutageStrip(t *testing.T) {
+	credit := ended("out_of_credits", -20)
+	credit.Vendor = "credit-vendor"
+	r := runReport(nil, []runrec.Record{{Roles: []runrec.RoleRecord{ended("error", -60), ended("error", -30), credit}}})
+	b, err := renderReportHTML(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(b)
+	vendors := pageSection(t, page, "<h2>Vendor availability</h2>")
+	strip := strings.Index(vendors, `<svg role="img" aria-label="Vendor failure windows, last 24 hours"`)
+	if strip < 0 {
+		t.Fatalf("vendor section lacks the strip:\n%s", vendors)
+	}
+	if table := strings.Index(vendors, "<table"); table < strip {
+		t.Error("the strip is below the vendor table")
+	}
+	for _, want := range []string{
+		`<rect class="out credits" `,
+		`<rect class="out" `,
+		"<title>codex: error, 2 exits, 11:00-11:30</title>",
+		"<title>credit-vendor: out_of_credits, 1 exit, 11:40-11:40</title>",
+		"Gold bars are failure windows; hatched bars are out of credits.",
+	} {
+		if !strings.Contains(vendors, want) {
+			t.Errorf("vendor section lacks %q:\n%s", want, vendors)
+		}
+	}
+	if n := strings.Count(page, `id="credits-hatch"`); n != 1 {
+		t.Errorf("page defines the credits hatch %d times, want 1", n)
+	}
+	for _, want := range []string{".out{fill:var(--gold)}", ".out.credits{fill:url(#credits-hatch)}"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("page lacks the strip CSS %q", want)
+		}
+	}
+
+	b, err = renderReportHTML(runReport(nil, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if empty := pageSection(t, string(b), "<h2>Vendor availability</h2>"); strings.Contains(empty, "<svg") {
+		t.Errorf("report without a window draws a strip:\n%s", empty)
+	}
+}
+
 func TestReportOutageTimeShortForm(t *testing.T) {
 	for in, want := range map[string]string{
 		"2026-12-03T11:00:00Z":      "12-03 11:00",

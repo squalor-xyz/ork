@@ -100,7 +100,7 @@ any out_of_credits (S915). Counts cover only the runs ork keeps
    word "out" and the sentence `ork status` prints, or "available", and its
    failure windows of the last 24 hours as "HH:MM-HH:MM, N exits, CAUSE" in
    now's zone, or "none". With no vendor row it says "No vendor is out and no
-   failures in the last 24 hours."
+   failures in the last 24 hours." Adj 926 decided that the dashboard shows vendor availability. *Proposed (S1502):* above the table, a strip draws each vendor's failure windows of the last 24 hours as gold bars on its own lane, hatched when out of credits, each titled with its cause, exits and times.
 9. Usage by vendor and model, last 24 hours (S1102): vendor, model, roles
    running now, attempts ("4 attempts"), ok, failed, out of credits, tokens,
    cost ("not reported" when no role reports one) and role time in minutes,

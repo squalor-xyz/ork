@@ -1462,7 +1462,7 @@ every minute while the page stays open. Fallback share is the percentage of
 implementer rounds started in the last 24 hours whose first attempt failed
 and that later tried another vendor or model. Failure windows end at the last
 failure, not recovery; *proposed (S960):* the page shows a window's start
-and end as `MM-DD HH:MM` in UTC, and the data file keeps the full times.
+and end as `MM-DD HH:MM` in UTC, and the data file keeps the full times. *Proposed (S1502):* the relay report draws the same strip above its table.
 Local runs have a `claude-local` implementer attempt;
 attempt metrics use each attempt's vendor, including cloud attempts in a
 local run. Trial durations and time to first review are medians in minutes.
