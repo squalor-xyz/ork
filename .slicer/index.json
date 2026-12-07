@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1490,
+  "next_id": 1491,
   "preamble": "",
   "passes": [
     {
@@ -68859,6 +68859,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-afc46e64",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1490",
+      "title": "allow go mod download and go mod tidy in the profile for slices that add dependencies",
+      "short_title": "allow go mod download and go mod tidy in the profile for slices that add dependencies",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e7b26609",
         "pass": "v1.4",
         "group": "",
         "reason": "",
