@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1563,
+  "next_id": 1564,
   "preamble": "",
   "passes": [
     {
@@ -71229,6 +71229,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1563",
+      "title": "Count only ended spec-check runs as failed on the relay report",
+      "short_title": "Count only ended spec-check runs as failed on the relay report",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1506",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261207-213612-dd02fef9-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

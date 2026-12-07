@@ -1,0 +1,39 @@
+{
+  "id": "S1563",
+  "title": "Count only ended spec-check runs as failed on the relay report",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 3 of ork run ork-20261207-213612-dd02fef9 for S1506 (discovered from S1506):\n\nCount only ended spec-check runs as failed on the relay report\n`internal/relayreport/specchurn.go:71` counts any outcome other than `pass`, as the slice specifies. A spec check still running has no outcome, so it shows as a failed run until it ends.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
