@@ -59555,10 +59555,25 @@
       "id": "S1219",
       "title": "in the \"Proposed text cites a decided record\" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line",
       "short_title": "in the \"Proposed text cites a decided record\" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f1a2362a-bfb0-482d-8ea2-d2578cb098bb",
+          "kind": "",
+          "text": "**2026-12-07** — S1219 implemented successfully. All 4 new test cases pass, all existing tests pass, go vet passes, gofmt passes, full test suite passes, docscheck passes, slicer check passes (renders regenerated), adj lint passes.",
+          "created_at": "2026-12-07T17:06:42Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
