@@ -361,8 +361,8 @@ func BuildBrief(in BriefInput) (string, error) {
 	if (in.Role == RoleImplementer || in.Role == RolePart) && len(in.Allow) > 0 && !checkCommandRunnable("ork api outline README.md", in.Worktree, in.Allow) {
 		helpers = "This project's implementer allowlist does not admit `ork api`, so the ork api helpers are denied in this run. Use Grep to find a symbol and Read in line ranges instead."
 	}
-	// S964: codexRunner.Run starts a Codex UI pass in the renders directory.
-	if in.Role == RoleUI && (in.Vendor == "codex" || in.Vendor == "codex-local") && in.TempDir != "" {
+	// S964: codexRunner.Run starts a read-only Codex UI pass in the renders directory.
+	if in.ReadOnly && in.Role == RoleUI && (in.Vendor == "codex" || in.Vendor == "codex-local") && in.TempDir != "" {
 		helpers = fmt.Sprintf("This run starts in your renders directory `%s`, not the worktree. The ork api commands read the current directory and take no --root flag, so they cannot read the worktree in this run. Read worktree files by absolute path under `%s` instead.", filepath.Join(in.TempDir, "renders"), in.Worktree)
 	}
 	if grokPlan {
@@ -437,7 +437,7 @@ func BuildBrief(in BriefInput) (string, error) {
 		// Only vendors whose runners grant the write show it: Claude (S667)
 		// and Codex (S670, probe 13; adj 685, 851, 852). Grok is deferred (adj 686).
 		codexRenders := in.Vendor == "codex" || in.Vendor == "codex-local"
-		if in.Vendor == "claude" || in.Vendor == "claude-local" || codexRenders {
+		if in.ReadOnly && (in.Vendor == "claude" || in.Vendor == "claude-local" || codexRenders) {
 			fmt.Fprintf(&b, "The UI renders directory `%s` is also an exception to the workspace limit. Keep renders there, separately from TMPDIR.\n\n", filepath.Join(in.TempDir, "renders"))
 		}
 		renders := filepath.Join(in.TempDir, "renders")
@@ -672,7 +672,7 @@ func doneWhen(in BriefInput) string {
 			add(grepToolLine)
 			add(grepScopeLine)
 		}
-		if in.Role == RoleUI && in.Vendor == "claude" {
+		if in.ReadOnly && in.Role == RoleUI && in.Vendor == "claude" {
 			// S416: a cloud UI pass runs on an allowlist, not plan mode (adj 372),
 			// so it is told the forms it may run. Same list the runner sends.
 			items = append(items, "Allowed forms, verbatim: "+strings.Join(CloudUIAllowlist(in.Worktree), "; ")+"; Edit and Write under "+in.TempDir+"; any other command is denied; run one plain command per shell call.")

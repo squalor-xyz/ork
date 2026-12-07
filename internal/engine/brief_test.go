@@ -2327,7 +2327,7 @@ func TestUIPassBriefCodexRendersUseGoDashC(t *testing.T) {
 	for _, vendor := range []string{"codex", "codex-local", "claude", "claude-local", "grok"} {
 		t.Run(vendor, func(t *testing.T) {
 			in := baseBrief()
-			in.Role, in.Vendor = RoleUI, vendor
+			in.Role, in.Vendor, in.ReadOnly = RoleUI, vendor, true // every UI pass is read-only
 			in.Worktree, in.TempDir = "/work tree/owner's", "/role scratch/owner's"
 			in.RenderCLI, in.RenderTUI = true, true
 			body, err := BuildBrief(in)
@@ -3133,6 +3133,7 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck} {
 			in := baseBrief()
 			in.Role, in.Vendor = role, vendor
+			in.ReadOnly = role == RoleUI // a real UI pass is read-only
 			got := checklist(t, in)
 			if vendor == "claude" && role == RoleUI {
 				// S416: a cloud Claude UI pass adds one Allowed forms item;

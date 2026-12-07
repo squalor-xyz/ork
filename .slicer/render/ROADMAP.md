@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1474 items · — 291 · done 834 · retired 349
+1474 items · — 290 · done 835 · retired 349
 
 ## v1.4
 
@@ -91,7 +91,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 37 | [S1083](slices/S1083.md) | Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report. |  | - |  | Covered by S1080: the gate case in the title is fixed and tested (spec-ahead check 2026-12-06, recommendation taken) · discovered from S1080 | retired |
 | 38 | [S1084](slices/S1084.md) | Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run. |  | - |  | Cloud Grok ends 2026-12-09 and leaves reviewer and gate rows; one brief sentence is not worth a run (spec-ahead check 2026-12-06, recommendation taken) · discovered from S1075 | retired |
 | 39 | [S1086](slices/S1086.md) | let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses |  | - |  | duplicate of S1090 (both ask spec check to run the project's own CLI with --help; S1090 is the general form); kept S1090, adj 918 | retired |
-| 40 | [S1087](slices/S1087.md) | when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly) |  | - |  | discovered from S964 | — |
+| 40 | [S1087](slices/S1087.md) | when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly) |  | - |  | discovered from S964 | done |
 | 41 | [S1090](slices/S1090.md) | allow read-only `--help` runs of the project's own CLI in spec-check sessions, so a role can confirm a cited subcommand's flags | M | - |  |  | done |
 | 42 | [S1091](slices/S1091.md) | give spec-check a way to read a slicer config key without an env prefix, such as an ork api config KEY helper |  | - |  | Duplicate of S983 (adj 983, launch.spec-check-slicer-config, decided ork-api-config): S983 adds the read-only 'ork api config KEY [--json]' this item asks for, under the existing Bash(ork api *) entry. | retired |
 | 43 | [S1092](slices/S1092.md) | allow the reviewer to run slicer in-process from the worktree's src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe |  | - |  |  | — |
