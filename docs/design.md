@@ -1159,8 +1159,9 @@ slice.
     leaves the section as described above.
 
     The UI brief also tells the pass that a `go test -run` pattern holds no
-    pipe, because a pipe makes a compound command that the permission check
-    denies, and gives the one-test-per-command form (S565).
+    unquoted pipe, because that makes a compound command that the permission
+    check denies, and gives the one-test-per-command form (S565); a listed
+    Check line with a quoted pattern runs as listed (S1071, adj 1027).
     TUI views and the pass's commands (*proposed*, S538; adj 644, adj 649,
     adj 650, adj 651, superseding adj 507 and the overlay recipe of S416):
     the UI brief's `## TUI renders` section gives
@@ -2547,7 +2548,9 @@ judged on the stored text too: a line ork does not run stays orchestrator-run.
 The brief and the gate and spec-draft prompts tell the roles to write one
 `go -C DIR test -run NAME PKG` command per test, never a `-run` pattern that
 joins names (S571); the classifier text above describes what runs, not what
-ork writes.
+ork writes. The denial rule that the briefs and the gate prompt state covers
+only an unquoted pipe, and a Check line listed with a quoted pattern runs as
+listed (S1071, adj 1027).
 
 *Decided (S754, adj 790, `launch.check-line-go-run`, brief-marks):* no
 allowlist gains a `go run` entry. The implementer's Done-when marks a Check
@@ -4216,9 +4219,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   denied before it runs. It gives `-run NAME` with the full test name and no
   anchor, noting that this also runs tests whose names start with NAME
   (S610, from tool feedback). The line also says a `-run` pattern must not
-  join test names with `|`, because that command is denied as multiple
-  operations, and that each test runs in its own command (S745, from tool
-  feedback). These additions grant no shell variables, chains, env prefixes or `git init`. *Proposed (S946):* the Done-when list of a Claude write role (cloud implementer, part, lead) carries the same `-run` sentences, from tool feedback.
+  join test names with an unquoted `|`, because that command is denied as
+  multiple operations, that a listed Check command with a quoted pattern runs
+  as listed (S1071, adj 1027), and that in a command the role writes itself
+  each test runs in its own command (S745, from tool feedback). These additions grant no shell variables, chains, env prefixes or `git init`. *Proposed (S946):* the Done-when list of a Claude write role (cloud implementer, part, lead) carries the same `-run` sentences, from tool feedback.
   Implementer briefs say socket-bound tests may fail inside their sandbox,
   report those as sandbox-limited, and use ork's round check outside the
   sandbox as the evidence (adj 519).

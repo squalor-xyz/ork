@@ -29,8 +29,10 @@ this prompt disagree, the brief wins; say so in your report.
   timeout for long commands, such as the full test suite. Do not report while a
   command you started still runs.
 - Run a focused test as one `go -C {{worktree}} test -run NAME PKG` command, one test
-  per command, and the next test in its own command. Never join test names in one
-  `-run` pattern: a pipe makes a compound command that the read-only allowlist denies.
+  per command, and the next test in its own command. Never join test names in a
+  `-run` pattern you write: an unquoted pipe makes a compound command that the
+  read-only allowlist denies. A Check command the brief lists with the pattern in
+  quotes runs as listed.
 - When the brief has a `## Base overlays` section, its commands run a package's tests
   with one changed Go file reverted to the base, so a test the slice added can be
   seen to fail without the product change. Run one as given, as a plain command;

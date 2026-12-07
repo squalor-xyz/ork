@@ -326,7 +326,7 @@ func TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun(t *test
 }
 
 func TestReadOnlyBriefsNameTheDeniedForms(t *testing.T) {
-	const want = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+	const want = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule
 	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
 		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
 			t.Run(vendor+"/"+role, func(t *testing.T) {
@@ -430,7 +430,7 @@ func TestClaudeWriteBriefsNameTheRunAnchorRule(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				for _, want := range []string{"Do not end a `go test -run` pattern with `$`", "`-run NAME`", "no anchor", "Do not join test names in one `-run` pattern with `|`"} {
+				for _, want := range []string{"Do not end a `go test -run` pattern with `$`", "`-run NAME`", "no anchor", "Do not join test names in one `-run` pattern with an unquoted `|`", "runs as listed"} {
 					if !strings.Contains(got, want) {
 						t.Errorf("brief lacks %q", want)
 					}
@@ -459,9 +459,58 @@ func TestCodexGrokWriteBriefsKeepTheirRules(t *testing.T) {
 	}
 }
 
-// S745: a -run pattern joined with a pipe is denied as multiple operations.
+// runPipeRule is the -run pipe rule as the briefs say it (S1071, adj 1027).
+const runPipeRule = "Do not join test names in one `-run` pattern with an unquoted `|`: that command is denied as multiple operations. A Check command your brief lists with the pattern in quotes runs as listed. In a command you write yourself, run one test per command."
+
+// S1071, adj 1027: a brief that lists a quoted joined -run command as runnable
+// must not also say that command is denied.
+func TestBriefsScopeTheRunPipeRuleToUnquotedPipes(t *testing.T) {
+	const command = `go test -run "TestA|TestB" ./internal/roles`
+	raw, err := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `" + command + "`"}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		roles := []string{RoleReviewer, RoleGate, RoleSpecCheck}
+		if vendor == "claude" || vendor == "claude-local" {
+			roles = append(roles, RoleImplementer)
+		}
+		for _, role := range roles {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly = role, vendor, role != RoleImplementer
+				in.Allow = DefaultImplementerAllowlist("")
+				in.SliceJSON = string(raw)
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if role == RoleImplementer {
+					if want := "- [ ] Run or report blocked: `" + command + "`\n"; !strings.Contains(got, want) {
+						t.Errorf("Done-when lacks %q", want)
+					}
+				} else {
+					_, list, found := strings.Cut(got, "## Implementer-runnable Check commands\n\n")
+					list, _, _ = strings.Cut(list, "\n## ")
+					if !found || !strings.Contains("\n"+list, "\n- "+command+"\n") {
+						t.Errorf("the command is not listed as implementer-runnable: %q", list)
+					}
+				}
+				if !strings.Contains(got, runPipeRule) {
+					t.Error("brief lacks the scoped -run pipe rule")
+				}
+				if strings.Contains(got, "with `|`: that command is denied") {
+					t.Error("brief still says any joined -run pattern is denied")
+				}
+			})
+		}
+	}
+}
+
+// S745: a -run pattern joined with an unquoted pipe is denied as multiple
+// operations (S1071 scopes the rule to an unquoted pipe).
 func TestReadOnlyBriefsNameTheRunPipeRule(t *testing.T) {
-	const want = "Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+	const want = runPipeRule
 	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
 		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
 			t.Run(vendor+"/"+role, func(t *testing.T) {
@@ -771,11 +820,12 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S994: this allowlist admits no ork api, so Helpers says they are denied.
 			// S949 asks for one Mutation line per mutation in report part 5.
 			// S1222 states the allowed Decision key characters.
+			// S1071 scopes the -run pipe rule to an unquoted pipe.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
-				want = "d828bb7eeb268ee8e3cf3f57c42a3420989d567cb5d3f0b0ba3b9231c53ce302"
+				want = "b989ea03a9ea967394dfe0c79144ab2e225393797599e14da66674364ce141fd"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
 				want = "52a6b628b81d406593f12d66d6555e5bdd9c2366f42d47ce03a5afb832eb625a"
@@ -2552,8 +2602,9 @@ func TestUIPassBriefFallsBackToBuiltInFixtureNames(t *testing.T) {
 	}
 }
 
-// The UI pass brief says a go test -run pattern holds no pipe and gives the
-// one-test-per-command form; no other role's brief has the section (S565).
+// The UI pass brief says a go test -run pattern holds no unquoted pipe and gives
+// the one-test-per-command form; no other role's brief has the section (S565,
+// S1071).
 func TestUIPassBriefNamesRunPatternRule(t *testing.T) {
 	in := baseBrief()
 	in.RenderCLI, in.RenderTUI = true, true
@@ -2564,7 +2615,9 @@ func TestUIPassBriefNamesRunPatternRule(t *testing.T) {
 	}
 	for _, want := range []string{
 		"## Test run patterns",
-		"A `go test -run` pattern must not contain a pipe",
+		"A `go test -run` pattern must not contain an unquoted pipe",
+		"that makes a compound command, and the permission check denies it",
+		"Do not join test names in a pattern you write.",
 		"`go -C " + in.Worktree + " test -run TestRenderCLIViews ./internal/cli`",
 		"one test per command",
 	} {
@@ -3156,7 +3209,7 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 			if role == RoleReviewer || role == RoleGate {
 				want = strings.Replace(want, "\n", "\n- [ ] Socket-bound tests may fail in sandbox; report them as sandbox-limited, not as findings. ork's round check is the evidence: its result and captured log, with the failing lines, are in the Ork round check result section; you need not run go test ./....\n", 1)
 			}
-			deniedForms := "- [ ] Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command.\n"
+			deniedForms := "- [ ] Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule + "\n"
 			if vendor == "claude" {
 				// S650: the Grep tool item follows the denied-forms item directly.
 				deniedForms += "- [ ] Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell.\n"

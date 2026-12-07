@@ -1199,9 +1199,10 @@ the brief's render sections do not cover.
 fixture has an exact name in the `-render-fixture` lists in this guide and the
 design document, ignoring mentions elsewhere in the documents.
 
-The UI pass brief also says that a `go test -run` pattern must not contain a
-pipe, because `|` makes a compound command that the permission check denies.
-It gives the form that is allowed: `go -C WORKTREE test -run NAME PKG`,
+The UI pass brief also says that a `go test -run` pattern must not contain an
+unquoted pipe, because that makes a compound command that the permission check
+denies; a listed Check command with a quoted pattern runs as listed (S1071,
+adj 1027). It gives the form that is allowed: `go -C WORKTREE test -run NAME PKG`,
 one test per command, and the next test in its own command. When the CLI
 render test is present it also gives `TestRenderCLIViews ./internal/cli`
 as an example.

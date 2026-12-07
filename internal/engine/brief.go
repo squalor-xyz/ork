@@ -192,7 +192,7 @@ func refsBriefRole(role string) bool {
 	return role == RoleImplementer || role == RoleReviewer || role == RoleArchitect
 }
 
-const goTestRunForms = "Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+const goTestRunForms = "Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with an unquoted `|`: that command is denied as multiple operations. A Check command your brief lists with the pattern in quotes runs as listed. In a command you write yourself, run one test per command."
 
 const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C." + " " + goTestRunForms
 
@@ -483,7 +483,7 @@ func BuildBrief(in BriefInput) (string, error) {
 		if in.RenderCLI {
 			fmt.Fprintf(&b, ", for example `go -C %s test -run TestRenderCLIViews ./internal/cli`", in.Worktree)
 		}
-		b.WriteString(", then the next test in its own command. A `go test -run` pattern must not contain a pipe: a pipe makes a compound command, and the permission check denies it as multiple operations. Do not join test names in one pattern.\n\n")
+		b.WriteString(", then the next test in its own command. A `go test -run` pattern must not contain an unquoted pipe: that makes a compound command, and the permission check denies it as multiple operations. Do not join test names in a pattern you write.\n\n")
 		if (in.Vendor == "claude" || in.Vendor == "claude-local") && len(in.UIPassSkills) > 0 {
 			fmt.Fprintf(&b, "## Skills\n\nLoad these skills for the UI pass: %s. If one is not available, say so in your report and go on.\n\n", strings.Join(in.UIPassSkills, ", "))
 		}
