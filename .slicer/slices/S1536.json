@@ -1,0 +1,39 @@
+{
+  "id": "S1536",
+  "title": "Fit the day table and the Role column of the dashboard on a phone",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261207-191702-a540c5c9 for S1500 (discovered from S1500):\n\nFit the day table and the Role column of the dashboard on a phone\nAt 400 px the six-column `trend-days` table gives each cell about 51 px. \"2026-12-07\" breaks after \"12-\", and long token counts break inside the number (`dashboard_static.html:60`, `dashboard.html:99`). In Roles and models, \"implementer\" needs about 72 px and has 63, so it breaks inside the word. S1500 lists neither change.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
