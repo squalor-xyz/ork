@@ -1,0 +1,39 @@
+{
+  "id": "S1559",
+  "title": "check that every test named in the slice's Failing tests section exists in the tree before review",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261207-204126-83748c58, project ork, item S1502:\n\ncheck that every test named in the slice's Failing tests section exists in the tree before review\n\nEvidence: the first Check command exits 0 with none of the five new tests present, because its -run pattern also matches older tests"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
