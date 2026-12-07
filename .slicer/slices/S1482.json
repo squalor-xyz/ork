@@ -1,0 +1,39 @@
+{
+  "id": "S1482",
+  "title": "cap \"Files changed after the spec\" to commit ids and short subjects of commits that touch the passages the slice names, or to the newest few with a count",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S374, project ork, item S374:\n\ncap \"Files changed after the spec\" to commit ids and short subjects of commits that touch the passages the slice names, or to the newest few with a count\n\nEvidence: the S374 brief listed several hundred full commit subjects for docs/design.md and docs/guide.md, although the spec cites no anchor in either file"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

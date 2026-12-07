@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1482,
+  "next_id": 1483,
   "preamble": "",
   "passes": [
     {
@@ -68504,6 +68504,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-65437823",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1482",
+      "title": "cap \"Files changed after the spec\" to commit ids and short subjects of commits that touch the passages the slice names, or to the newest few with a count",
+      "short_title": "cap \"Files changed after the spec\" to commit ids and short subjects of commits that touch the passages the slice names, or to the newest few with a count",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S374",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7ed866a4",
         "pass": "v1.4",
         "group": "",
         "reason": "",
