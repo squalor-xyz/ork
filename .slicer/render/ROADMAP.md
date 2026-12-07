@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1490 items · — 298 · done 839 · retired 353
+1490 items · — 293 · done 839 · retired 358
 
 ## v1.4
 
@@ -114,7 +114,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 60 | [S1109](slices/S1109.md) | allow writes to the spec-check tmp directory the prompt names as writable, or stop saying it is writable |  | - |  |  | — |
 | 61 | [S1110](slices/S1110.md) | name the owner-granted read-only reference paths in the brief's Workspace limit so spec-check need not choose between the brief and a standing owner grant |  | - |  |  | — |
 | 62 | [S1111](slices/S1111.md) | let ork api outline accept the read-only reference paths the brief names | M | 2 |  |  | done |
-| 63 | [S1112](slices/S1112.md) | allow an env-prefixed go test form, or a go test flag, for Check lines that set SLICER_PY_SRC, so the implementer can run them |  | - |  |  | — |
+| 63 | [S1112](slices/S1112.md) | allow an env-prefixed go test form, or a go test flag, for Check lines that set SLICER_PY_SRC, so the implementer can run them |  | - |  | Covered by S1487 (adj 1029, grant-cited): the slice's own env-prefixed Check lines (SLICER_PY_SRC set to a cited path) are admitted verbatim for Claude roles. | retired |
 | 64 | [S1113](slices/S1113.md) | grant read access to the brief's named read-only reference (../slicer) when the slice cites it |  | - |  |  | — |
 | 65 | [S1114](slices/S1114.md) | Allow the grok reviewer the implementer-runnable go test commands without an approval prompt |  | - |  | discovered from S1076 | — |
 | 66 | [S1115](slices/S1115.md) | do not treat dotted Python symbols in backticks (module.function) as adj keys in the Cited decisions section |  | - |  |  | — |
@@ -128,7 +128,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 74 | [S1123](slices/S1123.md) | allow reviewers to run `python3 -I -B <worktree>/parity/drift/extract.py <named reference src>` read-only so they can trace extractor output |  | - |  |  | — |
 | 75 | [S1124](slices/S1124.md) | Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater. |  | - |  | discovered from S1090 | — |
 | 76 | [S1125](slices/S1125.md) | Let a Grok plan-mode reviewer run the brief's go test -run and base-overlay commands without an approval prompt |  | - |  | discovered from S1081 | — |
-| 77 | [S1126](slices/S1126.md) | allow read-only Read/Grep of the reference checkout named in the slice Check (SLICER_PY_SRC) for implementer roles |  | - |  |  | — |
+| 77 | [S1126](slices/S1126.md) | allow read-only Read/Grep of the reference checkout named in the slice Check (SLICER_PY_SRC) for implementer roles |  | - |  | Covered by S1487 (adj 1029, grant-cited): Claude roles get read-only Read, Grep and Glob of the reference checkout a slice cites, including a Check line env value such as SLICER_PY_SRC. | retired |
 | 78 | [S1127](slices/S1127.md) | When a Grok spec-check brief disagrees with plan mode, say in the brief that plan.md and exit_plan_mode are not part of this run so the role does not have to choose. |  | - |  | discovered from S1082 | — |
 | 79 | [S1128](slices/S1128.md) | allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers |  | - |  |  | — |
 | 80 | [S1129](slices/S1129.md) | add a gofmt -l check to the ork round check next to go vet |  | - |  |  | — |
@@ -242,7 +242,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 188 | [S1237](slices/S1237.md) | ork status keeps listing decided adj asks as open: 949, 950 and 953-956, decided at 19:56 ET on 2026-12-04, still show under needs you at 20:20 ET, while 957 and 958, decided later, cleared; the daemon snapshot's Open part seems not to refresh. There is no command to force a refresh (observed by the orchestrator) | S | 1 |  |  | done |
 | 189 | [S1238](slices/S1238.md) | ork vendor out VENDOR does not move a running run whose implementer chain holds only that vendor, and ork retry --restart-chain then reruns the out vendor (S09 ork-20261204-232823-50699615 round 5 ran claude-local while it was out); fall back to the cloud lineup or pause with a reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04) | M | 2 |  |  | done |
 | 190 | [S1240](slices/S1240.md) | Record a claude-local round's prompt size (system prompt, brief, orientation, reads, findings, in tokens) next to the local server's context length, and warn before a round would exceed it; S17 round 1 wrote 266,514 characters of token salad and S09 rounds 3-5 exited in under 3 minutes. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04) | M | 2 |  |  | done |
-| 191 | [S1241](slices/S1241.md) | allow the slice's own Check line verbatim (env-prefixed SLICER_PY_SRC go test) or expose a read-only Python oracle path so parity checks can run in the implementer sandbox |  | - |  |  | — |
+| 191 | [S1241](slices/S1241.md) | allow the slice's own Check line verbatim (env-prefixed SLICER_PY_SRC go test) or expose a read-only Python oracle path so parity checks can run in the implementer sandbox |  | - |  | Covered by S1487 (adj 1029, grant-cited): the env-prefixed SLICER_PY_SRC Check line runs verbatim in the Claude implementer sandbox and the cited Python source is readable read-only. | retired |
 | 192 | [S1242](slices/S1242.md) | allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist |  | - |  |  | — |
 | 193 | [S1243](slices/S1243.md) | allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte |  | - |  |  | — |
 | 194 | [S1244](slices/S1244.md) | Start every claude-local round in a fresh session (never --resume) with a short handoff: the slice, the current diff stat, the files changed so far and only the open findings. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md. | M | 2 |  |  | done |
@@ -484,9 +484,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 430 | [S1484](slices/S1484.md) | permit the staged Python reference (or the SLICER_PY_SRC path) in the implementer's hook when a slice Check needs it |  | - |  |  | — |
 | 431 | [S1485](slices/S1485.md) | keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief |  | - |  |  | — |
 | 432 | [S1486](slices/S1486.md) | flag a Check that runs `-run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files |  | - |  | Covered by S1481 (landed 2026-12-07): a go test -run Check row (including TestParity/NAME) that selects no test now fails at the gate. | retired |
-| 433 | [S1487](slices/S1487.md) | permit the read-only references and the Check commands the brief names, or fail the run before the implementer starts |  | - |  |  | — |
-| 434 | [S1488](slices/S1488.md) | name the read-only reference paths a slice cites in the brief's Workspace limit |  | - |  |  | — |
-| 435 | [S1489](slices/S1489.md) | Before starting a role, check that every reference path the slice names is readable under that role's hook |  | - |  |  | — |
+| 433 | [S1487](slices/S1487.md) | grant Claude roles read-only access to the existing paths outside the worktree that a slice cites, and admit its env-prefixed Check lines (adj 1029) | L | - |  |  | — |
+| 434 | [S1488](slices/S1488.md) | name the read-only reference paths a slice cites in the brief's Workspace limit |  | - |  | Duplicate of S1487 (adj 1029, grant-cited): S1487 names the cited read-only paths in the brief's Workspace limit. The spec-check case is in S1487's follow-up scope. | retired |
+| 435 | [S1489](slices/S1489.md) | Before starting a role, check that every reference path the slice names is readable under that role's hook |  | - |  | Duplicate of S1487 (adj 1029, grant-cited): S1487 grants the cited paths under the role's hook and fails the launch, or pauses the round before the role starts, when a cited path does not exist. | retired |
 | 436 | [S1490](slices/S1490.md) | allow go mod download and go mod tidy in the profile for slices that add dependencies |  | - |  |  | — |
 
 ---
