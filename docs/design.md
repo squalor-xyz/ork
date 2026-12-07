@@ -2850,7 +2850,7 @@ was already red.
     ends, replace, change, after, before, remove, drop or delete (such as the
     paragraph that starts and a quoted opening), a backticked span after
     starts, ends, remove, drop or delete, and a proposed word right after no,
-    not or without. (S993): a cited name adj does not find is also left out
+    not or without; since S1219 (*proposed*) also a parenthesized marker that names a slice and says proposed but cites no record, such as (S1101, *proposed*). (S993): a cited name adj does not find is also left out
     when its last part is a symbol `ork api sym` finds in the project, such as
     `watch.touch`, which is the Go method `(*roleWatch).touch`.
 

@@ -14130,6 +14130,8 @@
 {"when": "2026-12-07T12:39:53Z", "item": "S1219", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-07T12:39:58Z", "item": "S1219", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-07T12:40:06Z", "item": "S1492", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T17:06:42Z", "item": "S1219", "action": "note", "from": "", "to": "", "note": "S1219 implemented successfully. All 4 new test cases pass, a", "by": "Jon Robbins"}
+{"when": "2026-12-07T17:06:42Z", "item": "S1219", "action": "status", "from": "open", "to": "done", "note": "S1219 implemented successfully. All 4 new test cases pass, all existing tests pass, go vet passes, gofmt passes, full test suite passes, docscheck passes, slicer check passes (renders regenerated), adj lint passes.", "by": "Jon Robbins"}
 {"when": "2026-12-07T12:40:53Z", "item": "S1494", "action": "add", "from": "", "to": "open", "note": "in the \"Proposed text cites decided\" check, ignore a record cited only inside a double-quoted example introduced by \"such as\""}
 {"when": "2026-12-07T12:40:54Z", "item": "S1494", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T12:55:36Z", "item": "S1495", "action": "add", "from": "", "to": "open", "note": "Let a slice's Files note with several backticked symbols resolve every one of them as a passage, so 'Files changed after the spec' (S1482) narrows to all of them, not only the first."}
@@ -14233,3 +14235,12 @@
 {"when": "2026-12-07T13:59:47Z", "item": "S1496", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-07T17:18:37Z", "item": "S1496", "action": "note", "from": "", "to": "", "note": "ork dashboard --html --static writes dashboard.json and a da", "by": "Jon Robbins"}
 {"when": "2026-12-07T17:18:39Z", "item": "S1496", "action": "status", "from": "started", "to": "done", "note": "ork dashboard --html --static writes dashboard.json and a dashboard.html with no script, embedded data or refresh (38,823 bytes on the 13-project, 135-run test fixture); the interactive and served pages are unchanged; the full test suite passes.", "by": "Jon Robbins"}
+{"when": "2026-12-07T13:41:14Z", "item": "S1510", "action": "add", "from": "", "to": "open", "note": "in the \"New files that already exist\" check, apply a (new) mark to a path only when it follows the path itself, not a symbol inside the parentheses"}
+{"when": "2026-12-07T13:41:14Z", "item": "S1510", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T14:12:28Z", "item": "S1511", "action": "add", "from": "", "to": "open", "note": "provide a mutation runner that applies one listed edit, runs one test, restores the file byte for byte and prints the report line"}
+{"when": "2026-12-07T14:12:28Z", "item": "S1511", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T17:17:57Z", "item": "S1512", "action": "add", "from": "", "to": "open", "note": "count a Files line as a new file only when (new) follows the path itself, not a symbol inside its parentheses"}
+{"when": "2026-12-07T17:17:57Z", "item": "S1512", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T17:17:58Z", "item": "S1512", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1510", "by": "Jon Robbins"}
+{"when": "2026-12-07T17:17:58Z", "item": "S1513", "action": "add", "from": "", "to": "open", "note": "allow the read-only git worktree list command for the spec-check role"}
+{"when": "2026-12-07T17:17:59Z", "item": "S1513", "action": "promote", "from": "", "to": "", "note": ""}

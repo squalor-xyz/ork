@@ -30,6 +30,27 @@ var anchorQuote = regexp.MustCompile(`(?i)\b(?:starts|ends|replace|change|after|
 // S1381: "No *Proposed* marker" says the text is not proposed.
 var negatedProposed = regexp.MustCompile(`(?i)\b(?:no|not|without)\s+\*?proposed\b`)
 
+var sliceMarkerID = regexp.MustCompile(`\bS[0-9]+\b`)
+var sliceMarkerAdj = regexp.MustCompile(`(?i)\badj\b`)
+var sliceMarkerDecision = regexp.MustCompile(`(?i)\bdecision\b`)
+
+// S1219: A parenthesized group that names a slice and says proposed but
+// cites no record (adj/decision) is a marker that the *proposed* slice
+// named is proposed, not the record cited elsewhere in the sentence.
+var sliceMarkerGroup = regexp.MustCompile(`\([^()]*\)`)
+
+// withoutSliceMarkers replaces every parenthesized group (no nesting) that
+// names a slice id, says proposed, and cites neither adj nor decision with
+// a space (S1219, proposed).
+func withoutSliceMarkers(text string) string {
+	return sliceMarkerGroup.ReplaceAllStringFunc(text, func(match string) string {
+		if proposedWord.MatchString(match) && sliceMarkerID.MatchString(match) && !sliceMarkerAdj.MatchString(match) && !sliceMarkerDecision.MatchString(match) {
+			return " "
+		}
+		return match
+	})
+}
+
 func withoutInsertionQuotes(text string) string {
 	text = insertionQuote.ReplaceAllStringFunc(text, func(match string) string {
 		before, _, _ := strings.Cut(match, "`")
@@ -62,12 +83,13 @@ func withoutCitedKeys(text string) string {
 	return decisionPathKey.ReplaceAllString(b.String(), "")
 }
 
-// proposedSentences keeps sentences that say proposed outside cited keys (S944).
+// proposedSentences keeps sentences that say proposed outside cited keys (S944),
+// and outside slice markers removed by withoutSliceMarkers (S1219).
 // A sentence ends at '.', '!' or '?' followed by whitespace; keep the mark.
 func proposedSentences(text string) []string {
 	var out []string
 	keep := func(sentence string) {
-		if proposedWord.MatchString(negatedProposed.ReplaceAllString(withoutCitedKeys(sentence), "")) {
+		if proposedWord.MatchString(negatedProposed.ReplaceAllString(withoutSliceMarkers(withoutCitedKeys(sentence)), "")) {
 			out = append(out, sentence)
 		}
 	}

@@ -52,6 +52,11 @@ func TestProposedCitedLines(t *testing.T) {
 		{"not proposed", "This is not proposed, adj 7 decides it.", nil, nil},
 		{"no that does not negate", "*Proposed (S1):* no change to adj 7.", []int{7}, nil},
 		{"add after quote keeps new text", `add after "old (adj 5)": "*Proposed (S1, adj 8):* new."`, []int{8}, nil},
+		// S1219: a proposed marker attached to a different slice than the decided record cited on the same line.
+		{"slice marker after a citation", "it until S1103 (adj 927); ork dashboard (S1101, *proposed*) serves its pages.", nil, nil},
+		{"slice marker with a later proposed word", "it until S1103 (adj 927); ork dashboard (S1101, *proposed*) is the proposed path.", []int{927}, nil},
+		{"group without a slice id", "adj 12 (*proposed*) here.", []int{12}, nil},
+		{"slice marker with lower-case s is not a slice id", "adj 12 (s1, *proposed*).", []int{12}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := proposedCitedLines([]decisionLine{{"docs/x.md", tc.text}})
