@@ -14286,3 +14286,6 @@
 {"when": "2026-12-07T19:04:36Z", "item": "S1525", "action": "add", "from": "", "to": "open", "note": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the inline script"}
 {"when": "2026-12-07T19:04:36Z", "item": "S1525", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T19:04:37Z", "item": "S1525", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1445", "by": "Jon Robbins"}
+{"when": "2026-12-07T19:17:01Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T19:17:09Z", "item": "S1526", "action": "add", "from": "", "to": "open", "note": "When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'."}
+{"when": "2026-12-07T19:17:10Z", "item": "S1526", "action": "promote", "from": "", "to": "", "note": ""}
