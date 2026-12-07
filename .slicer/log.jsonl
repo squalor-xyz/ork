@@ -14004,3 +14004,7 @@
 {"when": "2026-12-07T03:12:58Z", "item": "S1475", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T03:12:59Z", "item": "S1476", "action": "add", "from": "", "to": "open", "note": "Bug: allow the Read tool for files the run itself created inside its own worktree for the local model; the PreToolUse hook denies the read, so the local model cannot re-read its own new files."}
 {"when": "2026-12-07T03:12:59Z", "item": "S1476", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T03:23:29Z", "item": "S1477", "action": "add", "from": "", "to": "open", "note": "Local-model system prompt (tmp/implementer-N/local-system.md): its only complete command templates are 'go -C DIR' and 'git -C DIR', and 'ork api' is named without a full invocation, so the local model turns 'ork api outline PATH --match TEXT' into 'go -C <worktree> api outline PATH --match TEXT' (denied as not on the allowlist). Add one literal example to the prompt and the brief: run ork commands exactly as 'ork api outline PATH --match TEXT'; -C is only for go and git; ork takes no -C and runs in your worktree."}
+{"when": "2026-12-07T03:23:29Z", "item": "S1477", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T03:25:31Z", "item": "S1478", "action": "add", "from": "", "to": "open", "note": "render after adding a slice note during a run, so the implementer's slicer check does not start stale"}
+{"when": "2026-12-07T03:25:31Z", "item": "S1478", "action": "promote", "from": "", "to": "", "note": ""}

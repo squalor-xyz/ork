@@ -1,0 +1,39 @@
+{
+  "id": "S1477",
+  "title": "Local-model system prompt (tmp/implementer-N/local-system.md): its only complete command templates are 'go -C DIR' and 'git -C DIR', and 'ork api' is named without a full invocation, so the local model turns 'ork api outline PATH --match TEXT' into 'go -C <worktree> api outline PATH --match TEXT' (denied as not on the allowlist). Add one literal example to the prompt and the brief: run ork commands exactly as 'ork api outline PATH --match TEXT'; -C is only for go and git; ork takes no -C and runs in your worktree.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "claude-orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project slicer-go, no item:\n\nLocal-model system prompt (tmp/implementer-N/local-system.md): its only complete command templates are 'go -C DIR' and 'git -C DIR', and 'ork api' is named without a full invocation, so the local model turns 'ork api outline PATH --match TEXT' into 'go -C <worktree> api outline PATH --match TEXT' (denied as not on the allowlist). Add one literal example to the prompt and the brief: run ork commands exactly as 'ork api outline PATH --match TEXT'; -C is only for go and git; ork takes no -C and runs in your worktree.\n\nEvidence: ork-20261207-031858-534a919f (S61, claude-local/qwen3.6-35b-a3b): three denied permission questions 'go -C .../.worktrees/S61 api outline internal/queries/ --match parallel' and 'internal/cli/ --match par...'. The local-system.md is identical for S60 (ork-20261207-031857-88a455dc). Readlogs show correct outline/sym calls without --match, so the failure is intermittent and limited to --match calls, which only ork help documents. Found by a read-only subagent investigation; the model transcript and user-message brief are not stored, so the exact misstep is inferred."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
