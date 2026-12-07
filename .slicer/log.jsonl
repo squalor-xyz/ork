@@ -14394,3 +14394,19 @@
 {"when": "2026-12-07T20:14:04Z", "item": "S1539", "action": "add", "from": "", "to": "open", "note": "let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout (adj 1039)"}
 {"when": "2026-12-07T20:14:04Z", "item": "S1539", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T20:14:04Z", "item": "S1539", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:15:14Z", "item": "S1540", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` read .js files, since specs cite functions in dashboard.js"}
+{"when": "2026-12-07T20:15:14Z", "item": "S1540", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:15Z", "item": "S1541", "action": "add", "from": "", "to": "open", "note": "let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout"}
+{"when": "2026-12-07T20:15:15Z", "item": "S1541", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:16Z", "item": "S1542", "action": "add", "from": "", "to": "open", "note": "Escalate on gate failure per the role matrix: a sliver, split part or whole slice that fails its gate twice moves up its ladder, never down (pieces: codex-local -> haiku high -> terra medium -> sonnet high; whole slices: next cloud row -> sonnet high -> opus medium at effort 3). Today the chain advances only on vendor-out or infra exits."}
+{"when": "2026-12-07T20:15:16Z", "item": "S1542", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:16Z", "item": "S1543", "action": "add", "from": "", "to": "open", "note": "Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start on codex-local (r41/r43); other slivers start on terra medium. slicer's when has no parent condition, so this needs either a slicer when.parent field or an ork-side rule."}
+{"when": "2026-12-07T20:15:17Z", "item": "S1543", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:17Z", "item": "S1544", "action": "add", "from": "", "to": "open", "note": "Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs above size S; a well-specified S/1 slice is always slivered. Today the carve (internal/engine/carve.go, S359) runs only for local implementers above size S."}
+{"when": "2026-12-07T20:15:18Z", "item": "S1544", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:18Z", "item": "S1545", "action": "add", "from": "", "to": "open", "note": "Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor."}
+{"when": "2026-12-07T20:15:19Z", "item": "S1545", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:19Z", "item": "S1546", "action": "add", "from": "", "to": "open", "note": "A spec-writer role (opus medium): fleshes out a slice the spec check finds not well specified, writes specs ahead (spec-ahead buffer) and carves slivers; edits specs only, never code, and is never a spec-check fallback. Needs a role kind or setting so its row is not classified as a spec-check row."}
+{"when": "2026-12-07T20:15:20Z", "item": "S1546", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:20Z", "item": "S1547", "action": "add", "from": "", "to": "open", "note": "A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows."}
+{"when": "2026-12-07T20:15:21Z", "item": "S1547", "action": "promote", "from": "", "to": "", "note": ""}
