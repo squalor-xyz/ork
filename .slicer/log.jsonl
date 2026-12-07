@@ -14413,3 +14413,9 @@
 {"when": "2026-12-07T20:15:20Z", "item": "S1546", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T20:15:20Z", "item": "S1547", "action": "add", "from": "", "to": "open", "note": "A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows."}
 {"when": "2026-12-07T20:15:21Z", "item": "S1547", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:36:01Z", "item": "S1548", "action": "add", "from": "", "to": "open", "note": "Thin out the bar totals of the static Trends charts on a phone"}
+{"when": "2026-12-07T20:36:02Z", "item": "S1548", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:36:02Z", "item": "S1548", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-07T20:36:08Z", "item": "S1549", "action": "add", "from": "", "to": "open", "note": "Dashboard Runs table: keep the Project column visible on a phone (adj 1047)"}
+{"when": "2026-12-07T20:36:08Z", "item": "S1549", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:36:08Z", "item": "S1549", "action": "edit", "from": "", "to": "", "note": "Goal"}
