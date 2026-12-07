@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1489 items · — 299 · done 839 · retired 351
+1489 items · — 297 · done 839 · retired 353
 
 ## v1.4
 
@@ -248,7 +248,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 194 | [S1244](slices/S1244.md) | Start every claude-local round in a fresh session (never --resume) with a short handoff: the slice, the current diff stat, the files changed so far and only the open findings. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md. | M | 2 |  |  | done |
 | 195 | [S1245](slices/S1245.md) | Short local implementer prompt | S | 2 |  |  | done |
 | 196 | [S1246](slices/S1246.md) | let `ork api outline` and `ork api sym` read the read-only Python reference checkout that a slice cites, so a port spec check can outline ops.py |  | - |  |  | — |
-| 197 | [S1247](slices/S1247.md) | flag a Check of the form `go test ./parity/ -run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files, because the run would pass without testing anything |  | - |  |  | — |
+| 197 | [S1247](slices/S1247.md) | flag a Check of the form `go test ./parity/ -run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files, because the run would pass without testing anything |  | - |  | Covered by S1481 (landed 2026-12-07): a go test -run Check row (including TestParity/NAME) that selects no test now fails at the gate. | retired |
 | 198 | [S1248](slices/S1248.md) | in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists) |  | - |  | discovered from S1223 | — |
 | 199 | [S1249](slices/S1249.md) | For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build |  | - |  | discovered from S1102 | — |
 | 200 | [S1250](slices/S1250.md) | Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question |  | - |  |  | — |
@@ -483,7 +483,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 429 | [S1483](slices/S1483.md) | ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices. |  | - |  |  | — |
 | 430 | [S1484](slices/S1484.md) | permit the staged Python reference (or the SLICER_PY_SRC path) in the implementer's hook when a slice Check needs it |  | - |  |  | — |
 | 431 | [S1485](slices/S1485.md) | keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief |  | - |  |  | — |
-| 432 | [S1486](slices/S1486.md) | flag a Check that runs `-run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files |  | - |  |  | — |
+| 432 | [S1486](slices/S1486.md) | flag a Check that runs `-run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files |  | - |  | Covered by S1481 (landed 2026-12-07): a go test -run Check row (including TestParity/NAME) that selects no test now fails at the gate. | retired |
 | 433 | [S1487](slices/S1487.md) | permit the read-only references and the Check commands the brief names, or fail the run before the implementer starts |  | - |  |  | — |
 | 434 | [S1488](slices/S1488.md) | name the read-only reference paths a slice cites in the brief's Workspace limit |  | - |  |  | — |
 | 435 | [S1489](slices/S1489.md) | Before starting a role, check that every reference path the slice names is readable under that role's hook |  | - |  |  | — |
