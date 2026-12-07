@@ -138,6 +138,16 @@ func (d *Daemon) rewriteReport(ctx context.Context, project string) error {
 	} else {
 		relayreport.AddBurndown(&r, items, relayreport.Target(r), log, now)
 	}
+	// So are the spec checks: a failed ledger read leaves them out.
+	ledger, err := d.runs.deps.Slicer.RelayRuns(ctx, p.Path, false)
+	if ctx.Err() != nil {
+		return ctx.Err() // a shutdown, not a failed read: keep the old report
+	}
+	if err != nil {
+		fmt.Fprintf(d.runs.reports.log, "relay report %s spec checks: %v\n", project, err)
+	} else {
+		relayreport.AddSpecChurn(&r, ledger, relayreport.Titles(items), now)
+	}
 	dir := relayreport.Dir(d.cfg.Paths.Dir, project)
 	_, err = os.Stat(filepath.Join(dir, "relay-report.html"))
 	html := err == nil

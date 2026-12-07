@@ -112,5 +112,12 @@ func (a *App) buildReport(ctx context.Context, identity, root, since, release st
 	} else {
 		relayreport.AddBurndown(&r, items, relayreport.Target(r), log, now)
 	}
+	// So are the spec checks: a failed ledger read leaves them out.
+	ledger, err := client.RelayRuns(ctx, root, false)
+	if err != nil {
+		fmt.Fprintf(warnings, "relay report spec checks: %v\n", err)
+	} else {
+		relayreport.AddSpecChurn(&r, ledger, relayreport.Titles(items), now)
+	}
 	return r, nil
 }

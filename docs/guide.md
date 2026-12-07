@@ -1487,7 +1487,15 @@ target now, and the page draws them under the ring, below a line that says
 what the bars count, each bar titled with its day, open and done. With no
 target release there are no rows and no chart. A failed `slicer log` call
 leaves them out; the command names the error on stderr and the daemon in its
-log.
+log. Also *proposed* (S1506; adj 1034): `spec_day` and `spec_slice` rows count
+spec-check-only relay runs of the last 14 UTC days as first checks and
+re-checks, and the slices checked twice or more, and the page draws them in a
+Spec checks section after Most fix rounds, with the 10 most checked slices.
+The counts are one for each slice a run names (adj 1049), and `failed` counts
+the runs whose outcome is not pass. A check is a first check when no earlier
+spec check in the whole ledger named the slice. A failed `slicer relay-run
+list` call leaves the rows out, so the page then says there were no spec
+checks; the command names the error on stderr and the daemon in its log.
 
 The page is a self-contained static file with no network resources; it embeds
 no copy of the rows, since `relay-report.json` beside it holds them

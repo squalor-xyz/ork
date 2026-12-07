@@ -291,6 +291,8 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "list-all.json")},
 		// and slicer's history, for the burndown (S1504).
 		clitest.Route{Tool: "slicer", Args: []string{"log", "--action", "status"}, Prefix: true, Stdout: "[]"},
+		// and the relay-run ledger, for the spec checks (S1506).
+		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--root", p.Path}, Stdout: `{"runs":[]}`},
 		clitest.Route{Tool: "git", Prefix: true},
 	}...)...)
 	lastFake = fake
@@ -3142,8 +3144,12 @@ func TestWithoutRelayReportReads(t *testing.T) {
 		{Tool: "slicer", Args: []string{"log", "--action"}},
 		{Tool: "slicer", Args: []string{"log", "--item", "S1", "--action", "edit"}},
 		{Tool: "slicer", Args: []string{"log", "--action", "edit"}},
+		{Tool: "adj", Args: []string{"relay-run", "list", "--json", "--lean", "--root", "project"}},
+		{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--active", "--root", "project"}},
 	}
 	calls := append([]clitest.Call{{Tool: "slicer", Args: []string{"log", "--action", "status", "--action", "add"}}, {Tool: "slicer", Args: []string{"relay-run", "stats"}}}, keep...)
+	calls = append(calls, clitest.Call{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--root", "project"}})
 	calls = append(calls, clitest.Call{Tool: "slicer", Args: []string{"relay-run", "stats", "--json", "--root", "project"}})
 	calls = append(calls,
 		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}},
@@ -3165,6 +3171,10 @@ func withoutRelayReportReads(calls []clitest.Call) []clitest.Call {
 		}
 		// The burndown's log read (S1504).
 		if call.Tool == "slicer" && len(call.Args) >= 3 && slices.Equal(call.Args[:3], []string{"log", "--action", "status"}) {
+			continue
+		}
+		// The spec checks' ledger read (S1506).
+		if call.Tool == "slicer" && len(call.Args) >= 5 && slices.Equal(call.Args[:5], []string{"relay-run", "list", "--json", "--lean", "--root"}) {
 			continue
 		}
 		kept = append(kept, call)

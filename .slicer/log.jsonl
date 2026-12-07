@@ -14452,3 +14452,5 @@
 {"when": "2026-12-07T21:00:50Z", "item": "S1556", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T21:20:16Z", "item": "S1557", "action": "add", "from": "", "to": "open", "note": "allow read-only slicer log for reviewers when the slice's code parses its output"}
 {"when": "2026-12-07T21:20:17Z", "item": "S1557", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T22:55:06Z", "item": "S1506", "action": "note", "from": "", "to": "", "note": "The relay report now has `spec_day` and `spec_slice` rows an", "by": "Jon Robbins"}
+{"when": "2026-12-07T22:55:07Z", "item": "S1506", "action": "status", "from": "open", "to": "done", "note": "The relay report now has `spec_day` and `spec_slice` rows and a Spec checks section; the full suite, `go vet`, `gofmt -l .` and `slicer check` pass.", "by": "Jon Robbins"}

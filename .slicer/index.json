@@ -69547,13 +69547,28 @@
       "id": "S1506",
       "title": "Spec-check churn on the relay report from the slicer relay-run ledger",
       "short_title": "Spec-check churn on the relay report from the slicer relay-run ledger",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1497",
         "S1498"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c9828682-6df6-499e-8aa3-96911aca6bb2",
+          "kind": "",
+          "text": "**2026-12-07** — The relay report now has `spec_day` and `spec_slice` rows and a Spec checks section; the full suite, `go vet`, `gofmt -l .` and `slicer check` pass.",
+          "created_at": "2026-12-07T22:55:06Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",

@@ -1060,6 +1060,118 @@ func TestReportBurndownChart(t *testing.T) {
 	}
 }
 
+// The page counts spec checks per slice a run names, so the line and the chart
+// agree (adj 1049).
+func TestReportSpecChurn(t *testing.T) {
+	const (
+		label  = `role="img" aria-label="Spec checks per day, first checks and re-checks">`
+		legend = `<p><span><span class="swatch p0"></span>first checks </span><span><span class="swatch p1"></span>re-checks </span></p>`
+		note   = `<p>A spec check is one slice named by a spec-check-only relay run; a re-check names a slice an earlier spec check already named. Days are UTC.</p>`
+		empty  = `<p>No spec checks in the last 14 days.</p>`
+		head   = `<table><thead><tr><th>Slice</th><th>Title</th><th>Checks</th></tr></thead><tbody>`
+	)
+	items := []slicercli.Item{reportItem("S1", "open", "v1.4")}
+	report := func(runs []slicercli.RelayRun) Report {
+		r := Build("p", "", "", &slicercli.RelayReportStats{}, items, nil, specClock)
+		AddSpecChurn(&r, runs, map[string]string{"S1": "Title <S1>"}, specClock)
+		return r
+	}
+
+	for name, s := range chartSections(t, report(specLedger()), "Spec checks") {
+		if n := strings.Count(s, "<svg"); n != 1 || !strings.Contains(s, label) {
+			t.Errorf("%s: section has %d svg, want the one spec check chart: %s", name, n, s)
+		}
+		want := []string{"p0 first checks: 1, 12-05", "p0 first checks: 1, 12-06", "p1 re-checks: 1, 12-06", "p1 re-checks: 1, 12-07"}
+		if got := barParts(s); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: bar parts = %q, want %q", name, got, want)
+		}
+		texts := barTexts(s)
+		for _, text := range []string{"48 146 start 11-24", "720 146 end 12-07"} {
+			if !slices.Contains(texts, text) {
+				t.Errorf("%s: texts %q lack %q", name, texts, text)
+			}
+		}
+		for _, text := range []string{legend, `<p>14 days: 4 spec checks, 2 re-checks (50%), 1 failed run.</p>`, head + "\n<tr><td>S1</td><td>Title &lt;S1&gt;</td><td>3</td></tr></tbody></table>", note} {
+			if !strings.Contains(s, text) {
+				t.Errorf("%s: section lacks %q: %s", name, text, s)
+			}
+		}
+		if strings.Contains(s, empty) {
+			t.Errorf("%s: section says there are none", name)
+		}
+	}
+
+	// The share is rounded, and a count other than 1 of failed runs is plural.
+	two := []slicercli.RelayRun{
+		specCheck("2026-12-05T09:00:00Z", "fail", "S1"),
+		specCheck("2026-12-06T09:00:00Z", "fail", "S1"),
+		specCheck("2026-12-07T09:00:00Z", "pass", "S1"),
+	}
+	for name, s := range chartSections(t, report(two), "Spec checks") {
+		if line := `<p>14 days: 3 spec checks, 2 re-checks (67%), 2 failed runs.</p>`; !strings.Contains(s, line) {
+			t.Errorf("%s: section lacks %q: %s", name, line, s)
+		}
+	}
+
+	// With no slice checked twice there is no table.
+	once := report([]slicercli.RelayRun{specCheck("2026-12-07T09:00:00Z", "pass", "S1")})
+	for name, s := range chartSections(t, once, "Spec checks") {
+		if line := `<p>14 days: 1 spec check, 0 re-checks (0%), 0 failed runs.</p>`; !strings.Contains(s, line) || strings.Contains(s, "<table") {
+			t.Errorf("%s: want %q and no table: %s", name, line, s)
+		}
+	}
+
+	pair := report([]slicercli.RelayRun{
+		specCheck("2026-12-06T09:00:00Z", "pass", "S1"),
+		specCheck("2026-12-07T09:00:00Z", "pass", "S1"),
+	})
+	for name, s := range chartSections(t, pair, "Spec checks") {
+		if line := `<p>14 days: 2 spec checks, 1 re-check (50%), 0 failed runs.</p>`; !strings.Contains(s, line) {
+			t.Errorf("%s: section lacks %q: %s", name, line, s)
+		}
+	}
+
+	// The table holds the 10 slices with the most checks.
+	var ids []string
+	for i := 1; i <= 12; i++ {
+		ids = append(ids, fmt.Sprintf("S%02d", i))
+	}
+	many := []slicercli.RelayRun{
+		specCheck("2026-12-05T09:00:00Z", "pass", ids...),
+		specCheck("2026-12-06T09:00:00Z", "pass", ids...),
+		specCheck("2026-12-07T09:00:00Z", "pass", "S12"),
+	}
+	for name, s := range chartSections(t, report(many), "Spec checks") {
+		if n := strings.Count(s, "<tr><td>S"); n != 10 {
+			t.Errorf("%s: table has %d slices, want 10", name, n)
+		}
+		first := strings.Index(s, "<td>S12</td>")
+		next := strings.Index(s, "<td>S01</td>")
+		if first < 0 || next < first || strings.Contains(s, "<td>S10</td>") || strings.Contains(s, "<td>S11</td>") {
+			t.Errorf("%s: table does not hold the most checked first: %s", name, s)
+		}
+	}
+
+	for name, s := range chartSections(t, report(nil), "Spec checks") {
+		if !strings.Contains(s, empty) || strings.Contains(s, "<svg") || strings.Contains(s, "<table") || strings.Contains(s, "14 days:") || !strings.Contains(s, note) {
+			t.Errorf("%s: want only the empty line and the note: %s", name, s)
+		}
+	}
+
+	// The section spans the grid, after Most fix rounds.
+	b, err := StaticPage(report(specLedger()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(b)
+	hard := strings.Index(page, "<h2>Most fix rounds</h2>")
+	spec := strings.Index(page, `<section class="wide"><h2>Spec checks</h2>`)
+	vendors := strings.Index(page, "<h2>Vendor availability</h2>")
+	if hard < 0 || spec < hard || vendors < spec {
+		t.Errorf("want Most fix rounds, a wide Spec checks, Vendor availability, got %d, %d, %d", hard, spec, vendors)
+	}
+}
+
 // A chart is drawn 720 units wide with 10 unit text, so in one grid column its
 // labels are too small to read: each section holding one spans the grid. The
 // burndown in Progress has larger text instead (TestReportBurndownChart).
