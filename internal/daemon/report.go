@@ -126,7 +126,18 @@ func (d *Daemon) rewriteReport(ctx context.Context, project string) error {
 			runs = append(runs, rec)
 		}
 	}
-	r := relayreport.Build(project, "", "", stats, items, runs, d.cfg.Clock.Now())
+	now := d.cfg.Clock.Now()
+	r := relayreport.Build(project, "", "", stats, items, runs, now)
+	// The burndown is extra: a failed log call leaves the report without it.
+	log, err := d.runs.deps.Slicer.StatusLog(ctx, p.Path, now.AddDate(0, 0, -14))
+	if ctx.Err() != nil {
+		return ctx.Err() // a shutdown, not a failed log: keep the old report
+	}
+	if err != nil {
+		fmt.Fprintf(d.runs.reports.log, "relay report %s burndown: %v\n", project, err)
+	} else {
+		relayreport.AddBurndown(&r, items, relayreport.Target(r), log, now)
+	}
 	dir := relayreport.Dir(d.cfg.Paths.Dir, project)
 	_, err = os.Stat(filepath.Join(dir, "relay-report.html"))
 	html := err == nil

@@ -24,6 +24,7 @@ table.stuck{table-layout:auto}.stuck .fit{white-space:nowrap;overflow-wrap:norma
 .label{color:var(--teal);letter-spacing:.14em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
 ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:var(--gold);overflow-wrap:anywhere}
 svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10px}.axis{stroke:var(--surface2)}
+#burndown{overflow:visible}#burndown text{font-size:22px}
 .brand{display:flex;align-items:center;gap:10px}.brand-logo{width:auto;height:28px;display:inline-block;flex:none}
 .p0{fill:var(--p0);background:var(--p0)}.p1{fill:var(--p1);background:var(--p1)}.p2{fill:var(--p2);background:var(--p2)}.p3{fill:var(--p3);background:var(--p3)}
 .p4{fill:var(--p4);background:var(--p4)}.p5{fill:var(--p5);background:var(--p5)}.p6{fill:var(--p6);background:var(--p6)}.p7{fill:var(--p7);background:var(--p7)}
@@ -47,7 +48,7 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10
 <section><h2>Progress</h2>{{range .Report.Rows}}{{if eq .kind "progress"}}
 <div class="number">{{.done}} / {{.scope}}</div><progress max="100" value="{{.percent}}"></progress>
 <p>{{percent .percent}}% done. {{.open}} open; {{.retired}} retired.</p><small>Done divided by done plus open. Retired slices are shown separately.</small>{{end}}
-{{if and (eq .kind "release") .target}}<div class="ring" style="background:conic-gradient(var(--teal) {{.percent}}%,var(--surface2) 0)"><span class="number">{{percent .percent}}%</span></div><p>Target {{.release}}: {{.done}} of {{.scope}} done.</p><small>Target release done divided by done plus open.</small>{{end}}{{end}}</section>
+{{if and (eq .kind "release") .target}}<div class="ring" style="background:conic-gradient(var(--teal) {{.percent}}%,var(--surface2) 0)"><span class="number">{{percent .percent}}%</span></div><p>Target {{.release}}: {{.done}} of {{.scope}} done.</p><small>Target release done divided by done plus open.</small>{{end}}{{end}}{{with .Burndown}}<p>Open slices of {{$.Target}} at the end of each day (UTC):</p>{{.}}<p>Counted back from today: slices whose release target is {{$.Target}} now.</p>{{end}}</section>
 <section><h2>Slices by release</h2><table><thead><tr><th>Release</th><th>Done / scope</th><th>Retired</th></tr></thead><tbody>
 {{range .Report.Rows}}{{if eq .kind "release"}}<tr><td>{{if .release}}{{.release}}{{else}}Unassigned{{end}}{{if .target}} (target){{end}}</td><td>{{.done}} / {{.scope}}<br>{{percent .percent}}%</td><td>{{.retired}}</td></tr>{{end}}{{end}}
 </tbody></table><p>Scope is done plus open. Retired slices do not enter the percentage.</p></section>

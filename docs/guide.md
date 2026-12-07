@@ -1478,7 +1478,16 @@ else What's left shows the count of open target slices by state and the first
 10 rows, and the data file keeps every row (*proposed*, S1498).
 Empty vendor and fallback sections say that there are no failure windows or
 fallbacks. Partial run-store read errors go to the command's stderr both when
-it writes and when it serves; readable records still appear in the report.
+it writes and when it serves; readable records still appear in the report. Also
+*proposed* (S1504; adj 1034): `burndown` rows hold the target release's open
+slices at the end of each of the last 14 UTC days, and the slices done that
+day. They are counted back from today's open count with the done, added and
+retired events of `slicer log`, over the slices whose release target is the
+target now, and the page draws them under the ring, below a line that says
+what the bars count, each bar titled with its day, open and done. With no
+target release there are no rows and no chart. A failed `slicer log` call
+leaves them out; the command names the error on stderr and the daemon in its
+log.
 
 The page is a self-contained static file with no network resources; it embeds
 no copy of the rows, since `relay-report.json` beside it holds them

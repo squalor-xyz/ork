@@ -104,5 +104,13 @@ func (a *App) buildReport(ctx context.Context, identity, root, since, release st
 			runs = append(runs, rec)
 		}
 	}
-	return relayreport.Build(identity, since, release, stats, items, runs, now), nil
+	r := relayreport.Build(identity, since, release, stats, items, runs, now)
+	// The burndown is extra: a failed log call leaves the report without it.
+	log, err := client.StatusLog(ctx, root, now.AddDate(0, 0, -14))
+	if err != nil {
+		fmt.Fprintf(warnings, "relay report burndown: %v\n", err)
+	} else {
+		relayreport.AddBurndown(&r, items, relayreport.Target(r), log, now)
+	}
+	return r, nil
 }

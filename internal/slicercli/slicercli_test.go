@@ -81,6 +81,28 @@ func TestLastSectionWrite(t *testing.T) {
 	}
 }
 
+func TestStatusLog(t *testing.T) {
+	args := []string{"log", "--action", "status", "--action", "add", "--action", "retire", "--since", "2026-11-23T12:00:00Z", "--limit", "100000", "--json", "--lean", "--root", root}
+	// The same instant in another zone: slicer gets it in UTC.
+	since := time.Date(2026, 11, 23, 7, 0, 0, 0, time.FixedZone("EST", -5*60*60))
+	c, _ := client(t, clitest.Route{Tool: "slicer", Args: args, Stdout: `[{"when":"2026-12-07T01:00:00Z","item":"S10","action":"status","from":"started","to":"done"}]`})
+	got, err := c.StatusLog(context.Background(), root, since)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []LogEntry{{When: "2026-12-07T01:00:00Z", Item: "S10", Action: "status", To: "done"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("entries = %+v, want %+v", got, want)
+	}
+
+	c, _ = client(t, clitest.Route{Tool: "slicer", Args: args, Stdout: `{"error":{"code":"not_found","message":"missing"}}`, Exit: 2})
+	got, err = c.StatusLog(context.Background(), root, since)
+	var tool *clirun.ToolError
+	if !errors.As(err, &tool) || tool.Code != "not_found" || got != nil {
+		t.Fatalf("failed log = %+v, %v", got, err)
+	}
+}
+
 func recorded(name string) string {
 	return filepath.Join("..", "..", "testdata", "cli", "slicer", name)
 }

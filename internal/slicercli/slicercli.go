@@ -241,6 +241,16 @@ func (c Client) LastSectionWrite(ctx context.Context, root, id, section string) 
 	return time.Time{}, false, nil
 }
 
+// StatusLog returns the status, add and retire entries of every item at or
+// after since (S1504).
+func (c Client) StatusLog(ctx context.Context, root string, since time.Time) ([]LogEntry, error) {
+	var entries []LogEntry
+	if err := clirun.RunJSON(ctx, c.call("log", "--action", "status", "--action", "add", "--action", "retire", "--since", since.UTC().Format(time.RFC3339), "--limit", "100000", "--json", "--lean", "--root", root), &entries); err != nil {
+		return nil, err
+	}
+	return entries, nil
+}
+
 // RelayStats reads slicer's aggregate statistics, without caching or computing.
 func (c Client) RelayStats(ctx context.Context, root, since string) (*RelayStats, error) {
 	args := []string{"relay-run", "stats", "--json"}

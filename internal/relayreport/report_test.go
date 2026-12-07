@@ -1014,8 +1014,55 @@ func TestReportFallbackMeters(t *testing.T) {
 	}
 }
 
+func TestReportBurndownChart(t *testing.T) {
+	items := burndownItems()
+	r := Build("p", "", "v1.4", &slicercli.RelayReportStats{}, items, nil, burndownClock)
+	const label = `role="img" aria-label="Open slices of v1.4 at the end of each day">`
+	for name, s := range chartSections(t, r, "Progress") {
+		if strings.Contains(s, "<svg") || strings.Contains(s, "Open slices of") || strings.Contains(s, "Counted back") {
+			t.Errorf("%s: chart without burndown rows: %s", name, s)
+		}
+	}
+
+	AddBurndown(&r, items, "v1.4", burndownLog(), burndownClock)
+	var want []string
+	for _, day := range []string{"11-24", "11-25", "11-26", "11-27", "11-28", "11-29", "11-30", "12-01", "12-02", "12-03", "12-04"} {
+		want = append(want, "p0 "+day+": 7 open, 0 done")
+	}
+	want = append(want, "p0 12-05: 8 open, 0 done", "p0 12-06: 6 open, 1 done", "p0 12-07: 5 open, 1 done")
+	for name, s := range chartSections(t, r, "Progress") {
+		if n := strings.Count(s, "<svg"); n != 1 || !strings.Contains(s, label) {
+			t.Errorf("%s: section has %d svg, want the one burndown chart: %s", name, n, s)
+		}
+		if got := barParts(s); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: bar parts = %q, want %q", name, got, want)
+		}
+		ring := strings.Index(s, `<div class="ring"`)
+		chart := strings.Index(s, "<svg")
+		note := strings.Index(s, "Counted back from today: slices whose release target is v1.4 now.")
+		if ring < 0 || chart < ring || note < chart {
+			t.Errorf("%s: want ring, chart, note in order, got %d, %d, %d", name, ring, chart, note)
+		}
+		// A visible line says what the bars count. Its bottom margin also holds
+		// the total over the tallest bar, which overflows the top of the chart.
+		if title := `<p>Open slices of v1.4 at the end of each day (UTC):</p><svg id="burndown" `; !strings.Contains(s, title) {
+			t.Errorf("%s: no title right above the chart: %s", name, s)
+		}
+	}
+	// The Progress section is one grid column wide, so the chart takes the
+	// text size of a narrow chart.
+	b, err := StaticPage(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rule := "#burndown{overflow:visible}#burndown text{font-size:22px}"; !strings.Contains(string(b), rule) {
+		t.Errorf("page lacks %q", rule)
+	}
+}
+
 // A chart is drawn 720 units wide with 10 unit text, so in one grid column its
-// labels are too small to read: each section holding one spans the grid.
+// labels are too small to read: each section holding one spans the grid. The
+// burndown in Progress has larger text instead (TestReportBurndownChart).
 func TestReportChartSectionsAreWide(t *testing.T) {
 	for name, page := range relayPages(t) {
 		for _, heading := range []string{"Rounds per run", "Runs per day", "Local trial"} {

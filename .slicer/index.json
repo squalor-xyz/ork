@@ -69471,13 +69471,28 @@
       "id": "S1504",
       "title": "Release burndown on the relay report, counted back from slicer log",
       "short_title": "Release burndown on the relay report, counted back from slicer log",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1497",
         "S1498"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8e82176f-89aa-42b2-b4a8-ef0a5a39c3f7",
+          "kind": "",
+          "text": "**2026-12-07** — The relay report now carries 14 burndown rows for the target release, counted back from slicer log, and draws them under the ring as a titled bar chart with its note; the full suite, vet, gofmt and slicer check pass.",
+          "created_at": "2026-12-07T21:30:03Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -69495,7 +69510,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -75,6 +76,93 @@ func TestDaemonReportIncludesRunRows(t *testing.T) {
 			}
 			t.Fatal("missing cloud trial")
 		})
+	}
+}
+
+// The daemon's report holds the burndown rows too, and a failed slicer log
+// leaves them out and goes to the daemon's log (S1504).
+func TestDaemonReportBurndown(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		exit       int
+		days       int
+	}{
+		{"log", `[]`, 0, 14},
+		{"failed", `{"error":{"code":"not_found","message":"no history"}}`, 2, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, _, p := reportDaemon(t)
+			d.cfg.Clock = &fakeClock{}
+			var log bytes.Buffer
+			d.runs.reports.log = &log
+			fake := clitest.Install(t,
+				clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, Stdout: reportStats(1)},
+				clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: reportList},
+				clitest.Route{Tool: "slicer", Args: []string{"log"}, Prefix: true, Stdout: tc.body, Exit: tc.exit})
+			d.runs.deps.Slicer.Bin = fake.Bin("slicer")
+			if err := d.rewriteReport(context.Background(), "p"); err != nil {
+				t.Fatal(err)
+			}
+			r := reportFile(t, filepath.Join(relayreport.Dir(d.cfg.Paths.Dir, "p"), "relay-report.json"))
+			days := 0
+			for _, row := range r.Rows {
+				if row["kind"] == "burndown" {
+					days++
+				}
+			}
+			if days != tc.days {
+				t.Fatalf("%d burndown rows, want %d (log %q)", days, tc.days, log.String())
+			}
+			var args []string
+			for _, call := range fake.CallsTo("slicer") {
+				if call.Args[0] == "log" {
+					args = call.Args
+				}
+			}
+			since := d.cfg.Clock.Now().AddDate(0, 0, -14).UTC().Format(time.RFC3339)
+			want := []string{"log", "--action", "status", "--action", "add", "--action", "retire", "--since", since, "--limit", "100000", "--json", "--lean", "--root", p.Path}
+			if !reflect.DeepEqual(args, want) {
+				t.Errorf("log call = %q, want %q", args, want)
+			}
+			if tc.exit == 0 {
+				if log.Len() != 0 {
+					t.Errorf("log = %q", log.String())
+				}
+				return
+			}
+			if got := log.String(); !strings.HasPrefix(got, "relay report p burndown: ") || !strings.Contains(got, "no history") {
+				t.Errorf("log = %q", got)
+			}
+		})
+	}
+}
+
+// cancelingClock cancels as it is read, which rewriteReport does between the
+// list call and the log call.
+type cancelingClock struct {
+	*fakeClock
+	cancel context.CancelFunc
+}
+
+func (c cancelingClock) Now() time.Time { c.cancel(); return c.fakeClock.Now() }
+
+// A shutdown during the log call is not a failed log: the old report stays and
+// nothing is logged (S1504).
+func TestDaemonReportBurndownShutdown(t *testing.T) {
+	d, _, _ := reportDaemon(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	d.cfg.Clock = cancelingClock{fakeClock: &fakeClock{}, cancel: cancel}
+	var log bytes.Buffer
+	d.runs.reports.log = &log
+	if err := d.rewriteReport(ctx, "p"); !errors.Is(err, context.Canceled) {
+		t.Errorf("rewrite = %v, want context.Canceled", err)
+	}
+	if _, err := os.Stat(filepath.Join(relayreport.Dir(d.cfg.Paths.Dir, "p"), "relay-report.json")); !os.IsNotExist(err) {
+		t.Errorf("report written after cancel: %v", err)
+	}
+	if log.Len() != 0 {
+		t.Errorf("log = %q", log.String())
 	}
 }
 

@@ -289,6 +289,8 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-run-stats-empty.json")},
 		// The relay report reads the list when a run stops or lands (S978).
 		clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "list-all.json")},
+		// and slicer's history, for the burndown (S1504).
+		clitest.Route{Tool: "slicer", Args: []string{"log", "--action", "status"}, Prefix: true, Stdout: "[]"},
 		clitest.Route{Tool: "git", Prefix: true},
 	}...)...)
 	lastFake = fake
@@ -3136,8 +3138,12 @@ func TestWithoutRelayReportReads(t *testing.T) {
 		{Tool: "slicer", Args: []string{"list", "--json", "--lean"}},
 		{Tool: "slicer", Args: []string{"list", "--all", "--lean"}},
 		{Tool: "slicer", Args: []string{"list", "--all", "--json"}},
+		{Tool: "adj", Args: []string{"log", "--action", "status"}},
+		{Tool: "slicer", Args: []string{"log", "--action"}},
+		{Tool: "slicer", Args: []string{"log", "--item", "S1", "--action", "edit"}},
+		{Tool: "slicer", Args: []string{"log", "--action", "edit"}},
 	}
-	calls := append([]clitest.Call{{Tool: "slicer", Args: []string{"relay-run", "stats"}}}, keep...)
+	calls := append([]clitest.Call{{Tool: "slicer", Args: []string{"log", "--action", "status", "--action", "add"}}, {Tool: "slicer", Args: []string{"relay-run", "stats"}}}, keep...)
 	calls = append(calls, clitest.Call{Tool: "slicer", Args: []string{"relay-run", "stats", "--json", "--root", "project"}})
 	calls = append(calls,
 		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}},
@@ -3155,6 +3161,10 @@ func withoutRelayReportReads(calls []clitest.Call) []clitest.Call {
 			continue
 		}
 		if call.Tool == "slicer" && len(call.Args) >= 4 && slices.Equal(call.Args[:4], []string{"list", "--all", "--json", "--lean"}) {
+			continue
+		}
+		// The burndown's log read (S1504).
+		if call.Tool == "slicer" && len(call.Args) >= 3 && slices.Equal(call.Args[:3], []string{"log", "--action", "status"}) {
 			continue
 		}
 		kept = append(kept, call)

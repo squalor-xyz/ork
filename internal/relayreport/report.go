@@ -246,6 +246,7 @@ type reportRunRow struct {
 	FirstReviewN                          int     `json:"first_review_n"`
 	Day                                   string
 	Committed, Other                      int
+	Open, Done                            int
 }
 
 // liveRow is the typed template view of the flat rows AddLive adds (S892).
@@ -404,6 +405,23 @@ func runsPerDayChart(rows []reportRunRow) (barChart, error) {
 	return chart, nil
 }
 
+// burndownChart draws the open count of each burndown row, in row order, each
+// bar titled with its day, open and done (S1504). With no rows there is none.
+func burndownChart(release string, rows []reportRunRow) template.HTML {
+	if len(rows) == 0 {
+		return ""
+	}
+	chart := barChart{ID: "burndown", Label: "Open slices of " + release + " at the end of each day"}
+	var open []int
+	for _, row := range rows {
+		chart.Days = append(chart.Days, row.Day)
+		open = append(open, row.Open)
+		chart.Titles = append(chart.Titles, fmt.Sprintf("%s: %d open, %d done", barDay(row.Day), row.Open, row.Done))
+	}
+	chart.Series = []barSeries{{Name: "open", Fill: 0, Values: open}}
+	return chart.SVG()
+}
+
 // roundsChart draws one bar for each rounds row, in row order.
 func roundsChart(rows []reportRunRow) barChart {
 	var labels []string
@@ -437,17 +455,14 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 	}
 	// The page shows the hardest slices; the data file keeps every hard row.
 	var hard []map[string]any
-	var left, outage, trial, rounds, days []reportRunRow
+	var left, outage, trial, rounds, days, burndown []reportRunRow
 	var axis, fallback *reportRunRow
 	var paths []fallbackPath
 	var vendors []string
-	var target string
+	target := Target(r)
 	for _, row := range r.Rows {
 		if row["kind"] == "hard" && len(hard) < pageHardRows {
 			hard = append(hard, row)
-		}
-		if row["kind"] == "release" && row["target"] == true {
-			target, _ = row["release"].(string)
 		}
 	}
 	// Decode only the run-derived rows the switch reads, the way liveView
@@ -456,7 +471,7 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 	var picked []map[string]any
 	for _, row := range r.Rows {
 		switch row["kind"] {
-		case "left", "outage", "trial", "outage_axis", "fallback", "rounds", "day":
+		case "left", "outage", "trial", "outage_axis", "fallback", "rounds", "day", "burndown":
 			picked = append(picked, row)
 		}
 	}
@@ -480,6 +495,8 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 			rounds = append(rounds, row)
 		case "day":
 			days = append(days, row)
+		case "burndown":
+			burndown = append(burndown, row)
 		case "outage_axis":
 			axis = &row
 			if err := json.Unmarshal([]byte(row.Vendors), &vendors); err != nil {
@@ -540,12 +557,12 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 		Logo                template.HTML
 		Series              []string
 
-		RunsPerDay, RunsPerDayLegend, RoundsChart, TrialOK, TrialLanded, FallbackMeters template.HTML
+		RunsPerDay, RunsPerDayLegend, RoundsChart, TrialOK, TrialLanded, FallbackMeters, Burndown template.HTML
 	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, axis, fallback, vendors, target, lv, brandLogo, dashboardSeries,
 		perDay.SVG(), perDay.legend(), roundsChart(rounds).SVG(),
 		trialChart("trial-ok", "OK share of implementer attempts", "OK", trial, func(row reportRunRow) float64 { return row.OKPct }),
 		trialChart("trial-landed", "Landed share of runs", "landed", trial, func(row reportRunRow) float64 { return reportPercent(row.Landed, row.Runs) }),
-		meterRows(meters)}
+		meterRows(meters), burndownChart(target, burndown)}
 	var out bytes.Buffer
 	if err := tmpl.Execute(&out, view); err != nil {
 		return nil, err

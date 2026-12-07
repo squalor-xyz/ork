@@ -15,6 +15,7 @@ type LogEntry struct {
 	When   string `json:"when"`
 	Item   string `json:"item"`
 	Action string `json:"action"`
+	To     string `json:"to,omitempty"` // the new status of a status, add or retire entry
 	Note   string `json:"note"`
 	By     string `json:"by"`
 }

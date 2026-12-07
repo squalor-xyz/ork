@@ -36,7 +36,8 @@ type barSeries struct {
 // page with no script (S1497; adj 1033). Days are consecutive YYYY-MM-DD,
 // oldest first; Categories, when set, are the slots instead (S1501). The series
 // stack from the first one up. Height 0 is barChartH. Suffix follows the value
-// in each title and total.
+// in each title and total. Titles, when set, holds one title for each slot,
+// used for every part of its bar (S1504).
 type barChart struct {
 	ID, Label  string
 	Days       []string
@@ -44,14 +45,16 @@ type barChart struct {
 	Series     []barSeries
 	Height     int
 	Suffix     string
+	Titles     []string
 }
 
 // SVG is the chart as one svg element. The y axis says 0 and the tallest slot's
-// total, each part of a bar is titled "NAME: N, SLOT" and the total is over
-// the bar; a slot with no value draws nothing and keeps its place. SLOT is the
-// category, or the MM-DD of the day. Every category is written under the plot;
-// of the days, the first, the last and each Monday 3 or more days from another
-// label are. The page CSS sizes the text. Every caller string is escaped.
+// total, each part of a bar is titled "NAME: N, SLOT" (or as Titles says) and
+// the total is over the bar; a slot with no value draws nothing and keeps its
+// place. SLOT is the category, or the MM-DD of the day. Every category is
+// written under the plot; of the days, the first, the last and each Monday 3 or
+// more days from another label are. The page CSS sizes the text. Every caller
+// string is escaped.
 func (c barChart) SVG() template.HTML {
 	height := cmp.Or(c.Height, barChartH)
 	bottom := height - barAxisH
@@ -94,6 +97,9 @@ func (c barChart) SVG() template.HTML {
 			y -= h
 			total += n
 			title := fmt.Sprintf("%s: %d%s, %s", barName(s.Name), n, c.Suffix, slot)
+			if len(c.Titles) > 0 {
+				title = c.Titles[i]
+			}
 			fmt.Fprintf(&b, `<rect class="p%d" x="%s" y="%s" width="%s" height="%s"><title>%s</title></rect>`,
 				s.Fill, barUnits(x+(step-width)/2), barUnits(y), barUnits(width), barUnits(h), template.HTMLEscapeString(title))
 		}

@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
@@ -79,7 +80,65 @@ func TestStatsReportReadsRunStore(t *testing.T) {
 	}
 }
 
+// reportLog is the slicer log call of a report built at reportClock, with no
+// reply set.
+func reportLog() clitest.Route {
+	return clitest.Route{Tool: "slicer", Args: []string{"log", "--action", "status", "--action", "add", "--action", "retire", "--since", "2026-11-19T12:00:00Z", "--limit", "100000", "--json", "--lean", "--root", "/projects/stats"}}
+}
+
+func TestBuildReportBurndown(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		exit       int
+		days       int
+	}{
+		{"log", `[{"when":"2026-12-02T09:00:00Z","item":"S863","action":"add","to":"open"}]`, 0, 14},
+		{"failed", `{"error":{"code":"not_found","message":"no history"}}`, 2, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("XDG_STATE_HOME", t.TempDir())
+			log := reportLog()
+			log.Stdout, log.Exit = tc.body, tc.exit
+			app := reportAppLog(t, "", log)
+			var warnings strings.Builder
+			r, err := app.buildReport(context.Background(), "p", "/projects/stats", "", "", &warnings)
+			if err != nil {
+				t.Fatal(err)
+			}
+			open := map[string]any{}
+			for _, row := range r.Rows {
+				if row["kind"] == "burndown" {
+					open[row["day"].(string)] = row["open"]
+				}
+			}
+			if len(open) != tc.days {
+				t.Fatalf("%d burndown rows, want %d (warnings %q)", len(open), tc.days, warnings.String())
+			}
+			if tc.exit != 0 {
+				if got := warnings.String(); !strings.HasPrefix(got, "relay report burndown: ") || !strings.Contains(got, "no history") {
+					t.Errorf("warnings = %q", got)
+				}
+				return
+			}
+			if warnings.Len() != 0 {
+				t.Errorf("warnings = %q", warnings.String())
+			}
+			if open["2026-12-03"] != 18 || open["2026-12-02"] != 18 || open["2026-12-01"] != 17 {
+				t.Errorf("open = %v", open)
+			}
+		})
+	}
+}
+
 func reportApp(t *testing.T, since string) *App {
+	t.Helper()
+	log := reportLog()
+	log.Stdout = "[]"
+	return reportAppLog(t, since, log)
+}
+
+// reportAppLog is reportApp with log as the reply of slicer log.
+func reportAppLog(t *testing.T, since string, log clitest.Route) *App {
 	t.Helper()
 	app := statsApp(t, "relay-run-stats-per-run.json", since)
 	args := []string{"relay-run", "stats", "--json"}
@@ -89,7 +148,8 @@ func reportApp(t *testing.T, since string) *App {
 	args = append(args, "--root", "/projects/stats")
 	fake := clitest.Install(t,
 		clitest.Route{Tool: "slicer", Args: args, File: recordedSlicer("relay-run-stats-per-run.json")},
-		clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", "/projects/stats"}, File: recordedSlicer("list-all.json")})
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", "/projects/stats"}, File: recordedSlicer("list-all.json")},
+		log)
 	app.Tools.Slicer = fake.Bin("slicer")
 	app.Now = func() time.Time { return reportClock }
 	return app
