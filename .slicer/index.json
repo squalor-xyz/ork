@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1471,
+  "next_id": 1472,
   "preamble": "",
   "passes": [
     {
@@ -54101,7 +54101,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3ca6ec3b-bf96-4819-9a03-e29503862271",
+          "kind": "",
+          "text": "**2026-12-07** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-07T02:11:43Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -54342,7 +54357,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6e52e861-6c04-4abc-b9b6-7b1265572058",
+          "kind": "",
+          "text": "**2026-12-07** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-07T02:15:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -68081,6 +68111,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1679183b",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1471",
+      "title": "list a Command reply sequences line only when the slice's Implement adds or changes a call to that command, not when only its Check or its prose names it",
+      "short_title": "list a Command reply sequences line only when the slice's Implement adds or changes a call to that command, not when only its Check or its prose names it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1071",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-056c756f",
         "pass": "v1.4",
         "group": "",
         "reason": "",
