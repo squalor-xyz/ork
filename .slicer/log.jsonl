@@ -14014,3 +14014,5 @@
 {"when": "2026-12-07T04:58:27Z", "item": "S1480", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T05:12:48Z", "item": "S1481", "action": "add", "from": "", "to": "open", "note": "fail a Check whose go test -run subtest pattern selects no subtest"}
 {"when": "2026-12-07T05:12:48Z", "item": "S1481", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T05:17:12Z", "item": "S1482", "action": "add", "from": "", "to": "open", "note": "cap \"Files changed after the spec\" to commit ids and short subjects of commits that touch the passages the slice names, or to the newest few with a count"}
+{"when": "2026-12-07T05:17:13Z", "item": "S1482", "action": "promote", "from": "", "to": "", "note": ""}
