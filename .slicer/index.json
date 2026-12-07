@@ -54368,7 +54368,7 @@
       "id": "S1071",
       "title": "the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role",
       "short_title": "the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -54378,6 +54378,34 @@
           "text": "**2026-12-07** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-07T02:15:01Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f25498d5-49ec-4b91-926f-2e89f990b01a",
+          "kind": "",
+          "text": "**2026-12-07** — Human checks at approval (S1071):\n- later: After landing and a daemon rebuild, look at the report of the first claude reviewer or gate whose brief lists a quoted joined -run command as runnable. It should name no denial of that command. A denial means the vendor CLI refuses what ork's matchers allow, and adj 1027 needs another look.",
+          "created_at": "2026-12-07T03:09:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "34fa7e0a-fc4c-4df8-8848-b8ff40bc3b54",
+          "kind": "",
+          "text": "**2026-12-07** — Role briefs, including the Base overlays intro, the UI pass Test run patterns text and the gate prompt now deny only an unquoted pipe in a go test -run pattern; briefs and the gate prompt say a listed quoted Check command runs as listed (S1071, adj 1027); full suite, vet and gofmt green.",
+          "created_at": "2026-12-07T03:09:00Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -54404,7 +54432,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

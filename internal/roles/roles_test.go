@@ -534,14 +534,17 @@ func runLinesHoldNoPipe(t *testing.T, name, text string) {
 	}
 }
 
-// S571: the gate runs a focused test as one command per test, because a pipe in
-// a -run pattern makes a compound command that the read-only allowlist denies.
+// S571: the gate runs a focused test as one command per test, because an
+// unquoted pipe in a -run pattern makes a compound command that the read-only
+// allowlist denies. A listed quoted Check command runs as listed (S1071).
 func TestGatePromptSaysOneTestPerCommand(t *testing.T) {
 	g := prompts(t)["gate"]
 	for _, want := range []string{
 		"one test per command",
 		"-run NAME PKG",
-		"a pipe makes a compound command that the read-only allowlist denies",
+		"Never join test names in a `-run` pattern you write",
+		"an unquoted pipe makes a compound command that the read-only allowlist denies",
+		"Check command the brief lists with the pattern in quotes runs as listed",
 	} {
 		if !has(g, want) {
 			t.Errorf("gate does not say %q", want)

@@ -1485,7 +1485,8 @@ func TestBaseOverlayBuildFailureReplacesCommand(t *testing.T) {
 	if !strings.Contains(entries[0], baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")) {
 		t.Errorf("first entry lost command: %s", entries[0])
 	}
-	for _, want := range []string{"reverted to the base version", "reverted too", "-run NAME", "one test per command"} {
+	// S1071, adj 1027: the intro denies only an unquoted pipe.
+	for _, want := range []string{"reverted to the base version", "reverted too", "-run NAME", "one test per command", "never join test names in one `-run` pattern you write: an unquoted pipe makes the command compound"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("intro lacks %q: %s", want, body)
 		}
