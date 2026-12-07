@@ -533,9 +533,10 @@ type dashModelRow struct {
 
 // dashDayRow is one dash_day or dash_landed_day row, or a sum of them per
 // day: one line of the Trends no-script table (S1210, *proposed*; adj 946).
-// Cost is "$N.NN", or "not reported" when no step of the day reported a cost.
+// A sum has no Project and no Vendor. Cost is "$N.NN", or "not reported" when
+// no step of the day reported a cost.
 type dashDayRow struct {
-	Day                           string
+	Day, Project, Vendor          string
 	Landed, Steps, Failed, Tokens int
 	CostUSD                       float64 `json:"cost_usd"`
 
@@ -588,6 +589,15 @@ type dashboardView struct {
 	// and Generated is its time, "YYYY-MM-DD HH:MM ZONE".
 	RecordsShown int
 	Generated    string
+
+	// The static page's Trends charts and the legends of the stacked ones
+	// (S1497), drawn by trendCharts from dayRows, the dash_day and
+	// dash_landed_day rows as decoded, with the project fills of projectOrder.
+	LandedChart, LandedLegend template.HTML
+	StepsChart, StepsLegend   template.HTML
+	FailedChart               template.HTML
+	dayRows                   []dashDayRow
+	projectOrder              []string
 }
 
 const (
@@ -622,10 +632,14 @@ func DashboardPage(r Report, live bool) ([]byte, error) {
 // copies (S1496; adj 1033). It has no script, no data and no reload, so it is
 // the size of what it draws: the sections of DashboardPage as that page shows
 // them without JavaScript, the newest dashboardStaticRuns runs and the newest
-// dashboardStaticDays days of Trends, and the time of r's totals.
+// dashboardStaticDays days of Trends, and the time of r's totals. Trends also
+// has the charts of trendCharts (S1497).
 func DashboardStaticPage(r Report) ([]byte, error) {
 	view, err := dashboardViewOf(r, false)
 	if err != nil {
+		return nil, err
+	}
+	if err := view.trendCharts(); err != nil {
 		return nil, err
 	}
 	view.Records = view.Records[:min(len(view.Records), dashboardStaticRuns)]
@@ -745,8 +759,9 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 		view.Idle = len(view.Projects) - len(shown)
 		view.Projects = shown
 	}
+	view.projectOrder = dashboardProjectOrder(hours, dayRows)
 	if len(hours) > 0 {
-		if err := view.chart(hours, dashboardProjectOrder(hours, dayRows)); err != nil {
+		if err := view.chart(hours, view.projectOrder); err != nil {
 			return view, err
 		}
 	}
@@ -832,6 +847,7 @@ func (v *dashboardView) days(raw []map[string]any) error {
 	if err := json.Unmarshal(data, &rows); err != nil {
 		return err
 	}
+	v.dayRows = rows
 	sums := map[string]*dashDayRow{}
 	for _, row := range rows {
 		s := sums[row.Day]
@@ -856,6 +872,72 @@ func (v *dashboardView) days(raw []map[string]any) error {
 		}
 		v.Days = append(v.Days, *s)
 	}
+	return nil
+}
+
+// trendCharts sets the static page's Trends charts (S1497; adj 946, 947,
+// 1033): landings by project, role steps by vendor and failed role steps over
+// dashboardStaticDays calendar days that end at LastDay, a day with no row
+// left at zero. A project has the fill of its place in projectOrder, as in
+// Landings by hour, and a vendor the fill of its place among all the history's
+// vendors in name order, as the script has it. A name with nothing in those
+// days is not a series.
+func (v *dashboardView) trendCharts() error {
+	if v.LastDay == "" {
+		return nil
+	}
+	last, err := time.Parse(time.DateOnly, v.LastDay)
+	if err != nil {
+		return fmt.Errorf("dashboard day %q: %w", v.LastDay, err)
+	}
+	days := make([]string, dashboardStaticDays)
+	index := map[string]int{}
+	for i := range days {
+		days[i] = last.AddDate(0, 0, i+1-len(days)).Format(time.DateOnly)
+		index[days[i]] = i
+	}
+	landed, steps := map[string][]int{}, map[string][]int{}
+	failed := make([]int, len(days))
+	add := func(sums map[string][]int, name string, i, n int) {
+		if n == 0 {
+			return
+		}
+		if sums[name] == nil {
+			sums[name] = make([]int, len(days))
+		}
+		sums[name][i] += n
+	}
+	var vendors []string
+	for _, row := range v.dayRows {
+		// Only a dash_day row has steps and a vendor.
+		if row.Steps > 0 && !slices.Contains(vendors, row.Vendor) {
+			vendors = append(vendors, row.Vendor)
+		}
+		i, ok := index[row.Day]
+		if !ok {
+			continue
+		}
+		add(landed, row.Project, i, row.Landed)
+		add(steps, row.Vendor, i, row.Steps)
+		failed[i] += row.Failed
+	}
+	slices.Sort(vendors)
+	series := func(names []string, sums map[string][]int) []barSeries {
+		var out []barSeries
+		for i, name := range names {
+			if sums[name] != nil {
+				out = append(out, barSeries{Name: name, Fill: i % dashboardPalette, Values: sums[name]})
+			}
+		}
+		return out
+	}
+	byProject := barChart{ID: "trend-landed", Label: "Landings per day, by project", Days: days, Series: series(v.projectOrder, landed)}
+	byVendor := barChart{ID: "trend-steps", Label: "Role steps per day, by vendor", Days: days, Series: series(vendors, steps)}
+	// Fill 1, as the script draws the failed steps.
+	failures := barChart{ID: "trend-failed", Label: "Failed role steps per day", Days: days, Series: []barSeries{{Name: "failed", Fill: 1, Values: failed}}}
+	v.LandedChart, v.LandedLegend = byProject.SVG(), byProject.legend()
+	v.StepsChart, v.StepsLegend = byVendor.SVG(), byVendor.legend()
+	v.FailedChart = failures.SVG()
 	return nil
 }
 

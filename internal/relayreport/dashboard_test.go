@@ -1189,6 +1189,194 @@ func TestDashboardStaticPageNewestDays(t *testing.T) {
 	}
 }
 
+// staticTrends returns the Trends section of a static page and each of its
+// charts by aria-label (S1497).
+func staticTrends(t *testing.T, page string) (string, map[string]string) {
+	t.Helper()
+	section := pageSection(t, page, "<h2>Trends</h2>")
+	charts := map[string]string{}
+	for _, m := range regexp.MustCompile(`(?s)<svg [^>]*aria-label="([^"]*)">.*?</svg>`).FindAllStringSubmatch(section, -1) {
+		charts[m[1]] = m[0]
+	}
+	return section, charts
+}
+
+// chartParts returns each bar part of svg as "CLASS TITLE".
+func chartParts(svg string) []string {
+	var parts []string
+	for _, rect := range barRects(svg) {
+		fields := strings.SplitN(rect, " ", 6)
+		parts = append(parts, fields[0]+" "+fields[5])
+	}
+	return parts
+}
+
+const (
+	landedChart = "Landings per day, by project"
+	stepsChart  = "Role steps per day, by vendor"
+	failedChart = "Failed role steps per day"
+)
+
+func TestDashboardStaticPageTrendCharts(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := staticPage(t, BuildDashboard(in, now))
+	if strings.Contains(page, "<script") {
+		t.Error("page holds a script")
+	}
+	if want := `<section class="wide" id="trends"><h2>Trends</h2>`; !strings.Contains(page, want) {
+		t.Errorf("page lacks %q", want)
+	}
+	section, charts := staticTrends(t, page)
+	if n := strings.Count(section, "<svg"); n != 3 || len(charts) != 3 {
+		t.Fatalf("trends has %d svg elements, %d named, want 3:\n%s", n, len(charts), section)
+	}
+	for label, want := range map[string][]string{
+		landedChart: {"p0 alpha: 1, 12-03", "p0 alpha: 1, 12-04", "p1 beta: 1, 12-04"},
+		stepsChart:  {"p0 claude: 1, 11-24", "p1 codex: 1, 12-03", "p0 claude: 2, 12-04", "p1 codex: 2, 12-04", "p2 grok: 1, 12-04"},
+		failedChart: {"p1 failed: 1, 12-04"},
+	} {
+		svg := charts[label]
+		if got := chartParts(svg); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: parts = %q, want %q", label, got, want)
+		}
+		// 14 days end on the last day of the history, 12-04, though the history
+		// starts 11-24.
+		for _, day := range []string{`text-anchor="start">11-21</text>`, `text-anchor="end">12-04</text>`} {
+			if !strings.Contains(svg, day) {
+				t.Errorf("%s: chart lacks %q", label, day)
+			}
+		}
+	}
+	// In order: each chart under its heading, a legend after each stacked
+	// chart, the note and then the day table.
+	last := 0
+	for _, want := range []string{
+		`<div class="label">Landings per day, by project</div><svg id="trend-landed" viewBox="0 0 720 150" role="img" aria-label="Landings per day, by project">`,
+		`</svg><p><span><span class="swatch p0"></span>alpha </span><span><span class="swatch p1"></span>beta </span></p>`,
+		`<div class="label">Role steps per day, by vendor</div><svg id="trend-steps" viewBox="0 0 720 150" role="img" aria-label="Role steps per day, by vendor">`,
+		`</svg><p><span><span class="swatch p0"></span>claude </span><span><span class="swatch p1"></span>codex </span><span><span class="swatch p2"></span>grok </span></p>`,
+		`<div class="label">Failed role steps per day</div><svg id="trend-failed" viewBox="0 0 720 150" role="img" aria-label="Failed role steps per day">`,
+		// The charts run oldest to newest, so the order is the table's (S1497).
+		"</svg>\n<p><small>Days in EST; the table is newest first.",
+		`<table id="trend-days">`,
+		`<td>2026-11-24</td><td class="num">0</td><td class="num">1</td>`,
+	} {
+		i := strings.Index(section[last:], want)
+		if i < 0 {
+			t.Errorf("trends lacks %q after offset %d:\n%s", want, last, section)
+			continue
+		}
+		last += i + len(want)
+	}
+}
+
+// With the daemon status unknown the landings are not known, and the charts of
+// the run records still draw (S1497; adj 940, 942).
+func TestDashboardStaticPageTrendChartsLiveError(t *testing.T) {
+	history, now := dashboardHistoryFixture()
+	in := DashboardInput{LiveError: "daemon: connection refused", Projects: []DashboardProject{{Name: "alpha", Cap: 2}}, Records: history.Records}
+	section, charts := staticTrends(t, staticPage(t, BuildDashboard(in, now)))
+	if want := `<div class="label">Landings per day, by project</div><p class="warn">Not known: the daemon status could not be read.</p>`; !strings.Contains(section, want) {
+		t.Errorf("trends lacks %q:\n%s", want, section)
+	}
+	if n := strings.Count(section, "<svg"); n != 2 || charts[stepsChart] == "" || charts[failedChart] == "" {
+		t.Errorf("trends has %d svg elements, want the steps and failed charts:\n%s", n, section)
+	}
+	if strings.Contains(section, "</span>alpha ") || strings.Contains(section, "</span>beta ") {
+		t.Errorf("trends has a landings legend:\n%s", section)
+	}
+	if want := `<span class="swatch p2"></span>grok `; !strings.Contains(section, want) {
+		t.Errorf("trends lacks the vendor legend entry %q", want)
+	}
+}
+
+// The charts cover the newest 14 calendar days, with a day of no step left
+// empty (S1497).
+func TestDashboardStaticPageTrendChartDays(t *testing.T) {
+	now := dashboardNow
+	var in DashboardInput
+	// One failed step on each of the last 20 days but 2 days ago.
+	for i := range 20 {
+		if i == 2 {
+			continue
+		}
+		end := now.AddDate(0, 0, -i)
+		in.Records = append(in.Records, runrec.Record{ID: fmt.Sprintf("x%02d", i), Project: "alpha", State: runrec.StateStopped, UpdatedAt: end,
+			Roles: []runrec.RoleRecord{{Role: "implementer", Round: 1, Vendor: "codex", Model: "gpt-5", Exit: "error", StartedAt: end.Add(-time.Minute), EndedAt: end}}})
+	}
+	_, charts := staticTrends(t, staticPage(t, BuildDashboard(in, now)))
+	var steps, failed []string
+	for i := 13; i >= 0; i-- {
+		if i == 2 {
+			continue
+		}
+		day := now.AddDate(0, 0, -i).Format("01-02")
+		steps = append(steps, "p0 codex: 1, "+day)
+		failed = append(failed, "p1 failed: 1, "+day)
+	}
+	if got := chartParts(charts[stepsChart]); !reflect.DeepEqual(got, steps) {
+		t.Errorf("steps parts = %q, want %q", got, steps)
+	}
+	if got := chartParts(charts[failedChart]); !reflect.DeepEqual(got, failed) {
+		t.Errorf("failed parts = %q, want %q", got, failed)
+	}
+}
+
+// A project has the same fill as in Landings by hour, and a vendor the fill of
+// its place in all the history, as on the interactive page; a name with
+// nothing in the 14 days is not in a legend (S1497).
+func TestDashboardStaticPageTrendChartFills(t *testing.T) {
+	now := dashboardNow
+	landed := func(id, project, vendor string, at time.Time) runrec.Record {
+		return runrec.Record{ID: id, Project: project, State: runrec.StateCommitted, UpdatedAt: at,
+			Roles: []runrec.RoleRecord{{Role: "implementer", Round: 1, Vendor: vendor, Exit: "ok", StartedAt: at.Add(-time.Minute), EndedAt: at}}}
+	}
+	// aaa landed before the 14 days and has only a step in them.
+	stopped := landed("x3", "aaa", "codex", now.Add(-time.Hour))
+	stopped.State = runrec.StateStopped
+	in := DashboardInput{Records: []runrec.Record{
+		landed("old", "aaa", "aider", now.AddDate(0, 0, -30)),
+		// The rows come in project order, so codex is seen before claude.
+		landed("x1", "bbb", "codex", now.Add(-time.Hour)),
+		landed("x2", "ccc", "claude", now.Add(-time.Hour)),
+		stopped,
+	}}
+	for _, name := range []string{"bbb", "ccc"} {
+		in.Projects = append(in.Projects, DashboardProject{Name: name, Runs: []source.EngineRun{{ID: "run-" + name, State: runrec.StateCommitted, UpdatedAt: now.Add(-time.Hour)}}})
+	}
+	page := staticPage(t, BuildDashboard(in, now))
+	hourly := pageSection(t, page, "<h2>Landings by hour</h2>")
+	section, charts := staticTrends(t, page)
+	for _, want := range []string{`<span class="swatch p1"></span>bbb `, `<span class="swatch p2"></span>ccc `} {
+		if !strings.Contains(hourly, want) {
+			t.Errorf("landings by hour lacks %q", want)
+		}
+		if !strings.Contains(section, want) {
+			t.Errorf("trends lacks %q", want)
+		}
+	}
+	day := now.Format("01-02")
+	if got, want := chartParts(charts[landedChart]), []string{"p1 bbb: 1, " + day, "p2 ccc: 1, " + day}; !reflect.DeepEqual(got, want) {
+		t.Errorf("landed parts = %q, want %q", got, want)
+	}
+	if got, want := chartParts(charts[stepsChart]), []string{"p1 claude: 1, " + day, "p2 codex: 2, " + day}; !reflect.DeepEqual(got, want) {
+		t.Errorf("steps parts = %q, want %q", got, want)
+	}
+	if strings.Contains(section, "</span>aaa ") || strings.Contains(section, "</span>aider ") || strings.Contains(section, "</span>none ") {
+		t.Errorf("a legend names a series with nothing drawn:\n%s", section)
+	}
+}
+
+// With no history the section says so and draws no chart (S1497).
+//
+// ork:passes-on-base
+func TestDashboardStaticPageTrendChartsNoHistory(t *testing.T) {
+	section, _ := staticTrends(t, staticPage(t, BuildDashboard(DashboardInput{}, dashboardNow)))
+	if !strings.Contains(section, "<p>No run history yet.</p>") || strings.Contains(section, "<svg") {
+		t.Errorf("trends = %s, want the no history line and no chart", section)
+	}
+}
+
 // dashboardSizeFixture is a dashboard of the size S1496 measured: 13 projects,
 // 135 run records of 5 role steps each, 10 needs and 6 vendors, with runs in
 // progress and landings in the last 24 hours.
@@ -1242,8 +1430,9 @@ func TestDashboardStaticPageSize(t *testing.T) {
 	if got := len(dashRows(r, "dash_need")); got != 10 {
 		t.Fatalf("fixture has %d dash_need rows, want 10", got)
 	}
-	if page := staticPage(t, r); len(page) >= 40000 {
-		t.Errorf("page is %d bytes, want under 40,000", len(page))
+	// The limit is adj 1037, raised from 40,000 for the Trends charts.
+	if page := staticPage(t, r); len(page) >= 100000 {
+		t.Errorf("page is %d bytes, want under 100,000", len(page))
 	}
 }
 

@@ -134,13 +134,30 @@ and project names and run ids are plain text.
 It shows, in this order: the header, the three cards, Projects, Runs in
 progress, Needs you, Landings by hour with the same SVG chart and legend,
 Roles and models (the table of all projects over the last 24 hours), Trends
-(the day table, cut to the newest 14 days), Runs, Vendor availability, and
-Usage by vendor and model. Runs holds the newest 15 runs with the columns
+(three charts, then the day table cut to the newest 14 days), Runs, Vendor
+availability, and Usage by vendor and model. Runs holds the newest 15 runs with the columns
 Project, Slice, State, Updated, Fix rounds, Gate runs and Cost; with more
 runs it says "Newest 15 of N runs.". Under the lede the header says
 "Generated YYYY-MM-DD HH:MM ZONE. Static copy; it does not refresh.", the
 time of the build. It says "Not known" where the page without `--static`
 does.
+
+*Proposed (S1497):* the static page's Trends section draws Landings per day
+by project, Role steps per day by vendor, and Failed role steps per day over
+the newest 14 days, the 14 calendar days that end on the last day of the
+history, and keeps the day table under them. Adj 947 decided inline SVG and
+adj 1033 that Go draws it for this page, with no script
+(`internal/relayreport/svgbars.go`, `barChart`). A chart is 720 units wide
+like the script's charts. Its y axis says 0 and the tallest day's total
+(`12k` or `1.2M` from 10,000), the first day, the last day and each Monday 3
+or more days from another date are written under it, each part is titled
+`NAME: N, MM-DD`, and each day with a value has its total above the bar. A
+project has the same fill as in Landings by hour, and vendors take fills in
+name order. A stacked chart of two or more names has a legend after it. When
+the daemon status cannot be read, the landings chart is "Not known: the daemon
+status could not be read." and the other two still draw. Adj 1037 keeps the
+page under 100,000 bytes for 13 projects and 135 runs
+(`internal/relayreport/dashboard_test.go`, `TestDashboardStaticPageSize`).
 
 ### Look
 

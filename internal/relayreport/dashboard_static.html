@@ -14,7 +14,7 @@ section{background:var(--surface);border:1px solid var(--surface2);border-radius
 .number{font-size:36px;color:var(--teal);font-variant-numeric:tabular-nums}
 table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--surface2);overflow-wrap:anywhere}th{color:var(--teal)}
-.label{color:var(--teal);letter-spacing:.14em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
+.label{color:var(--teal);letter-spacing:.14em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}#trends .label{margin-top:16px}
 .warn{color:var(--gold);overflow-wrap:anywhere}
 svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10px}.axis{stroke:var(--surface2)}
 .p0{fill:var(--p0);background:var(--p0)}.p1{fill:var(--p1);background:var(--p1)}.p2{fill:var(--p2);background:var(--p2)}.p3{fill:var(--p3);background:var(--p3)}
@@ -51,9 +51,13 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10
 <section class="wide"><h2>Roles and models</h2>{{if .Models}}<table><thead><tr><th>Role</th><th>Vendor</th><th>Model</th><th class="num">Steps</th><th class="num">OK share</th><th class="num">Landed runs</th><th class="num">Tokens</th><th class="num">Cost</th><th class="num">Hours</th></tr></thead><tbody>
 {{range .Models}}<tr><td>{{.Role}}</td><td>{{.Vendor}}</td><td>{{.Model}}</td><td class="num">{{.Steps}}</td><td class="num">{{.Share}}%</td>{{if $.Totals.LiveError}}<td class="num">Not known</td>{{else if eq .Role "implementer"}}<td class="num">{{.Landed}}</td>{{else}}<td class="num">-</td>{{end}}<td class="num">{{thousands .Tokens}}</td><td class="num">{{.Cost}}</td><td class="num">{{.Hours}}</td></tr>
 {{end}}</tbody></table><p><small>All projects, last 24 hours. Steps count when they end. OK share is steps that exited ok. Landed runs credit a committed run to its last OK implementer step.{{if .Totals.LiveError}} Landed runs are not known: the daemon status could not be read.{{end}}</small></p>{{else if .ModelRoles}}<p>No role steps in the last 24 hours.</p>{{else}}<p>No role steps recorded.</p>{{end}}</section>
-<section class="wide"><h2>Trends</h2>{{if .Days}}<table id="trend-days"><thead><tr><th>Day</th><th class="num">Landed</th><th class="num">Steps</th><th class="num">Failed</th><th class="num">Tokens</th><th class="num">Cost</th></tr></thead><tbody>
+<section class="wide" id="trends"><h2>Trends</h2>{{if .Days}}<div class="label">Landings per day, by project</div>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else}}{{.LandedChart}}{{with .LandedLegend}}<p>{{.}}</p>{{end}}{{end}}
+<div class="label">Role steps per day, by vendor</div>{{.StepsChart}}{{with .StepsLegend}}<p>{{.}}</p>{{end}}
+<div class="label">Failed role steps per day</div>{{.FailedChart}}
+<p><small>Days in {{.Totals.Zone}}; the table is newest first. A step counts on the day it ends, a landing on the day its run was committed. Cost is cost where reported: a step that reports no cost adds nothing.</small></p>
+<table id="trend-days"><thead><tr><th>Day</th><th class="num">Landed</th><th class="num">Steps</th><th class="num">Failed</th><th class="num">Tokens</th><th class="num">Cost</th></tr></thead><tbody>
 {{range .Days}}<tr><td>{{.Day}}</td><td class="num">{{if $.Totals.LiveError}}Not known{{else}}{{.Landed}}{{end}}</td><td class="num">{{.Steps}}</td><td class="num">{{.Failed}}</td><td class="num">{{thousands .Tokens}}</td><td class="num">{{.Cost}}</td></tr>
-{{end}}</tbody></table><p><small>Days in {{.Totals.Zone}}, newest first. A step counts on the day it ends, a landing on the day its run was committed. Cost is cost where reported: a step that reports no cost adds nothing.</small></p>{{else}}<p>No run history yet.</p>{{end}}</section>
+{{end}}</tbody></table>{{else}}<p>No run history yet.</p>{{end}}</section>
 <section class="wide"><h2>Runs</h2>{{if .Records}}<table><thead><tr><th>Project</th><th>Slice</th><th>State</th><th>Updated</th><th class="num">Fix rounds</th><th class="num">Gate runs</th><th class="num">Cost</th></tr></thead><tbody>
 {{range .Records}}<tr><td>{{.Project}}</td><td>{{.Item}}</td><td>{{.State}}</td><td>{{when .Updated}}</td><td class="num">{{.FixRounds}}</td><td class="num">{{.GateRuns}}</td><td class="num">{{.CostText}}</td></tr>
 {{end}}</tbody></table>{{if gt .RecordCount .RecordsShown}}<p>Newest {{.RecordsShown}} of {{.RecordCount}} runs.</p>{{end}}
