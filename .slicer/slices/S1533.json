@@ -1,0 +1,43 @@
+{
+  "id": "S1533",
+  "title": "Per-vendor automatic out duration (adj 1043)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor. Decided by Jon (adj 1043, role-matrix review 2026-12-07); unspecced."
+    }
+  ],
+  "notes": []
+}

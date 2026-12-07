@@ -14294,3 +14294,94 @@
 {"when": "2026-12-07T19:17:10Z", "item": "S1526", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T19:28:19Z", "item": "S1527", "action": "add", "from": "", "to": "open", "note": "allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief"}
 {"when": "2026-12-07T19:28:19Z", "item": "S1527", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T19:32:33Z", "item": "S1528", "action": "add", "from": "", "to": "open", "note": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB limit, for example by leaving out the inline script"}
+{"when": "2026-12-07T19:32:34Z", "item": "S1528", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T19:32:34Z", "item": "S1528", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1445, S1525", "by": "Jon Robbins"}
+{"when": "2026-12-07T20:06:54Z", "item": "S1529", "action": "add", "from": "", "to": "open", "note": "allow `-count=1` on the parity command form, or have the harness defeat the Go test cache"}
+{"when": "2026-12-07T20:06:54Z", "item": "S1529", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r28", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r30", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r33", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r32", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r17", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r19", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r22", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r18", "action": "relay-roles", "from": "", "to": "gate", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r20", "action": "relay-roles", "from": "", "to": "gate", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r6", "action": "relay-roles", "from": "", "to": "gate", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r23", "action": "relay-roles", "from": "", "to": "gate", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r31", "action": "relay-roles", "from": "", "to": "architect", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r21", "action": "relay-roles", "from": "", "to": "orchestrator", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r24", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r39", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r8", "action": "relay-roles", "from": "", "to": "reasoning,note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r29", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r4", "action": "relay-roles", "from": "", "to": "reasoning,note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "", "to": "note,effort,split,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r26", "action": "relay-roles", "from": "", "to": "note,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r9", "action": "relay-roles", "from": "", "to": "note,size,effort,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r12", "action": "relay-roles", "from": "", "to": "reasoning,note,size,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r15", "action": "relay-roles", "from": "", "to": "note,effort", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r3", "action": "relay-roles", "from": "", "to": "note,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r5", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r14", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r16", "action": "relay-roles", "from": "", "to": "reasoning,note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r7", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r10", "action": "relay-roles", "from": "", "to": "reasoning,note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r41", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r42", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r43", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r44", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r45", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r46", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r47", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r48", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r49", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r50", "action": "relay-roles", "from": "", "to": "gate", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "2", "to": "1", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r41", "action": "relay-roles", "from": "17", "to": "2", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r42", "action": "relay-roles", "from": "18", "to": "4", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r29", "action": "relay-roles", "from": "6", "to": "5", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r43", "action": "relay-roles", "from": "19", "to": "6", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r44", "action": "relay-roles", "from": "20", "to": "8", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "20", "to": "9", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r45", "action": "relay-roles", "from": "21", "to": "10", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r46", "action": "relay-roles", "from": "22", "to": "11", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r26", "action": "relay-roles", "from": "15", "to": "12", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r9", "action": "relay-roles", "from": "15", "to": "13", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r12", "action": "relay-roles", "from": "15", "to": "14", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r47", "action": "relay-roles", "from": "23", "to": "15", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r48", "action": "relay-roles", "from": "24", "to": "16", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r49", "action": "relay-roles", "from": "25", "to": "19", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r16", "action": "relay-roles", "from": "25", "to": "22", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r50", "action": "relay-roles", "from": "26", "to": "24", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u9", "action": "relay-roles", "from": "", "to": "", "note": "rule-remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u6", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u8", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u13", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u14", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u15", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u16", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u13", "action": "relay-roles", "from": "10", "to": "8", "note": "rule-move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u14", "action": "relay-roles", "from": "11", "to": "9", "note": "rule-move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u15", "action": "relay-roles", "from": "12", "to": "10", "note": "rule-move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u16", "action": "relay-roles", "from": "13", "to": "11", "note": "rule-move"}
+{"when": "2026-12-07T20:12:55Z", "item": "S1530", "action": "add", "from": "", "to": "open", "note": "Escalate on gate failure per the role matrix (adj 1040)"}
+{"when": "2026-12-07T20:12:55Z", "item": "S1530", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:55Z", "item": "S1530", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:55Z", "item": "S1531", "action": "add", "from": "", "to": "open", "note": "Pick sliver rows by the parent (adj 1041)"}
+{"when": "2026-12-07T20:12:55Z", "item": "S1531", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:55Z", "item": "S1531", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1532", "action": "add", "from": "", "to": "open", "note": "Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs  (adj 1042)"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1532", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:56Z", "item": "S1532", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1533", "action": "add", "from": "", "to": "open", "note": "Per-vendor automatic out duration (adj 1043)"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1533", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:56Z", "item": "S1533", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1534", "action": "add", "from": "", "to": "open", "note": "A spec-writer role (opus medium) (adj 1044)"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1534", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:56Z", "item": "S1534", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:57Z", "item": "S1535", "action": "add", "from": "", "to": "open", "note": "A live matrix default (adj 1045)"}
+{"when": "2026-12-07T20:12:57Z", "item": "S1535", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:57Z", "item": "S1535", "action": "edit", "from": "", "to": "", "note": "Goal"}
