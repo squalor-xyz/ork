@@ -14236,3 +14236,8 @@
 {"when": "2026-12-07T13:41:14Z", "item": "S1510", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T14:12:28Z", "item": "S1511", "action": "add", "from": "", "to": "open", "note": "provide a mutation runner that applies one listed edit, runs one test, restores the file byte for byte and prints the report line"}
 {"when": "2026-12-07T14:12:28Z", "item": "S1511", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T17:17:57Z", "item": "S1512", "action": "add", "from": "", "to": "open", "note": "count a Files line as a new file only when (new) follows the path itself, not a symbol inside its parentheses"}
+{"when": "2026-12-07T17:17:57Z", "item": "S1512", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T17:17:58Z", "item": "S1512", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1510", "by": "Jon Robbins"}
+{"when": "2026-12-07T17:17:58Z", "item": "S1513", "action": "add", "from": "", "to": "open", "note": "allow the read-only git worktree list command for the spec-check role"}
+{"when": "2026-12-07T17:17:59Z", "item": "S1513", "action": "promote", "from": "", "to": "", "note": ""}
