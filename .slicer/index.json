@@ -54154,7 +54154,7 @@
       "id": "S1066",
       "title": "correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range",
       "short_title": "correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -54164,6 +54164,20 @@
           "text": "**2026-12-07** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-07T02:01:20Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a38ebebb-eb83-4d5c-8b53-a4bf0668865c",
+          "kind": "",
+          "text": "**2026-12-07** — The anchor checks now read a double-quoted text followed by its own line number, check it against the last backticked file path before it on the line, and name the line that holds the text now.",
+          "created_at": "2026-12-07T02:27:03Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -54190,7 +54204,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

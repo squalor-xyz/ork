@@ -18,6 +18,9 @@ var (
 	// anchorParen (S891) is an anchor written after the backticked path, as
 	// in (the paragraph at N-M) or (line N).
 	anchorParen = regexp.MustCompile("`([A-Za-z0-9_./-]+)`\\s*\\([^)]*?(?:\\b(?:at|lines?)\\s+([0-9]+)(?:-([0-9]+))?|\\b([0-9]+)-([0-9]+))\\)")
+	// anchorLineQuote (S1066) is a double-quoted text followed by its own
+	// line number, as in (line N) or (lines N-M).
+	anchorLineQuote = regexp.MustCompile(`"([^"]+)"\s*\(lines?\s+([0-9]+)(?:-([0-9]+))?\)`)
 	// anchorVerbQuote is the backticked or double-quoted text a step
 	// replaces, changes, extends, or adds after or before (S891, S920, S995).
 	// The optional description names the line, sentence or paragraph.
@@ -33,7 +36,8 @@ var (
 // the text its step quotes or names. S891 adds the anchor written after the
 // path, add after and add before, the named text, and the Files line that
 // carries the same anchor. A line that starts with Why: is history, not a
-// step, and is skipped (S1002).
+// step, and is skipped (S1002). S1066 adds the double-quoted text followed by
+// its own line number, checked against the last file path named before it.
 func anchorQuoteFindings(root, implement, files string) []string {
 	fileAnchors := map[string]bool{}
 	for _, match := range backticked.FindAllStringSubmatch(files, -1) {
@@ -44,6 +48,7 @@ func anchorQuoteFindings(root, implement, files string) []string {
 	type citation struct {
 		start, end int
 		path, n, m string
+		quote      string // set when the citation carries its own text
 	}
 	var findings []string
 	for _, line := range strings.Split(implement, "\n") {
@@ -70,6 +75,17 @@ func anchorQuoteFindings(root, implement, files string) []string {
 			}
 			cites = append(cites, c)
 		}
+		for _, idx := range anchorLineQuote.FindAllStringSubmatchIndex(line, -1) {
+			path := anchorPathBefore(root, line[:idx[0]])
+			if path == "" {
+				continue
+			}
+			c := citation{start: idx[0], end: idx[1], path: path, quote: line[idx[2]:idx[3]], n: line[idx[4]:idx[5]]}
+			if idx[6] >= 0 {
+				c.m = line[idx[6]:idx[7]]
+			}
+			cites = append(cites, c)
+		}
 		slices.SortFunc(cites, func(a, b citation) int { return a.start - b.start })
 		// A stray backtick can start a parenthesis anchor inside the
 		// anchor before it; keep the first.
@@ -81,23 +97,24 @@ func anchorQuoteFindings(root, implement, files string) []string {
 		}
 		cites = kept
 		for i, c := range cites {
-			rest := line[c.end:]
-			if i+1 < len(cites) {
-				rest = line[c.end:cites[i+1].start]
-			}
-			rest = rest[:anchorClauseEnd(rest)]
-			var quote string
-			var named bool
-			if q := anchorVerbQuote.FindStringSubmatch(rest); q != nil {
-				quote = q[1]
-				if quote == "" {
-					quote = q[2]
+			quote, named := c.quote, false
+			if quote == "" {
+				rest := line[c.end:]
+				if i+1 < len(cites) {
+					rest = line[c.end:cites[i+1].start]
 				}
-			} else if q := anchorNamedQuote.FindStringSubmatch(rest); q != nil {
-				quote = q[1]
-				named = true
-			} else {
-				continue
+				rest = rest[:anchorClauseEnd(rest)]
+				if q := anchorVerbQuote.FindStringSubmatch(rest); q != nil {
+					quote = q[1]
+					if quote == "" {
+						quote = q[2]
+					}
+				} else if q := anchorNamedQuote.FindStringSubmatch(rest); q != nil {
+					quote = q[1]
+					named = true
+				} else {
+					continue
+				}
 			}
 			n, _ := strconv.Atoi(c.n)
 			m := n
@@ -117,6 +134,22 @@ func anchorQuoteFindings(root, implement, files string) []string {
 		}
 	}
 	return findings
+}
+
+// anchorPathBefore (S1066) is the path of the last backticked span in s that,
+// without any :N or :N-M suffix, is a regular file under root, or "". An
+// absolute path or one that leaves the checkout does not count.
+func anchorPathBefore(root, s string) string {
+	for _, span := range slices.Backward(backticked.FindAllStringSubmatch(s, -1)) {
+		path := lineAnchor.ReplaceAllString(span[1], "")
+		if !filepath.IsLocal(path) {
+			continue
+		}
+		if info, err := os.Stat(filepath.Join(root, path)); err == nil && info.Mode().IsRegular() {
+			return path
+		}
+	}
+	return ""
 }
 
 // anchorClauseEnd (S1062, S1036) ends an anchor's clause at a semicolon or a

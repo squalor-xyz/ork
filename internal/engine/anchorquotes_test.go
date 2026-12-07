@@ -84,6 +84,67 @@ func TestAnchorQuoteFindings(t *testing.T) {
 	}
 }
 
+// TestAnchorQuoteLineFindings (S1066): a double-quoted text followed by its
+// own line number is checked against the last file path named before it.
+func TestAnchorQuoteLineFindings(t *testing.T) {
+	dir := t.TempDir()
+	root := filepath.Join(dir, "root")
+	writeAnchorFixture(t, root)
+	if err := os.WriteFile(filepath.Join(dir, "out.md"), []byte("out\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	const moved = "- `docs/a.md:3` does not hold `gate uses`; it is at line 5."
+	const wraps = "- `docs/a.md:1-2` does not hold `A rule that wraps two lines.`; it is at lines 7-8."
+	cases := []struct {
+		name, body, files string
+		want              []string
+	}{
+		{"moved", "1. In `docs/a.md` change \"gate uses\" (line 3) and \"line 9\" (line 2).", "",
+			[]string{moved, "- `docs/a.md:2` does not hold `line 9`; it is at line 9."}},
+		{"lines range", "1. In `docs/a.md` change \"A rule that wraps two lines.\" (lines 1-2).", "", []string{wraps}},
+		{"line range", "1. In `docs/a.md` change \"A rule that wraps two lines.\" (line 1-2).", "", []string{wraps}},
+		{"current", "1. In `docs/a.md` change \"gate uses\" (line 5) and \"A rule that wraps two lines.\" (lines 7-8).", "", nil},
+		{"symbol between", "1. In `docs/a.md` raise `maxRenderBytes` and change \"gate uses\" (line 3).", "", []string{moved}},
+		{"directory between", "1. In `docs/a.md` under `docs` change \"gate uses\" (line 3).", "", []string{moved}},
+		{"outside between", "1. In `docs/a.md` and `../out.md` change \"gate uses\" (line 3).", "", []string{moved}},
+		{"last file wins", "1. After `../out.md` and `docs/b.md`, in `docs/a.md` change \"gate uses\" (line 3).", "", []string{moved}},
+		{"anchor as path", "1. In `docs/a.md:9` change \"gate uses\" (line 3).", "", []string{moved}},
+		{"range anchor as path", "1. In `docs/a.md:8-9` change \"gate uses\" (line 3).", "", []string{moved}},
+		{"path after", "1. Change \"gate uses\" (line 3) in `docs/a.md`.", "", nil},
+		{"no file path", "1. In `maxRenderBytes` change \"gate uses\" (line 3).", "", nil},
+		// With no path before it, the outer quote must not hide the anchor
+		// written inside it.
+		{"no path adds nothing", "1. Write \"in `docs/a.md:3`, replace `gate uses` here\" (line 2).", "", []string{moved}},
+		// A quoted text is not a named record: only its first line is given.
+		{"on two lines", "1. In `docs/b.md` change \"same\" (line 1).", "",
+			[]string{"- `docs/b.md:1` does not hold `same`; it is at line 2."}},
+		{"why", "Why: `docs/a.md` held \"gate uses\" (line 3).", "", nil},
+		{"backticks", "1. In `docs/a.md` change `gate uses` (line 3).", "", nil},
+		{"files line", "1. In `docs/a.md` change \"gate uses\" (line 3).", "- `docs/a.md:3`",
+			[]string{moved + " The Files line `docs/a.md:3` has the same anchor."}},
+	}
+	if err := os.WriteFile(filepath.Join(root, "docs/b.md"), []byte("p1\nsame\nsame\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := anchorQuoteFindings(root, tc.body, tc.files); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("got %q\nwant %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestAnchorQuoteLineNotClaimedByEarlierAnchor (S1066): an anchor before a
+// quote that has its own line number does not claim that quote.
+func TestAnchorQuoteLineNotClaimedByEarlierAnchor(t *testing.T) {
+	root := t.TempDir()
+	writeAnchorFixture(t, root)
+	if got := anchorQuoteFindings(root, "1. In `docs/a.md:3`, replace \"gate uses\" (line 5).", ""); got != nil {
+		t.Fatalf("got %q; want none", got)
+	}
+}
+
 func TestAnchorFindingNamesTheLineThatHoldsTheText(t *testing.T) {
 	root := t.TempDir()
 	writeAnchorFixture(t, root)
@@ -357,6 +418,12 @@ func TestSpecCheckBriefListsStaleCitationAnchors(t *testing.T) {
 		brief := anchorSpecCheckBriefJSON(t, string(raw))
 		if !strings.Contains(brief, "- S10: `docs/a.md:3` does not hold `The gate uses the reviewer's lineup.`; it is at line 5. The Files line `docs/a.md:3` has the same anchor.") {
 			t.Errorf("missing Files sentence:\n%s", brief)
+		}
+	})
+	t.Run("quoted line number", func(t *testing.T) {
+		brief := anchorSpecCheckBrief(t, "1. In `docs/a.md` change \"gate uses\" (line 3).")
+		if !strings.Contains(brief, "- S10: `docs/a.md:3` does not hold `gate uses`; it is at line 5.") {
+			t.Errorf("missing finding:\n%s", brief)
 		}
 	})
 	t.Run("current", func(t *testing.T) {

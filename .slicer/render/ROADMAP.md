@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1470 items · — 290 · done 832 · retired 348
+1470 items · — 289 · done 833 · retired 348
 
 ## v1.4
 
@@ -85,7 +85,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 31 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change | S | 1 |  | discovered from S923 | done |
 | 32 | [S1061](slices/S1061.md) | do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records | S | 1 |  | discovered from S1043 | done |
 | 33 | [S1064](slices/S1064.md) | the Base overlays section could offer a ready "wiring-only revert" overlay for a states.go call-site change, not just "does not build" |  | - |  | discovered from S1047 | — |
-| 34 | [S1066](slices/S1066.md) | correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range |  | - |  | discovered from S977 | — |
+| 34 | [S1066](slices/S1066.md) | correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range |  | - |  | discovered from S977 | done |
 | 35 | [S1070](slices/S1070.md) | compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset |  | - |  | discovered from S1063 | — |
 | 36 | [S1071](slices/S1071.md) | the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role |  | - |  | discovered from S1057 | — |
 | 37 | [S1083](slices/S1083.md) | Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report. |  | - |  | Covered by S1080: the gate case in the title is fixed and tested (spec-ahead check 2026-12-06, recommendation taken) · discovered from S1080 | retired |

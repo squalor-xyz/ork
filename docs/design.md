@@ -2847,7 +2847,10 @@ was already red.
     clause, up to the first semicolon or sentence end outside quotes, and
     extend, with an optional "the line", "the sentence" or "the paragraph",
     counts as a verb. *Proposed (S1002):* a line that starts with Why: is
-    skipped, since it quotes history, not an edit target.
+    skipped, since it quotes history, not an edit target. *Proposed (S1066):*
+    a double-quoted text followed by its own line number, as in `(line N)` or
+    `(lines N-M)`, is checked against the last file path named in backticks
+    before it on the line, and no earlier anchor claims that text.
 
     (S889, *proposed*): the spec check brief lists under
     `## Absolute paths in commands` each backticked span of two or more words
