@@ -13963,3 +13963,33 @@
 {"when": "2026-12-07T02:16:59Z", "item": "S1064", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-07T02:54:45Z", "item": "S1064", "action": "note", "from": "", "to": "", "note": "Base overlays now offers a vetted wiring-only revert that pa", "by": "Jon Robbins"}
 {"when": "2026-12-07T02:54:46Z", "item": "S1064", "action": "status", "from": "started", "to": "done", "note": "Base overlays now offers a vetted wiring-only revert that passes the zero value for each parameter the slice added, so a reviewer can run the wiring test red without editing a copy by hand.", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:08:53Z", "item": "S1066", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:27:03Z", "item": "S1066", "action": "note", "from": "", "to": "", "note": "The anchor checks now read a double-quoted text followed by ", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:27:03Z", "item": "S1066", "action": "status", "from": "started", "to": "done", "note": "The anchor checks now read a double-quoted text followed by its own line number, check it against the last backticked file path before it on the line, and name the line that holds the text now.", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:10:54Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T02:10:54Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T02:10:55Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T02:10:55Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T02:10:55Z", "item": "S1064", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T02:11:43Z", "item": "S1064", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:13:57Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T02:13:57Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T02:13:57Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T02:13:58Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T02:13:58Z", "item": "S1071", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T02:15:00Z", "item": "S1471", "action": "add", "from": "", "to": "open", "note": "list a Command reply sequences line only when the slice's Implement adds or changes a call to that command, not when only its Check or its prose names it"}
+{"when": "2026-12-07T02:15:00Z", "item": "S1471", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T02:15:01Z", "item": "S1071", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:23:09Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-07T02:23:10Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-07T02:23:10Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-07T02:23:11Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T02:23:11Z", "item": "S1087", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-07T02:25:42Z", "item": "S1087", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-07T02:27:17Z", "item": "S1084", "action": "retire", "from": "open", "to": "retired", "note": "Cloud Grok ends 2026-12-09 and leaves reviewer and gate rows; one brief sentence is not worth a run (spec-ahead check 2026-12-06, recommendation taken)"}
+{"when": "2026-12-07T02:28:47Z", "item": "S1472", "action": "add", "from": "", "to": "open", "note": "do not list the compound project check as an allowed form when the permission check denies it"}
+{"when": "2026-12-07T02:28:47Z", "item": "S1472", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T02:28:48Z", "item": "S1473", "action": "add", "from": "", "to": "open", "note": "check the Files anchors moved note against the symbol resolution before printing it"}
+{"when": "2026-12-07T02:28:48Z", "item": "S1473", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T02:29:28Z", "item": "S1474", "action": "add", "from": "", "to": "open", "note": "ork wave spec-ahead should not abandon a draft with 'spec draft failed: main moved during the spec check' when main moved only by tracking or landing commits that do not touch the drafted slice; re-read the slice and re-run the check once, or apply on the new main when the slice's own files are unchanged."}
+{"when": "2026-12-07T02:29:28Z", "item": "S1474", "action": "promote", "from": "", "to": "", "note": ""}
