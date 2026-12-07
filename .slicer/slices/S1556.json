@@ -1,0 +1,39 @@
+{
+  "id": "S1556",
+  "title": "The \"(new) file already exists\" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1504, project ork, item S1504:\n\nThe \"(new) file already exists\" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line.\n\nEvidence: S1504 Files line `internal/slicercli/slicercli.go` (`StatusLog` (new)) marks the function, but the brief reported the file as marked (new)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

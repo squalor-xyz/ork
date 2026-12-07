@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1556,
+  "next_id": 1557,
   "preamble": "",
   "passes": [
     {
@@ -70988,6 +70988,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1556",
+      "title": "The \"(new) file already exists\" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line.",
+      "short_title": "The \"(new) file already exists\" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1504",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b5dff039",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
