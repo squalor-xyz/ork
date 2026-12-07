@@ -14062,3 +14062,8 @@
 {"when": "2026-12-07T06:57:56Z", "item": "S1481", "action": "status", "from": "started", "to": "done", "note": "a plain go test Check row with a -run pattern is now red when no \"=== RUN\" line matches every level of the pattern; full suite, vet and gofmt are clean.", "by": "Jon Robbins"}
 {"when": "2026-12-07T06:47:31Z", "item": "S1485", "action": "add", "from": "", "to": "open", "note": "keep the staged read-only reference readable in fix rounds, or restage it and update the path in the brief"}
 {"when": "2026-12-07T06:47:32Z", "item": "S1485", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T07:04:17Z", "item": "S1486", "action": "add", "from": "", "to": "open", "note": "flag a Check that runs `-run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files"}
+{"when": "2026-12-07T07:04:17Z", "item": "S1486", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T07:04:18Z", "item": "S1486", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1247", "by": "Jon Robbins"}
+{"when": "2026-12-07T07:05:28Z", "item": "S1487", "action": "add", "from": "", "to": "open", "note": "permit the read-only references and the Check commands the brief names, or fail the run before the implementer starts"}
+{"when": "2026-12-07T07:05:28Z", "item": "S1487", "action": "promote", "from": "", "to": "", "note": ""}

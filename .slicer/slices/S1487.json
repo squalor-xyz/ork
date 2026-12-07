@@ -1,0 +1,39 @@
+{
+  "id": "S1487",
+  "title": "permit the read-only references and the Check commands the brief names, or fail the run before the implementer starts",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-070419-e41f68e5, project slicer-go, item S31:\n\npermit the read-only references and the Check commands the brief names, or fail the run before the implementer starts\n\nEvidence: Read, Glob, ork api outline and the SLICER_PY_SRC parity Check on /home/jon/code/squalor-xyz/slicer were all denied as outside the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
