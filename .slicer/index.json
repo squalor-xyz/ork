@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1568,
+  "next_id": 1569,
   "preamble": "",
   "passes": [
     {
@@ -71413,6 +71413,34 @@
         "reason": "",
         "importance": 1,
         "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1568",
+      "title": "Remove a finished run's role temp directories before its record is pruned",
+      "short_title": "Remove a finished run's role temp directories before its record is pruned",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1505",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261207-230544-a8088585-later-4",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }
