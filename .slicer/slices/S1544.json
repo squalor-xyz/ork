@@ -1,0 +1,39 @@
+{
+  "id": "S1544",
+  "title": "Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs above size S; a well-specified S/1 slice is always slivered. Today the carve (internal/engine/carve.go, S359) runs only for local implementers above size S.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Filed with ork feedback by Claude, and adj #1042 was decided to file it:\n\nProposal: Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs above size S; a well-specified S/1 slice is always slivered. Today the carve (internal/engine/carve.go, S359) runs only for local implementers above size S.\nFiled by: Claude\nSource: outside a run\nProject: ork\nItem: \nEvidence: Jon, role-matrix review 2026-12-07 (this session); matrix applied to ork, slicer, slicer-go as rule u8/u13-u17. Rule u6 as rewritten 2026-12-07."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1526",
+  "title": "When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Claude filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nWhen a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'.\n\nEvidence: S1500 2026-12-07: held line said 'answer with --answer KEY=LABEL' and the question printed 'Answer as: #1'; --answer 1=1 failed with 'no open question matches 1', costing a second spec-check pass before --answer '#1=1' started run ork-20261207-191702-a540c5c9."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

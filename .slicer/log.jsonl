@@ -14265,6 +14265,9 @@
 {"when": "2026-12-07T18:03:31Z", "item": "S1516", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T18:12:16Z", "item": "S1517", "action": "add", "from": "", "to": "open", "note": "ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`"}
 {"when": "2026-12-07T18:12:16Z", "item": "S1517", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T19:04:00Z", "item": "S1503", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-07T19:27:17Z", "item": "S1503", "action": "note", "from": "", "to": "", "note": "ork status data now carries the cloud and local slots held a", "by": "Jon Robbins"}
+{"when": "2026-12-07T19:27:18Z", "item": "S1503", "action": "status", "from": "started", "to": "done", "note": "ork status data now carries the cloud and local slots held and their caps, and the interactive, live and static all-projects pages draw them as two box meters after the cards (Not known under a live error, left out without slot data); `go test ./...`, `go vet ./...`, `gofmt -l .` and `slicer check` pass.", "by": "Jon Robbins"}
 {"when": "2026-12-07T18:37:14Z", "item": "S1499", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-07T19:07:14Z", "item": "S1499", "action": "note", "from": "", "to": "", "note": "The relay report uses the adj 945 palette, font and label, e", "by": "Jon Robbins"}
 {"when": "2026-12-07T19:07:15Z", "item": "S1499", "action": "status", "from": "started", "to": "done", "note": "The relay report uses the adj 945 palette, font and label, every dashboard page shows the inline ork mark 28 px high before the SQUALOR label (adj 1035), and the stale S916 models line is gone.", "by": "Jon Robbins"}
@@ -14292,3 +14295,133 @@
 {"when": "2026-12-07T20:16:58Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-07T20:36:15Z", "item": "S1500", "action": "note", "from": "", "to": "", "note": "All five review findings are fixed, including the Slice butt", "by": "Jon Robbins"}
 {"when": "2026-12-07T20:36:16Z", "item": "S1500", "action": "status", "from": "started", "to": "done", "note": "All five review findings are fixed, including the Slice button that opens a run on a phone; the full suite, vet, gofmt and slicer check pass, and nothing was viewed in a browser.", "by": "Jon Robbins"}
+{"when": "2026-12-07T19:17:01Z", "item": "S1500", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-07T19:17:09Z", "item": "S1526", "action": "add", "from": "", "to": "open", "note": "When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'."}
+{"when": "2026-12-07T19:17:10Z", "item": "S1526", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T19:28:19Z", "item": "S1527", "action": "add", "from": "", "to": "open", "note": "allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief"}
+{"when": "2026-12-07T19:28:19Z", "item": "S1527", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T19:32:33Z", "item": "S1528", "action": "add", "from": "", "to": "open", "note": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB limit, for example by leaving out the inline script"}
+{"when": "2026-12-07T19:32:34Z", "item": "S1528", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T19:32:34Z", "item": "S1528", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1445, S1525", "by": "Jon Robbins"}
+{"when": "2026-12-07T20:06:54Z", "item": "S1529", "action": "add", "from": "", "to": "open", "note": "allow `-count=1` on the parity command form, or have the harness defeat the Go test cache"}
+{"when": "2026-12-07T20:06:54Z", "item": "S1529", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r28", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r30", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r33", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r32", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r17", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r19", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r22", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r18", "action": "relay-roles", "from": "", "to": "gate", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r20", "action": "relay-roles", "from": "", "to": "gate", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r6", "action": "relay-roles", "from": "", "to": "gate", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r23", "action": "relay-roles", "from": "", "to": "gate", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r31", "action": "relay-roles", "from": "", "to": "architect", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r21", "action": "relay-roles", "from": "", "to": "orchestrator", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r24", "action": "relay-roles", "from": "", "to": "reviewer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r39", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r8", "action": "relay-roles", "from": "", "to": "reasoning,note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r29", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r4", "action": "relay-roles", "from": "", "to": "reasoning,note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "", "to": "note,effort,split,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r26", "action": "relay-roles", "from": "", "to": "note,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r9", "action": "relay-roles", "from": "", "to": "note,size,effort,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r12", "action": "relay-roles", "from": "", "to": "reasoning,note,size,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r15", "action": "relay-roles", "from": "", "to": "note,effort", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r3", "action": "relay-roles", "from": "", "to": "note,sliver", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r5", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r14", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r16", "action": "relay-roles", "from": "", "to": "reasoning,note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r7", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r10", "action": "relay-roles", "from": "", "to": "reasoning,note", "note": "set"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r41", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r42", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r43", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r44", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r45", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r46", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r47", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r48", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r49", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r50", "action": "relay-roles", "from": "", "to": "gate", "note": "add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "2", "to": "1", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r41", "action": "relay-roles", "from": "17", "to": "2", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r42", "action": "relay-roles", "from": "18", "to": "4", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r29", "action": "relay-roles", "from": "6", "to": "5", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r43", "action": "relay-roles", "from": "19", "to": "6", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r44", "action": "relay-roles", "from": "20", "to": "8", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "20", "to": "9", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r45", "action": "relay-roles", "from": "21", "to": "10", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r46", "action": "relay-roles", "from": "22", "to": "11", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r26", "action": "relay-roles", "from": "15", "to": "12", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r9", "action": "relay-roles", "from": "15", "to": "13", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r12", "action": "relay-roles", "from": "15", "to": "14", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r47", "action": "relay-roles", "from": "23", "to": "15", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r48", "action": "relay-roles", "from": "24", "to": "16", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r49", "action": "relay-roles", "from": "25", "to": "19", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r16", "action": "relay-roles", "from": "25", "to": "22", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.r50", "action": "relay-roles", "from": "26", "to": "24", "note": "move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u9", "action": "relay-roles", "from": "", "to": "", "note": "rule-remove"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u6", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u8", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u13", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u14", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u15", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u16", "action": "relay-roles", "from": "", "to": "", "note": "rule-add"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u13", "action": "relay-roles", "from": "10", "to": "8", "note": "rule-move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u14", "action": "relay-roles", "from": "11", "to": "9", "note": "rule-move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u15", "action": "relay-roles", "from": "12", "to": "10", "note": "rule-move"}
+{"when": "2026-12-07T20:11:02Z", "item": "relay-roles.u16", "action": "relay-roles", "from": "13", "to": "11", "note": "rule-move"}
+{"when": "2026-12-07T20:12:55Z", "item": "S1530", "action": "add", "from": "", "to": "open", "note": "Escalate on gate failure per the role matrix (adj 1040)"}
+{"when": "2026-12-07T20:12:55Z", "item": "S1530", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:55Z", "item": "S1530", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:55Z", "item": "S1531", "action": "add", "from": "", "to": "open", "note": "Pick sliver rows by the parent (adj 1041)"}
+{"when": "2026-12-07T20:12:55Z", "item": "S1531", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:55Z", "item": "S1531", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1532", "action": "add", "from": "", "to": "open", "note": "Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs  (adj 1042)"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1532", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:56Z", "item": "S1532", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1533", "action": "add", "from": "", "to": "open", "note": "Per-vendor automatic out duration (adj 1043)"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1533", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:56Z", "item": "S1533", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1534", "action": "add", "from": "", "to": "open", "note": "A spec-writer role (opus medium) (adj 1044)"}
+{"when": "2026-12-07T20:12:56Z", "item": "S1534", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:56Z", "item": "S1534", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:12:57Z", "item": "S1535", "action": "add", "from": "", "to": "open", "note": "A live matrix default (adj 1045)"}
+{"when": "2026-12-07T20:12:57Z", "item": "S1535", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:12:57Z", "item": "S1535", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:13:47Z", "item": "S1536", "action": "add", "from": "", "to": "open", "note": "Fit the day table and the Role column of the dashboard on a phone"}
+{"when": "2026-12-07T20:13:48Z", "item": "S1536", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:13:48Z", "item": "S1536", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-07T20:13:49Z", "item": "S1537", "action": "add", "from": "", "to": "open", "note": "Thin out chart labels on a phone so 22-unit text does not overlap"}
+{"when": "2026-12-07T20:13:50Z", "item": "S1537", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:13:51Z", "item": "S1537", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-07T20:14:04Z", "item": "S1538", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` read .js files (adj 1038)"}
+{"when": "2026-12-07T20:14:04Z", "item": "S1538", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:14:04Z", "item": "S1538", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:14:04Z", "item": "S1539", "action": "add", "from": "", "to": "open", "note": "let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout (adj 1039)"}
+{"when": "2026-12-07T20:14:04Z", "item": "S1539", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:14:04Z", "item": "S1539", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-07T20:15:14Z", "item": "S1540", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` read .js files, since specs cite functions in dashboard.js"}
+{"when": "2026-12-07T20:15:14Z", "item": "S1540", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:15Z", "item": "S1541", "action": "add", "from": "", "to": "open", "note": "let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout"}
+{"when": "2026-12-07T20:15:15Z", "item": "S1541", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:16Z", "item": "S1542", "action": "add", "from": "", "to": "open", "note": "Escalate on gate failure per the role matrix: a sliver, split part or whole slice that fails its gate twice moves up its ladder, never down (pieces: codex-local -> haiku high -> terra medium -> sonnet high; whole slices: next cloud row -> sonnet high -> opus medium at effort 3). Today the chain advances only on vendor-out or infra exits."}
+{"when": "2026-12-07T20:15:16Z", "item": "S1542", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:16Z", "item": "S1543", "action": "add", "from": "", "to": "open", "note": "Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start on codex-local (r41/r43); other slivers start on terra medium. slicer's when has no parent condition, so this needs either a slicer when.parent field or an ork-side rule."}
+{"when": "2026-12-07T20:15:17Z", "item": "S1543", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:17Z", "item": "S1544", "action": "add", "from": "", "to": "open", "note": "Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs above size S; a well-specified S/1 slice is always slivered. Today the carve (internal/engine/carve.go, S359) runs only for local implementers above size S."}
+{"when": "2026-12-07T20:15:18Z", "item": "S1544", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:18Z", "item": "S1545", "action": "add", "from": "", "to": "open", "note": "Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor."}
+{"when": "2026-12-07T20:15:19Z", "item": "S1545", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:19Z", "item": "S1546", "action": "add", "from": "", "to": "open", "note": "A spec-writer role (opus medium): fleshes out a slice the spec check finds not well specified, writes specs ahead (spec-ahead buffer) and carves slivers; edits specs only, never code, and is never a spec-check fallback. Needs a role kind or setting so its row is not classified as a spec-check row."}
+{"when": "2026-12-07T20:15:20Z", "item": "S1546", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:15:20Z", "item": "S1547", "action": "add", "from": "", "to": "open", "note": "A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows."}
+{"when": "2026-12-07T20:15:21Z", "item": "S1547", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:36:01Z", "item": "S1548", "action": "add", "from": "", "to": "open", "note": "Thin out the bar totals of the static Trends charts on a phone"}
+{"when": "2026-12-07T20:36:02Z", "item": "S1548", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:36:02Z", "item": "S1548", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-07T20:36:08Z", "item": "S1549", "action": "add", "from": "", "to": "open", "note": "Dashboard Runs table: keep the Project column visible on a phone (adj 1047)"}
+{"when": "2026-12-07T20:36:08Z", "item": "S1549", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-07T20:36:08Z", "item": "S1549", "action": "edit", "from": "", "to": "", "note": "Goal"}

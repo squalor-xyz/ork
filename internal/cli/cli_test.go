@@ -596,7 +596,7 @@ func TestStatusWithNoProjects(t *testing.T) {
 		t.Fatalf("exit %d: %q", code, stdout)
 	}
 	_, stdout, _ = run(t, w.app, "status", "--json")
-	if strings.TrimSpace(stdout) != "{\n  \"build_id\": \"dev\",\n  \"roles_running\": false,\n  \"projects\": []\n}" {
+	if strings.TrimSpace(stdout) != "{\n  \"build_id\": \"dev\",\n  \"roles_running\": false,\n  \"slots\": {\n    \"cloud_used\": 0,\n    \"cloud_cap\": 2,\n    \"local_used\": 0,\n    \"local_cap\": 2\n  },\n  \"projects\": []\n}" {
 		t.Fatalf("empty status JSON: %q", stdout)
 	}
 }

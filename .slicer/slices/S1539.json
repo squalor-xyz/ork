@@ -1,0 +1,43 @@
+{
+  "id": "S1539",
+  "title": "let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout (adj 1039)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout (adj 1039, decided file 2026-12-07); unspecced."
+    }
+  ],
+  "notes": []
+}

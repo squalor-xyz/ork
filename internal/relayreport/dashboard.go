@@ -45,13 +45,21 @@ type DashboardProject struct {
 // read: Projects then hold only Name and Cap, and the page says the live
 // parts are not known. VendorsOut is the daemon status's vendors out and
 // Records every project's run records, the sources of the vendor rows (S1102;
-// adj 926 decided the scope, the row shape is *proposed*).
+// adj 926 decided the scope, the row shape is *proposed*). Slots is the daemon
+// status's slots, nil when it sent none (S1503, *proposed*; adj 1034).
 type DashboardInput struct {
 	Projects   []DashboardProject
 	GlobalCap  int
 	LiveError  string
 	VendorsOut []source.VendorOut
 	Records    []runrec.Record
+	Slots      *SlotUse
+}
+
+// SlotUse is the cloud and local slots in use and their caps, as the daemon
+// counts them. relayreport does not import the daemon, so it has its own.
+type SlotUse struct {
+	CloudUsed, CloudCap, LocalUsed, LocalCap int
 }
 
 // dashboardTextRunes is how many runes a wait or a run need title keeps.
@@ -133,6 +141,10 @@ func BuildDashboard(in DashboardInput, now time.Time) Report {
 	at := now.UTC().Format(time.RFC3339)
 	rows := []map[string]any{{"kind": "dash_totals", "key": "totals", "running": running, "needs_you": needsYou, "landed_24h": landedTotal, "active_projects": active,
 		"projects": len(in.Projects), "global_cap": in.GlobalCap, "live_error": in.LiveError, "now": now.Format(time.RFC3339), "zone": now.Format("MST")}}
+	if s := in.Slots; s != nil && in.LiveError == "" {
+		rows[0]["cloud_used"], rows[0]["cloud_cap"] = s.CloudUsed, s.CloudCap
+		rows[0]["local_used"], rows[0]["local_cap"] = s.LocalUsed, s.LocalCap
+	}
 	rows = append(rows, projectRows...)
 	rows = append(rows, runRows...)
 	rows = append(rows, needRows...)
@@ -472,6 +484,12 @@ type dashViewRow struct {
 	OverCap                                                             bool `json:"over_cap"`
 	Unavailable                                                         bool
 
+	// The dash_totals slot fields (S1503), absent when not known.
+	CloudUsed int `json:"cloud_used"`
+	CloudCap  int `json:"cloud_cap"`
+	LocalUsed int `json:"local_used"`
+	LocalCap  int `json:"local_cap"`
+
 	// The dash_vendor, dash_usage and outage fields (S1102).
 	Vendor, Model, Sentence, Cause, Start, End string
 	Out                                        bool
@@ -543,12 +561,30 @@ type dashDayRow struct {
 	Cost string `json:"-"`
 }
 
+// slotMeter is one meter of the Slots section: one box per slot of the cap,
+// true when used (S1503, *proposed*; adj 1034).
+type slotMeter struct {
+	Label     string
+	Used, Cap int
+	Boxes     []bool
+	Over      bool
+}
+
+func newSlotMeter(label string, used, limit int) slotMeter {
+	m := slotMeter{Label: label, Used: used, Cap: limit, Boxes: make([]bool, limit), Over: used > limit}
+	for i := range min(used, limit) {
+		m.Boxes[i] = true
+	}
+	return m
+}
+
 // dashboardView is what the template draws.
 type dashboardView struct {
 	Report              Report
 	Live                bool
 	Logo                template.HTML // the ork mark beside the header label (adj 1035)
 	Totals              dashViewRow
+	SlotMeters          []slotMeter // empty when the totals carry no slots
 	Projects            []dashViewRow
 	Idle                int
 	Running, Needs      []dashViewRow
@@ -736,6 +772,10 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 			}
 			view.Records = append(view.Records, row)
 		}
+	}
+	// A daemon that counts slots always has caps above zero.
+	if t := view.Totals; t.CloudCap > 0 {
+		view.SlotMeters = []slotMeter{newSlotMeter("Cloud slots", t.CloudUsed, t.CloudCap), newSlotMeter("Local slots", t.LocalUsed, t.LocalCap)}
 	}
 	view.RecordCount = len(view.Records)
 	slices.SortStableFunc(view.Records, func(a, b dashViewRow) int {

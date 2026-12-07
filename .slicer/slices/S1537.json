@@ -1,0 +1,39 @@
+{
+  "id": "S1537",
+  "title": "Thin out chart labels on a phone so 22-unit text does not overlap",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261207-191702-a540c5c9 for S1500 (discovered from S1500):\n\nThin out chart labels on a phone so 22-unit text does not overlap\nLabel spacing is worked out for 10-unit text. The static charts write a total over every bar (`internal/relayreport/svgbars.go:90-92`), so three-digit totals can collide once a chart has more than about 18 days. Day labels can touch when a Monday is near the first or last day (`internal/relayreport/dashboard.js:551`). Timeline bar labels assume 6 units a character (`internal/relayreport/dashboard.js:1033`), so dark \"on\" text can run past its bar onto the dark background. S1501 and S1505 add more charts.\nImportance: 2\nUrgency: 2\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

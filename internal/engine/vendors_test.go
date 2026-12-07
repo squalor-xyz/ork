@@ -75,6 +75,32 @@ func TestReservedLocalRunSerializesItsLocalRoles(t *testing.T) {
 	}
 }
 
+// S1503 (adj 1034): HeldLocal counts the slots held in the local pool only.
+func TestVendorsHeldLocal(t *testing.T) {
+	v := NewVendors(map[string]int{"codex": 1})
+	if _, ok := v.TryAcquire("codex"); !ok {
+		t.Fatal("no codex slot")
+	}
+	release, ok := v.TryAcquire("claude-local")
+	if !ok {
+		t.Fatal("no first local slot")
+	}
+	if _, ok := v.TryAcquire("claude-local"); !ok {
+		t.Fatal("no second local slot")
+	}
+	if got := v.HeldLocal(); got != 2 {
+		t.Errorf("HeldLocal() = %d after two local acquires, want 2", got)
+	}
+	release()
+	if got := v.HeldLocal(); got != 1 {
+		t.Errorf("HeldLocal() = %d after one release, want 1", got)
+	}
+	var none *Vendors
+	if got := none.HeldLocal(); got != 0 {
+		t.Errorf("nil HeldLocal() = %d, want 0", got)
+	}
+}
+
 // S1405 (adj 1008): the three local launchers share two slots.
 func TestLocalVendorsShareTwoSlots(t *testing.T) {
 	v := NewVendors(map[string]int{"codex": 1})

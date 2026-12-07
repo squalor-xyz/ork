@@ -229,7 +229,17 @@ type StatusResult struct {
 	BuildID      string          `json:"build_id"`
 	RolesRunning bool            `json:"roles_running"`
 	VendorsOut   []VendorOut     `json:"vendors_out,omitempty"` // proposed (S169): the vendors the daemon remembers as out
+	Slots        *SlotUse        `json:"slots,omitempty"`       // proposed (S1503; adj 1034): the slots held now, as admission counts them
 	Projects     []ProjectStatus `json:"projects"`
+}
+
+// SlotUse is the cap slots held now and the caps: cloud slots against the
+// global cap, local slots against the local pool (S1503; adj 1034).
+type SlotUse struct {
+	CloudUsed int `json:"cloud_used"`
+	CloudCap  int `json:"cloud_cap"`
+	LocalUsed int `json:"local_used"`
+	LocalCap  int `json:"local_cap"`
 }
 
 // DaemonInfoResult identifies the daemon without reading registry or project data.

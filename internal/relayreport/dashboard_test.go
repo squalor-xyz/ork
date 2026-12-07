@@ -100,6 +100,112 @@ func TestBuildDashboardTotalsAndProjects(t *testing.T) {
 	}
 }
 
+// S1503 (adj 1034): the totals row carries the slots when the daemon status
+// gave them, and not under a live error.
+func TestBuildDashboardSlots(t *testing.T) {
+	in, now := dashboardFixture()
+	fields := []string{"cloud_used", "cloud_cap", "local_used", "local_cap"}
+	absent := func(name string, in DashboardInput) {
+		t.Helper()
+		row := dashRow(t, BuildDashboard(in, now), "totals")
+		for _, field := range fields {
+			if value, ok := row[field]; ok {
+				t.Errorf("%s: totals holds %s = %v", name, field, value)
+			}
+		}
+	}
+	absent("no slot data", in)
+	in.Slots = &SlotUse{CloudUsed: 4, CloudCap: 5, LocalUsed: 1, LocalCap: 2}
+	wantFields(t, dashRow(t, BuildDashboard(in, now), "totals"), map[string]any{"cloud_used": 4, "cloud_cap": 5, "local_used": 1, "local_cap": 2})
+	in.LiveError = "daemon: connection refused"
+	absent("live error", in)
+}
+
+// slotPages renders the interactive, live and static pages of in.
+func slotPages(t *testing.T, in DashboardInput, now time.Time) map[string]string {
+	t.Helper()
+	return map[string]string{
+		"interactive": dashboardPage(t, in, now, false),
+		"live":        dashboardPage(t, in, now, true),
+		"static":      staticPage(t, BuildDashboard(in, now)),
+	}
+}
+
+// The Slots section follows the cards and draws one box per slot of the cap,
+// filled when used; over cap is said in words (S1503, adj 1034).
+func TestDashboardPageSlotMeters(t *testing.T) {
+	const (
+		open  = `<section class="wide" id="slots"><h2>Slots</h2>`
+		on    = `<span class="slot on"></span>`
+		off   = `<span class="slot"></span>`
+		blind = `<p class="nofilter" hidden>All projects; this section does not filter by project.</p>`
+	)
+	in, now := dashboardFixture()
+	in.Slots = &SlotUse{CloudUsed: 2, CloudCap: 3, LocalUsed: 1, LocalCap: 2}
+	for name, page := range slotPages(t, in, now) {
+		section := pageSection(t, page, open)
+		for _, want := range []string{
+			"Cloud slots: 2 of 3<br>" + on + on + off + "</p>",
+			"Local slots: 1 of 2<br>" + on + off + "</p>",
+			"<small>Used boxes are filled.</small>",
+		} {
+			if !strings.Contains(section, want) {
+				t.Errorf("%s: slots section lacks %q: %s", name, want, section)
+			}
+		}
+		if strings.Contains(section, "over cap") {
+			t.Errorf("%s: slots under the cap say over cap: %s", name, section)
+		}
+		if got, want := strings.Contains(section, blind), name != "static"; got != want {
+			t.Errorf("%s: slots section has the nofilter line = %v, want %v", name, got, want)
+		}
+		last := strings.Index(page, `<div class="label">Landed 24 h</div>`)
+		slots, projects := strings.Index(page, open), strings.Index(page, "<h2>Projects</h2>")
+		if last < 0 || slots < last || projects < slots {
+			t.Errorf("%s: Slots is not between the cards and Projects: %d %d %d", name, last, slots, projects)
+		}
+		for _, css := range []string{
+			".slot{display:inline-block;width:22px;height:14px;border:1px solid var(--teal);border-radius:3px;margin-right:4px}",
+			".slot.on{background:var(--teal)}",
+		} {
+			if !strings.Contains(page, css) {
+				t.Errorf("%s page lacks the style %q", name, css)
+			}
+		}
+	}
+
+	in.Slots = &SlotUse{CloudUsed: 4, CloudCap: 3, LocalUsed: 2, LocalCap: 2}
+	for name, page := range slotPages(t, in, now) {
+		section := pageSection(t, page, open)
+		for _, want := range []string{
+			`Cloud slots: <span class="warn">4 of 3, over cap</span><br>` + on + on + on + "</p>",
+			"Local slots: 2 of 2<br>" + on + on + "</p>",
+		} {
+			if !strings.Contains(section, want) {
+				t.Errorf("%s: slots section lacks %q: %s", name, want, section)
+			}
+		}
+	}
+
+	failed := DashboardInput{LiveError: "daemon: connection refused", Projects: []DashboardProject{{Name: "alpha"}}, Slots: in.Slots}
+	for name, page := range slotPages(t, failed, now) {
+		section := pageSection(t, page, open)
+		if want := `<p class="warn">Not known: the daemon status could not be read.</p>`; !strings.Contains(section, want) {
+			t.Errorf("%s: slots section under a live error lacks %q: %s", name, want, section)
+		}
+		if strings.Contains(section, "Cloud slots") {
+			t.Errorf("%s: slots section under a live error draws a meter: %s", name, section)
+		}
+	}
+
+	in.Slots = nil
+	for name, page := range slotPages(t, in, now) {
+		if strings.Contains(page, "<h2>Slots</h2>") {
+			t.Errorf("%s page without slot data has the Slots section", name)
+		}
+	}
+}
+
 // A project at its cap is not over it, and a project with no cap is never
 // over it, however many runs it has.
 func TestBuildDashboardOverCapBoundary(t *testing.T) {

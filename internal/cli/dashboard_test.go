@@ -90,6 +90,25 @@ func dashboardApp(t *testing.T, status daemon.StatusResult, globalCap int, proje
 	}, state
 }
 
+// S1503 (adj 1034): the dashboard input copies the status's slots.
+func TestDashboardInputSlots(t *testing.T) {
+	status := dashboardTestStatus()
+	status.Slots = &daemon.SlotUse{CloudUsed: 4, CloudCap: 5, LocalUsed: 1, LocalCap: 2}
+	app, _ := dashboardApp(t, status, 5)
+	in, err := app.dashboardInput(context.Background(), io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (relayreport.SlotUse{CloudUsed: 4, CloudCap: 5, LocalUsed: 1, LocalCap: 2}); in.Slots == nil || *in.Slots != want {
+		t.Errorf("slots = %+v, want %+v", in.Slots, want)
+	}
+	// A daemon that sends no slots leaves the input without them.
+	app, _ = dashboardApp(t, dashboardTestStatus(), 5)
+	if in, err = app.dashboardInput(context.Background(), io.Discard); err != nil || in.Slots != nil {
+		t.Errorf("without status slots: %+v, %v; want nil", in.Slots, err)
+	}
+}
+
 func TestDashboardFlagRules(t *testing.T) {
 	for _, tc := range []struct {
 		args []string

@@ -2182,6 +2182,17 @@ func (d *Daemon) frontierSlotsLocked(project string) (total, inProject int) {
 	return total, inProject
 }
 
+// slotUseLocked is the slots held now and their caps, counted as admission
+// counts them (S1503; adj 1034). The caller holds the manager lock.
+func (d *Daemon) slotUseLocked(f *registry.File) SlotUse {
+	global := f.GlobalCap
+	if global == 0 {
+		global = defaultGlobalCap
+	}
+	total, _ := d.frontierSlotsLocked("")
+	return SlotUse{CloudUsed: total, CloudCap: global, LocalUsed: d.runs.deps.Vendors.HeldLocal(), LocalCap: engine.LocalSlotCap}
+}
+
 // chainHolds reports that a chain has started, has not been stopped, and
 // still has a sliver waiting.
 func chainHolds(members []runrec.Record) bool {

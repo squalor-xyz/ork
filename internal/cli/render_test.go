@@ -609,7 +609,8 @@ func renderDashboardPage(t *testing.T, live bool, flags ...string) string {
 			{ID: "r8", Item: "S8", State: runrec.StateCommitted, CreatedAt: ago(60), UpdatedAt: ago(20)},
 		}, Held: []daemon.HeldItem{{ID: "S9", Title: "Edit launcher"}}},
 		{Name: "gamma", Path: "/projects/gamma"},
-	}, VendorsOut: []daemon.VendorOut{{Vendor: "grok", Reason: "rate limit", Since: ago(20)}}}
+	}, VendorsOut: []daemon.VendorOut{{Vendor: "grok", Reason: "rate limit", Since: ago(20)}},
+		Slots: &daemon.SlotUse{CloudUsed: 3, CloudCap: 4, LocalUsed: 1, LocalCap: 2}}
 	app, state := dashboardApp(t, status, 4,
 		registry.Project{Name: "alpha", Path: "/projects/alpha", Cap: 2},
 		registry.Project{Name: "beta", Path: "/projects/beta"},

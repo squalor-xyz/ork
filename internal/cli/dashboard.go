@@ -222,6 +222,9 @@ func (a *App) dashboardInput(ctx context.Context, warnings io.Writer) (relayrepo
 		return in, nil
 	}
 	in.VendorsOut = status.VendorsOut
+	if s := status.Slots; s != nil {
+		in.Slots = &relayreport.SlotUse{CloudUsed: s.CloudUsed, CloudCap: s.CloudCap, LocalUsed: s.LocalUsed, LocalCap: s.LocalCap}
+	}
 	for _, p := range status.Projects {
 		dp := relayreport.DashboardProject{Name: p.Name, Cap: caps[p.Name], NeedsYou: p.NeedsYou, Unavailable: p.Unavailable, Runs: p.EngineRuns}
 		for _, r := range p.Open {

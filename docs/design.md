@@ -4219,7 +4219,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     can run, `claude`, `codex` or `grok`, else `bad_params`. A mark or a back
     that cannot be written to the state directory is refused with an
     `internal` error and changes nothing. `status` and `snapshot` carry
-    `vendors_out`, and an engine run row carries `vendor_wait`.
+    `vendors_out`, and an engine run row carries `vendor_wait`. `status` also
+    carries `slots`, the cloud and local slots held and their caps as admission
+    counts them (*proposed*, S1503; adj 1034).
 - **Detection** (`vendor.ratelimit-detection`): the classifier matches only
   documented signals. Every non-ok round and every round with permission
   denials saves its raw stdout, stderr and JSON at mode 0600 under

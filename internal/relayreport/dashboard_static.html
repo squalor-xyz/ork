@@ -16,6 +16,7 @@ table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--surface2);overflow-wrap:anywhere}th{color:var(--teal)}
 .label{color:var(--teal);letter-spacing:.14em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}#trends .label{margin-top:16px}
 .warn{color:var(--gold);overflow-wrap:anywhere}
+.slot{display:inline-block;width:22px;height:14px;border:1px solid var(--teal);border-radius:3px;margin-right:4px}.slot.on{background:var(--teal)}
 svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10px}.axis{stroke:var(--surface2)}
 .brand{display:flex;align-items:center;gap:10px}.brand-logo{width:auto;height:28px;display:inline-block;flex:none}
 .p0{fill:var(--p0);background:var(--p0)}.p1{fill:var(--p1);background:var(--p1)}.p2{fill:var(--p2);background:var(--p2)}.p3{fill:var(--p3);background:var(--p3)}
@@ -34,6 +35,9 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10
 <section><div class="label">Needs you</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number">{{.NeedsYou}}</div>{{end}}<small>Items the daemon counts as needing you.</small></section>
 <section><div class="label">Landed 24 h</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number">{{.Landed24h}}</div>{{end}}<small>Runs committed in the last 24 hours.</small></section>
 {{end}}
+{{if or .Totals.LiveError .SlotMeters}}<section class="wide" id="slots"><h2>Slots</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else}}{{range .SlotMeters}}<p>{{.Label}}: {{if .Over}}<span class="warn">{{.Used}} of {{.Cap}}, over cap</span>{{else}}{{.Used}} of {{.Cap}}{{end}}<br>{{range .Boxes}}<span class="slot{{if .}} on{{end}}"></span>{{end}}</p>
+{{end}}<p><small>Used boxes are filled.</small></p>{{end}}</section>
+{{end -}}
 <section class="wide"><h2>Projects</h2><table><thead><tr><th>Project</th><th>Running</th><th>Cap</th><th>Needs you</th><th>Landed 24 h</th></tr></thead><tbody>
 {{range .Projects}}<tr><td>{{.Project}}</td>{{if $.Totals.LiveError}}<td>Not known</td>{{else if .OverCap}}<td><span class="warn">{{.Running}} over cap</span></td>{{else}}<td>{{.Running}}</td>{{end}}<td>{{if .Cap}}{{.Cap}}{{else}}unset{{end}}</td>{{if $.Totals.LiveError}}<td>Not known</td>{{else}}<td>{{.NeedsYou}}</td>{{end}}<td>{{if $.Totals.LiveError}}Not known{{else}}{{.Landed24h}}{{end}}{{if .Unavailable}} (project unavailable){{end}}</td></tr>
 {{end}}</tbody></table>{{if .Idle}}<p>{{count .Idle "idle project" "idle projects"}} not shown.</p>{{end}}{{with .Totals.GlobalCap}}<p>Global cap: {{.}}.</p>{{end}}</section>
