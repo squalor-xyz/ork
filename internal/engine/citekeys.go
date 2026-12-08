@@ -168,6 +168,7 @@ var wireMethods = map[string]bool{
 	"daemon.info":      true,
 	"daemon.stop":      true,
 	"feedback.file":    true,
+	"handoff.save":     true,
 	"item.move":        true,
 	"item.new":         true,
 	"item.note":        true,

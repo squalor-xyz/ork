@@ -1630,6 +1630,32 @@ findings and minutes are means; cost averages known costs only. Landed and
 first pass are counts; landing fixes, error/lost exits and shape retries
 are sums. Text columns are shortened to fit 80 columns; JSON keeps names.
 
+### Session handoff (S1585, proposed)
+
+*Proposed (S1585; adj 1061):* `ork handoff save [--prompt FILE]
+[--scratch DIR] [--json]` writes a snapshot of what a new session needs to go
+on after a stop, a crash or a context clear, and `ork handoff resume [--json]`
+prints it. Code makes it, with no model call. It holds every run that is not
+final, and every committed run that is not landed and not dismissed (item,
+role, state, round, fix rounds, worktree, branch, question); the unpushed
+commit count of each project; the vendors that are out and until when; the
+caps and slots; open adj records, held items and items with spec questions;
+slicer's parallel plan as the ready queue; and the tick prompt. In
+`handoff.md` each run has one line with its question and decision key, and what
+it waits for follows, indented, one line each, with the command that moves it
+on last. The files are
+`handoff.json` and `handoff.md` in `~/.local/state/ork/handoff/`; each save
+replaces the last. The daemon also saves after every change of a run's state,
+one save at a time, with the changes made during a save folded into the next.
+Its markdown copy goes to `.scratch/handoff-latest.md` in the checkout ork
+runs from, when that directory exists; `--scratch DIR` puts it in DIR
+instead, and when only that copy fails the error says the snapshot is saved.
+`--prompt FILE` stores the text of FILE as `prompt.md` beside the
+snapshot, and every later save repeats it (adj 1073). A slicer or git read
+that fails leaves its field empty, says why, and the snapshot is still
+written. `resume` reads the file and needs no daemon; with `--json` it prints
+`handoff.json`.
+
 ### Web dashboard (S1101, proposed)
 
 `ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
@@ -1673,6 +1699,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork --version
     ork status [--project P] [--summary]
     ork stats [PROJECT] [--since DATE] [--usage | --friction | --score] [--json]
+    ork handoff save [--prompt FILE] [--scratch DIR] [--json] | resume [--json]
     ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
     ork show RUN [NAME]
     ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage] [--wake]

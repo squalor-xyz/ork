@@ -5003,6 +5003,13 @@ ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--json]
                             proposed);
                             --score: the 0-100 implementer score per model
                             and slice size (S858; adj 846)
+ork handoff save [--prompt FILE] [--scratch DIR] [--json]
+                            write the session handoff snapshot under the state
+                            directory; the daemon also writes it on each run
+                            state change (`internal/daemon/handoff.go`,
+                            `handoffSave`; S1585, proposed; adj 1061)
+ork handoff resume [--json] print the saved snapshot, with no daemon call
+                            (S1585, proposed)
 ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
                             serve the web dashboard live on 127.0.0.1, all
                             projects by default; --html writes the static

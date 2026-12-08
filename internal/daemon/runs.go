@@ -198,6 +198,7 @@ func (c *stopCall) abandon(err error) {
 // each run's state transitions. Background jobs use the daemon's lifetime.
 type runManager struct {
 	reports         *reportQueue
+	handoffs        *handoffQueue
 	notifications   *notifier
 	approvals       map[string]*approvalSession // live local attempts, guarded by mu
 	permissionSeq   uint64                      // monotonically orders live permission questions
@@ -275,9 +276,14 @@ func (d *Daemon) initRunManager() {
 	d.runs = runManager{recordLocks: map[string]*sync.Mutex{}, cleaning: map[string]bool{}, heads: map[string]string{}, merged: map[string]*bool{}, mergeLogged: map[string]string{}, ctx: context.Background(), deps: deps, runs: map[string]*managedRun{}, waveStops: map[string]int{}, specs: map[string]specEntry{}, specCancels: map[int]context.CancelFunc{}}
 	d.runs.notifications = newNotifier(d)
 	d.runs.reports = newReportQueue(d.rewriteReport, os.Stderr)
+	d.runs.handoffs = newHandoffQueue(d.daemonHandoff, os.Stderr)
 	deps.Store.OnChange = func(run *runrec.Run, before, after runrec.Record) {
 		if reportEnd(before, after) {
 			d.runs.reports.request(after.Project)
+		}
+		// Every change of state saves the session handoff (S1585, adj 1061).
+		if before.State != after.State {
+			d.runs.handoffs.request()
 		}
 		d.runs.notifications.changed(run, before, after)
 		if runNoticeDue(before, after) {
@@ -589,6 +595,7 @@ func (d *Daemon) closeRuns() {
 	d.runs.mu.Unlock()
 	d.runs.notifications.close()
 	d.runs.reports.close()
+	d.runs.handoffs.close()
 	d.runs.wg.Wait()
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
