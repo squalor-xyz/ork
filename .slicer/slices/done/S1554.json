@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/runs.go` (`statsUsage`, `usageEmptyFix`, `countUsageFindings`: read the report file)\n- `internal/daemon/usage_test.go` (`usageRole`, `putUsageRun`: report files in the run directory)\n- `docs/design.md` (the S386 `ork stats --usage` paragraph)\n- `landed-changed/S1554.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/daemon/runs.go` (`statsUsage`, `usageEmptyFix`, `countUsageFindings`: read the report file)\n- `internal/daemon/score.go` (`statsScore`: read each report file with `engine.ReadReport`, as `statsUsage` does)\n- `internal/daemon/usage_test.go` (`usageRole`, `putUsageRun`: report files in the run directory)\n- `docs/design.md` (the S386 `ork stats --usage` paragraph)\n- `landed-changed/S1554.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

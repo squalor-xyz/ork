@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1568,
+  "next_id": 1573,
   "preamble": "",
   "passes": [
     {
@@ -69532,12 +69532,27 @@
       "id": "S1505",
       "title": "Landings per hour over 7 days, with rate, on the all-projects pages",
       "short_title": "Landings per hour over 7 days, with rate, on the all-projects pages",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1497"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "450f6770-64f4-435d-b6c5-79f16d77cbaa",
+          "kind": "",
+          "text": "**2026-12-08** — The all-projects dashboard pages now show a day-by-hour grid of the last 7 days' landings with the total, daily and hourly rate and busiest hour, with black counts on every cell, and finished runs updated in the last 8 days are kept; the full suite passed (6620 passed, 0 failed, 1 skipped) with vet and gofmt clean, and the pages were not checked in a browser.",
+          "created_at": "2026-12-08T00:05:39Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -69555,7 +69570,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -70999,10 +71014,25 @@
       "id": "S1554",
       "title": "Check what the stats line fix rounds with no fix finding counts",
       "short_title": "Check what the stats line fix rounds with no fix finding counts",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e06dad0f-d10f-450e-9046-b50982ea7f13",
+          "kind": "",
+          "text": "**2026-12-08** — ork stats --usage and --score read each stored role report from its file, so fix rounds with no fix finding, the findings per role and the score count real findings; an unreadable round-1 report leaves the run uncounted (S1554).",
+          "created_at": "2026-12-08T00:09:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -71020,7 +71050,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -71429,6 +71459,146 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1568",
+      "title": "Remove a finished run's role temp directories before its record is pruned",
+      "short_title": "Remove a finished run's role temp directories before its record is pruned",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1505",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261207-230544-a8088585-later-4",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1569",
+      "title": "match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`",
+      "short_title": "match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1552",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41e6412a",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1570",
+      "title": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method",
+      "short_title": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1552",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8d946248",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1571",
+      "title": "mark a Files entry as existing when the file is already in the worktree, not as new",
+      "short_title": "mark a Files entry as existing when the file is already in the worktree, not as new",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1553",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-04c39610",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1572",
+      "title": "ork-role-permissions: allow the exact project check command the brief lists, or drop it from the allowed list",
+      "short_title": "ork-role-permissions: allow the exact project check command the brief lists, or drop it from the allowed list",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1555",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-role-permissions-25044bde",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

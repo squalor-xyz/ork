@@ -71,8 +71,12 @@ const dashboardTextRunes = 140
 // a SectionNeeds run is a need, hidden runs are not listed, and the needs-you
 // total sums the daemon's own NeedsYou counts. A landing is a committed run
 // updated within the 24 hours before now; hours are read in now's location.
+// The dash_week_hour rows count the committed runs of the 168 hours that end
+// with the current hour, summed over projects (S1505; adj 1034).
 func BuildDashboard(in DashboardInput, now time.Time) Report {
 	loc := now.Location()
+	weekStart := dashboardWeekStart(now)
+	var week []time.Time // the hour of each landing from weekStart on
 	var running, needsYou, landedTotal, active int
 	var projectRows, runRows, needRows, landedRows []map[string]any
 	type bucket struct {
@@ -100,6 +104,9 @@ func BuildDashboard(in DashboardInput, now time.Time) Report {
 					i = len(buckets) - 1
 				}
 				buckets[i].count++
+			}
+			if in.LiveError == "" && run.State == runrec.StateCommitted && !run.UpdatedAt.After(now) && !run.UpdatedAt.Before(weekStart) {
+				week = append(week, dashboardHour(run.UpdatedAt.In(loc)))
 			}
 			section := run.Section(p.Runs)
 			if section == source.SectionHidden {
@@ -152,6 +159,16 @@ func BuildDashboard(in DashboardInput, now time.Time) Report {
 	for _, b := range buckets {
 		hour := b.hour.Format(time.RFC3339)
 		rows = append(rows, map[string]any{"kind": "dash_hour", "key": "hour:" + hour + ":" + b.project, "hour": hour, "project": b.project, "count": b.count})
+	}
+	slices.SortFunc(week, time.Time.Compare)
+	for i := 0; i < len(week); {
+		n := 1
+		for i+n < len(week) && week[i+n].Equal(week[i]) {
+			n++
+		}
+		hour := week[i].Format(time.RFC3339)
+		rows = append(rows, map[string]any{"kind": "dash_week_hour", "key": "week_hour:" + hour, "hour": hour, "count": n})
+		i += n
 	}
 	rows = append(rows, dashboardVendorRows(in, now)...)
 	return Report{Version: 1, GeneratedAt: at, Project: "", Rows: append(rows, dashboardHistoryRows(in, now)...)}
@@ -413,6 +430,12 @@ func dashboardHour(t time.Time) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), 0, 0, 0, t.Location())
 }
 
+// dashboardWeekStart is the first of the 168 hours that end with the hour of
+// now.
+func dashboardWeekStart(now time.Time) time.Time {
+	return dashboardHour(now).Add(-167 * time.Hour)
+}
+
 // dashboardNeedRow is the dash_need row of one need of project. The need's
 // kind is the type field, since kind names the row kind.
 func dashboardNeedRow(project string, need DashboardNeed) map[string]any {
@@ -603,6 +626,11 @@ type dashboardView struct {
 	// with no failure window.
 	OutageStrip template.HTML
 
+	// The landings of the last 7 days (S1505): the rate line and the day-by-hour
+	// grid; both empty with no landing.
+	WeekRate string
+	WeekGrid template.HTML
+
 	// The Roles and models panel (S1209): Models are the 24h dash_model rows
 	// summed over projects, the no-script view; ModelProjects and ModelRoles
 	// are the projects and roles of every dash_model row, in name order.
@@ -748,7 +776,7 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 	if err := json.Unmarshal(data, &rows); err != nil {
 		return view, err
 	}
-	var hours, outages []dashViewRow
+	var hours, weekHours, outages []dashViewRow
 	var axis *dashViewRow
 	for _, row := range rows {
 		switch row.Kind {
@@ -765,6 +793,8 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 			view.Needs = append(view.Needs, row)
 		case "dash_hour":
 			hours = append(hours, row)
+		case "dash_week_hour":
+			weekHours = append(weekHours, row)
 		case "dash_vendor":
 			view.Vendors = append(view.Vendors, row)
 		case "dash_usage":
@@ -821,7 +851,59 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 			return view, err
 		}
 	}
+	if len(weekHours) > 0 {
+		if err := view.week(weekHours); err != nil {
+			return view, err
+		}
+	}
 	return view, nil
+}
+
+// week sets the rate line and the grid of the last 7 days from the
+// dash_week_hour rows, which are in hour order (S1505, *proposed*). The grid
+// has one row for each day the 168-hour window touches, oldest first (adj
+// 1051). The rates divide by the 7 days and 168 hours of the window, and a tie
+// for the busiest hour goes to the earliest.
+func (v *dashboardView) week(rows []dashViewRow) error {
+	now, err := time.Parse(time.RFC3339, v.Totals.Now)
+	if err != nil {
+		return fmt.Errorf("dash_totals now: %w", err)
+	}
+	counts := map[string]int{}
+	var total, most int
+	var busiest time.Time
+	// Parsing now gives clock-change rules only when its offset is the host's
+	// own, so the first row can be a day before the start computed here.
+	first := dashboardWeekStart(now).Format(time.DateOnly)
+	for _, row := range rows {
+		at, err := time.Parse(time.RFC3339, row.Hour)
+		if err != nil {
+			return fmt.Errorf("dash_week_hour hour: %w", err)
+		}
+		first = min(first, at.Format(time.DateOnly))
+		key := at.Format("2006-01-02T15")
+		counts[key] += row.Count
+		total += row.Count
+		if counts[key] > most {
+			most, busiest = counts[key], at
+		}
+	}
+	var days []string
+	day, err := time.Parse(time.DateOnly, first)
+	if err != nil {
+		return err
+	}
+	for ; day.Format(time.DateOnly) <= now.Format(time.DateOnly); day = day.AddDate(0, 0, 1) {
+		days = append(days, day.Format(time.DateOnly))
+	}
+	landings := "landings"
+	if total == 1 {
+		landings = "landing"
+	}
+	v.WeekRate = fmt.Sprintf("%d %s in the last 7 days: %.1f a day, %.1f an hour; busiest hour %s with %d.",
+		total, landings, float64(total)/7, float64(total)/168, busiest.Format("01-02 15:04"), most)
+	v.WeekGrid = hourGrid(days, counts)
+	return nil
 }
 
 // models sets the Roles and models panel from the dash_model rows (S1209): the

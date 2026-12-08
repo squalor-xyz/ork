@@ -31,6 +31,7 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10
 .p0{fill:var(--p0);background:var(--p0)}.p1{fill:var(--p1);background:var(--p1)}.p2{fill:var(--p2);background:var(--p2)}.p3{fill:var(--p3);background:var(--p3)}
 .p4{fill:var(--p4);background:var(--p4)}.p5{fill:var(--p5);background:var(--p5)}.p6{fill:var(--p6);background:var(--p6)}.p7{fill:var(--p7);background:var(--p7)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
+.h1{fill:#2b9a88}.h2{fill:#3fb8a5}.h3{fill:var(--teal)}.h4{fill:#a8f1e4}.h0{fill:var(--surface2)}
 .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px;color:var(--muted)}
 .range button{border:1px solid var(--teal);color:var(--teal);border-radius:999px;padding:2px 12px;margin-right:6px}
 .range button[aria-pressed=true]{background:var(--teal);color:var(--ink)}
@@ -83,6 +84,9 @@ svg text.on{fill:var(--ink)}.twait{fill:transparent;stroke:var(--muted);stroke-d
 <p>{{range .Legend}}<span data-project="{{.Name}}" data-fill="{{.Fill}}"><span class="swatch p{{.Fill}}"></span>{{.Name}} </span>{{end}}</p>
 {{with .Undrawn}}<p id="undrawn">{{count . "earlier landing" "earlier landings"}} (before {{$.FirstHour}}) not drawn; the Landed 24 h count includes them.</p>
 {{end}}<p><small>Times in {{.Totals.Zone}}. One bar per hour for the 24 hours that end at the current hour; the number above a bar is its landings.</small></p>{{else}}<p>No landings in the last 24 hours.</p>{{end}}</section>
+<section class="wide" id="week-hours"><h2>Landings by hour, last 7 days</h2><p class="nofilter" hidden>All projects; this section does not filter by project.</p>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .WeekGrid}}<p>{{.WeekRate}}</p>
+{{.WeekGrid}}
+<p><small>Times in {{.Totals.Zone}}. A cell is one hour; its number is the landings in it.</small></p>{{else}}<p>No landings in the last 7 days.</p>{{end}}</section>
 <section class="wide" id="models"><h2>Roles and models</h2>{{if .ModelRoles}}<div class="controls"><span class="range" role="group" aria-label="Time range"><button type="button" data-range="24h" aria-pressed="true">24 h</button><button type="button" data-range="7d" aria-pressed="false">7 d</button><button type="button" data-range="all" aria-pressed="false">All time</button></span>
 <label>Project <select id="models-project"><option value="">All projects</option>{{range .ModelProjects}}<option value="{{.}}">{{.}}</option>{{end}}</select></label>
 <label>Role <select id="models-role"><option value="">All roles</option>{{range .ModelRoles}}<option value="{{.}}">{{.}}</option>{{end}}</select></label></div>

@@ -309,6 +309,16 @@ func TestStatsScoreSort(t *testing.T) {
 	}
 }
 
+func TestStatsScoreReadsReportFiles(t *testing.T) {
+	d, store := scoreDaemon(t)
+	review := runrec.RoleRecord{Role: "reviewer", Round: 1, Report: usageReview(usageFix, "nothing", "nothing", "nothing")}
+	putUsageRun(t, store, runrec.Record{ID: "r", Project: "p", Item: "S1", State: runrec.StateCommitted, Round: 2, Roles: []runrec.RoleRecord{scoreRole("sonnet", "ok", 0, 0), review}}, "")
+	a := scoreRead(t, d, `{"project":"p"}`).Attempts[0]
+	if a.FixFindings != 1 {
+		t.Fatalf("fix findings %d, want 1 read from the report file: %+v", a.FixFindings, a)
+	}
+}
+
 func TestStatsScoreFractionalMinutes(t *testing.T) {
 	d, store := scoreDaemon(t)
 	role := scoreRole("sonnet", "ok", 0, 0)
