@@ -1,0 +1,39 @@
+{
+  "id": "S1569",
+  "title": "match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1552, project ork, item S1552:\n\nmatch pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`\n\nEvidence: the brief listed TestCloudImplementerByteBaseline for S1552, but it hashes BuildBrief output and its only `Run` call is `t.Run`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

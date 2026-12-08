@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1569,
+  "next_id": 1571,
   "preamble": "",
   "passes": [
     {
@@ -71472,6 +71472,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1569",
+      "title": "match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`",
+      "short_title": "match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1552",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41e6412a",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1570",
+      "title": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method",
+      "short_title": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1552",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8d946248",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
