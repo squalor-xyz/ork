@@ -1,0 +1,39 @@
+{
+  "id": "S1610",
+  "title": "let `ork api outline` take a package directory, or name the Go files in it when given one",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1589, project ork, item S1589:\n\nlet `ork api outline` take a package directory, or name the Go files in it when given one\n\nEvidence: `ork api outline internal/relayreport --match Write` exited 2 with \"outline reads a .go, .js, .py or .md file\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
