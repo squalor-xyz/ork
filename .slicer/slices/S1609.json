@@ -1,0 +1,39 @@
+{
+  "id": "S1609",
+  "title": "make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-141700-9955286a, project ork, item S1585:\n\nmake the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms\n\nEvidence: round 1 denied it for quoted text"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

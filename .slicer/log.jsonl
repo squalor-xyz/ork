@@ -14792,3 +14792,6 @@
 {"when": "2026-12-08T14:55:22Z", "item": "S1608", "action": "add", "from": "", "to": "open", "note": "Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture"}
 {"when": "2026-12-08T14:55:23Z", "item": "S1608", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T14:55:23Z", "item": "S1608", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T14:57:46Z", "item": "S1609", "action": "add", "from": "", "to": "open", "note": "make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms"}
+{"when": "2026-12-08T14:57:46Z", "item": "S1609", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:57:47Z", "item": "S1609", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1574", "by": "Jon Robbins"}
