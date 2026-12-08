@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1584,
+  "next_id": 1585,
   "preamble": "",
   "passes": [
     {
@@ -72006,6 +72006,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-38ab609f",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1584",
+      "title": "list the round check in the brief as separate commands, or allow its quoted substitution",
+      "short_title": "list the round check in the brief as separate commands, or allow its quoted substitution",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1537",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d782ec6d",
         "pass": "v1.4",
         "group": "",
         "reason": "",

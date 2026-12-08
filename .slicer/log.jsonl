@@ -14629,3 +14629,5 @@
 {"when": "2026-12-08T03:34:09Z", "item": "S1582", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T03:34:09Z", "item": "S1583", "action": "add", "from": "", "to": "open", "note": "drop the joined project check command from the allowed forms or make it pass the permission check"}
 {"when": "2026-12-08T03:34:10Z", "item": "S1583", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T04:04:39Z", "item": "S1584", "action": "add", "from": "", "to": "open", "note": "list the round check in the brief as separate commands, or allow its quoted substitution"}
+{"when": "2026-12-08T04:04:40Z", "item": "S1584", "action": "promote", "from": "", "to": "", "note": ""}
