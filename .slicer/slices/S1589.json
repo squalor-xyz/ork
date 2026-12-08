@@ -1,0 +1,43 @@
+{
+  "id": "S1589",
+  "title": "Dashboard refresh in one command: build both static pages and publish them each tick",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Jon asked 2026-12-08 for the per-tick dashboard refresh to be code, not manual steps. One ork command builds the all-projects and ork static pages (ork dashboard --html --static) and publishes them to the two artifacts (slugs in memory dashboard-refresh-each-tick), so the tick runs it and S1585's handoff can record the result."
+    }
+  ],
+  "notes": []
+}

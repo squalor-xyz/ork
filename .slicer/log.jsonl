@@ -14677,3 +14677,7 @@
 {"when": "2026-12-08T12:35:58Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Goal"}
 {"when": "2026-12-08T12:35:59Z", "item": "S1587", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08: usage efficiency is a major priority; build ", "by": "Jon Robbins"}
 {"when": "2026-12-08T12:40:09Z", "item": "S1586", "action": "decide", "from": "", "to": "", "note": "adj 1062 rule-row, decided by Jon 2026-12-08 (session AskUse", "by": "Jon Robbins"}
+{"when": "2026-12-08T12:45:58Z", "item": "S1589", "action": "add", "from": "", "to": "open", "note": "Dashboard refresh in one command: build both static pages and publish them each tick"}
+{"when": "2026-12-08T12:45:58Z", "item": "S1589", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T12:45:58Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T12:45:59Z", "item": "S1589", "action": "note", "from": "", "to": "", "note": "Open design question for the owner before specing: ork canno", "by": "Jon Robbins"}
