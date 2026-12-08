@@ -773,6 +773,12 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if err != nil {
 		return fail("cited paths", err)
 	}
+	// Every role of every vendor gets a copy of each cited file in its temp dir;
+	// the copy needs no grant (adj 1079).
+	citedCopies, err := stageCitedCopies(tmpDir, granted)
+	if err != nil {
+		return fail("cited copies", err)
+	}
 	citedChecks := sliceChecks(string(rootJSON), rec.Worktree)
 	var cited []string
 	if claudeVendor(entry.Vendor) {
@@ -824,6 +830,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		CheckCommand: e.proj.CheckCommand,
 		Allow:        perm.Allow,
 		CitedPaths:   cited,
+		CitedCopies:  citedCopies,
 		UIDoc:        e.proj.UIDoc,
 		Vendor:       entry.Vendor,
 		UIPassSkills: e.proj.UIPassSkills,

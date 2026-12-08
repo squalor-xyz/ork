@@ -148,6 +148,9 @@ type BriefInput struct {
 	// Claude role may read but not change; empty for every other vendor (adj
 	// 1029).
 	CitedPaths []string
+	// CitedCopies are the cited files ork copied into the role's process temp
+	// dir for this round, sorted by original, for every vendor (adj 1079).
+	CitedCopies []citedCopy
 	// Handoff is a claude-local implementer or part round's handoff (S1244,
 	// adj 960); nil for every other round.
 	Handoff *Handoff
@@ -321,6 +324,13 @@ func BuildBrief(in BriefInput) (string, error) {
 				break
 			}
 			fmt.Fprintf(&b, "- %s\n", filepath.Join(in.RefsDir, f))
+		}
+		b.WriteString("\n")
+	}
+	if len(in.CitedCopies) > 0 {
+		b.WriteString("## Cited reference copies\n\nork copied these files the slice cites into your temp directory before this round (adj 1079). Read the copy, not the original; the copy is read-only. Line anchors in the slice apply to the copy.\n\n")
+		for _, c := range in.CitedCopies {
+			fmt.Fprintf(&b, "- %s: %s\n", c.Original, c.Copy)
 		}
 		b.WriteString("\n")
 	}

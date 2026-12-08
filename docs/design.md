@@ -2695,7 +2695,11 @@ was already red.
     `/proc`, `/sys`, `/usr`, `/bin`, `/sbin`, `/run`, `/boot`, `/root`,
     `/System` or `/Library`, or in `/var` or `/private` outside the temp dir,
     is granted or reported missing. A sliver chain checks the cited paths of
-    every sliver before it creates its first run;
+    every sliver before it creates its first run. *Decided (S1593, adj 1079):*
+    before each round ork copies each regular file in that cited set into the
+    role's process temp dir under `cited/` and the brief names each copy in a
+    Cited reference copies section, for every vendor; this adds no sandbox
+    grant (`internal/engine/citedcopies.go`, `stageCitedCopies`);
   - the environment lines from the project's AGENTS.md;
   - the role's own temp directory;
   - the report path. *Proposed (S256):* for a read-only role (reviewer,
