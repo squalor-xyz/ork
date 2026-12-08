@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1609 items · — 379 · done 871 · retired 359
+1609 items · — 378 · done 872 · retired 359
 
 ## v1.4
 
@@ -585,7 +585,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 531 | [S1585](slices/S1585.md) | Session handoff snapshot: ork handoff save and resume | M | - |  |  | done |
 | 532 | [S1586](slices/S1586.md) | Run a gate after a fix round on a fix-round Gate row (sonnet low), then the Gate rows (adj 1052) | M | 2 |  | discovered from S1552 | done |
 | 533 | [S1587](slices/S1587.md) | Usage efficiency audit: list every model call in ork and mark which can be code | M | - |  |  | done |
-| 534 | [S1588](slices/S1588.md) | Spec draft quality check: compare ork spec draft output with opus subagent specs | S | - |  |  | — |
+| 534 | [S1588](slices/S1588.md) | Spec draft quality check: compare ork spec draft output with opus subagent specs | S | - |  |  | done |
 | 535 | [S1589](slices/S1589.md) | Dashboard refresh in one command: build both static pages and publish them each tick | M | - |  |  | — |
 | 536 | [S1590](slices/S1590.md) | Sliver chain: code checks per sliver, one review and gate on the combined diff | M | 2 |  |  | done |
 | 537 | [S1591](slices/S1591.md) | Slicer relay contract: allow one review and gate on a sliver chain's combined diff | S | 1 |  |  | — |

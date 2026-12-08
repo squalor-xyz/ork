@@ -29,7 +29,7 @@ Second paragraph.
 - ` + "`internal/a/a.go`" + `
 
 ## Section Failing tests
-- TestA: a asserts b.
+- ` + "`TestA`" + `: a asserts b.
 
 ## Section Implement
 1. Do it.
@@ -92,7 +92,7 @@ func TestSpecDraftReportParsesOneBlockPerSection(t *testing.T) {
 		{"missing block", strings.Replace(draftReport, "## Section Check\nunchanged\n\n", "", 1), "no block for Check"},
 		{"two blocks", draftReport + "\n## Section Why\nagain\n", "two blocks for Why"},
 		{"no owner needed", strings.Replace(draftReport, "## Owner needed\nnone\n", "", 1), "Owner needed"},
-		{"empty block", strings.Replace(draftReport, "- TestA: a asserts b.\n", "", 1), "Failing tests: empty"},
+		{"empty block", strings.Replace(draftReport, "- `TestA`: a asserts b.\n", "", 1), "Failing tests: empty"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := ParseSpecDraft(tc.text)
@@ -874,6 +874,148 @@ func TestSpecDraftBriefOmitsCitedDecisionsWhenAdjIsOff(t *testing.T) {
 	}
 }
 
+const (
+	checkOpensWithCommand = "Check opens with a command; open it with a plain acceptance line that says what the owner sees when the slice is done"
+	failingTestsNoName    = "Failing tests names no test in backticks"
+	filesItemNoPath       = "Files item has no backticked path at its start: "
+)
+
+func TestCheckDraftShapeFlagsACheckThatOpensWithACommand(t *testing.T) {
+	want := []SpecDraftProblem{{Section: "Check", Message: checkOpensWithCommand}}
+	for _, tc := range []struct {
+		name, text string
+		want       []SpecDraftProblem
+	}{
+		{"command item", "\n- `go test ./...` exits 0\n\nThe view shows it.", want},
+		{"star item", "* `go vet ./...`", want},
+		{"plus item", "+ `go vet ./...`", want},
+		{"human line", "- [HUMAN CHECK] look at the view", want},
+		{"after land line", "- [AFTER LAND] run it on main", want},
+		{"prose", "The owner sees the new view.\n- `go test ./...`", nil},
+		{"acceptance criteria", "Acceptance criteria:\n- `q quit` quits\nCommands:\n- `go test ./...`", nil},
+		{"prose item", "- The owner sees `ork status` say so.\n- `go test ./...`", nil},
+		{"empty", "", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := CheckDraftShape([]SpecDraftSection{{Name: "Check", Text: tc.text}})
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("problems %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+	unchanged := []SpecDraftSection{{Name: "Check", Unchanged: true, Text: "- `go test ./...`"}}
+	if got := CheckDraftShape(unchanged); len(got) != 0 {
+		t.Fatalf("unchanged Check: %+v", got)
+	}
+}
+
+func TestCheckDraftShapeFlagsAFilesItemWithNoBacktickedPath(t *testing.T) {
+	files := "The files:\n\n- `internal/engine/round.go` (`runRound`)\n- internal/engine/brief.go, the brief"
+	want := []SpecDraftProblem{{Section: "Files", Message: filesItemNoPath + "- internal/engine/brief.go, the brief"}}
+	if got := CheckDraftShape([]SpecDraftSection{{Name: "Files", Text: files}}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("problems %+v, want %+v", got, want)
+	}
+	// Each marker and an indented item are list items; a long one is cut to 80
+	// characters, not bytes.
+	long := "- " + strings.Repeat("é", 100)
+	files = "* a.go\n  + b.go\n" + long
+	want = []SpecDraftProblem{
+		{Section: "Files", Message: filesItemNoPath + "* a.go"},
+		{Section: "Files", Message: filesItemNoPath + "+ b.go"},
+		{Section: "Files", Message: filesItemNoPath + "- " + strings.Repeat("é", 78)},
+	}
+	if got := CheckDraftShape([]SpecDraftSection{{Name: "Files", Text: files}}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("problems %+v, want %+v", got, want)
+	}
+	if got := CheckDraftShape([]SpecDraftSection{{Name: "Files", Unchanged: true, Text: "- a.go"}}); len(got) != 0 {
+		t.Fatalf("unchanged Files: %+v", got)
+	}
+}
+
+func TestCheckDraftShapeFlagsFailingTestsWithNoTestName(t *testing.T) {
+	want := []SpecDraftProblem{{Section: "Failing tests", Message: failingTestsNoName}}
+	for _, tc := range []struct {
+		name, text string
+		want       []SpecDraftProblem
+	}{
+		{"no span", "- TestX: x asserts y.", want},
+		{"open span", "- `TestX: x asserts y.", want},
+		{"named", "- `TestX`: x asserts y.", nil},
+		{"empty", "", nil},
+		{"blank", "  \n\n", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := CheckDraftShape([]SpecDraftSection{{Name: "Failing tests", Text: tc.text}})
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("problems %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+	unchanged := []SpecDraftSection{{Name: "Failing tests", Unchanged: true, Text: "- TestX"}}
+	if got := CheckDraftShape(unchanged); len(got) != 0 {
+		t.Fatalf("unchanged Failing tests: %+v", got)
+	}
+}
+
+func TestRunSpecDraftScoresTheCurrentSpec(t *testing.T) {
+	run := func(t *testing.T, sections []map[string]string, report string) *SpecDraftResult {
+		t.Helper()
+		raw, err := json.Marshal(map[string]any{"id": "S10", "slice": map[string]any{"id": "S10", "sections": sections}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		h := specHarnessRoutes(t, []clitest.Route{{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: string(raw)}}, nil, "", "", "")
+		if err := os.MkdirAll(filepath.Join(h.proj.Path, "internal", "a"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(h.proj.Path, "internal", "a", "a.go"), []byte("package a\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: report}, nil }
+		got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	t.Run("current problems", func(t *testing.T) {
+		got := run(t, []map[string]string{
+			{"heading": "Files", "body": "- internal/a/a.go\n- `internal/a/gone.go`"},
+			{"heading": "Failing tests", "body": "- TestA: a asserts b."},
+			// A span NormalizeDraftCheck would strip: the current text is scored
+			// as it stands.
+			{"heading": "Check", "body": "- `go test ./...` exits 0, go vet ./... prints nothing\n- `TestFoo`"},
+		}, draftReport)
+		if len(got.Problems) != 0 {
+			t.Fatalf("draft problems %+v, want none", got.Problems)
+		}
+		want := []SpecDraftProblem{
+			{Section: "Files", Message: "`internal/a/gone.go` is not in the checkout; mark a new file `(new)`"},
+			{Section: "Check", Message: `Check entry "go test ./...": text outside the backticks names a second command "go vet"; put each command in its own backticked entry`},
+			{Section: "Check", Message: `Check entry "TestFoo": first word "TestFoo" is not a runnable command`},
+			{Section: "Files", Message: filesItemNoPath + "- internal/a/a.go"},
+			{Section: "Failing tests", Message: failingTestsNoName},
+			{Section: "Check", Message: checkOpensWithCommand},
+		}
+		if !reflect.DeepEqual(got.CurrentProblems, want) {
+			t.Fatalf("current problems %+v\nwant %+v", got.CurrentProblems, want)
+		}
+	})
+	t.Run("empty current", func(t *testing.T) {
+		got := run(t, []map[string]string{{"heading": "Why", "body": "why"}, {"heading": "Check", "body": ""}}, draftReport)
+		if len(got.CurrentProblems) != 0 {
+			t.Fatalf("current problems %+v, want none", got.CurrentProblems)
+		}
+	})
+	t.Run("draft shape problem", func(t *testing.T) {
+		got := run(t, nil, strings.Replace(draftReport, "- `TestA`", "- TestA", 1))
+		want := []SpecDraftProblem{{Section: "Failing tests", Message: failingTestsNoName}}
+		if !reflect.DeepEqual(got.Problems, want) {
+			t.Fatalf("draft problems %+v, want %+v", got.Problems, want)
+		}
+	})
+}
+
 // specDraftCheckCase is one Check body RunSpecDraft normalizes before it
 // reports Check problems.
 type specDraftCheckCase struct {
@@ -882,14 +1024,17 @@ type specDraftCheckCase struct {
 }
 
 func specDraftCheckCases() []specDraftCheckCase {
+	// A Check that opens with a command, a human line or an after-land line
+	// has no acceptance line (S1588).
+	opens := []SpecDraftProblem{{Section: "Check", Message: checkOpensWithCommand}}
 	return []specDraftCheckCase{
 		{"bad entries", "- `go test ./...`\n- `q quit`\n- `TestFoo`", "unchanged", "- q quit\n- TestFoo\n\n- `go test ./...`", nil},
 		{"acceptance", "Acceptance criteria:\n- `q quit`\nCommands:\n- `go test ./...`", "unchanged", "Acceptance criteria:\n- `q quit`\nCommands:\n\n- `go test ./...`", nil},
-		{"human", "- HUMAN CHECK: `q quit`", "unchanged", "- HUMAN CHECK: `q quit`", nil},
-		{"after land", "- [AFTER LAND] `q quit`", "unchanged", "- [AFTER LAND] `q quit`", nil},
+		{"human", "- HUMAN CHECK: `q quit`", "unchanged", "- HUMAN CHECK: `q quit`", opens},
+		{"after land", "- [AFTER LAND] `q quit`", "unchanged", "- [AFTER LAND] `q quit`", opens},
 		{"unchanged", "unchanged", "unchanged", "", nil},
-		{"draft Files", "- `scripts/new-check.sh --x`", "- `scripts/new-check.sh` (new)", "- `scripts/new-check.sh --x`", nil},
-		{"current Files", "- `tools/current.sh`", "unchanged", "- `tools/current.sh`", nil},
+		{"draft Files", "- `scripts/new-check.sh --x`", "- `scripts/new-check.sh` (new)", "- `scripts/new-check.sh --x`", opens},
+		{"current Files", "- `tools/current.sh`", "unchanged", "- `tools/current.sh`", opens},
 		{"replaced Files", "- `tools/current.sh`", "- `scripts/new-check.sh` (new)", "- tools/current.sh", nil},
 	}
 }
@@ -1127,7 +1272,10 @@ func TestRunSpecDraftNormalizesCheckBeforeProblems(t *testing.T) {
 		check := "- `go test ./...` exits 0, go vet ./... prints nothing"
 		tc := specDraftCheckCase{
 			name: "second command", check: check, files: "unchanged", wantText: check,
-			want: []SpecDraftProblem{{Section: "Check", Message: `Check entry "go test ./...": text outside the backticks names a second command "go vet"; put each command in its own backticked entry`}},
+			want: []SpecDraftProblem{
+				{Section: "Check", Message: `Check entry "go test ./...": text outside the backticks names a second command "go vet"; put each command in its own backticked entry`},
+				{Section: "Check", Message: checkOpensWithCommand},
+			},
 		}
 		got, dir, report := runDraftCheckCase(t, tc)
 		saved, err := os.ReadFile(filepath.Join(dir, "spec-draft.md"))

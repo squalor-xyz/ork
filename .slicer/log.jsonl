@@ -14801,3 +14801,6 @@
 {"when": "2026-12-08T14:57:46Z", "item": "S1609", "action": "add", "from": "", "to": "open", "note": "make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms"}
 {"when": "2026-12-08T14:57:46Z", "item": "S1609", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T14:57:47Z", "item": "S1609", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1574", "by": "Jon Robbins"}
+{"when": "2026-12-08T15:08:48Z", "item": "S1588", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T15:21:10Z", "item": "S1588", "action": "note", "from": "", "to": "", "note": "ork spec draft now reports a draft problem for a changed Che", "by": "Jon Robbins"}
+{"when": "2026-12-08T15:21:10Z", "item": "S1588", "action": "status", "from": "started", "to": "done", "note": "ork spec draft now reports a draft problem for a changed Check that opens with a command, a Files item with no backticked path and a Failing tests section with no backticked test, and spec.draft JSON carries current_problems for the current text, which never block an approval.", "by": "Jon Robbins"}
