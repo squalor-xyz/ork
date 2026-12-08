@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1613,
+  "next_id": 1615,
   "preamble": "",
   "passes": [
     {
@@ -73191,6 +73191,62 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1613",
+      "title": "have the spec check reject backticked non-commands in a Check section before the run starts",
+      "short_title": "have the spec check reject backticked non-commands in a Check section before the run starts",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1610",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fe1e4cfa",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1614",
+      "title": "have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache",
+      "short_title": "have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1610",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9f61d7d1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

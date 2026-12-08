@@ -14854,3 +14854,7 @@
 {"when": "2026-12-08T16:58:41Z", "item": "S1603", "action": "note", "from": "", "to": "", "note": "Closed by Jon 2026-12-08 (adj 1078): adj 1064 stands.", "by": "Jon Robbins"}
 {"when": "2026-12-08T16:58:41Z", "item": "S1595", "action": "note", "from": "", "to": "", "note": "Jon decided adj 1077: a separate ork mutate command with its", "by": "Jon Robbins"}
 {"when": "2026-12-08T16:58:41Z", "item": "S1592", "action": "note", "from": "", "to": "", "note": "Jon decided adj 1076: keep the allowlist entry; the brief te", "by": "Jon Robbins"}
+{"when": "2026-12-08T17:08:03Z", "item": "S1613", "action": "add", "from": "", "to": "open", "note": "have the spec check reject backticked non-commands in a Check section before the run starts"}
+{"when": "2026-12-08T17:08:04Z", "item": "S1613", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T17:08:04Z", "item": "S1614", "action": "add", "from": "", "to": "open", "note": "have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache"}
+{"when": "2026-12-08T17:08:05Z", "item": "S1614", "action": "promote", "from": "", "to": "", "note": ""}
