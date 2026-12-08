@@ -390,6 +390,10 @@ func (e *Engine) implement(ctx context.Context) error {
 			r.sections = append(r.sections, handBackSection(rec.Parts))
 		}
 	}
+	// S1553: name a missing changelog entry before the gate's check (S332) fails it.
+	if s := e.changelogSection(ctx, rec); s != nil {
+		r.sections = append(r.sections, *s)
+	}
 	out, err := e.runRound(ctx, r, pend)
 	if err != nil || !out.ok {
 		return err
