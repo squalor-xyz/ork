@@ -5,13 +5,17 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/handoff"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/relayreport"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -24,8 +28,12 @@ import (
 // no script (S1496, adj 1033). --project NAME is that project's relay report
 // page, served (statsServe) or written (statsReport); it replaced ork stats
 // --serve and --report (S1103, adj 927). With --project and --html, --static
-// writes that page with no script or refresh (S1498, adj 1033).
+// writes that page with no script or refresh (S1498, adj 1033). The word
+// publish is its own command (dashboardPublish, S1589).
 func (a *App) dashboard(ctx context.Context, o *output, args []string) int {
+	if len(args) > 0 && args[0] == "publish" {
+		return a.dashboardPublish(ctx, o, args[1:])
+	}
 	fs := flag.NewFlagSet("dashboard", flag.ContinueOnError)
 	all := fs.Bool("all", false, "every registered project (the default)")
 	project := fs.String("project", "", "one project's relay report page")
@@ -111,6 +119,99 @@ func (a *App) dashboardHTML(ctx context.Context, o *output, out string, static b
 	for _, path := range files {
 		fmt.Fprintln(o.stdout, path)
 	}
+	return ExitOK
+}
+
+// publishList is publish.json (S1589; adj 1072): when ork built the pages and
+// one entry for each page, in build order.
+type publishList struct {
+	BuiltAt string        `json:"built_at"` // RFC 3339, UTC
+	Pages   []publishPage `json:"pages"`
+}
+
+// publishPage is one built static page and where the session that reads
+// publish.json publishes it (S1589; adj 1072). ork does not publish.
+type publishPage struct {
+	Page    string `json:"page"`              // "all" or "project"
+	Project string `json:"project,omitempty"` // set on a project page
+	Slug    string `json:"slug"`              // the artifact to publish to
+	As      string `json:"as"`                // the name the artifact serves it as
+	Path    string `json:"path"`              // the built page, absolute
+}
+
+// dashboardPublish is ork dashboard publish [--out DIR] (S1589; adj 1063,
+// 1072): it builds the static all-projects page into DIR/all when
+// dashboard_artifact is set, and the static relay report of each project with
+// a report_artifact into DIR/projects/NAME, writes DIR/publish.json and prints
+// its path. DIR is reports/publish of ork's state directory unless --out names
+// one. An older publish.json goes first, so a failed build leaves none.
+func (a *App) dashboardPublish(ctx context.Context, o *output, args []string) int {
+	fs := flag.NewFlagSet("dashboard publish", flag.ContinueOnError)
+	out := fs.String("out", "", "the directory the pages and publish.json go to")
+	pos, err := parse(fs, args)
+	if err != nil {
+		return o.usage("dashboard publish: %v", err)
+	}
+	if len(pos) > 0 {
+		return o.usage("dashboard publish takes no arguments, got %q", pos[0])
+	}
+	dir := *out
+	if dir == "" {
+		paths, err := daemon.DefaultPaths()
+		if err != nil {
+			return o.failErr(err)
+		}
+		dir = filepath.Join(paths.Dir, "reports", "publish")
+	}
+	dir, err = filepath.Abs(dir)
+	if err != nil {
+		return o.failErr(err)
+	}
+	listPath := filepath.Join(dir, "publish.json")
+	if err := os.Remove(listPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return o.failErr(err)
+	}
+	file, err := loadRegistry()
+	if err != nil {
+		return o.failErr(err)
+	}
+	hasReport := func(p registry.Project) bool { return p.ReportArtifact != "" }
+	if file.DashboardArtifact == "" && !slices.ContainsFunc(file.Projects, hasReport) {
+		return o.failErr(errors.New("dashboard publish: no artifact slug is set; set one with ork settings set --dashboard-artifact SLUG or ork projects set NAME --report-artifact SLUG"))
+	}
+	list := publishList{BuiltAt: a.dashboardNow().UTC().Format(time.RFC3339)}
+	failed := func(page string, err error) int {
+		return o.failErr(fmt.Errorf("dashboard publish: %s: %w", page, err))
+	}
+	if file.DashboardArtifact != "" {
+		in, err := a.dashboardInput(ctx, o.stderr)
+		if err != nil {
+			return failed("all", err)
+		}
+		allDir := filepath.Join(dir, "all")
+		if _, err := relayreport.WriteDashboardStatic(allDir, relayreport.BuildDashboard(in, a.dashboardNow())); err != nil {
+			return failed("all", err)
+		}
+		list.Pages = append(list.Pages, publishPage{Page: "all", Slug: file.DashboardArtifact, As: "index.html", Path: filepath.Join(allDir, "dashboard.html")})
+	}
+	for _, p := range file.Projects {
+		if !hasReport(p) {
+			continue
+		}
+		projectDir := filepath.Join(dir, "projects", p.Name)
+		if _, err := a.writeProjectReport(ctx, p.Name, p.Path, "", "", projectDir, true, o.stderr); err != nil {
+			return failed(p.Name, err)
+		}
+		list.Pages = append(list.Pages, publishPage{Page: "project", Project: p.Name, Slug: p.ReportArtifact, As: "index.html", Path: filepath.Join(projectDir, "relay-report.html")})
+	}
+	data, err := json.MarshalIndent(list, "", "  ")
+	if err != nil {
+		return o.failErr(err)
+	}
+	if err := handoff.WriteFile(listPath, append(data, '\n')); err != nil {
+		return o.failErr(err)
+	}
+	fmt.Fprintln(o.stdout, listPath)
 	return ExitOK
 }
 

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/registry"
 )
 
 // settings is `ork settings show|set`, the registry's file-level settings
@@ -42,6 +43,7 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 			fmt.Fprintf(o.stdout, "daemon_idle_minutes=%s (effective %d)\n", unsetOr(res.DaemonIdleMinutes), res.EffectiveDaemonIdleMinutes)
 			fmt.Fprintf(o.stdout, "owner=%s\n", ownerOr(res.Owner))
 			fmt.Fprintf(o.stdout, "file_answers=%s\n", onOff(res.FileAnswers))
+			fmt.Fprintf(o.stdout, "dashboard_artifact=%s\n", slugOr(res.DashboardArtifact))
 			return ExitOK
 		})
 	case "set":
@@ -49,6 +51,7 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 		idle := fs.Int("daemon-idle-minutes", 0, "minutes an idle daemon waits before it exits; 0 clears it")
 		owner := fs.String("owner", "", "the owner's name for adj, used when ADJ_DECIDED_BY is not set; empty clears it")
 		fileAnswers := fs.String("file-answers", "", "on or off: file spec-question answers in adj (on is the default)")
+		artifact := fs.String("dashboard-artifact", "", "the artifact slug of the published all-projects page; empty clears it")
 		pos, err := parse(fs, rest)
 		if err != nil {
 			return o.usage("settings set: %v", err)
@@ -86,8 +89,14 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 				return o.usage("settings set: --file-answers must be on or off, got %q", *fileAnswers)
 			}
 		}
-		if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil {
-			return o.usage("settings set needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers)")
+		if given["dashboard-artifact"] {
+			if err := registry.ValidateArtifactSlug(*artifact); err != nil {
+				return o.usage("settings set: --dashboard-artifact: %v", err)
+			}
+			p.DashboardArtifact = artifact
+		}
+		if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil && p.DashboardArtifact == nil {
+			return o.usage("settings set needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers, --dashboard-artifact)")
 		}
 		return a.withDaemon(ctx, o, func(c *daemon.Client) int {
 			res, err := c.SetSettings(ctx, p)
@@ -111,11 +120,22 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 			if p.FileAnswers != nil {
 				changed = append(changed, "file_answers="+onOff(res.FileAnswers))
 			}
+			if p.DashboardArtifact != nil {
+				changed = append(changed, "dashboard_artifact="+slugOr(res.DashboardArtifact))
+			}
 			fmt.Fprintf(o.stdout, "updated settings: %s\n", strings.Join(changed, ", "))
 			return ExitOK
 		})
 	}
 	return o.usage("unknown settings command %q", sub)
+}
+
+// slugOr prints a stored artifact slug, and "unset" for none.
+func slugOr(slug string) string {
+	if slug == "" {
+		return "unset"
+	}
+	return slug
 }
 
 // ownerOr prints the stored owner, and "unset" for none.

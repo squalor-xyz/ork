@@ -1669,7 +1669,9 @@ server as the relay report page: 127.0.0.1 only, a random free port or the
 loopback `--addr`, a random 32-character token in the URL, and a Host check.
 It prints `serving all projects at http://127.0.0.1:PORT/TOKEN/` and
 `press Ctrl-C to stop`. The page reloads itself a few seconds after a run,
-the open adj records or the items of any project change.
+the open adj records or the items of any project change. *Proposed (S1589):*
+`ork dashboard publish` builds the static pages that have an artifact slug and
+lists them in `publish.json` ([dashboard.md](dashboard.md), Command).
 
 `--html` writes the static page instead, `dashboard.json` and
 `dashboard.html`, into `$XDG_STATE_HOME/ork/reports/all/` (adj 932), or

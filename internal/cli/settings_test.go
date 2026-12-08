@@ -36,7 +36,7 @@ func TestSettingsSetAndShow(t *testing.T) {
 	}
 
 	code, stdout, stderr = run(t, w.app, "settings", "show")
-	if code != 0 || stdout != "global_cap=6 (effective 6)\ndaemon_idle_minutes=unset (effective 10)\nowner=unset\nfile_answers=on\n" {
+	if code != 0 || stdout != "global_cap=6 (effective 6)\ndaemon_idle_minutes=unset (effective 10)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n" {
 		t.Fatalf("show: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
 	}
 
@@ -64,7 +64,7 @@ func TestSettingsSetAndShow(t *testing.T) {
 		t.Fatalf("clear: exit %d: %q", code, stdout)
 	}
 	code, stdout, _ = run(t, w.app, "settings", "show")
-	if code != 0 || stdout != "global_cap=unset (effective 2)\ndaemon_idle_minutes=20 (effective 20)\nowner=unset\nfile_answers=on\n" {
+	if code != 0 || stdout != "global_cap=unset (effective 2)\ndaemon_idle_minutes=20 (effective 20)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n" {
 		t.Fatalf("show after clear: exit %d: %q", code, stdout)
 	}
 }
@@ -113,7 +113,7 @@ func TestSettingsUsage(t *testing.T) {
 	}{
 		{[]string{"settings"}, "settings needs show or set"},
 		{[]string{"settings", "nope"}, `unknown settings command "nope"`},
-		{[]string{"settings", "set"}, "needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers)"},
+		{[]string{"settings", "set"}, "needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers, --dashboard-artifact)"},
 		{[]string{"settings", "set", "--file-answers", "maybe"}, "--file-answers must be on or off"},
 		{[]string{"settings", "set", "--global-cap", "-1"}, "--global-cap must not be negative"},
 		{[]string{"settings", "set", "--daemon-idle-minutes", "-5"}, "--daemon-idle-minutes must not be negative"},

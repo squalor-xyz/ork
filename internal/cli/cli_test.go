@@ -3691,6 +3691,135 @@ func TestRetryAllowSendsEachPattern(t *testing.T) {
 	}
 }
 
+// S1589 (adj 1072): settings set --dashboard-artifact stores the slug, prints
+// it and settings show prints it; a bad slug is a usage error before any
+// daemon call.
+func TestSettingsSetDashboardArtifact(t *testing.T) {
+	const slug = "0da1130e-cad2-468f-a6fc-5a1b6472695f"
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	starts := w.starts.Load()
+	code, _, stderr := run(t, w.app, "settings", "set", "--dashboard-artifact", "not-a-slug")
+	if code != ExitUsage || !strings.Contains(stderr, "settings set: --dashboard-artifact: ") {
+		t.Fatalf("a bad slug: exit %d: %q", code, stderr)
+	}
+	if w.starts.Load() != starts {
+		t.Fatal("a bad slug started the daemon")
+	}
+
+	code, stdout, stderr := run(t, w.app, "settings", "set", "--dashboard-artifact", slug)
+	if code != ExitOK || stdout != "updated settings: dashboard_artifact="+slug+"\n" {
+		t.Fatalf("set: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	if saved, err := registry.Load(w.regPath); err != nil || saved.DashboardArtifact != slug {
+		t.Fatalf("saved: %+v, %v", saved, err)
+	}
+	code, stdout, _ = run(t, w.app, "settings", "show")
+	if code != ExitOK || !strings.HasSuffix(stdout, "file_answers=on\ndashboard_artifact="+slug+"\n") {
+		t.Fatalf("show: exit %d: %q", code, stdout)
+	}
+	code, stdout, _ = run(t, w.app, "settings", "set", "--dashboard-artifact", "")
+	if code != ExitOK || stdout != "updated settings: dashboard_artifact=unset\n" {
+		t.Fatalf("clear: exit %d: %q", code, stdout)
+	}
+	code, stdout, _ = run(t, w.app, "settings", "show")
+	if code != ExitOK || !strings.HasSuffix(stdout, "file_answers=on\ndashboard_artifact=unset\n") {
+		t.Fatalf("show after clear: exit %d: %q", code, stdout)
+	}
+}
+
+// S1589 (adj 1072): projects set --report-artifact sends the field and prints
+// it, projects show has a report_artifact row after help_command, and a bad
+// slug is a usage error with no call.
+func TestProjectsSetReportArtifact(t *testing.T) {
+	const slug = "777070bd-5fa2-424d-aafc-b79ec2a6210d"
+	var sent []daemon.SetProjectParams
+	app := &App{Call: func(_ context.Context, method string, params, result any) error {
+		if method != daemon.MethodProjectsSet {
+			t.Errorf("unexpected method %s", method)
+		}
+		p := params.(daemon.SetProjectParams)
+		sent = append(sent, p)
+		proj := registry.Project{Name: p.Name}
+		if p.ReportArtifact != nil {
+			proj.ReportArtifact = *p.ReportArtifact
+		}
+		b, err := json.Marshal(daemon.SetProjectResult{Project: proj})
+		if err != nil {
+			return err
+		}
+		return json.Unmarshal(b, result)
+	}}
+	code, _, stderr := run(t, app, "projects", "set", "p", "--report-artifact", "not-a-slug")
+	if code != ExitUsage || !strings.Contains(stderr, "projects set: --report-artifact: ") || len(sent) != 0 {
+		t.Fatalf("a bad slug: exit %d, %d calls: %q", code, len(sent), stderr)
+	}
+	code, stdout, stderr := run(t, app, "projects", "set", "p", "--report-artifact", slug)
+	if code != ExitOK || stdout != "updated p: report_artifact="+slug+"\n" {
+		t.Fatalf("set: exit %d: %q %q", code, stdout, stderr)
+	}
+	code, stdout, stderr = run(t, app, "projects", "set", "p", "--report-artifact", "")
+	if code != ExitOK || stdout != "updated p: report_artifact=unset\n" {
+		t.Fatalf("clear: exit %d: %q %q", code, stdout, stderr)
+	}
+	if len(sent) != 2 || sent[0].ReportArtifact == nil || *sent[0].ReportArtifact != slug || sent[1].ReportArtifact == nil || *sent[1].ReportArtifact != "" {
+		t.Fatalf("sent %+v", sent)
+	}
+	code, _, stderr = run(t, app, "projects", "set", "p")
+	if code != ExitUsage || !strings.Contains(stderr, "--report-artifact") {
+		t.Fatalf("no field flag: exit %d: %q", code, stderr)
+	}
+
+	for _, tc := range []struct{ name, value, want string }{
+		{"set", slug, "report_artifact " + slug},
+		{"unset", "", "report_artifact unset"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res := showFixture
+			res.Project.ReportArtifact = tc.value
+			code, stdout, stderr := run(t, showApp(t, res, nil), "projects", "show", "ork")
+			if code != ExitOK || stderr != "" {
+				t.Fatalf("exit %d, stderr %q", code, stderr)
+			}
+			block := showBlock(t, stdout, "ork (projects.json)")
+			at := slices.IndexFunc(block, func(l string) bool { return strings.HasPrefix(l, "help_command") })
+			if at < 0 || at+1 >= len(block) || block[at+1] != tc.want {
+				t.Errorf("want %q immediately after help_command, got %q", tc.want, block)
+			}
+		})
+	}
+}
+
+// S1589 (adj 1063): the usage text names ork dashboard publish and both flags.
+func TestDashboardPublishUsageText(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		want []string
+	}{
+		{[]string{"help", "dashboard"}, []string{"ork dashboard publish [--out DIR]", "write publish.json"}},
+		{[]string{"dashboard", "publish", "--help"}, []string{"ork dashboard publish [--out DIR]"}},
+		{[]string{"help", "settings"}, []string{
+			"[--dashboard-artifact SLUG]",
+			"stored and effective, and dashboard_artifact",
+			"change them; SLUG is the artifact of the published all-projects page; 0 or an empty SLUG clears one; allowed while runs are unfinished",
+		}},
+		{[]string{"help", "projects"}, []string{"[--report-artifact SLUG]"}},
+	} {
+		code, out, stderr := run(t, &App{}, tc.args...)
+		// The usage text wraps, so match with the line breaks collapsed.
+		flat := strings.Join(strings.Fields(out), " ")
+		for _, line := range strings.Split(out, "\n") {
+			if len(line) > 80 {
+				t.Errorf("%v: line over 80 columns: %q", tc.args, line)
+			}
+		}
+		for _, want := range tc.want {
+			if code != ExitOK || !strings.Contains(flat, want) {
+				t.Errorf("%v: exit %d, stderr %q, output lacks %q:\n%s", tc.args, code, stderr, want, out)
+			}
+		}
+	}
+}
+
 func TestRetryAllowRefusesABadPattern(t *testing.T) {
 	for name, pattern := range map[string]string{"empty": "", "blank": "  ", "newline": "Bash(git mv*)\nRead", "NUL": "Bash(git\x00 mv*)"} {
 		calls, code, _, stderr := ownerCalls(t, "retry", "r1", "--allow", pattern)

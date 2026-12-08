@@ -203,6 +203,7 @@ func settingsResult(f *registry.File) SettingsResult {
 		GlobalCap: f.GlobalCap, DaemonIdleMinutes: f.DaemonIdleMinutes,
 		EffectiveGlobalCap: f.GlobalCap, EffectiveDaemonIdleMinutes: f.DaemonIdleMinutes,
 		Owner: f.Owner, FileAnswers: f.FileAnswersOn(),
+		DashboardArtifact: f.DashboardArtifact,
 	}
 	if res.EffectiveGlobalCap == 0 {
 		res.EffectiveGlobalCap = defaultGlobalCap
@@ -233,8 +234,15 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 	bad := func(format string, args ...any) error {
 		return &ipc.Error{Code: CodeBadParams, Message: fmt.Sprintf(format, args...)}
 	}
-	if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil {
+	if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil && p.DashboardArtifact == nil {
 		return SettingsResult{}, bad("settings.set sets no field")
+	}
+	artifact := ""
+	if p.DashboardArtifact != nil {
+		artifact = strings.TrimSpace(*p.DashboardArtifact)
+		if err := registry.ValidateArtifactSlug(artifact); err != nil {
+			return SettingsResult{}, bad("dashboard_artifact: %v", err)
+		}
 	}
 	owner := ""
 	if p.Owner != nil {
@@ -268,6 +276,9 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 	}
 	if p.Owner != nil {
 		f.Owner = owner
+	}
+	if p.DashboardArtifact != nil {
+		f.DashboardArtifact = artifact
 	}
 	if p.FileAnswers != nil {
 		// On is the default: the key is stored only for off.

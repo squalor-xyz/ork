@@ -31,6 +31,7 @@ The files ork owns. Everything else is read live from slicer, adj and git
 | Relay report display files | File |
 |---|---|
 | Relay report data and optional self-contained HTML page (S839; adj 827-831), mode 0600, each replaced through a temporary file and rename | `~/.local/state/ork/reports/<project-key>/relay-report.json`, `relay-report.html` |
+| The pages `ork dashboard publish` builds and the list of them (S1589; adj 1063, adj 1072), `publish.json` at mode 0600, replaced through a temporary file and rename, or `--out DIR` | `~/.local/state/ork/reports/publish/`: `all/`, `projects/<name>/`, `publish.json` |
 
 ork honors `XDG_CONFIG_HOME` and `XDG_STATE_HOME`. Nothing is written
 inside a project except what git and slicer write for a slice: the
@@ -286,6 +287,15 @@ Notes on the fields:
   a subcommand. An older ork refuses a registry with `help_command` because
   `Load` uses strict keys.
 
+- `report_artifact` (adj 1072, decided) is the slug of the artifact that
+  holds the project's published relay report; `ork dashboard publish` lists it
+  ([dashboard.md](dashboard.md)). Set it with
+  `ork projects set NAME --report-artifact SLUG`; an empty value clears it.
+  *Proposed (S1589):* it has the form of `dashboard_artifact`, and no run
+  reads it, so a call that sets it is allowed while runs are unfinished. An
+  older ork refuses a registry with `report_artifact` because `Load` uses
+  strict keys.
+
 - `ui_pass_skills` (*proposed*, S209, adj 171) is an optional JSON array
   of skill names. Only a UI pass whose vendor is `claude` or `claude-local`
   gets a brief line
@@ -337,12 +347,12 @@ Notes on the fields:
   and `adj-off` disables it without changing adj's files. Both save under
   the registry and runs locks and refuse unfinished runs.
   `global_cap`, `daemon_idle_minutes`,
-  `owner` and `file_answers` are file-level and belong to `ork settings set`,
+  `owner`, `file_answers` and `dashboard_artifact` (S1589) are file-level and belong to `ork settings set`,
   below). The daemon validates
   each value, refuses while the project has unfinished runs, and saves under
   its registry lock. *Proposed* (S265, owner answers 2026-11-03 and 2026-11-07):
   while runs are unfinished the daemon allows a call that sets only `cap`, `bell`,
-  `budgets.minutes`, `budgets.tokens`, `worktree_pattern`, `branch_pattern`, `build_command`, `wake_commit`, `file_later` and `ref_bundle` (S1420),
+  `budgets.minutes`, `budgets.tokens`, `worktree_pattern`, `branch_pattern`, `build_command`, `wake_commit`, `file_later`, `ref_bundle` (S1420) and `report_artifact` (S1589),
   fields that no started run reads (the cap is read at each admission, the
   budgets are copied into the run record at start, and the patterns are used
   only when a run is planned). S224 adds `bell` to that list: the TUI reads it
@@ -392,7 +402,12 @@ Notes on the fields:
   running one. `ork settings show` prints the stored and the effective values
   (2 busy runs and 10 minutes when unset). *Proposed (S314):* `--owner NAME`
   (empty clears it) and `--file-answers on|off` write `owner` and
-  `file_answers`, and `show` prints both.
+  `file_answers`, and `show` prints both. Adj 1072 decided that
+  `--dashboard-artifact SLUG` writes the file-level `dashboard_artifact`, the
+  slug of the published all-projects page; *proposed (S1589):* a slug is 36
+  characters, 8-4-4-4-12 lowercase hex digits and hyphens, an empty value
+  clears it, `show` prints it, and an older ork refuses a registry with the
+  key because `Load` uses strict keys.
 - `vendor_env` is not a place for secrets. `projects.json` is written at mode
   0600 (S192, adj 701); a file an older ork wrote at 0644 is tightened at its
   next save. ork never reads vendor credentials. Use `vendor_env` for switches

@@ -250,6 +250,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               also needs --html; --static (with --html)
                               writes the small page with no script, data
                               or refresh
+  ork dashboard publish [--out DIR]
+                              build the static pages that have an artifact
+                              slug and write publish.json, which lists what
+                              to publish; ork does not publish
   ork status [--project P] [--summary]
                               projects, needs-you counts, runs in progress
                               and active relays; a run row starts with its
@@ -300,6 +304,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               --adj; a project with adj off clears slicer
   ork projects set NAME [--push on|off] [--ui-doc PATH] [--ui-pass-skills A,B]
                               [--help-command CMD]
+                              [--report-artifact SLUG]
                               [--file-later on|off] [--wake-commit on|off]
                               [--bell on|off]
                               [--auto-land on|off] [--notify CMD]
@@ -359,16 +364,18 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               and restarts itself; a failed build keeps the old
                               daemon;
                               while runs are unfinished only --cap, --bell,
-                              --notify, --file-later, --ref-bundle, the
-                              budgets and the worktree and branch patterns may
-                              change;
+                              --notify, --file-later, --ref-bundle,
+                              --report-artifact, the budgets and the worktree
+                              and branch patterns may change;
                               --dry-run runs every check and shows the change
                               without saving
   ork settings show           show global_cap and daemon_idle_minutes, stored
-                              and effective
+                              and effective, and dashboard_artifact
   ork settings set [--global-cap N] [--daemon-idle-minutes N]
-                              change them; 0 clears one; allowed while runs
-                              are unfinished
+                              [--dashboard-artifact SLUG]
+                              change them; SLUG is the artifact of the
+                              published all-projects page; 0 or an empty SLUG
+                              clears one; allowed while runs are unfinished
   ork vendor [list]           list the vendors the daemon remembers as out;
                               marks happen on their own and end after 60
                               minutes or at a restart; marks set with

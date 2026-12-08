@@ -39,7 +39,7 @@ func TestProjectsHelpCommand(t *testing.T) {
 		if value == "" {
 			value = "unset"
 		}
-		if code != 0 || !strings.Contains(strings.Join(strings.Fields(stdout), " "), "ui_doc unset help_command "+value+" ui_pass_skills") {
+		if code != 0 || !strings.Contains(strings.Join(strings.Fields(stdout), " "), "ui_doc unset help_command "+value+" report_artifact unset ui_pass_skills") {
 			t.Fatalf("show: exit %d stdout %q stderr %q", code, stdout, stderr)
 		}
 	}

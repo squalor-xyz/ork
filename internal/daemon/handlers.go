@@ -769,6 +769,14 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 			return registry.Project{}, bad("%v", err)
 		}
 	}
+	if p.ReportArtifact != nil {
+		// S1589; adj 1072: trimmed, as settings.set trims dashboard_artifact.
+		artifact := strings.TrimSpace(*p.ReportArtifact)
+		if err := registry.ValidateArtifactSlug(artifact); err != nil {
+			return registry.Project{}, bad("report_artifact: %v", err)
+		}
+		p.ReportArtifact = &artifact
+	}
 	if p.WorktreePattern != nil {
 		if err := registry.ValidatePattern("worktree_pattern", *p.WorktreePattern); err != nil {
 			return registry.Project{}, bad("%v", err)
@@ -901,6 +909,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	proj.EnvironmentLines, proj.Permissions, proj.VendorEnv = withExtras.EnvironmentLines, withExtras.Permissions, withExtras.VendorEnv
 	if p.HelpCommand != nil {
 		proj.HelpCommand = *p.HelpCommand
+	}
+	if p.ReportArtifact != nil {
+		proj.ReportArtifact = *p.ReportArtifact
 	}
 	if p.RefBundle != nil {
 		// S1420; adj 1014: a clone, nil when empty, so the file holds no `[]`.

@@ -6,16 +6,19 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/relayreport"
@@ -495,6 +498,250 @@ func TestDashboardHTMLCarriesHistory(t *testing.T) {
 	}
 	if got := rows["record:run-alpha"]["landed"]; got != true {
 		t.Errorf("record landed %v, want true", got)
+	}
+}
+
+const (
+	publishAllSlug     = "0da1130e-cad2-468f-a6fc-5a1b6472695f"
+	publishProjectSlug = "777070bd-5fa2-424d-aafc-b79ec2a6210d"
+)
+
+// publishApp is a dashboardApp for ork dashboard publish (S1589): dashboard
+// is the registry's dashboard_artifact, alpha has the report_artifact report
+// and beta has none. The fake slicer answers alpha's report calls, and exits
+// statsExit on its relay statistics.
+func publishApp(t *testing.T, dashboard, report string, statsExit int) (*App, string) {
+	t.Helper()
+	app, state := dashboardApp(t, dashboardTestStatus(), 0,
+		registry.Project{Name: "alpha", Path: "/projects/alpha", ReportArtifact: report},
+		registry.Project{Name: "beta", Path: "/projects/beta"})
+	file, err := loadRegistry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	file.DashboardArtifact = dashboard
+	path, err := registry.DefaultPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Save(path, file); err != nil {
+		t.Fatal(err)
+	}
+	stats := clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats", "--json", "--root", "/projects/alpha"}, File: recordedSlicer("relay-run-stats-per-run.json")}
+	if statsExit != 0 {
+		stats = clitest.Route{Tool: "slicer", Args: stats.Args, Stderr: "stats broke", Exit: statsExit}
+	}
+	log, ledger := reportLog(), reportLedger()
+	log.Args[len(log.Args)-1], log.Stdout = "/projects/alpha", "[]"
+	ledger.Args[len(ledger.Args)-1], ledger.Stdout = "/projects/alpha", `{"runs":[]}`
+	fake := clitest.Install(t, stats,
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", "/projects/alpha"}, File: recordedSlicer("list-all.json")},
+		log, ledger)
+	app.Tools.Slicer = fake.Bin("slicer")
+	return app, state
+}
+
+// readPublishList decodes DIR/publish.json as it is written.
+func readPublishList(t *testing.T, dir string) map[string]any {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(dir, "publish.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var list map[string]any
+	if err := json.Unmarshal(data, &list); err != nil {
+		t.Fatalf("publish.json: %v\n%s", err, data)
+	}
+	return list
+}
+
+func publishAllPage(dir string) map[string]any {
+	return map[string]any{"page": "all", "slug": publishAllSlug, "as": "index.html", "path": filepath.Join(dir, "all", "dashboard.html")}
+}
+
+func publishAlphaPage(dir string) map[string]any {
+	return map[string]any{"page": "project", "project": "alpha", "slug": publishProjectSlug, "as": "index.html", "path": filepath.Join(dir, "projects", "alpha", "relay-report.html")}
+}
+
+// dirNames lists the names in dir.
+func dirNames(t *testing.T, dir string) []string {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := []string{}
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	return names
+}
+
+func TestDashboardPublishWritesBothPagesAndTheList(t *testing.T) {
+	app, _ := publishApp(t, publishAllSlug, publishProjectSlug, 0)
+	// built_at is written in UTC whatever the clock's zone.
+	app.Now = func() time.Time { return reportClock.In(time.FixedZone("west", -5*3600)) }
+	dir := t.TempDir()
+	code, out, stderr := run(t, app, "dashboard", "publish", "--out", dir)
+	if want := filepath.Join(dir, "publish.json") + "\n"; code != ExitOK || out != want {
+		t.Fatalf("exit %d, stdout %q, stderr %q; want %q", code, out, stderr, want)
+	}
+	want := map[string]any{"built_at": "2026-12-03T12:00:00Z", "pages": []any{publishAllPage(dir), publishAlphaPage(dir)}}
+	if got := readPublishList(t, dir); !reflect.DeepEqual(got, want) {
+		t.Errorf("publish.json:\n got %v\nwant %v", got, want)
+	}
+	info, err := os.Stat(filepath.Join(dir, "publish.json"))
+	if err != nil || info.Mode().Perm() != 0o600 {
+		t.Errorf("publish.json mode %v, %v; want 0600", info.Mode(), err)
+	}
+	if got, want := dirNames(t, dir), []string{"all", "projects", "publish.json"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("DIR holds %q, want %q", got, want)
+	}
+	if got, want := dirNames(t, filepath.Join(dir, "projects")), []string{"alpha"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("DIR/projects holds %q, want %q", got, want)
+	}
+	for path, marker := range map[string]string{
+		filepath.Join(dir, "all", "dashboard.html"):                  "<td>alpha</td>",
+		filepath.Join(dir, "projects", "alpha", "relay-report.html"): "alpha",
+	} {
+		page, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(page), "<script") || strings.Contains(string(page), `http-equiv="refresh"`) || !strings.Contains(string(page), marker) {
+			t.Errorf("%s is not the static page:\n%s", path, page)
+		}
+	}
+}
+
+func TestDashboardPublishSkipsTheAllPageWithoutItsSlug(t *testing.T) {
+	app, _ := publishApp(t, "", publishProjectSlug, 0)
+	dir := t.TempDir()
+	code, out, stderr := run(t, app, "dashboard", "publish", "--out", dir)
+	if code != ExitOK {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, stderr)
+	}
+	want := []any{publishAlphaPage(dir)}
+	if got := readPublishList(t, dir)["pages"]; !reflect.DeepEqual(got, want) {
+		t.Errorf("pages %v, want %v", got, want)
+	}
+	if got, want := dirNames(t, dir), []string{"projects", "publish.json"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("DIR holds %q, want %q", got, want)
+	}
+}
+
+// With no --out the pages go to reports/publish of ork's state directory, and
+// with only the all-projects slug no project page is built (S1589).
+func TestDashboardPublishDefaultDirectory(t *testing.T) {
+	app, state := publishApp(t, publishAllSlug, "", 0)
+	dir := filepath.Join(state, "ork", "reports", "publish")
+	code, out, stderr := run(t, app, "dashboard", "publish")
+	if want := filepath.Join(dir, "publish.json") + "\n"; code != ExitOK || out != want {
+		t.Fatalf("exit %d, stdout %q, stderr %q; want %q", code, out, stderr, want)
+	}
+	if got, want := readPublishList(t, dir)["pages"], []any{publishAllPage(dir)}; !reflect.DeepEqual(got, want) {
+		t.Errorf("pages %v, want %v", got, want)
+	}
+}
+
+// The paths in publish.json are absolute even when --out is not (S1589).
+func TestDashboardPublishRelativeOutIsMadeAbsolute(t *testing.T) {
+	app, _ := publishApp(t, publishAllSlug, "", 0)
+	work := t.TempDir()
+	t.Chdir(work)
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := filepath.Join(cwd, "pub")
+	code, out, stderr := run(t, app, "dashboard", "publish", "--out", "pub")
+	if want := filepath.Join(dir, "publish.json") + "\n"; code != ExitOK || out != want {
+		t.Fatalf("exit %d, stdout %q, stderr %q; want %q", code, out, stderr, want)
+	}
+	if got, want := readPublishList(t, dir)["pages"], []any{publishAllPage(dir)}; !reflect.DeepEqual(got, want) {
+		t.Errorf("pages %v, want %v", got, want)
+	}
+}
+
+// stalePublishList leaves an older publish.json in dir.
+func stalePublishList(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, "publish.json"), []byte("{}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func assertNoPublishList(t *testing.T, dir string) {
+	t.Helper()
+	if _, err := os.Stat(filepath.Join(dir, "publish.json")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("publish.json is left in DIR: %v", err)
+	}
+}
+
+func TestDashboardPublishNeedsASlug(t *testing.T) {
+	app, _ := publishApp(t, "", "", 0)
+	dir := t.TempDir()
+	stalePublishList(t, dir)
+	code, out, stderr := run(t, app, "dashboard", "publish", "--out", dir)
+	want := "ork: dashboard publish: no artifact slug is set; set one with ork settings set --dashboard-artifact SLUG or ork projects set NAME --report-artifact SLUG\n"
+	if code != ExitFailure || out != "" || stderr != want {
+		t.Fatalf("exit %d, stdout %q, stderr %q; want exit 1 and %q", code, out, stderr, want)
+	}
+	assertNoPublishList(t, dir)
+}
+
+func TestDashboardPublishBuildErrorWritesNoList(t *testing.T) {
+	app, _ := publishApp(t, publishAllSlug, publishProjectSlug, 1)
+	dir := t.TempDir()
+	stalePublishList(t, dir)
+	code, out, stderr := run(t, app, "dashboard", "publish", "--out", dir)
+	if code != ExitFailure || out != "" || !strings.Contains(stderr, "ork: dashboard publish: alpha: ") || !strings.Contains(stderr, "stats broke") {
+		t.Fatalf("exit %d, stdout %q, stderr %q; want exit 1 naming alpha", code, out, stderr)
+	}
+	assertNoPublishList(t, dir)
+}
+
+// A failed all-projects page is named "all" and leaves no list (S1589).
+func TestDashboardPublishAllPageErrorWritesNoList(t *testing.T) {
+	app, _ := publishApp(t, publishAllSlug, publishProjectSlug, 0)
+	dir := t.TempDir()
+	stalePublishList(t, dir)
+	// A file where the page's directory goes makes the write fail.
+	if err := os.WriteFile(filepath.Join(dir, "all"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	code, out, stderr := run(t, app, "dashboard", "publish", "--out", dir)
+	if code != ExitFailure || out != "" || !strings.Contains(stderr, "ork: dashboard publish: all: ") {
+		t.Fatalf("exit %d, stdout %q, stderr %q; want exit 1 naming all", code, out, stderr)
+	}
+	assertNoPublishList(t, dir)
+}
+
+func TestDashboardPublishUsage(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"extra"}, `dashboard publish takes no arguments, got "extra"`},
+		{[]string{"--all"}, "dashboard publish: flag provided but not defined: -all"},
+		{[]string{"--project", "alpha"}, "dashboard publish: flag provided but not defined: -project"},
+		{[]string{"--html"}, "dashboard publish: flag provided but not defined: -html"},
+		{[]string{"--static"}, "dashboard publish: flag provided but not defined: -static"},
+		{[]string{"--json"}, "dashboard publish: flag provided but not defined: -json"},
+	} {
+		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
+			app, _ := publishApp(t, publishAllSlug, publishProjectSlug, 0)
+			dir := t.TempDir()
+			stalePublishList(t, dir)
+			code, out, stderr := run(t, app, append([]string{"dashboard", "publish", "--out", dir}, tc.args...)...)
+			if code != ExitUsage || !strings.Contains(stderr+out, tc.want) {
+				t.Errorf("exit %d, stdout %q, stderr %q; want exit 2 naming %q", code, out, stderr, tc.want)
+			}
+			// A usage error touches nothing.
+			if got, want := dirNames(t, dir), []string{"publish.json"}; !reflect.DeepEqual(got, want) {
+				t.Errorf("DIR holds %q, want %q", got, want)
+			}
+		})
 	}
 }
 

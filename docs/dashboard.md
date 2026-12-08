@@ -465,6 +465,25 @@ The command is `internal/cli/dashboard.go`, `dashboard`.
 `--json` and any argument are usage errors, as is each pair refused above
 (exit 2).
 
+`ork dashboard publish [--out DIR]` is its own command (`internal/cli/dashboard.go`,
+`dashboardPublish`). Adj 1063 decided that ork builds the static pages and the
+tick session publishes them, and adj 1072 that the artifact slugs are in the
+registry. The rest of this paragraph is *proposed* (S1589). The command reads
+`dashboard_artifact` (`ork settings set --dashboard-artifact SLUG`) and each
+project's `report_artifact` (`ork projects set NAME --report-artifact SLUG`).
+With `dashboard_artifact` set it writes the static all-projects page into
+`DIR/all`, and for each project with a `report_artifact` it writes that
+project's static relay report into `DIR/projects/NAME`. DIR is `reports/publish`
+of ork's state directory unless `--out` names one. It then writes
+`DIR/publish.json` and prints its path. The file holds `built_at` (RFC 3339,
+UTC) and `pages`, one entry per page with `page` (`all` or `project`),
+`project` (project pages only), `slug`, `as` (`index.html`, the name the
+artifact serves) and `path` (the built page, absolute). An older
+`publish.json` is removed first, so a failed build, or a registry with no
+slug, exits 1 and leaves no list. `--out` is the only flag. ork does not
+publish: the session calls `publish_files` for each entry with its `slug`,
+`as` and `path`.
+
 The per-project page replaced `ork stats --report` and `ork stats --serve`
 in v1.4 (S1103, adj 927). For one release (adj 930) `ork stats` still
 parses their flags, runs nothing and exits 2 with one line:

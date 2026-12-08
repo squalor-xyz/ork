@@ -996,6 +996,58 @@ func TestValidateRefBundle(t *testing.T) {
 	}
 }
 
+// TestValidateArtifactSlug covers the artifact slugs of ork dashboard publish
+// (S1589; adj 1072): empty or a lowercase UUID, and both keys load and save.
+func TestValidateArtifactSlug(t *testing.T) {
+	const slug = "0da1130e-cad2-468f-a6fc-5a1b6472695f"
+	for _, ok := range []string{"", slug} {
+		if err := ValidateArtifactSlug(ok); err != nil {
+			t.Errorf("%q: %v", ok, err)
+		}
+	}
+	for name, bad := range map[string]string{
+		"uppercase":              strings.ToUpper(slug),
+		"no hyphens":             strings.ReplaceAll(slug, "-", ""),
+		"leading space":          " " + slug,
+		"trailing space":         slug + " ",
+		"path separator":         slug[:35] + "/",
+		"not hex":                "g" + slug[1:],
+		"hex where a hyphen is":  slug[:8] + "a" + slug[9:],
+		"hyphen where hex is":    "-" + slug[1:],
+		"too long, hex":          slug + "a",
+		"too short":              slug[:35],
+		"36 characters, no form": strings.Repeat("a", 36),
+	} {
+		err := ValidateArtifactSlug(bad)
+		if err == nil || !strings.Contains(err.Error(), "artifact slug") {
+			t.Errorf("%s %q: error %v", name, bad, err)
+		}
+	}
+
+	path := filepath.Join(t.TempDir(), "projects.json")
+	const other = "777070bd-5fa2-424d-aafc-b79ec2a6210d"
+	writeFile(t, path, []byte(`{"version": 3, "dashboard_artifact": "`+slug+`", "projects": [{"name": "p", "path": "/p", "adj": false, "report_artifact": "`+other+`"}]}`))
+	for _, step := range []string{"as written", "after a save"} {
+		f, err := Load(path)
+		if err != nil {
+			t.Fatalf("%s: %v", step, err)
+		}
+		if f.DashboardArtifact != slug || len(f.Projects) != 1 || f.Projects[0].ReportArtifact != other {
+			t.Fatalf("%s: loaded %+v", step, f)
+		}
+		if err := Save(path, f); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Unset slugs are not written.
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "p", Path: "/p"}}}); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(path); strings.Contains(string(data), "_artifact") {
+		t.Fatalf("an unset slug is written:\n%s", data)
+	}
+}
+
 func TestRegistryRefusesInvalidSpecCheckRows(t *testing.T) {
 	for _, bad := range []string{"", "r1x", "16", "R16", " r16", "r"} {
 		raw, _ := json.Marshal(map[string]any{"version": 2, "projects": []any{map[string]any{"name": "p", "path": "/p", "spec_check_rows": []string{bad}}}})

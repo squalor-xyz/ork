@@ -279,6 +279,28 @@ func ValidateRefBundle(paths []string) error {
 	return nil
 }
 
+// ValidateArtifactSlug checks an artifact slug (S1589; adj 1072): empty, which
+// means unset, or 36 characters in the form 8-4-4-4-12 of lowercase hex digits
+// and hyphens. Load does not apply it, so a hand-edited file still loads.
+func ValidateArtifactSlug(s string) error {
+	if s == "" {
+		return nil
+	}
+	ok := len(s) == 36
+	for i := 0; ok && i < len(s); i++ {
+		switch i {
+		case 8, 13, 18, 23:
+			ok = s[i] == '-'
+		default:
+			ok = strings.IndexByte("0123456789abcdef", s[i]) >= 0
+		}
+	}
+	if !ok {
+		return fmt.Errorf("artifact slug %q is not in the form 8-4-4-4-12 of lowercase hex digits", s)
+	}
+	return nil
+}
+
 // Project is one registry entry. Fields other than Name, Path and Adj are
 // optional; a zero value means unset and is not written. WorktreePattern and
 // BranchPattern accept {id} and {id_lower} (S124, *proposed*).
@@ -336,6 +358,12 @@ type Project struct {
 	// read-only into every run's refs dir at launch (S1420; adj 1014,
 	// roles.reference-bundle). A started run is not changed by a later set.
 	RefBundle []string `json:"ref_bundle,omitempty"`
+
+	// ReportArtifact is the slug of the artifact that holds this project's
+	// published relay report (S1589; adj 1072). ork dashboard publish lists it
+	// in publish.json; no run reads it. Empty means the project has no
+	// published page.
+	ReportArtifact string `json:"report_artifact,omitempty"`
 
 	// UIPassSkills names skills a Claude UI pass is advised to load (S209, *proposed*).
 	UIPassSkills []string `json:"ui_pass_skills,omitempty"`
@@ -406,6 +434,10 @@ type File struct {
 	// that filing off; absent means on.
 	Owner       string `json:"owner,omitempty"`
 	FileAnswers *bool  `json:"file_answers,omitempty"`
+
+	// DashboardArtifact is the slug of the artifact that holds the published
+	// all-projects dashboard page (S1589; adj 1072). Empty means unset.
+	DashboardArtifact string `json:"dashboard_artifact,omitempty"`
 }
 
 // FileAnswersOn reports whether ork files answers in adj; absent means on.

@@ -42,10 +42,6 @@ func (a *App) statsReport(ctx context.Context, o *output, project registry.Proje
 			identity = root
 		}
 	}
-	r, err := a.buildReport(ctx, identity, root, since, release, o.stderr)
-	if err != nil {
-		return o.failErr(err)
-	}
 	if out == "" {
 		paths, err := daemon.DefaultPaths()
 		if err != nil {
@@ -53,12 +49,7 @@ func (a *App) statsReport(ctx context.Context, o *output, project registry.Proje
 		}
 		out = relayreport.Dir(paths.Dir, identity)
 	}
-	var files []string
-	if static {
-		files, err = relayreport.WriteStatic(out, r)
-	} else {
-		files, err = relayreport.Write(out, r, true)
-	}
+	files, err := a.writeProjectReport(ctx, identity, root, since, release, out, static, o.stderr)
 	if err != nil {
 		return o.failErr(err)
 	}
@@ -66,6 +57,20 @@ func (a *App) statsReport(ctx context.Context, o *output, project registry.Proje
 		fmt.Fprintln(o.stdout, path)
 	}
 	return ExitOK
+}
+
+// writeProjectReport builds one project's relay report and writes it into out,
+// and returns the paths written. static picks the page with no script or
+// refresh. statsReport and dashboardPublish (S1589) share it.
+func (a *App) writeProjectReport(ctx context.Context, identity, root, since, release, out string, static bool, warnings io.Writer) ([]string, error) {
+	r, err := a.buildReport(ctx, identity, root, since, release, warnings)
+	if err != nil {
+		return nil, err
+	}
+	if static {
+		return relayreport.WriteStatic(out, r)
+	}
+	return relayreport.Write(out, r, true)
 }
 
 // buildReport reads slicer's per-run statistics and every item and lays out

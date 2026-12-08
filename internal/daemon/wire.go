@@ -530,7 +530,8 @@ type SetProjectParams struct {
 	BudgetMinutes      *int                            `json:"budget_minutes,omitempty"`
 	BudgetTokens       *int                            `json:"budget_tokens,omitempty"`
 	EnvironmentLines   *[]string                       `json:"environment_lines,omitempty"`
-	RefBundle          *[]string                       `json:"ref_bundle,omitempty"` // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
+	RefBundle          *[]string                       `json:"ref_bundle,omitempty"`      // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
+	ReportArtifact     *string                         `json:"report_artifact,omitempty"` // S1589; adj 1072: the slug of the published relay report; empty clears it; no run reads it
 	Permissions        map[string]*registry.Permission `json:"permissions,omitempty"`
 	Preset             *string                         `json:"implementer_preset,omitempty"` // S265, *proposed*: go or python
 	AllowAdd           map[string][]string             `json:"allow_add,omitempty"`          // S265, *proposed*
@@ -552,7 +553,7 @@ type SetProjectResult struct {
 func (p SetProjectParams) SetsNothing() bool {
 	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.SlicerCheckCommand == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
-		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
+		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
 
 // fieldsReadByARun names, as command line flags, the fields p sets that a
@@ -564,7 +565,7 @@ func (p SetProjectParams) SetsNothing() bool {
 // 2026-11-11), and wake_commit and file_later are read only by a relay wake
 // (S803; adj 806, decided; S809; adj 808, decided). The ref bundle is not among
 // them either: like the budgets, it is copied only when a run starts (S1420;
-// adj 1014).
+// adj 1014). No run reads report_artifact (S1589; adj 1072).
 // Auto-land is among them: a started run reads it at its gate (S331, *proposed*).
 func (p SetProjectParams) fieldsReadByARun() []string {
 	var names []string
@@ -599,6 +600,7 @@ type SetSettingsParams struct {
 	DaemonIdleMinutes *int    `json:"daemon_idle_minutes,omitempty"`
 	Owner             *string `json:"owner,omitempty"`
 	FileAnswers       *bool   `json:"file_answers,omitempty"`
+	DashboardArtifact *string `json:"dashboard_artifact,omitempty"` // S1589; adj 1072: empty clears it
 }
 
 // SettingsResult is the registry's file-level settings (S174, *proposed*):
@@ -612,6 +614,7 @@ type SettingsResult struct {
 	EffectiveDaemonIdleMinutes int    `json:"effective_daemon_idle_minutes"`
 	Owner                      string `json:"owner,omitempty"`
 	FileAnswers                bool   `json:"file_answers"`
+	DashboardArtifact          string `json:"dashboard_artifact,omitempty"` // S1589; adj 1072: empty means unset
 }
 
 // ProjectsResult is the registered projects, in registry order.
