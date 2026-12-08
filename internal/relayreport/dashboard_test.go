@@ -418,6 +418,10 @@ func TestDashboardPageWeekGrid(t *testing.T) {
 		if got := strings.Count(section, "<title>"); got != 5 {
 			t.Errorf("%s page has %d titled cells, want 5", name, got)
 		}
+		// The 168 hours of the window less the 5 with a landing (adj 1055).
+		if got := strings.Count(section, `class="h0"`); got != 163 {
+			t.Errorf("%s page has %d empty cells, want 163", name, got)
+		}
 		before, after := strings.Index(page, "<h2>Landings by hour</h2>"), strings.Index(page, "<h2>Roles and models</h2>")
 		if at := strings.Index(page, "<h2>Landings by hour, last 7 days</h2>"); before < 0 || at < before || at > after {
 			t.Errorf("%s page: section at %d, want between %d and %d", name, at, before, after)

@@ -71468,10 +71468,25 @@
       "id": "S1567",
       "title": "Tell hours outside the 168-hour window apart from hours with no landing",
       "short_title": "Tell hours outside the 168-hour window apart from hours with no landing",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "67025a7a-1518-4c80-ac3f-1b7f46d7aeb0",
+          "kind": "",
+          "text": "**2026-12-08** — The 7-day landing grid draws no cell for an hour with no landing outside its 168-hour window (adj 1055), and docs/dashboard.md says so; the full suite, go vet and gofmt pass.",
+          "created_at": "2026-12-08T02:07:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -71489,7 +71504,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
