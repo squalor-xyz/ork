@@ -14808,3 +14808,9 @@
 {"when": "2026-12-08T15:17:33Z", "item": "S1610", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` take a package directory, or name the Go files in it when given one"}
 {"when": "2026-12-08T15:17:33Z", "item": "S1610", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T15:17:34Z", "item": "S1610", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1393", "by": "Jon Robbins"}
+{"when": "2026-12-08T15:38:28Z", "item": "S1611", "action": "add", "from": "", "to": "open", "note": "ork-api: add a command that applies one text mutation, runs a named test and always restores the file"}
+{"when": "2026-12-08T15:38:29Z", "item": "S1611", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T15:38:29Z", "item": "S1611", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1600", "by": "Jon Robbins"}
+{"when": "2026-12-08T15:55:21Z", "item": "S1612", "action": "add", "from": "", "to": "open", "note": "Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane"}
+{"when": "2026-12-08T15:55:21Z", "item": "S1612", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T15:55:22Z", "item": "S1612", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
