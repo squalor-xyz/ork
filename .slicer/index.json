@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1606,
+  "next_id": 1610,
   "preamble": "",
   "passes": [
     {
@@ -72107,7 +72107,7 @@
       "id": "S1585",
       "title": "Session handoff snapshot: ork handoff save and resume",
       "short_title": "Session handoff snapshot: ork handoff save and resume",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -72138,6 +72138,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "5e9f32a1-a253-49e0-a6c9-8a81ff0096a7",
+          "kind": "",
+          "text": "**2026-12-08** — ork handoff save and resume work with a daemon save on every run state change, and the five review findings are fixed; full suite 6724 passed, 0 failed, vet and gofmt clean; not exercised against a live daemon.",
+          "created_at": "2026-12-08T15:02:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -72157,7 +72171,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -72856,6 +72870,133 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d1cff93c",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1606",
+      "title": "Add a CLI render fixture for ork handoff resume and save",
+      "short_title": "Add a CLI render fixture for ork handoff resume and save",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1585",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261208-141700-9955286a-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1607",
+      "title": "ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost",
+      "short_title": "ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1587",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261208-143623-d1f63589-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1608",
+      "title": "Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture",
+      "short_title": "Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1587",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261208-143623-d1f63589-later-2",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1609",
+      "title": "make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms",
+      "short_title": "make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "a28e5f86-8879-4b01-bd8d-63c2276638fc",
+          "kind": "",
+          "text": "**2026-12-08** — possible duplicate of S1574",
+          "created_at": "2026-12-08T14:57:47Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1585",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1410a15b",
         "pass": "v1.4",
         "group": "",
         "reason": "",

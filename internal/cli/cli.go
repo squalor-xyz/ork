@@ -231,6 +231,13 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               finding kinds per role (proposed);
                               --score shows the 0-100 implementer score per
                               model and slice size, with its scorecard
+  ork handoff save [--prompt FILE] [--scratch DIR]
+                              write the session handoff snapshot (runs, caps,
+                              vendor outs, open asks, ready queue); --prompt
+                              stores FILE as the tick prompt that every later
+                              save repeats; --scratch puts the markdown copy in
+                              DIR (proposed, S1585)
+  ork handoff resume          print the saved handoff; needs no daemon
   ork dashboard [--all | --project NAME] [--html [--out DIR]]
                               [--addr HOST:PORT] [--since DATE] [--release KEY]
                               [--static]
@@ -620,6 +627,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.status(ctx, o, rest)
 	case "stats":
 		return a.stats(ctx, o, rest)
+	case "handoff":
+		return a.handoff(ctx, o, rest)
 	case "dashboard":
 		return a.dashboard(ctx, o, rest)
 	case "show":
