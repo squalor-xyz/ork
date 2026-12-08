@@ -560,7 +560,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 506 | [S1560](slices/S1560.md) | Before starting a reviewer, stop the round when the worktree has no diff against the base and the slice lists files to change |  | - |  | discovered from S1506 | — |
 | 507 | [S1561](slices/S1561.md) | Fail the round check when a test named in the slice's Failing tests section does not exist in the tree |  | - |  | discovered from S1506 | — |
 | 508 | [S1562](slices/S1562.md) | In a report-shape retry, leave out "Keep your owner question as it was" when the owner has already answered that question for another role |  | - |  | discovered from S1506 | — |
-| 509 | [S1563](slices/S1563.md) | Count only ended spec-check runs as failed on the relay report |  | 1 |  | discovered from S1506 | — |
+| 509 | [S1563](slices/S1563.md) | Count only ended spec-check runs as failed on the relay report | S | 1 |  | discovered from S1506 | — |
 | 510 | [S1564](slices/S1564.md) | allow the brief's own check line to run for roles, or give the three parts in the brief |  | - |  | discovered from S1505 | — |
 | 511 | [S1565](slices/S1565.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, or tell the UI brief to use dashboard-static and dashboard-text |  | - |  | discovered from S1505 | — |
 | 512 | [S1566](slices/S1566.md) | skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form |  | - |  | discovered from S1505 | — |
