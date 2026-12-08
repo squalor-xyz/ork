@@ -14550,3 +14550,6 @@
 {"when": "2026-12-08T00:52:40Z", "item": "S1573", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T00:52:41Z", "item": "S1574", "action": "add", "from": "", "to": "open", "note": "drop the combined vet, test and gofmt command from the allowed forms in the brief, or allow it"}
 {"when": "2026-12-08T00:52:41Z", "item": "S1574", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T01:15:39Z", "item": "S1575", "action": "add", "from": "", "to": "open", "note": "Keep the in-code gate out of the dashboard's vendor rows"}
+{"when": "2026-12-08T01:15:40Z", "item": "S1575", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T01:15:40Z", "item": "S1575", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
