@@ -14558,3 +14558,5 @@
 {"when": "2026-12-08T01:15:39Z", "item": "S1575", "action": "add", "from": "", "to": "open", "note": "Keep the in-code gate out of the dashboard's vendor rows"}
 {"when": "2026-12-08T01:15:40Z", "item": "S1575", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T01:15:40Z", "item": "S1575", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T01:27:26Z", "item": "S1576", "action": "add", "from": "", "to": "open", "note": "leave the slicer check warnings out of the red-check output that a Landing blocked brief quotes"}
+{"when": "2026-12-08T01:27:26Z", "item": "S1576", "action": "promote", "from": "", "to": "", "note": ""}
