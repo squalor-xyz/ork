@@ -5099,7 +5099,7 @@ kept by review triage counts separately alongside tagged fixes. Triage
 computes `FixCount` before combining segments into fix text, preserving the
 original paragraph boundaries. Gate fix counts use tagged findings.
 Slicer's relay-run statistics are unchanged, and `ork stats`
-without `--usage` still prints only those.
+without `--usage` still prints only those. *Proposed* (S1587): the fold also counts sliver chains, slivers and mid slivers, with the reviewer, UI, architect and gate steps of mid slivers (an in-code gate not counted), and reads slicer's ledger (`slicer relay-run stats --json`) over the same window for the spec check's runs and role time, which have no recorded tokens (`internal/daemon/runs.go`, `statsUsage`).
 
 S858: `stats.score` reads the registered project's retained run records and
 slice sizes from `slicer list --all` (adj 846, 847). It includes only committed

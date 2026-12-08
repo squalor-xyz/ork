@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -178,6 +179,22 @@ type usageFinding struct {
 	Later int    `json:"later"`
 }
 
+type usageChains struct {
+	Chains       int      `json:"chains"`
+	Slivers      int      `json:"slivers"`
+	MidSlivers   int      `json:"mid_slivers"`
+	MidSteps     int      `json:"mid_steps"`
+	MidTokens    int      `json:"mid_tokens"`
+	MidCostUSD   *float64 `json:"mid_cost_usd"`
+	MidCostKnown bool     `json:"mid_cost_known"`
+}
+
+type usageOutside struct {
+	Role    string `json:"role"`
+	Runs    int    `json:"runs"`
+	Seconds int    `json:"seconds"`
+}
+
 type usageBody struct {
 	Project        string         `json:"project"`
 	Since          string         `json:"since"`
@@ -187,6 +204,152 @@ type usageBody struct {
 	Rounds         []usageRounds  `json:"rounds"`
 	EmptyFixRounds int            `json:"empty_fix_rounds"`
 	Findings       []usageFinding `json:"findings"`
+	Chains         usageChains    `json:"chains"`
+	Outside        []usageOutside `json:"outside"`
+	OutsideSince   string         `json:"outside_since"`
+	OutsideError   string         `json:"outside_error"`
+}
+
+// putSliver stores one run of a sliver chain, or a lone sliver when chain is
+// empty (S1587).
+func putSliver(t *testing.T, store *runrec.Store, project, id, chain string, index, count int, roles ...runrec.RoleRecord) {
+	t.Helper()
+	putUsageRun(t, store, runrec.Record{
+		ID: id, Project: project, Item: "S1", State: runrec.StateCommitted, Round: 1,
+		Parent: "S0", Chain: chain, SliverIndex: index, SliverCount: count, Roles: roles,
+	}, "2026-11-20T09:00:00Z")
+}
+
+func usageStep(role, vendor string, tokens int, cost float64) runrec.RoleRecord {
+	return usageRole(role, vendor, "m", 1, tokens, cost, cost, 0, "ok", "", "", "")
+}
+
+// putChains stores two sliver chains, a lone sliver and a plain run (S1587).
+func putChains(t *testing.T, store *runrec.Store, project string) {
+	t.Helper()
+	putSliver(t, store, project, "a1", "c1", 1, 2, usageStep("reviewer", "claude", 100, 0.5), usageStep("gate", "claude", 50, 0.25))
+	putSliver(t, store, project, "a2", "c1", 2, 2, usageStep("reviewer", "claude", 1000, 4))
+	putSliver(t, store, project, "b1", "c2", 1, 3, usageStep("ui", "claude", 10, 0), usageStep("gate", "ork", 0, 0))
+	putSliver(t, store, project, "b2", "c2", 2, 3, usageStep("implementer", "claude", 2000, 8))
+	putSliver(t, store, project, "b3", "c2", 3, 3, usageStep("gate", "claude", 3000, 8))
+	putSliver(t, store, project, "l", "", 1, 2, usageStep("reviewer", "claude", 4000, 8))
+	putUsageRun(t, store, runrec.Record{ID: "p", Project: project, Item: "S2", State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{usageStep("reviewer", "claude", 5000, 8)}}, "2026-11-20T09:00:00Z")
+}
+
+func checkPutChains(t *testing.T, got usageChains) {
+	t.Helper()
+	if got.Chains != 2 || got.Slivers != 5 || got.MidSlivers != 3 {
+		t.Fatalf("chains %+v, want 2 chains, 5 slivers, 3 mid slivers", got)
+	}
+	if got.MidSteps != 3 || got.MidTokens != 160 {
+		t.Fatalf("chains %+v, want 3 mid steps and 160 mid tokens", got)
+	}
+	if got.MidCostUSD == nil || *got.MidCostUSD != 0.75 || got.MidCostKnown {
+		t.Fatalf("chains %+v, want a known cost of 0.75 and mid_cost_known false", got)
+	}
+}
+
+func TestStatsUsageCountsSliverChains(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putChains(t, store, p.Name)
+	checkPutChains(t, usageRead(t, d, `{"project":"p"}`).Chains)
+}
+
+func TestStatsUsageCountsAMidSliverArchitectWithKnownCost(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putSliver(t, store, p.Name, "a1", "c1", 1, 2, usageStep("architect", "claude", 7, 0.5), usageStep("reviewer", "claude", 3, 0.25))
+	got := usageRead(t, d, `{"project":"p"}`).Chains
+	if got.MidSteps != 2 || got.MidTokens != 10 || got.MidCostUSD == nil || *got.MidCostUSD != 0.75 || !got.MidCostKnown {
+		t.Fatalf("chains %+v, want 2 mid steps, 10 tokens, cost 0.75 and mid_cost_known true", got)
+	}
+}
+
+const usageLedger = `{"per_run":[
+	{"id":"a","role_seconds":{"spec-check":60}},
+	{"id":"b","role_seconds":{"spec-check":30,"implementer":5}},
+	{"id":"c","role_seconds":{"implementer":100}}]}`
+
+func ledgerRoute(stdout string) clitest.Route {
+	return clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, Stdout: stdout}
+}
+
+// ledgerCalls returns the argument lists of the ledger statistics reads.
+func ledgerCalls() [][]string {
+	var calls [][]string
+	for _, c := range lastFake.CallsTo("slicer") {
+		if len(c.Args) > 1 && c.Args[0] == "relay-run" && c.Args[1] == "stats" {
+			calls = append(calls, c.Args)
+		}
+	}
+	return calls
+}
+
+func TestStatsUsageReadsSpecChecksFromTheLedger(t *testing.T) {
+	d, store, p := runDaemon(t, nil, ledgerRoute(usageLedger))
+	putUsageRun(t, store, runrec.Record{ID: "later", Project: p.Name, Round: 1}, "2026-11-22T09:00:00Z")
+	// 23:30 at -02:00 is the next day in UTC.
+	putUsageRun(t, store, runrec.Record{ID: "first", Project: p.Name, Round: 1}, "2026-11-20T23:30:00-02:00")
+	putUsageRun(t, store, runrec.Record{ID: "other", Project: "q", Round: 1}, "2026-01-01T09:00:00Z")
+
+	want := []usageOutside{{Role: "spec-check", Runs: 2, Seconds: 90}}
+	for i, tc := range []struct{ params, since string }{
+		{`{"project":"p","since":"2026-11-01"}`, "2026-11-01"},
+		{`{"project":"p"}`, "2026-11-21"},
+	} {
+		got := usageRead(t, d, tc.params)
+		if !slices.Equal(got.Outside, want) || got.OutsideSince != tc.since || got.OutsideError != "" {
+			t.Fatalf("%s: outside %+v since %q error %q, want %+v since %s", tc.params, got.Outside, got.OutsideSince, got.OutsideError, want, tc.since)
+		}
+		calls := ledgerCalls()
+		args := []string{"relay-run", "stats", "--json", "--since", tc.since, "--root", p.Path}
+		if len(calls) != i+1 || !slices.Equal(calls[i], args) {
+			t.Fatalf("%s: ledger calls %q, want call %d to be %q", tc.params, calls, i+1, args)
+		}
+	}
+}
+
+func TestStatsUsageNoSpecCheckInTheLedgerGivesNoRow(t *testing.T) {
+	d, store, p := runDaemon(t, nil, ledgerRoute(`{"per_run":[{"id":"c","role_seconds":{"implementer":100}}]}`))
+	putUsageRun(t, store, runrec.Record{ID: "r", Project: p.Name, Round: 1}, "2026-11-20T09:00:00Z")
+	got := usageRead(t, d, `{"project":"p"}`)
+	if len(got.Outside) != 0 || got.OutsideSince != "2026-11-20" || got.OutsideError != "" {
+		t.Fatalf("outside %+v since %q error %q, want no row since 2026-11-20", got.Outside, got.OutsideSince, got.OutsideError)
+	}
+}
+
+// ork:passes-on-base
+// The ledger belongs to one registered project and one window: with no project,
+// an unregistered one, or no counted record and no since, there is no read.
+func TestStatsUsageSkipsTheLedgerWithoutProjectOrWindow(t *testing.T) {
+	d, store, _ := runDaemon(t, nil, ledgerRoute(usageLedger))
+	for _, params := range []string{`{"project":"p"}`, `{}`, `{"project":"q"}`} {
+		got := usageRead(t, d, params)
+		if len(got.Outside) != 0 || got.OutsideSince != "" || got.OutsideError != "" {
+			t.Fatalf("%s: outside %+v since %q error %q, want none", params, got.Outside, got.OutsideSince, got.OutsideError)
+		}
+		if params == `{"project":"p"}` {
+			// From here on the store has a record of an unregistered project.
+			putUsageRun(t, store, runrec.Record{ID: "other", Project: "q", Round: 1}, "2026-11-20T09:00:00Z")
+		}
+	}
+	if calls := ledgerCalls(); len(calls) != 0 {
+		t.Fatalf("ledger calls %q, want none", calls)
+	}
+}
+
+func TestStatsUsageLedgerErrorKeepsTheRest(t *testing.T) {
+	d, store, p := runDaemon(t, nil, clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, Stderr: "ledger broke", Exit: 1})
+	putChains(t, store, p.Name)
+	got := usageRead(t, d, `{"project":"p"}`)
+	if len(got.Outside) != 0 || !strings.Contains(got.OutsideError, "ledger broke") {
+		t.Fatalf("outside %+v error %q, want no row and the slicer error", got.Outside, got.OutsideError)
+	}
+	checkPutChains(t, got.Chains)
+	row := usageRowOf(got.Rows, "reviewer", "claude", "m")
+	if got.Runs != 7 || row.Steps != 4 || row.Tokens != 10100 || len(got.Exits) != 0 || len(got.Rounds) != 1 {
+		t.Fatalf("runs %d reviewer row %+v exits %+v rounds %+v, want the fold without the ledger", got.Runs, row, got.Exits, got.Rounds)
+	}
 }
 
 func usageRead(t *testing.T, d *Daemon, params string) usageBody {

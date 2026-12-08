@@ -3789,8 +3789,9 @@ func usageCostValue(known bool, cost float64) *float64 {
 // statsUsage folds the project's stored run records into usage totals (S386,
 // *proposed*). ork keeps only the latest finished runs, so the read covers the
 // runs still on disk. Tokens and cost are each round's own, not the vendor
-// session total. The reply carries no report or record text.
-func (d *Daemon) statsUsage(p UsageParams) (UsageResult, error) {
+// session total. The reply carries no report or record text. It also counts
+// sliver chains and reads the spec checks from slicer's ledger (S1587).
+func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, error) {
 	var since time.Time
 	if p.Since != "" {
 		t, err := time.Parse("2006-01-02", p.Since)
@@ -3808,6 +3809,11 @@ func (d *Daemon) statsUsage(p UsageParams) (UsageResult, error) {
 	rounds := map[int]int{}
 	findings := map[string]*findingAcc{}
 	var runCount, empty int
+	var earliest time.Time
+	var chains UsageChains
+	var midCost float64
+	var midKnown, midUnknown bool
+	chainIDs := map[string]bool{}
 	for _, r := range stored {
 		rec := r.Snapshot()
 		if p.Project != "" && rec.Project != p.Project {
@@ -3822,7 +3828,29 @@ func (d *Daemon) statsUsage(p UsageParams) (UsageResult, error) {
 		if usageEmptyFix(dir, rec) {
 			empty++
 		}
+		if earliest.IsZero() || rec.CreatedAt.Before(earliest) {
+			earliest = rec.CreatedAt
+		}
+		mid := false
+		if rec.Chain != "" {
+			chains.Slivers++
+			chainIDs[rec.Chain] = true
+			if mid = rec.SliverIndex < rec.SliverCount; mid {
+				chains.MidSlivers++
+			}
+		}
 		for _, role := range rec.Roles {
+			// "ork" is the vendor of a gate ork passed in code: no model call.
+			if mid && usageFindingRole(role.Role) && role.Vendor != "ork" {
+				chains.MidSteps++
+				chains.MidTokens += role.Tokens
+				if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+					midKnown = true
+					midCost += role.CostUSD
+				} else {
+					midUnknown = true
+				}
+			}
 			key := usageKey{role.Role, role.Vendor, role.Model}
 			acc := rows[key]
 			if acc == nil {
@@ -3862,6 +3890,41 @@ func (d *Daemon) statsUsage(p UsageParams) (UsageResult, error) {
 		Rounds:         make([]UsageRounds, 0, len(rounds)),
 		EmptyFixRounds: empty,
 		Findings:       make([]UsageFinding, 0, len(findings)),
+		Outside:        []UsageOutside{},
+	}
+	chains.Chains = len(chainIDs)
+	chains.MidCostUSD = usageCostValue(midKnown, midCost)
+	chains.MidCostKnown = !midUnknown
+	res.Chains = chains
+	// The spec check runs outside a run, so only slicer's ledger has it. A
+	// failed read is named in the reply and changes no other number (S1587).
+	from := p.Since
+	if from == "" && !earliest.IsZero() {
+		from = earliest.UTC().Format("2006-01-02")
+	}
+	if p.Project != "" && from != "" {
+		file, err := d.loadRegistry()
+		if err != nil {
+			res.OutsideError = err.Error()
+		} else if project, ok := find(file, p.Project); ok {
+			res.OutsideSince = from
+			stats, err := d.runs.deps.Slicer.RelayStatsPerRun(ctx, project.Path, from)
+			if err != nil {
+				res.OutsideError = err.Error()
+			} else {
+				row := UsageOutside{Role: engine.RoleSpecCheck}
+				for _, run := range stats.PerRun {
+					// The ledger role of the spec check on contract v12 and v13.
+					if seconds, ok := run.RoleSeconds[engine.RoleSpecCheck]; ok {
+						row.Runs++
+						row.Seconds += seconds
+					}
+				}
+				if row.Runs > 0 {
+					res.Outside = append(res.Outside, row)
+				}
+			}
+		}
 	}
 	rowKeys := make([]usageKey, 0, len(rows))
 	for key := range rows {

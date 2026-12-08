@@ -131,6 +131,35 @@ type UsageResult struct {
 	Rounds         []UsageRounds  `json:"rounds"`
 	EmptyFixRounds int            `json:"empty_fix_rounds"`
 	Findings       []UsageFinding `json:"findings"`
+	// Chains counts the sliver chains among the counted runs (S1587).
+	Chains UsageChains `json:"chains"`
+	// Outside holds the model calls made outside a run, as slicer's ledger
+	// records them since OutsideSince. OutsideError says why the ledger was
+	// not read (S1587).
+	Outside      []UsageOutside `json:"outside"`
+	OutsideSince string         `json:"outside_since,omitempty"`
+	OutsideError string         `json:"outside_error,omitempty"`
+}
+
+// UsageChains counts sliver chains, their slivers and the mid slivers, with the
+// reviewer, UI pass, architect and model gate steps of the mid slivers (S1587).
+// MidCostKnown is false when any of those steps has no cost.
+type UsageChains struct {
+	Chains       int      `json:"chains"`
+	Slivers      int      `json:"slivers"`
+	MidSlivers   int      `json:"mid_slivers"`
+	MidSteps     int      `json:"mid_steps"`
+	MidTokens    int      `json:"mid_tokens"`
+	MidCostUSD   *float64 `json:"mid_cost_usd"`
+	MidCostKnown bool     `json:"mid_cost_known"`
+}
+
+// UsageOutside is one ledger role that runs outside a run: the ledger runs
+// that have it and its role time. No tokens are recorded for these (S1587).
+type UsageOutside struct {
+	Role    string `json:"role"`
+	Runs    int    `json:"runs"`
+	Seconds int    `json:"seconds"`
 }
 
 // UsageRow is one role, vendor and model: the steps, their own tokens and

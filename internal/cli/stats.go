@@ -129,9 +129,9 @@ func (a *App) statsFriction(ctx context.Context, o *output, project registry.Pro
 }
 
 // statsUsage is `ork stats --usage` (S386, *proposed*). The daemon folds the
-// project's run records. This prints that fold and nothing of slicer's
-// statistics. The project is the named one, else the registered project at
-// the current directory.
+// project's run records. This prints that fold and, of slicer's statistics,
+// only the spec check's runs and time (S1587). The project is the named one,
+// else the registered project at the current directory.
 func (a *App) statsUsage(ctx context.Context, o *output, project registry.Project, root, since string) int {
 	if project.Name == "" {
 		path, err := registry.DefaultPath()
@@ -257,6 +257,11 @@ func usageLineWidth(rows [][]string) int {
 func printUsage(o *output, res daemon.UsageResult) {
 	if res.Runs == 0 {
 		fmt.Fprintln(o.stdout, "no usage recorded")
+		// With --since the ledger is read even with no run record (S1587).
+		if len(res.Outside) > 0 || res.OutsideError != "" {
+			fmt.Fprintln(o.stdout)
+			printUsageOutside(o, res)
+		}
 		return
 	}
 	fmt.Fprintf(o.stdout, "usage: %d %s\n", res.Runs, plural(res.Runs, "run"))
@@ -291,14 +296,57 @@ func printUsage(o *output, res daemon.UsageResult) {
 	fmt.Fprintln(o.stdout)
 	if len(res.Findings) == 0 {
 		fmt.Fprintln(o.stdout, "findings: none")
+	} else {
+		fmt.Fprintln(o.stdout, "findings")
+		rows = [][]string{{"role", "fix", "owner", "later"}}
+		for _, f := range res.Findings {
+			rows = append(rows, []string{f.Role, fmt.Sprint(f.Fix), fmt.Sprint(f.Owner), fmt.Sprint(f.Later)})
+		}
+		frictionTable(o, fitUsage(rows, 0), 1, 2, 3)
+	}
+	fmt.Fprintln(o.stdout)
+	printUsageChains(o, res.Chains)
+	fmt.Fprintln(o.stdout)
+	printUsageOutside(o, res)
+}
+
+// printUsageChains prints the sliver chain counts and what the mid slivers'
+// review and gate steps cost (S1587).
+func printUsageChains(o *output, c daemon.UsageChains) {
+	if c.Chains == 0 {
+		fmt.Fprintln(o.stdout, "sliver chains: none")
 		return
 	}
-	fmt.Fprintln(o.stdout, "findings")
-	rows = [][]string{{"role", "fix", "owner", "later"}}
-	for _, f := range res.Findings {
-		rows = append(rows, []string{f.Role, fmt.Sprint(f.Fix), fmt.Sprint(f.Owner), fmt.Sprint(f.Later)})
+	fmt.Fprintf(o.stdout, "sliver chains: %d %s, %d %s, %d mid %s\n", c.Chains, plural(c.Chains, "chain"), c.Slivers, plural(c.Slivers, "sliver"), c.MidSlivers, plural(c.MidSlivers, "sliver"))
+	if c.MidSteps == 0 {
+		return
 	}
-	frictionTable(o, fitUsage(rows, 0), 1, 2, 3)
+	cost := usageCostText(c.MidCostUSD)
+	if !c.MidCostKnown {
+		cost = "~" + cost
+	}
+	fmt.Fprintf(o.stdout, "mid-sliver review and gate: %d %s, %d %s, %s\n", c.MidSteps, plural(c.MidSteps, "step"), c.MidTokens, plural(c.MidTokens, "token"), cost)
+}
+
+// printUsageOutside prints the model calls made outside a run, as slicer's
+// ledger records them; it holds no tokens for them (S1587).
+func printUsageOutside(o *output, res daemon.UsageResult) {
+	switch {
+	case res.OutsideError != "":
+		for _, line := range wrapLines("outside runs: not read: "+plainLine(res.OutsideError), 80, "  ") {
+			fmt.Fprintln(o.stdout, line)
+		}
+	case len(res.Outside) == 0:
+		fmt.Fprintln(o.stdout, "outside runs: none")
+	default:
+		fmt.Fprintf(o.stdout, "outside runs (slicer ledger since %s)\n", res.OutsideSince)
+		rows := [][]string{{"role", "runs", "time", "tokens"}}
+		for _, r := range res.Outside {
+			sec := r.Seconds
+			rows = append(rows, []string{r.Role, fmt.Sprint(r.Runs), statsSeconds(&sec), "-"})
+		}
+		frictionTable(o, fitUsage(rows, 0), 1, 2, 3)
+	}
 }
 
 func printScore(o *output, res daemon.ScoreResult) {

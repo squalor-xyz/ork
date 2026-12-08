@@ -590,6 +590,10 @@ func usageFixture() daemon.UsageResult {
 	}
 }
 
+// usageNoChainsOrOutside ends the usage text of a reply with no sliver chain
+// and no ledger row (S1587).
+const usageNoChainsOrOutside = "\nsliver chains: none\n\noutside runs: none\n"
+
 func usageWidths(rows [][]string) []int {
 	widths := make([]int, len(rows[0]))
 	for _, row := range rows {
@@ -661,7 +665,7 @@ func TestStatsUsagePerRoleAndModel(t *testing.T) {
 		{"reviewer", "codex", "gpt-5", "1", "80", "-", "1m30s"},
 	}, 3, 4, 5, 6)
 	rounds := usageAligned([][]string{{"rounds", "runs"}, {"1", "3"}}, 0, 1)
-	want := "usage: 3 runs\n" + table + "\nexits: none\n\nrounds per run\n" + rounds + "\nfix rounds with no fix finding: 0\n\nfindings: none\n"
+	want := "usage: 3 runs\n" + table + "\nexits: none\n\nrounds per run\n" + rounds + "\nfix rounds with no fix finding: 0\n\nfindings: none\n" + usageNoChainsOrOutside
 	if code != 0 || stderr != "" || out != want || got.Project != "p" || got.Since != "" {
 		t.Fatalf("exit %d stderr %q params %+v\nstdout:\n%s\nwant:\n%s", code, stderr, got, out, want)
 	}
@@ -792,10 +796,90 @@ func TestStatsUsageCountsFindingKinds(t *testing.T) {
 		{"gate", "1", "0", "1"},
 		{"ui", "0", "1", "0"},
 	}, 1, 2, 3)
-	if code != 0 || stderr != "" || !strings.HasSuffix(out, "\nfindings\n"+findings) {
+	if code != 0 || stderr != "" || !strings.HasSuffix(out, "\nfindings\n"+findings+usageNoChainsOrOutside) {
 		t.Fatalf("exit %d stderr %q\n%s\nwant findings:\n%s", code, stderr, out, findings)
 	}
 	assertUsageWidth(t, out)
+}
+
+func TestStatsUsagePrintsChainsAndOutsideRuns(t *testing.T) {
+	findings := "\nfindings\n" + usageAligned([][]string{{"role", "fix", "owner", "later"}, {"reviewer", "2", "1", "0"}}, 1, 2, 3)
+	table := usageAligned([][]string{{"role", "runs", "time", "tokens"}, {"spec-check", "2", "1m30s", "-"}}, 1, 2, 3)
+	chains := daemon.UsageChains{Chains: 2, Slivers: 5, MidSlivers: 3, MidSteps: 3, MidTokens: 160, MidCostUSD: usd(0.75)}
+	known := chains
+	known.MidCostKnown = true
+	for _, tc := range []struct {
+		name string
+		set  func(*daemon.UsageResult)
+		want string
+	}{
+		{"chains and outside", func(r *daemon.UsageResult) {
+			r.Chains, r.OutsideSince = chains, "2026-12-01"
+			r.Outside = []daemon.UsageOutside{{Role: "spec-check", Runs: 2, Seconds: 90}}
+		}, findings + "\nsliver chains: 2 chains, 5 slivers, 3 mid slivers\n" +
+			"mid-sliver review and gate: 3 steps, 160 tokens, ~$0.75\n" +
+			"\noutside runs (slicer ledger since 2026-12-01)\n" + table},
+		{"known cost and error", func(r *daemon.UsageResult) {
+			r.Chains, r.OutsideSince, r.OutsideError = known, "2026-12-01", "slicer: boom"
+		}, findings + "\nsliver chains: 2 chains, 5 slivers, 3 mid slivers\n" +
+			"mid-sliver review and gate: 3 steps, 160 tokens, $0.75\n" +
+			"\noutside runs: not read: slicer: boom\n"},
+		{"no mid steps", func(r *daemon.UsageResult) {
+			r.Chains = daemon.UsageChains{Chains: 1, Slivers: 1, MidCostKnown: true}
+		}, findings + "\nsliver chains: 1 chain, 1 sliver, 0 mid slivers\n\noutside runs: none\n"},
+		{"nothing", func(r *daemon.UsageResult) {},
+			findings + "\nsliver chains: none\n\noutside runs: none\n"},
+		{"no findings", func(r *daemon.UsageResult) { r.Findings = nil },
+			"\nfindings: none\n\nsliver chains: none\n\noutside runs: none\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res := usageFixture()
+			tc.set(&res)
+			var got daemon.UsageParams
+			code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+			if code != 0 || stderr != "" || !strings.HasSuffix(out, tc.want) {
+				t.Fatalf("exit %d stderr %q\n%s\nwant suffix:\n%s", code, stderr, out, tc.want)
+			}
+			assertUsageWidth(t, out)
+		})
+	}
+
+	t.Run("long error", func(t *testing.T) {
+		res := usageFixture()
+		res.OutsideError = "slicer relay-run stats: exit 1:\n" + strings.Repeat("broken ", 30) + "end"
+		var got daemon.UsageParams
+		code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+		_, after, found := strings.Cut(out, "outside runs: not read: ")
+		if code != 0 || stderr != "" || !found || strings.Join(strings.Fields(after), " ") != strings.Join(strings.Fields(res.OutsideError), " ") {
+			t.Fatalf("exit %d stderr %q\n%s", code, stderr, out)
+		}
+		assertUsageWidth(t, out)
+	})
+}
+
+// With --since the daemon reads the ledger even when no run record is in the
+// window, so the text must show what it read (S1587).
+func TestStatsUsageNoRunsStillPrintsOutsideRuns(t *testing.T) {
+	table := usageAligned([][]string{{"role", "runs", "time", "tokens"}, {"spec-check", "2", "1m30s", "-"}}, 1, 2, 3)
+	for _, tc := range []struct {
+		name string
+		res  daemon.UsageResult
+		want string
+	}{
+		{"row", daemon.UsageResult{Outside: []daemon.UsageOutside{{Role: "spec-check", Runs: 2, Seconds: 90}}, OutsideSince: "2026-12-08"},
+			"no usage recorded\n\noutside runs (slicer ledger since 2026-12-08)\n" + table},
+		{"error", daemon.UsageResult{OutsideSince: "2026-12-08", OutsideError: "slicer: boom"},
+			"no usage recorded\n\noutside runs: not read: slicer: boom\n"},
+		{"nothing", daemon.UsageResult{OutsideSince: "2026-12-08"}, "no usage recorded\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got daemon.UsageParams
+			code, out, stderr := run(t, usageApp(t, tc.res, &got), "stats", "p", "--usage", "--since", "2026-12-08")
+			if code != 0 || stderr != "" || out != tc.want {
+				t.Fatalf("exit %d stderr %q\n%s\nwant:\n%s", code, stderr, out, tc.want)
+			}
+		})
+	}
 }
 
 func TestStatsUsageJSON(t *testing.T) {
@@ -808,6 +892,8 @@ func TestStatsUsageJSON(t *testing.T) {
 		Exits:    []daemon.UsageExit{{Role: "implementer", Vendor: "codex", Class: "out_of_credits", Count: 2}},
 		Rounds:   []daemon.UsageRounds{{Rounds: 1, Runs: 2}, {Rounds: 2, Runs: 1}},
 		Findings: []daemon.UsageFinding{{Role: "reviewer", Fix: 2, Owner: 1, Later: 0}},
+		Chains:   daemon.UsageChains{Chains: 2, Slivers: 5, MidSlivers: 3, MidSteps: 3, MidTokens: 160, MidCostUSD: usd(0.75)},
+		Outside:  []daemon.UsageOutside{{Role: "spec-check", Runs: 2, Seconds: 90}}, OutsideSince: "2026-12-01",
 	}
 	var got daemon.UsageParams
 	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage", "--json")
@@ -818,6 +904,9 @@ func TestStatsUsageJSON(t *testing.T) {
 	mustJSON(t, out, &back)
 	if !reflect.DeepEqual(back, res) {
 		t.Fatalf("json %s\nwant %+v", out, res)
+	}
+	if !strings.Contains(out, `"chains": {`) || !strings.Contains(out, `"outside": [`) {
+		t.Fatalf("json has no chains or outside: %s", out)
 	}
 	if strings.Contains(out, "relay runs") || strings.Contains(out, "per_run") || !strings.Contains(out, `"cost_usd": null`) || !strings.Contains(out, "1.25") || !strings.Contains(out, `"seconds": 90`) || !strings.Contains(out, `"empty_fix_rounds": 1`) {
 		t.Fatalf("json missed a number the text shows: %s", out)
@@ -893,7 +982,7 @@ func TestStatsUsageLongFindingRoleKeepsCounts(t *testing.T) {
 	res := daemon.UsageResult{Runs: 1, Findings: []daemon.UsageFinding{{Role: strings.Repeat("r", 100), Fix: 123, Owner: 456, Later: 789}}}
 	var got daemon.UsageParams
 	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
-	lines := strings.Split(strings.TrimSpace(out), "\n")
+	lines := strings.Split(strings.TrimSpace(strings.TrimSuffix(out, usageNoChainsOrOutside)), "\n")
 	fields := strings.Fields(lines[len(lines)-1])
 	if code != 0 || stderr != "" || len(fields) != 4 || strings.Join(fields[1:], " ") != "123 456 789" {
 		t.Fatalf("finding counts clipped: exit %d stderr %q\n%s", code, stderr, out)
