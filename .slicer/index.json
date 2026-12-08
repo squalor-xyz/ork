@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1592,
+  "next_id": 1593,
   "preamble": "",
   "passes": [
     {
@@ -72340,6 +72340,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1592",
+      "title": "do not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt",
+      "short_title": "do not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1530",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d89219e0",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
