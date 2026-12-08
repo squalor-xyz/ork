@@ -428,19 +428,20 @@ func TestModelGateRunsWhenNotClean(t *testing.T) {
 		},
 		{
 			// The last Check row leaves a mark; the next `slicer show`, which
-			// is the gate's, then fails once.
+			// is the gate's, then fails once. The `go test ./...` row cannot
+			// leave it: it reuses the project check's result (S1555).
 			name: "slicer show failure at the gate",
 			setup: func(h *harness) {
 				mark := filepath.Join(h.W, "fail-show")
-				writeCheckTool(h.t, h.W, "go", ": > '"+mark+"'")
+				writeCheckTool(h.t, h.W, "slicer", ": > '"+mark+"'")
 				wrapper := filepath.Join(h.t.TempDir(), "slicer")
 				writeCheckTool(h.t, filepath.Dir(wrapper), "slicer",
-					"if [ \"$1\" = show ] && [ -e '"+mark+"' ]; then rm '"+mark+"'; echo broken >&2; exit 1; fi\nexec '"+h.fake.Bin("slicer")+"' \"$@\"")
+					"if [ \"$1\" = show ] && [ -e '"+mark+"' ]; then mv '"+mark+"' '"+mark+"ed'; echo broken >&2; exit 1; fi\nexec '"+h.fake.Bin("slicer")+"' \"$@\"")
 				h.deps.Slicer = slicercli.Client{Bin: wrapper}
 			},
 			check: func(t *testing.T, h *harness, rec runrec.Record) {
 				green(t, rec)
-				if _, err := os.Stat(filepath.Join(h.W, "fail-show")); !os.IsNotExist(err) {
+				if _, err := os.Stat(filepath.Join(h.W, "fail-showed")); err != nil {
 					t.Fatalf("no show call failed: %v", err)
 				}
 			},
