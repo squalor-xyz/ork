@@ -14614,3 +14614,5 @@
 {"when": "2026-12-08T02:40:43Z", "item": "S1537", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-08T02:41:36Z", "item": "S1530", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-08T02:41:36Z", "item": "S1539", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T02:42:31Z", "item": "S1580", "action": "add", "from": "", "to": "open", "note": "when a slice changes `internal/codemap` or `internal/cli`, flag a Check line that runs a bare `ork` command and suggest `go -C DIR run ./cmd/ork`"}
+{"when": "2026-12-08T02:42:32Z", "item": "S1580", "action": "promote", "from": "", "to": "", "note": ""}
