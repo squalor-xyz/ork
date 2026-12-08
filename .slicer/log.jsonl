@@ -14783,3 +14783,12 @@
 {"when": "2026-12-08T14:15:45Z", "item": "S1604", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
 {"when": "2026-12-08T14:16:58Z", "item": "S1605", "action": "add", "from": "", "to": "open", "note": "flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go"}
 {"when": "2026-12-08T14:16:59Z", "item": "S1605", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:55:19Z", "item": "S1606", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for ork handoff resume and save"}
+{"when": "2026-12-08T14:55:20Z", "item": "S1606", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:55:20Z", "item": "S1606", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T14:55:21Z", "item": "S1607", "action": "add", "from": "", "to": "open", "note": "ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost"}
+{"when": "2026-12-08T14:55:21Z", "item": "S1607", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:55:22Z", "item": "S1607", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T14:55:22Z", "item": "S1608", "action": "add", "from": "", "to": "open", "note": "Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture"}
+{"when": "2026-12-08T14:55:23Z", "item": "S1608", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:55:23Z", "item": "S1608", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
