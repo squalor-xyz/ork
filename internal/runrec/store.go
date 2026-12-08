@@ -211,10 +211,11 @@ func (s *Store) List() ([]*Run, error) {
 }
 
 // Prune removes the oldest finished runs beyond keep, but only those for
-// which landed returns true. A nil landed removes nothing: a run whose
-// branch is not landed is never removed, and an active run is never removed.
-// It returns the removed ids.
-func (s *Store) Prune(keep int, landed func(Record) bool) ([]string, error) {
+// which landed returns true and whose last update is not within age of now
+// (adj 1050). A nil landed removes nothing: a run whose branch is not landed
+// is never removed, and an active run is never removed. It returns the removed
+// ids.
+func (s *Store) Prune(keep int, age time.Duration, landed func(Record) bool) ([]string, error) {
 	runs, err := s.List()
 	var finished []*Run
 	for _, r := range runs {
@@ -227,7 +228,7 @@ func (s *Store) Prune(keep int, landed func(Record) bool) ([]string, error) {
 	var errs []error
 	for i := 0; i < excess && landed != nil; i++ {
 		rec := finished[i].Snapshot()
-		if !landed(rec) {
+		if !landed(rec) || rec.UpdatedAt.After(s.now().Add(-age)) {
 			continue
 		}
 		// Remove TMPDIRs first, so a failure leaves the run available for a

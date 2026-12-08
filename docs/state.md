@@ -3,7 +3,7 @@
 The files ork owns. Everything else is read live from slicer, adj and git
 (`state.files`). File names and fields are *proposed*. State records are JSON
 (`state.format`); the optional relay report page is HTML. ork keeps the latest 100 finished runs
-(`state.runs-retention`).
+(`state.runs-retention`), and every finished run updated in the last 8 days (adj 1050).
 
 ## What ork owns
 
@@ -1262,8 +1262,9 @@ the ledger run is absent from the active snapshot. In `ork status`,
   promotes one into `testdata/` (`vendor.fixture-candidates`).
 - **Retention:** when more than 100 finished runs exist, the daemon removes
   the oldest run directories. It never removes a run whose branch is not
-  landed, or a run that is still active. `runrec.Store.Prune` takes a
-  `landed` predicate and removes nothing without one. The daemon calls it
+  landed, a run that is still active, or a run updated in the last 8 days, so
+  the web dashboard's 7-day counts are whole (adj 1050). `runrec.Store.Prune` takes
+  that age and a `landed` predicate and removes nothing without one. The daemon calls it
   once after recovery and once after each project merge-check pass, using
   cached merge results. Unknown and unmerged branches stay. A cleaned run
   (S95) counts as landed for this, whatever its merge state. Pruning removes

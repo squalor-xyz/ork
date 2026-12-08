@@ -457,13 +457,13 @@ func TestPruneKeepsTheLatestFinishedAndOnlyRemovesLanded(t *testing.T) {
 		return err == nil
 	}
 
-	removed, err := s.Prune(2, nil)
+	removed, err := s.Prune(2, 0, nil)
 	if err != nil || len(removed) != 0 {
 		t.Fatalf("a nil landed predicate must remove nothing: %v, %v", removed, err)
 	}
 
 	landed := func(r Record) bool { return r.ID != "r2" } // r2's branch is not landed
-	removed, err = s.Prune(2, landed)
+	removed, err = s.Prune(2, 0, landed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -515,7 +515,7 @@ func TestPruneRemovesRoleTMPDIRWithRun(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := s.Prune(1, func(r Record) bool { return r.ID != "unlanded" }); err != nil {
+	if _, err := s.Prune(1, 0, func(r Record) bool { return r.ID != "unlanded" }); err != nil {
 		t.Fatal(err)
 	}
 	for _, id := range []string{"old", "unlanded", "active", "retained"} {
@@ -740,13 +740,52 @@ func TestPruneKeepsTheLatestHundredFinishedRuns(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	removed, e := s.Prune(100, func(Record) bool { return true })
+	removed, e := s.Prune(100, 0, func(Record) bool { return true })
 	if e != nil || !reflect.DeepEqual(removed, []string{"r000", "r001", "r002"}) {
 		t.Fatalf("removed=%v err=%v", removed, e)
 	}
 	all, e := s.List()
 	if e != nil || len(all) != 100 {
 		t.Fatalf("retained=%d err=%v", len(all), e)
+	}
+}
+
+// A finished run beyond the keep count stays while its update is within the
+// age, and goes once it is older (adj 1050). The update counts, not the
+// creation.
+func TestPruneKeepsRunsUpdatedWithinTheAge(t *testing.T) {
+	const age = 8 * 24 * time.Hour
+	s := newStore(t)
+	now := t0
+	s.Now = func() time.Time { return now }
+	mk := func(id string, ago time.Duration) *Run {
+		now = t0.Add(-ago)
+		r := rec(id)
+		r.State = StateCommitted
+		run, err := s.Create(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return run
+	}
+	touched := mk("touched", 30*24*time.Hour)
+	mk("old", age+time.Minute)
+	mk("recent", age-time.Minute)
+	mk("newest", time.Hour)
+	now = t0.Add(-time.Hour)
+	if err := touched.Update(func(r *Record) { r.Round = 2 }); err != nil {
+		t.Fatal(err)
+	}
+	landed := func(Record) bool { return true }
+	now = t0
+	removed, err := s.Prune(1, age, landed)
+	if err != nil || !reflect.DeepEqual(removed, []string{"old"}) {
+		t.Fatalf("removed=%v err=%v, want only old", removed, err)
+	}
+	now = t0.Add(2 * time.Minute)
+	removed, err = s.Prune(1, age, landed)
+	if err != nil || !reflect.DeepEqual(removed, []string{"recent"}) {
+		t.Fatalf("removed=%v err=%v, want only recent", removed, err)
 	}
 }
 
@@ -759,7 +798,7 @@ func TestPruneNilPredicateRetainsFinishedAndActiveRuns(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	removed, err := s.Prune(0, nil)
+	removed, err := s.Prune(0, 0, nil)
 	if err != nil || len(removed) != 0 {
 		t.Fatalf("nil predicate removed=%v err=%v", removed, err)
 	}
@@ -920,7 +959,7 @@ func TestRetentionKeepsDismissedRuns(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, landed := range []func(Record) bool{nil, func(Record) bool { return false }} {
-		removed, err := s.Prune(0, landed)
+		removed, err := s.Prune(0, 0, landed)
 		if err != nil || len(removed) != 0 {
 			t.Fatalf("Prune: %v %v", removed, err)
 		}
@@ -928,7 +967,7 @@ func TestRetentionKeepsDismissedRuns(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	removed, err := s.Prune(0, func(Record) bool { return true })
+	removed, err := s.Prune(0, 0, func(Record) bool { return true })
 	if err != nil || !reflect.DeepEqual(removed, []string{"a"}) {
 		t.Fatalf("Prune: %v %v", removed, err)
 	}

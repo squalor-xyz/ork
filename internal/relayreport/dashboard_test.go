@@ -292,6 +292,204 @@ func TestBuildDashboardHourBucketsCount(t *testing.T) {
 	}
 }
 
+// weekNow is the clock of the 7-day tests (S1505): Monday 2026-12-07, 07:38.
+var weekNow = time.Date(2026, 12, 7, 7, 38, 0, 0, time.FixedZone("EST", -5*3600))
+
+// weekRuns is n runs of one state, updated at a day and time in weekNow's zone.
+func weekRuns(state string, month time.Month, day, hour, minute, n int) []source.EngineRun {
+	at := time.Date(2026, month, day, hour, minute, 0, 0, weekNow.Location())
+	var runs []source.EngineRun
+	for i := range n {
+		runs = append(runs, source.EngineRun{ID: fmt.Sprintf("w%02d%02d%02d%02d-%d", month, day, hour, minute, i), Item: "S1", State: state, UpdatedAt: at})
+	}
+	return runs
+}
+
+// weekHourRows is the dash_week_hour rows of r, each as "KEY HOUR=COUNT".
+func weekHourRows(r Report) []string {
+	var got []string
+	for _, row := range dashRows(r, "dash_week_hour") {
+		got = append(got, fmt.Sprintf("%v %v=%v", row["key"], row["hour"], row["count"]))
+	}
+	return got
+}
+
+func TestBuildDashboardWeekHours(t *testing.T) {
+	var runs []source.EngineRun
+	runs = append(runs, weekRuns(runrec.StateCommitted, 12, 7, 7, 10, 1)...)
+	runs = append(runs, weekRuns(runrec.StateCommitted, 12, 7, 7, 20, 1)...)
+	runs = append(runs, weekRuns(runrec.StateCommitted, 12, 3, 23, 5, 1)...)
+	runs = append(runs, weekRuns(runrec.StateCommitted, 11, 30, 6, 30, 1)...)
+	in := DashboardInput{Projects: []DashboardProject{{Name: "alpha", Runs: runs}}}
+	want := []string{
+		"week_hour:2026-12-03T23:00:00-05:00 2026-12-03T23:00:00-05:00=1",
+		"week_hour:2026-12-07T07:00:00-05:00 2026-12-07T07:00:00-05:00=2",
+	}
+	if got := weekHourRows(BuildDashboard(in, weekNow)); !reflect.DeepEqual(got, want) {
+		t.Errorf("dash_week_hour = %v, want %v", got, want)
+	}
+	in.LiveError = "daemon: down"
+	if got := weekHourRows(BuildDashboard(in, weekNow)); got != nil {
+		t.Errorf("dash_week_hour under a live error = %v, want none", got)
+	}
+}
+
+// The window is the 168 hours that end at the end of the current hour; only a
+// committed run that is not after now counts, and an hour sums every project.
+func TestBuildDashboardWeekHoursWindow(t *testing.T) {
+	var alpha []source.EngineRun
+	alpha = append(alpha, weekRuns(runrec.StateCommitted, 11, 30, 7, 59, 1)...)
+	alpha = append(alpha, weekRuns(runrec.StateCommitted, 11, 30, 8, 0, 1)...)
+	alpha = append(alpha, weekRuns(runrec.StateCommitted, 12, 7, 7, 39, 1)...)
+	alpha = append(alpha, weekRuns(runrec.StateStopped, 12, 6, 9, 0, 1)...)
+	alpha = append(alpha, weekRuns(runrec.StateCommitted, 12, 6, 10, 0, 1)...)
+	beta := weekRuns(runrec.StateCommitted, 12, 6, 10, 59, 2)
+	in := DashboardInput{Projects: []DashboardProject{{Name: "alpha", Runs: alpha}, {Name: "beta", Runs: beta}}}
+	want := []string{
+		"week_hour:2026-11-30T08:00:00-05:00 2026-11-30T08:00:00-05:00=1",
+		"week_hour:2026-12-06T10:00:00-05:00 2026-12-06T10:00:00-05:00=3",
+	}
+	if got := weekHourRows(BuildDashboard(in, weekNow)); !reflect.DeepEqual(got, want) {
+		t.Errorf("dash_week_hour = %v, want %v", got, want)
+	}
+}
+
+// weekPages is the interactive, live and static pages of in at now.
+func weekPages(t *testing.T, in DashboardInput, now time.Time) map[string]string {
+	t.Helper()
+	return map[string]string{
+		"interactive": dashboardPage(t, in, now, false),
+		"live":        dashboardPage(t, in, now, true),
+		"static":      staticPage(t, BuildDashboard(in, now)),
+	}
+}
+
+// weekSection is the markup of the 7-day section of a page.
+func weekSection(t *testing.T, page string) string {
+	t.Helper()
+	return pageSection(t, page, `<section class="wide" id="week-hours"><h2>Landings by hour, last 7 days</h2>`)
+}
+
+// weekDayLabel finds the day labels of the 7-day grid: the date, then the
+// weekday in a span the phone rule hides.
+var weekDayLabel = regexp.MustCompile(`>(\d\d-\d\d)<tspan class="opt">( (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun))</tspan></text>`)
+
+func weekDays(section string) []string {
+	var days []string
+	for _, m := range weekDayLabel.FindAllStringSubmatch(section, -1) {
+		days = append(days, m[1]+m[2])
+	}
+	return days
+}
+
+func TestDashboardPageWeekGrid(t *testing.T) {
+	var runs []source.EngineRun
+	runs = append(runs, weekRuns(runrec.StateCommitted, 11, 30, 8, 30, 1)...)
+	runs = append(runs, weekRuns(runrec.StateCommitted, 12, 2, 0, 5, 12)...)
+	runs = append(runs, weekRuns(runrec.StateCommitted, 12, 3, 23, 5, 1)...)
+	runs = append(runs, weekRuns(runrec.StateCommitted, 12, 5, 14, 15, 3)...)
+	runs = append(runs, weekRuns(runrec.StateCommitted, 12, 7, 7, 10, 2)...)
+	in := DashboardInput{Projects: []DashboardProject{{Name: "alpha", Runs: runs}}}
+	for name, page := range weekPages(t, in, weekNow) {
+		section := weekSection(t, page)
+		for _, want := range []string{
+			`<p>19 landings in the last 7 days: 2.7 a day, 0.1 an hour; busiest hour 12-02 00:00 with 12.</p>`,
+			`<svg role="img" aria-label="Landings per hour over the last 7 days" viewBox="0 0 720 224">`,
+			`<small>Times in EST. A cell is one hour; its number is the landings in it.</small>`,
+			`>00</text>`, `>06</text>`, `>12</text>`, `>18</text>`,
+		} {
+			if !strings.Contains(section, want) {
+				t.Errorf("%s page section lacks %q:\n%s", name, want, section)
+			}
+		}
+		days := []string{"11-30 Mon", "12-01 Tue", "12-02 Wed", "12-03 Thu", "12-04 Fri", "12-05 Sat", "12-06 Sun", "12-07 Mon"}
+		if got := weekDays(section); !reflect.DeepEqual(got, days) {
+			t.Errorf("%s day rows = %v, want %v", name, got, days)
+		}
+		for _, cell := range []struct {
+			level, count int
+			when         string
+		}{{1, 1, "11-30 08:00"}, {4, 12, "12-02 00:00"}, {1, 1, "12-03 23:00"}, {3, 3, "12-05 14:00"}, {2, 2, "12-07 07:00"}} {
+			re := regexp.MustCompile(fmt.Sprintf(`<rect class="h%d" [^>]*><title>%s: %d landed</title></rect><text [^>]*>%d</text>`, cell.level, cell.when, cell.count, cell.count))
+			if !re.MatchString(section) {
+				t.Errorf("%s page lacks the cell %v:\n%s", name, cell, section)
+			}
+		}
+		if got := strings.Count(section, "<title>"); got != 5 {
+			t.Errorf("%s page has %d titled cells, want 5", name, got)
+		}
+		before, after := strings.Index(page, "<h2>Landings by hour</h2>"), strings.Index(page, "<h2>Roles and models</h2>")
+		if at := strings.Index(page, "<h2>Landings by hour, last 7 days</h2>"); before < 0 || at < before || at > after {
+			t.Errorf("%s page: section at %d, want between %d and %d", name, at, before, after)
+		}
+		// The nofilter line is for the script's filter; the static page has none.
+		nofilter := `<p class="nofilter" hidden>All projects; this section does not filter by project.</p>`
+		if got, want := strings.Contains(section, nofilter), name != "static"; got != want {
+			t.Errorf("%s page: nofilter line = %v, want %v", name, got, want)
+		}
+		css := ".h1{fill:#2b9a88}.h2{fill:#3fb8a5}.h3{fill:var(--teal)}.h4{fill:#a8f1e4}.h0{fill:var(--surface2)}"
+		if !strings.Contains(page, css) {
+			t.Errorf("%s page lacks the style %q", name, css)
+		}
+	}
+
+	// In the 23:00 hour the 168 hours touch 7 days (adj 1051).
+	late := time.Date(2026, 12, 7, 23, 10, 0, 0, weekNow.Location())
+	section := weekSection(t, dashboardPage(t, in, late, false))
+	days := []string{"12-01 Tue", "12-02 Wed", "12-03 Thu", "12-04 Fri", "12-05 Sat", "12-06 Sun", "12-07 Mon"}
+	if got := weekDays(section); !reflect.DeepEqual(got, days) {
+		t.Errorf("day rows in the 23:00 hour = %v, want %v", got, days)
+	}
+
+	// A tie for the busiest hour goes to the earliest.
+	tie := DashboardInput{Projects: []DashboardProject{{Name: "alpha", Runs: append(weekRuns(runrec.StateCommitted, 12, 6, 9, 0, 2), weekRuns(runrec.StateCommitted, 12, 2, 9, 0, 2)...)}}}
+	want := "4 landings in the last 7 days: 0.6 a day, 0.0 an hour; busiest hour 12-02 09:00 with 2."
+	if section := weekSection(t, dashboardPage(t, tie, weekNow, false)); !strings.Contains(section, want) {
+		t.Errorf("tie section lacks %q:\n%s", want, section)
+	}
+	one := DashboardInput{Projects: []DashboardProject{{Name: "alpha", Runs: weekRuns(runrec.StateCommitted, 12, 7, 7, 10, 1)}}}
+	want = "1 landing in the last 7 days: 0.1 a day, 0.0 an hour; busiest hour 12-07 07:00 with 1."
+	if section := weekSection(t, dashboardPage(t, one, weekNow, false)); !strings.Contains(section, want) {
+		t.Errorf("one-landing section lacks %q:\n%s", want, section)
+	}
+
+	for name, page := range weekPages(t, DashboardInput{Projects: []DashboardProject{{Name: "alpha"}}}, weekNow) {
+		section := weekSection(t, page)
+		if !strings.Contains(section, "<p>No landings in the last 7 days.</p>") || strings.Contains(section, "<svg") {
+			t.Errorf("%s page with no landing: %s", name, section)
+		}
+	}
+	in.LiveError = "daemon: down"
+	for name, page := range weekPages(t, in, weekNow) {
+		section := weekSection(t, page)
+		if !strings.Contains(section, `<p class="warn">Not known: the daemon status could not be read.</p>`) || strings.Contains(section, "<svg") || strings.Contains(section, "No landings") {
+			t.Errorf("%s page under a live error: %s", name, section)
+		}
+	}
+}
+
+// Where the page has only the offset of now, an hour of the window can carry a
+// day before the one that offset gives across a clock change; it is still drawn.
+func TestDashboardPageWeekGridClockChange(t *testing.T) {
+	// No real zone has these offsets, so time.Parse cannot hand back the host's
+	// zone and apply the clock change itself.
+	r := Report{Version: 1, Rows: []map[string]any{
+		{"kind": "dash_totals", "key": "totals", "now": "2027-03-16T23:10:00-04:07", "zone": "EDT"},
+		{"kind": "dash_week_hour", "key": "week_hour:2027-03-09T23:00:00-05:07", "hour": "2027-03-09T23:00:00-05:07", "count": 1},
+	}}
+	page, err := DashboardPage(r, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	section := weekSection(t, string(page))
+	if days := weekDays(section); len(days) != 8 || days[0] != "03-09 Tue" {
+		t.Errorf("day rows = %v, want 8 from 03-09 Tue", days)
+	}
+	if want := "<title>03-09 23:00: 1 landed</title>"; !strings.Contains(section, want) {
+		t.Errorf("section lacks %q:\n%s", want, section)
+	}
+}
+
 func TestBuildDashboardRowsAreFlat(t *testing.T) {
 	in, now := dashboardFixture()
 	r := BuildDashboard(in, now)
@@ -399,7 +597,8 @@ func TestDashboardPageHidesIdleProjects(t *testing.T) {
 func TestDashboardPageNoLandings(t *testing.T) {
 	in, now := dashboardFixture()
 	page := dashboardPage(t, in, now.Add(48*time.Hour), false)
-	if !strings.Contains(page, "No landings in the last 24 hours.") || strings.Contains(withoutLogo(page), "<svg") {
+	section := pageSection(t, page, "<h2>Landings by hour</h2>")
+	if !strings.Contains(section, "No landings in the last 24 hours.") || strings.Contains(section, "<svg") {
 		t.Error("page without landings: want the empty line and no chart")
 	}
 }
@@ -415,7 +614,7 @@ func TestDashboardPageEarlyLandingNotDrawn(t *testing.T) {
 	if !strings.Contains(page, "1 earlier landing (before 16:00) not drawn") {
 		t.Error("page lacks the undrawn landing line")
 	}
-	if strings.Contains(page, "No landings in the last 24 hours.") || strings.Contains(withoutLogo(page), "<rect") {
+	if section := pageSection(t, page, "<h2>Landings by hour</h2>"); strings.Contains(section, "No landings in the last 24 hours.") || strings.Contains(section, "<rect") {
 		t.Error("page says no landings or draws the early landing")
 	}
 }
@@ -828,7 +1027,6 @@ func TestBuildDashboardHistoryRowsAreFlat(t *testing.T) {
 
 // An input with no records adds no history row, and the S1100 and S1102 rows
 // keep their keys and order.
-// ork:passes-on-base
 func TestBuildDashboardNoRecords(t *testing.T) {
 	in, now := dashboardFixture()
 	r := BuildDashboard(in, now)
@@ -842,7 +1040,8 @@ func TestBuildDashboardNoRecords(t *testing.T) {
 		keys = append(keys, row["key"].(string))
 	}
 	want := []string{"totals", "project:alpha", "project:beta", "run:r1", "run:r2", "run:r3", "run:r4", "need:alpha:decision:#12", "need:alpha:run:S4", "need:beta:held slice:S9",
-		"landed:r5", "landed:r8", "hour:2026-12-04T13:00:00-05:00:alpha", "hour:2026-12-04T15:00:00-05:00:beta", "outage_axis", "vendor:codex", "usage:codex:gpt-5"}
+		"landed:r5", "landed:r8", "hour:2026-12-04T13:00:00-05:00:alpha", "hour:2026-12-04T15:00:00-05:00:beta",
+		"week_hour:2026-12-03T09:00:00-05:00", "week_hour:2026-12-04T13:00:00-05:00", "week_hour:2026-12-04T15:00:00-05:00", "outage_axis", "vendor:codex", "usage:codex:gpt-5"}
 	if !reflect.DeepEqual(keys, want) {
 		t.Errorf("rows = %v, want %v", keys, want)
 	}
@@ -2526,7 +2725,8 @@ func checkPhoneBlock(t *testing.T, name, page string) {
 // optColumns returns, for each table of markup with a hidden column, the
 // section heading and the names of the columns whose header carries opt
 // (S1500). Each cell must carry opt and num as its header does, and no element
-// outside those columns may carry opt.
+// outside those columns may carry opt, but the weekday spans of the 7-day grid
+// (S1505).
 func optColumns(t *testing.T, name, markup string) map[string][]string {
 	t.Helper()
 	classes := func(attrs string) (opt, num bool) {
@@ -2578,7 +2778,8 @@ func optColumns(t *testing.T, name, markup string) map[string][]string {
 		}
 	}
 	all := 0
-	for _, m := range regexp.MustCompile(`\sclass="[^"]*"`).FindAllString(markup, -1) {
+	weekdays := regexp.MustCompile(`<tspan class="opt"> (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)</tspan>`)
+	for _, m := range regexp.MustCompile(`\sclass="[^"]*"`).FindAllString(weekdays.ReplaceAllString(markup, ""), -1) {
 		if opt, _ := classes(m); opt {
 			all++
 		}
