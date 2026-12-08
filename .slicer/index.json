@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1580,
+  "next_id": 1581,
   "preamble": "",
   "passes": [
     {
@@ -71864,6 +71864,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-dc688b7f",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1580",
+      "title": "when a slice changes `internal/codemap` or `internal/cli`, flag a Check line that runs a bare `ork` command and suggest `go -C DIR run ./cmd/ork`",
+      "short_title": "when a slice changes `internal/codemap` or `internal/cli`, flag a Check line that runs a bare `ork` command and suggest `go -C DIR run ./cmd/ork`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1538",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bcbf6955",
         "pass": "v1.4",
         "group": "",
         "reason": "",

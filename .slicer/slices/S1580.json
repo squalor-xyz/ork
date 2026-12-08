@@ -1,0 +1,39 @@
+{
+  "id": "S1580",
+  "title": "when a slice changes `internal/codemap` or `internal/cli`, flag a Check line that runs a bare `ork` command and suggest `go -C DIR run ./cmd/ork`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1538, project ork, item S1538:\n\nwhen a slice changes `internal/codemap` or `internal/cli`, flag a Check line that runs a bare `ork` command and suggest `go -C DIR run ./cmd/ork`\n\nEvidence: S1538 lists `ork api outline internal/relayreport/dashboard.js` as implementer-runnable, although the slice itself adds the `.js` support that command needs"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
