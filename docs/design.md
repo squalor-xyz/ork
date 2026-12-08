@@ -1080,7 +1080,7 @@ slice.
     is the page `ork dashboard --html --out DIR` writes from a fixed daemon
     status and registry, and `dashboard-live` is one build of the page
     `ork dashboard` serves. The `dashboard-help` fixture is
-    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry.
+    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry. For a phone width, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures are the static dashboard page and the relay report page as text at 400 px, with the hidden phone columns dropped, a line of estimated column widths above each table, a `[breaks: ...]` or `[overflows: ...]` line for each cell wider than its column and a final count; it is an estimate, not a layout (`internal/cli/pagetext_test.go`, `pageTextAt`).
 
     A relative `-renders` path
     is resolved against the module root (the worktree), not the package

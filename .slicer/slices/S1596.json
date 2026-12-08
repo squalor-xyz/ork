@@ -1,0 +1,39 @@
+{
+  "id": "S1596",
+  "title": "Name a gate-FAIL escalation on the approval card",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261208-123517-c4f39c23 for S1530 (discovered from S1530):\n\nName a gate-FAIL escalation on the approval card\n`roleSwitches` (`internal/engine/approval.go:582-595`) lists only fallback exits. In my probe, a run that escalated from codex to claude and then passed had an empty deviations list, so the owner does not see the switch when approving. CONFIRMED.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -115,9 +115,11 @@ func renderViews() []renderView {
 		{name: "stats-score", text: renderStatsScore},
 		{name: "report-html", text: renderReportHTML},
 		{name: "report-live", text: renderReportLive},
+		{name: "report-text-400", text: func(t *testing.T) string { return pageTextAt(renderReportHTML(t), 400) }},
 		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPage(t, false) }},
 		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPage(t, true) }},
 		{name: "dashboard-text", text: func(t *testing.T) string { return pageText(renderDashboardPage(t, false)) }},
+		{name: "dashboard-text-400", text: func(t *testing.T) string { return pageTextAt(renderDashboardPage(t, false, "--static"), 400) }},
 		{name: "dashboard-static", text: func(t *testing.T) string { return renderDashboardPage(t, false, "--static") }},
 		{name: "dashboard-help", text: func(t *testing.T) string { return renderOK(t, &App{}, "dashboard", "--help") }},
 	}
@@ -768,6 +770,26 @@ func TestRenderReportFixtures(t *testing.T) {
 			t.Errorf("dashboard-text is %d bytes, want under 65,536", len(text))
 		}
 	})
+	// The static dashboard page and the relay report page as text at 400 px
+	// (S1539, adj 1057): column widths, fit flags and a count line.
+	for _, name := range []string{"dashboard-text-400", "report-text-400"} {
+		t.Run(name, func(t *testing.T) {
+			text := renderViewText(t, name)
+			requireRender(t, name, text, false, "[width 400 px:")
+			requireRender(t, name, text, true, "<")
+			lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
+			if last := lines[len(lines)-1]; !strings.HasPrefix(last, "[width 400 px: ") || !strings.HasSuffix(last, " fit]") && !strings.HasSuffix(last, " fits]") {
+				t.Errorf("%s ends with %q, want a [width 400 px: ...] summary line", name, last)
+			}
+			if len(text) >= 65536 {
+				t.Errorf("%s is %d bytes, want under 65,536", name, len(text))
+			}
+			if name == "dashboard-text-400" {
+				requireRender(t, name, text, false, "Relay runs across projects")
+				requireRender(t, name, text, true, "| Tokens")
+			}
+		})
+	}
 	// The static page of ork dashboard --html --static (S1496, adj 1033): the
 	// same fixture as dashboard-html, with no script.
 	t.Run("dashboard-static", func(t *testing.T) {
@@ -1234,7 +1256,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-static", "dashboard-help"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

@@ -1,0 +1,39 @@
+{
+  "id": "S1595",
+  "title": "run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261208-125623-cddf9ca8, project ork, item S1539:\n\nrun mutation checks by code, from a list of file and replacement per test, with the revert done by the tool\n\nEvidence: S1539 round 1 mutated and reverted over 30 times by hand edits, and one failed revert left phoneInsetPx mutated during the next check, which had to be redone"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
