@@ -14802,3 +14802,6 @@
 {"when": "2026-12-08T14:57:46Z", "item": "S1609", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T14:57:47Z", "item": "S1609", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1574", "by": "Jon Robbins"}
 {"when": "2026-12-08T15:16:29Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T15:17:33Z", "item": "S1610", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` take a package directory, or name the Go files in it when given one"}
+{"when": "2026-12-08T15:17:33Z", "item": "S1610", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T15:17:34Z", "item": "S1610", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1393", "by": "Jon Robbins"}
