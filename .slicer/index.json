@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1577,
+  "next_id": 1578,
   "preamble": "",
   "passes": [
     {
@@ -71735,6 +71735,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-cde0a56a",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1577",
+      "title": "list adj records whose Refs name the slice under Cited decisions, even when the slice text does not cite them",
+      "short_title": "list adj records whose Refs name the slice under Cited decisions, even when the slice text does not cite them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1567",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-efb75433",
         "pass": "v1.4",
         "group": "",
         "reason": "",

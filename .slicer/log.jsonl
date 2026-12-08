@@ -14571,3 +14571,12 @@
 {"when": "2026-12-08T01:37:56Z", "item": "S1563", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-08T01:37:56Z", "item": "S1563", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-08T01:38:01Z", "item": "S1563", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-08T01:55:55Z", "item": "S1577", "action": "add", "from": "", "to": "open", "note": "list adj records whose Refs name the slice under Cited decisions, even when the slice text does not cite them"}
+{"when": "2026-12-08T01:55:56Z", "item": "S1577", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T01:56:52Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T01:56:55Z", "item": "S1548", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T01:57:34Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T01:57:35Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T01:57:35Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T01:57:36Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T01:57:36Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Check"}
