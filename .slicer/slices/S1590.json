@@ -1,0 +1,43 @@
+{
+  "id": "S1590",
+  "title": "Sliver chain: code checks per sliver, one review and gate on the combined diff",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Cut model usage on sliver chains (ork run PARENT --slivers, S62; carved slivers, S359). Today each sliver runs its own implement, review and gate, so a small effort-1 sliver pays a full Opus review and gate (docs/design.md, implement state). Change the chain so each sliver runs implement plus the code checks only (project check and slicer check, which ork already runs each round), then one reviewer and one gate run on the combined diff after the last sliver. Opt-in first, per run. Owner decision 2026-12-08: the middle path. Open for the spec: what a failing combined gate does (re-run which sliver), the opt-in flag name, and how this differs from slicer's relay contract, which gives each sliver its own review and gate. Ties to S1587 (usage audit: measure how many slivers run before building)."
+    }
+  ],
+  "notes": []
+}

@@ -14682,3 +14682,7 @@
 {"when": "2026-12-08T12:45:58Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Goal"}
 {"when": "2026-12-08T12:45:59Z", "item": "S1589", "action": "note", "from": "", "to": "", "note": "Open design question for the owner before specing: ork canno", "by": "Jon Robbins"}
 {"when": "2026-12-08T12:46:29Z", "item": "S1589", "action": "note", "from": "", "to": "", "note": "adj 1063 decided 2026-12-08: ork builds both pages and write", "by": "Jon Robbins"}
+{"when": "2026-12-08T12:50:47Z", "item": "S1590", "action": "add", "from": "", "to": "open", "note": "Sliver chain: code checks per sliver, one review and gate on the combined diff"}
+{"when": "2026-12-08T12:50:47Z", "item": "S1590", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T12:50:47Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T12:50:51Z", "item": "S1590", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→2"}
