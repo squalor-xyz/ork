@@ -72108,13 +72108,26 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a1b569a9-e57f-43f8-843d-4776c2be534f",
+          "kind": "decision",
+          "text": "**2026-12-08** — adj 1062 rule-row, decided by Jon 2026-12-08 (session AskUserQuestion).",
+          "created_at": "2026-12-08T12:40:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",

@@ -583,7 +583,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 529 | [S1583](slices/S1583.md) | drop the joined project check command from the allowed forms or make it pass the permission check |  | - |  | discovered from S1538 | — |
 | 530 | [S1584](slices/S1584.md) | list the round check in the brief as separate commands, or allow its quoted substitution |  | - |  | discovered from S1537 | — |
 | 531 | [S1585](slices/S1585.md) | Session handoff snapshot: ork handoff save and resume | M | - |  |  | — |
-| 532 | [S1586](slices/S1586.md) | Run a gate after a fix round on a fix-round Gate row (sonnet low), then the Gate rows (adj 1052) | M `[needs-owner]` | 2 |  | discovered from S1552 | — |
+| 532 | [S1586](slices/S1586.md) | Run a gate after a fix round on a fix-round Gate row (sonnet low), then the Gate rows (adj 1052) | M | 2 |  | discovered from S1552 | — |
 | 533 | [S1587](slices/S1587.md) | Usage efficiency audit: list every model call in ork and mark which can be code | M | - |  |  | — |
 | 534 | [S1588](slices/S1588.md) | Spec draft quality check: compare ork spec draft output with opus subagent specs | S | - |  |  | — |
 
