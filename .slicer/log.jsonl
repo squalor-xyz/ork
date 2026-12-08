@@ -14536,3 +14536,7 @@
 {"when": "2026-12-08T00:18:17Z", "item": "S1569", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T00:18:17Z", "item": "S1570", "action": "add", "from": "", "to": "open", "note": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method"}
 {"when": "2026-12-08T00:18:18Z", "item": "S1570", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:35:11Z", "item": "S1571", "action": "add", "from": "", "to": "open", "note": "mark a Files entry as existing when the file is already in the worktree, not as new"}
+{"when": "2026-12-08T00:35:12Z", "item": "S1571", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:41:37Z", "item": "S1572", "action": "add", "from": "", "to": "open", "note": "ork-role-permissions: allow the exact project check command the brief lists, or drop it from the allowed list"}
+{"when": "2026-12-08T00:41:37Z", "item": "S1572", "action": "promote", "from": "", "to": "", "note": ""}
