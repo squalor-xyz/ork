@@ -1,0 +1,39 @@
+{
+  "id": "S1570",
+  "title": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1552, project ork, item S1552:\n\nskip a `Type.name` span in the struct field check when the slice's Implement declares it as a method\n\nEvidence: the brief flagged Engine.cleanFirstRound and Engine.passGateInCode, which Implement step 3 declares as `func (e *Engine)` methods"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

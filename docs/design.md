@@ -1353,7 +1353,11 @@ slice.
   as for any red round. A failed config read pauses the run in `gate` (pending
   kind `error`) with a reason that starts `changelog entry check: `. The
   item's own entry file is added to the Files list for the `Out of scope
-  files` section, so it is never flagged there.
+  files` section, so it is never flagged there. *Proposed* (S1553): while the
+  entry is missing, each implementer brief of a first or fix round has a
+  Changelog entry section that names the path and the `slicer changelog add`
+  command (`internal/engine/changelog.go`, `changelogSection`). A failed config
+  read leaves the section out.
   *Proposed* (S331; owner decision 2026-11-11, adj 281,
   `landing.auto-approve`): a gate PASS does not wait for `ork approve` when
   the run qualifies. After the card is built (`engine.autoLandReady`), the

@@ -541,3 +541,96 @@ func TestGateChangelogConfigReadFailurePauses(t *testing.T) {
 		t.Errorf("state %s, pending %+v", rec.State, rec.Pending)
 	}
 }
+
+// S1553: the implementer brief names a missing changelog entry, so the round
+// writes it before the gate's check (S332) would fail the slice for it.
+
+func TestImplementerBriefNamesTheMissingChangelogEntry(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: entryFolderOn})
+	h.start()
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) == 0 {
+		t.Fatal("no implementer round ran")
+	}
+	body, ok := briefSection(reqs[0].Brief, "Changelog entry")
+	if !ok {
+		t.Fatalf("round-1 implementer brief has no Changelog entry section:\n%s", reqs[0].Brief)
+	}
+	for _, want := range []string{"landed-changed/S04.md", "slicer changelog add S04 --text '...'", "Before you hand off", "a missing entry costs a whole fix round"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Changelog entry section lacks %q:\n%s", want, body)
+		}
+	}
+}
+
+// requireNoChangelogSection fails when an implementer brief has the Changelog
+// entry section.
+func requireNoChangelogSection(t *testing.T, h *harness) {
+	t.Helper()
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) == 0 {
+		t.Fatal("no implementer round ran")
+	}
+	for _, req := range reqs {
+		if body, ok := briefSection(req.Brief, "Changelog entry"); ok {
+			t.Errorf("round %d implementer brief has a Changelog entry section:\n%s", req.Round, body)
+		}
+	}
+}
+
+// TestImplementerBriefOmitsTheChangelogEntryWhenItExists: with the entry file
+// present, no implementer brief has the section.
+//
+// ork:passes-on-base
+func TestImplementerBriefOmitsTheChangelogEntryWhenItExists(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: entryFolderOn})
+	writeFile(t, filepath.Join(h.W, "landed-changed", "S04.md"), "entry text\n")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	requireNoChangelogSection(t, h)
+}
+
+// TestImplementerBriefOmitsTheChangelogEntryWhenTheFolderIsOff: with
+// changelog_path empty, no brief has the section.
+//
+// ork:passes-on-base
+func TestImplementerBriefOmitsTheChangelogEntryWhenTheFolderIsOff(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: `{"changelog_path":"","changelog_entries_dir":"landed-changed"}`})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	requireNoChangelogSection(t, h)
+}
+
+// TestImplementerBriefChangelogConfigReadFailureIsSilent: a failed slicer config
+// read leaves the brief without the section and does not pause in implement;
+// the gate check still pauses.
+//
+// ork:passes-on-base
+func TestImplementerBriefChangelogConfigReadFailureIsSilent(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Exit: 1, Stderr: "config unavailable"})
+	e := h.start()
+	requireNoChangelogSection(t, h)
+	rec := e.run.Snapshot()
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateGate || !strings.HasPrefix(rec.Pending.Reason, "changelog entry check: ") {
+		t.Errorf("state %s, pending %+v; want the gate's changelog pause", rec.State, rec.Pending)
+	}
+}
+
+func TestFixRoundBriefNamesTheMissingChangelogEntry(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: entryFolderOn})
+	reviewed := false
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer && !reviewed {
+			reviewed = true
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview("1. engine.go:42 drops the error.")}, nil
+		}
+		return Result{}, nil
+	}
+	h.start()
+	fix := secondImplementerRequest(t, h)
+	body, ok := briefSection(fix.Brief, "Changelog entry")
+	if !ok {
+		t.Fatalf("fix-round implementer brief has no Changelog entry section:\n%s", fix.Brief)
+	}
+	if !strings.Contains(body, "landed-changed/S04.md") || !strings.Contains(body, "slicer changelog add S04 --text '...'") {
+		t.Errorf("fix-round Changelog entry section lacks the path or command:\n%s", body)
+	}
+}

@@ -14521,6 +14521,9 @@
 {"when": "2026-12-07T23:24:51Z", "item": "S1554", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-07T23:33:23Z", "item": "S1564", "action": "add", "from": "", "to": "open", "note": "allow the brief's own check line to run for roles, or give the three parts in the brief"}
 {"when": "2026-12-07T23:33:23Z", "item": "S1564", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:25:46Z", "item": "S1553", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T00:48:08Z", "item": "S1553", "action": "note", "from": "", "to": "", "note": "The implementer brief of the first round and of each fix rou", "by": "Jon Robbins"}
+{"when": "2026-12-08T00:48:08Z", "item": "S1553", "action": "status", "from": "started", "to": "done", "note": "The implementer brief of the first round and of each fix round has a `Changelog entry` section (entry path and `slicer changelog add` command) while the slice's entry file is missing; the gate check (S332) is unchanged; full suite green.", "by": "Jon Robbins"}
 {"when": "2026-12-07T23:36:24Z", "item": "S1565", "action": "add", "from": "", "to": "open", "note": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, or tell the UI brief to use dashboard-static and dashboard-text"}
 {"when": "2026-12-07T23:36:25Z", "item": "S1565", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T23:36:25Z", "item": "S1565", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1445, S1525", "by": "Jon Robbins"}
@@ -14535,3 +14538,15 @@
 {"when": "2026-12-08T00:25:54Z", "item": "S1555", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-08T00:58:59Z", "item": "S1555", "action": "note", "from": "", "to": "", "note": "A plain slice check row now reuses a green project check of ", "by": "Jon Robbins"}
 {"when": "2026-12-08T00:58:59Z", "item": "S1555", "action": "status", "from": "started", "to": "done", "note": "A plain slice check row now reuses a green project check of the same round, HEAD and tree content, at the gate and at landing, runs again once an earlier row changed the tree, and records the source log in reused_log (S1555).", "by": "Jon Robbins"}
+{"when": "2026-12-08T00:18:16Z", "item": "S1569", "action": "add", "from": "", "to": "open", "note": "match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`"}
+{"when": "2026-12-08T00:18:17Z", "item": "S1569", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:18:17Z", "item": "S1570", "action": "add", "from": "", "to": "open", "note": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method"}
+{"when": "2026-12-08T00:18:18Z", "item": "S1570", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:35:11Z", "item": "S1571", "action": "add", "from": "", "to": "open", "note": "mark a Files entry as existing when the file is already in the worktree, not as new"}
+{"when": "2026-12-08T00:35:12Z", "item": "S1571", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:41:37Z", "item": "S1572", "action": "add", "from": "", "to": "open", "note": "ork-role-permissions: allow the exact project check command the brief lists, or drop it from the allowed list"}
+{"when": "2026-12-08T00:41:37Z", "item": "S1572", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:52:40Z", "item": "S1573", "action": "add", "from": "", "to": "open", "note": "have deferredSection pick the last non-slice check record, so the gate brief keeps the deferred tracking problems when slice Check rows follow the round check"}
+{"when": "2026-12-08T00:52:40Z", "item": "S1573", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:52:41Z", "item": "S1574", "action": "add", "from": "", "to": "open", "note": "drop the combined vet, test and gofmt command from the allowed forms in the brief, or allow it"}
+{"when": "2026-12-08T00:52:41Z", "item": "S1574", "action": "promote", "from": "", "to": "", "note": ""}
