@@ -14532,3 +14532,6 @@
 {"when": "2026-12-07T23:55:59Z", "item": "S1568", "action": "add", "from": "", "to": "open", "note": "Remove a finished run's role temp directories before its record is pruned"}
 {"when": "2026-12-07T23:55:59Z", "item": "S1568", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T23:56:00Z", "item": "S1568", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-08T00:25:54Z", "item": "S1555", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T00:58:59Z", "item": "S1555", "action": "note", "from": "", "to": "", "note": "A plain slice check row now reuses a green project check of ", "by": "Jon Robbins"}
+{"when": "2026-12-08T00:58:59Z", "item": "S1555", "action": "status", "from": "started", "to": "done", "note": "A plain slice check row now reuses a green project check of the same round, HEAD and tree content, at the gate and at landing, runs again once an earlier row changed the tree, and records the source log in reused_log (S1555).", "by": "Jon Robbins"}

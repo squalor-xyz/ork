@@ -71042,10 +71042,25 @@
       "id": "S1555",
       "title": "Reuse an unchanged go test result at landing instead of rerunning the suite",
       "short_title": "Reuse an unchanged go test result at landing instead of rerunning the suite",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b7fb819f-963f-4029-923a-b6d56d08566d",
+          "kind": "",
+          "text": "**2026-12-08** — A plain slice check row now reuses a green project check of the same round, HEAD and tree content, at the gate and at landing, runs again once an earlier row changed the tree, and records the source log in reused_log (S1555).",
+          "created_at": "2026-12-08T00:58:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -71063,7 +71078,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

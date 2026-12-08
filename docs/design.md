@@ -2512,7 +2512,17 @@ product Markdown and `decisions/` changes count. Unchanged red evidence remains
 red until `ork retry` (*proposed*, S545, `checks.red-evidence-retry`): a retry
 reruns a red batch once, so a flake cannot pin a run, and a green batch stays
 cached. The cache also includes the Check section so changed commands are checked. The landing
-re-check runs the same rows after merging the moved base. The gate receives
+re-check runs the same rows after merging the moved base. *Proposed* (S1555):
+a plain row whose command is a green, not flaky project check of the same
+round, or one part of its `&&` chain, on the same HEAD and tree content, is
+not run again; its row names the reused log (`reused_log`) and its log says
+so. The tree is read again after a row ran, since a row can write files.
+A row with an env prefix, a pipe, a print-nothing or expected-exit rule
+or a `-run` pattern always runs. So does every row after a check that ran in a
+project subfolder, and a chain with another operator, a subshell, a comment,
+a part such as `cd` or `export`, or a command word that is not written plainly
+is only matched whole
+(`internal/engine/checkreuse.go`, `chainParts`). The gate receives
 every row's command, result and log alongside the project check evidence.
 The run pane does not add a list of check rows.
 

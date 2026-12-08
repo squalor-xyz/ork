@@ -198,6 +198,12 @@ type CheckRecord struct {
 	BaseRed    []string `json:"base_red,omitempty"`
 	BaseCommit string   `json:"base_commit,omitempty"`
 	BaseLog    string   `json:"base_log,omitempty"`
+	// TreeSHA256 is the tree key the project command ran on, set only when it
+	// ran at the worktree root (S1555).
+	TreeSHA256 string `json:"tree_sha256,omitempty"`
+	// ReusedLog is the log of the green check a slice row reused instead of
+	// running (S1555).
+	ReusedLog string `json:"reused_log,omitempty"`
 }
 
 // Approval is an owner approval.
