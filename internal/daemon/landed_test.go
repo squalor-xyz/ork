@@ -389,12 +389,22 @@ func TestCleanupSurfacesGitErrorVerbatim(t *testing.T) {
 		t.Fatal("failed cleanup lost run record", e)
 	}
 }
+
+// agedRuns dates the store's next writes past the retention age (adj 1050), so
+// pruning may remove those runs. The returned func restores the real clock.
+func agedRuns(s *runrec.Store) func() {
+	s.Now = func() time.Time { return time.Now().Add(-keepRunsFor - time.Hour) }
+	return func() { s.Now = nil }
+}
+
 func TestPruneNeverRemovesUnlandedOrActiveRuns(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 1, "")
+	now := agedRuns(s)
 	committedRun(t, s, p, "active", "implement")
 	for i := 0; i < 102; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
+	now()
 	refreshHead(t, d, p)
 	all, e := s.List()
 	if e != nil || len(all) != 103 {
@@ -403,9 +413,11 @@ func TestPruneNeverRemovesUnlandedOrActiveRuns(t *testing.T) {
 }
 func TestPruneAfterMergeCheckKeepsLatestHundred(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 0, "")
+	now := agedRuns(s)
 	for i := 0; i < 102; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
+	now()
 	refreshHead(t, d, p)
 	all, e := s.List()
 	if e != nil || len(all) != 100 {
@@ -413,6 +425,29 @@ func TestPruneAfterMergeCheckKeepsLatestHundred(t *testing.T) {
 	}
 	if all[0].Snapshot().ID != "run002" {
 		t.Fatal("did not prune oldest runs")
+	}
+}
+
+// Beside the latest 100, retention keeps every finished run updated in the
+// last 8 days (adj 1050).
+func TestPruneKeepsFinishedRunsOfTheLastEightDays(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	for i := 0; i < 102; i++ {
+		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
+	}
+	s.Now = func() time.Time { return time.Now().Add(8*24*time.Hour - time.Hour) }
+	refreshHead(t, d, p)
+	all, err := s.List()
+	if err != nil || len(all) != 102 {
+		t.Fatalf("runs updated within 8 days: kept=%d err=%v, want 102", len(all), err)
+	}
+	s.Now = func() time.Time { return time.Now().Add(8*24*time.Hour + time.Hour) }
+	d.runs.mu.Lock()
+	d.pruneRunsLocked()
+	d.runs.mu.Unlock()
+	all, err = s.List()
+	if err != nil || len(all) != 100 {
+		t.Fatalf("runs older than 8 days: kept=%d err=%v, want 100", len(all), err)
 	}
 }
 
@@ -432,9 +467,11 @@ func TestRefreshReadsOnlyHeadPerProject(t *testing.T) {
 }
 func TestPruneAfterRecoveryKeepsUnknownBranches(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 0, "")
+	now := agedRuns(s)
 	for i := 0; i < 102; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
+	now()
 	if err := d.recoverRuns(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -629,12 +666,14 @@ func TestCleanupRefusesUnknownMergeState(t *testing.T) {
 }
 func TestPruneMergedRunsKeepsActiveRun(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 0, "")
+	now := agedRuns(s)
 	committedRun(t, s, p, "active", "implement")
 	yes := true
 	setMerged(d, "active", &yes)
 	for i := 0; i < 102; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
+	now()
 	refreshHead(t, d, p)
 	if _, err := s.Open("active"); err != nil {
 		t.Fatalf("active run removed: %v", err)
@@ -866,6 +905,7 @@ func TestMergedValueSurvivesAPass(t *testing.T) {
 // limit although its branch is gone and its merge state is not known.
 func TestPruneRemovesACleanedFinishedRunBeyondTheKeepLimit(t *testing.T) {
 	d, s, p, f := landingDaemon(t, 1, "")
+	now := agedRuns(s)
 	for i := 0; i < 102; i++ {
 		id := fmt.Sprintf("run%03d", i)
 		committedRun(t, s, p, id, "committed")
@@ -884,6 +924,7 @@ func TestPruneRemovesACleanedFinishedRunBeyondTheKeepLimit(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	now()
 	refreshHead(t, d, p)
 	all, err := s.List()
 	if err != nil || len(all) != 100 {
@@ -1150,6 +1191,7 @@ func TestMergeDetectionOnceIsPerRun(t *testing.T) {
 // A pruned run drops its memory of the logged error.
 func TestPruneDropsTheLoggedMergeError(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 1, "")
+	now := agedRuns(s)
 	for i := 0; i < 101; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
@@ -1163,6 +1205,7 @@ func TestPruneDropsTheLoggedMergeError(t *testing.T) {
 	d.runs.mu.Lock()
 	d.runs.mergeLogged["run000"] = "old error"
 	d.runs.mu.Unlock()
+	now()
 	refreshHead(t, d, p)
 	if _, err := s.Open("run000"); err == nil {
 		t.Fatal("the cleaned run was not pruned")
@@ -1175,15 +1218,25 @@ func TestPruneDropsTheLoggedMergeError(t *testing.T) {
 }
 
 // A cleaned stale run is pruned like any cleaned run beyond the keep limit.
+// The mark is an update, so the run stays for the retention age first.
 func TestStaleCleanedRunIsPruned(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 128, "")
+	now := agedRuns(s)
 	staleRun(t, s, p, "abc123")
 	removeWorktree(t, p)
 	for i := 0; i < 100; i++ {
 		committedRun(t, s, p, fmt.Sprintf("zlater%03d", i), "committed")
 	}
+	now()
 	staleGit(t, d, p, 1, 0)
 	refreshHead(t, d, p)
+	if rec := runRecord(t, s, "run"); !rec.Cleaned() {
+		t.Fatalf("the stale run was not marked cleaned: %+v", rec)
+	}
+	s.Now = func() time.Time { return time.Now().Add(keepRunsFor + time.Hour) }
+	d.runs.mu.Lock()
+	d.pruneRunsLocked()
+	d.runs.mu.Unlock()
 	if _, err := s.Open("run"); err == nil {
 		t.Error("the stale cleaned run was not pruned")
 	}

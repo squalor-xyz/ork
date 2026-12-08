@@ -322,11 +322,15 @@ func specDirNewerThan(dir string, at time.Time) (bool, error) {
 	return newer, err
 }
 
+// keepRunsFor is the age under which a finished run is never pruned: one day
+// more than the 7 days the web dashboard counts landings over (adj 1050).
+const keepRunsFor = 8 * 24 * time.Hour
+
 // pruneRunsLocked uses only previously checked results; pruning never adds git
 // reads and unknown branches are retained. A cleaned run (S95) has no branch
 // left and is pruned like a merged one. The caller holds the manager lock.
 func (d *Daemon) pruneRunsLocked() {
-	removed, err := d.runs.deps.Store.Prune(100, func(rec runrec.Record) bool {
+	removed, err := d.runs.deps.Store.Prune(100, keepRunsFor, func(rec runrec.Record) bool {
 		merged := d.runs.merged[rec.ID]
 		return rec.State == runrec.StateCommitted && (rec.Cleaned() || merged != nil && *merged) && !d.runs.cleaning[rec.ID]
 	})

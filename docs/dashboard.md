@@ -32,6 +32,7 @@ neither slicer nor adj, so adj-off projects show too. Counts follow
 | `dash_need` | `need:PROJECT:KIND:ID` | project, type, id, title | the status needs (decision, held slice, spec question), then one `run` need per run that waits on the owner |
 | `dash_landed` | `landed:RUN` | project, item, run, at | committed runs updated within the 24 hours before now |
 | `dash_hour` | `hour:HOUR:PROJECT` | hour, project, count | landings by hour in now's zone; only hours with a landing are rows |
+| `dash_week_hour` | `week_hour:HOUR` | hour, count | committed runs updated in the 168 hours that end with the current hour, by hour in now's zone, summed over projects; only hours with a landing are rows, and none when the daemon status cannot be read (adj 1034 decided the landing-rate chart; these rows are *proposed*, S1505) |
 | `outage`, `outage_axis` | `outage:VENDOR:START`, `outage_axis` | as in the relay report | `outageRows` over every project's run records, so a failure window spans projects (S1102) |
 | `dash_vendor` | `vendor:NAME` | vendor, out, reason, since, until, sentence, windows, last_failure | each vendor that the status says is out, that ended a role in the 24 hours before now, or that runs a role now; sentence is `VendorOut.SentenceAt` as `ork status` prints it; windows counts its `outage` rows (S1102) |
 | `dash_usage` | `usage:VENDOR:MODEL` | vendor, model, running, attempts, ok, failed, out_of_credits, tokens, cost_usd, cost_known, role_minutes, projects | running counts the status runs' roles with no end; the rest sums the run records' roles that ended in the 24 hours before now; cost_known is true when any of them reports a cost (S1102) |
@@ -96,12 +97,26 @@ any out_of_credits (S915). Counts cover only the runs ork keeps
    the hour before the first bar is not drawn; the page says "N earlier
    landing(s) (before HH:00) not drawn", and the Landed 24 h count includes
    it. With no landing it says "No landings in the last 24 hours."
-8. Vendor availability (S1102): one row per vendor with its state now, the
+8. Landings by hour, last 7 days: adj 1034 decided that the dashboard charts
+   the landing rate. *Proposed (S1505):* the section is a day-by-hour grid of
+   the landings of the 168 hours that end with the current hour, summed over
+   projects. It has one row for each day those hours touch, oldest first, so 8
+   rows except in the 23:00 hour (adj 1051), labelled "MM-DD ddd", and one
+   column per hour, with 00, 06, 12 and 18 written under them. A cell with a
+   landing writes its count, is titled "MM-DD HH:00: N landed" and has a teal
+   fill by that count (1, 2, 3 or 4, 5 or more). The count is black on every
+   fill (adj 1053). Above the grid a line says "N
+   landings in the last 7 days: X a day, Y an hour; busiest hour MM-DD HH:00
+   with M.": X is the total over 7 days and Y over 168 hours, and a tie for the
+   busiest hour goes to the earliest. Under the grid the zone is named. With no
+   landing it says "No landings in the last 7 days." It does not filter by
+   project.
+9. Vendor availability (S1102): one row per vendor with its state now, the
    word "out" and the sentence `ork status` prints, or "available", and its
    failure windows of the last 24 hours as "HH:MM-HH:MM, N exits, CAUSE" in
    now's zone, or "none". With no vendor row it says "No vendor is out and no
    failures in the last 24 hours." Adj 926 decided that the dashboard shows vendor availability. *Proposed (S1502):* above the table, a strip draws each vendor's failure windows of the last 24 hours as gold bars on its own lane, hatched when out of credits, each titled with its cause, exits and times.
-9. Usage by vendor and model, last 24 hours (S1102): vendor, model, roles
+10. Usage by vendor and model, last 24 hours (S1102): vendor, model, roles
    running now, attempts ("4 attempts"), ok, failed, out of credits, tokens,
    cost ("not reported" when no role reports one) and role time in minutes,
    with the note "Counts cover the runs ork keeps (state.runs-retention)."
@@ -118,7 +133,7 @@ running, needs-you and landed cells say "Not known": landings come from the
 same status, so a zero would be false (adj 940). Projects and caps still
 show, and no project is left out as idle, since its activity is not known. Slots
 says "Not known: the daemon status could not be read." (proposed, S1503; adj
-1034).
+1034). The 7-day grid's section says the same (*proposed*, S1505).
 
 The vendor and usage rows still show from the run records, but each vendor's
 state now and each usage row's running count say "Not known"; with no vendor
@@ -140,8 +155,8 @@ the size of what it draws (`internal/relayreport/dashboard.go`,
 and project names and run ids are plain text.
 
 It shows, in this order: the header, the three cards, Slots, Projects, Runs in
-progress, Needs you, Landings by hour with the same SVG chart and legend,
-Roles and models (the table of all projects over the last 24 hours), Trends
+progress, Needs you, Landings by hour with the same SVG chart and legend, the
+7-day grid, Roles and models (the table of all projects over the last 24 hours), Trends
 (three charts, then the day table cut to the newest 14 days), Runs, Vendor
 availability, and Usage by vendor and model. Runs holds the newest 15 runs with the columns
 Project, Slice, State, Updated, Fix rounds, Gate runs and Cost; with more
@@ -200,7 +215,8 @@ stays in the page, and wider screens show every column. The Slice cell still
 opens a run's detail there (adj 1046). A chart label at a chart's edge draws
 into the padding instead of being cut, and the script places its run timeline
 and day labels for the larger text, drawing again when the width crosses
-600 px.
+600 px. The day labels of the 7-day grid drop the weekday there, so the date
+fits its margin (*proposed*, S1505).
 
 ### Drill-down
 
@@ -222,8 +238,8 @@ panels list) so later views join the same render pass. A Go test (`TestDashboard
   table or chart is hidden and the section says "Nothing running for NAME.",
   "Nothing needs you for NAME." or "No landings for NAME in the last 24
   hours.". The filter bar under the lede reads "All projects", or
-  "Showing NAME" with a "Show all projects" button that clears it. Slots,
-  Vendor availability and Usage by vendor and model have no per-project rows;
+  "Showing NAME" with a "Show all projects" button that clears it. Slots, the
+  7-day grid, Vendor availability and Usage by vendor and model have no per-project rows;
   while a filter is on they say "All projects; this section does not filter by
   project." Under a live error the filter still works on the rows shown, and
   every "Not known" stays.

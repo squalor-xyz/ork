@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1563 items · — 352 · done 853 · retired 358
+1563 items · — 351 · done 854 · retired 358
 
 ## v1.4
 
@@ -502,7 +502,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 448 | [S1502](slices/S1502.md) | Vendor failure-window strip on both dashboard pages | S | 1 |  |  | done |
 | 449 | [S1503](slices/S1503.md) | Cap meter: cloud and local slots in daemon status and on the all-projects pages | M | 2 |  |  | done |
 | 450 | [S1504](slices/S1504.md) | Release burndown on the relay report, counted back from slicer log | M | 2 |  |  | done |
-| 451 | [S1505](slices/S1505.md) | Landings per hour over 7 days, with rate, on the all-projects pages | M | 2 |  |  | — |
+| 451 | [S1505](slices/S1505.md) | Landings per hour over 7 days, with rate, on the all-projects pages | M | 2 |  |  | done |
 | 452 | [S1506](slices/S1506.md) | Spec-check churn on the relay report from the slicer relay-run ledger | M | 2 |  |  | done |
 | 453 | [S1507](slices/S1507.md) | grep: deny searches without a path, or exclude `.slicer/` and `decisions/`, in role sessions |  | - |  |  | — |
 | 454 | [S1508](slices/S1508.md) | list a slice's out-of-worktree references as allowed read-only paths in the brief, or stage them as it does for implementers |  | - |  |  | — |
