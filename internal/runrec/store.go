@@ -65,7 +65,8 @@ func RoleTMPDir(stateRoot, runID, label string, round int) string {
 // RunRefsDir is the run's one refs dir of read-only reference copies, beside
 // its role temp dirs (adj 959, roles.reference-copies). ork writes the
 // project's ref bundle there at launch (S1420, adj 1014); the orchestrator may
-// stage more copies there by hand. Prune removes it with the run's temp root.
+// stage more copies there by hand. Prune removes it with the run's temp root
+// once the run is landed (adj 1056).
 func RunRefsDir(stateRoot, runID string) string {
 	return filepath.Join(roleTempRoot(stateRoot, runID), "refs")
 }
@@ -215,6 +216,11 @@ func (s *Store) List() ([]*Run, error) {
 // (adj 1050). A nil landed removes nothing: a run whose branch is not landed
 // is never removed, and an active run is never removed. It returns the removed
 // ids.
+//
+// On every pass Prune also removes the role temp root (with the refs dir) of
+// each finished run that landed accepts, whatever keep and age say (adj 1056).
+// Such a run's directory and record stay until retention removes them. It
+// calls landed once per finished run.
 func (s *Store) Prune(keep int, age time.Duration, landed func(Record) bool) ([]string, error) {
 	runs, err := s.List()
 	var finished []*Run
@@ -226,9 +232,12 @@ func (s *Store) Prune(keep int, age time.Duration, landed func(Record) bool) ([]
 	excess := len(finished) - keep
 	var removed []string
 	var errs []error
-	for i := 0; i < excess && landed != nil; i++ {
-		rec := finished[i].Snapshot()
-		if !landed(rec) || rec.UpdatedAt.After(s.now().Add(-age)) {
+	for i, run := range finished {
+		if landed == nil {
+			break
+		}
+		rec := run.Snapshot()
+		if !landed(rec) {
 			continue
 		}
 		// Remove TMPDIRs first, so a failure leaves the run available for a
@@ -237,7 +246,10 @@ func (s *Store) Prune(keep int, age time.Duration, landed func(Record) bool) ([]
 			errs = append(errs, rmErr)
 			continue
 		}
-		if rmErr := os.RemoveAll(finished[i].dir); rmErr != nil {
+		if i >= excess || rec.UpdatedAt.After(s.now().Add(-age)) {
+			continue
+		}
+		if rmErr := os.RemoveAll(run.dir); rmErr != nil {
 			errs = append(errs, rmErr)
 			continue
 		}

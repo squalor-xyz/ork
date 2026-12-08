@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1588 items · — 365 · done 864 · retired 359
+1588 items · — 364 · done 865 · retired 359
 
 ## v1.4
 
@@ -565,7 +565,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 511 | [S1565](slices/S1565.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, or tell the UI brief to use dashboard-static and dashboard-text |  | - |  | discovered from S1505 | — |
 | 512 | [S1566](slices/S1566.md) | skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form |  | - |  | discovered from S1505 | — |
 | 513 | [S1567](slices/S1567.md) | Tell hours outside the 168-hour window apart from hours with no landing |  | 1 |  | discovered from S1505 | done |
-| 514 | [S1568](slices/S1568.md) | Remove a finished run's role temp directories before its record is pruned | S | 1 |  | discovered from S1505 | — |
+| 514 | [S1568](slices/S1568.md) | Remove a finished run's role temp directories before its record is pruned | S | 1 |  | discovered from S1505 | done |
 | 515 | [S1569](slices/S1569.md) | match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run` |  | - |  | discovered from S1552 | — |
 | 516 | [S1570](slices/S1570.md) | skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method |  | - |  | discovered from S1552 | — |
 | 517 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new |  | - |  | discovered from S1553 | — |

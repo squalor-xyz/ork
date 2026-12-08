@@ -518,14 +518,19 @@ func TestPruneRemovesRoleTMPDIRWithRun(t *testing.T) {
 	if _, err := s.Prune(1, 0, func(r Record) bool { return r.ID != "unlanded" }); err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []string{"old", "unlanded", "active", "retained"} {
+	for _, id := range []string{"old", "retained"} {
+		p := filepath.Join(shortPath(id), "output")
+		if _, err := os.ReadFile(p); !os.IsNotExist(err) {
+			t.Errorf("pruned or landed run %s output remains: %v", id, err)
+		}
+	}
+	if _, err := s.Open("retained"); err != nil {
+		t.Errorf("landed run kept by keep lost its record: %v", err)
+	}
+	for _, id := range []string{"unlanded", "active"} {
 		path := filepath.Join(shortPath(id), "output")
 		got, err := os.ReadFile(path)
-		if id == "old" {
-			if !os.IsNotExist(err) {
-				t.Errorf("pruned run TMPDIR output remains: %q, %v", got, err)
-			}
-		} else if err != nil || string(got) != id {
+		if err != nil || string(got) != id {
 			t.Errorf("kept run %s lost TMPDIR output: %q, %v", id, got, err)
 		}
 	}
@@ -789,12 +794,110 @@ func TestPruneKeepsRunsUpdatedWithinTheAge(t *testing.T) {
 	}
 }
 
-func TestPruneNilPredicateRetainsFinishedAndActiveRuns(t *testing.T) {
+// A landed run's role temp root and refs dir go on every pass, whatever keep
+// and age say; its run directory stays until retention removes it (adj 1056).
+func TestPruneRemovesLandedTempRootsItKeeps(t *testing.T) {
 	s := newStore(t)
-	for i, state := range []string{StateCommitted, StateStopped, StateImplement, StatePaused} {
-		r := rec(fmt.Sprint(i))
+	age := 7 * 24 * time.Hour
+	stateRoot := filepath.Dir(s.Dir)
+	now := t0
+	s.Now = func() time.Time { return now }
+	mk := func(id, state string, ago time.Duration) {
+		now = t0.Add(-ago)
+		r := rec(id)
 		r.State = state
 		if _, err := s.Create(r); err != nil {
+			t.Fatal(err)
+		}
+		role := RoleTMPDir(stateRoot, id, "implementer", 1)
+		if err := os.MkdirAll(role, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(role, "output"), []byte(id), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		refs := RunRefsDir(stateRoot, id)
+		if err := os.MkdirAll(refs, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(refs, "base"), []byte(id), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mk("old", StateCommitted, age+time.Minute)
+	mk("young", StateCommitted, 3*time.Hour)
+	mk("unlanded", StateCommitted, 2*time.Hour)
+	mk("stopped", StateStopped, 90*time.Minute)
+	mk("kept", StateCommitted, time.Hour)
+	mk("active", StateImplement, 30*time.Minute)
+	now = t0
+
+	landed := func(r Record) bool { return r.ID != "unlanded" && r.ID != "stopped" }
+	removed, err := s.Prune(1, age, landed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(removed, []string{"old"}) {
+		t.Fatalf("removed=%v, want [old]", removed)
+	}
+	for _, id := range []string{"old", "young", "kept"} {
+		if _, err := os.Stat(roleTempRoot(stateRoot, id)); !os.IsNotExist(err) {
+			t.Errorf("landed run %s temp root remains: %v", id, err)
+		}
+	}
+	for _, id := range []string{"young", "kept"} {
+		if _, err := s.Open(id); err != nil {
+			t.Errorf("kept run %s record lost: %v", id, err)
+		}
+	}
+	for _, id := range []string{"unlanded", "stopped", "active"} {
+		if _, err := os.Stat(roleTempRoot(stateRoot, id)); err != nil {
+			t.Errorf("non-landed run %s temp root removed: %v", id, err)
+		}
+		if _, err := s.Open(id); err != nil {
+			t.Errorf("non-landed run %s record lost: %v", id, err)
+		}
+	}
+}
+
+// ork:passes-on-base
+func TestPruneCallsLandedOncePerRun(t *testing.T) {
+	s := newStore(t)
+	for i := 0; i < 4; i++ {
+		r := rec(fmt.Sprint(i))
+		r.State = StateCommitted
+		if _, err := s.Create(r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := map[string]int{}
+	landed := func(r Record) bool { calls[r.ID]++; return true }
+	if _, err := s.Prune(1, 0, landed); err != nil {
+		t.Fatal(err)
+	}
+	for id, n := range calls {
+		if n > 1 {
+			t.Errorf("landed called %d times for run %s, want at most 1", n, id)
+		}
+	}
+}
+
+// ork:passes-on-base
+func TestPruneNilPredicateRetainsFinishedAndActiveRuns(t *testing.T) {
+	s := newStore(t)
+	stateRoot := filepath.Dir(s.Dir)
+	for i, state := range []string{StateCommitted, StateStopped, StateImplement, StatePaused} {
+		id := fmt.Sprint(i)
+		r := rec(id)
+		r.State = state
+		if _, err := s.Create(r); err != nil {
+			t.Fatal(err)
+		}
+		role := RoleTMPDir(stateRoot, id, "implementer", 1)
+		if err := os.MkdirAll(role, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(role, "output"), []byte(id), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -805,6 +908,13 @@ func TestPruneNilPredicateRetainsFinishedAndActiveRuns(t *testing.T) {
 	all, err := s.List()
 	if err != nil || len(all) != 4 {
 		t.Fatalf("retained=%d err=%v", len(all), err)
+	}
+	for i := 0; i < 4; i++ {
+		id := fmt.Sprint(i)
+		got, err := os.ReadFile(filepath.Join(RoleTMPDir(stateRoot, id, "implementer", 1), "output"))
+		if err != nil || string(got) != id {
+			t.Errorf("nil predicate lost run %s temp root output: %q, %v", id, got, err)
+		}
 	}
 }
 

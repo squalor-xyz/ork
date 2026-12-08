@@ -4585,7 +4585,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   inherited value of either and keeping other entries. In slice runs the
   process TMPDIR is the short state-root path documented in `docs/state.md`;
   otherwise it remains TEMP. The engine creates it mode 0700 before launch,
-  and retention removes it with its run (S437, adj 491).
+  and retention removes it once the run is landed (S437, adj 491; S1568,
+  adj 1056; (`internal/runrec/store.go`, `Prune`)).
   JSONL thread, item and turn events supply the session, last agent
   message, command lifecycle events and usage. Input plus output tokens
   form the total. Whether cached input and reasoning output are subsets
