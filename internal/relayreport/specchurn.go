@@ -28,9 +28,10 @@ func Titles(items []slicercli.Item) map[string]string {
 // spec-check (adj 1049). It is a first check when no earlier such run of the
 // whole ledger names the slice, else a re-check. Over the last specDays UTC
 // days it adds a spec_day row for each day with a check, where failed counts
-// the runs whose outcome is not pass, and then a spec_slice row for each slice
-// checked twice or more, the most checked first. A run with no readable begin
-// time has no place in the order and is left out.
+// the ended runs whose outcome is not pass (a run with no outcome is still
+// running, and slicer sets the outcome when the run ends), and then a
+// spec_slice row for each slice checked twice or more, the most checked first.
+// A run with no readable begin time has no place in the order and is left out.
 func AddSpecChurn(r *Report, runs []slicercli.RelayRun, titles map[string]string, now time.Time) {
 	type check struct {
 		at  time.Time
@@ -68,7 +69,7 @@ func AddSpecChurn(r *Report, runs []slicercli.RelayRun, titles map[string]string
 			seen[id] = true
 		}
 		if counted {
-			if c.run.Outcome != "pass" {
+			if c.run.Outcome != "" && c.run.Outcome != "pass" {
 				d.failed++
 			}
 			days[day] = d

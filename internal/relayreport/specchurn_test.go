@@ -132,3 +132,17 @@ func TestSpecChurnRowsAreFlat(t *testing.T) {
 		t.Errorf("keys = %q, want %q", keys, want)
 	}
 }
+
+func TestSpecChurnRunningIsNotFailed(t *testing.T) {
+	// S1 is still running: it has no outcome yet. It is a first check, not a
+	// failed one. The fail is counted, the pass is not.
+	got := specRows([]slicercli.RelayRun{
+		specCheck("2026-12-07T09:00:00Z", "", "S1"),
+		specCheck("2026-12-07T10:00:00Z", "fail", "S2"),
+		specCheck("2026-12-07T11:00:00Z", "pass", "S3"),
+	}, nil)
+	want := []map[string]any{specDayRow("2026-12-07", 3, 0, 1)}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("rows = %v, want %v", got, want)
+	}
+}
