@@ -5034,7 +5034,7 @@ tokens, cost and run time by role, vendor and model. A round whose record has
 no cost and no session cost total is a vendor that reported none, and the text
 shows `-`. Session totals are not added. The fold also counts non-ok exit
 classes, the round count of each run, runs that reached round 2 with no fix
-finding in a round-1 reviewer, architect, UI pass or gate report, and fix,
+finding in a round-1 reviewer, architect, UI pass or gate report (each report is read from its file in the run directory, as the role record names it, and a round-1 report that cannot be read leaves the run uncounted, S1554), and fix,
 owner and later findings parsed with the engine's accepted-report rules,
 including reports kept with `--accept-shape`. The reply carries no
 report text. Finding tags are counted in the triaged fix text, so tags

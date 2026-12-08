@@ -5,6 +5,10 @@ package daemon
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -48,20 +52,100 @@ func usageRole(role, vendor, model string, round, tokens int, cost, sessionCost 
 	return rr
 }
 
+// putUsageRun stores a run. Each role record's Report holds the report text
+// here; the text is written to a file in the run directory, and the record
+// names that file, as a real run does (S1554).
 func putUsageRun(t *testing.T, store *runrec.Store, rec runrec.Record, created string) {
 	t.Helper()
 	if rec.Reason == "" {
 		rec.Reason = usageSecret
 	}
+	files := map[string]string{}
+	rec.Roles = slices.Clone(rec.Roles)
+	for i, role := range rec.Roles {
+		if role.Report == "" {
+			continue
+		}
+		key := fmt.Sprintf("%s-%d", role.Role, role.Round)
+		name := key + ".md"
+		for n := 2; files[name] != ""; n++ {
+			name = fmt.Sprintf("%s-attempt-%d.md", key, n)
+		}
+		files[name] = role.Report
+		rec.Roles[i].Report = name
+	}
 	run, err := store.Create(rec)
 	if err != nil {
 		t.Fatal(err)
+	}
+	for name, text := range files {
+		if err := os.WriteFile(filepath.Join(run.Dir(), name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if created == "" {
 		return
 	}
 	if err := run.Update(func(r *runrec.Record) { r.CreatedAt = at(created) }); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// putUsageFileRun stores a round-2 run whose round-1 reviewer record names
+// reviewer-1.md. A non-empty text is written to that file in the run directory;
+// an empty text leaves the named file missing (S1554).
+func putUsageFileRun(t *testing.T, store *runrec.Store, id, project, text string) {
+	t.Helper()
+	run, err := store.Create(runrec.Record{
+		ID: id, Project: project, Item: "S1", State: runrec.StateCommitted, Round: 2, Reason: usageSecret,
+		Roles: []runrec.RoleRecord{usageRole("reviewer", "claude", "sonnet", 1, 1, 0.1, 0.1, 0, "ok", "2026-11-20T10:00:00Z", "2026-11-20T10:01:00Z", "reviewer-1.md")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if text == "" {
+		return
+	}
+	if err := os.WriteFile(filepath.Join(run.Dir(), "reviewer-1.md"), []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestStatsUsageReadsReportFiles(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putUsageFileRun(t, store, "fix", p.Name, usageReview(usageFix, "nothing", "nothing", "nothing"))
+	putUsageFileRun(t, store, "clean", p.Name, usageReview("nothing", "nothing", "nothing", "nothing"))
+	got := usageRead(t, d, `{"project":"p"}`)
+	if got.EmptyFixRounds != 1 {
+		t.Fatalf("empty fix rounds %d, want 1: only the run whose report has no fix", got.EmptyFixRounds)
+	}
+	if len(got.Findings) != 1 || got.Findings[0] != (usageFinding{Role: "reviewer", Fix: 1}) {
+		t.Fatalf("findings %+v, want one reviewer row with fix 1", got.Findings)
+	}
+}
+
+// ork:passes-on-base
+// A round-1 reviewer record that wrote no report is skipped, so the run counts
+// as empty; this guards against the read making such a run uncounted (S1554).
+func TestStatsUsageRoundWithoutReportIsEmpty(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putUsageRun(t, store, runrec.Record{ID: "silent", Project: p.Name, Round: 2,
+		Roles: []runrec.RoleRecord{{Role: "reviewer", Round: 1}}}, "2026-11-20T09:00:00Z")
+	got := usageRead(t, d, `{"project":"p"}`)
+	if got.EmptyFixRounds != 1 {
+		t.Fatalf("empty fix rounds %d, want 1: the round-1 record wrote no report", got.EmptyFixRounds)
+	}
+}
+
+func TestStatsUsageUnreadableReportIsNotEmpty(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putUsageFileRun(t, store, "missing", p.Name, "")
+	got := usageRead(t, d, `{"project":"p"}`)
+	if got.EmptyFixRounds != 0 {
+		t.Fatalf("empty fix rounds %d, want 0: the round-1 report cannot be read", got.EmptyFixRounds)
+	}
+	if len(got.Findings) != 0 {
+		t.Fatalf("findings %+v, want none", got.Findings)
 	}
 }
 

@@ -3696,15 +3696,42 @@ func countUsageFindings(role, report string) (fix, owner, later int) {
 	}
 }
 
-func usageEmptyFix(rec runrec.Record) bool {
+// usageFindingRole reports whether a role writes a finding report that
+// countUsageFindings reads: a reviewer, architect, UI pass or gate.
+func usageFindingRole(role string) bool {
+	return role == engine.RoleGate || usageReviewRole(role)
+}
+
+// findingReportText reads a stored finding report by the file name its record
+// holds, from the run directory (S1554). It returns "" when the record names no
+// report, the role writes no finding report, or the file cannot be read.
+func findingReportText(dir string, role runrec.RoleRecord) string {
+	if role.Report == "" || !usageFindingRole(role.Role) {
+		return ""
+	}
+	text, err := engine.ReadReport(dir, role.Report)
+	if err != nil {
+		return ""
+	}
+	return text
+}
+
+// usageEmptyFix reports a run that reached round 2 with no fix finding in any
+// round-1 finding report. A round-1 report that cannot be read leaves the run
+// uncounted (S1554).
+func usageEmptyFix(dir string, rec runrec.Record) bool {
 	if rec.Round < 2 {
 		return false
 	}
 	for _, role := range rec.Roles {
-		if role.Round != 1 {
+		if role.Round != 1 || role.Report == "" || !usageFindingRole(role.Role) {
 			continue
 		}
-		fix, _, _ := countUsageFindings(role.Role, role.Report)
+		text, err := engine.ReadReport(dir, role.Report)
+		if err != nil {
+			return false
+		}
+		fix, _, _ := countUsageFindings(role.Role, text)
 		if fix > 0 {
 			return false
 		}
@@ -3764,7 +3791,8 @@ func (d *Daemon) statsUsage(p UsageParams) (UsageResult, error) {
 		}
 		runCount++
 		rounds[rec.Round]++
-		if usageEmptyFix(rec) {
+		dir := r.Dir()
+		if usageEmptyFix(dir, rec) {
 			empty++
 		}
 		for _, role := range rec.Roles {
@@ -3784,7 +3812,7 @@ func (d *Daemon) statsUsage(p UsageParams) (UsageResult, error) {
 			if role.Exit != "" && role.Exit != string(engine.ExitOK) {
 				exits[exitKey{role.Role, role.Vendor, role.Exit}]++
 			}
-			fix, owner, later := countUsageFindings(role.Role, role.Report)
+			fix, owner, later := countUsageFindings(role.Role, findingReportText(dir, role))
 			if fix+owner+later == 0 {
 				continue
 			}

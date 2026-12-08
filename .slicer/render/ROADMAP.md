@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1563 items · — 352 · done 853 · retired 358
+1563 items · — 351 · done 854 · retired 358
 
 ## v1.4
 
@@ -551,7 +551,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 497 | [S1551](slices/S1551.md) | let ork show accept a report name without its .md suffix |  | - |  | discovered from S1501 | — |
 | 498 | [S1552](slices/S1552.md) | Gate passes in code on a clean first round; cheaper gate model after a fix round (adj: owner 2026-12-07) | M | 2 |  |  | — |
 | 499 | [S1553](slices/S1553.md) | Stop spending an implementer round on a missing changelog entry | S | 1 |  |  | — |
-| 500 | [S1554](slices/S1554.md) | Check what the stats line fix rounds with no fix finding counts | S | 1 |  |  | — |
+| 500 | [S1554](slices/S1554.md) | Check what the stats line fix rounds with no fix finding counts | S | 1 |  |  | done |
 | 501 | [S1555](slices/S1555.md) | Reuse an unchanged go test result at landing instead of rerunning the suite | M | 2 |  |  | — |
 | 502 | [S1556](slices/S1556.md) | The "(new) file already exists" check should skip a (new) mark that follows a symbol inside the parentheses of a Files line. |  | - |  | discovered from S1504 | — |
 | 503 | [S1557](slices/S1557.md) | allow read-only slicer log for reviewers when the slice's code parses its output |  | - |  | discovered from S1504 | — |

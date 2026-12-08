@@ -74,7 +74,7 @@ func (d *Daemon) statsScore(ctx context.Context, p ScoreParams) (ScoreResult, er
 		cost := 0.0
 		seconds := 0
 		for _, role := range rec.Roles {
-			fix, _, _ := countUsageFindings(role.Role, role.Report)
+			fix, _, _ := countUsageFindings(role.Role, findingReportText(r.Dir(), role))
 			a.FixFindings += fix
 			if role.Role != string(engine.RoleImplementer) {
 				continue
