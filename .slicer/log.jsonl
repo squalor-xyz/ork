@@ -14686,3 +14686,7 @@
 {"when": "2026-12-08T12:50:47Z", "item": "S1590", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T12:50:47Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Goal"}
 {"when": "2026-12-08T12:50:51Z", "item": "S1590", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→2"}
+{"when": "2026-12-08T12:52:16Z", "item": "S1590", "action": "note", "from": "", "to": "", "note": "Owner decisions 2026-12-08: adj 1065 a failing combined gate", "by": "Jon Robbins"}
+{"when": "2026-12-08T12:52:17Z", "item": "S1591", "action": "add", "from": "", "to": "open", "note": "Slicer relay contract: allow one review and gate on a sliver chain's combined diff"}
+{"when": "2026-12-08T12:52:17Z", "item": "S1591", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T12:52:17Z", "item": "S1591", "action": "edit", "from": "", "to": "", "note": "Goal"}
