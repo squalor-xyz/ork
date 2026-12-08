@@ -14861,3 +14861,4 @@
 {"when": "2026-12-08T17:08:04Z", "item": "S1613", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T17:08:04Z", "item": "S1614", "action": "add", "from": "", "to": "open", "note": "have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache"}
 {"when": "2026-12-08T17:08:05Z", "item": "S1614", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T17:14:17Z", "item": "S1593", "action": "note", "from": "", "to": "", "note": "Jon decided adj 1079: copy the named reference file into the", "by": "Jon Robbins"}
