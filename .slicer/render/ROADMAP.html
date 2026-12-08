@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1577 items · — 361 · done 858 · retired 358</p>
+<p class="summary">1577 items · — 360 · done 858 · retired 359</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -545,7 +545,7 @@
 <tr class="open"><td>491</td><td>S1545</td><td>Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor.</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>492</td><td>S1546</td><td>A spec-writer role (opus medium): fleshes out a slice the spec check finds not well specified, writes specs ahead (spec-ahead buffer) and carves slivers; edits specs only, never code, and is never a spec-check fallback. Needs a role kind or setting so its row is not classified as a spec-check row.</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>493</td><td>S1547</td><td>A live matrix default: let a project follow another project&#x27;s role matrix (for example &#x27;default to ork matrix&#x27;), so edits to ork&#x27;s matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows.</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>494</td><td>S1548</td><td>Thin out the bar totals of the static Trends charts on a phone</td><td></td><td>1</td><td></td><td>discovered from S1500</td><td class="status">—</td></tr>
+<tr class="retired"><td>494</td><td>S1548</td><td>Thin out the bar totals of the static Trends charts on a phone</td><td></td><td>1</td><td></td><td>Closed on the spec check&#x27;s recommendation (2026-12-07 wave tick): the static Trends charts draw 14 days, so three-digit totals fit and the 18-day overlap is not reached. Reopen if a chart draws more days. adj 1054 stays as the rule. · discovered from S1500</td><td class="status">retired</td></tr>
 <tr class="open"><td>495</td><td>S1549</td><td>Dashboard Runs table: keep the Project column visible on a phone (adj 1047)</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>496</td><td>S1550</td><td>list every cited adj number in Cited decisions, including later numbers in a list such as &quot;adj 926, 946, 947&quot;</td><td></td><td>-</td><td></td><td>discovered from S1502</td><td class="status">—</td></tr>
 <tr class="open"><td>497</td><td>S1551</td><td>let ork show accept a report name without its .md suffix</td><td></td><td>-</td><td></td><td>discovered from S1501</td><td class="status">—</td></tr>
