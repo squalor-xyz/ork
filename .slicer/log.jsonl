@@ -14801,3 +14801,4 @@
 {"when": "2026-12-08T14:57:46Z", "item": "S1609", "action": "add", "from": "", "to": "open", "note": "make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms"}
 {"when": "2026-12-08T14:57:46Z", "item": "S1609", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T14:57:47Z", "item": "S1609", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1574", "by": "Jon Robbins"}
+{"when": "2026-12-08T15:16:29Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
