@@ -14778,3 +14778,5 @@
 {"when": "2026-12-08T14:15:44Z", "item": "S1604", "action": "add", "from": "", "to": "open", "note": "Show each child's status in the Sliver chain brief section"}
 {"when": "2026-12-08T14:15:44Z", "item": "S1604", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T14:15:45Z", "item": "S1604", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-08T14:16:58Z", "item": "S1605", "action": "add", "from": "", "to": "open", "note": "flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go"}
+{"when": "2026-12-08T14:16:59Z", "item": "S1605", "action": "promote", "from": "", "to": "", "note": ""}
