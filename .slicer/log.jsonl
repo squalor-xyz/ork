@@ -14691,3 +14691,11 @@
 {"when": "2026-12-08T12:52:17Z", "item": "S1591", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T12:52:17Z", "item": "S1591", "action": "edit", "from": "", "to": "", "note": "Goal"}
 {"when": "2026-12-08T12:55:39Z", "item": "S1539", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T12:55:50Z", "item": "S1592", "action": "add", "from": "", "to": "open", "note": "do not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt"}
+{"when": "2026-12-08T12:55:51Z", "item": "S1592", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:01:01Z", "item": "S1593", "action": "add", "from": "", "to": "open", "note": "allow read-only Read/Grep of the brief's named Python reference paths (tests/test_ids.py, the Python unittest scanner) or name them in the sandbox permitted directories"}
+{"when": "2026-12-08T13:01:02Z", "item": "S1593", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "add", "from": "", "to": "open", "note": "Autopilot: a daemon loop that lands, pushes, refills, specs ahead and resumes after usage stops (ork auto on|off|status)"}
+{"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "note", "from": "", "to": "", "note": "Owner decisions 2026-12-08: adj 1068 scope start-land-refill", "by": "Jon Robbins"}
