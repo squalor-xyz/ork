@@ -3000,6 +3000,14 @@ was already red.
     `structFieldFindings`). The spec draft prompt asks for the `Type.Field`
     form. The list is advisory.
 
+    (S1605, *proposed*): when a slice's Implement names a `Method...`
+    identifier that no non-test `const` in `internal/daemon` declares, and its
+    Files lacks `internal/engine/citekeys.go`, the spec check brief lists it
+    under `## New daemon wire methods`, since
+    `TestWireMethodsMatchDaemonConstants` needs its value in `wireMethods`
+    (`internal/engine/wiremethodfiles.go`, `wireMethodFindings`). The list is
+    advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs

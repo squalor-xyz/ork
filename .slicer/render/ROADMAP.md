@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1614 items · — 381 · done 874 · retired 359
+1614 items · — 380 · done 875 · retired 359
 
 ## v1.4
 
@@ -590,7 +590,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 536 | [S1590](slices/S1590.md) | Sliver chain: code checks per sliver, one review and gate on the combined diff | M | 2 |  |  | done |
 | 537 | [S1591](slices/S1591.md) | Slicer relay contract: allow one review and gate on a sliver chain's combined diff | S | 1 |  |  | — |
 | 538 | [S1592](slices/S1592.md) | do not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt |  | - |  | discovered from S1530 | — |
-| 539 | [S1593](slices/S1593.md) | allow read-only Read/Grep of the brief's named Python reference paths (tests/test_ids.py, the Python unittest scanner) or name them in the sandbox permitted directories |  | - |  |  | — |
+| 539 | [S1593](slices/S1593.md) | Copy a slice's cited reference files into each role's temp dir and name the copies in the brief (adj 1079) | M | - |  |  | — |
 | 540 | [S1594](slices/S1594.md) | Autopilot: a daemon loop that lands, pushes, refills, specs ahead and resumes after usage stops (ork auto on\|off\|status) | L | 3 |  |  | — |
 | 541 | [S1595](slices/S1595.md) | run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool |  | - |  | discovered from S1539 | — |
 | 542 | [S1596](slices/S1596.md) | Name a gate-FAIL escalation on the approval card | S | 1 |  | discovered from S1530 | — |
@@ -602,7 +602,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 548 | [S1602](slices/S1602.md) | TUI launch confirmation: say that a carved chain is reviewed once |  | 1 |  | discovered from S1590 | — |
 | 549 | [S1603](slices/S1603.md) | Treat the last open sliver of a partly run batched chain as a batched last sliver |  | 1 |  | discovered from S1590 | — |
 | 550 | [S1604](slices/S1604.md) | Show each child's status in the Sliver chain brief section | S | 1 |  | discovered from S1590 | — |
-| 551 | [S1605](slices/S1605.md) | flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go | S | - |  | discovered from S1585 | — |
+| 551 | [S1605](slices/S1605.md) | flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go | S | - |  | discovered from S1585 | done |
 | 552 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save |  | 1 |  | discovered from S1585 | — |
 | 553 | [S1607](slices/S1607.md) | ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost |  | 1 |  | discovered from S1587 | — |
 | 554 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
