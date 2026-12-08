@@ -218,6 +218,25 @@ func usageRowOf(rows []usageRow, role, vendor, model string) usageRow {
 	return usageRow{}
 }
 
+// A gate that ork passed in code is a role record like any other, so the usage
+// rows count it with no change to the daemon (S1552).
+//
+// ork:passes-on-base
+func TestStatsUsageCountsGatesPassedInCode(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putUsageRun(t, store, runrec.Record{
+		ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{
+			usageRole("gate", "ork", "in-code", 1, 0, 0, 0, 0, "ok", "2026-11-20T10:05:00Z", "2026-11-20T10:05:00Z", ""),
+		},
+	}, "2026-11-20T09:00:00Z")
+	got := usageRead(t, d, `{"project":"p"}`)
+	row := usageRowOf(got.Rows, "gate", "ork", "in-code")
+	if row.Steps != 1 || row.Tokens != 0 || row.CostUSD != nil {
+		t.Fatalf("in-code gate row %+v (rows %+v), want 1 step, 0 tokens, no cost", row, got.Rows)
+	}
+}
+
 func TestStatsUsagePerRoleAndModel(t *testing.T) {
 	d, store, p := runDaemon(t, nil)
 	putUsageRun(t, store, runrec.Record{

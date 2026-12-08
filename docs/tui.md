@@ -1301,7 +1301,10 @@ the action area under the run tree, in this order:
 
 - `Gate PASS (round N)  Tests: P passed, F failed` (the gate's test counts), or
   `Gate PASS (round N)  Tests: relied on ork round results` in place of counts
-  when the gate reported reliance on ork's round check (adj 635), and
+  when the gate reported reliance on ork's round check (adj 635), or
+  `Gate PASS in code (round 1)  Tests: relied on ork round results` when ork
+  passed the gate of a clean first round itself, with no model call
+  (*proposed*, S1552), and
   `Diff: 2 files, +48 -4, 1 new file` (one short line, from the last line of
   `git diff --stat`). The per-file diff stat, then the new files as `PATH | (new)`, scroll above the
   tree. The names are padded to one column, so the bar of every line, and the

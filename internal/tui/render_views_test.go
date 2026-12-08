@@ -72,6 +72,13 @@ func renderViews() []renderView {
 			h.deliver(press("v"))
 			return h.m
 		}},
+		// S1552: the card of a gate that ork passed in code.
+		{name: "approval-card-gate-in-code", general: false, build: func(t *testing.T) *Model {
+			c := approvalCard()
+			c.GateInCode, c.RelianceOnRound = true, true
+			c.Passed = 0
+			return cardHarness(t, c).m
+		}},
 		{name: "decisions-no-adj", general: false, build: func(t *testing.T) *Model {
 			h := decisionsHarness(t)
 			h.send(press("3"))

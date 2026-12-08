@@ -1388,6 +1388,15 @@ func (e *Engine) gate(ctx context.Context) error {
 	}
 	pend := e.takePending()
 	rec = e.run.Snapshot()
+	// S1552 (*proposed*): a clean first round passes with no gate role. A gate
+	// that was paused, for a question or an error, goes on with the role.
+	if pend == nil && e.cleanFirstRound(ctx, rec) {
+		rep, err := e.passGateInCode(ctx, rec)
+		if err != nil {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateGate, Reason: "gate in code: " + err.Error()})
+		}
+		return e.gatePassed(ctx, rep, true)
+	}
 	r := round{role: RoleGate, n: rec.Round, state: runrec.StateGate, task: rec.Item + " gate",
 		resumeFrom: []string{RoleGate, RoleReviewer},
 		sections:   []BriefSection{{Title: "Gate", Body: gateCriteria}}}
@@ -1436,35 +1445,7 @@ func (e *Engine) gate(ctx context.Context) error {
 		return err
 	}
 	if out.report.Verdict == "PASS" {
-		// An owner question answered in the ledger shows on the finding before
-		// the card is built (S223, proposed).
-		e.syncLedgerAnswers(ctx)
-		card := e.buildCard(ctx, e.run.Snapshot(), out.report)
-		// S331 (*proposed*; adj 281): a run that qualifies is approved here, with
-		// no approve call. Its human checks never block: each open one is marked
-		// later, and the landing adds them to the todo file.
-		auto := chainMid(e.run.Snapshot()) || e.autoLandReady(e.run.Snapshot(), card) // a mid sliver of a chain is accepted here whatever the auto-land setting (S62)
-		if auto {
-			for i := range card.HumanChecks {
-				if !card.HumanChecks[i].Resolved() {
-					card.HumanChecks[i].State = runrec.CheckLater
-				}
-			}
-		}
-		err := e.run.Update(func(rr *runrec.Record) { rr.Card = card; rr.State = runrec.StateAwaitingApproval; rr.Reason = "" })
-		if err != nil {
-			return err
-		}
-		if auto {
-			if err := e.accept(ctx); err != nil {
-				// The run waits for the owner's approve, with the reason on it.
-				e.orchestratorPhase(ctx, "wait", "approval")
-				return e.run.Update(func(rr *runrec.Record) { rr.Reason = "automatic approval failed: " + err.Error() })
-			}
-			return nil
-		}
-		e.orchestratorPhase(ctx, "wait", "approval")
-		return nil
+		return e.gatePassed(ctx, out.report, false)
 	}
 	// FAIL: record it on the item, then back to the implementer.
 	if err := e.run.Update(func(rr *runrec.Record) { rr.Fails++ }); err != nil {
@@ -1489,6 +1470,41 @@ func (e *Engine) gate(ctx context.Context) error {
 		}
 	}
 	return e.bumpRound(ctx, runrec.Feedback{Kind: "fail", File: file})
+}
+
+// gatePassed builds the approval card after a gate PASS, and approves the run
+// or waits for the owner. inCode marks a pass that no role gave (S1552).
+func (e *Engine) gatePassed(ctx context.Context, rep *Report, inCode bool) error {
+	// An owner question answered in the ledger shows on the finding before
+	// the card is built (S223, proposed).
+	e.syncLedgerAnswers(ctx)
+	card := e.buildCard(ctx, e.run.Snapshot(), rep)
+	card.GateInCode = inCode
+	// S331 (*proposed*; adj 281): a run that qualifies is approved here, with
+	// no approve call. Its human checks never block: each open one is marked
+	// later, and the landing adds them to the todo file.
+	auto := chainMid(e.run.Snapshot()) || e.autoLandReady(e.run.Snapshot(), card) // a mid sliver of a chain is accepted here whatever the auto-land setting (S62)
+	if auto {
+		for i := range card.HumanChecks {
+			if !card.HumanChecks[i].Resolved() {
+				card.HumanChecks[i].State = runrec.CheckLater
+			}
+		}
+	}
+	err := e.run.Update(func(rr *runrec.Record) { rr.Card = card; rr.State = runrec.StateAwaitingApproval; rr.Reason = "" })
+	if err != nil {
+		return err
+	}
+	if auto {
+		if err := e.accept(ctx); err != nil {
+			// The run waits for the owner's approve, with the reason on it.
+			e.orchestratorPhase(ctx, "wait", "approval")
+			return e.run.Update(func(rr *runrec.Record) { rr.Reason = "automatic approval failed: " + err.Error() })
+		}
+		return nil
+	}
+	e.orchestratorPhase(ctx, "wait", "approval")
+	return nil
 }
 
 // productContent ignores documentation and tracking, but includes untracked

@@ -112,6 +112,10 @@ func (m *Model) cardSummary(card *runrec.ApprovalCard, width int) []string {
 	if card.RelianceOnRound {
 		summary = fmt.Sprintf("Gate %s (round %d)  Tests: relied on ork round results", card.Verdict, card.Round)
 	}
+	// S1552 (*proposed*): ork passed this gate itself, with no model call.
+	if card.GateInCode {
+		summary = fmt.Sprintf("Gate %s in code (round %d)  Tests: relied on ork round results", card.Verdict, card.Round)
+	}
 	for _, l := range wrapText(summary, width) {
 		lines = append(lines, th.Heading.Render(l))
 	}

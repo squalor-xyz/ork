@@ -70943,10 +70943,25 @@
       "id": "S1552",
       "title": "Gate passes in code on a clean first round; cheaper gate model after a fix round (adj: owner 2026-12-07)",
       "short_title": "Gate passes in code on a clean first round; cheaper gate model after a fix round (adj: owner 2026-12-07)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9d394233-384c-44e0-9db8-e0fc2e941756",
+          "kind": "",
+          "text": "**2026-12-08** — A clean first round now passes the gate in code with no model call, shown on the card, the ledger and ork stats --usage as an ork in-code gate; fix-round gates and the gate matrix rows are unchanged (S1552).",
+          "created_at": "2026-12-08T01:16:45Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -70964,7 +70979,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

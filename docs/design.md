@@ -1201,7 +1201,8 @@ slice.
     share line 2 with a daemon wait) or
     `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) or
     `settings` (S843, *proposed*; the project settings pane at its top) or
-    `settings-end` (S843, *proposed*; the same pane after G, at its end)
+    `settings-end` (S843, *proposed*; the same pane after G, at its end) or
+    `approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code)
     to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
@@ -1335,7 +1336,13 @@ slice.
   with the report's verdict only when the engine accepts the round (owner
   decision 2026-11-07). A round that pauses (a shape problem, an owner
   question, a blocker finding) closes without a verdict, and its rerun is a
-  new ledger step that carries the verdict.
+  new ledger step that carries the verdict. *Proposed* (S1552; owner approval
+  2026-12-07): a clean first round passes the gate in code with no model call
+  (`internal/engine/gateincode.go`, `cleanFirstRound`;
+  `internal/engine/gateincode.go`, `passGateInCode`), under the
+  conditions of S1552, recorded as a gate round of vendor `ork` and model
+  `in-code` with `gate_in_code` on the card. A fix-round gate stays a model
+  call, and its row is open as adj 1052.
   *Proposed* (S332; adj 404, `gate.changelog-entry`, under adj 280): ork, not
   the gate role, checks the slice's changelog entry. After the slice checks
   are green and before the gate role runs, ork reads the worktree's

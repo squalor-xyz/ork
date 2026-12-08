@@ -929,7 +929,11 @@ slice's Check section marked `[AFTER LAND]` (with or without `[HUMAN CHECK]`)
 is also a check. Its `text` is `deferred to land: ` and the line without the
 markers, and it starts in state `later` when the owner has made no mark on that
 text, so a check the owner reopened stays open. The text prefix is the whole
-mark: `human_checks` has no extra field. `checks_error` says why the checks could not be read.
+mark: `human_checks` has no extra field. `checks_error` says why the checks
+could not be read. `gate_in_code` (omitted when false; *proposed*, S1552) is
+true when ork passed the gate of a clean first round in code, with no model
+call. An older ork refuses a `run.json` with it because `Store.Open` uses strict
+keys.
 `ui_round`, `renders` and `renders_dropped` (omitted when empty; *proposed*,
 S121, adj #165) list the views the UI pass wrote: `ui_round` is the round of
 the latest UI pass that ended well (omitted when none ran), `renders` the

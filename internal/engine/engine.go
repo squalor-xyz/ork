@@ -313,10 +313,14 @@ func lineup(l map[string][]runrec.LineupEntry, role string) (runrec.LineupEntry,
 // Walking forward through records distinguishes identical lineup entries.
 // Records before rec.ChainFrom are not walked: a retry that starts a fresh
 // round sets it, so the chain restarts at the first entry (S255, *proposed*).
+// A gate that ork passed in code is no lineup row and is not walked (S1552,
+// *proposed*).
 func currentEntry(rec runrec.Record, role string) int {
 	entries := rec.Lineup[role]
 	cur := 0
-	roles := rec.Roles[min(max(rec.ChainFrom, 0), len(rec.Roles)):]
+	roles := slices.DeleteFunc(slices.Clone(rec.Roles[min(max(rec.ChainFrom, 0), len(rec.Roles)):]), func(r runrec.RoleRecord) bool {
+		return r.Vendor == gateInCodeVendor && r.Model == gateInCodeModel
+	})
 	if role == RoleGate && (len(entries) == 0 || slices.Equal(entries, rec.Lineup[RoleReviewer])) {
 		entries = rec.Lineup[RoleReviewer]
 		seed := currentEntry(rec, RoleReviewer)

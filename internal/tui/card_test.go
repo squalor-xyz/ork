@@ -341,6 +341,17 @@ func TestApprovalCardPrintsRelianceLine(t *testing.T) {
 	}
 }
 
+func TestCardSummaryGateInCode(t *testing.T) {
+	c := approvalCard()
+	c.Passed = 0
+	c.RelianceOnRound = true
+	c.GateInCode = true
+	got := cardHarness(t, c).m.cardSummary(c, 120)
+	if want := "Gate PASS in code (round 1)  Tests: relied on ork round results"; len(got) == 0 || sgr.ReplaceAllString(got[0], "") != want {
+		t.Fatalf("first card line %q, want %q", got, want)
+	}
+}
+
 // Approval is the owner's confirm of the whole landing, so the card says what
 // it does before the owner presses a (S119, adj 162, adj 152).
 func TestApprovalCardSaysApprovalLandsAndCleansUp(t *testing.T) {
