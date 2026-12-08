@@ -320,15 +320,22 @@ func lineup(l map[string][]runrec.LineupEntry, role string) (runrec.LineupEntry,
 // *proposed*).
 // Two gate FAILs on one implementer row move the chain to the next cloud row
 // (S1530, adj 1058, adj 1059).
-func currentEntry(rec runrec.Record, role string) int {
+// A gate after a fix round with a LineupGateFix chain walks gateEntries over its
+// own records of rounds after the first only, with no reviewer seed, so a round
+// 1 gate does not keep it on a Gate row (adj 1052). round is read for the gate
+// only.
+func currentEntry(rec runrec.Record, role string, round int) int {
 	entries := rec.Lineup[role]
 	cur := 0
 	roles := slices.DeleteFunc(slices.Clone(rec.Roles[min(max(rec.ChainFrom, 0), len(rec.Roles)):]), func(r runrec.RoleRecord) bool {
 		return r.Vendor == gateInCodeVendor && r.Model == gateInCodeModel
 	})
-	if role == RoleGate && (len(entries) == 0 || slices.Equal(entries, rec.Lineup[RoleReviewer])) {
+	if role == RoleGate && round > 1 && len(rec.Lineup[LineupGateFix]) > 0 {
+		entries = gateEntries(rec, round)
+		roles = slices.DeleteFunc(roles, func(r runrec.RoleRecord) bool { return r.Role == RoleGate && r.Round <= 1 })
+	} else if role == RoleGate && (len(entries) == 0 || slices.Equal(entries, rec.Lineup[RoleReviewer])) {
 		entries = rec.Lineup[RoleReviewer]
-		seed := currentEntry(rec, RoleReviewer)
+		seed := currentEntry(rec, RoleReviewer, round)
 		firstGate := slices.IndexFunc(roles, func(record runrec.RoleRecord) bool { return record.Role == RoleGate })
 		if firstGate < 0 {
 			cur = seed

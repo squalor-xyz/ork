@@ -539,6 +539,15 @@ func namedRowIDs(rules []Rule, pattern, exclude *regexp.Regexp) []string {
 	return ids
 }
 
+var gateFixRow = regexp.MustCompile(`Fix-round gate row \((r\d+)\)`)
+
+// GateFixRowIDs lists every row that a rule names as "Fix-round gate row
+// (rNN)", in rule order, each once: the Gate rows that run a gate after a fix
+// round (adj 1052, adj 1062).
+func GateFixRowIDs(rules []Rule) []string {
+	return namedRowIDs(rules, gateFixRow, nil)
+}
+
 var specCheckRow = regexp.MustCompile(`Spec check row \((r\d+)\)`)
 
 // SpecCheckRowID finds the matrix row of the spec check: the id that a rule

@@ -1,0 +1,39 @@
+{
+  "id": "S1603",
+  "title": "Treat the last open sliver of a partly run batched chain as a batched last sliver",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261208-133753-f2bc9b4f for S1590 (discovered from S1590):\n\nTreat the last open sliver of a partly run batched chain as a batched last sliver\nAfter earlier slivers were committed unreviewed, the owner can dismiss the rest and start the parent again with one open sliver left. `planSliverChain` then gives a chain of 1, and `batchedLast` needs `SliverCount > 1` (`internal/engine/engine.go:549-551`). A lone `ork run SLIVER` has the same gap. The reviewer still sees the whole diff, but gets no Sliver chain section, and the UI pass ignores the earlier slivers' Files. The spec sets this rule, so this slice must not change it. Traced, not run.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

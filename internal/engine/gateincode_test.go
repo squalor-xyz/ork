@@ -564,7 +564,7 @@ func TestCurrentEntrySkipsTheInCodeGate(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			rec := runrec.Record{Lineup: tc.lineup, Roles: tc.roles}
 			before := slices.Clone(tc.roles)
-			if got := currentEntry(rec, RoleGate); got != tc.want {
+			if got := currentEntry(rec, RoleGate, 1); got != tc.want {
 				t.Errorf("gate row %d, want %d", got, tc.want)
 			}
 			if !reflect.DeepEqual(rec.Roles, before) {

@@ -385,7 +385,7 @@ func TestGateWalkStartsAtTheReviewersSeedRow(t *testing.T) {
 					if copied {
 						rec.Lineup[RoleGate] = append([]runrec.LineupEntry(nil), chain...)
 					}
-					if got := currentEntry(rec, RoleGate); got != 2 {
+					if got := currentEntry(rec, RoleGate, 1); got != 2 {
 						t.Fatalf("gate seed row %d, want 2", got)
 					}
 					rec.Roles = append(rec.Roles, runrec.RoleRecord{Role: RoleGate, Vendor: a.Vendor, Model: a.Model, Effort: a.Effort, Exit: string(exit)})
@@ -393,7 +393,7 @@ func TestGateWalkStartsAtTheReviewersSeedRow(t *testing.T) {
 					if exit != ExitOK {
 						want = len(chain)
 					}
-					if got := currentEntry(rec, RoleGate); got != want {
+					if got := currentEntry(rec, RoleGate, 1); got != want {
 						t.Fatalf("gate row after %s = %d, want %d; must not replay rows before the reviewer seed", exit, got, want)
 					}
 				})

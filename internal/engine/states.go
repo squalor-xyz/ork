@@ -1515,7 +1515,7 @@ func (e *Engine) gate(ctx context.Context) error {
 	e.d.Slicer.Note(ctx, e.wr, rec.Worktree, rec.Item, "Review FAIL: "+failSummary(summary))
 	// Each implementer row gets two FAILs; the run stops when no row is left
 	// (S1530, adj 1058).
-	if currentEntry(rec, RoleImplementer) >= len(rec.Lineup[RoleImplementer]) {
+	if currentEntry(rec, RoleImplementer, r.n) >= len(rec.Lineup[RoleImplementer]) {
 		return e.stop(ctx, fmt.Sprintf("the slice failed its gate %d times; no implementer row is left: %s", rec.Fails, fallbackReasons(rec, RoleImplementer)))
 	}
 	// Only the gate's fix findings go back; its owner and later findings

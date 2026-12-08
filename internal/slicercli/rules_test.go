@@ -125,6 +125,20 @@ func TestSpecCheckRowIDsListsEveryNamedRow(t *testing.T) {
 	}
 }
 
+func TestGateFixRowIDs(t *testing.T) {
+	rules := []Rule{
+		{ID: "u1", Text: "Fix-round gate row (r51): gates after a fix round (adj 1052)."},
+		{ID: "u2", Text: "Fix-round gate row (r52)"},
+		{ID: "u3", Text: "Fix-round gate row (r51) again."},
+	}
+	if got, want := GateFixRowIDs(rules), []string{"r51", "r52"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("GateFixRowIDs = %q, want %q", got, want)
+	}
+	if got := GateFixRowIDs([]Rule{{ID: "u10", Text: "A slice that touches the UI also runs the UI pass row (r14)."}}); len(got) != 0 {
+		t.Errorf("GateFixRowIDs of a UI rule = %q, want none", got)
+	}
+}
+
 func TestUIRowsSeparateDefaultsFromLocalClassification(t *testing.T) {
 	rules := []Rule{{Text: "Local UI pass row (r36)."}, {Text: "UI pass row (r14), UI pass row (r40)."}, {Text: "UI pass row (r14)."}}
 	if got, want := UIPassRowIDs(rules), []string{"r14", "r40"}; !reflect.DeepEqual(got, want) {

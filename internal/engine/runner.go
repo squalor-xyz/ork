@@ -35,6 +35,11 @@ const (
 	RoleSpecDraft = "spec-draft"
 )
 
+// LineupGateFix is the lineup key of the gate's chain after a fix round (adj
+// 1052). It is no role and no ledger role, and it has no permission of its own:
+// the gate's applies.
+const LineupGateFix = "gate-fix"
+
 // ExitClass is how a vendor adapter classifies a role process's exit
 // (docs/design.md, Vendors).
 type ExitClass string
