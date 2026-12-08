@@ -14581,3 +14581,5 @@
 {"when": "2026-12-08T01:57:36Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-08T01:57:36Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-08T01:58:03Z", "item": "S1548", "action": "retire", "from": "open", "to": "retired", "note": "Closed on the spec check's recommendation (2026-12-07 wave tick): the static Trends charts draw 14 days, so three-digit totals fit and the 18-day overlap is not reached. Reopen if a chart draws more days. adj 1054 stays as the rule."}
+{"when": "2026-12-08T02:01:48Z", "item": "S1578", "action": "add", "from": "", "to": "open", "note": "list the check command in the allowed forms only if the permission check accepts it"}
+{"when": "2026-12-08T02:01:49Z", "item": "S1578", "action": "promote", "from": "", "to": "", "note": ""}
