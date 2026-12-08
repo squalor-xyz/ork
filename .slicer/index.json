@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1589,
+  "next_id": 1598,
   "preamble": "",
   "passes": [
     {
@@ -70327,10 +70327,25 @@
       "id": "S1530",
       "title": "Escalate on gate failure per the role matrix (adj 1040)",
       "short_title": "Escalate on gate failure per the role matrix (adj 1040)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1f4cac64-cb83-4cfc-8ecb-b374dcd823c6",
+          "kind": "",
+          "text": "**2026-12-08** — Two gate FAILs on one implementer row now move the fix round to the next cloud lineup row, the second FAIL on the last row stops the run in the gate, and the docs describe it; the full suite passes (6674 passed, 0 failed), and vet, gofmt, docscheck and slicer check are clean.",
+          "created_at": "2026-12-08T13:26:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -70348,7 +70363,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -70624,10 +70639,25 @@
       "id": "S1539",
       "title": "Render the dashboard and relay report pages as text at 400 px for the UI pass, with column widths and fit flags (adj 1039, adj 1057)",
       "short_title": "Render the dashboard and relay report pages as text at 400 px for the UI pass, with column widths and fit flags (adj 1039, adj 1057)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b7c61ae0-dba8-4da2-abad-83a2295b247f",
+          "kind": "",
+          "text": "**2026-12-08** — Added `pageTextAt` and the `dashboard-text-400` and `report-text-400` UI-pass fixtures (400 px text render with estimated column widths, fit flags and a count line); all Check commands pass.",
+          "created_at": "2026-12-08T13:22:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -70645,7 +70675,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -72094,6 +72124,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "151ac0cf-c372-4a25-8dbf-ff44b9e4784a",
+          "kind": "",
+          "text": "**2026-12-08** — Owner decision 2026-12-08, adj 1073: the tick prompt is stored once with ork handoff save --prompt FILE and every later save, including the daemon's, repeats it.",
+          "created_at": "2026-12-08T13:09:43Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -72123,13 +72167,26 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a1b569a9-e57f-43f8-843d-4776c2be534f",
+          "kind": "decision",
+          "text": "**2026-12-08** — adj 1062 rule-row, decided by Jon 2026-12-08 (session AskUserQuestion).",
+          "created_at": "2026-12-08T12:40:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -72214,6 +72271,331 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1589",
+      "title": "Dashboard refresh in one command: build both static pages and publish them each tick",
+      "short_title": "Dashboard refresh in one command: build both static pages and publish them each tick",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "700f832b-2a6f-492c-b5b7-3bed68287945",
+          "kind": "",
+          "text": "**2026-12-08** — Open design question for the owner before specing: ork cannot call the artifact MCP tools, which is how pages are published today. Options to ask via adj: ork writes the pages and a small publish list while the tick session publishes them with publish_files; or ork publishes over claude.ai's own API if one exists (check, do not read credentials); or serve live with ork dashboard on the host and drop the artifact. Ask Jon; do not decide.",
+          "created_at": "2026-12-08T12:45:59Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bc3c3c69-beb4-4d50-bf37-c65f85708f2b",
+          "kind": "",
+          "text": "**2026-12-08** — adj 1063 decided 2026-12-08: ork builds both pages and writes a publish list (artifact slugs, file paths, built time); the tick runs publish_files. Spec next.",
+          "created_at": "2026-12-08T12:46:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "61dcab0a-8264-416f-a2c0-93fe5db22657",
+          "kind": "",
+          "text": "**2026-12-08** — Owner decision 2026-12-08, adj 1072: slugs live in ork's registry (global dashboard_artifact via ork settings set, per-project report_artifact via ork projects set); ork dashboard publish builds both pages and writes publish.json (slug, index.html, path, build time).",
+          "created_at": "2026-12-08T13:09:42Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1590",
+      "title": "Sliver chain: code checks per sliver, one review and gate on the combined diff",
+      "short_title": "Sliver chain: code checks per sliver, one review and gate on the combined diff",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "948b1f5f-cd42-4b24-b5af-9007760116ca",
+          "kind": "",
+          "text": "**2026-12-08** — Owner decisions 2026-12-08: adj 1065 a failing combined gate runs one fix round on the whole branch then re-review and re-gate; adj 1066 batched mode is ON by default with an opt-out flag (supersedes 'opt-in first' in the Goal); adj 1067 ork differs from slicer's per-sliver review contract, record it in docs, and file a slicer item for the contract. Spec next.",
+          "created_at": "2026-12-08T12:52:16Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1591",
+      "title": "Slicer relay contract: allow one review and gate on a sliver chain's combined diff",
+      "short_title": "Slicer relay contract: allow one review and gate on a sliver chain's combined diff",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1592",
+      "title": "do not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt",
+      "short_title": "do not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1530",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d89219e0",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1593",
+      "title": "allow read-only Read/Grep of the brief's named Python reference paths (tests/test_ids.py, the Python unittest scanner) or name them in the sandbox permitted directories",
+      "short_title": "allow read-only Read/Grep of the brief's named Python reference paths (tests/test_ids.py, the Python unittest scanner) or name them in the sandbox permitted directories",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-39a61a96",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1594",
+      "title": "Autopilot: a daemon loop that lands, pushes, refills, specs ahead and resumes after usage stops (ork auto on|off|status)",
+      "short_title": "Autopilot: a daemon loop that lands, pushes, refills, specs ahead and resumes after usage stops (ork auto on|off|status)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "8e80decf-98d6-484e-bf8b-6d53573aa6a0",
+          "kind": "",
+          "text": "**2026-12-08** — Owner decisions 2026-12-08: adj 1068 scope start-land-refill; adj 1069 lives in the daemon; adj 1070 allowlist plus existing caps plus usage pause, no daily limit or quiet hours; adj 1071 file questions in adj and skip. Spec next; PROJECT.md line 151 needs updating when it lands.",
+          "created_at": "2026-12-08T13:02:47Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1595",
+      "title": "run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool",
+      "short_title": "run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1539",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1f476913",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1596",
+      "title": "Name a gate-FAIL escalation on the approval card",
+      "short_title": "Name a gate-FAIL escalation on the approval card",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1530",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261208-123517-c4f39c23-later-2",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1597",
+      "title": "Make gate-FAIL escalation hold for lineups outside the current matrix",
+      "short_title": "Make gate-FAIL escalation hold for lineups outside the current matrix",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1530",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261208-123517-c4f39c23-later-3",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

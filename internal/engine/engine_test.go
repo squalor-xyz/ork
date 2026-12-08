@@ -1407,7 +1407,7 @@ func TestGateFailIsNotedAndStartsAFixRound(t *testing.T) {
 	}
 }
 
-func TestGateFailsStillStopAtThree(t *testing.T) {
+func TestGateFailsStopAtTheSecondOnTheLastRow(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
 		if req.Role == RoleGate {
@@ -1417,13 +1417,16 @@ func TestGateFailsStillStopAtThree(t *testing.T) {
 	}
 	e := h.start()
 	rec := requireState(t, e, runrec.StateStopped)
-	if got, want := h.runner.roles(), []string{"implementer-1", "reviewer-1", "gate-1", "implementer-2", "gate-2", "implementer-3", "gate-3"}; !reflect.DeepEqual(got, want) {
+	if got, want := h.runner.roles(), []string{"implementer-1", "reviewer-1", "gate-1", "implementer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("role rounds %v, want %v", got, want)
 	}
-	if rec.Fails != 3 || !strings.Contains(rec.Reason, "3") || !strings.Contains(rec.Reason, "gate") {
+	if rec.Fails != 2 || !strings.Contains(rec.Reason, "failed its gate 2 times") {
 		t.Errorf("fails %d, reason %q", rec.Fails, rec.Reason)
 	}
-	if n := len(h.calls("slicer", "note")); n != 3 {
+	if rec.StoppedFrom != runrec.StateGate {
+		t.Errorf("stopped from %q, want the gate", rec.StoppedFrom)
+	}
+	if n := len(h.calls("slicer", "note")); n != 2 {
 		t.Errorf("%d notes, want one per FAIL", n)
 	}
 	end := h.calls("slicer", "relay-run", "end")
@@ -1433,7 +1436,7 @@ func TestGateFailsStillStopAtThree(t *testing.T) {
 }
 
 func TestTwoFailsThenPassIsNotAStop(t *testing.T) {
-	h := newHarness(t)
+	h := fallbackHarness(t, RoleImplementer)
 	h.runner.script = func(req Request, n int) (Result, error) {
 		if req.Role == RoleGate && req.Round < 3 {
 			return Result{Exit: ExitOK, Session: "sess-gate", Report: gateFail}, nil
@@ -1444,6 +1447,9 @@ func TestTwoFailsThenPassIsNotAStop(t *testing.T) {
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	if rec.Fails != 2 {
 		t.Errorf("fails %d", rec.Fails)
+	}
+	if third := implementerRequests(h)[2]; third.Round != 3 || third.Vendor != "claude" {
+		t.Errorf("implementer round %d on %s, want round 3 on claude", third.Round, third.Vendor)
 	}
 }
 

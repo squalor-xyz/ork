@@ -315,6 +315,8 @@ func lineup(l map[string][]runrec.LineupEntry, role string) (runrec.LineupEntry,
 // round sets it, so the chain restarts at the first entry (S255, *proposed*).
 // A gate that ork passed in code is no lineup row and is not walked (S1552,
 // *proposed*).
+// Two gate FAILs on one implementer row move the chain to the next cloud row
+// (S1530, adj 1058, adj 1059).
 func currentEntry(rec runrec.Record, role string) int {
 	entries := rec.Lineup[role]
 	cur := 0
@@ -335,6 +337,7 @@ func currentEntry(rec runrec.Record, role string) int {
 		}
 	}
 	exhausted := map[string]bool{}
+	gateFails := map[int]int{} // implementer row index to its gate FAILs
 	for _, record := range roles {
 		if record.Role != role {
 			continue
@@ -349,6 +352,11 @@ func currentEntry(rec runrec.Record, role string) int {
 				cur = j
 				if fallbackExit(ExitClass(record.Exit)) {
 					cur = nextEntry(entries, j, ExitClass(record.Exit))
+				} else if role == RoleImplementer && record.GateFail {
+					gateFails[j]++
+					if gateFails[j] == 2 {
+						cur = nextCloudEntry(entries, j)
+					}
 				}
 				matched = true
 				break

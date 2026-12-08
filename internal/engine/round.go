@@ -1724,13 +1724,24 @@ func withExitCause(msg string, class ExitClass, reason string, runErr error) str
 	return msg
 }
 
-// fallbackReasons preserves the exit and row identity of each failed attempt.
+// fallbackReasons preserves the exit and row identity of each failed attempt,
+// and names each round the gate failed (S1530).
 func fallbackReasons(rec runrec.Record, role string) string {
 	var reasons []string
 	for _, r := range rec.Roles {
-		if r.Role == role && (fallbackExit(ExitClass(r.Exit))) {
-			reasons = append(reasons, fmt.Sprintf("%s round %d (%s %s %s) exited %s", role, r.Round, r.Vendor, r.Model, r.Effort, r.Exit))
+		if r.Role != role {
+			continue
 		}
+		what := ""
+		switch {
+		case fallbackExit(ExitClass(r.Exit)):
+			what = "exited " + r.Exit
+		case r.GateFail:
+			what = "failed its gate"
+		default:
+			continue
+		}
+		reasons = append(reasons, fmt.Sprintf("%s round %d (%s %s %s) %s", role, r.Round, r.Vendor, r.Model, r.Effort, what))
 	}
 	return strings.Join(reasons, "; ")
 }

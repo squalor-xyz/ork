@@ -5,9 +5,7 @@
   "depends_note": null,
   "findings_note": "",
   "size": "M",
-  "flags": [
-    "needs-owner"
-  ],
+  "flags": [],
   "trees_note": "",
   "trees_plural": false,
   "boundary": "**Not in this slice:** a slicer matrix round field (adj 1062 option slicer-round); a `gate_fix_rows` project setting (option ork-setting); passing a fix-round gate in code; the matrix row and rule themselves, which the orchestrator adds after landing.",

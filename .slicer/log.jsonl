@@ -14669,6 +14669,9 @@
 {"when": "2026-12-08T12:33:22Z", "item": "S1539", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-08T12:33:23Z", "item": "S1568", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-08T12:33:23Z", "item": "S1586", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T12:35:29Z", "item": "S1530", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:26:42Z", "item": "S1530", "action": "note", "from": "", "to": "", "note": "Two gate FAILs on one implementer row now move the fix round", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:26:43Z", "item": "S1530", "action": "status", "from": "started", "to": "done", "note": "Two gate FAILs on one implementer row now move the fix round to the next cloud lineup row, the second FAIL on the last row stops the run in the gate, and the docs describe it; the full suite passes (6674 passed, 0 failed), and vet, gofmt, docscheck and slicer check are clean.", "by": "Jon Robbins"}
 {"when": "2026-12-08T12:35:58Z", "item": "S1587", "action": "add", "from": "", "to": "open", "note": "Usage efficiency audit: list every model call in ork and mark which can be code"}
 {"when": "2026-12-08T12:35:58Z", "item": "S1587", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T12:35:58Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Goal"}
@@ -14679,3 +14682,74 @@
 {"when": "2026-12-08T12:37:15Z", "item": "S1568", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-08T13:32:48Z", "item": "S1568", "action": "note", "from": "", "to": "", "note": "A landed run's role temp root and refs copies are removed on", "by": "Jon Robbins"}
 {"when": "2026-12-08T13:32:48Z", "item": "S1568", "action": "status", "from": "started", "to": "done", "note": "A landed run's role temp root and refs copies are removed on every Store.Prune pass, whatever keep and age say; its run directory and record stay until retention removes them (S1568, adj 1056).", "by": "Jon Robbins"}
+{"when": "2026-12-08T12:40:09Z", "item": "S1586", "action": "decide", "from": "", "to": "", "note": "adj 1062 rule-row, decided by Jon 2026-12-08 (session AskUse", "by": "Jon Robbins"}
+{"when": "2026-12-08T12:45:58Z", "item": "S1589", "action": "add", "from": "", "to": "open", "note": "Dashboard refresh in one command: build both static pages and publish them each tick"}
+{"when": "2026-12-08T12:45:58Z", "item": "S1589", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T12:45:58Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T12:45:59Z", "item": "S1589", "action": "note", "from": "", "to": "", "note": "Open design question for the owner before specing: ork canno", "by": "Jon Robbins"}
+{"when": "2026-12-08T12:46:29Z", "item": "S1589", "action": "note", "from": "", "to": "", "note": "adj 1063 decided 2026-12-08: ork builds both pages and write", "by": "Jon Robbins"}
+{"when": "2026-12-08T12:50:47Z", "item": "S1590", "action": "add", "from": "", "to": "open", "note": "Sliver chain: code checks per sliver, one review and gate on the combined diff"}
+{"when": "2026-12-08T12:50:47Z", "item": "S1590", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T12:50:47Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T12:50:51Z", "item": "S1590", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→2"}
+{"when": "2026-12-08T12:52:16Z", "item": "S1590", "action": "note", "from": "", "to": "", "note": "Owner decisions 2026-12-08: adj 1065 a failing combined gate", "by": "Jon Robbins"}
+{"when": "2026-12-08T12:52:17Z", "item": "S1591", "action": "add", "from": "", "to": "open", "note": "Slicer relay contract: allow one review and gate on a sliver chain's combined diff"}
+{"when": "2026-12-08T12:52:17Z", "item": "S1591", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T12:52:17Z", "item": "S1591", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T12:55:39Z", "item": "S1539", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T12:56:27Z", "item": "S1539", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:22:16Z", "item": "S1539", "action": "note", "from": "", "to": "", "note": "Added `pageTextAt` and the `dashboard-text-400` and `report-", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:22:16Z", "item": "S1539", "action": "status", "from": "started", "to": "done", "note": "Added `pageTextAt` and the `dashboard-text-400` and `report-text-400` UI-pass fixtures (400 px text render with estimated column widths, fit flags and a count line); all Check commands pass.", "by": "Jon Robbins"}
+{"when": "2026-12-08T12:55:50Z", "item": "S1592", "action": "add", "from": "", "to": "open", "note": "do not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt"}
+{"when": "2026-12-08T12:55:51Z", "item": "S1592", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:01:01Z", "item": "S1593", "action": "add", "from": "", "to": "open", "note": "allow read-only Read/Grep of the brief's named Python reference paths (tests/test_ids.py, the Python unittest scanner) or name them in the sandbox permitted directories"}
+{"when": "2026-12-08T13:01:02Z", "item": "S1593", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "add", "from": "", "to": "open", "note": "Autopilot: a daemon loop that lands, pushes, refills, specs ahead and resumes after usage stops (ork auto on|off|status)"}
+{"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "note", "from": "", "to": "", "note": "Owner decisions 2026-12-08: adj 1068 scope start-land-refill", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:05:01Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:05:01Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:05:01Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:05:01Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:05:02Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:05:02Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T13:05:02Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:05:10Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:06:00Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:06:01Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:06:01Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:06:01Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:06:02Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:06:02Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:06:44Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:06:45Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:06:45Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:06:45Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:06:46Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:06:46Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:07:59Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:07:59Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:07:59Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:07:59Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:08:00Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:08:00Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:09:42Z", "item": "S1589", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-08, adj 1072: slugs live in ork's reg", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:09:43Z", "item": "S1585", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-08, adj 1073: the tick prompt is stor", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:14:39Z", "item": "S1595", "action": "add", "from": "", "to": "open", "note": "run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool"}
+{"when": "2026-12-08T13:14:39Z", "item": "S1595", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:15:21Z", "item": "S1596", "action": "add", "from": "", "to": "open", "note": "Name a gate-FAIL escalation on the approval card"}
+{"when": "2026-12-08T13:15:22Z", "item": "S1596", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:15:22Z", "item": "S1596", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-08T13:15:23Z", "item": "S1597", "action": "add", "from": "", "to": "open", "note": "Make gate-FAIL escalation hold for lineups outside the current matrix"}
+{"when": "2026-12-08T13:15:23Z", "item": "S1597", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:15:24Z", "item": "S1597", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T13:17:08Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T13:17:08Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:17:09Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:17:09Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:17:09Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:17:09Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:17:10Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:17:14Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:17:22Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Check"}

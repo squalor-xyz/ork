@@ -1459,7 +1459,7 @@ func (e *Engine) gate(ctx context.Context) error {
 		return e.gatePassed(ctx, out.report, false)
 	}
 	// FAIL: record it on the item, then back to the implementer.
-	if err := e.run.Update(func(rr *runrec.Record) { rr.Fails++ }); err != nil {
+	if err := e.run.Update(func(rr *runrec.Record) { rr.Fails++; markGateFail(rr) }); err != nil {
 		return err
 	}
 	rec = e.run.Snapshot()
@@ -1468,8 +1468,10 @@ func (e *Engine) gate(ctx context.Context) error {
 		summary = out.triage.Fix
 	}
 	e.d.Slicer.Note(ctx, e.wr, rec.Worktree, rec.Item, "Review FAIL: "+failSummary(summary))
-	if rec.Fails >= 3 {
-		return e.stop(ctx, fmt.Sprintf("the slice failed its gate %d times", rec.Fails))
+	// Each implementer row gets two FAILs; the run stops when no row is left
+	// (S1530, adj 1058).
+	if currentEntry(rec, RoleImplementer) >= len(rec.Lineup[RoleImplementer]) {
+		return e.stop(ctx, fmt.Sprintf("the slice failed its gate %d times; no implementer row is left: %s", rec.Fails, fallbackReasons(rec, RoleImplementer)))
 	}
 	// Only the gate's fix findings go back; its owner and later findings
 	// were kept, or asked, when the report was read.
@@ -1481,6 +1483,18 @@ func (e *Engine) gate(ctx context.Context) error {
 		}
 	}
 	return e.bumpRound(ctx, runrec.Feedback{Kind: "fail", File: file})
+}
+
+// markGateFail sets GateFail on the implementer record whose diff the gate
+// judged: the last ok one of the current chain. A chain with none, as after a
+// resume into the checks, marks nothing (S1530, adj 1058).
+func markGateFail(rec *runrec.Record) {
+	for i := len(rec.Roles) - 1; i >= max(rec.ChainFrom, 0); i-- {
+		if r := &rec.Roles[i]; r.Role == RoleImplementer && r.Exit == string(ExitOK) {
+			r.GateFail = true
+			return
+		}
+	}
 }
 
 // gatePassed builds the approval card after a gate PASS, and approves the run
