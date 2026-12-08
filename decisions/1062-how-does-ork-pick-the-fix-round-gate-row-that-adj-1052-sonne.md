@@ -2,13 +2,17 @@
 {
   "id": 1062,
   "title": "How does ork pick the fix-round Gate row that adj 1052 (sonnet-low) calls for?",
-  "status": "open",
+  "status": "decided",
   "key": "relay.gate-fix-round-source",
   "tags": [
     "relay"
   ],
   "asked_by": "Claude",
+  "decided_by": "Jon",
+  "recorded_by": "Claude",
+  "via": "ork wave session 2026-12-08 AskUserQuestion",
   "created": "2026-12-08",
+  "decided_at": "2026-12-08",
   "context": "adj 1052 (decided 2026-12-08, sonnet-low): gates after a fix round run Claude sonnet low, with r38 (opus low) and r50 (gpt-6.1-sol medium) as fallback; a follow-up slice adds a fix-round Gate row and makes ork pick it. The matrix When fields (size, effort, importance, urgency, well-specified, split, sliver) have no round condition (slicer relay-roles add --help). ork already picks special rows by rule text: 'UI pass row (rNN)' and 'Spec check row (rNN)' (namedRowIDs, internal/slicercli/write.go), with project settings ui_pass_rows and spec_check_rows overriding them, and keeps those rows out of the reviewer and gate chains (plan building in internal/daemon/runs.go). A plain new Gate row without such a marker would join every gate chain today.",
   "options": [
     {
@@ -31,6 +35,8 @@
     "label": "rule-row",
     "reasoning": "It reuses ork's existing rule-named row mechanism, keeps the row out of first-round chains by construction, and needs no cross-repo work."
   },
+  "decision": "rule-row",
+  "rationale": "Jon chose the recommendation, rule row, in session 2026-12-08.",
   "refs": [
     "1052"
   ],
@@ -38,6 +44,10 @@
     {
       "date": "2026-12-08",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "decide"
     }
   ]
 }
