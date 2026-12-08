@@ -402,9 +402,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               under the current directory; a file with other
                               text is kept unless --force; needs no daemon
   ork api outline PATH [--match TEXT]... [--json]
-                              print a Go, Python or Markdown outline;
-                              repeat --match to keep items that match
-                              any TEXT; at most 150 lines; needs no daemon
+                              print a Go, JavaScript, Python or Markdown
+                              outline; repeat --match to keep items that
+                              match any TEXT; at most 150 lines; needs no
+                              daemon
   ork api sym NAME [PATH...] [--json]
                               print one definition, or the places a name
                               is defined; at most 150 lines; needs no

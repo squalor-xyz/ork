@@ -1730,6 +1730,11 @@ functions and classes, and the methods of a top-level class as `Class.name`.
 skips `.venv` and `venv`. Files resolution, `ork api changed` and `ork api
 refs` stay Go and Markdown only.
 
+*Proposed (S1538):* `ork api outline` also reads a JavaScript file: every named
+function, as `function NAME(` or a `var`, `let` or `const` set to a function or
+a braced arrow, at any depth. It is a line scanner in `internal/codemap`
+(`jsItems`); `ork api sym` and `ork api refs` do not read `.js`.
+
 *Proposed (S813):* `ork api refs NAME` prints where a Go identifier is used,
 as path:line with the enclosing function. It prints at most 150 lines and
 needs no daemon. Every role brief names it.

@@ -3581,6 +3581,11 @@ was already red.
   refs` stay Go and Markdown only. It is a line scanner in `internal/codemap`,
   not a Python parser, so ork adds no dependency.
 
+  *Proposed (S1538):* `ork api outline` also reads a JavaScript file: every named
+  function, as `function NAME(` or a `var`, `let` or `const` set to a function or
+  a braced arrow, at any depth. It is a line scanner in `internal/codemap`
+  (`jsItems`); `ork api sym` and `ork api refs` do not read `.js`.
+
   S826 (adj 862): the Helpers paragraph says the api commands read the current
   directory and take no `--root`, and that `--match` is for outline only. S1111 (adj 988):
   a Claude round whose run has a refs dir gets its path in

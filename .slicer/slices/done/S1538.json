@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: `ork api outline internal/relayreport/dashboard.js` exits 0 and lists the named functions of the dashboard script with their line ranges (for example `drawTrend` and `dayLabels`), and `--match` narrows the list as it does for a Go file; a `.txt` file is still refused, with the new text.\n\n- `go -C DIR test -run 'TestJSItemsOutlineShape|TestOutlineJSFile|TestOutlineOtherFile' ./internal/codemap` exits 0\n- `go -C DIR run ./cmd/ork api outline internal/relayreport/dashboard.js --match drawTrend` exits 0 and prints a line ending in `func  drawTrend`\n- `go test ./internal/codemap ./internal/cli` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0\n- `adj lint` exits 0"
+      "body": "Acceptance criteria:\n- Acceptance: `ork api outline internal/relayreport/dashboard.js` exits 0 and lists the named functions of the dashboard script with their line ranges (for example `drawTrend` and `dayLabels`), and `--match` narrows the list as it does for a Go file; a `.txt` file is still refused, with the new text.\n\nCommands:\n- `go -C DIR test -run 'TestJSItemsOutlineShape|TestOutlineJSFile|TestOutlineOtherFile' ./internal/codemap` exits 0\n- `go -C DIR run ./cmd/ork api outline internal/relayreport/dashboard.js --match drawTrend` exits 0 and prints a line ending in `func  drawTrend`\n- `go test ./internal/codemap ./internal/cli` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0\n- `adj lint` exits 0"
     },
     {
       "heading": "Git",
