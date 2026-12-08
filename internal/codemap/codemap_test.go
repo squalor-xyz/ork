@@ -320,6 +320,277 @@ func TestOutlineOtherFile(t *testing.T) {
 	}
 }
 
+// oneBlock is the one-file outline of path, which must succeed.
+func oneBlock(t *testing.T, root, path string, matches ...string) string {
+	t.Helper()
+	_, text, code := OutlineValue(root, path, matches...)
+	if code != 0 {
+		t.Fatalf("%s: code %d\n%s", path, code, text)
+	}
+	return text
+}
+
+// goFuncs is a Go source with n functions named prefix0 to prefixN-1.
+func goFuncs(prefix string, n int) string {
+	var b strings.Builder
+	b.WriteString("package p\n")
+	for i := 0; i < n; i++ {
+		b.WriteString("func " + prefix + itoa(i) + "() {}\n")
+	}
+	return b.String()
+}
+
+// encode is v as JSON.
+func encode(t *testing.T, v any) string {
+	t.Helper()
+	raw, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(raw)
+}
+
+func TestOutlineDirectoryListsEachFile(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "b.go"), "package p\nfunc B() {}\n")
+	writeFile(t, filepath.Join(root, "pkg", "a.go"), "package p\nfunc A() {}\n")
+	writeFile(t, filepath.Join(root, "pkg", "notes.txt"), "func N() {}\n")
+	writeFile(t, filepath.Join(root, "pkg", "sub", "c.go"), "package p\nfunc C() {}\n")
+	got, code := Outline(root, "pkg", "")
+	want := oneBlock(t, root, "pkg/a.go") + oneBlock(t, root, "pkg/b.go")
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestOutlineDirectoryReadsEachKind(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "a.js"), "function a() {}\n")
+	writeFile(t, filepath.Join(root, "pkg", "b.md"), "# B\n")
+	writeFile(t, filepath.Join(root, "pkg", "c.py"), "def c():\n    pass\n")
+	writeFile(t, filepath.Join(root, "pkg", "d.go"), "package p\nfunc D() {}\n")
+	got, code := Outline(root, "pkg", "")
+	want := oneBlock(t, root, "pkg/a.js") + oneBlock(t, root, "pkg/b.md") +
+		oneBlock(t, root, "pkg/c.py") + oneBlock(t, root, "pkg/d.go")
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestOutlineDirectorySkipsNonRegularEntries(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "root")
+	writeFile(t, filepath.Join(base, "out.go"), "package p\nfunc Outside() {}\n")
+	writeFile(t, filepath.Join(root, "pkg", "a.go"), "package p\nfunc A() {}\n")
+	writeFile(t, filepath.Join(root, "pkg", "dir.go", "c.go"), "package p\nfunc C() {}\n")
+	if err := os.Symlink(filepath.Join(base, "out.go"), filepath.Join(root, "pkg", "z.go")); err != nil {
+		t.Fatal(err)
+	}
+	got, code := Outline(root, "pkg", "")
+	want := oneBlock(t, root, "pkg/a.go")
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestOutlineDirectoryKeepsFileWithNoItem(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "a.go"), "package p\nconst C = 1\n")
+	got, code := Outline(root, "pkg", "")
+	const want = "pkg/a.go  2 lines\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestOutlineDirectoryShownPath(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "a.go"), "package p\nfunc A() {}\n")
+	v, got, code := OutlineValueShown(root, "/refs", "pkg")
+	_, want, _ := OutlineValueShown(root, "/refs", "pkg/a.go")
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+	if raw := encode(t, v); !strings.HasPrefix(raw, `{"dir":"/refs/pkg",`) {
+		t.Fatalf("value %s", raw)
+	}
+}
+
+func TestOutlineDirectoryMatch(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "a.go"), "package p\nfunc A() {}\nfunc Other() {}\n")
+	writeFile(t, filepath.Join(root, "pkg", "b.go"), "package p\nfunc B() {}\n")
+	_, got, code := OutlineValue(root, "pkg", "A")
+	want := oneBlock(t, root, "pkg/a.go", "A")
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+	v, got, code := OutlineValue(root, "pkg", "Nothing")
+	if code != 0 || got != "pkg  no item matches\n" {
+		t.Fatalf("code %d, text %q", code, got)
+	}
+	if raw := encode(t, v); raw != `{"dir":"pkg","files":[],"cut_files":0}` {
+		t.Fatalf("value %s", raw)
+	}
+}
+
+func TestOutlineDirectoryJSON(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "b.go"), "package p\nfunc B() {}\n")
+	writeFile(t, filepath.Join(root, "pkg", "a.go"), "package p\nfunc A() {}\n")
+	var files []string
+	for _, path := range []string{"pkg/a.go", "pkg/b.go"} {
+		v, text, code := OutlineValue(root, path)
+		if code != 0 {
+			t.Fatalf("%s: code %d\n%s", path, code, text)
+		}
+		files = append(files, encode(t, v))
+	}
+	v, text, code := OutlineValue(root, "pkg")
+	if code != 0 {
+		t.Fatalf("code %d\n%s", code, text)
+	}
+	want := `{"dir":"pkg","files":[` + strings.Join(files, ",") + `],"cut_files":0}`
+	if got := encode(t, v); got != want {
+		t.Fatalf("--- got\n%s\n--- want\n%s", got, want)
+	}
+}
+
+func TestOutlineDirectoryIsBounded(t *testing.T) {
+	root := t.TempDir()
+	for _, name := range []string{"a", "b", "c", "d", "e"} {
+		writeFile(t, filepath.Join(root, "pkg", name+".go"), goFuncs("F", 60))
+	}
+	v, got, code := OutlineValue(root, "pkg")
+	if code != 0 {
+		t.Fatalf("code %d\n%s", code, got)
+	}
+	if n := strings.Count(got, "\n"); n > 150 {
+		t.Fatalf("got %d lines, want at most 150", n)
+	}
+	want := oneBlock(t, root, "pkg/a.go") + oneBlock(t, root, "pkg/b.go") +
+		"cut: 3 files omitted; outline one file or narrow with --match TEXT\n"
+	if got != want {
+		t.Fatalf("--- got\n%s\n--- want\n%s", got, want)
+	}
+	if raw := encode(t, v); !strings.HasSuffix(raw, `],"cut_files":3}`) || strings.Count(raw, `"path":`) != 2 {
+		t.Fatalf("value %s", raw)
+	}
+}
+
+// The second block is added only while one line is left for the cut note.
+func TestOutlineDirectoryBoundKeepsRoomForNote(t *testing.T) {
+	for _, tc := range []struct {
+		label  string
+		second int // functions in b.go; a.go's block is 100 lines
+		lines  int
+		note   string
+	}{
+		{"fits with the note", 48, 150, "cut: 1 files omitted"},
+		{"no line for the note", 49, 101, "cut: 2 files omitted"},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "pkg", "a.go"), goFuncs("A", 99))
+			writeFile(t, filepath.Join(root, "pkg", "b.go"), goFuncs("B", tc.second))
+			writeFile(t, filepath.Join(root, "pkg", "c.go"), goFuncs("C", 1))
+			got, code := Outline(root, "pkg", "")
+			if code != 0 {
+				t.Fatalf("code %d\n%s", code, got)
+			}
+			if n := strings.Count(got, "\n"); n != tc.lines || !strings.Contains(got, tc.note) {
+				t.Fatalf("got %d lines, want %d with %q\n%s", n, tc.lines, tc.note, got)
+			}
+		})
+	}
+}
+
+// A first block that fills the bound gives up one line for the cut note
+// (adj 815); its JSON value stays the one-file value.
+func TestOutlineDirectoryFirstFileFillsBound(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "a.go"), goFuncs("A", 200))
+	alone, code := Outline(root, "pkg", "")
+	if want := oneBlock(t, root, "pkg/a.go"); code != 0 || alone != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, alone, want)
+	}
+	writeFile(t, filepath.Join(root, "pkg", "b.go"), goFuncs("B", 1))
+	v, got, code := OutlineValue(root, "pkg")
+	if code != 0 {
+		t.Fatalf("code %d\n%s", code, got)
+	}
+	const tail = "cut: 53 items omitted; narrow with --match TEXT\n" +
+		"cut: 1 files omitted; outline one file or narrow with --match TEXT\n"
+	if n := strings.Count(got, "\n"); n != 150 || !strings.HasSuffix(got, tail) {
+		t.Fatalf("got %d lines\n%s", n, got)
+	}
+	one, _, _ := OutlineValue(root, "pkg/a.go")
+	want := `{"dir":"pkg","files":[` + encode(t, one) + `],"cut_files":1}`
+	if raw := encode(t, v); raw != want {
+		t.Fatalf("--- got\n%s\n--- want\n%s", raw, want)
+	}
+}
+
+func TestOutlineDirectoryBrokenFile(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "a.go"), "package p\n\nfunc Ok() {}\n\nfunc Bad( {\n}\n")
+	writeFile(t, filepath.Join(root, "pkg", "b.go"), "package p\nfunc B() {}\n")
+	broken, brokenCode := Outline(root, "pkg/a.go", "")
+	if brokenCode != 1 {
+		t.Fatalf("fixture did not fail: code %d\n%s", brokenCode, broken)
+	}
+	v, got, code := OutlineValue(root, "pkg")
+	want := broken + oneBlock(t, root, "pkg/b.go")
+	if code != 1 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+	if v != nil {
+		t.Fatalf("value %v, want nil", v)
+	}
+}
+
+func TestOutlineDirectoryUnreadableFile(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "pkg", "a.go")
+	writeFile(t, path, "package p\nfunc A() {}\n")
+	if err := os.Chmod(path, 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.ReadFile(path); err == nil {
+		t.Skip("the file is still readable")
+	}
+	v, got, code := OutlineValue(root, "pkg", "A")
+	if code != 1 || !strings.Contains(got, "permission denied") || v != nil {
+		t.Fatalf("code %d, value %v, text %q", code, v, got)
+	}
+}
+
+func TestOutlineDirectoryUnlistable(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "pkg")
+	writeFile(t, filepath.Join(dir, "a.go"), "package p\nfunc A() {}\n")
+	if err := os.Chmod(dir, 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o755) })
+	if _, err := os.ReadDir(dir); err == nil {
+		t.Skip("the directory is still readable")
+	}
+	v, got, code := OutlineValue(root, "pkg")
+	if code != 1 || !strings.Contains(got, "permission denied") || v != nil {
+		t.Fatalf("code %d, value %v, text %q", code, v, got)
+	}
+}
+
+func TestOutlineEmptyDirectory(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "pkg", "notes.txt"), "hello\n")
+	got, code := Outline(root, "pkg", "")
+	if code != 2 || got != "pkg holds no .go, .js, .py or .md file\n" {
+		t.Fatalf("code %d, text %q", code, got)
+	}
+}
+
 func TestSymOneDefinition(t *testing.T) {
 	root := t.TempDir()
 	const src = "package p\n" +

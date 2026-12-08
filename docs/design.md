@@ -3610,6 +3610,14 @@ was already red.
   a braced arrow, at any depth. It is a line scanner in `internal/codemap`
   (`jsItems`); `ork api sym` and `ork api refs` do not read `.js`.
 
+  *Proposed (S1610):* `ork api outline DIR` prints the outline of each Go,
+  JavaScript, Python or Markdown file directly in DIR, in name order, with
+  `--match` applied to each; a file with no kept item is left out. The whole
+  text is at most 150 lines, whole files are left out past that, and `--json`
+  gives `dir`, `files` and `cut_files`. When the first file alone fills all 150
+  lines and more files follow, its text is one line shorter so the cut note
+  fits (`internal/codemap/codemap.go`, `outlineDir`).
+
   S826 (adj 862): the Helpers paragraph says the api commands read the current
   directory and take no `--root`, and that `--match` is for outline only. S1111 (adj 988):
   a Claude round whose run has a refs dir gets its path in

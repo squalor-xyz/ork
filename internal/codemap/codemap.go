@@ -43,7 +43,8 @@ var skippedDirs = map[string]bool{
 // top-level types and functions. A .py file lists top-level functions and
 // classes and the methods of top-level classes (S969). A .js file lists named
 // functions at any depth (S1538). A .md file lists ATX headings. match keeps
-// items whose name contains it, case-sensitive; an empty match keeps all.
+// items whose name contains it, case-sensitive; an empty match keeps all. A
+// directory outlines each such file directly in it (S1610).
 func Outline(root, path, match string) (string, int) {
 	_, text, code := OutlineValue(root, path, match)
 	return text, code
@@ -69,7 +70,8 @@ func shownPath(shown, rel string) string {
 
 // OutlineValueShown is OutlineValue with the printed path joined onto shown
 // when shown is not empty; ork api passes the refs dir, so a file under it
-// prints as an absolute path (S1111, adj 1023).
+// prints as an absolute path (S1111, adj 1023). A directory outlines each file
+// in it (S1610).
 func OutlineValueShown(root, shown, path string, matches ...string) (any, string, int) {
 	abs, rel, code, msg := locate(root, path)
 	if code != 0 {
@@ -80,12 +82,38 @@ func OutlineValueShown(root, shown, path string, matches ...string) (any, string
 	if err != nil {
 		return nil, err.Error() + "\n", 1
 	}
-	if !info.Mode().IsRegular() || (ext(abs) != ".go" && ext(abs) != ".js" && ext(abs) != ".py" && ext(abs) != ".md") {
+	if info.IsDir() {
+		return outlineDir(abs, rel, matches)
+	}
+	if !info.Mode().IsRegular() || !outlines(abs) {
 		return nil, "outline reads a .go, .js, .py or .md file\n", 2
 	}
-	src, err := os.ReadFile(abs)
+	doc, text, code, err := outlineFile(abs, rel, matches, maxLines)
 	if err != nil {
 		return nil, err.Error() + "\n", 1
+	}
+	if code != 0 {
+		return nil, text, code
+	}
+	return doc, text, 0
+}
+
+// outlines reports whether outline reads a file with this name.
+func outlines(path string) bool {
+	switch ext(path) {
+	case ".go", ".js", ".py", ".md":
+		return true
+	}
+	return false
+}
+
+// outlineFile is the outline of one regular file, printed as rel, in at most
+// limit lines. The error is a failed read; a parse error is in the text, with
+// exit code 1.
+func outlineFile(abs, rel string, matches []string, limit int) (outlineDoc, string, int, error) {
+	src, err := os.ReadFile(abs)
+	if err != nil {
+		return outlineDoc{}, "", 0, err
 	}
 	items, errText := itemsOf(abs, src)
 	var texts []string
@@ -106,11 +134,77 @@ func OutlineValueShown(root, shown, path string, matches ...string) (any, string
 		}
 		items = kept
 	}
-	text, doc, code := renderOutline(rel, lineCount(string(src)), items, errText)
-	if code != 0 {
-		return nil, text, code
+	text, doc, code := renderOutline(rel, lineCount(string(src)), items, errText, limit)
+	return doc, text, code, nil
+}
+
+// outlineDir joins the outlines of the files directly in abs, in name order,
+// leaving out whole files past maxLines (S1610). A symlink is not a regular
+// file, so it is not read. With a match, a file with no kept item is left out.
+func outlineDir(abs, rel string, matches []string) (any, string, int) {
+	entries, err := os.ReadDir(abs)
+	if err != nil {
+		return nil, err.Error() + "\n", 1
 	}
-	return doc, text, 0
+	matched := slices.ContainsFunc(matches, func(m string) bool { return m != "" })
+	type block struct {
+		abs, rel, text string
+		doc            outlineDoc
+		code           int
+	}
+	var blocks []block
+	found := false
+	for _, e := range entries {
+		if !e.Type().IsRegular() || !outlines(e.Name()) {
+			continue
+		}
+		found = true
+		b := block{abs: filepath.Join(abs, e.Name()), rel: filepath.ToSlash(filepath.Join(rel, e.Name()))}
+		b.doc, b.text, b.code, err = outlineFile(b.abs, b.rel, matches, maxLines)
+		if err != nil {
+			return nil, err.Error() + "\n", 1
+		}
+		if matched && len(b.doc.Items) == 0 {
+			continue
+		}
+		blocks = append(blocks, b)
+	}
+	if !found {
+		return nil, rel + " holds no .go, .js, .py or .md file\n", 2
+	}
+	doc := outlineDirDoc{Dir: rel, Files: []outlineDoc{}}
+	if len(blocks) == 0 {
+		return doc, rel + "  no item matches\n", 0
+	}
+	var text strings.Builder
+	lines, code := 0, 0
+	for i, b := range blocks {
+		n := strings.Count(b.text, "\n")
+		if i > 0 && lines+n+1 > maxLines {
+			doc.CutFiles = len(blocks) - i
+			break
+		}
+		// The first block is always added. When it fills the bound and more
+		// files follow, its text gives up one line to the cut note (adj 815).
+		if i == 0 && len(blocks) > 1 && n+1 > maxLines {
+			_, b.text, _, err = outlineFile(b.abs, b.rel, matches, maxLines-1)
+			if err != nil {
+				return nil, err.Error() + "\n", 1
+			}
+			n = strings.Count(b.text, "\n")
+		}
+		text.WriteString(b.text)
+		lines += n
+		code = max(code, b.code)
+		doc.Files = append(doc.Files, b.doc)
+	}
+	if doc.CutFiles > 0 {
+		fmt.Fprintf(&text, "cut: %d files omitted; outline one file or narrow with --match TEXT\n", doc.CutFiles)
+	}
+	if code != 0 {
+		return nil, text.String(), code
+	}
+	return doc, text.String(), 0
 }
 
 // filesLine and lineAnchor are copies of filesLine in internal/engine/specdraft.go
@@ -923,6 +1017,13 @@ type outlineDoc struct {
 	Lines int       `json:"lines"`
 	Items []itemDoc `json:"items"`
 	Cut   int       `json:"cut"`
+}
+
+// outlineDirDoc is the outline of a directory (S1610).
+type outlineDirDoc struct {
+	Dir      string       `json:"dir"`
+	Files    []outlineDoc `json:"files"`
+	CutFiles int          `json:"cut_files"`
 }
 
 type itemDoc struct {
@@ -1798,20 +1899,20 @@ func atx(line string) (int, string, bool) {
 	return level, text, true
 }
 
-func renderOutline(rel string, nlines int, items []item, errText string) (string, outlineDoc, int) {
+func renderOutline(rel string, nlines int, items []item, errText string, limit int) (string, outlineDoc, int) {
 	code := 0
 	if errText != "" {
 		code = 1
 	}
 	shown := items
 	cut := 0
-	room := maxLines - 1
+	room := limit - 1
 	if errText != "" {
 		room--
 	}
 	if len(shown) > room {
 		if errText == "" {
-			room = maxLines - 2
+			room = limit - 2
 		}
 		if len(shown) > room {
 			cut = len(shown) - room
