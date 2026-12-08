@@ -14699,3 +14699,39 @@
 {"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "Goal"}
 {"when": "2026-12-08T13:02:47Z", "item": "S1594", "action": "note", "from": "", "to": "", "note": "Owner decisions 2026-12-08: adj 1068 scope start-land-refill", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:05:01Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:05:01Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:05:01Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:05:01Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:05:02Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:05:02Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T13:05:02Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:05:10Z", "item": "S1590", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:06:00Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:06:01Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:06:01Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:06:01Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:06:02Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:06:02Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:06:44Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:06:45Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:06:45Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:06:45Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:06:46Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:06:46Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:07:59Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:07:59Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:07:59Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:07:59Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:08:00Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:08:00Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:09:42Z", "item": "S1589", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-08, adj 1072: slugs live in ork's reg", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:09:43Z", "item": "S1585", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-08, adj 1073: the tick prompt is stor", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:14:39Z", "item": "S1595", "action": "add", "from": "", "to": "open", "note": "run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool"}
+{"when": "2026-12-08T13:14:39Z", "item": "S1595", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:15:21Z", "item": "S1596", "action": "add", "from": "", "to": "open", "note": "Name a gate-FAIL escalation on the approval card"}
+{"when": "2026-12-08T13:15:22Z", "item": "S1596", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:15:22Z", "item": "S1596", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-08T13:15:23Z", "item": "S1597", "action": "add", "from": "", "to": "open", "note": "Make gate-FAIL escalation hold for lineups outside the current matrix"}
+{"when": "2026-12-08T13:15:23Z", "item": "S1597", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:15:24Z", "item": "S1597", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
