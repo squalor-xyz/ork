@@ -1,0 +1,39 @@
+{
+  "id": "S1568",
+  "title": "Remove a finished run's role temp directories before its record is pruned",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261207-230544-a8088585 for S1505 (discovered from S1505):\n\nRemove a finished run's role temp directories before its record is pruned\nThe temp root, including the refs copies, goes only in `Prune` (`internal/runrec/store.go:236`). With 8-day retention and about 38 landings a day, roughly 300 runs keep theirs instead of 100. The dashboard needs only the records. Disk use was not measured.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

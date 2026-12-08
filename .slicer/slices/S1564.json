@@ -1,0 +1,39 @@
+{
+  "id": "S1564",
+  "title": "allow the brief's own check line to run for roles, or give the three parts in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-230544-a8088585, project ork, item S1505:\n\nallow the brief's own check line to run for roles, or give the three parts in the brief\n\nEvidence: the quoted `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` line was denied although the allowlist names it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
