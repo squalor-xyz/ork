@@ -1,0 +1,43 @@
+{
+  "id": "S1594",
+  "title": "Autopilot: a daemon loop that lands, pushes, refills, specs ahead and resumes after usage stops (ork auto on|off|status)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Make ork closed-loop (owner request 2026-12-08). A loop in the daemon, switched by 'ork auto on|off|status', runs a pass on a timer: land runs that pass and push main, commit tracking, start runs from 'ork wave suggest' within the caps, run 'ork wave spec-ahead' when fewer than 8 slices are ready, resume a vendor when its out mark expires, retry infra errors, restart a stale idle daemon, rebuild the dashboards (S1589), and save the handoff snapshot (S1585). It files owner questions in adj, skips the held slice and continues; it never decides one. Limits: a project allowlist, and the existing caps plus an automatic pause on usage stops that resumes when the mark expires. Supersedes PROJECT.md 'No unattended runs' (adj 1068). Spec and split into slices after S1585, S1587 and S1589 land."
+    }
+  ],
+  "notes": []
+}
