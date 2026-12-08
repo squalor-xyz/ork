@@ -22,6 +22,9 @@ const (
 	barPlotTop  = 8
 	barAxisH    = 30 // room under the plot for the day labels
 	barHeadroom = 4  // kept free under barPlotTop, so the peak bar's total fits
+
+	barPhoneCharW = 12 // units a character at the phone rule's 22px, as drawTimeline in dashboard.js says
+	barPhoneGap   = 96 // between the x of two day labels a phone shows
 )
 
 // barSeries is one stacked series of a barChart: one count, 0 or more, for
@@ -54,7 +57,10 @@ type barChart struct {
 // place. SLOT is the category, or the MM-DD of the day. Every category is
 // written under the plot; of the days, the first, the last and each Monday 3 or
 // more days from another label are. The page CSS sizes the text. Every caller
-// string is escaped.
+// string is escaped. A text that would collide only at a phone's larger text
+// has the class opt, which the phone rule hides (S1537): a total wider than its
+// slot, and a Monday label less than barPhoneGap from the day label a phone
+// shows before it or from the x of the last day.
 func (c barChart) SVG() template.HTML {
 	height := cmp.Or(c.Height, barChartH)
 	bottom := height - barAxisH
@@ -75,15 +81,18 @@ func (c barChart) SVG() template.HTML {
 		peak = max(peak, total)
 	}
 	var b strings.Builder
-	text := func(x, y float64, anchor, s string) {
-		fmt.Fprintf(&b, `<text x="%s" y="%s" text-anchor="%s">%s</text>`, barUnits(x), barUnits(y), anchor, template.HTMLEscapeString(s))
+	text := func(class string, x, y float64, anchor, s string) {
+		if class != "" {
+			class = ` class="` + class + `"`
+		}
+		fmt.Fprintf(&b, `<text%s x="%s" y="%s" text-anchor="%s">%s</text>`, class, barUnits(x), barUnits(y), anchor, template.HTMLEscapeString(s))
 	}
 	fmt.Fprintf(&b, `<svg id="%s" viewBox="0 0 %d %d" role="img" aria-label="%s">`, template.HTMLEscapeString(c.ID), barChartW, height, template.HTMLEscapeString(c.Label))
 	fmt.Fprintf(&b, `<line class="axis" x1="%d" y1="%d" x2="%d" y2="%d"></line>`, barPlotLeft, bottom, barChartW, bottom)
 	fmt.Fprintf(&b, `<line class="axis" x1="%d" y1="%d" x2="%d" y2="%d"></line>`, barPlotLeft, barPlotTop, barPlotLeft, bottom)
-	text(barPlotLeft-4, float64(bottom), "end", "0")
+	text("", barPlotLeft-4, float64(bottom), "end", "0")
 	if peak > 0 {
-		text(barPlotLeft-4, barPlotTop+8, "end", barAxisCount(peak))
+		text("", barPlotLeft-4, barPlotTop+8, "end", barAxisCount(peak))
 	}
 	for i, slot := range slots {
 		x := barPlotLeft + float64(i)*step
@@ -104,26 +113,38 @@ func (c barChart) SVG() template.HTML {
 				s.Fill, barUnits(x+(step-width)/2), barUnits(y), barUnits(width), barUnits(h), template.HTMLEscapeString(title))
 		}
 		if total > 0 {
-			text(x+step/2, y-3, "middle", strconv.Itoa(total)+c.Suffix)
+			label, class := strconv.Itoa(total)+c.Suffix, ""
+			if float64(len(label))*barPhoneCharW > step {
+				class = "opt"
+			}
+			text(class, x+step/2, y-3, "middle", label)
 		}
 	}
-	// Mondays are 7 days apart, so only the first and last day can be too
-	// close to one.
+	// Mondays are 7 days apart, so on a wide screen only the first and last
+	// day can be too close to one.
 	last := len(slots) - 1
+	lastX := barPlotLeft + float64(last)*step
+	phoneX := float64(barPlotLeft) // x of the last day label a phone shows
 	for i, slot := range slots {
 		x, y := barPlotLeft+float64(i)*step, float64(height-4)
 		if len(c.Categories) > 0 {
-			text(x+step/2, y, "middle", slot)
+			text("", x+step/2, y, "middle", slot)
 			continue
 		}
 		at, err := time.Parse(time.DateOnly, c.Days[i])
 		switch {
 		case i == 0:
-			text(x, y, "start", slot)
+			text("", x, y, "start", slot)
 		case i == last:
-			text(x+step, y, "end", slot)
+			text("", x+step, y, "end", slot)
 		case err == nil && at.Weekday() == time.Monday && i > 2 && last-i > 2:
-			text(x+step/2, y, "middle", slot)
+			mid, class := x+step/2, ""
+			if mid-phoneX < barPhoneGap || lastX-mid < barPhoneGap {
+				class = "opt"
+			} else {
+				phoneX = mid
+			}
+			text(class, mid, y, "middle", slot)
 		}
 	}
 	b.WriteString("</svg>")

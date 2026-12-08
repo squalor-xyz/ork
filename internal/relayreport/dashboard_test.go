@@ -2915,7 +2915,7 @@ func TestDashboardScriptNarrowLabels(t *testing.T) {
 		}
 	}
 	days := scriptBlock(t, "function dayLabels(", "\n  }\n")
-	for _, want := range []string{"var gap = narrow() ? 84 : 48;", "x - lastX >= gap && endX - x >= gap"} {
+	for _, want := range []string{"var gap = narrow() ? 96 : 48;", "x - lastX >= gap && endX - x >= gap"} {
 		if !strings.Contains(days, want) {
 			t.Errorf("dayLabels lacks %q", want)
 		}

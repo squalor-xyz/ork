@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1583 items · — 362 · done 862 · retired 359
+1583 items · — 361 · done 863 · retired 359
 
 ## v1.4
 
@@ -534,7 +534,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 480 | [S1534](slices/S1534.md) | A spec-writer role (opus medium) (adj 1044) |  | - |  |  | — |
 | 481 | [S1535](slices/S1535.md) | A live matrix default (adj 1045) |  | - |  |  | — |
 | 482 | [S1536](slices/S1536.md) | Fit the day table and the Role column of the dashboard on a phone | S | 1 |  | discovered from S1500 | done |
-| 483 | [S1537](slices/S1537.md) | Thin out chart labels on a phone so 22-unit text does not overlap | S | 2 |  | discovered from S1500 | — |
+| 483 | [S1537](slices/S1537.md) | Thin out chart labels on a phone so 22-unit text does not overlap | S | 2 |  | discovered from S1500 | done |
 | 484 | [S1538](slices/S1538.md) | let `ork api outline` read .js files (adj 1038) | S | 2 |  |  | — |
 | 485 | [S1539](slices/S1539.md) | let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout (adj 1039) |  | - |  |  | — |
 | 486 | [S1540](slices/S1540.md) | let `ork api outline` read .js files, since specs cite functions in dashboard.js |  | - |  | discovered from S1500 | — |

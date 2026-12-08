@@ -542,12 +542,14 @@
   function narrow() { return Boolean(phone && phone.matches); }
 
   // dayLabels marks the first day, the last day and the first day (Monday) of
-  // each week, leaving out a week label too close to another label to read.
+  // each week, leaving out a week label too close to another label to read. On
+  // a phone a 5-character label is about 60 units at 22px, so a centred Monday
+  // label needs 90 - step/2 from an edge label (S1537).
   function dayLabels(svg, days, step, y) {
     var last = days.length - 1;
     var lastX = -Infinity;
     var endX = plotLeft + last * step;
-    var gap = narrow() ? 84 : 48;
+    var gap = narrow() ? 96 : 48;
     days.forEach(function (d, i) {
       var x = plotLeft + i * step;
       var monday = new Date(Date.parse(d + "T00:00:00Z")).getUTCDay() === 1;

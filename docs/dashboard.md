@@ -221,7 +221,9 @@ columns are 80 px wide (S1536). A chart label at a chart's edge draws into the
 padding instead of being cut, and the script places its run timeline and day
 labels for the larger text, drawing again when the width crosses
 600 px. The day labels of the 7-day grid drop the weekday there, so the date
-fits its margin (*proposed*, S1505).
+fits its margin (*proposed*, S1505). A static chart hides a bar total wider than
+its day or category slot and a week label too close to another label there
+(S1537).
 
 ### Drill-down
 

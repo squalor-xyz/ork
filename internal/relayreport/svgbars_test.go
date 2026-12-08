@@ -20,10 +20,19 @@ func barRects(svg string) []string {
 	return rects
 }
 
-// barTexts returns each text of svg as "x y anchor TEXT".
+// barTexts returns each text of svg that has no class as "x y anchor TEXT".
 func barTexts(svg string) []string {
 	var texts []string
 	for _, m := range regexp.MustCompile(`<text x="([^"]*)" y="([^"]*)" text-anchor="([^"]*)">([^<]*)</text>`).FindAllStringSubmatch(svg, -1) {
+		texts = append(texts, strings.Join(m[1:], " "))
+	}
+	return texts
+}
+
+// barOptTexts returns each text of svg that a phone hides as "x y anchor TEXT".
+func barOptTexts(svg string) []string {
+	var texts []string
+	for _, m := range regexp.MustCompile(`<text class="opt" x="([^"]*)" y="([^"]*)" text-anchor="([^"]*)">([^<]*)</text>`).FindAllStringSubmatch(svg, -1) {
 		texts = append(texts, strings.Join(m[1:], " "))
 	}
 	return texts
@@ -143,6 +152,104 @@ func TestBarChartLabels(t *testing.T) {
 	// One day is labeled once.
 	if got, want := barTexts(string(barChart{Days: []string{"2026-12-07"}}.SVG())), []string{"44 120 end 0", "48 146 start 12-07"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("one day: texts = %q, want %q", got, want)
+	}
+}
+
+// barHundreds is a chart of n days from 2026-12-04, each with the value v.
+func barHundreds(t *testing.T, n, v int, suffix string) string {
+	t.Helper()
+	values := make([]int, n)
+	for i := range values {
+		values[i] = v
+	}
+	return string(barChart{Days: barDays(t, "2026-12-04", n), Series: []barSeries{{Name: "runs", Values: values}}, Suffix: suffix}.SVG())
+}
+
+// barTotals counts the texts that are the total text over a bar.
+func barTotals(texts []string, total string) int {
+	n := 0
+	for _, text := range texts {
+		if strings.HasSuffix(text, " middle "+total) {
+			n++
+		}
+	}
+	return n
+}
+
+func TestBarChartPhoneTotals(t *testing.T) {
+	// 30 slots of 22.4 units: "100" needs 36 on a phone.
+	svg := barHundreds(t, 30, 100, "")
+	if got := barTotals(barOptTexts(svg), "100"); got != 30 {
+		t.Errorf("30 days: %d totals are opt, want 30", got)
+	}
+	if got := barTotals(barTexts(svg), "100"); got != 0 {
+		t.Errorf("30 days: %d totals have no class, want 0", got)
+	}
+	// 14 slots of 48 units hold it.
+	svg = barHundreds(t, 14, 100, "")
+	if got := barTotals(barTexts(svg), "100"); got != 14 {
+		t.Errorf("14 days: %d totals have no class, want 14", got)
+	}
+	if got := barOptTexts(svg); len(got) != 0 {
+		t.Errorf("14 days: opt texts = %q, want none", got)
+	}
+}
+
+func TestBarChartPhoneTotalWidth(t *testing.T) {
+	// 28 slots of 24 units: "10" is exactly as wide, so it stays.
+	if got := barTotals(barTexts(barHundreds(t, 28, 10, "")), "10"); got != 28 {
+		t.Errorf("a total as wide as its slot: %d shown, want 28", got)
+	}
+	// The suffix counts: "10%" is 36 units and no longer fits.
+	if got := barTotals(barOptTexts(barHundreds(t, 28, 10, "%")), "10%"); got != 28 {
+		t.Errorf("a total with a suffix: %d opt, want 28", got)
+	}
+}
+
+func TestBarChartPhoneDayLabels(t *testing.T) {
+	// A Friday: Mondays in slots 3, 10, 17 and 24, slots of 22.4 units. Slot 3
+	// is too close to the first label for a phone.
+	svg := string(barChart{Days: barDays(t, "2026-12-04", 30)}.SVG())
+	if got, want := barTexts(svg), []string{
+		"44 120 end 0",
+		"48 146 start 12-04",
+		"283.2 146 middle 12-14",
+		"440 146 middle 12-21",
+		"596.8 146 middle 12-28",
+		"720 146 end 01-02",
+	}; !reflect.DeepEqual(got, want) {
+		t.Errorf("texts = %q, want %q", got, want)
+	}
+	if got, want := barOptTexts(svg), []string{"126.4 146 middle 12-07"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("opt texts = %q, want %q", got, want)
+	}
+}
+
+func TestBarChartPhoneWeekSpacing(t *testing.T) {
+	// 70 slots of 9.6 units put Mondays 67.2 apart, so a phone shows every
+	// other one. The last Monday is clear of the one before it, but 24 units
+	// from the last day.
+	svg := string(barChart{Days: barDays(t, "2026-12-04", 70)}.SVG())
+	if got, want := barTexts(svg), []string{
+		"44 120 end 0",
+		"48 146 start 12-04",
+		"148.8 146 middle 12-14",
+		"283.2 146 middle 12-28",
+		"417.6 146 middle 01-11",
+		"552 146 middle 01-25",
+		"720 146 end 02-11",
+	}; !reflect.DeepEqual(got, want) {
+		t.Errorf("texts = %q, want %q", got, want)
+	}
+	if got, want := barOptTexts(svg), []string{
+		"81.6 146 middle 12-07",
+		"216 146 middle 12-21",
+		"350.4 146 middle 01-04",
+		"484.8 146 middle 01-18",
+		"619.2 146 middle 02-01",
+		"686.4 146 middle 02-08",
+	}; !reflect.DeepEqual(got, want) {
+		t.Errorf("opt texts = %q, want %q", got, want)
 	}
 }
 
