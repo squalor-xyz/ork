@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": ""
+      "body": "adj 1039 (decided file, 2026-12-07): the UI pass of S1500 (run ork-20261207-191702-a540c5c9) could judge the 400 px phone layout only by arithmetic, because the `dashboard-html` and `report-html` render fixtures write HTML source. S1536 shows the faults such a pass should catch: cells that break inside a word at 400 px.\n\nToday: adj 977 (`ui.pass-dashboard-render`, decided text, 2026-12-06) chose a text render over a headless-browser screenshot, and S1284 built it as `pageText` in `internal/cli/pagetext_test.go` (the `dashboard-text` fixture); it has no width. Go's standard library has no HTML layout engine, and no headless browser (chromium, google-chrome, firefox) is on PATH on this host (checked 2026-12-07).\n\nNot specced yet: adj 1057 (`ui.pass-html-width-render`) asks the owner how to render at a width: a width mode in ork's text render (recommended), a FLOSS headless browser the host provides, or drop. Files, Failing tests, Implement and Check follow once it is decided."
     },
     {
       "heading": "Files",

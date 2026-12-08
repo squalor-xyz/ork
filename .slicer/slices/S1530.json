@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": ""
+      "body": "adj 1040 (decided file, from Jon's role-matrix review of 2026-12-07; rule u8 of `ork roles matrix ork`): a sliver, split part or whole slice that fails its gate twice moves up its ladder, never down.\n\nVerified on main, 2026-12-07: a gate FAIL does not advance the chain today. `currentEntry` (`internal/engine/engine.go`) walks the role's records and moves to the next lineup row only when a record's exit is a `fallbackExit` (`internal/engine/ledger.go`: rate_limited, out_of_credits or error); `nextEntry` also skips the rest of a vendor that is out of credits. A gate FAIL is a gate round that exits ok with verdict FAIL: the gate step in `internal/engine/states.go` (after `e.runRound` for `RoleGate`) adds one to `rec.Fails`, notes \"Review FAIL\", stops the run when `rec.Fails >= 3` and otherwise calls `bumpRound` with a fail feedback. The implementer records of those rounds exit ok, so `currentEntry(rec, RoleImplementer)` keeps the same row for every fix round. A resume resets `Fails` to 0 and sets `ChainFrom` (adj 482, `internal/engine/resume.go`).\n\nNot specced yet: two owner calls are open. adj 1058 (`engine.gate-fail-escalation-limit`) asks when a run stops once FAILs escalate, since the stop at the third FAIL would give the escalated row one round. adj 1059 (`engine.gate-fail-escalation-ladder`) asks which row an escalation moves to, since the u8 sentence (codex-local -> haiku -> terra -> sonnet) and the row notes and lineup order (terra or codex-local -> haiku -> sonnet) differ. Files, Failing tests, Implement and Check follow once both are decided."
     },
     {
       "heading": "Files",
