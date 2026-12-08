@@ -1200,7 +1200,7 @@ over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing
 and one held slice. *Proposed (S1101):* both are built by `ork dashboard` from
 a fixed daemon status, and the `dashboard-help` fixture is
-`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status.
+`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status. To show a phone layout, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures render the static dashboard page and the relay report page as text at 400 px: they drop the columns the phone rules hide, put a `[width 400 px: ...]` line of estimated column widths above each table, flag each cell whose longest word (or whole text, for a nowrap cell) is wider than its column with a `[breaks: ...]` or `[overflows: ...]` line, and end with a count; the widths are an estimate at 6.5 px per character, not a layout.
 
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
