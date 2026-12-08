@@ -14759,3 +14759,8 @@
 {"when": "2026-12-08T13:40:40Z", "item": "S1586", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-08T13:58:37Z", "item": "S1586", "action": "note", "from": "", "to": "", "note": "A gate after a fix round now runs on the rows that `Fix-roun", "by": "Jon Robbins"}
 {"when": "2026-12-08T13:58:37Z", "item": "S1586", "action": "status", "from": "started", "to": "done", "note": "A gate after a fix round now runs on the rows that `Fix-round gate row (rNN)` rules name and then on the Gate rows, and a reviewer override drops those rows; vet, gofmt and 6696 tests pass, and ork's own matrix row and rule are still to be added after landing.", "by": "Jon Robbins"}
+{"when": "2026-12-08T13:39:02Z", "item": "S1598", "action": "add", "from": "", "to": "open", "note": "show Finding lines for a slice that also has a question"}
+{"when": "2026-12-08T13:39:03Z", "item": "S1598", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T13:39:16Z", "item": "S1586", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:52:25Z", "item": "S1599", "action": "add", "from": "", "to": "open", "note": "list a quote-free form of the combined check in the implementer brief, or drop it"}
+{"when": "2026-12-08T13:52:26Z", "item": "S1599", "action": "promote", "from": "", "to": "", "note": ""}
