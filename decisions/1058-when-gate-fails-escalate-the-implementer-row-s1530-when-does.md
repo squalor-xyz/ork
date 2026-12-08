@@ -2,13 +2,17 @@
 {
   "id": 1058,
   "title": "When gate FAILs escalate the implementer row (S1530), when does a run stop?",
-  "status": "open",
+  "status": "decided",
   "key": "engine.gate-fail-escalation-limit",
   "tags": [
     "engine"
   ],
   "asked_by": "claude",
+  "decided_by": "Jon",
+  "recorded_by": "Claude",
+  "via": "ork wave session 2026-12-08 AskUserQuestion",
   "created": "2026-12-07",
+  "decided_at": "2026-12-08",
   "context": "adj 1040 (rule u8): a sliver, split part or whole slice that fails its gate twice moves up its ladder. Checked on main 2026-12-07: a gate FAIL does not advance the chain today. currentEntry (internal/engine/engine.go) moves to the next lineup row only for a fallbackExit exit (rate_limited, out_of_credits, error; internal/engine/ledger.go), and a FAIL is a gate round that exits ok with verdict FAIL. The gate step in internal/engine/states.go counts it in rec.Fails and stops the run at rec.Fails >= 3 ('the slice failed its gate N times'); a resume resets Fails to 0 (adj 482). With escalation after two FAILs on one row, the third FAIL stops the run, so the escalated row gets one round.",
   "options": [
     {
@@ -31,6 +35,8 @@
     "label": "per-row",
     "reasoning": "u8 says a piece moves up after two FAILs, which only means something if the next row also gets two; the chain end is a natural, already handled stop (fallbackReasons)."
   },
+  "decision": "per-row",
+  "rationale": "Jon, interactive question in session 2026-12-08, chose the recommendation: per row, two FAILs each.",
   "refs": [
     "S1530"
   ],
@@ -38,6 +44,10 @@
     {
       "date": "2026-12-07",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "decide"
     }
   ]
 }
