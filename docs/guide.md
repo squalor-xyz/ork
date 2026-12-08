@@ -485,7 +485,7 @@ Press `y` at the confirmation to start (`docs/tui.md:1374-1402`,
 
 **On the command line.**
 
-    ork run PROJECT ID [--slivers]
+    ork run PROJECT ID [--slivers [--review-each-sliver]]
 
 It plans the slice as well specified and not split, prints the plan, and runs
 the spec check before asking `Start this slice? [y/N]` (*proposed*, adj 189).
@@ -494,7 +494,10 @@ the spec check before asking `Start this slice? [y/N]` (*proposed*, adj 189).
 `spec check: ID ready` for ready items. The call waits for the role to finish.
 `--well-specified` and `--split` do not skip it. `--slivers` (*proposed*, S62)
 runs the parent's slivers one after another in the parent's worktree and
-branch, as one plan and one landing. Answer each spec question
+branch, as one plan and one landing. The slivers are reviewed and gated once,
+after the last one, unless `--review-each-sliver` gives each sliver its own
+review and gate (S1590; adj 1064, adj 1066). The plan of a chain says which
+on its `review:` line. Answer each spec question
 with an option number or text. A role's question text is shown as plain
 text, and its line breaks are kept. An empty line or end of input holds the
 slice and exits 1. A failed check also blocks launch. Other spec-check errors
@@ -1706,7 +1709,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork projects list | add [PATH] [--name N] | rm NAME | set NAME [flags]
     ork projects show NAME
     ork projects pin NAME [--relay N] [--adj M] | unpin NAME [--adj]
-    ork run P ID [--slivers]
+    ork run P ID [--slivers [--review-each-sliver]]
     ork wave suggest P
     ork wave spec-ahead P [--buffer N] [--batch K]
     ork wave start P ITEM...

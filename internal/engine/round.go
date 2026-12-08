@@ -35,6 +35,38 @@ func diffBaseSection(mergeBase string) *BriefSection {
 	}
 }
 
+// earlierSlivers lists the slivers of rec's chain before its own: the parent's
+// children, done ones too, except rec's item and the retired ones.
+func (e *Engine) earlierSlivers(ctx context.Context, rec runrec.Record) ([]slicercli.Item, error) {
+	items, err := e.d.Slicer.ListAllChildren(ctx, rec.Worktree, rec.Parent)
+	if err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(items, func(i slicercli.Item) bool { return i.ID == rec.Item || i.Status == "retired" }), nil
+}
+
+// sliverChainSection tells the reviewer, the UI pass and the gate of a batched
+// chain's last sliver that the diff holds every sliver (adj 1064). A list that
+// cannot be read is named in the section; it does not pause the run.
+func (e *Engine) sliverChainSection(ctx context.Context, rec runrec.Record) *BriefSection {
+	if !batchedLast(rec) {
+		return nil
+	}
+	var list strings.Builder
+	earlier, err := e.earlierSlivers(ctx, rec)
+	if err != nil {
+		fmt.Fprintf(&list, "- not listed: %v\n", err)
+	}
+	for _, i := range earlier {
+		fmt.Fprintf(&list, "- %s: %s\n", i.ID, i.Title)
+	}
+	return &BriefSection{
+		Title: "Sliver chain",
+		Body: fmt.Sprintf("This is sliver %d of %d of %s. The earlier slivers were committed on this branch with the round check and their Check rows only, with no review and no gate (adj 1064):\n\n%s\nThe diff from the merge base holds every sliver of the chain, not only this one. Judge the whole diff against each sliver's spec (`slicer show ID`).",
+			rec.SliverIndex, rec.SliverCount, rec.Parent, list.String()),
+	}
+}
+
 // otherAnswersSection carries settled answers across roles (S1016, S1023).
 func otherAnswersSection(questions []runrec.Question, role string) *BriefSection {
 	var entries []string
@@ -811,6 +843,16 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if section := e.newAPISubcommandsSection(ctx, rec, branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
+		// The earlier slivers' screens are committed, so `git diff` alone does
+		// not show them (adj 1064).
+		if batchedLast(rec) {
+			if section := diffBaseSection(mergeBase); section != nil {
+				in.Sections = append(in.Sections, *section)
+			}
+			if section := e.sliverChainSection(ctx, rec); section != nil {
+				in.Sections = append(in.Sections, *section)
+			}
+		}
 	}
 	decisionChecker := e.decisionKeyChecker(ctx)
 	if r.role == RoleImplementer {
@@ -835,6 +877,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
 		specBase = mergeBase
 		if section := diffBaseSection(mergeBase); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.sliverChainSection(ctx, rec); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
@@ -943,6 +988,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
 		specBase = mergeBase
 		if section := diffBaseSection(mergeBase); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.sliverChainSection(ctx, rec); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)

@@ -157,6 +157,9 @@ type Config struct {
 	Chain       string // set for a sliver of `ork run PARENT --slivers`; empty for a lone sliver
 	SliverIndex int
 	SliverCount int
+	// ReviewEachSliver gives each sliver of a chain its own review and gate
+	// (adj 1066). False is the batched default (adj 1064).
+	ReviewEachSliver bool
 }
 
 // Engine runs one slice. The methods that move it (Run, Approve, Reject,
@@ -490,7 +493,7 @@ func New(ctx context.Context, d Deps, cfg Config) (*Engine, error) {
 	for range runIDTries {
 		run, err = d.Store.Create(runrec.Record{
 			ID: "ork-" + stamp + "-" + d.randHex(), StopAfter: cfg.StopAfter, Wave: cfg.Wave, WaveName: cfg.WaveName, After: slices.Clone(cfg.After), Project: cfg.Project.Name, Item: cfg.Item,
-			Parent: cfg.Parent, Chain: cfg.Chain, SliverIndex: cfg.SliverIndex, SliverCount: cfg.SliverCount,
+			Parent: cfg.Parent, Chain: cfg.Chain, SliverIndex: cfg.SliverIndex, SliverCount: cfg.SliverCount, ReviewEachSliver: cfg.ReviewEachSliver,
 			Worktree: worktree, Branch: branch,
 			Split: cfg.Split, Contract: version, GateCriteria: contract.Gate.Criteria, LedgerRoles: ledgerRoles, State: state, Round: 1, Lineup: copied, Budgets: budgets, Decisions: cfg.Decisions,
 		})
@@ -540,6 +543,18 @@ func (e *Engine) Snapshot() runrec.Record { return e.run.Snapshot() }
 // land; the chain then goes on to the next sliver.
 func chainMid(rec runrec.Record) bool {
 	return rec.Chain != "" && rec.SliverIndex < rec.SliverCount
+}
+
+// batchedMid reports a mid sliver of a batched chain: it runs implement and the
+// code checks, and no review or gate role (adj 1064).
+func batchedMid(rec runrec.Record) bool {
+	return chainMid(rec) && !rec.ReviewEachSliver
+}
+
+// batchedLast reports the last sliver of a batched chain: its one review and one
+// gate judge the combined diff of every sliver (adj 1064).
+func batchedLast(rec runrec.Record) bool {
+	return rec.Chain != "" && rec.SliverCount > 1 && rec.SliverIndex == rec.SliverCount && !rec.ReviewEachSliver
 }
 
 // orkFinishes reports whether ork itself runs the closing note and the finish

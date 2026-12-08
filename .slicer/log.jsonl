@@ -14753,6 +14753,9 @@
 {"when": "2026-12-08T13:17:10Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "boundary"}
 {"when": "2026-12-08T13:17:14Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-08T13:17:22Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:37:57Z", "item": "S1590", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T14:18:05Z", "item": "S1590", "action": "note", "from": "", "to": "", "note": "fixed all review findings: a combined gate FAIL after a resu", "by": "Jon Robbins"}
+{"when": "2026-12-08T14:18:05Z", "item": "S1590", "action": "status", "from": "started", "to": "done", "note": "fixed all review findings: a combined gate FAIL after a resume is reviewed again, the batched UI pass gets the diff base and sliver chain, the launch plan says which slivers are reviewed, and the three usage lines name the new flag.", "by": "Jon Robbins"}
 {"when": "2026-12-08T13:39:21Z", "item": "S1586", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-08T13:40:34Z", "item": "S1586", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-08T13:40:35Z", "item": "S1586", "action": "edit", "from": "", "to": "", "note": "Files"}
@@ -14781,3 +14784,17 @@
 {"when": "2026-12-08T14:17:05Z", "item": "S1585", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-08T15:02:42Z", "item": "S1585", "action": "note", "from": "", "to": "", "note": "ork handoff save and resume work with a daemon save on every", "by": "Jon Robbins"}
 {"when": "2026-12-08T15:02:42Z", "item": "S1585", "action": "status", "from": "started", "to": "done", "note": "ork handoff save and resume work with a daemon save on every run state change, and the five review findings are fixed; full suite 6724 passed, 0 failed, vet and gofmt clean; not exercised against a live daemon.", "by": "Jon Robbins"}
+{"when": "2026-12-08T14:16:58Z", "item": "S1605", "action": "add", "from": "", "to": "open", "note": "flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go"}
+{"when": "2026-12-08T14:16:59Z", "item": "S1605", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:55:19Z", "item": "S1606", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for ork handoff resume and save"}
+{"when": "2026-12-08T14:55:20Z", "item": "S1606", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:55:20Z", "item": "S1606", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T14:55:21Z", "item": "S1607", "action": "add", "from": "", "to": "open", "note": "ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost"}
+{"when": "2026-12-08T14:55:21Z", "item": "S1607", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:55:22Z", "item": "S1607", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T14:55:22Z", "item": "S1608", "action": "add", "from": "", "to": "open", "note": "Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture"}
+{"when": "2026-12-08T14:55:23Z", "item": "S1608", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:55:23Z", "item": "S1608", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T14:57:46Z", "item": "S1609", "action": "add", "from": "", "to": "open", "note": "make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms"}
+{"when": "2026-12-08T14:57:46Z", "item": "S1609", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:57:47Z", "item": "S1609", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1574", "by": "Jon Robbins"}

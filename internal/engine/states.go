@@ -497,7 +497,28 @@ func (e *Engine) checks(ctx context.Context) error {
 			next = e.beforeGate(rec) // accepted reviewer findings are fixed before the architect
 		}
 	}
+	switch {
+	case batchedMid(rec):
+		next = runrec.StateGate // no reviewer, UI pass or architect (adj 1064)
+	case batchedLast(rec) && gateFailedSinceReview(rec):
+		next = runrec.StateReview // the fix is reviewed and gated again (adj 1065)
+	}
 	return e.run.Update(func(r *runrec.Record) { r.State = next })
+}
+
+// gateFailedSinceReview reports a gate FAIL that no reviewer has finished a
+// round after. It reads the gate's own record, not the implementer's GateFail:
+// that mark belongs to the vendor-chain walk, which a resume restarts.
+func gateFailedSinceReview(rec runrec.Record) bool {
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		switch r := rec.Roles[i]; {
+		case r.Role == RoleReviewer && r.Exit == string(ExitOK):
+			return false
+		case r.Role == RoleGate && r.VerdictFail:
+			return true
+		}
+	}
+	return false
 }
 
 // checkRun is the outcome of one run of the project's checks.
@@ -1160,20 +1181,35 @@ func (e *Engine) reviewDone(rec runrec.Record, pend *runrec.Pending, role string
 }
 
 // touchesUI reports whether the slice's Files section names a UI path, and
-// which internal/cli source files it names (S678).
+// which internal/cli source files it names (S678). The last sliver of a batched
+// chain answers for the Files sections of every sliver, in chain order, as its
+// UI pass reads the combined diff (adj 1064).
 func (e *Engine) touchesUI(ctx context.Context, rec runrec.Record) (bool, []string, error) {
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
-	if err != nil {
-		return false, nil, err
+	var ids []string
+	if batchedLast(rec) {
+		earlier, err := e.earlierSlivers(ctx, rec)
+		if err != nil {
+			return false, nil, err
+		}
+		for _, i := range earlier {
+			ids = append(ids, i.ID)
+		}
 	}
-	var detail slicercli.Detail
-	if err := json.Unmarshal(raw, &detail); err != nil {
-		return false, nil, err
+	var sections []slicercli.Section
+	for _, id := range append(ids, rec.Item) {
+		raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, id)
+		if err != nil {
+			return false, nil, err
+		}
+		var detail slicercli.Detail
+		if err := json.Unmarshal(raw, &detail); err != nil {
+			return false, nil, err
+		}
+		if detail.Slice != nil {
+			sections = append(sections, detail.Slice.Sections...)
+		}
 	}
-	if detail.Slice == nil {
-		return false, nil, nil
-	}
-	return sliceTouchesUI(detail.Slice.Sections), sliceCLISourcePaths(detail.Slice.Sections), nil
+	return sliceTouchesUI(sections), sliceCLISourcePaths(sections), nil
 }
 
 var (
@@ -1399,10 +1435,19 @@ func (e *Engine) gate(ctx context.Context) error {
 	}
 	pend := e.takePending()
 	rec = e.run.Snapshot()
-	// S1552 (*proposed*): a clean first round passes with no gate role. A gate
+	// A mid sliver of a batched chain passes on its code checks (adj 1064), and
+	// S1552 (*proposed*): a clean first round passes, with no gate role. A gate
 	// that was paused, for a question or an error, goes on with the role.
-	if pend == nil && e.cleanFirstRound(ctx, rec) {
-		rep, err := e.passGateInCode(ctx, rec)
+	inCode := ""
+	switch {
+	case pend != nil:
+	case batchedMid(rec):
+		inCode = sliverInCodeReport
+	case e.cleanFirstRound(ctx, rec):
+		inCode = gateInCodeReport
+	}
+	if inCode != "" {
+		rep, err := e.passGateInCode(ctx, rec, inCode)
 		if err != nil {
 			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateGate, Reason: "gate in code: " + err.Error()})
 		}
@@ -1459,7 +1504,7 @@ func (e *Engine) gate(ctx context.Context) error {
 		return e.gatePassed(ctx, out.report, false)
 	}
 	// FAIL: record it on the item, then back to the implementer.
-	if err := e.run.Update(func(rr *runrec.Record) { rr.Fails++; markGateFail(rr) }); err != nil {
+	if err := e.run.Update(func(rr *runrec.Record) { rr.Fails++; markGateFail(rr); markVerdictFail(rr) }); err != nil {
 		return err
 	}
 	rec = e.run.Snapshot()
@@ -1492,6 +1537,17 @@ func markGateFail(rec *runrec.Record) {
 	for i := len(rec.Roles) - 1; i >= max(rec.ChainFrom, 0); i-- {
 		if r := &rec.Roles[i]; r.Role == RoleImplementer && r.Exit == string(ExitOK) {
 			r.GateFail = true
+			return
+		}
+	}
+}
+
+// markVerdictFail sets VerdictFail on the newest gate record, the one whose
+// report gave the FAIL (adj 1065).
+func markVerdictFail(rec *runrec.Record) {
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		if rec.Roles[i].Role == RoleGate {
+			rec.Roles[i].VerdictFail = true
 			return
 		}
 	}

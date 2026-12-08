@@ -5,6 +5,7 @@ package engine
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -19,6 +20,13 @@ const gateInCodeVendor, gateInCodeModel = "ork", "in-code"
 
 const gateInCodeReport = "VERDICT: PASS\n\n" +
 	"ork passed this gate in code (S1552): round 1 was clean. The reviewer and the UI pass reported no findings, the ork round check and every slice Check row passed, and the slice has no human check and no owner fix request.\n\n" +
+	"Tests: relied on ork round results\n\n" +
+	"## Owner needed\n\nnone\n"
+
+// sliverInCodeReport is the gate report of a mid sliver of a batched chain
+// (adj 1064).
+const sliverInCodeReport = "VERDICT: PASS\n\n" +
+	"ork passed this sliver's gate in code because it is a mid sliver of a batched chain (adj 1064): the round check and the sliver's Check rows passed, and the chain's last sliver runs one review and one gate on the combined diff.\n\n" +
 	"Tests: relied on ork round results\n\n" +
 	"## Owner needed\n\nnone\n"
 
@@ -71,16 +79,17 @@ func (e *Engine) cleanFirstRound(ctx context.Context, rec runrec.Record) bool {
 	return e.scopeSection(ctx, rec) == nil
 }
 
-// passGateInCode records a PASS gate round that no role ran (S1552,
-// *proposed*): the report file, a gate role record and a ledger step that
-// closes with the verdict.
-func (e *Engine) passGateInCode(ctx context.Context, rec runrec.Record) (*Report, error) {
-	const name = "gate-1.md"
+// passGateInCode records a PASS gate round that no role ran: the report file
+// with text, a gate role record and a ledger step that closes with the verdict.
+// The clean first round uses it (S1552, *proposed*), and the mid sliver of a
+// batched chain (adj 1064).
+func (e *Engine) passGateInCode(ctx context.Context, rec runrec.Record, text string) (*Report, error) {
+	name := fmt.Sprintf("gate-%d.md", rec.Round)
 	started := e.d.now()
-	if err := os.WriteFile(filepath.Join(e.run.Dir(), name), []byte(gateInCodeReport), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(e.run.Dir(), name), []byte(text), 0o600); err != nil {
 		return nil, err
 	}
-	rep, err := CheckReport(RoleGate, false, gateInCodeReport)
+	rep, err := CheckReport(RoleGate, false, text)
 	if err != nil {
 		return nil, err
 	}
