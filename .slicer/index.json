@@ -73084,7 +73084,7 @@
       "id": "S1610",
       "title": "let `ork api outline` take a package directory, or name the Go files in it when given one",
       "short_title": "let `ork api outline` take a package directory, or name the Go files in it when given one",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -73094,6 +73094,20 @@
           "text": "**2026-12-08** — possible duplicate of S1393",
           "created_at": "2026-12-08T15:17:34Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b988b303-2868-4aff-a89a-f723881e6bd9",
+          "kind": "",
+          "text": "**2026-12-08** — ork api outline DIR outlines each .go, .js, .py and .md file directly in DIR, within the 150-line bound, with --match and --json; the full test suite, go vet, gofmt and slicer check pass.",
+          "created_at": "2026-12-08T17:11:17Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -73120,7 +73134,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

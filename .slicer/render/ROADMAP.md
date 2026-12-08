@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1612 items · — 380 · done 873 · retired 359
+1612 items · — 379 · done 874 · retired 359
 
 ## v1.4
 
@@ -607,7 +607,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 553 | [S1607](slices/S1607.md) | ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost |  | 1 |  | discovered from S1587 | — |
 | 554 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
 | 555 | [S1609](slices/S1609.md) | make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms |  | - |  | discovered from S1585 | — |
-| 556 | [S1610](slices/S1610.md) | let `ork api outline` take a package directory, or name the Go files in it when given one | S | - |  | discovered from S1589 | — |
+| 556 | [S1610](slices/S1610.md) | let `ork api outline` take a package directory, or name the Go files in it when given one | S | - |  | discovered from S1589 | done |
 | 557 | [S1611](slices/S1611.md) | ork-api: add a command that applies one text mutation, runs a named test and always restores the file |  | - |  | discovered from S1589 | — |
 | 558 | [S1612](slices/S1612.md) | Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane |  | 1 |  | discovered from S1589 | — |
 

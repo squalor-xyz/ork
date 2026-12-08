@@ -1786,6 +1786,14 @@ items whose name contains A or B. `--match` is plain text, not a pattern, so
 `a|b` matches nothing and, unquoted, is a shell pipe that the approval hook
 asks about.
 
+*Proposed (S1610):* `ork api outline DIR` prints the outline of each Go,
+JavaScript, Python or Markdown file directly in DIR, in name order, with
+`--match` applied to each; a file with no kept item is left out. The whole
+text is at most 150 lines, whole files are left out past that, and `--json`
+gives `dir`, `files` and `cut_files`. When the first file alone fills all 150
+lines and more files follow, its text is one line shorter so the cut note
+fits.
+
 *Proposed (S804):* `ork api files ID` prints each path in the slice's Files
 section, its line count, and the symbol each cited range sits in now, with
 that symbol's current range. It prints at most 150 lines and needs no daemon.
