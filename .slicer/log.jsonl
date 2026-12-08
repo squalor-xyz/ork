@@ -14532,3 +14532,7 @@
 {"when": "2026-12-07T23:55:59Z", "item": "S1568", "action": "add", "from": "", "to": "open", "note": "Remove a finished run's role temp directories before its record is pruned"}
 {"when": "2026-12-07T23:55:59Z", "item": "S1568", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-07T23:56:00Z", "item": "S1568", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-08T00:18:16Z", "item": "S1569", "action": "add", "from": "", "to": "open", "note": "match pinned-hash callers by receiver or package, so that `t.Run` does not count as a call of `Engine.Run`"}
+{"when": "2026-12-08T00:18:17Z", "item": "S1569", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:18:17Z", "item": "S1570", "action": "add", "from": "", "to": "open", "note": "skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method"}
+{"when": "2026-12-08T00:18:18Z", "item": "S1570", "action": "promote", "from": "", "to": "", "note": ""}
