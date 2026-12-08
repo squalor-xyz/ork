@@ -57,6 +57,10 @@ type SpecDraftSectionView struct {
 	Unchanged bool     `json:"unchanged,omitempty"`
 	Command   string   `json:"command,omitempty"`
 	Problems  []string `json:"problems,omitempty"`
+	// CurrentProblems are what the same code checks find in the current text,
+	// for comparing a draft with the spec it would replace (S1588). They never
+	// block an approval.
+	CurrentProblems []string `json:"current_problems,omitempty"`
 }
 
 // SpecDraftResult is the draft of one item. OwnerNeeded is the text the role
@@ -269,13 +273,17 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 	if err != nil {
 		return nil, err
 	}
-	problems := map[string][]string{}
-	for _, pr := range res.Problems {
-		problems[pr.Section] = append(problems[pr.Section], pr.Message)
+	bySection := func(list []engine.SpecDraftProblem) map[string][]string {
+		out := map[string][]string{}
+		for _, pr := range list {
+			out[pr.Section] = append(out[pr.Section], pr.Message)
+		}
+		return out
 	}
+	problems, currentProblems := bySection(res.Problems), bySection(res.CurrentProblems)
 	out := &SpecDraftResult{Item: p.Item, OwnerNeeded: res.Draft.OwnerNeeded, Notices: notices}
 	for _, s := range res.Draft.Sections {
-		v := SpecDraftSectionView{Name: s.Name, Current: current[strings.ToLower(s.Name)], Unchanged: s.Unchanged, Problems: problems[s.Name]}
+		v := SpecDraftSectionView{Name: s.Name, Current: current[strings.ToLower(s.Name)], Unchanged: s.Unchanged, Problems: problems[s.Name], CurrentProblems: currentProblems[s.Name]}
 		if !s.Unchanged {
 			v.Text = s.Text
 			v.Command = matrixCommand(slicercli.EditReplaceArgs(p.Item, s.Name, s.Text))

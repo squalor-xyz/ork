@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1611,
+  "next_id": 1613,
   "preamble": "",
   "passes": [
     {
@@ -72292,10 +72292,25 @@
       "id": "S1588",
       "title": "Spec draft quality check: compare ork spec draft output with opus subagent specs",
       "short_title": "Spec draft quality check: compare ork spec draft output with opus subagent specs",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e8550580-f59c-4368-9a2f-4ba61ac63834",
+          "kind": "",
+          "text": "**2026-12-08** — ork spec draft now reports a draft problem for a changed Check that opens with a command, a Files item with no backticked path and a Failing tests section with no backticked test, and spec.draft JSON carries current_problems for the current text, which never block an approval.",
+          "created_at": "2026-12-08T15:21:10Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -72313,7 +72328,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -73060,6 +73075,77 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1611",
+      "title": "ork-api: add a command that applies one text mutation, runs a named test and always restores the file",
+      "short_title": "ork-api: add a command that applies one text mutation, runs a named test and always restores the file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "00e9aee0-af85-4c34-8aa0-8640ba54e09c",
+          "kind": "",
+          "text": "**2026-12-08** — possible duplicate of S1600",
+          "created_at": "2026-12-08T15:38:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1589",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-api-86bf0479",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1612",
+      "title": "Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane",
+      "short_title": "Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1589",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261208-151735-41a25eb0-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

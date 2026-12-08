@@ -20,7 +20,7 @@ import (
 
 const draftReportS1 = "## Section Why\nNew why for S1.\n\n" +
 	"## Section Files\n- `internal/a.go`\n- `internal/b.go` (new)\n\n" +
-	"## Section Failing tests\n- TestA: a asserts b.\n\n" +
+	"## Section Failing tests\n- `TestA`: a asserts b.\n\n" +
 	"## Section Implement\n1. Do a.\n\n" +
 	"## Section Check\nunchanged\n\n" +
 	"## Owner needed\nnone\n"
@@ -229,6 +229,66 @@ func TestSpecDraftRefusesAChangedSpec(t *testing.T) {
 	}
 	if edits := rig.edits(); len(edits) != 0 {
 		t.Fatalf("a refused approval edited: %v", edits)
+	}
+}
+
+// The reply scores the current text with the draft's own code checks, so the two
+// can be compared. Only a problem of the draft refuses an approval (S1588).
+func TestSpecDraftShowsCurrentProblems(t *testing.T) {
+	spec := `{"id":"S1","title":"T","slice":{"id":"S1","title":"T","sections":[` +
+		`{"heading":"Why","body":"why S1"},` +
+		`{"heading":"Files","body":"- internal/a.go, the code"},` +
+		`{"heading":"Check","body":"- ` + "`go vet ./...`" + `"}]}}`
+	rig := draftRig(t, clitest.Route{Tool: "slicer", Args: []string{"show", "S1"}, Prefix: true, Stdout: spec})
+	rig.draft = strings.Replace(draftReportS1, "- `TestA`", "- TestA", 1)
+	res, err := rig.specDraft(t, "S1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire, err := json.Marshal(res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var reply struct {
+		Sections []struct {
+			Name            string   `json:"name"`
+			Problems        []string `json:"problems"`
+			CurrentProblems []string `json:"current_problems"`
+		} `json:"sections"`
+	}
+	if err := json.Unmarshal(wire, &reply); err != nil {
+		t.Fatal(err)
+	}
+	current, problems := map[string][]string{}, map[string][]string{}
+	for _, s := range reply.Sections {
+		if s.CurrentProblems != nil {
+			current[s.Name] = s.CurrentProblems
+		}
+		if s.Problems != nil {
+			problems[s.Name] = s.Problems
+		}
+	}
+	// Check is unchanged in the draft and still scored.
+	wantCurrent := map[string][]string{
+		"Files": {"Files item has no backticked path at its start: - internal/a.go, the code"},
+		"Check": {"Check opens with a command; open it with a plain acceptance line that says what the owner sees when the slice is done"},
+	}
+	if !reflect.DeepEqual(current, wantCurrent) {
+		t.Fatalf("current_problems %q, want %q", current, wantCurrent)
+	}
+	wantProblems := map[string][]string{"Failing tests": {"Failing tests names no test in backticks"}}
+	if !reflect.DeepEqual(problems, wantProblems) {
+		t.Fatalf("problems %q, want %q", problems, wantProblems)
+	}
+	if _, err := rig.specDraftApply("S1", "Failing tests"); err == nil || ipc.ErrorOf(err).Code != CodeRefused || !strings.Contains(err.Error(), "names no test in backticks") {
+		t.Fatalf("approval of a section with a shape problem: %v", err)
+	}
+	if edits := rig.edits(); len(edits) != 0 {
+		t.Fatalf("a refused approval edited: %v", edits)
+	}
+	// A problem of the current text never blocks the approval of its draft.
+	if _, err := rig.specDraftApply("S1", "Files"); err != nil {
+		t.Fatalf("approval of Files, whose current text has a problem: %v", err)
 	}
 }
 

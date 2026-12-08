@@ -522,7 +522,12 @@ ork (TUI)  ork status --json (CLI)
    The new draft replaces the old one and nothing is written to the spec until
    the owner approves a section. If the role fails on the redraft, the earlier
    draft and its questions stay in memory, and the same call can be repeated: a
-   key already filed is then reported as already decided.
+   key already filed is then reported as already decided. *Proposed (S1588):* a
+   changed Check that opens with a command, a Files item with no backticked path
+   and a Failing tests section with no backticked test are draft problems, and
+   each section view also carries `current_problems`, the same code checks on
+   the current text, which never block (`internal/engine/specdraft.go`,
+   `CheckDraftShape`).
 
    S863 (adj 972, `wave.spec-ahead-trigger` = command; adj 857,
    `wave.spec-ahead-approval` = batch-review; adj 1021,

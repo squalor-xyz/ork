@@ -365,6 +365,67 @@ func CheckDraftCheck(root string, secs []SpecDraftSection, raw []byte) []SpecDra
 	return out
 }
 
+// draftListItem is a Markdown list item, at any depth.
+var draftListItem = regexp.MustCompile(`^\s*[-*+]\s`)
+
+// maxQuotedFilesItem is how many characters of a Files item a problem quotes.
+const maxQuotedFilesItem = 80
+
+// CheckDraftShape reports the shape the spec draft prompt asks for and the other
+// code checks do not read (S1588). It mirrors step 3 (each Files path is in
+// backticks at the start of its list item; CheckDraftFiles skips such an item)
+// and step 4 (Check opens with its acceptance line; each failing test has a
+// name, read here as a backticked span). An unchanged section is the slice's own
+// text and is not checked.
+func CheckDraftShape(secs []SpecDraftSection) []SpecDraftProblem {
+	var out []SpecDraftProblem
+	add := func(section, message string) {
+		out = append(out, SpecDraftProblem{Section: section, Message: message})
+	}
+	for _, s := range secs {
+		if s.Unchanged {
+			continue
+		}
+		switch s.Name {
+		case "Check":
+			first, _, _ := strings.Cut(strings.TrimSpace(s.Text), "\n")
+			// filesLine also reads a Check item that starts with a backtick span.
+			if filesLine.MatchString(first) || strings.Contains(first, "HUMAN CHECK") || strings.Contains(first, "[AFTER LAND]") {
+				add(s.Name, "Check opens with a command; open it with a plain acceptance line that says what the owner sees when the slice is done")
+			}
+		case "Files":
+			for _, line := range strings.Split(s.Text, "\n") {
+				if !draftListItem.MatchString(line) || filesLine.MatchString(line) {
+					continue
+				}
+				item := []rune(strings.TrimSpace(line))
+				if len(item) > maxQuotedFilesItem {
+					item = item[:maxQuotedFilesItem]
+				}
+				add(s.Name, "Files item has no backticked path at its start: "+string(item))
+			}
+		case "Failing tests":
+			if strings.TrimSpace(s.Text) != "" && len(closedBacktickSpans(s.Text)) == 0 {
+				add(s.Name, "Failing tests names no test in backticks")
+			}
+		}
+	}
+	return out
+}
+
+// currentDraftProblems runs the code checks of a draft on the slice's current
+// text, as it stands, so a draft can be compared with the spec it would replace
+// (S1588). An empty section adds nothing.
+func currentDraftProblems(root string, raw []byte) []SpecDraftProblem {
+	current := sliceChecklistSections(string(raw))
+	var secs []SpecDraftSection
+	for _, name := range DraftSections {
+		secs = append(secs, SpecDraftSection{Name: name, Text: current[name]})
+	}
+	problems := append(CheckDraftFiles(root, secs), CheckDraftCheck(root, secs, raw)...)
+	return append(problems, CheckDraftShape(secs)...)
+}
+
 // SpecDraftConfig describes one spec draft: one slice, drafted in one
 // read-only pass of the spec-check row's chain (owner decision 2026-11-16,
 // roles.spec-draft-row).
@@ -386,6 +447,9 @@ type SpecDraftResult struct {
 	// Raw is `slicer show ID --json --lean` as the draft read it, so that the
 	// caller can show each section's current text.
 	Raw []byte
+	// CurrentProblems are what the code checks of the draft find in the current
+	// text (S1588). They are for comparison and never block an approval.
+	CurrentProblems []SpecDraftProblem
 }
 
 var errDraftTreeChanged = errors.New("spec-draft changed the tree, and it is a read-only role")
@@ -648,8 +712,9 @@ entries:
 	// text CheckDraftCheck judges (adj 833, adj 841).
 	NormalizeDraftCheck(root, draft.Sections, raw)
 	problems := append(CheckDraftFiles(root, draft.Sections), CheckDraftCheck(root, draft.Sections, raw)...)
+	problems = append(problems, CheckDraftShape(draft.Sections)...)
 	problems = append(problems, implementDraftProblems(ctx, d, cfg.Project, draft.Sections)...)
-	return &SpecDraftResult{Draft: draft, Problems: problems, Fingerprint: fp, Raw: raw}, nil
+	return &SpecDraftResult{Draft: draft, Problems: problems, Fingerprint: fp, Raw: raw, CurrentProblems: currentDraftProblems(root, raw)}, nil
 }
 
 // implementDraftProblems flags a changed Implement section that says to keep a
