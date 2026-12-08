@@ -267,9 +267,10 @@ func listChildren(all string) func(*harnessOpts) {
 	}
 }
 
-// chainChildren is the chain of a finished sliver S01, the run's own item and a
-// retired sliver S03.
-var chainChildren = listChildren(`[{"id":"S01","title":"First half","status":"done"},{"id":"` + item + `","title":"Second half","status":"started"},{"id":"S03","title":"Dropped part","status":"retired"}]`)
+// chainChildren is the chain of a finished sliver S01, the run's own item, a
+// retired sliver S03 and a sliver S05 that is not done. S05, not S04, because
+// item is S04 and earlierSlivers drops every child with the run's own ID.
+var chainChildren = listChildren(`[{"id":"S01","title":"First half","status":"done"},{"id":"` + item + `","title":"Second half","status":"started"},{"id":"S03","title":"Dropped part","status":"retired"},{"id":"S05","title":"Filed later","status":"open"}]`)
 
 // roleBrief is the brief of the first request of role.
 func roleBrief(t *testing.T, h *harness, role string) string {
@@ -291,10 +292,13 @@ func TestBatchedLastSliverReviewsTheChain(t *testing.T) {
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	for _, role := range []string{RoleReviewer, RoleGate} {
 		section, _ := briefSection(roleBrief(t, h, role), "Sliver chain")
-		for _, want := range []string{"sliver 2 of 2 of S00", "- S01: First half\n", "adj 1064", "holds every sliver", "slicer show ID"} {
+		for _, want := range []string{"sliver 2 of 2 of S00", "- S01: First half (done)\n", "- S05: Filed later (open)\n", "Only a sliver marked done was committed on this branch", "adj 1064", "holds every sliver", "slicer show ID"} {
 			if !strings.Contains(section, want) {
 				t.Errorf("%s Sliver chain section lacks %q:\n%s", role, want, section)
 			}
+		}
+		if strings.Contains(section, "The earlier slivers were committed") {
+			t.Errorf("%s Sliver chain section still says every earlier sliver was committed:\n%s", role, section)
 		}
 		if strings.Contains(section, "Second half") || strings.Contains(section, "S03") {
 			t.Errorf("%s Sliver chain section lists its own or a retired sliver as earlier:\n%s", role, section)
@@ -330,6 +334,18 @@ func TestBatchedLastSliverListErrorDoesNotPause(t *testing.T) {
 				t.Errorf("%s Sliver chain section lacks %q:\n%s", role, want, section)
 			}
 		}
+	}
+}
+
+// The Sliver chain section names each earlier sliver's slicer status, and says
+// what an empty status means (S1604).
+func TestSliverChainSectionNamesAMissingStatus(t *testing.T) {
+	h := newHarness(t, listChildren(`[{"id":"S01","title":"First half","status":""},{"id":"`+item+`","title":"Second half","status":"started"}]`))
+	sliverOf(h, 2)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	section, _ := briefSection(roleBrief(t, h, RoleReviewer), "Sliver chain")
+	if !strings.Contains(section, "- S01: First half (status unknown)\n") {
+		t.Errorf("Sliver chain section does not name the missing status:\n%s", section)
 	}
 }
 
@@ -501,7 +517,8 @@ func TestBatchedLastSliverUIPassReadsEverySliver(t *testing.T) {
 			h := newHarness(t, func(o *harnessOpts) {
 				o.routes = append(o.routes,
 					clitest.Route{Tool: "slicer", Args: []string{"show", "S01"}, Prefix: true, Stdout: uiSliceJSON(tc.first)},
-					clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true, Stdout: uiSliceJSON(tc.own)})
+					clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true, Stdout: uiSliceJSON(tc.own)},
+					clitest.Route{Tool: "slicer", Args: []string{"show", "S05"}, Prefix: true, Stdout: uiSliceJSON("")})
 			}, chainChildren, func(o *harnessOpts) {
 				chain := o.routesFor
 				o.routesFor = func(P, W string) []clitest.Route {
@@ -521,7 +538,7 @@ func TestBatchedLastSliverUIPassReadsEverySliver(t *testing.T) {
 				return
 			}
 			// git status and git diff show only the last sliver's work.
-			for title, want := range map[string]string{"Diff base": "git diff base", "Sliver chain": "- S01: First half\n"} {
+			for title, want := range map[string]string{"Diff base": "git diff base", "Sliver chain": "- S01: First half (done)\n"} {
 				section, found := briefSection(brief, title)
 				switch {
 				case tc.each && found:

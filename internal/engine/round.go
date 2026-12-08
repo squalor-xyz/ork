@@ -47,7 +47,9 @@ func (e *Engine) earlierSlivers(ctx context.Context, rec runrec.Record) ([]slice
 
 // sliverChainSection tells the reviewer, the UI pass and the gate of a batched
 // chain's last sliver that the diff holds every sliver (adj 1064). A list that
-// cannot be read is named in the section; it does not pause the run.
+// cannot be read is named in the section; it does not pause the run. Each
+// earlier sliver is listed with its slicer status, and only a sliver marked done
+// is said to be committed on this branch (S1604).
 func (e *Engine) sliverChainSection(ctx context.Context, rec runrec.Record) *BriefSection {
 	if !batchedLast(rec) {
 		return nil
@@ -58,11 +60,15 @@ func (e *Engine) sliverChainSection(ctx context.Context, rec runrec.Record) *Bri
 		fmt.Fprintf(&list, "- not listed: %v\n", err)
 	}
 	for _, i := range earlier {
-		fmt.Fprintf(&list, "- %s: %s\n", i.ID, i.Title)
+		status := i.Status
+		if status == "" {
+			status = "status unknown"
+		}
+		fmt.Fprintf(&list, "- %s: %s (%s)\n", i.ID, i.Title, status)
 	}
 	return &BriefSection{
 		Title: "Sliver chain",
-		Body: fmt.Sprintf("This is sliver %d of %d of %s. The earlier slivers were committed on this branch with the round check and their Check rows only, with no review and no gate (adj 1064):\n\n%s\nThe diff from the merge base holds every sliver of the chain, not only this one. Judge the whole diff against each sliver's spec (`slicer show ID`).",
+		Body: fmt.Sprintf("This is sliver %d of %d of %s. The earlier slivers of the chain are listed with their slicer status. Only a sliver marked done was committed on this branch, with the round check and its Check rows only and no review and no gate (adj 1064); a sliver with any other status may have no work on this branch:\n\n%s\nThe diff from the merge base holds every sliver of the chain, not only this one. Judge the whole diff against each sliver's spec (`slicer show ID`).",
 			rec.SliverIndex, rec.SliverCount, rec.Parent, list.String()),
 	}
 }

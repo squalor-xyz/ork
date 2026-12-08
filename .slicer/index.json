@@ -72945,10 +72945,25 @@
       "id": "S1604",
       "title": "Show each child's status in the Sliver chain brief section",
       "short_title": "Show each child's status in the Sliver chain brief section",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "50fbcab1-7bcb-4079-bd9f-83011783fcd5",
+          "kind": "",
+          "text": "**2026-12-08** — Sliver chain brief section lists each earlier sliver with its slicer status (`status unknown` when empty) and says only a sliver marked done was committed; tests, vet and gofmt pass.",
+          "created_at": "2026-12-08T20:03:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -72966,7 +72981,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
