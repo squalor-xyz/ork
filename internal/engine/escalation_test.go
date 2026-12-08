@@ -222,6 +222,12 @@ func TestGateFailEscalationThenPass(t *testing.T) {
 	if rec.Fails != 2 {
 		t.Errorf("fails %d, want 2", rec.Fails)
 	}
+	if rec.Card == nil || len(rec.Card.Deviations) != 1 {
+		t.Fatalf("Card.Deviations %v, want one line", rec.Card)
+	}
+	if got := rec.Card.Deviations[0]; !strings.HasPrefix(got, "role switched: implementer codex") || !strings.HasSuffix(got, "(gate FAIL twice)") {
+		t.Errorf("Deviation %q, want starts with role switched: implementer codex and ends (gate FAIL twice)", got)
+	}
 }
 
 func TestGateFailMarksTheImplementerRecord(t *testing.T) {
@@ -295,5 +301,102 @@ func TestGateFailOnAResumedRunWithNoImplementerRound(t *testing.T) {
 	}
 	if rec.Fails != 1 {
 		t.Errorf("fails %d, want 1", rec.Fails)
+	}
+}
+
+// TestRoleSwitchesNamesGateFailEscalation checks that roleSwitches names a
+// gate-FAIL escalation of the implementer after two gate FAILs (S1596).
+func TestRoleSwitchesNamesGateFailEscalation(t *testing.T) {
+	// Helper: build a record with the given role records and lineup.
+	makeRec := func(recs []runrec.RoleRecord) runrec.Record {
+		lineup := []runrec.LineupEntry{
+			{Vendor: "codex", Model: "sol", Effort: "high"},
+			{Vendor: "claude", Model: "sonnet", Effort: "medium"},
+		}
+		return runrec.Record{Roles: recs,
+			Lineup: map[string][]runrec.LineupEntry{RoleImplementer: lineup}}
+	}
+	for _, tc := range []struct {
+		name    string
+		records []runrec.RoleRecord
+		want    []string
+	}{
+		{
+			name: "two GateFails on codex, then claude",
+			records: []runrec.RoleRecord{
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "claude", Model: "sonnet", Effort: "medium", Exit: string(ExitOK), GateFail: false},
+			},
+			want: []string{"role switched: implementer codex sol high to claude sonnet medium (gate FAIL twice)"},
+		},
+		{
+			name: "two GateFails on codex with reviewer and gate records between",
+			records: []runrec.RoleRecord{
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleReviewer, Vendor: "claude", Model: "haiku", Effort: "high", Exit: string(ExitOK), GateFail: false},
+				{Role: RoleGate, Vendor: "ork", Model: "in-code", Exit: string(ExitOK), GateFail: false},
+				{Role: RoleImplementer, Vendor: "claude", Model: "sonnet", Effort: "medium", Exit: string(ExitOK), GateFail: false},
+			},
+			want: []string{"role switched: implementer codex sol high to claude sonnet medium (gate FAIL twice)"},
+		},
+		{
+			name: "one GateFail then another row",
+			records: []runrec.RoleRecord{
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "claude", Model: "sonnet", Effort: "medium", Exit: string(ExitOK), GateFail: false},
+			},
+			want: nil,
+		},
+		{
+			name: "out of credits, then another row",
+			records: []runrec.RoleRecord{
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOutOfCredits), GateFail: false},
+				{Role: RoleImplementer, Vendor: "claude", Model: "sonnet", Effort: "medium", Exit: string(ExitOK), GateFail: false},
+			},
+			want: []string{"role switched: implementer codex sol high to claude sonnet medium (out of credits)"},
+		},
+		{
+			name: "two GateFails, then third record on the same row",
+			records: []runrec.RoleRecord{
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: false},
+			},
+			want: nil,
+		},
+		{
+			name: "two GateFails, then a rate limited record on the same row, then another row",
+			records: []runrec.RoleRecord{
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitRateLimited), GateFail: false},
+				{Role: RoleImplementer, Vendor: "claude", Model: "sonnet", Effort: "medium", Exit: string(ExitOK), GateFail: false},
+			},
+			want: []string{"role switched: implementer codex sol high to claude sonnet medium (rate limited)"},
+		},
+		{
+			name: "two GateFails on claude after codex escalation, then next row",
+			records: []runrec.RoleRecord{
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "codex", Model: "sol", Effort: "high", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "claude", Model: "sonnet", Effort: "medium", Exit: string(ExitOK), GateFail: false},
+				{Role: RoleImplementer, Vendor: "claude", Model: "sonnet", Effort: "medium", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "claude", Model: "sonnet", Effort: "medium", Exit: string(ExitOK), GateFail: true},
+				{Role: RoleImplementer, Vendor: "claude", Model: "haiku", Effort: "high", Exit: string(ExitOK), GateFail: false},
+			},
+			want: []string{
+				"role switched: implementer codex sol high to claude sonnet medium (gate FAIL twice)",
+				"role switched: implementer claude sonnet medium to claude haiku high (gate FAIL twice)",
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := roleSwitches(makeRec(tc.records))
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("deviations %v, want %v", got, tc.want)
+			}
+		})
 	}
 }

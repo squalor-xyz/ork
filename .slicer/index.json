@@ -72691,10 +72691,25 @@
       "id": "S1596",
       "title": "Name a gate-FAIL escalation on the approval card",
       "short_title": "Name a gate-FAIL escalation on the approval card",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a92f3b38-292e-4a6d-92fa-409ddf32a404",
+          "kind": "",
+          "text": "**2026-12-08** — Gate-FAIL escalations of the implementer (two GateFail records on one row, then a move to another non-fallback row) are named on the approval card as `role switched: implementer FROM to TO (gate FAIL twice)`; fallback switches and the no-switch case are unchanged; targeted tests, docs check, vet, gofmt and the full suite are green.",
+          "created_at": "2026-12-08T20:01:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -72712,7 +72727,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

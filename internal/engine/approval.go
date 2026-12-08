@@ -577,15 +577,38 @@ func sortRenders(ents []fs.DirEntry) {
 	})
 }
 
-// roleSwitches names each fallback on the approval card. A row's vendor, model
-// and effort identify it in ork's recorded lineup.
+// implementerRow is a row of the lineup: vendor, model and effort.
+type implementerRow struct {
+	vendor, model, effort string
+}
+
+func rowOf(r runrec.RoleRecord) implementerRow {
+	return implementerRow{vendor: r.Vendor, model: r.Model, effort: r.Effort}
+}
+
+// roleSwitches names each fallback on the approval card, and each gate-FAIL
+// escalation of the implementer: a move to another row after two GateFail
+// records on the previous row (S1596). A row's vendor, model and effort
+// identify it in ork's recorded lineup.
 func roleSwitches(rec runrec.Record) []string {
 	var out []string
 	pending := map[string]runrec.RoleRecord{}
+	var lastImpl runrec.RoleRecord
+	hasLastImpl := false
+	gateFails := map[implementerRow]int{}
 	for _, r := range rec.Roles {
 		if prev, ok := pending[r.Role]; ok {
 			out = append(out, fmt.Sprintf("role switched: %s %s %s %s to %s %s %s (%s)", r.Role, prev.Vendor, prev.Model, prev.Effort, r.Vendor, r.Model, r.Effort, switchReason(prev.Exit)))
 			delete(pending, r.Role)
+		}
+		if r.Role == RoleImplementer {
+			if hasLastImpl && rowOf(lastImpl) != rowOf(r) && !fallbackExit(ExitClass(lastImpl.Exit)) && gateFails[rowOf(lastImpl)] >= 2 {
+				out = append(out, fmt.Sprintf("role switched: implementer %s %s %s to %s %s %s (gate FAIL twice)", lastImpl.Vendor, lastImpl.Model, lastImpl.Effort, r.Vendor, r.Model, r.Effort))
+			}
+			if r.GateFail {
+				gateFails[rowOf(r)]++
+			}
+			lastImpl, hasLastImpl = r, true
 		}
 		if fallbackExit(ExitClass(r.Exit)) {
 			pending[r.Role] = r

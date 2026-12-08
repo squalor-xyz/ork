@@ -14886,3 +14886,6 @@
 {"when": "2026-12-08T18:13:13Z", "item": "S1616", "action": "add", "from": "", "to": "open", "note": "Skip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check"}
 {"when": "2026-12-08T18:13:13Z", "item": "S1616", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T18:13:14Z", "item": "S1616", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T19:00:39Z", "item": "S1596", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T20:01:47Z", "item": "S1596", "action": "note", "from": "", "to": "", "note": "Gate-FAIL escalations of the implementer (two GateFail recor", "by": "Jon Robbins"}
+{"when": "2026-12-08T20:01:47Z", "item": "S1596", "action": "status", "from": "started", "to": "done", "note": "Gate-FAIL escalations of the implementer (two GateFail records on one row, then a move to another non-fallback row) are named on the approval card as `role switched: implementer FROM to TO (gate FAIL twice)`; fallback switches and the no-switch case are unchanged; targeted tests, docs check, vet, gofmt and the full suite are green.", "by": "Jon Robbins"}
