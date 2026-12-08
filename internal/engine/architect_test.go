@@ -200,7 +200,7 @@ func TestArchitectFallbackUsesTheNextRow(t *testing.T) {
 			if req.Vendor != "claude" || req.Model != "opus" || req.Effort != "high" || req.Resume != "" || filepath.Base(req.ReportPath) != "architect-1-attempt-2.md" || rec.Roles[2].Exit != string(class) || rec.Roles[3].Report != "architect-1-attempt-2.md" {
 				t.Fatalf("fallback request/records: %+v / %+v", req, rec.Roles)
 			}
-			if currentEntry(rec, "architect") != 1 {
+			if currentEntry(rec, "architect", 1) != 1 {
 				t.Fatal("architect fallback selection was not sticky")
 			}
 		})

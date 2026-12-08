@@ -576,6 +576,20 @@ func listRefFiles(dir string) []string {
 	return files
 }
 
+// gateEntries is the gate's chain in a round: the gate's own rows, or the
+// reviewer's when it has none or a copy of them. After a fix round the rows of
+// LineupGateFix go first (adj 1052).
+func gateEntries(rec runrec.Record, round int) []runrec.LineupEntry {
+	entries := rec.Lineup[RoleGate]
+	if len(entries) == 0 || slices.Equal(entries, rec.Lineup[RoleReviewer]) {
+		entries = rec.Lineup[RoleReviewer]
+	}
+	if fix := rec.Lineup[LineupGateFix]; round > 1 && len(fix) > 0 {
+		return slices.Concat(fix, entries)
+	}
+	return entries
+}
+
 // runRound runs one role round: brief, ledger step, process, stop rules,
 // report checks. When it returns ok false the slice stopped, paused, or has
 // an automatic retry ready (or err says why not).
@@ -609,10 +623,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 	}
 	entries := rec.Lineup[r.role]
-	if r.role == RoleGate && (len(entries) == 0 || slices.Equal(entries, rec.Lineup[RoleReviewer])) {
-		entries = rec.Lineup[RoleReviewer]
+	if r.role == RoleGate {
+		entries = gateEntries(rec, r.n)
 	}
-	entryIndex := currentEntry(rec, r.role)
+	entryIndex := currentEntry(rec, r.role, r.n)
 	if entryIndex >= len(entries) {
 		return outcome{}, e.stop(ctx, fallbackReasons(rec, r.role))
 	}

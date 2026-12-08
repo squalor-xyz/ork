@@ -237,7 +237,7 @@ func TestFallbackMatchesEffortAndSurvivesReopen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := currentEntry(stored.Snapshot(), RoleImplementer); got != 1 {
+	if got := currentEntry(stored.Snapshot(), RoleImplementer, 1); got != 1 {
 		t.Fatalf("persisted sticky row %d, want 1", got)
 	}
 }
@@ -255,7 +255,7 @@ func TestFallbackCurrentEntry(t *testing.T) {
 				{Role: RoleGate, Vendor: "claude", Model: "sonnet", Effort: "medium", Exit: tc.exit},
 				{Role: RoleImplementer, Vendor: "claude", Model: "sonnet", Effort: "high", Exit: "error"},
 			}}
-			if got := currentEntry(rec, RoleGate); got != tc.want {
+			if got := currentEntry(rec, RoleGate, 1); got != tc.want {
 				t.Fatalf("row %d, want %d", got, tc.want)
 			}
 		})
@@ -373,7 +373,7 @@ func TestFallbackUnmatchedHistoryExhaustsTheChain(t *testing.T) {
 		Lineup: map[string][]runrec.LineupEntry{RoleImplementer: {{Vendor: "codex", Model: "sol"}}},
 		Roles:  []runrec.RoleRecord{{Role: RoleImplementer, Vendor: "claude", Model: "missing", Exit: string(ExitError)}},
 	}
-	if got := currentEntry(rec, RoleImplementer); got != 1 {
+	if got := currentEntry(rec, RoleImplementer, 1); got != 1 {
 		t.Fatalf("unmatched history selected row %d, want exhausted chain (1)", got)
 	}
 }
@@ -386,7 +386,7 @@ func TestFallbackUnmatchedLostHistoryKeepsTheCurrentRow(t *testing.T) {
 			{Role: RoleImplementer, Vendor: "claude", Exit: "lost"},
 		},
 	}
-	if got := currentEntry(rec, RoleImplementer); got != 1 {
+	if got := currentEntry(rec, RoleImplementer, 1); got != 1 {
 		t.Fatalf("unmatched lost attempt selected row %d, want current row 1", got)
 	}
 }
@@ -430,7 +430,7 @@ func TestGateStartsOnTheReviewersCurrentRow(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := currentEntry(stored.Snapshot(), RoleGate); got != 1 {
+		if got := currentEntry(stored.Snapshot(), RoleGate, 1); got != 1 {
 			t.Fatalf("persisted gate row %d, want 1", got)
 		}
 		return
@@ -463,7 +463,7 @@ func TestGateFallsBackFromTheReviewersRow(t *testing.T) {
 	if !strings.Contains(gates[1].Brief, "gate round 1 (claude opus medium) exited rate_limited") {
 		t.Fatal("gate fallback brief lacks its own failed row")
 	}
-	if got := currentEntry(rec, RoleGate); got != 2 {
+	if got := currentEntry(rec, RoleGate, 1); got != 2 {
 		t.Fatalf("sticky gate row %d, want 2", got)
 	}
 }
@@ -771,7 +771,7 @@ func TestNewRoundSkipsRowsOfAVendorThatIsOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	for role, want := range map[string]int{RoleImplementer: 1, RoleReviewer: 1, RoleGate: 1} {
-		if got := currentEntry(stored.Snapshot(), role); got != want {
+		if got := currentEntry(stored.Snapshot(), role, 1); got != want {
 			t.Errorf("currentEntry(%s) = %d, want %d", role, got, want)
 		}
 	}
@@ -1242,7 +1242,7 @@ func chainResetRoundsPause(t *testing.T) (*harness, *Engine, *vendorClock) {
 	h.checks.outputs = redRounds("red", 12)
 	e := h.start()
 	rec := requireRoundsPause(t, e, 3)
-	if got := currentEntry(rec, RoleImplementer); got != 1 {
+	if got := currentEntry(rec, RoleImplementer, 1); got != 1 {
 		t.Fatalf("row %d before the retry, want 1 (claude)", got)
 	}
 	if !h.deps.Vendors.IsOut("codex") {
@@ -1328,8 +1328,8 @@ func TestRetrySamePauseKeepsTheStickyRow(t *testing.T) {
 	h.checks.outputs = redRounds("red", 12)
 	e := h.start()
 	rec := requireState(t, e, runrec.StatePaused)
-	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || rec.Pending.Round != 2 || currentEntry(rec, RoleImplementer) != 1 {
-		t.Fatalf("pause: %+v row %d, want a shape pause in round 2 on row 1", rec.Pending, currentEntry(rec, RoleImplementer))
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || rec.Pending.Round != 2 || currentEntry(rec, RoleImplementer, 1) != 1 {
+		t.Fatalf("pause: %+v row %d, want a shape pause in round 2 on row 1", rec.Pending, currentEntry(rec, RoleImplementer, 1))
 	}
 	// Codex is back, so a reset to row 0 would pick it.
 	clock.Advance(VendorOutFor)
@@ -1364,8 +1364,8 @@ func stickyRowPause(t *testing.T) (*harness, *Engine, *vendorClock) {
 	h.checks.outputs = redRounds("red", 12)
 	e := h.start()
 	rec := requireState(t, e, runrec.StatePaused)
-	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || rec.Pending.Round != 2 || currentEntry(rec, RoleImplementer) != 1 {
-		t.Fatalf("pause: %+v row %d, want a shape pause in round 2 on row 1", rec.Pending, currentEntry(rec, RoleImplementer))
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || rec.Pending.Round != 2 || currentEntry(rec, RoleImplementer, 1) != 1 {
+		t.Fatalf("pause: %+v row %d, want a shape pause in round 2 on row 1", rec.Pending, currentEntry(rec, RoleImplementer, 1))
 	}
 	broken.Store(false)
 	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
@@ -1421,10 +1421,10 @@ func TestCurrentEntryWalksOnlyTheRecordsFromChainFrom(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := rec(tc.from)
-			if got := currentEntry(r, RoleReviewer); got != tc.reviewer {
+			if got := currentEntry(r, RoleReviewer, 1); got != tc.reviewer {
 				t.Errorf("reviewer row %d, want %d", got, tc.reviewer)
 			}
-			if got := currentEntry(r, RoleGate); got != tc.gate {
+			if got := currentEntry(r, RoleGate, 1); got != tc.gate {
 				t.Errorf("gate row %d, want %d", got, tc.gate)
 			}
 		})
@@ -1443,7 +1443,7 @@ func TestChainResetSurvivesReopen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := currentEntry(stored.Snapshot(), RoleImplementer); got != 0 {
+	if got := currentEntry(stored.Snapshot(), RoleImplementer, 1); got != 0 {
 		t.Fatalf("persisted row %d after the reset and a codex round, want 0", got)
 	}
 	raw, err := os.ReadFile(filepath.Join(h.store.RunDir(id), "run.json"))
@@ -1471,7 +1471,7 @@ func TestChainResetAppliesToEveryRoleWithAFallback(t *testing.T) {
 	h.checks.outputs = append([]CheckOutput{{OK: true, Output: "ok\n"}}, redRounds("red", 12)...)
 	e := h.start()
 	rec := requireRoundsPause(t, e, 3)
-	if got := currentEntry(rec, RoleReviewer); got != 1 {
+	if got := currentEntry(rec, RoleReviewer, 1); got != 1 {
 		t.Fatalf("reviewer row %d before the retry, want 1 (claude)", got)
 	}
 	clock.Advance(VendorOutFor)
@@ -1482,7 +1482,7 @@ func TestChainResetAppliesToEveryRoleWithAFallback(t *testing.T) {
 	}
 	// The reviewer does not run again after the fix round (its findings were
 	// fixed), so its row is read from the record; the gate follows it.
-	if got := currentEntry(e.Snapshot(), RoleReviewer); got != 0 {
+	if got := currentEntry(e.Snapshot(), RoleReviewer, 1); got != 0 {
 		t.Fatalf("reviewer row %d after the retry, want 0", got)
 	}
 	var gate []Request
@@ -1670,8 +1670,8 @@ func TestRestartChainSkipsAnOutLocalRowForTheCloudRow(t *testing.T) {
 	}
 	e := h.start()
 	rec := requireState(t, e, runrec.StatePaused)
-	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || currentEntry(rec, RoleImplementer) != 0 {
-		t.Fatalf("pause: %+v row %d, want a shape pause on row 0 (claude-local)", rec.Pending, currentEntry(rec, RoleImplementer))
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || currentEntry(rec, RoleImplementer, 1) != 0 {
+		t.Fatalf("pause: %+v row %d, want a shape pause on row 0 (claude-local)", rec.Pending, currentEntry(rec, RoleImplementer, 1))
 	}
 	broken.Store(false)
 	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})

@@ -382,7 +382,7 @@ func TestHungRoleDoesNotFallBackOrMarkAVendorOut(t *testing.T) {
 	if got := hr.requests(); len(got) != 1 || got[0].Vendor != "claude" {
 		t.Fatalf("rounds run: %+v", got)
 	}
-	if got := currentEntry(rec, RoleImplementer); got != 0 {
+	if got := currentEntry(rec, RoleImplementer, 1); got != 0 {
 		t.Errorf("the chain advanced to row %d", got)
 	}
 	for _, role := range rec.Roles {
@@ -407,7 +407,7 @@ func TestRetryAfterAHungRoleRunsTheSameRowWithTheLostBrief(t *testing.T) {
 	e := h.start()
 	rec := requireState(t, e, runrec.StatePaused)
 	reason := rec.Pending.Reason
-	if currentEntry(rec, RoleImplementer) != 0 {
+	if currentEntry(rec, RoleImplementer, 1) != 0 {
 		t.Fatalf("the chain advanced after a hang")
 	}
 	silent.Store(false)
@@ -429,7 +429,7 @@ func TestRetryAfterAHungRoleRunsTheSameRowWithTheLostBrief(t *testing.T) {
 		t.Errorf("retry brief does not say hung")
 	}
 	final := e.Snapshot()
-	if got := currentEntry(final, RoleImplementer); got != 0 {
+	if got := currentEntry(final, RoleImplementer, 1); got != 0 {
 		t.Errorf("the row advanced to %d after the retry", got)
 	}
 	if final.State != runrec.StateAwaitingApproval {

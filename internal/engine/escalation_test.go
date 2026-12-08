@@ -60,7 +60,7 @@ func TestCurrentEntryEscalatesAfterTwoGateFails(t *testing.T) {
 			}
 			rec := runrec.Record{ChainFrom: tc.chainFrom, Roles: tc.records,
 				Lineup: map[string][]runrec.LineupEntry{role: escalationLineup()}}
-			if got := currentEntry(rec, role); got != tc.want {
+			if got := currentEntry(rec, role, 1); got != tc.want {
 				t.Errorf("currentEntry(%s) = %d, want %d", role, got, tc.want)
 			}
 		})

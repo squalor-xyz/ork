@@ -1342,7 +1342,12 @@ slice.
   `internal/engine/gateincode.go`, `passGateInCode`), under the
   conditions of S1552, recorded as a gate round of vendor `ork` and model
   `in-code` with `gate_in_code` on the card. A fix-round gate stays a model
-  call, and its row is open as adj 1052.
+  call. It runs first on the rows that `Fix-round gate row (rNN)` rules name,
+  then on the Gate rows (adj 1052, adj 1062)
+  (`internal/engine/round.go`, `gateEntries`). A named row is in no other
+  reviewer or gate chain. A fix-round gate picks its row from the gate records
+  of fix rounds only, and a launch override of the reviewer removes the named
+  rows (adj 1075). *Proposed:* the rule's wording and the lineup key `gate-fix`.
   *Proposed* (S332; adj 404, `gate.changelog-entry`, under adj 280): ork, not
   the gate role, checks the slice's changelog entry. After the slice checks
   are green and before the gate role runs, ork reads the worktree's
@@ -1941,7 +1946,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
 - **Resume.** A fix round resumes the implementer's latest session and the
   gate resumes the latest gate or reviewer session from the same vendor and
   model. The gate chain is the matrix Gate rows that have an adapter, or the
-  reviewer's chain when none do or the launch overrides the reviewer. An equal
+  reviewer's chain when none do or the launch overrides the reviewer. A gate
+  after a fix round can have rows of its own first (see **gate**). An equal
   copy counts as following the reviewer, as does an empty gate lineup. With no gate
   records, the gate starts on the reviewer's current row. Its own records
   take precedence for later attempts. Without a matching session the role

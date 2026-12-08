@@ -725,7 +725,10 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 	// spec check, so a run's chains never hold it. The project's
 	// spec_check_rows are spec check rows too (S258).
 	specRows := specCheckRowSet(proj, rules)
-	var uiRows []slicercli.Row
+	// A fix-round gate row runs only a gate after a fix round, from its own
+	// chain, so the reviewer and gate chains never hold it (adj 1052, adj 1062).
+	fixIDs := slicercli.GateFixRowIDs(rules)
+	var uiRows, fixRows []slicercli.Row
 	// The chains are built here, each entry with whether its row is local
 	// (vendor column Local), and become plan.Lineup once their models are
 	// resolved (S244).
@@ -769,6 +772,12 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 				if sourceRole == engine.RoleReviewer && slices.Contains(uiSet, row.ID) {
 					if role == engine.RoleReviewer {
 						uiRows = append(uiRows, row)
+					}
+					continue
+				}
+				if (sourceRole == engine.RoleReviewer || sourceRole == engine.RoleGate) && slices.Contains(fixIDs, row.ID) {
+					if sourceRole == engine.RoleGate {
+						fixRows = append(fixRows, row)
 					}
 					continue
 				}
@@ -855,6 +864,18 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		chains[engine.RoleUI] = uiChain
 		plan.Permissions[engine.RoleUI] = perm
 	}
+	// In rule order. The gate's permission covers this chain.
+	for _, id := range fixIDs {
+		for _, row := range fixRows {
+			if row.ID != id {
+				continue
+			}
+			if vendor := matrixAdapters[strings.ToLower(row.Agent)]; vendor != "" {
+				entry := runrec.LineupEntry{Vendor: vendor, Model: row.Model, Effort: row.Reasoning}
+				chains[engine.LineupGateFix] = appendChain(chains[engine.LineupGateFix], chainEntry{entry, isLocalRow(row)})
+			}
+		}
+	}
 	for role, entries := range p.Lineup {
 		if role != engine.RoleImplementer && role != engine.RoleReviewer && role != engine.RoleArchitect && !(role == engine.RolePart && p.Split) {
 			return nil, badParams(fmt.Errorf("cannot override lineup role %q", role))
@@ -899,6 +920,8 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		}
 		if role == engine.RoleReviewer {
 			chains[engine.RoleGate] = slices.Clone(replaced)
+			// Every gate runs on the override rows (adj 1075).
+			delete(chains, engine.LineupGateFix)
 		}
 		if role == engine.RoleArchitect {
 			perm, err := engine.ResolvePermission(proj, role)

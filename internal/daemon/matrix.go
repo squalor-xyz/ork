@@ -132,12 +132,13 @@ func (d *Daemon) rolesMatrix(ctx context.Context, p RolesMatrixParams) (*RolesMa
 // ork does with it, and the rules. Neither is nil.
 func matrixRows(project registry.Project, m *slicercli.Matrix) ([]MatrixRow, []slicercli.Rule) {
 	uiRows, specRows := uiPassRowSet(project, m.Rules), specCheckRowSet(project, m.Rules)
+	fixRows := slicercli.GateFixRowIDs(m.Rules)
 	rows := []MatrixRow{}
 	for _, row := range m.Rows {
 		rows = append(rows, MatrixRow{
 			ID: row.ID, Role: row.Role, Agent: row.Agent,
 			Vendor: row.Vendor, Model: row.Model, Reasoning: row.Reasoning, Note: row.Note,
-			Use: matrixUse(row, uiRows, specRows),
+			Use: matrixUse(row, uiRows, specRows, fixRows),
 		})
 	}
 	rules := m.Rules
@@ -254,8 +255,9 @@ func quoteWord(s string) string {
 // adapter words as the implementer, the reviewer and the architect (adj 811).
 // The UI pass row and the Spec check row are
 // reviewer rows named by project settings or rules; they use the same adapters. A grok row of
-// the implementer is used as grok: it runs a write role (S305, adj 373).
-func matrixUse(row slicercli.Row, uiRows, specRows []string) string {
+// the implementer is used as grok: it runs a write role (S305, adj 373). The
+// Fix-round gate row is a Gate row named by a rule (adj 1052, adj 1062).
+func matrixUse(row slicercli.Row, uiRows, specRows, fixRows []string) string {
 	switch row.Role {
 	case "orchestrator":
 		return "not run by ork"
@@ -275,6 +277,8 @@ func matrixUse(row slicercli.Row, uiRows, specRows []string) string {
 		return "Spec check row, " + use
 	case row.ID != "" && slices.Contains(uiRows, row.ID):
 		return "UI pass row, " + use
+	case row.Role == engine.RoleGate && slices.Contains(fixRows, row.ID):
+		return "Fix-round gate row, " + use
 	}
 	return use
 }
