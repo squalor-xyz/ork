@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1571,
+  "next_id": 1576,
   "preamble": "",
   "passes": [
     {
@@ -70986,10 +70986,25 @@
       "id": "S1553",
       "title": "Stop spending an implementer round on a missing changelog entry",
       "short_title": "Stop spending an implementer round on a missing changelog entry",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "dc2b448f-12bd-476d-bfc5-f63cd51b215a",
+          "kind": "",
+          "text": "**2026-12-08** — The implementer brief of the first round and of each fix round has a `Changelog entry` section (entry path and `slicer changelog add` command) while the slice's entry file is missing; the gate check (S332) is unchanged; full suite green.",
+          "created_at": "2026-12-08T00:48:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -71007,7 +71022,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -71057,10 +71072,25 @@
       "id": "S1555",
       "title": "Reuse an unchanged go test result at landing instead of rerunning the suite",
       "short_title": "Reuse an unchanged go test result at landing instead of rerunning the suite",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b7fb819f-963f-4029-923a-b6d56d08566d",
+          "kind": "",
+          "text": "**2026-12-08** — A plain slice check row now reuses a green project check of the same round, HEAD and tree content, at the gate and at landing, runs again once an earlier row changed the tree, and records the source log in reused_log (S1555).",
+          "created_at": "2026-12-08T00:58:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -71078,7 +71108,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -71543,6 +71573,146 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1571",
+      "title": "mark a Files entry as existing when the file is already in the worktree, not as new",
+      "short_title": "mark a Files entry as existing when the file is already in the worktree, not as new",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1553",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-04c39610",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1572",
+      "title": "ork-role-permissions: allow the exact project check command the brief lists, or drop it from the allowed list",
+      "short_title": "ork-role-permissions: allow the exact project check command the brief lists, or drop it from the allowed list",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1555",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-role-permissions-25044bde",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1573",
+      "title": "have deferredSection pick the last non-slice check record, so the gate brief keeps the deferred tracking problems when slice Check rows follow the round check",
+      "short_title": "have deferredSection pick the last non-slice check record, so the gate brief keeps the deferred tracking problems when slice Check rows follow the round check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1552",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b7f7e39b",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1574",
+      "title": "drop the combined vet, test and gofmt command from the allowed forms in the brief, or allow it",
+      "short_title": "drop the combined vet, test and gofmt command from the allowed forms in the brief, or allow it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1552",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-28e4c0c1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1575",
+      "title": "Keep the in-code gate out of the dashboard's vendor rows",
+      "short_title": "Keep the in-code gate out of the dashboard's vendor rows",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1552",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261208-001820-60797d43-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

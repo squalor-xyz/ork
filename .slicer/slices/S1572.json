@@ -1,0 +1,39 @@
+{
+  "id": "S1572",
+  "title": "ork-role-permissions: allow the exact project check command the brief lists, or drop it from the allowed list",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork role permissions in ork run ork-20261208-001646-a0b8b2a6, project ork, item S1555:\n\nallow the exact project check command the brief lists, or drop it from the allowed list\n\nEvidence: `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` was denied with \"Quoted text in this command can't be checked before it runs\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

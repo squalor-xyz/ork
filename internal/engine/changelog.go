@@ -44,6 +44,26 @@ func (e *Engine) changelogEntry(ctx context.Context, rec runrec.Record) (path st
 	return pathpkg.Join(filepath.ToSlash(dir), rec.Item+".md"), true, nil
 }
 
+// changelogSection is the implementer's Changelog entry section (S1553). While
+// the item's entry file is missing, it names the file and the command that
+// writes it, so the round can write it before the gate's check (S332) fails the
+// slice for it. It is nil when the folder is off, when the file exists, and when
+// the config read fails: the gate check still reports that read (S332).
+func (e *Engine) changelogSection(ctx context.Context, rec runrec.Record) *BriefSection {
+	entry, on, err := e.changelogEntry(ctx, rec)
+	if err != nil || !on {
+		return nil
+	}
+	if info, err := os.Stat(filepath.Join(rec.Worktree, filepath.FromSlash(entry))); err == nil && info.Mode().IsRegular() {
+		return nil
+	}
+	body := "This project keeps one changelog entry per slice in " + pathpkg.Dir(entry) + "/ (adj 404), and " + entry + " is not written yet. " +
+		"Before you hand off, write it with `slicer changelog add " + rec.Item + " --text '...'`, using the text the spec's changelog step gives. " +
+		"Quote the text with single quotes, never double quotes, and put no apostrophe in it. Do not edit CHANGELOG.md. " +
+		"ork checks the entry before the gate; a missing entry costs a whole fix round."
+	return &BriefSection{Title: "Changelog entry", Body: body}
+}
+
 // resolveChangelog merges complete entries in the unmerged root changelog and
 // stages the result. It does not commit: settleMerge commits the merge once
 // no unmerged file is left. The caller names only the root CHANGELOG.md.

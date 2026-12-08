@@ -390,6 +390,10 @@ func (e *Engine) implement(ctx context.Context) error {
 			r.sections = append(r.sections, handBackSection(rec.Parts))
 		}
 	}
+	// S1553: name a missing changelog entry before the gate's check (S332) fails it.
+	if s := e.changelogSection(ctx, rec); s != nil {
+		r.sections = append(r.sections, *s)
+	}
 	out, err := e.runRound(ctx, r, pend)
 	if err != nil || !out.ok {
 		return err
@@ -643,6 +647,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	var flakyTests []string
 	var baseRed []string
 	var baseCommit, baseLog string
+	var treeKey string
 	var log strings.Builder
 	if cmd != "" {
 		// S293: the command runs in the project's own folder of the worktree.
@@ -655,6 +660,12 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		where := ""
 		if rel, err := filepath.Rel(rec.Worktree, dir); err == nil && rel != "." {
 			where = "(in " + filepath.ToSlash(rel) + ")\n"
+		}
+		// S1555 (*proposed*): the tree the command is about to run on, so a slice
+		// row can reuse the result. A run in a subfolder is never reused, and
+		// neither is one whose key cannot be read.
+		if dir == rec.Worktree {
+			treeKey, _ = e.checkTreeKey(ctx, rec.Worktree) // "" on an error
 		}
 		res, err := check(ctx, dir, cmd, timeout)
 		if err != nil {
@@ -765,7 +776,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	err = e.run.Update(func(r *runrec.Record) {
 		r.Pending = nil
 		seconds := int(e.d.now().Sub(start).Seconds())
-		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: seconds, Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky, FlakyTests: flakyTests, BaseRed: baseRed, BaseCommit: baseCommit, BaseLog: baseLog})
+		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: seconds, Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky, FlakyTests: flakyTests, BaseRed: baseRed, BaseCommit: baseCommit, BaseLog: baseLog, TreeSHA256: treeKey})
 		if flaky {
 			// The check's whole run time, retry included, is what the flake cost (S727).
 			r.AddFriction(FrictionFlakyRetry, e.d.now(), seconds)
@@ -1557,7 +1568,8 @@ var (
 )
 
 // runSliceChecks executes plain commands and read-only pipelines outside role sandboxes.
-// Each row has its own deadline and log. Landing always forces a fresh run.
+// Each row has its own deadline and log. Landing always forces a fresh batch; a
+// plain row may still reuse a project check of the same tree (S1555).
 func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, prefix string, force bool) (checkRun, bool, error) {
 	pause := func(err error) (checkRun, bool, error) {
 		if ctx.Err() != nil {
@@ -1626,6 +1638,9 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 	if timeout <= 0 {
 		timeout = 10 * time.Minute
 	}
+	// S1555 (*proposed*): the tree key is read when a row may be reused, and
+	// again after a row ran, since a row can write files. No key, no reuse.
+	treeKey, stale := "", true
 	failed := checkRun{ok: true}
 	brokenChains := map[int]bool{} // && chains with a failed part: the rest are not run (S406)
 	for i, row := range rows {
@@ -1636,9 +1651,23 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 		}
 		c := runrec.CheckRecord{Slice: true, Round: rec.Round, Command: row.command, NotRun: notRun, ProductSHA256: fingerprint}
 		log := "$ " + row.command + "\n"
-		if notRun != "" {
+		// S1555: only a plain row that expects exit 0 reuses a green result.
+		var source runrec.CheckRecord
+		reused := false
+		if notRun == "" && len(row.env) == 0 && len(row.pipe) == 0 && !row.empty && !row.nonzero && row.exit == 0 && row.runPattern == "" {
+			if stale {
+				treeKey, _ = e.checkTreeKey(ctx, rec.Worktree) // "" on an error
+				stale = false
+			}
+			source, reused = reusableCheck(rec.Checks, rec.Round, treeKey, row.command)
+		}
+		if reused {
+			c.OK, c.ReusedLog = true, source.Log
+			log += "reused: passed in " + source.Log + " on the same tree (S1555)\n"
+		} else if notRun != "" {
 			log += notRun + "\n"
 		} else {
+			stale = true
 			var res clirun.Result
 			var runErr error
 			var stderr []byte
@@ -1711,7 +1740,9 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 			}
 		}
 		c.Log = fmt.Sprintf("%s-%d-%d.log", prefix, rec.Round, i+1)
-		c.Seconds = int(e.d.now().Sub(start).Seconds())
+		if !reused {
+			c.Seconds = int(e.d.now().Sub(start).Seconds())
+		}
 		c.LogSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte(log)))
 		if err := os.WriteFile(filepath.Join(e.run.Dir(), c.Log), []byte(log), 0o600); err != nil {
 			return pause(err)

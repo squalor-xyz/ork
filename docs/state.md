@@ -698,8 +698,13 @@ and `.slicer/` are excluded. Markdown outside `docs/`, including role prompts
 and `CHANGELOG.md`, and files under `decisions/` invalidate the fingerprint.
 This persisted evidence survives restart;
 only complete unchanged batches are reused, retaining a red result when red.
-Rows rerun as part of the landing re-check after the moved base is merged,
-including a retry with that re-check pending. Landing skips them when the base
+*Proposed* (S1555): `tree_sha256`, on a project check row whose command ran at
+the worktree root, hashes HEAD and the full tree content before the run; it is
+omitted when that cannot be read. `reused_log`, on a slice row that was not
+run again, names the log of the green check of the same round and tree that
+it reused; such a row has `ok` true and `seconds` 0.
+Rows are checked again as part of the landing re-check after the moved base is
+merged, including a retry with that re-check pending. Landing skips them when the base
 has not moved and no re-check is pending. HUMAN CHECK and `[AFTER LAND]` lines
 add no row. Cancellation records no row and spends no round; a command that
 cannot start pauses at the current state without recording reusable evidence.
