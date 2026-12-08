@@ -1,0 +1,39 @@
+{
+  "id": "S1574",
+  "title": "drop the combined vet, test and gofmt command from the allowed forms in the brief, or allow it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-001820-60797d43, project ork, item S1552:\n\ndrop the combined vet, test and gofmt command from the allowed forms in the brief, or allow it\n\nEvidence: the brief lists it as allowed and the permission check denied it for its quoted text"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

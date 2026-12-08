@@ -14543,3 +14543,7 @@
 {"when": "2026-12-08T00:35:12Z", "item": "S1571", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T00:41:37Z", "item": "S1572", "action": "add", "from": "", "to": "open", "note": "ork-role-permissions: allow the exact project check command the brief lists, or drop it from the allowed list"}
 {"when": "2026-12-08T00:41:37Z", "item": "S1572", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:52:40Z", "item": "S1573", "action": "add", "from": "", "to": "open", "note": "have deferredSection pick the last non-slice check record, so the gate brief keeps the deferred tracking problems when slice Check rows follow the round check"}
+{"when": "2026-12-08T00:52:40Z", "item": "S1573", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T00:52:41Z", "item": "S1574", "action": "add", "from": "", "to": "open", "note": "drop the combined vet, test and gofmt command from the allowed forms in the brief, or allow it"}
+{"when": "2026-12-08T00:52:41Z", "item": "S1574", "action": "promote", "from": "", "to": "", "note": ""}
