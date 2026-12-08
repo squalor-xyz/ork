@@ -14889,3 +14889,37 @@
 {"when": "2026-12-08T19:49:42Z", "item": "S1604", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-08T20:03:41Z", "item": "S1604", "action": "note", "from": "", "to": "", "note": "Sliver chain brief section lists each earlier sliver with it", "by": "Jon Robbins"}
 {"when": "2026-12-08T20:03:41Z", "item": "S1604", "action": "status", "from": "started", "to": "done", "note": "Sliver chain brief section lists each earlier sliver with its slicer status (`status unknown` when empty) and says only a sliver marked done was committed; tests, vet and gofmt pass.", "by": "Jon Robbins"}
+{"when": "2026-12-08T19:00:39Z", "item": "S1596", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T20:01:47Z", "item": "S1596", "action": "note", "from": "", "to": "", "note": "Gate-FAIL escalations of the implementer (two GateFail recor", "by": "Jon Robbins"}
+{"when": "2026-12-08T20:01:47Z", "item": "S1596", "action": "status", "from": "started", "to": "done", "note": "Gate-FAIL escalations of the implementer (two GateFail records on one row, then a move to another non-fallback row) are named on the approval card as `role switched: implementer FROM to TO (gate FAIL twice)`; fallback switches and the no-switch case are unchanged; targeted tests, docs check, vet, gofmt and the full suite are green.", "by": "Jon Robbins"}
+{"when": "2026-12-08T19:37:26Z", "item": "S916", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T19:37:33Z", "item": "S916", "action": "edit", "from": "", "to": "", "note": "lead"}
+{"when": "2026-12-08T19:37:33Z", "item": "S916", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T19:37:36Z", "item": "S916", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
+{"when": "2026-12-08T19:37:37Z", "item": "S916", "action": "note", "from": "", "to": "", "note": "2026-12-08: specced. slicer s518 (relay-run stats by_model) ", "by": "Jon Robbins"}
+{"when": "2026-12-08T19:38:27Z", "item": "S1452", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T19:38:28Z", "item": "S1452", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T19:38:28Z", "item": "S1452", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T19:38:28Z", "item": "S1452", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T19:38:28Z", "item": "S1452", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T19:38:29Z", "item": "S1452", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-08T19:38:32Z", "item": "S1452", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T19:39:29Z", "item": "S1533", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T19:39:30Z", "item": "S1533", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T19:39:30Z", "item": "S1533", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T19:39:30Z", "item": "S1533", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T19:39:30Z", "item": "S1533", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T19:39:31Z", "item": "S1533", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T19:39:31Z", "item": "S1533", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-08T19:40:39Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T19:40:40Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T19:40:40Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T19:40:40Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T19:40:40Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T19:40:41Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T19:40:41Z", "item": "S1594", "action": "set", "from": "", "to": "", "note": "title Autopilot: a daemon loop that lands, pushes, refills, specs ahead and resumes after usage stops (ork auto on|off|status)→ork auto on|off|status: an autopilot allowlist and a daemon pass every 10 minutes that runs the wake steps and saves the handoff; size L→M; short_title Autopilot: a daemon loop that lands, pushes, refills, specs ahead and resumes after usage stops (ork auto on|off|status)→ork auto on|off|status: an autopilot allowlist and a daemon pass every 10 minutes that runs the wake steps and saves the handoff"}
+{"when": "2026-12-08T19:40:41Z", "item": "S1594", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T19:40:55Z", "item": "S1617", "action": "add", "from": "", "to": "open", "note": "autopilot refill: each auto pass starts the next planned wave slices within the free cloud and local slots, skipping held and needs-owner slices; a spec-check question is filed in adj and the slice skipped (adj 1070, adj 1071)"}
+{"when": "2026-12-08T19:40:56Z", "item": "S1618", "action": "add", "from": "", "to": "open", "note": "autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070)"}
+{"when": "2026-12-08T19:40:56Z", "item": "S1619", "action": "add", "from": "", "to": "open", "note": "autopilot spec-ahead and dashboard: each auto pass specs ahead when fewer than 8 slices are ready and publishes the dashboard; needs an owner call on moving the CLI-composed steps into the daemon or running them as an ork subprocess"}
+{"when": "2026-12-08T19:40:59Z", "item": "S1619", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}

@@ -4104,7 +4104,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   The approval card names each switch as `role switched: ROLE FROM to TO
   (REASON)`, identifying rows by vendor, model and effort. It has no
   "Deviation:" prefix. The reason reads "out of credits", "rate limited" or
-  "error exit".
+  "error exit". *proposed (S1596):* a gate-FAIL escalation of the implementer
+  is a switch too, with the reason "gate FAIL twice".
   The role stays on the fallback row inside a round and across its fix rounds
   (`vendor.fallback-sticky`, narrowed by decision 244). The ordered role
   records determine the row from vendor, model, effort, exit and `gate_fail`:
