@@ -1,0 +1,39 @@
+{
+  "id": "S1599",
+  "title": "list a quote-free form of the combined check in the implementer brief, or drop it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-133917-9aff72e6, project ork, item S1586:\n\nlist a quote-free form of the combined check in the implementer brief, or drop it\n\nEvidence: the listed vet, test and gofmt one-liner was denied with \"Quoted text in this command can't be checked before it runs\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
