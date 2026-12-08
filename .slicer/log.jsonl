@@ -14735,3 +14735,12 @@
 {"when": "2026-12-08T13:15:23Z", "item": "S1597", "action": "add", "from": "", "to": "open", "note": "Make gate-FAIL escalation hold for lineups outside the current matrix"}
 {"when": "2026-12-08T13:15:23Z", "item": "S1597", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T13:15:24Z", "item": "S1597", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T13:17:08Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T13:17:08Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:17:09Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T13:17:09Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T13:17:09Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T13:17:09Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T13:17:10Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T13:17:14Z", "item": "S1585", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T13:17:22Z", "item": "S1589", "action": "edit", "from": "", "to": "", "note": "Check"}
