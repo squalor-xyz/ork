@@ -14574,3 +14574,35 @@
 {"when": "2026-12-08T02:24:17Z", "item": "S1563", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-08T02:40:01Z", "item": "S1563", "action": "note", "from": "", "to": "", "note": "The relay report counts a spec-check run as failed only once", "by": "Jon Robbins"}
 {"when": "2026-12-08T02:40:02Z", "item": "S1563", "action": "status", "from": "started", "to": "done", "note": "The relay report counts a spec-check run as failed only once it has ended with an outcome other than pass; a running check no longer shows as failed.", "by": "Jon Robbins"}
+{"when": "2026-12-08T02:24:15Z", "item": "S1549", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T02:34:03Z", "item": "S1549", "action": "note", "from": "", "to": "", "note": "On a phone (600 px or less) the Runs table keeps its Project", "by": "Jon Robbins"}
+{"when": "2026-12-08T02:34:03Z", "item": "S1549", "action": "status", "from": "started", "to": "done", "note": "On a phone (600 px or less) the Runs table keeps its Project column on the interactive, live and static dashboard pages; Run and the other S1500 columns stay hidden, and drawRuns draws the project cell as the server does (adj 1047).", "by": "Jon Robbins"}
+{"when": "2026-12-08T01:55:55Z", "item": "S1577", "action": "add", "from": "", "to": "open", "note": "list adj records whose Refs name the slice under Cited decisions, even when the slice text does not cite them"}
+{"when": "2026-12-08T01:55:56Z", "item": "S1577", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T01:56:52Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T01:56:55Z", "item": "S1548", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T01:57:34Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T01:57:35Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T01:57:35Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T01:57:36Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T01:57:36Z", "item": "S1567", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T01:58:08Z", "item": "S1567", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T02:07:41Z", "item": "S1567", "action": "note", "from": "", "to": "", "note": "The 7-day landing grid draws no cell for an hour with no lan", "by": "Jon Robbins"}
+{"when": "2026-12-08T02:07:41Z", "item": "S1567", "action": "status", "from": "started", "to": "done", "note": "The 7-day landing grid draws no cell for an hour with no landing outside its 168-hour window (adj 1055), and docs/dashboard.md says so; the full suite, go vet and gofmt pass.", "by": "Jon Robbins"}
+{"when": "2026-12-08T01:58:03Z", "item": "S1548", "action": "retire", "from": "open", "to": "retired", "note": "Closed on the spec check's recommendation (2026-12-07 wave tick): the static Trends charts draw 14 days, so three-digit totals fit and the 18-day overlap is not reached. Reopen if a chart draws more days. adj 1054 stays as the rule."}
+{"when": "2026-12-08T02:01:48Z", "item": "S1578", "action": "add", "from": "", "to": "open", "note": "list the check command in the allowed forms only if the permission check accepts it"}
+{"when": "2026-12-08T02:01:49Z", "item": "S1578", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T02:31:13Z", "item": "S1579", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` read .html and .js files, or name the supported types in the error for them"}
+{"when": "2026-12-08T02:31:14Z", "item": "S1579", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T02:37:48Z", "item": "S1538", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T02:37:48Z", "item": "S1538", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T02:37:48Z", "item": "S1538", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T02:37:48Z", "item": "S1538", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T02:37:49Z", "item": "S1538", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T02:37:49Z", "item": "S1538", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-08T02:39:15Z", "item": "S1536", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T02:39:15Z", "item": "S1536", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T02:39:15Z", "item": "S1536", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T02:39:16Z", "item": "S1536", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T02:39:16Z", "item": "S1536", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T02:39:16Z", "item": "S1536", "action": "set", "from": "", "to": "", "note": "size -→S"}

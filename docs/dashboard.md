@@ -100,9 +100,10 @@ any out_of_credits (S915). Counts cover only the runs ork keeps
 8. Landings by hour, last 7 days: adj 1034 decided that the dashboard charts
    the landing rate. *Proposed (S1505):* the section is a day-by-hour grid of
    the landings of the 168 hours that end with the current hour, summed over
-   projects. It has one row for each day those hours touch, oldest first, so 8
-   rows except in the 23:00 hour (adj 1051), labelled "MM-DD ddd", and one
-   column per hour, with 00, 06, 12 and 18 written under them. A cell with a
+   projects. An hour outside those 168 hours has no cell (adj 1055). The grid
+   has one row for each day those hours touch, oldest first, so 8 rows except
+   in the 23:00 hour (adj 1051), labelled "MM-DD ddd", and one column per hour,
+   with 00, 06, 12 and 18 written under them. A cell with a
    landing writes its count, is titled "MM-DD HH:00: N landed" and has a teal
    fill by that count (1, 2, 3 or 4, 5 or more). The count is black on every
    fill (adj 1053). Above the grid a line says "N
@@ -206,8 +207,9 @@ address, and the mark keeps its own colors.
 *Proposed (S1500):* on a screen 600 px wide or less, the pages tighten
 padding, write chart labels at 22 units (about 10 px), and hide secondary
 columns: Stage and Run of Runs in progress; Vendor, Tokens, Cost and Hours of
-Roles and models; Project, Run, Started, Steps, Gate runs, Tokens and Cost of
-Runs (the static page's Runs has Project, Gate runs and Cost of these);
+Roles and models; Run, Started, Steps, Gate runs, Tokens and Cost of Runs
+(the static page's Runs has Gate runs and Cost of these), whose Project
+column stays shown so a row names its project (adj 1047, S1549);
 Running, OK, Tokens, Cost and Role time of the Usage table; Vendor, Tokens,
 Cost, Started and Ended of a run's Steps table; and on the relay report Size
 and Note of What's left and End and Minutes of Vendor availability. The data
