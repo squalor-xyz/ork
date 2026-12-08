@@ -14764,3 +14764,17 @@
 {"when": "2026-12-08T13:39:16Z", "item": "S1586", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-08T13:52:25Z", "item": "S1599", "action": "add", "from": "", "to": "open", "note": "list a quote-free form of the combined check in the implementer brief, or drop it"}
 {"when": "2026-12-08T13:52:26Z", "item": "S1599", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:01:19Z", "item": "S1600", "action": "add", "from": "", "to": "open", "note": "an `ork api mutate` that applies one edit, runs one test and always restores the file"}
+{"when": "2026-12-08T14:01:20Z", "item": "S1600", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:15:40Z", "item": "S1601", "action": "add", "from": "", "to": "open", "note": "TUI: show that a batched mid sliver runs no reviewer"}
+{"when": "2026-12-08T14:15:41Z", "item": "S1601", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:15:41Z", "item": "S1601", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-08T14:15:41Z", "item": "S1602", "action": "add", "from": "", "to": "open", "note": "TUI launch confirmation: say that a carved chain is reviewed once"}
+{"when": "2026-12-08T14:15:42Z", "item": "S1602", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:15:42Z", "item": "S1602", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T14:15:43Z", "item": "S1603", "action": "add", "from": "", "to": "open", "note": "Treat the last open sliver of a partly run batched chain as a batched last sliver"}
+{"when": "2026-12-08T14:15:43Z", "item": "S1603", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:15:44Z", "item": "S1603", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-08T14:15:44Z", "item": "S1604", "action": "add", "from": "", "to": "open", "note": "Show each child's status in the Sliver chain brief section"}
+{"when": "2026-12-08T14:15:44Z", "item": "S1604", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T14:15:45Z", "item": "S1604", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
