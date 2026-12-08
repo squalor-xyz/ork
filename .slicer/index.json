@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1615,
+  "next_id": 1617,
   "preamble": "",
   "passes": [
     {
@@ -72733,10 +72733,25 @@
       "id": "S1598",
       "title": "show Finding lines for a slice that also has a question",
       "short_title": "show Finding lines for a slice that also has a question",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "489ed966-137c-4f79-a612-ac27e3d0b246",
+          "kind": "",
+          "text": "**2026-12-08** — Finding lines under a slice with owner questions are now parsed out of the question text and shown as spec check finding notices, including after the daemon re-reads adj for the open questions.",
+          "created_at": "2026-12-08T17:14:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -72754,7 +72769,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -73291,6 +73306,77 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1615",
+      "title": "Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593)",
+      "short_title": "Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "77fd3f46-4eb6-432e-b2b5-bb206f7bb26a",
+          "kind": "",
+          "text": "**2026-12-08** — From the S1593 spec: copy-in cannot find a bare path. Recommended: spec check flags it so the spec names it as ../slicer/...",
+          "created_at": "2026-12-08T17:16:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1616",
+      "title": "Skip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check",
+      "short_title": "Skip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1605",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261208-171540-fb38816a-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

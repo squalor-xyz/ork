@@ -38,13 +38,13 @@ type SpecQuestion struct {
 	Text     string         `json:"text"`
 }
 
-// SpecVerdict is the spec check's answer for one slice: ready with optional findings, or the
-// questions the owner must answer first.
+// SpecVerdict is the spec check's answer for one slice: ready, or the
+// questions the owner must answer first, either with optional findings.
 type SpecVerdict struct {
 	Item      string         `json:"item"`
 	Ready     bool           `json:"ready"`
 	Questions []SpecQuestion `json:"questions,omitempty"`
-	Findings  []string       `json:"findings,omitempty"` // non-question findings under a Ready slice (S893)
+	Findings  []string       `json:"findings,omitempty"` // non-question findings of a slice, under Ready or its question blocks (S893, S1598)
 }
 
 // SpecCheckConfig describes one spec check: a batch of slices, checked in one
@@ -908,7 +908,7 @@ func specShapeNudge(err error, ids []string) string {
 		"Write the whole report again as your final message, as plain text with no code fence. " +
 		"It has one `## Slice ID` section for each of " + strings.Join(ids, ", ") + ", in that order. " +
 		"Under each, write `Ready` alone or followed by `Finding: TEXT` lines (a correction that is not an owner question), or one or more question blocks that each start with `Question:` " +
-		"(then `Options:` with lines `1. label: summary`, `Recommend: N - reason`, and an optional `Decision key:` line). " +
+		"(then `Options:` with lines `1. label: summary`, `Recommend: N - reason`, and an optional `Decision key:` line), optionally followed by `Finding:` lines. " +
 		"End with the shared `## Owner needed` section (`none` when nothing is open). " +
 		"You may only read the tree. Do not start the check over; fix the report from what you already read.\n"
 }
@@ -929,7 +929,7 @@ func specDenialNudge(denials []runrec.DeniedCommand, ids []string) string {
 	b.WriteString("\nYou may only read the tree. Use one command per call: no pipe, no `&&`, no `;`, no redirect, no subshell. " +
 		"Do not repeat a denied command; use the built-in read, search and list tools, or a plainer single command. " +
 		"Read what you still need, then give the whole report as your final message, as plain text with no code fence: " +
-		"one `## Slice ID` section for each of " + strings.Join(ids, ", ") + ", in that order, holding `Ready` (optionally followed by `Finding:` lines) or question blocks that start with `Question:`, " +
+		"one `## Slice ID` section for each of " + strings.Join(ids, ", ") + ", in that order, holding `Ready` (optionally followed by `Finding:` lines) or question blocks that start with `Question:` (either optionally followed by `Finding:` lines), " +
 		"then the shared `## Owner needed` section.\n")
 	return b.String()
 }
@@ -945,8 +945,18 @@ func readSpecReport(path, fallback string) string {
 
 var sliceHeading = regexp.MustCompile(`^## Slice (\S+)\s*$`)
 
+// findingLine reads one `Finding:` line of a spec check section, after an
+// optional list marker. A line with nothing after the colon is not a finding.
+func findingLine(line string) (string, bool) {
+	line = strings.TrimSpace(line)
+	line = strings.TrimPrefix(strings.TrimPrefix(line, "- "), "* ")
+	finding, ok := strings.CutPrefix(line, "Finding:")
+	finding = strings.TrimSpace(finding)
+	return finding, ok && finding != ""
+}
+
 // ParseSpecCheck reads a spec check report: one `## Slice ID` section for
-// each id, holding `Ready` with optional `Finding:` lines or question blocks, and the shared `## Owner
+// each id, holding `Ready` or question blocks, either with optional `Finding:` lines, and the shared `## Owner
 // needed` section. The verdicts come back in the order of ids. Every way the
 // report breaks the shape is listed in the *ShapeError.
 func ParseSpecCheck(text string, ids []string) ([]SpecVerdict, error) {
@@ -1005,14 +1015,11 @@ func ParseSpecCheck(text string, ids []string) ([]SpecVerdict, error) {
 			var findings []string
 			invalid := false
 			for _, line := range lines[1:] {
-				line = strings.TrimSpace(line)
-				if line == "" {
+				if strings.TrimSpace(line) == "" {
 					continue
 				}
-				line = strings.TrimPrefix(strings.TrimPrefix(line, "- "), "* ")
-				finding, ok := strings.CutPrefix(line, "Finding:")
-				finding = strings.TrimSpace(finding)
-				if !ok || finding == "" {
+				finding, ok := findingLine(line)
+				if !ok {
 					invalid = true
 					break
 				}
@@ -1024,12 +1031,21 @@ func ParseSpecCheck(text string, ids []string) ([]SpecVerdict, error) {
 			}
 			verdicts = append(verdicts, SpecVerdict{Item: id, Ready: true, Findings: findings})
 		case strings.HasPrefix(body, "Question:"):
-			qs, err := ParseOwnerQuestions(body)
+			// Findings are no part of a question, so they are not filed with it.
+			var findings, rest []string
+			for _, line := range lines {
+				if finding, ok := findingLine(line); ok {
+					findings = append(findings, finding)
+					continue
+				}
+				rest = append(rest, line)
+			}
+			qs, err := ParseOwnerQuestions(strings.Join(rest, "\n"))
 			if err != nil {
 				problems = append(problems, fmt.Sprintf("%s: %v", id, err))
 				continue
 			}
-			verdicts = append(verdicts, SpecVerdict{Item: id, Questions: qs})
+			verdicts = append(verdicts, SpecVerdict{Item: id, Questions: qs, Findings: findings})
 		default:
 			problems = append(problems, fmt.Sprintf("%s: write Ready, or question blocks that start with Question:", id))
 		}

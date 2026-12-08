@@ -1207,6 +1207,74 @@ func TestParseSpecCheckKeepsFindingsUnderReady(t *testing.T) {
 	}
 }
 
+func TestParseSpecCheckKeepsFindingsUnderQuestions(t *testing.T) {
+	const head = "Question: Which store holds the index?\nOptions:\n1. file: one JSON file\n2. memory: rebuilt at start\nRecommend: 2 - nothing reads it later"
+	const key = "Decision key: cache.index-store"
+	const block = head + "\n" + key
+	const second = "Question: Which format?\nOptions:\n1. json: as now\n2. text: lines\nRecommend: 1 - no change"
+	cases := []struct {
+		name      string
+		body      string
+		plain     string // the body as it reads without its findings
+		questions int
+		findings  []string
+	}{
+		{name: "after a block", body: block + "\nFinding: anchor :40 is now :41", plain: block, questions: 1, findings: []string{"anchor :40 is now :41"}},
+		{name: "markers inside and after a block", body: head + "\n  - Finding:  x  \n" + key + "\n\n* Finding: y", plain: block, questions: 1, findings: []string{"x", "y"}},
+		{name: "between two blocks", body: block + "\n\nFinding: x\n" + second, plain: block + "\n\n" + second, questions: 2, findings: []string{"x"}},
+		{name: "empty finding", body: block + "\nFinding:  ", plain: block + "\nFinding:  ", questions: 1},
+	}
+	parse := func(t *testing.T, body string) SpecVerdict {
+		t.Helper()
+		report := "## Slice S1\n" + body + "\n\n## Slice S2\nReady\n\n## Owner needed\n\nnone\n"
+		got, err := ParseSpecCheck(report, []string{"S1", "S2"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got[0]
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := parse(t, c.body)
+			if got.Ready || len(got.Questions) != c.questions {
+				t.Fatalf("ready %t with %d questions, want not ready with %d", got.Ready, len(got.Questions), c.questions)
+			}
+			if !reflect.DeepEqual(got.Findings, c.findings) {
+				t.Fatalf("findings %q, want %q", got.Findings, c.findings)
+			}
+			// Text and Ask (title, options, recommendation) and Key all match.
+			if want := parse(t, c.plain).Questions; !reflect.DeepEqual(got.Questions, want) {
+				t.Fatalf("questions %+v, want %+v", got.Questions, want)
+			}
+			q := got.Questions[0]
+			if q.Key != "cache.index-store" || q.Ask.Title != "Which store holds the index?" || len(q.Ask.Options) != 2 {
+				t.Fatalf("question %+v, ask %+v", q, q.Ask)
+			}
+			for _, q := range got.Questions {
+				if len(c.findings) > 0 && strings.Contains(q.Text, "Finding:") {
+					t.Fatalf("question text holds a finding: %q", q.Text)
+				}
+				if len(c.findings) == 0 && !strings.HasSuffix(q.Text, "\nFinding:") {
+					t.Fatalf("question text lost the empty finding line: %q", q.Text)
+				}
+			}
+		})
+	}
+}
+
+func TestSpecNudgesSayFindingLinesFollowQuestionBlocks(t *testing.T) {
+	for name, c := range map[string]struct{ body, want string }{
+		"shape":  {specShapeNudge(errors.New("x"), []string{"S1"}), "an optional `Decision key:` line), optionally followed by `Finding:` lines. "},
+		"denial": {specDenialNudge(nil, []string{"S1"}), "or question blocks that start with `Question:` (either optionally followed by `Finding:` lines), "},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if !strings.Contains(c.body, c.want) {
+				t.Fatalf("nudge lacks %q: %s", c.want, c.body)
+			}
+		})
+	}
+}
+
 func TestSpecShapeNudgeNamesFindingLines(t *testing.T) {
 	for name, body := range map[string]string{"shape": specShapeNudge(errors.New("x"), []string{"S1"}), "denial": specDenialNudge(nil, []string{"S1"})} {
 		t.Run(name, func(t *testing.T) {
