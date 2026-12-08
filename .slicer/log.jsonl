@@ -14621,3 +14621,7 @@
 {"when": "2026-12-08T02:42:32Z", "item": "S1580", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T03:25:47Z", "item": "S1581", "action": "add", "from": "", "to": "open", "note": "keep GOMODCACHE, GOCACHE and the toolchain pointed at the real caches in the allowed `HOME=... go run` form"}
 {"when": "2026-12-08T03:25:47Z", "item": "S1581", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T03:34:08Z", "item": "S1582", "action": "add", "from": "", "to": "open", "note": "at spec check, flag a Check command that starts with bare ork in ork's own repo, since it runs the installed binary and cannot see the slice's change"}
+{"when": "2026-12-08T03:34:09Z", "item": "S1582", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T03:34:09Z", "item": "S1583", "action": "add", "from": "", "to": "open", "note": "drop the joined project check command from the allowed forms or make it pass the permission check"}
+{"when": "2026-12-08T03:34:10Z", "item": "S1583", "action": "promote", "from": "", "to": "", "note": ""}
