@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1616 items · — 381 · done 876 · retired 359
+1616 items · — 380 · done 877 · retired 359
 
 ## v1.4
 
@@ -602,7 +602,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 548 | [S1602](slices/S1602.md) | TUI launch confirmation: say that a carved chain is reviewed once |  | 1 |  | discovered from S1590 | — |
 | 549 | [S1603](slices/S1603.md) | Treat the last open sliver of a partly run batched chain as a batched last sliver |  | 1 |  | discovered from S1590 | — |
 | 550 | [S1604](slices/S1604.md) | Show each child's status in the Sliver chain brief section | S | 1 |  | discovered from S1590 | — |
-| 551 | [S1605](slices/S1605.md) | flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go | S | - |  | discovered from S1585 | — |
+| 551 | [S1605](slices/S1605.md) | flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go | S | - |  | discovered from S1585 | done |
 | 552 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save |  | 1 |  | discovered from S1585 | — |
 | 553 | [S1607](slices/S1607.md) | ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost |  | 1 |  | discovered from S1587 | — |
 | 554 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
