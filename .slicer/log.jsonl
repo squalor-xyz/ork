@@ -14817,3 +14817,37 @@
 {"when": "2026-12-08T15:55:21Z", "item": "S1612", "action": "add", "from": "", "to": "open", "note": "Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane"}
 {"when": "2026-12-08T15:55:21Z", "item": "S1612", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T15:55:22Z", "item": "S1612", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-08T15:59:05Z", "item": "S1598", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T15:59:05Z", "item": "S1598", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T15:59:05Z", "item": "S1598", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T15:59:06Z", "item": "S1598", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T15:59:06Z", "item": "S1598", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T15:59:06Z", "item": "S1598", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-08T15:59:38Z", "item": "S1605", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T15:59:38Z", "item": "S1605", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T15:59:39Z", "item": "S1605", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T15:59:39Z", "item": "S1605", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T15:59:39Z", "item": "S1605", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T15:59:39Z", "item": "S1605", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-08T15:59:52Z", "item": "S1605", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T15:59:52Z", "item": "S1605", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T16:00:12Z", "item": "S1604", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T16:00:12Z", "item": "S1604", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T16:00:12Z", "item": "S1604", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T16:00:12Z", "item": "S1604", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T16:00:13Z", "item": "S1604", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T16:00:13Z", "item": "S1604", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-08T16:00:40Z", "item": "S1596", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T16:00:40Z", "item": "S1596", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T16:00:41Z", "item": "S1596", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T16:00:41Z", "item": "S1596", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T16:00:41Z", "item": "S1596", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T16:00:41Z", "item": "S1596", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-08T16:00:45Z", "item": "S1596", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T16:01:29Z", "item": "S1610", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T16:01:29Z", "item": "S1610", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T16:01:30Z", "item": "S1610", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T16:01:30Z", "item": "S1610", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T16:01:30Z", "item": "S1610", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T16:01:30Z", "item": "S1610", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-08T16:01:40Z", "item": "S1610", "action": "edit", "from": "", "to": "", "note": "Implement"}

@@ -593,21 +593,21 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 539 | [S1593](slices/S1593.md) | allow read-only Read/Grep of the brief's named Python reference paths (tests/test_ids.py, the Python unittest scanner) or name them in the sandbox permitted directories |  | - |  |  | — |
 | 540 | [S1594](slices/S1594.md) | Autopilot: a daemon loop that lands, pushes, refills, specs ahead and resumes after usage stops (ork auto on\|off\|status) | L | 3 |  |  | — |
 | 541 | [S1595](slices/S1595.md) | run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool |  | - |  | discovered from S1539 | — |
-| 542 | [S1596](slices/S1596.md) | Name a gate-FAIL escalation on the approval card |  | 1 |  | discovered from S1530 | — |
+| 542 | [S1596](slices/S1596.md) | Name a gate-FAIL escalation on the approval card | S | 1 |  | discovered from S1530 | — |
 | 543 | [S1597](slices/S1597.md) | Make gate-FAIL escalation hold for lineups outside the current matrix |  | 1 |  | discovered from S1530 | — |
-| 544 | [S1598](slices/S1598.md) | show Finding lines for a slice that also has a question |  | - |  | discovered from S1586 | — |
+| 544 | [S1598](slices/S1598.md) | show Finding lines for a slice that also has a question | S | - |  | discovered from S1586 | — |
 | 545 | [S1599](slices/S1599.md) | list a quote-free form of the combined check in the implementer brief, or drop it |  | - |  | discovered from S1586 | — |
 | 546 | [S1600](slices/S1600.md) | an `ork api mutate` that applies one edit, runs one test and always restores the file |  | - |  | discovered from S1590 | — |
 | 547 | [S1601](slices/S1601.md) | TUI: show that a batched mid sliver runs no reviewer |  | 2 |  | discovered from S1590 | — |
 | 548 | [S1602](slices/S1602.md) | TUI launch confirmation: say that a carved chain is reviewed once |  | 1 |  | discovered from S1590 | — |
 | 549 | [S1603](slices/S1603.md) | Treat the last open sliver of a partly run batched chain as a batched last sliver |  | 1 |  | discovered from S1590 | — |
-| 550 | [S1604](slices/S1604.md) | Show each child's status in the Sliver chain brief section |  | 1 |  | discovered from S1590 | — |
-| 551 | [S1605](slices/S1605.md) | flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go |  | - |  | discovered from S1585 | — |
+| 550 | [S1604](slices/S1604.md) | Show each child's status in the Sliver chain brief section | S | 1 |  | discovered from S1590 | — |
+| 551 | [S1605](slices/S1605.md) | flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go | S | - |  | discovered from S1585 | — |
 | 552 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save |  | 1 |  | discovered from S1585 | — |
 | 553 | [S1607](slices/S1607.md) | ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost |  | 1 |  | discovered from S1587 | — |
 | 554 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
 | 555 | [S1609](slices/S1609.md) | make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms |  | - |  | discovered from S1585 | — |
-| 556 | [S1610](slices/S1610.md) | let `ork api outline` take a package directory, or name the Go files in it when given one |  | - |  | discovered from S1589 | — |
+| 556 | [S1610](slices/S1610.md) | let `ork api outline` take a package directory, or name the Go files in it when given one | S | - |  | discovered from S1589 | — |
 | 557 | [S1611](slices/S1611.md) | ork-api: add a command that applies one text mutation, runs a named test and always restores the file |  | - |  | discovered from S1589 | — |
 | 558 | [S1612](slices/S1612.md) | Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane |  | 1 |  | discovered from S1589 | — |
 
