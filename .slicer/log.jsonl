@@ -14862,3 +14862,13 @@
 {"when": "2026-12-08T17:08:04Z", "item": "S1614", "action": "add", "from": "", "to": "open", "note": "have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache"}
 {"when": "2026-12-08T17:08:05Z", "item": "S1614", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T17:14:17Z", "item": "S1593", "action": "note", "from": "", "to": "", "note": "Jon decided adj 1079: copy the named reference file into the", "by": "Jon Robbins"}
+{"when": "2026-12-08T17:16:18Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T17:16:18Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-08T17:16:19Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-08T17:16:19Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T17:16:19Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T17:16:19Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T17:16:20Z", "item": "S1593", "action": "set", "from": "", "to": "", "note": "title allow read-only Read/Grep of the brief's named Python reference paths (tests/test_ids.py, the Python unittest scanner) or name them in the sandbox permitted directories→Copy a slice's cited reference files into each role's temp dir and name the copies in the brief (adj 1079); size -→M; short_title allow read-only Read/Grep of the brief's named Python reference paths (tests/test_ids.py, the Python unittest scanner) or name them in the sandbox permitted directories→Copy a slice's cited reference files into each role's temp dir and name the copies in the brief (adj 1079)"}
+{"when": "2026-12-08T17:16:27Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-08T17:16:38Z", "item": "S1615", "action": "add", "from": "", "to": "open", "note": "Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593)"}
+{"when": "2026-12-08T17:16:38Z", "item": "S1615", "action": "note", "from": "", "to": "", "note": "From the S1593 spec: copy-in cannot find a bare path. Recomm", "by": "Jon Robbins"}
