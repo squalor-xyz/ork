@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1581,
+  "next_id": 1584,
   "preamble": "",
   "passes": [
     {
@@ -70495,10 +70495,25 @@
       "id": "S1536",
       "title": "Fit the day table and the Role column of the dashboard on a phone",
       "short_title": "Fit the day table and the Role column of the dashboard on a phone",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "eafd0ab3-4659-40e1-846d-0734b4a5e63f",
+          "kind": "",
+          "text": "**2026-12-08** — At 600 px or less the Role column of Roles and models and the Day column of the Trends day table are 80 px wide and keep one line, so \"implementer\" no longer paints into the Model text (S1536), and the docs name both cells; the full Go suite, vet and gofmt pass.",
+          "created_at": "2026-12-08T03:29:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -70516,7 +70531,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -71907,6 +71922,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-bcbf6955",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1581",
+      "title": "keep GOMODCACHE, GOCACHE and the toolchain pointed at the real caches in the allowed `HOME=... go run` form",
+      "short_title": "keep GOMODCACHE, GOCACHE and the toolchain pointed at the real caches in the allowed `HOME=... go run` form",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1538",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-198daf38",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1582",
+      "title": "at spec check, flag a Check command that starts with bare ork in ork's own repo, since it runs the installed binary and cannot see the slice's change",
+      "short_title": "at spec check, flag a Check command that starts with bare ork in ork's own repo, since it runs the installed binary and cannot see the slice's change",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1538",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f93f0b1d",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1583",
+      "title": "drop the joined project check command from the allowed forms or make it pass the permission check",
+      "short_title": "drop the joined project check command from the allowed forms or make it pass the permission check",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1538",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-38ab609f",
         "pass": "v1.4",
         "group": "",
         "reason": "",

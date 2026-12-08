@@ -211,12 +211,15 @@ Roles and models; Run, Started, Steps, Gate runs, Tokens and Cost of Runs
 (the static page's Runs has Gate runs and Cost of these), whose Project
 column stays shown so a row names its project (adj 1047, S1549);
 Running, OK, Tokens, Cost and Role time of the Usage table; Vendor, Tokens,
-Cost, Started and Ended of a run's Steps table; and on the relay report Size
+Cost, Started and Ended of a run's Steps table; Tokens and Cost of the Trends
+day table (S1536); and on the relay report Size
 and Note of What's left and End and Minutes of Vendor availability. The data
 stays in the page, and wider screens show every column. The Slice cell still
-opens a run's detail there (adj 1046). A chart label at a chart's edge draws
-into the padding instead of being cut, and the script places its run timeline
-and day labels for the larger text, drawing again when the width crosses
+opens a run's detail there (adj 1046). The Day cell of the Trends day table and
+the Role cell of Roles and models stay on one line there, and those two first
+columns are 80 px wide (S1536). A chart label at a chart's edge draws into the
+padding instead of being cut, and the script places its run timeline and day
+labels for the larger text, drawing again when the width crosses
 600 px. The day labels of the 7-day grid drop the weekday there, so the date
 fits its margin (*proposed*, S1505).
 
