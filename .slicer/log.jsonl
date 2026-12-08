@@ -14877,3 +14877,6 @@
 {"when": "2026-12-08T17:16:27Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "boundary"}
 {"when": "2026-12-08T17:16:38Z", "item": "S1615", "action": "add", "from": "", "to": "open", "note": "Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593)"}
 {"when": "2026-12-08T17:16:38Z", "item": "S1615", "action": "note", "from": "", "to": "", "note": "From the S1593 spec: copy-in cannot find a bare path. Recomm", "by": "Jon Robbins"}
+{"when": "2026-12-08T18:13:13Z", "item": "S1616", "action": "add", "from": "", "to": "open", "note": "Skip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check"}
+{"when": "2026-12-08T18:13:13Z", "item": "S1616", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T18:13:14Z", "item": "S1616", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
