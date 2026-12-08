@@ -786,6 +786,9 @@ func stoppedAtAFindingsPause(t *testing.T, kind string, stillFailing bool) (*har
 		pausedRound = 1
 	}
 	h.deps.MaxRounds = pausedRound
+	// A second implementer row: with one, the second gate FAIL would stop the
+	// run before the rounds pause (S1530).
+	h.cfg.Lineup[RoleImplementer] = append(h.cfg.Lineup[RoleImplementer], runrec.LineupEntry{Vendor: "claude", Model: "opus", Effort: "medium"})
 	failing := func(round int) bool { return stillFailing || round < 3 }
 	h.runner.script = func(req Request, n int) (Result, error) {
 		switch {
@@ -895,15 +898,15 @@ func TestResumeResetsTheGateFailCount(t *testing.T) {
 	h := resumeHarness(t)
 	h.mkWorktree()
 	h.runner.script = func(req Request, n int) (Result, error) {
-		if req.Role == RoleGate && req.Round <= 4 {
+		if req.Role == RoleGate && req.Round <= 3 {
 			return Result{Exit: ExitOK, Session: "sess-gate", Report: gateFixFail}, nil
 		}
 		return Result{}, nil
 	}
 	e := h.start()
 	stopped := requireState(t, e, runrec.StateStopped)
-	if stopped.Fails != 3 || stopped.StoppedFrom != runrec.StateGate {
-		t.Fatalf("fails %d stopped_from %q, want the third gate FAIL to stop the run in the gate", stopped.Fails, stopped.StoppedFrom)
+	if stopped.Fails != 2 || stopped.StoppedFrom != runrec.StateGate {
+		t.Fatalf("fails %d stopped_from %q, want the second gate FAIL on the last row to stop the run in the gate", stopped.Fails, stopped.StoppedFrom)
 	}
 	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
 	rolesBefore := len(h.runner.roles())
@@ -913,14 +916,14 @@ func TestResumeResetsTheGateFailCount(t *testing.T) {
 		t.Fatalf("resume: %v", err)
 	}
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
-	// Gate 4 FAILs once more (the fourth in all), and the fix round follows
-	// where it would have stopped the run. The reviewer ran in round 1 and is
-	// not asked again.
-	if got, want := h.runner.roles()[rolesBefore:], []string{"gate-4", "implementer-5", "gate-5"}; !reflect.DeepEqual(got, want) {
+	// Gate 3 FAILs once more (the third in all). The new chain has no
+	// implementer round to mark, so the fix round follows where it would have
+	// stopped the run. The reviewer ran in round 1 and is not asked again.
+	if got, want := h.runner.roles()[rolesBefore:], []string{"gate-3", "implementer-4", "gate-4"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("roles after the resume %v, want %v", got, want)
 	}
 	if rec.Fails != 1 {
-		t.Errorf("fails %d after the resume, want 1 (reset to 0, then the one FAIL of gate 4)", rec.Fails)
+		t.Errorf("fails %d after the resume, want 1 (reset to 0, then the one FAIL of gate 3)", rec.Fails)
 	}
 }
 

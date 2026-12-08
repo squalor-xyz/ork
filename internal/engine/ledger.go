@@ -135,6 +135,17 @@ func nextEntry(entries []runrec.LineupEntry, current int, class ExitClass) int {
 	return next
 }
 
+// nextCloudEntry is the row a gate-FAIL escalation moves to: the first row after
+// current whose vendor is not local, or len(entries) when none is left (S1530,
+// adj 1059).
+func nextCloudEntry(entries []runrec.LineupEntry, current int) int {
+	next := current + 1
+	for next < len(entries) && IsLocalVendor(entries[next].Vendor) {
+		next++
+	}
+	return next
+}
+
 func (e *Engine) stepFail(ctx context.Context, rec runrec.Record, id string, class ExitClass, reason string, runErr error) {
 	if id == "" || rec.RelayRun == "" {
 		return

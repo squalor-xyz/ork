@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1586 items · — 363 · done 864 · retired 359
+1586 items · — 362 · done 865 · retired 359
 
 ## v1.4
 
@@ -527,7 +527,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 473 | [S1527](slices/S1527.md) | allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief |  | - |  | discovered from S1500 | — |
 | 474 | [S1528](slices/S1528.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB limit, for example by leaving out the inline script |  | - |  | discovered from S1500 | — |
 | 475 | [S1529](slices/S1529.md) | allow `-count=1` on the parity command form, or have the harness defeat the Go test cache |  | - |  |  | — |
-| 476 | [S1530](slices/S1530.md) | Escalate on gate failure per the role matrix (adj 1040) | M | 2 |  |  | — |
+| 476 | [S1530](slices/S1530.md) | Escalate on gate failure per the role matrix (adj 1040) | M | 2 |  |  | done |
 | 477 | [S1531](slices/S1531.md) | Pick sliver rows by the parent (adj 1041) |  | - |  |  | — |
 | 478 | [S1532](slices/S1532.md) | Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs (adj 1042) |  | - |  |  | — |
 | 479 | [S1533](slices/S1533.md) | Per-vendor automatic out duration (adj 1043) |  | - |  |  | — |

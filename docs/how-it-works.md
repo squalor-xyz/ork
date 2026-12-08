@@ -79,7 +79,7 @@ no Gate row has an adapter or when the launch overrides the reviewer
 A passed gate waits for you. After you approve, ork finishes, commits and
 lands (`docs/design.md:250-254`).
 
-The state names, the third gate FAIL, and a merge conflict on land are
+The state names, the stop on gate FAILs, and a merge conflict on land are
 diagram 2 in [diagrams.md](diagrams.md). The order of one round, including
 the UI pass, is diagram 3. A wave is diagram 4.
 

@@ -123,6 +123,9 @@ type RoleRecord struct {
 	// Part is the id of the split part this round ran (S61, *proposed*); empty
 	// for every other round, the lead's included.
 	Part string `json:"part,omitempty"`
+	// GateFail: S1530 (adj 1058): the gate that judged this implementer round's
+	// diff gave FAIL. Only an implementer record carries it.
+	GateFail bool `json:"gate_fail,omitempty"`
 }
 
 // Part is one part of a split run's plan: the lead's parts list (S61,

@@ -69,7 +69,7 @@ stateDiagram-v2
     committed --> [*]
     implement --> paused: question, budget, error
     paused --> implement: answer or retry
-    gate --> stopped: third FAIL
+    gate --> stopped: second FAIL on the last row
     land --> stopped: second red re-check
 ```
 
@@ -113,8 +113,9 @@ sequenceDiagram
 
 Notes:
 
-- A gate FAIL sends the engine back to the implementer for a fix round. A
-  third FAIL stops the run.
+- A gate FAIL sends the engine back to the implementer for a fix round. Two
+  FAILs on one implementer row move it to the next cloud row, and the second
+  FAIL on the last row stops the run (*proposed*, S1530; adj 1058, adj 1059).
 - If a role needs you (an `Owner needed` section), the run pauses and
   waits for your answer. See diagram 6.
 - Landing is: merge the base branch into the worktree if it moved, re-check,

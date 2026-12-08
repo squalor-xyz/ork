@@ -1808,8 +1808,12 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   review goes straight to the gate. The gate brief includes the latest
   architect report and the latest UI pass report even when the gate resumes a
   session. A gate FAIL is recorded
-  with `slicer note ID --text "Review FAIL: ..." --render`, sends the
-  implementer back, and the third FAIL stops
+  with `slicer note ID --text "Review FAIL: ..." --render` and sends the
+  implementer back. *Proposed (S1530; adj 1058, adj 1059):* two FAILs on one
+  implementer row move the next round to the next cloud row of the lineup
+  (`internal/engine/engine.go`, `currentEntry`)
+  (`internal/engine/ledger.go`, `nextCloudEntry`), and the second FAIL on the
+  last row stops
   the slice. *Proposed:* review findings are the text of sections (A), (B)
   and (D) of the reviewer's report when they are not "nothing". A section is
   "nothing" when its heading line ends in the word or its first non-blank line
@@ -1838,8 +1842,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   "; next:" hint, which the TUI pane removes.
   `ork retry RUN [--rounds N]` grants two more implementer rounds by default;
   the durable `round_limit` is the current round plus N. A red result at that
-  limit pauses again. Rounds never silently stop a run; the third gate FAIL
-  still stops it. There is no project or run round-limit setting. The test
+  limit pauses again. Rounds never silently stop a run; the second gate FAIL
+  on the last implementer row still stops it (S1530). There is no project or run round-limit setting. The test
   hook `Deps.MaxRounds` overrides only the first pause threshold.
   To change the check, stop the run, set the check (`ork projects set P
   --check CMD`; a stopped run does not block it), then resume the stopped
@@ -1895,8 +1899,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   implementer's fix round carries those findings; the checks run after it.
   A stopped run whose `feedback` is of kind `checks`, or unset, re-enters
   `checks` as before. The resume resets the gate FAIL count (`fails`) to 0
-  (adj 482), so a run stopped by its third gate FAIL gets a fix round after
-  the next FAIL. N rounds mean N implementer rounds: entering
+  (adj 482), so a run stopped by its gate FAILs restarts its chain at row 0
+  and gets a fix round after the next FAIL. N rounds mean N implementer rounds: entering
   the checks, `round_limit` is the entered round plus N (the entered round is
   not an implementer round); entering implement, round 1 is the first of the
   N, and so is the fix round of a run that holds findings, so `round_limit`
@@ -2407,7 +2411,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
 ## Stop rules
 
 From slicer's contract:
-- the same slice fails its gate three times;
+- the same slice fails its gate three times (*proposed*, S1530, adj 1058: ork
+  stops instead at the second FAIL on the last implementer row);
 - the spec turns out to be ambiguous or wrong;
 - an owner decision is needed;
 - a permission denial on a slicer step.
@@ -4061,7 +4066,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   "error exit".
   The role stays on the fallback row inside a round and across its fix rounds
   (`vendor.fallback-sticky`, narrowed by decision 244). The ordered role
-  records determine the row from vendor, model, effort and exit.
+  records determine the row from vendor, model, effort, exit and `gate_fail`:
+  two `gate_fail` records on one implementer row move the implementer to the
+  next cloud row for its later fix rounds (S1530; adj 1058, adj 1059), and a
+  retry at a `rounds` pause restarts that count with the chain.
   *Proposed (S255; decisions 214, 215, 216):* a retry that starts a fresh
   round restarts every role's chain at its first row: a retry at a `rounds`
   pause and the resume of a stopped run (S296) set the run record's

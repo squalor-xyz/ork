@@ -645,7 +645,9 @@ The roles run in this order (`docs/design.md:391-631`):
    the UI. Findings go to one fix round.
 5. **architect**: only when the lineup has an architect entry; the matrix gives one on size L (`docs/design.md:485-488`).
 6. **gate**: the first line of its report is `VERDICT: PASS` or
-   `VERDICT: FAIL`. The third FAIL stops the run.
+   `VERDICT: FAIL`. Two FAILs on one implementer row move the next round to the
+   next cloud row of the lineup, and the second FAIL on the last row stops the
+   run (*proposed*, S1530; adj 1058, adj 1059).
 7. **awaiting approval**: your turn (section 10).
 
 **Writing Check lines.** Before the gate, ork runs each backticked plain

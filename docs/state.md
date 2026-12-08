@@ -650,7 +650,8 @@ for `wave_name`.
 `awaiting-approval`, `finish`, `commit`, `land`, `committed`, `paused` and `stopped`;
 `committed` and `stopped` are final. `queued` is not final: the run waits for
 a slot under the caps and has no process and no writes. `round` counts implementer rounds and
-`fails` counts gate FAILs. `reason` says why a slice is stopped or paused.
+`fails` counts gate FAILs; *proposed* (S1530; adj 1058, adj 1059): the run
+stops when an implementer row has two and no cloud row is left. `reason` says why a slice is stopped or paused.
 `pending` (kind `question`, `shape`, `lost`, `interrupted`, `budget`, `rounds` or `error`, with
 the state and role to re-enter, the reason, and for a question the optional adj
 `key`, the text and the answer) is set while a slice is paused.
@@ -980,7 +981,7 @@ role's `model`, `effort` and `denials`, a check's `log`, and a write's
 
 *Proposed (S864):* a role record has `reason`, omitted when empty: the
 one-line cause of an exit other than ok. It stays with that attempt when a
-later attempt runs. `ork show` prints it as a `cause:` line under the attempt. *Proposed (S1218):* `roles[].exit_log`, omitted when empty, names the exit log file of an implementer or part round that did not exit ok; a failed write of that file adds `; exit log: ERROR` to `reason`, and `ork show` names the file on the attempt's line as `exit log NAME`.
+later attempt runs. `ork show` prints it as a `cause:` line under the attempt. *Proposed (S1218):* `roles[].exit_log`, omitted when empty, names the exit log file of an implementer or part round that did not exit ok; a failed write of that file adds `; exit log: ERROR` to `reason`, and `ork show` names the file on the attempt's line as `exit log NAME`. *Proposed (S1530; adj 1058, adj 1059):* `roles[].gate_fail`, omitted when false, marks the implementer round whose diff the gate failed; `currentEntry` moves past a row with two, and an older ork refuses a `run.json` that has it (strict keys).
 
 *Proposed (S380, adj `usage.session-total-fields`):* a role's `tokens` and
 `cost_usd` are that round's own usage. A resumed Claude session reports its
