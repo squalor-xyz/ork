@@ -1268,7 +1268,7 @@ func TestReportPagePhoneLayout(t *testing.T) {
 			t.Fatal(err)
 		}
 		page := string(b)
-		checkPhoneBlock(t, name, page)
+		checkPhoneBlock(t, name, page, phoneBlock)
 		want := map[string][]string{"What's left for v1.2": {"Size", "Note"}, "Vendor availability": {"End", "Minutes"}}
 		if got := optColumns(t, name, page); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s page hides %v, want %v", name, got, want)

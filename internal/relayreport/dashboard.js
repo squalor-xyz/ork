@@ -367,7 +367,7 @@
       var spent = Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
       var tr = document.createElement("tr");
       [
-        modelCell(s.role, false), modelCell(s.vendor, false, null, "opt"), modelCell(s.model, false),
+        modelCell(s.role, false, null, "nw"), modelCell(s.vendor, false, null, "opt"), modelCell(s.model, false),
         modelCell(String(s.steps), true, s.steps), modelCell(share + "%", true, share),
         totals.live_error ? modelCell("Not known", true, null) : s.role === "implementer" ? modelCell(String(s.landed), true, s.landed) : modelCell("-", true, -1),
         modelCell(thousands(s.tokens), true, s.tokens, "opt"),

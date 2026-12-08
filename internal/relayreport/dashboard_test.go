@@ -1525,9 +1525,9 @@ func TestDashboardStaticPageHasNoScriptOrData(t *testing.T) {
 		"<h2>Runs in progress</h2>", "<td>implementer codex gpt-5</td>", `<td class="opt">r1</td></tr>`, "40 stale",
 		"<h2>Needs you</h2>", "design.x: Choose X",
 		"<h2>Landings by hour</h2>", `id="landings"`, "<title>alpha: 1 landed, 13:00</title>", `<span class="swatch p0"></span>alpha`,
-		"<h2>Roles and models</h2>", `<td>gate</td><td class="opt">grok</td><td>grok-4</td><td class="num">1</td><td class="num">100%</td><td class="num">-</td>`,
-		`<td>implementer</td><td class="opt">claude</td><td>opus</td><td class="num">2</td><td class="num">100%</td><td class="num">1</td><td class="num opt">1,200</td><td class="num opt">$0.60</td><td class="num opt">0.8</td>`,
-		"<h2>Trends</h2>", `<table id="trend-days">`, `<td>2026-11-24</td><td class="num">0</td><td class="num">1</td>`,
+		"<h2>Roles and models</h2>", `<td class="nw">gate</td><td class="opt">grok</td><td>grok-4</td><td class="num">1</td><td class="num">100%</td><td class="num">-</td>`,
+		`<td class="nw">implementer</td><td class="opt">claude</td><td>opus</td><td class="num">2</td><td class="num">100%</td><td class="num">1</td><td class="num opt">1,200</td><td class="num opt">$0.60</td><td class="num opt">0.8</td>`,
+		"<h2>Trends</h2>", `<table id="trend-days">`, `<td class="nw">2026-11-24</td><td class="num">0</td><td class="num">1</td>`,
 		"<h2>Runs</h2>", `<tr><td>alpha</td><td>S5</td><td>committed</td><td>2026-12-04 13:50</td><td class="num">1</td><td class="num opt">1</td><td class="num opt">$0.60</td></tr>`,
 		"<h2>Vendor availability</h2>", "<td>codex</td><td>available</td>",
 		"<h2>Usage by vendor and model, last 24 hours</h2>", "<td>grok</td><td>grok-4</td>",
@@ -1557,7 +1557,7 @@ func TestDashboardStaticPageLiveError(t *testing.T) {
 		`<div class="number warn">Not known</div>`,
 		"<td>alpha</td><td>Not known</td><td>2</td><td>Not known</td><td>Not known</td>",
 		`<td class="num">Not known</td>`,
-		`<td>2026-11-24</td><td class="num">Not known</td>`,
+		`<td class="nw">2026-11-24</td><td class="num">Not known</td>`,
 		"Not known whether a vendor is out: the daemon status could not be read.",
 	} {
 		if !strings.Contains(page, want) {
@@ -1622,7 +1622,7 @@ func TestDashboardStaticPageNewestDays(t *testing.T) {
 	}
 	section := pageSection(t, staticPage(t, BuildDashboard(in, now)), "<h2>Trends</h2>")
 	var days, want []string
-	for _, m := range regexp.MustCompile(`<tr><td>([0-9]{4}-[0-9]{2}-[0-9]{2})</td>`).FindAllStringSubmatch(section, -1) {
+	for _, m := range regexp.MustCompile(`<tr><td class="nw">([0-9]{4}-[0-9]{2}-[0-9]{2})</td>`).FindAllStringSubmatch(section, -1) {
 		days = append(days, m[1])
 	}
 	for i := range 14 {
@@ -1703,7 +1703,7 @@ func TestDashboardStaticPageTrendCharts(t *testing.T) {
 		// The charts run oldest to newest, so the order is the table's (S1497).
 		"</svg>\n<p><small>Days in EST; the table is newest first.",
 		`<table id="trend-days">`,
-		`<td>2026-11-24</td><td class="num">0</td><td class="num">1</td>`,
+		`<td class="nw">2026-11-24</td><td class="num">0</td><td class="num">1</td>`,
 	} {
 		i := strings.Index(section[last:], want)
 		if i < 0 {
@@ -2017,7 +2017,7 @@ func TestDashboardPageModelPanelServerRows(t *testing.T) {
 		t.Errorf("model rows = %v, want %v", got, want)
 	}
 	// The numbers sort by their data-sort values.
-	if row := `<tr><td>implementer</td><td class="opt">claude</td><td>opus</td><td class="num" data-sort="2">2</td><td class="num" data-sort="100">100%</td><td class="num" data-sort="1">1</td><td class="num opt" data-sort="1200">1,200</td><td class="num opt" data-sort="0.60">$0.60</td><td class="num opt" data-sort="3000">0.8</td></tr>`; !strings.Contains(section, row) {
+	if row := `<tr><td class="nw">implementer</td><td class="opt">claude</td><td>opus</td><td class="num" data-sort="2">2</td><td class="num" data-sort="100">100%</td><td class="num" data-sort="1">1</td><td class="num opt" data-sort="1200">1,200</td><td class="num opt" data-sort="0.60">$0.60</td><td class="num opt" data-sort="3000">0.8</td></tr>`; !strings.Contains(section, row) {
 		t.Errorf("models section lacks %q:\n%s", row, section)
 	}
 	if row := `<td class="num" data-sort="-1">-</td><td class="num opt" data-sort="300">300</td><td class="num opt" data-sort="-1">not reported</td>`; !strings.Contains(section, row) {
@@ -2710,19 +2710,25 @@ func TestDashboardPageRunsEmpty(t *testing.T) {
 	}
 }
 
-// phoneBlock is the narrow-screen rule each page's style block ends with
-// (S1500).
+// phoneBlock is the narrow-screen rule the relay report pages end their style
+// block with (S1500).
 const phoneBlock = "@media (max-width:600px){body{padding:12px}section{padding:14px}.number{font-size:28px}.opt{display:none}table{font-size:13px}th,td{padding:8px 3px}svg text{font-size:22px}section svg{overflow:visible}}"
 
-// checkPhoneBlock checks that page holds one media rule, the phone one, at the
-// end of its style block, where it overrides the wide rules.
-func checkPhoneBlock(t *testing.T, name, page string) {
+// dashPhoneBlock is the narrow-screen rule each dashboard page's style block
+// ends with: phoneBlock plus the nw class and the 80 px Role or Day column of
+// a table that holds nw cells, so a table-layout fixed table does not paint
+// nw text into the next cell (S1536).
+const dashPhoneBlock = "@media (max-width:600px){body{padding:12px}section{padding:14px}.number{font-size:28px}.opt{display:none}.nw{white-space:nowrap}table:has(.nw) th:first-child{width:80px}table{font-size:13px}th,td{padding:8px 3px}svg text{font-size:22px}section svg{overflow:visible}}"
+
+// checkPhoneBlock checks that page holds one media rule, block, at the end of
+// its style block, where it overrides the wide rules.
+func checkPhoneBlock(t *testing.T, name, page, block string) {
 	t.Helper()
 	if n := strings.Count(page, "@media"); n != 1 {
 		t.Errorf("%s page has %d @media blocks, want 1", name, n)
 	}
-	if !strings.Contains(page, "\n"+phoneBlock+"\n</style>") {
-		t.Errorf("%s page: the style block does not end with %q", name, phoneBlock)
+	if !strings.Contains(page, "\n"+block+"\n</style>") {
+		t.Errorf("%s page: the style block does not end with %q", name, block)
 	}
 }
 
@@ -2801,7 +2807,7 @@ func TestDashboardPagePhoneLayout(t *testing.T) {
 		"live":        dashboardPage(t, in, now, true),
 		"static":      staticPage(t, BuildDashboard(in, now)),
 	} {
-		checkPhoneBlock(t, name, page)
+		checkPhoneBlock(t, name, page, dashPhoneBlock)
 	}
 }
 
@@ -2819,11 +2825,35 @@ func TestDashboardPageOptionalColumns(t *testing.T) {
 		want := map[string][]string{
 			"Runs in progress": {"Stage", "Run"},
 			"Roles and models": {"Vendor", "Tokens", "Cost", "Hours"},
+			"Trends":           {"Tokens", "Cost"},
 			"Runs":             tc.runs,
 			"Usage by vendor and model, last 24 hours": {"Running", "OK", "Tokens", "Cost", "Role time"},
 		}
 		if got := optColumns(t, name, markup); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s page hides %v, want %v", name, got, want)
+		}
+	}
+}
+
+// The Day cell of the Trends day table and the Role cell of Roles and models
+// keep one line on a phone, so each page marks them nw, and only table cells
+// carry nw (S1536).
+func TestDashboardPageNowrapCells(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	for name, page := range map[string]string{
+		"interactive": dashboardPage(t, in, now, false),
+		"live":        dashboardPage(t, in, now, true),
+		"static":      staticPage(t, BuildDashboard(in, now)),
+	} {
+		for _, want := range []string{`<td class="nw">2026-11-24</td>`, `<td class="nw">implementer</td>`} {
+			if !strings.Contains(page, want) {
+				t.Errorf("%s page lacks %q", name, want)
+			}
+		}
+		for _, m := range regexp.MustCompile(`<([a-z0-9]+)[^>]*class="nw"`).FindAllStringSubmatch(page, -1) {
+			if m[1] != "td" {
+				t.Errorf("%s page: a %s element carries nw, want only td cells", name, m[1])
+			}
 		}
 	}
 }
@@ -2980,6 +3010,9 @@ func TestDashboardScriptOptionalColumns(t *testing.T) {
 			case calls == 0 || opts != calls:
 				t.Errorf("%s column %d: %d of %d cells are opt: %s", tc.draw, i, opts, calls, cell)
 			}
+		}
+		if tc.draw == "drawModels" && cells[0] != `modelCell(s.role, false, null, "nw")` {
+			t.Errorf("drawModels column 0 is %s, want the nw Role cell", cells[0])
 		}
 	}
 
