@@ -863,7 +863,7 @@
       runCell.appendChild(runButton(r.run));
       var cents = Math.round(r.cost_usd * 100);
       [
-        modelCell(r.project, false, null, "opt"), sliceCell, runCell, modelCell(r.state, false),
+        modelCell(r.project, false), sliceCell, runCell, modelCell(r.state, false),
         modelCell(fmtWhen(r.created), false, null, "opt"), modelCell(fmtWhen(r.updated), false),
         modelCell(String(r.steps), true, r.steps, "opt"), modelCell(String(r.fix_rounds), true, r.fix_rounds),
         modelCell(String(r.gate_runs), true, r.gate_runs, "opt"), modelCell(thousands(r.tokens), true, r.tokens, "opt"),

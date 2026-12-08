@@ -1524,7 +1524,7 @@ func TestDashboardStaticPageHasNoScriptOrData(t *testing.T) {
 		"<h2>Roles and models</h2>", `<td>gate</td><td class="opt">grok</td><td>grok-4</td><td class="num">1</td><td class="num">100%</td><td class="num">-</td>`,
 		`<td>implementer</td><td class="opt">claude</td><td>opus</td><td class="num">2</td><td class="num">100%</td><td class="num">1</td><td class="num opt">1,200</td><td class="num opt">$0.60</td><td class="num opt">0.8</td>`,
 		"<h2>Trends</h2>", `<table id="trend-days">`, `<td>2026-11-24</td><td class="num">0</td><td class="num">1</td>`,
-		"<h2>Runs</h2>", `<tr><td class="opt">alpha</td><td>S5</td><td>committed</td><td>2026-12-04 13:50</td><td class="num">1</td><td class="num opt">1</td><td class="num opt">$0.60</td></tr>`,
+		"<h2>Runs</h2>", `<tr><td>alpha</td><td>S5</td><td>committed</td><td>2026-12-04 13:50</td><td class="num">1</td><td class="num opt">1</td><td class="num opt">$0.60</td></tr>`,
 		"<h2>Vendor availability</h2>", "<td>codex</td><td>available</td>",
 		"<h2>Usage by vendor and model, last 24 hours</h2>", "<td>grok</td><td>grok-4</td>",
 	} {
@@ -1585,14 +1585,14 @@ func TestDashboardStaticPageNewestRuns(t *testing.T) {
 	if want := []string{"Project", "Slice", "State", "Updated", "Fix rounds", "Gate runs", "Cost"}; !reflect.DeepEqual(heads, want) {
 		t.Errorf("headers = %v, want %v", heads, want)
 	}
-	for _, m := range regexp.MustCompile(`<tr><td class="opt">alpha</td><td>(S[0-9]+)</td>`).FindAllStringSubmatch(section, -1) {
+	for _, m := range regexp.MustCompile(`<tr><td>alpha</td><td>(S[0-9]+)</td>`).FindAllStringSubmatch(section, -1) {
 		items = append(items, m[1])
 	}
 	for i := 39; i >= 25; i-- {
 		want = append(want, fmt.Sprintf("S%02d", i))
 	}
-	if !reflect.DeepEqual(items, want) || strings.Count(section, `<tr><td class="opt">`) != 15 {
-		t.Errorf("rows = %v (%d), want the newest 15, %v", items, strings.Count(section, `<tr><td class="opt">`), want)
+	if !reflect.DeepEqual(items, want) || strings.Count(section, `<tr><td>alpha</td>`) != 15 {
+		t.Errorf("rows = %v (%d), want the newest 15, %v", items, strings.Count(section, `<tr><td>alpha</td>`), want)
 	}
 	if !strings.Contains(section, "<p>Newest 15 of 40 runs.</p>") {
 		t.Errorf("runs section lacks the newest line:\n%s", section)
@@ -2533,7 +2533,7 @@ func TestDashboardPageRunsTable(t *testing.T) {
 		t.Errorf("run buttons = %v, want %v", got, want)
 	}
 	for _, want := range []string{
-		`<tr data-project="alpha"><td class="opt">alpha</td><td><button type="button" class="run" data-run="r5">S5</button></td><td class="opt"><button type="button" class="run" data-run="r5">r5</button></td><td>committed</td><td class="opt">2026-12-04 12:20</td><td>2026-12-04 13:50</td>` +
+		`<tr data-project="alpha"><td>alpha</td><td><button type="button" class="run" data-run="r5">S5</button></td><td class="opt"><button type="button" class="run" data-run="r5">r5</button></td><td>committed</td><td class="opt">2026-12-04 12:20</td><td>2026-12-04 13:50</td>` +
 			`<td class="num opt" data-sort="5">5</td><td class="num" data-sort="1">1</td><td class="num opt" data-sort="1">1</td><td class="num opt" data-sort="1600">1,600</td><td class="num opt" data-sort="0.60">$0.60</td></tr>`,
 		`<td class="opt"><button type="button" class="run" data-run="r9">r9</button></td><td>implement</td><td class="opt">2026-11-24 15:20</td><td>-</td><td class="num opt" data-sort="2">2</td><td class="num" data-sort="0">0</td><td class="num opt" data-sort="0">0</td><td class="num opt" data-sort="0">0</td><td class="num opt" data-sort="-1">not reported</td></tr>`,
 	} {
@@ -2807,9 +2807,9 @@ func TestDashboardPageOptionalColumns(t *testing.T) {
 		page string
 		runs []string
 	}{
-		"interactive": {dashboardPage(t, in, now, false), []string{"Project", "Run", "Started", "Steps", "Gate runs", "Tokens", "Cost"}},
-		"live":        {dashboardPage(t, in, now, true), []string{"Project", "Run", "Started", "Steps", "Gate runs", "Tokens", "Cost"}},
-		"static":      {staticPage(t, BuildDashboard(in, now)), []string{"Project", "Gate runs", "Cost"}},
+		"interactive": {dashboardPage(t, in, now, false), []string{"Run", "Started", "Steps", "Gate runs", "Tokens", "Cost"}},
+		"live":        {dashboardPage(t, in, now, true), []string{"Run", "Started", "Steps", "Gate runs", "Tokens", "Cost"}},
+		"static":      {staticPage(t, BuildDashboard(in, now)), []string{"Gate runs", "Cost"}},
 	} {
 		markup, _, _ := dashboardDataCut(tc.page)
 		want := map[string][]string{
@@ -2839,8 +2839,8 @@ func TestDashboardPageSliceButton(t *testing.T) {
 		for _, tc := range []struct{ section, text, want string }{
 			{"Runs in progress", running, `<tr data-project="alpha"><td>alpha</td><td><button type="button" class="run" data-run="r1">S1</button></td>`},
 			{"Runs in progress", running, `<tr data-project="beta"><td>beta</td><td></td>`},
-			{"Runs", runs, `<tr data-project="alpha"><td class="opt">alpha</td><td><button type="button" class="run" data-run="r5">S5</button></td>`},
-			{"Runs", runs, `<tr data-project="beta"><td class="opt">beta</td><td></td><td class="opt"><button type="button" class="run" data-run="r10">r10</button></td>`},
+			{"Runs", runs, `<tr data-project="alpha"><td>alpha</td><td><button type="button" class="run" data-run="r5">S5</button></td>`},
+			{"Runs", runs, `<tr data-project="beta"><td>beta</td><td></td><td class="opt"><button type="button" class="run" data-run="r10">r10</button></td>`},
 		} {
 			if !strings.Contains(tc.text, tc.want) {
 				t.Errorf("%s page: %s lacks %q:\n%s", name, tc.section, tc.want, tc.text)
@@ -2954,7 +2954,7 @@ func TestDashboardScriptOptionalColumns(t *testing.T) {
 		columns int
 		opt     []int
 	}{
-		{"drawRuns", 11, []int{0, 2, 4, 6, 8, 9, 10}},
+		{"drawRuns", 11, []int{2, 4, 6, 8, 9, 10}},
 		{"drawModels", 9, []int{1, 6, 7, 8}},
 	} {
 		body := scriptBlock(t, "function "+tc.draw+"() {", "\n  }\n")

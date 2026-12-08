@@ -206,8 +206,9 @@ address, and the mark keeps its own colors.
 *Proposed (S1500):* on a screen 600 px wide or less, the pages tighten
 padding, write chart labels at 22 units (about 10 px), and hide secondary
 columns: Stage and Run of Runs in progress; Vendor, Tokens, Cost and Hours of
-Roles and models; Project, Run, Started, Steps, Gate runs, Tokens and Cost of
-Runs (the static page's Runs has Project, Gate runs and Cost of these);
+Roles and models; Run, Started, Steps, Gate runs, Tokens and Cost of Runs
+(the static page's Runs has Gate runs and Cost of these), whose Project
+column stays shown so a row names its project (adj 1047, S1549);
 Running, OK, Tokens, Cost and Role time of the Usage table; Vendor, Tokens,
 Cost, Started and Ended of a run's Steps table; and on the relay report Size
 and Note of What's left and End and Minutes of Vendor availability. The data

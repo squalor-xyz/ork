@@ -70859,10 +70859,25 @@
       "id": "S1549",
       "title": "Dashboard Runs table: keep the Project column visible on a phone (adj 1047)",
       "short_title": "Dashboard Runs table: keep the Project column visible on a phone (adj 1047)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "00428bfe-23f3-4a7a-a67c-54c3928439b6",
+          "kind": "",
+          "text": "**2026-12-08** — On a phone (600 px or less) the Runs table keeps its Project column on the interactive, live and static dashboard pages; Run and the other S1500 columns stay hidden, and drawRuns draws the project cell as the server does (adj 1047).",
+          "created_at": "2026-12-08T02:34:03Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -70880,7 +70895,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1576 items · — 360 · done 858 · retired 358
+1576 items · — 359 · done 859 · retired 358
 
 ## v1.4
 
@@ -546,7 +546,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 492 | [S1546](slices/S1546.md) | A spec-writer role (opus medium): fleshes out a slice the spec check finds not well specified, writes specs ahead (spec-ahead buffer) and carves slivers; edits specs only, never code, and is never a spec-check fallback. Needs a role kind or setting so its row is not classified as a spec-check row. |  | - |  |  | — |
 | 493 | [S1547](slices/S1547.md) | A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows. |  | - |  |  | — |
 | 494 | [S1548](slices/S1548.md) | Thin out the bar totals of the static Trends charts on a phone |  | 1 |  | discovered from S1500 | — |
-| 495 | [S1549](slices/S1549.md) | Dashboard Runs table: keep the Project column visible on a phone (adj 1047) | S | 1 |  |  | — |
+| 495 | [S1549](slices/S1549.md) | Dashboard Runs table: keep the Project column visible on a phone (adj 1047) | S | 1 |  |  | done |
 | 496 | [S1550](slices/S1550.md) | list every cited adj number in Cited decisions, including later numbers in a list such as "adj 926, 946, 947" |  | - |  | discovered from S1502 | — |
 | 497 | [S1551](slices/S1551.md) | let ork show accept a report name without its .md suffix |  | - |  | discovered from S1501 | — |
 | 498 | [S1552](slices/S1552.md) | Gate passes in code on a clean first round; cheaper gate model after a fix round (adj: owner 2026-12-07) | M | 2 |  |  | done |
