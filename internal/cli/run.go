@@ -98,6 +98,7 @@ func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 	well := fs.String("well-specified", "", "y/n")
 	split := fs.String("split", "", "y/n")
 	slivers := fs.Bool("slivers", false, "run the parent's slivers as one chain")
+	reviewEach := fs.Bool("review-each-sliver", false, "with --slivers, give each sliver its own review and gate (adj 1066)")
 	allowNoCheck := fs.Bool("allow-no-check", false, "start although the project has no check command")
 	var lineup lineupFlags
 	lineup.register(fs)
@@ -121,6 +122,9 @@ func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 	}
 	if *slivers && splitItem {
 		return o.usage("run: --slivers cannot be combined with --split y")
+	}
+	if *reviewEach && !*slivers {
+		return o.usage("run: --review-each-sliver requires --slivers")
 	}
 	var overrides daemon.RunParams
 	if err := lineup.apply(&overrides); err != nil {
@@ -153,7 +157,7 @@ func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 		}
 		return answer, nil
 	}
-	params := daemon.RunParams{Project: pos[0], Item: pos[1], WellSpecified: wellSpecified, Split: splitItem, Slivers: *slivers}
+	params := daemon.RunParams{Project: pos[0], Item: pos[1], WellSpecified: wellSpecified, Split: splitItem, Slivers: *slivers, ReviewEachSliver: *reviewEach}
 	params.Lineup, params.Budgets, params.StopAfter = overrides.Lineup, overrides.Budgets, overrides.StopAfter
 	params.AllowNoCheck = *allowNoCheck
 	if spec.questions {
@@ -313,6 +317,14 @@ func printRunPlan(w io.Writer, p daemon.RunPlan, budgetsOverridden bool) {
 	}
 	if len(p.Slivers) > 0 {
 		fmt.Fprintf(w, "slivers: %d, one landing of %s\n", len(p.Slivers), p.Parent)
+	}
+	// The role rows below list reviewer and gate for every sliver, so say which
+	// slivers use them (adj 1064, 1066).
+	switch {
+	case p.ReviewEachSliver:
+		fmt.Fprintln(w, "review: each sliver")
+	case len(p.Slivers) > 1:
+		fmt.Fprintln(w, "review: once, after the last sliver; earlier slivers run only implementer rows")
 	}
 	if p.RoundCheckCommand != "" {
 		fmt.Fprintf(w, "round check: %s\n", p.RoundCheckCommand)

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1597 items · — 371 · done 867 · retired 359
+1597 items · — 370 · done 868 · retired 359
 
 ## v1.4
 
@@ -587,7 +587,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 533 | [S1587](slices/S1587.md) | Usage efficiency audit: list every model call in ork and mark which can be code | M | - |  |  | — |
 | 534 | [S1588](slices/S1588.md) | Spec draft quality check: compare ork spec draft output with opus subagent specs | S | - |  |  | — |
 | 535 | [S1589](slices/S1589.md) | Dashboard refresh in one command: build both static pages and publish them each tick | M | - |  |  | — |
-| 536 | [S1590](slices/S1590.md) | Sliver chain: code checks per sliver, one review and gate on the combined diff | M | 2 |  |  | — |
+| 536 | [S1590](slices/S1590.md) | Sliver chain: code checks per sliver, one review and gate on the combined diff | M | 2 |  |  | done |
 | 537 | [S1591](slices/S1591.md) | Slicer relay contract: allow one review and gate on a sliver chain's combined diff | S | 1 |  |  | — |
 | 538 | [S1592](slices/S1592.md) | do not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt |  | - |  | discovered from S1530 | — |
 | 539 | [S1593](slices/S1593.md) | allow read-only Read/Grep of the brief's named Python reference paths (tests/test_ids.py, the Python unittest scanner) or name them in the sandbox permitted directories |  | - |  |  | — |

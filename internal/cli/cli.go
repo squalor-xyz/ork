@@ -62,7 +62,7 @@ var usageText = strings.NewReplacer(
 const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
 
   ork run P ID [--yes] [--well-specified y/n] [--split y/n] [--slivers]
-                              [--spec-check off]
+                              [--review-each-sliver] [--spec-check off]
                               [--questions | --answer KEY=LABEL ...]
                               [--stop-after land|commit] [--allow-no-check]
                               [--implementer VENDOR:MODEL:EFFORT]
@@ -80,7 +80,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               --spec-check off skips it for this start; refused
                               with --questions or --answer
                               --slivers runs the parent's slivers as one
-                              chain in the parent's worktree.
+                              chain in the parent's worktree. Each runs the
+                              round check and its Check rows, and one review
+                              and one gate run after the last sliver;
+                              --review-each-sliver gives each its own.
                               --questions prints all spec questions and starts
                               nothing; --answer KEY=LABEL (or =N, or =text)
                               repeats for every question (#N when there is no

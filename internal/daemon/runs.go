@@ -53,20 +53,21 @@ const defaultGlobalCap = 2
 
 // RunParams are the owner's launch inputs (run.lineup-inputs, run.launch-wire).
 type RunParams struct {
-	StopAfter     string                          `json:"stop_after,omitempty"`
-	chained       bool                            // daemon-assigned: this plan is one sliver of a chain, which is never carved (S359)
-	wave          string                          // daemon-assigned; never accepted from a run.start client
-	waveName      string                          // daemon-assigned from WaveStartParams.Name (S215, *proposed*)
-	after         []string                        // daemon-assigned: the wave members this run waits on until they land (S342, *proposed*; adj 477)
-	Project       string                          `json:"project"`
-	Item          string                          `json:"item"`
-	WellSpecified bool                            `json:"well_specified"`
-	Split         bool                            `json:"split"`
-	Slivers       bool                            `json:"slivers,omitempty"` // ork run PARENT --slivers (S62)
-	Expected      *RunPlan                        `json:"expected,omitempty"`
-	Lineup        map[string][]runrec.LineupEntry `json:"lineup,omitempty"`
-	Budgets       *registry.Budgets               `json:"budgets,omitempty"`
-	AllowNoCheck  bool                            `json:"allow_no_check,omitempty"` // proposed (S265, adj 191): start although the project has no check command
+	StopAfter        string                          `json:"stop_after,omitempty"`
+	chained          bool                            // daemon-assigned: this plan is one sliver of a chain, which is never carved (S359)
+	wave             string                          // daemon-assigned; never accepted from a run.start client
+	waveName         string                          // daemon-assigned from WaveStartParams.Name (S215, *proposed*)
+	after            []string                        // daemon-assigned: the wave members this run waits on until they land (S342, *proposed*; adj 477)
+	Project          string                          `json:"project"`
+	Item             string                          `json:"item"`
+	WellSpecified    bool                            `json:"well_specified"`
+	Split            bool                            `json:"split"`
+	Slivers          bool                            `json:"slivers,omitempty"`            // ork run PARENT --slivers (S62)
+	ReviewEachSliver bool                            `json:"review_each_sliver,omitempty"` // --review-each-sliver: each sliver of the chain runs its own review and gate (adj 1066)
+	Expected         *RunPlan                        `json:"expected,omitempty"`
+	Lineup           map[string][]runrec.LineupEntry `json:"lineup,omitempty"`
+	Budgets          *registry.Budgets               `json:"budgets,omitempty"`
+	AllowNoCheck     bool                            `json:"allow_no_check,omitempty"` // proposed (S265, adj 191): start although the project has no check command
 }
 
 // RunAction names a run, and an owner answer when answering.
@@ -119,9 +120,10 @@ type RunPlan struct {
 	effective         registry.Project                // project with the check command the run uses (S246); the engine gets this one
 	Project           registry.Project                `json:"project"`
 	Item              string                          `json:"item"`
-	Parent            string                          `json:"parent,omitempty"`  // set when the item is a sliver, or the parent of a sliver chain (S62)
-	Split             bool                            `json:"split,omitempty"`   // a lead and parts in one worktree (S61, *proposed*); the lineup then has a part chain
-	Slivers           []SliverPlan                    `json:"slivers,omitempty"` // the chain, in slicer's order; empty for one item
+	Parent            string                          `json:"parent,omitempty"`             // set when the item is a sliver, or the parent of a sliver chain (S62)
+	Split             bool                            `json:"split,omitempty"`              // a lead and parts in one worktree (S61, *proposed*); the lineup then has a part chain
+	Slivers           []SliverPlan                    `json:"slivers,omitempty"`            // the chain, in slicer's order; empty for one item
+	ReviewEachSliver  bool                            `json:"review_each_sliver,omitempty"` // each sliver of the chain runs its own review and gate (adj 1066)
 	carved            []engine.CarvedSliver           // the saved carve report whose filing a spec check finishes (S359); private to the daemon
 	Carve             bool                            `json:"carve,omitempty"` // a local implementer on a slice above size S with its slivers not filed yet: the spec check carves them, and the plan is made again to list them (S359, *proposed*)
 	Worktree          string                          `json:"worktree"`
@@ -1187,6 +1189,7 @@ func (d *Daemon) planSliverChain(ctx context.Context, p RunParams, proj registry
 	first.Worktree = worktree
 	first.Branch = branch
 	first.Slivers = slivers
+	first.ReviewEachSliver = p.ReviewEachSliver
 	first.Lineup = slivers[0].Lineup
 	return first, nil
 }
@@ -1486,6 +1489,7 @@ func (d *Daemon) admitChainLocked(ctx context.Context, plan *RunPlan, p RunParam
 			Decisions: d.runs.specs[specKey(plan.project.Name, sliver.Item)].decisions,
 			Worktree:  plan.Worktree, Branch: plan.Branch, Parent: plan.Parent,
 			Chain: chain, SliverIndex: sliver.Index, SliverCount: sliver.Count,
+			ReviewEachSliver: plan.ReviewEachSliver,
 		}
 		e, err := engine.New(ctx, d.runDeps(plan.effective), cfg)
 		if err != nil {

@@ -273,7 +273,7 @@ func TestInCodeGateStepHasNoVerdictWhenTheRecordIsNotSaved(t *testing.T) {
 	// sink that always saves.
 	e.wr.Sink = discardWrites{}
 	before := len(h.calls("slicer", "relay-run", "step"))
-	if rep, err := e.passGateInCode(context.Background(), rec); err == nil || rep != nil {
+	if rep, err := e.passGateInCode(context.Background(), rec, gateInCodeReport); err == nil || rep != nil {
 		t.Fatalf("report %+v, error %v; want the save error", rep, err)
 	}
 	var calls []string

@@ -126,6 +126,9 @@ type RoleRecord struct {
 	// GateFail: S1530 (adj 1058): the gate that judged this implementer round's
 	// diff gave FAIL. Only an implementer record carries it.
 	GateFail bool `json:"gate_fail,omitempty"`
+	// VerdictFail: S1590 (adj 1065): this gate round gave FAIL. Only a gate
+	// record carries it.
+	VerdictFail bool `json:"verdict_fail,omitempty"`
 }
 
 // Part is one part of a split run's plan: the lead's parts list (S61,
@@ -550,10 +553,11 @@ type Record struct {
 	Decisions        string                   `json:"decisions,omitempty"` // the owner's spec check answers, for every brief (S116)
 	Project          string                   `json:"project"`
 	Item             string                   `json:"item"`
-	Parent           string                   `json:"parent,omitempty"`       // the slice this sliver was carved from (S62)
-	Chain            string                   `json:"chain,omitempty"`        // links the slivers of one `ork run PARENT --slivers` (S62); empty for a lone sliver
-	SliverIndex      int                      `json:"sliver_index,omitempty"` // one-based position in the chain
-	SliverCount      int                      `json:"sliver_count,omitempty"` // slivers in the chain
+	Parent           string                   `json:"parent,omitempty"`             // the slice this sliver was carved from (S62)
+	Chain            string                   `json:"chain,omitempty"`              // links the slivers of one `ork run PARENT --slivers` (S62); empty for a lone sliver
+	SliverIndex      int                      `json:"sliver_index,omitempty"`       // one-based position in the chain
+	SliverCount      int                      `json:"sliver_count,omitempty"`       // slivers in the chain
+	ReviewEachSliver bool                     `json:"review_each_sliver,omitempty"` // --review-each-sliver: each sliver runs its own review and gate (adj 1066); false is the batched default (adj 1064)
 	Worktree         string                   `json:"worktree"`
 	Branch           string                   `json:"branch"`
 	RelayRun         string                   `json:"relay_run,omitempty"`

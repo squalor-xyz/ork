@@ -90,6 +90,38 @@ func TestSliverChainChecksEveryCitedPathFirst(t *testing.T) {
 	}
 }
 
+// Every record of a chain keeps --review-each-sliver. Without the flag it is
+// false and the record's JSON has no key for it (adj 1066).
+func TestSliverChainRecordsReviewEachSliver(t *testing.T) {
+	for _, each := range []bool{true, false} {
+		params, err := json.Marshal(RunParams{Project: "p", Item: "S1", Slivers: true, ReviewEachSliver: each})
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := newWaveRigRoutes(t, 10, 0, sliverRoutes("S1", "S1a", "S1b")...)
+		if _, err := w.d.handle(context.Background(), MethodRunStart, params); err != nil {
+			t.Fatal(err)
+		}
+		runs, err := w.store.List()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(runs) != 2 {
+			t.Fatalf("%d runs, want the 2 slivers", len(runs))
+		}
+		for _, run := range runs {
+			rec := run.Snapshot()
+			raw, err := json.Marshal(rec)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if rec.ReviewEachSliver != each || strings.Contains(string(raw), `"review_each_sliver"`) != each {
+				t.Errorf("review each %t: sliver %s records %t: %s", each, rec.Item, rec.ReviewEachSliver, raw)
+			}
+		}
+	}
+}
+
 // A second sliver of one parent does not start until the first run ends.
 func TestSecondSliverWaitsForTheFirst(t *testing.T) {
 	w := newWaveRigRoutes(t, 10, 0, sliverRoutes("S1", "S1a", "S1b")...)

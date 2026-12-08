@@ -86,6 +86,17 @@ func (c Client) ListChildren(ctx context.Context, root, parent string) ([]Item, 
 	return items, nil
 }
 
+// ListAllChildren runs `slicer list --parent PARENT --all --json --lean --root
+// ROOT`. Unlike ListChildren it keeps done and retired items, as a chain's
+// earlier slivers are done once they are committed (S1590).
+func (c Client) ListAllChildren(ctx context.Context, root, parent string) ([]Item, error) {
+	var items []Item
+	if err := clirun.RunJSON(ctx, c.call("list", "--parent", parent, "--all", "--json", "--lean", "--root", root), &items); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 // ListAll runs `slicer list --all --json --lean --root ROOT`. Unlike List it
 // keeps done and retired items (S215, *proposed*).
 func (c Client) ListAll(ctx context.Context, root string) ([]Item, error) {

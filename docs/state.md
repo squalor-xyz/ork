@@ -539,7 +539,9 @@ the parent's. A lone sliver has `parent` and no `chain`. The chain holds one
 project slot and one global slot until its last sliver ends. A stop releases
 the slot, and a retry takes a slot again. A sliver that is not the last ends
 `committed` after its finish step and commit, with no landing; the last
-sliver waits for the owner's approval and lands the parent.
+sliver waits for the owner's approval and lands the parent; every record of a
+chain started with `--review-each-sliver` also sets `review_each_sliver`
+(S1590; adj 1066).
 
 ```json
 {
@@ -981,7 +983,7 @@ role's `model`, `effort` and `denials`, a check's `log`, and a write's
 
 *Proposed (S864):* a role record has `reason`, omitted when empty: the
 one-line cause of an exit other than ok. It stays with that attempt when a
-later attempt runs. `ork show` prints it as a `cause:` line under the attempt. *Proposed (S1218):* `roles[].exit_log`, omitted when empty, names the exit log file of an implementer or part round that did not exit ok; a failed write of that file adds `; exit log: ERROR` to `reason`, and `ork show` names the file on the attempt's line as `exit log NAME`. *Proposed (S1530; adj 1058, adj 1059):* `roles[].gate_fail`, omitted when false, marks the implementer round whose diff the gate failed; `currentEntry` moves past a row with two, and an older ork refuses a `run.json` that has it (strict keys).
+later attempt runs. `ork show` prints it as a `cause:` line under the attempt. *Proposed (S1218):* `roles[].exit_log`, omitted when empty, names the exit log file of an implementer or part round that did not exit ok; a failed write of that file adds `; exit log: ERROR` to `reason`, and `ork show` names the file on the attempt's line as `exit log NAME`. *Proposed (S1530; adj 1058, adj 1059):* `roles[].gate_fail`, omitted when false, marks the implementer round whose diff the gate failed; `currentEntry` moves past a row with two, and an older ork refuses a `run.json` that has it (strict keys). `roles[].verdict_fail` (S1590; adj 1065), omitted when false, marks the gate round that gave FAIL; the last sliver of a batched chain is reviewed again when no reviewer round has finished since, and an older ork refuses it too.
 
 *Proposed (S380, adj `usage.session-total-fields`):* a role's `tokens` and
 `cost_usd` are that round's own usage. A resumed Claude session reports its

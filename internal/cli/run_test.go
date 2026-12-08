@@ -633,6 +633,38 @@ func TestRunLineupFlagsSendLineupOnPlanAndStart(t *testing.T) {
 		t.Fatal("Expected lost printed lineup")
 	}
 }
+
+// --review-each-sliver is only for a chain, and goes to the daemon on the plan
+// and on the start (adj 1066).
+func TestRunReviewEachSliverNeedsSlivers(t *testing.T) {
+	r := runPrompted(t, "", "--yes", "--review-each-sliver")
+	if r.code != ExitUsage || !strings.Contains(r.errs, "run: --review-each-sliver requires --slivers") || r.plan != "" || r.started {
+		t.Fatalf("without --slivers: code %d, plan %q, started %t: %s", r.code, r.plan, r.started, r.errs)
+	}
+	// The help names the flag and says what a chain reviews (S1590 step 8).
+	_, help, _ := run(t, &App{}, "help")
+	words := strings.Join(strings.Fields(help), " ")
+	for _, want := range []string{
+		"[--slivers] [--review-each-sliver]",
+		"Each runs the round check and its Check rows, and one review and one gate run after the last sliver; --review-each-sliver gives each its own.",
+	} {
+		if !strings.Contains(words, want) {
+			t.Errorf("help lacks %q", want)
+		}
+	}
+	for _, each := range []bool{true, false} {
+		flags := []string{"--slivers"}
+		if each {
+			flags = append(flags, "--review-each-sliver")
+		}
+		calls, _ := overrideRun(t, flags...)
+		for _, p := range calls {
+			if !p.Slivers || p.ReviewEachSliver != each {
+				t.Errorf("flags %v: params %+v", flags, p)
+			}
+		}
+	}
+}
 func TestRunArchitectOffSendsEmptyArchitect(t *testing.T) {
 	calls, _ := overrideRun(t, "--architect", "off")
 	for _, p := range calls {
@@ -1181,6 +1213,41 @@ func TestPrintRunPlanShowsEachSliversRows(t *testing.T) {
 	}
 	if strings.Count(out.String(), "implementer:") != 2 {
 		t.Errorf("the plan shows the first sliver's rows twice:\n%s", out.String())
+	}
+}
+
+// adj 1064, 1066: the plan lists every role row, so it says which slivers are
+// reviewed.
+func TestPrintRunPlanSaysWhichSliversAreReviewed(t *testing.T) {
+	const once = "review: once, after the last sliver; earlier slivers run only implementer rows\n"
+	const each = "review: each sliver\n"
+	two := []daemon.SliverPlan{{Item: "S1a", Parent: "S1", Index: 1, Count: 2}, {Item: "S1b", Parent: "S1", Index: 2, Count: 2}}
+	for _, tc := range []struct {
+		name    string
+		slivers []daemon.SliverPlan
+		each    bool
+		want    string
+	}{
+		{"batched", two, false, once},
+		{"each sliver", two, true, each},
+		{"one sliver", two[:1], false, ""},
+		{"no slivers", nil, false, ""},
+	} {
+		var out bytes.Buffer
+		printRunPlan(&out, daemon.RunPlan{Project: registry.Project{Name: "p"}, Item: "S1", Parent: "S1", Slivers: tc.slivers, ReviewEachSliver: tc.each}, false)
+		got := out.String()
+		if tc.want == "" {
+			if strings.Contains(got, "review: ") {
+				t.Errorf("%s: the plan has a review line:\n%s", tc.name, got)
+			}
+			continue
+		}
+		if !strings.Contains(got, "one landing of S1\n"+tc.want) {
+			t.Errorf("%s: the plan lacks %q after the slivers line:\n%s", tc.name, tc.want, got)
+		}
+		if len(tc.want)-1 > 80 {
+			t.Errorf("%s: the review line is %d columns", tc.name, len(tc.want)-1)
+		}
 	}
 }
 

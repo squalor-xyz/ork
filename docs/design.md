@@ -718,8 +718,16 @@ slice.
   retry takes a slot again. A lone `ork run SLIVER` is the
   same record with no chain id and counts as one slot; it uses the parent's
   worktree and branch and queues behind a run that already owns that worktree.
-  Each sliver runs implement, review and gate with no owner stop between
-  them. A sliver that is not the last is accepted at its gate, runs its finish
+  There is no owner stop between the slivers. By default (S1590; adj 1064,
+  1065, 1066) a sliver that is not the last runs implement, the round check and
+  its Check rows, with no reviewer, UI pass or architect, and ork passes its
+  gate in code. The last sliver's reviewer and gate judge the combined diff,
+  its UI pass reads every sliver's Files section, and a gate FAIL there runs a
+  fix round on the whole branch, then review and gate again
+  (`internal/engine/states.go`, `checks`). `--review-each-sliver` keeps a
+  review and a gate on each sliver. The default differs from slicer's relay
+  contract, which gives each sliver its own review and gate (`slicer ai relay`,
+  Slivers; adj 1067). A sliver that is not the last is accepted at its gate, runs its finish
   step and its commit, ends its ledger run, and does not land; the next sliver
   then starts on that commit. The owner approves once after the last sliver,
   and ork lands the parent's branch once, as the last sliver's landing. A lone
@@ -5012,8 +5020,11 @@ ork wave rm [--project P] NAME
                             remove a saved wave (S215, proposed)
 ork wave start [--project P] NAME
                             start a saved wave (S215, proposed)
-ork run P ID [--slivers]   show a plan, check the spec, then launch one slice;
-                            --slivers runs the parent's slivers as one chain
+ork run P ID [--slivers [--review-each-sliver]]
+                            show a plan, check the spec, then launch one slice;
+                            --slivers runs the parent's slivers as one chain,
+                            with one review and one gate after the last sliver
+                            unless --review-each-sliver
 ork approve RUN [--later-checks]
                             finish a passed slice, commit and land it; with
                             --later-checks, mark every open human check later
