@@ -14851,3 +14851,6 @@
 {"when": "2026-12-08T16:01:30Z", "item": "S1610", "action": "edit", "from": "", "to": "", "note": "boundary"}
 {"when": "2026-12-08T16:01:30Z", "item": "S1610", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-08T16:01:40Z", "item": "S1610", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-08T16:58:41Z", "item": "S1603", "action": "note", "from": "", "to": "", "note": "Closed by Jon 2026-12-08 (adj 1078): adj 1064 stands.", "by": "Jon Robbins"}
+{"when": "2026-12-08T16:58:41Z", "item": "S1595", "action": "note", "from": "", "to": "", "note": "Jon decided adj 1077: a separate ork mutate command with its", "by": "Jon Robbins"}
+{"when": "2026-12-08T16:58:41Z", "item": "S1592", "action": "note", "from": "", "to": "", "note": "Jon decided adj 1076: keep the allowlist entry; the brief te", "by": "Jon Robbins"}

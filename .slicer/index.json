@@ -72508,7 +72508,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "24606d70-1130-4073-afa7-f372b79884a2",
+          "kind": "",
+          "text": "**2026-12-08** — Jon decided adj 1076: keep the allowlist entry; the brief tells roles to run vet, test and gofmt as separate commands.",
+          "created_at": "2026-12-08T16:58:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -72607,7 +72622,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "bda698b5-f0e7-48fc-923b-f2957785237d",
+          "kind": "",
+          "text": "**2026-12-08** — Jon decided adj 1077: a separate ork mutate command with its own allowlist entry, not ork api mutate.",
+          "created_at": "2026-12-08T16:58:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -72831,7 +72861,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b2428dec-d21c-4df5-87ef-82f463e941dd",
+          "kind": "",
+          "text": "**2026-12-08** — Closed by Jon 2026-12-08 (adj 1078): adj 1064 stands.",
+          "created_at": "2026-12-08T16:58:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
