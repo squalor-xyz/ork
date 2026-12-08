@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1579,
+  "next_id": 1580,
   "preamble": "",
   "passes": [
     {
@@ -71806,6 +71806,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-b4092aa4",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1579",
+      "title": "let `ork api outline` read .html and .js files, or name the supported types in the error for them",
+      "short_title": "let `ork api outline` read .html and .js files, or name the supported types in the error for them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1549",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-dc688b7f",
         "pass": "v1.4",
         "group": "",
         "reason": "",
