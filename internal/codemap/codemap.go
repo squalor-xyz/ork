@@ -41,8 +41,8 @@ var skippedDirs = map[string]bool{
 
 // Outline returns the text outline of path and an exit code. A .go file lists
 // top-level types and functions. A .py file lists top-level functions and
-// classes and the methods of top-level classes (S969). A .md file lists ATX
-// headings. match keeps
+// classes and the methods of top-level classes (S969). A .js file lists named
+// functions at any depth (S1538). A .md file lists ATX headings. match keeps
 // items whose name contains it, case-sensitive; an empty match keeps all.
 func Outline(root, path, match string) (string, int) {
 	_, text, code := OutlineValue(root, path, match)
@@ -80,8 +80,8 @@ func OutlineValueShown(root, shown, path string, matches ...string) (any, string
 	if err != nil {
 		return nil, err.Error() + "\n", 1
 	}
-	if !info.Mode().IsRegular() || (ext(abs) != ".go" && ext(abs) != ".py" && ext(abs) != ".md") {
-		return nil, "outline reads a .go, .py or .md file\n", 2
+	if !info.Mode().IsRegular() || (ext(abs) != ".go" && ext(abs) != ".js" && ext(abs) != ".py" && ext(abs) != ".md") {
+		return nil, "outline reads a .go, .js, .py or .md file\n", 2
 	}
 	src, err := os.ReadFile(abs)
 	if err != nil {
@@ -1119,6 +1119,9 @@ func itemsOf(abs string, src []byte) ([]item, string) {
 	if ext(abs) == ".py" {
 		return pyItems(string(src)), ""
 	}
+	if ext(abs) == ".js" {
+		return jsItems(string(src)), ""
+	}
 	return goDecls(abs, src)
 }
 
@@ -1275,6 +1278,114 @@ func pyScan(lines []string) []pyLine {
 			}
 			j++
 		}
+	}
+	return out
+}
+
+// jsName is a JavaScript identifier. jsFunc matches the function shapes
+// jsItems lists: function NAME(, and var, let or const NAME set to a function
+// or to an arrow up to the brace of its body.
+const jsName = `[A-Za-z_$][A-Za-z0-9_$]*`
+
+var jsFunc = regexp.MustCompile(
+	`\bfunction[ \t]+(` + jsName + `)[ \t]*\(` +
+		`|\b(?:var|let|const)[ \t]+(` + jsName + `)[ \t]*=[ \t]*(?:async[ \t]+)?function\b` +
+		`|\b(?:var|let|const)[ \t]+(` + jsName + `)[ \t]*=[ \t]*(?:async\b[ \t]*)?\((?:[^()]|\([^()]*\))*\)[ \t]*=>[ \t]*\{`)
+
+// jsItems lists every named function of a JavaScript file, at any depth, by its
+// plain name (S1538, adj 1038). A function runs from its line to the line that
+// closes the first { after the match. It is a line scanner, not a JavaScript
+// parser, so ork adds no dependency, and the outline is only a reading aid. A
+// method in a class or object literal and an arrow with no { body are not
+// listed. A template literal with ${ and a regex literal are not recognised, so
+// a brace, quote or comment opener in one can mislead the scan, as can a { in
+// the parameter list of a function.
+func jsItems(src string) []item {
+	lines := splitLines(src)
+	type body struct{ index, depth int }
+	var items []item
+	var waiting []int // items whose { is still to come
+	var open []body
+	depth := 0
+	for i, line := range jsCode(lines) {
+		found := jsFunc.FindAllStringSubmatchIndex(line, -1)
+		for j := 0; j < len(line); j++ {
+			// An arrow match ends with its {, so the wait starts on that byte.
+			for len(found) > 0 && j >= found[0][1]-1 {
+				m := found[0]
+				found = found[1:]
+				for g := 2; g < len(m); g += 2 {
+					if m[g] >= 0 {
+						name := line[m[g]:m[g+1]]
+						waiting = append(waiting, len(items))
+						items = append(items, item{Kind: "func", Name: name, Bare: name, Start: i + 1, End: len(lines)})
+					}
+				}
+			}
+			switch line[j] {
+			case '{':
+				depth++
+				for _, k := range waiting {
+					open = append(open, body{k, depth})
+				}
+				waiting = nil
+			case '}':
+				for len(open) > 0 && open[len(open)-1].depth >= depth {
+					items[open[len(open)-1].index].End = i + 1
+					open = open[:len(open)-1]
+				}
+				depth--
+			}
+		}
+	}
+	return items
+}
+
+// jsCode returns the lines with comments and strings blanked, so only code is
+// matched and counted. A block comment and a template literal go on across
+// lines; a '...' or "..." string ends with its line.
+func jsCode(lines []string) []string {
+	out := make([]string, len(lines))
+	var in byte // the quote of the open string, * in a block comment, 0 in code
+	for i, line := range lines {
+		code := []byte(line)
+		for j := 0; j < len(code); j++ {
+			c := code[j]
+			var next byte
+			if j+1 < len(code) {
+				next = code[j+1]
+			}
+			switch {
+			case in == '*':
+				code[j] = ' '
+				if c == '*' && next == '/' {
+					j++
+					code[j] = ' '
+					in = 0
+				}
+			case in != 0:
+				code[j] = ' '
+				if c == '\\' && j+1 < len(code) {
+					j++
+					code[j] = ' '
+				} else if c == in {
+					in = 0
+				}
+			case c == '/' && next == '/':
+				code = code[:j]
+			case c == '/' && next == '*':
+				code[j], code[j+1] = ' ', ' '
+				j++
+				in = '*'
+			case c == '\'' || c == '"' || c == '`':
+				code[j] = ' '
+				in = c
+			}
+		}
+		if in == '\'' || in == '"' {
+			in = 0
+		}
+		out[i] = string(code)
 	}
 	return out
 }

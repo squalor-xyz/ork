@@ -1688,6 +1688,16 @@ func TestAPISubcommandsVarMatchesDispatch(t *testing.T) {
 	}
 }
 
+// TestAPIOutlineHelpNamesJavaScript checks that the usage line names every
+// language outline reads (S1538).
+func TestAPIOutlineHelpNamesJavaScript(t *testing.T) {
+	_, stdout, stderr := run(t, apiFixture(t), "api", "outline", "--help")
+	got := strings.Join(strings.Fields(stdout+stderr), " ")
+	if want := "print a Go, JavaScript, Python or Markdown outline;"; !strings.Contains(got, want) {
+		t.Errorf("ork api outline --help lacks %q:\n%s%s", want, stdout, stderr)
+	}
+}
+
 // apiCodemapRepo is a git repo with one commit of internal/codemap/codemap.go.
 // It returns the directory and the commit's full hash.
 func apiCodemapRepo(t *testing.T) (dir, rev string) {

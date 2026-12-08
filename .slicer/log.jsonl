@@ -14614,6 +14614,10 @@
 {"when": "2026-12-08T02:40:43Z", "item": "S1537", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-08T02:41:36Z", "item": "S1530", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-08T02:41:36Z", "item": "S1539", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-08T03:13:37Z", "item": "S1538", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T03:36:01Z", "item": "S1538", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T03:41:57Z", "item": "S1538", "action": "note", "from": "", "to": "", "note": "`ork api outline` reads .js files and lists their named func", "by": "Jon Robbins"}
+{"when": "2026-12-08T03:41:57Z", "item": "S1538", "action": "status", "from": "started", "to": "done", "note": "`ork api outline` reads .js files and lists their named functions with line ranges, shown on `internal/relayreport/dashboard.js` with the worktree code; the full suite, vet and gofmt are clean, and the Check section no longer runs the installed ork.", "by": "Jon Robbins"}
 {"when": "2026-12-08T03:13:30Z", "item": "S1536", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-08T03:29:34Z", "item": "S1536", "action": "note", "from": "", "to": "", "note": "At 600 px or less the Role column of Roles and models and th", "by": "Jon Robbins"}
 {"when": "2026-12-08T03:29:34Z", "item": "S1536", "action": "status", "from": "started", "to": "done", "note": "At 600 px or less the Role column of Roles and models and the Day column of the Trends day table are 80 px wide and keep one line, so \"implementer\" no longer paints into the Model text (S1536), and the docs name both cells; the full Go suite, vet and gofmt pass.", "by": "Jon Robbins"}
@@ -14628,3 +14632,5 @@
 {"when": "2026-12-08T03:37:24Z", "item": "S1537", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-08T04:10:11Z", "item": "S1537", "action": "note", "from": "", "to": "", "note": "On a phone the static bar charts now hide totals wider than ", "by": "Jon Robbins"}
 {"when": "2026-12-08T04:10:11Z", "item": "S1537", "action": "status", "from": "started", "to": "done", "note": "On a phone the static bar charts now hide totals wider than their slot and week labels that would collide, and the script day-label gap is 96; wide-screen drawing is unchanged and the full suite passes.", "by": "Jon Robbins"}
+{"when": "2026-12-08T04:04:39Z", "item": "S1584", "action": "add", "from": "", "to": "open", "note": "list the round check in the brief as separate commands, or allow its quoted substitution"}
+{"when": "2026-12-08T04:04:40Z", "item": "S1584", "action": "promote", "from": "", "to": "", "note": ""}

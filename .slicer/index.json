@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1584,
+  "next_id": 1585,
   "preamble": "",
   "passes": [
     {
@@ -70581,10 +70581,25 @@
       "id": "S1538",
       "title": "let `ork api outline` read .js files (adj 1038)",
       "short_title": "let `ork api outline` read .js files (adj 1038)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a31ef5f0-4ee6-4291-9e39-21a8b644189a",
+          "kind": "",
+          "text": "**2026-12-08** — `ork api outline` reads .js files and lists their named functions with line ranges, shown on `internal/relayreport/dashboard.js` with the worktree code; the full suite, vet and gofmt are clean, and the Check section no longer runs the installed ork.",
+          "created_at": "2026-12-08T03:41:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -70602,7 +70617,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -72006,6 +72021,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-38ab609f",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1584",
+      "title": "list the round check in the brief as separate commands, or allow its quoted substitution",
+      "short_title": "list the round check in the brief as separate commands, or allow its quoted substitution",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1537",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d782ec6d",
         "pass": "v1.4",
         "group": "",
         "reason": "",
