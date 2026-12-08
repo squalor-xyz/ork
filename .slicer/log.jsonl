@@ -14669,3 +14669,10 @@
 {"when": "2026-12-08T12:33:22Z", "item": "S1539", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-08T12:33:23Z", "item": "S1568", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-08T12:33:23Z", "item": "S1586", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-08T12:35:58Z", "item": "S1587", "action": "add", "from": "", "to": "open", "note": "Usage efficiency audit: list every model call in ork and mark which can be code"}
+{"when": "2026-12-08T12:35:58Z", "item": "S1587", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T12:35:58Z", "item": "S1587", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T12:35:58Z", "item": "S1588", "action": "add", "from": "", "to": "open", "note": "Spec draft quality check: compare ork spec draft output with opus subagent specs"}
+{"when": "2026-12-08T12:35:58Z", "item": "S1588", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T12:35:58Z", "item": "S1588", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-08T12:35:59Z", "item": "S1587", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08: usage efficiency is a major priority; build ", "by": "Jon Robbins"}

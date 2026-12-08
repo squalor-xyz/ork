@@ -1,0 +1,43 @@
+{
+  "id": "S1588",
+  "title": "Spec draft quality check: compare ork spec draft output with opus subagent specs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Jon asked 2026-12-08 to check the quality of ork spec draft (S863 spec-ahead) and improve it. Compare drafts against subagent specs for the same slices (spec check findings, fix rounds, gate FAILs after landing) and propose improvements."
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,43 @@
+{
+  "id": "S1587",
+  "title": "Usage efficiency audit: list every model call in ork and mark which can be code",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Usage limits keep stopping work. Inventory every model call ork makes (spec check, spec draft, gate, reviewer, UI pass, fix rounds, orchestrator steps, tick) with its cost from ork stats --usage, and rank them by tokens. For each, say whether code can do it or a cheaper row suffices, and file a slice per candidate. Major priority per Jon, 2026-12-08: less model calls, more code, same quality."
+    }
+  ],
+  "notes": []
+}
