@@ -713,6 +713,23 @@ func TestSpecCheckShowsAReadyFindingAsANotice(t *testing.T) {
 	}
 }
 
+// A slice with an open question reads adj again on every check, which must
+// neither drop nor repeat its finding notices (S1598).
+func TestSpecCheckShowsAFindingUnderAQuestionAsANotice(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON(u11))
+	rig.report = "## Slice S1\nQuestion: Which store?\nOptions:\n1. file: one file\n2. memory: rebuilt\nRecommend: 1 - it lasts\nFinding: anchor :40 is now :41\n\n## Owner needed\n\nnone\n"
+	for i := 0; i < 2; i++ {
+		res := rig.check(t, "S1")
+		item := rig.item(res, "S1")
+		if item.Ready || len(item.Questions) != 1 || !reflect.DeepEqual(item.Notices, []string{"S1 spec check finding: anchor :40 is now :41"}) {
+			t.Fatalf("check %d: %+v", i, item)
+		}
+		if n := len(rig.requests()); n != 1 {
+			t.Fatalf("check %d: %d role rounds, want 1", i, n)
+		}
+	}
+}
+
 func TestSpecCheckAsksAgainOnlyForAChangedSpec(t *testing.T) {
 	rig := newSpecRig(t, rulesJSON(u11))
 	rig.check(t, "S1", "S2")

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1612 items · — 380 · done 873 · retired 359
+1612 items · — 379 · done 874 · retired 359
 
 ## v1.4
 
@@ -595,7 +595,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 541 | [S1595](slices/S1595.md) | run mutation checks by code, from a list of file and replacement per test, with the revert done by the tool |  | - |  | discovered from S1539 | — |
 | 542 | [S1596](slices/S1596.md) | Name a gate-FAIL escalation on the approval card | S | 1 |  | discovered from S1530 | — |
 | 543 | [S1597](slices/S1597.md) | Make gate-FAIL escalation hold for lineups outside the current matrix |  | 1 |  | discovered from S1530 | — |
-| 544 | [S1598](slices/S1598.md) | show Finding lines for a slice that also has a question | S | - |  | discovered from S1586 | — |
+| 544 | [S1598](slices/S1598.md) | show Finding lines for a slice that also has a question | S | - |  | discovered from S1586 | done |
 | 545 | [S1599](slices/S1599.md) | list a quote-free form of the combined check in the implementer brief, or drop it |  | - |  | discovered from S1586 | — |
 | 546 | [S1600](slices/S1600.md) | an `ork api mutate` that applies one edit, runs one test and always restores the file |  | - |  | discovered from S1590 | — |
 | 547 | [S1601](slices/S1601.md) | TUI: show that a batched mid sliver runs no reviewer |  | 2 |  | discovered from S1590 | — |

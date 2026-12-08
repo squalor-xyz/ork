@@ -1212,6 +1212,7 @@ func TestSpecCheckPromptNamesFindingLines(t *testing.T) {
 		"add one line per correction after `Ready`, each starting `Finding:`",
 		"Write no other line after `Ready`.",
 		"Ready Finding: anchor :40 of docs/x.md is now :41",
+		"A `Finding:` line under a slice's question blocks is not part of a question",
 	} {
 		if !has(p, want) {
 			t.Errorf("spec-check does not say %q", want)

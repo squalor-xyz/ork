@@ -72718,10 +72718,25 @@
       "id": "S1598",
       "title": "show Finding lines for a slice that also has a question",
       "short_title": "show Finding lines for a slice that also has a question",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "489ed966-137c-4f79-a612-ac27e3d0b246",
+          "kind": "",
+          "text": "**2026-12-08** — Finding lines under a slice with owner questions are now parsed out of the question text and shown as spec check finding notices, including after the daemon re-reads adj for the open questions.",
+          "created_at": "2026-12-08T17:14:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -72739,7 +72754,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

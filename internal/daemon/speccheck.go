@@ -94,6 +94,7 @@ type specEntry struct {
 	waiting     []engine.SpecQuestion
 	waitsOn     []int
 	notices     []string
+	found       []string // the role's finding notices; an adj re-read keeps them (S1598)
 	fingerprint string
 	ready       bool
 	questions   []engine.SpecQuestion
@@ -447,7 +448,8 @@ func (d *Daemon) reuseSpecAnswers(ctx context.Context, deps engine.Deps, proj re
 	if err != nil {
 		return err
 	}
-	e.questions, e.waiting, e.waitsOn, e.notices = reuse.Questions, reuse.Waiting, reuse.WaitsOn, reuse.Notices
+	e.questions, e.waiting, e.waitsOn = reuse.Questions, reuse.Waiting, reuse.WaitsOn
+	e.notices = append(slices.Clone(e.found), reuse.Notices...)
 	e.ready = len(e.questions)+len(e.waiting) == 0
 	if reuse.Decisions != "" {
 		if e.decisions != "" {
@@ -539,7 +541,8 @@ func (d *Daemon) runSpecCheck(ctx context.Context, deps engine.Deps, proj regist
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
 	for _, v := range res.Verdicts {
-		d.runs.specs[specKey(proj.Name, v.Item)] = specEntry{fingerprint: res.Specs[v.Item], ready: v.Ready, questions: v.Questions, ownerNeeded: res.OwnerNeeded, notices: specFindingNotices(v.Item, v.Findings)}
+		found := specFindingNotices(v.Item, v.Findings)
+		d.runs.specs[specKey(proj.Name, v.Item)] = specEntry{fingerprint: res.Specs[v.Item], ready: v.Ready, questions: v.Questions, ownerNeeded: res.OwnerNeeded, notices: found, found: found}
 	}
 	return nil
 }
