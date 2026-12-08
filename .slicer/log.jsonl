@@ -14867,6 +14867,9 @@
 {"when": "2026-12-08T17:08:04Z", "item": "S1614", "action": "add", "from": "", "to": "open", "note": "have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache"}
 {"when": "2026-12-08T17:08:05Z", "item": "S1614", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-08T17:14:17Z", "item": "S1593", "action": "note", "from": "", "to": "", "note": "Jon decided adj 1079: copy the named reference file into the", "by": "Jon Robbins"}
+{"when": "2026-12-08T17:16:43Z", "item": "S1605", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-08T18:37:23Z", "item": "S1605", "action": "note", "from": "", "to": "", "note": "The spec check now adds an advisory `New daemon wire methods", "by": "Jon Robbins"}
+{"when": "2026-12-08T18:37:23Z", "item": "S1605", "action": "status", "from": "started", "to": "done", "note": "The spec check now adds an advisory `New daemon wire methods` section for a slice whose Implement names an undeclared daemon `Method...` identifier and whose Files lacks `internal/engine/citekeys.go`; the full suite, vet and gofmt pass.", "by": "Jon Robbins"}
 {"when": "2026-12-08T17:16:18Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-08T17:16:18Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-08T17:16:19Z", "item": "S1593", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -14880,3 +14883,6 @@
 {"when": "2026-12-08T18:36:03Z", "item": "S1593", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-08T18:55:26Z", "item": "S1593", "action": "note", "from": "", "to": "", "note": "ork now copies each regular file a slice cites outside the w", "by": "Jon Robbins"}
 {"when": "2026-12-08T18:55:26Z", "item": "S1593", "action": "status", "from": "started", "to": "done", "note": "ork now copies each regular file a slice cites outside the worktree read-only into every round role's temp dir under cited/ and names the copies in the brief for every vendor, with no new sandbox grant (6800 tests passed, 0 failed).", "by": "Jon Robbins"}
+{"when": "2026-12-08T18:13:13Z", "item": "S1616", "action": "add", "from": "", "to": "open", "note": "Skip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check"}
+{"when": "2026-12-08T18:13:13Z", "item": "S1616", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-08T18:13:14Z", "item": "S1616", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
