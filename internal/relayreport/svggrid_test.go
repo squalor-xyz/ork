@@ -14,7 +14,7 @@ func TestHourGridLevels(t *testing.T) {
 	for _, c := range cells {
 		counts[fmt.Sprintf("2026-12-06T%02d", c.hour)] = c.count
 	}
-	got := string(hourGrid([]string{"2026-12-06", "2026-12-07"}, counts))
+	got := string(hourGrid([]string{"2026-12-06", "2026-12-07"}, counts, "2026-12-06T00", "2026-12-07T23"))
 	if want := `<svg role="img" aria-label="Landings per hour over the last 7 days" viewBox="0 0 720 68">`; !strings.HasPrefix(got, want) {
 		t.Errorf("grid does not start with %q:\n%s", want, got)
 	}
@@ -50,8 +50,25 @@ func TestHourGridLevels(t *testing.T) {
 	}
 }
 
+// An hour outside the window has no cell (adj 1055).
+func TestHourGridOutsideWindow(t *testing.T) {
+	got := string(hourGrid([]string{"2026-12-06", "2026-12-07"}, nil, "2026-12-06T08", "2026-12-07T07"))
+	if n := strings.Count(got, `class="h0"`); n != 24 {
+		t.Errorf("grid has %d empty cells, want 24:\n%s", n, got)
+	}
+	for _, c := range []struct {
+		x, y  int
+		drawn bool
+	}{{280, 0, true}, {254, 0, false}, {254, 26, true}, {280, 26, false}} {
+		cell := fmt.Sprintf(`<rect class="h0" x="%d" y="%d" width="24" height="22"></rect>`, c.x, c.y)
+		if drawn := strings.Contains(got, cell); drawn != c.drawn {
+			t.Errorf("cell at x %d y %d drawn = %v, want %v:\n%s", c.x, c.y, drawn, c.drawn, got)
+		}
+	}
+}
+
 func TestHourGridEscapes(t *testing.T) {
-	got := string(hourGrid([]string{`<b>&"day`}, map[string]int{`<b>&"dayT00`: 1}))
+	got := string(hourGrid([]string{`<b>&"day`}, map[string]int{`<b>&"dayT00`: 1}, "", ""))
 	for _, want := range []string{`>&lt;b&gt;&amp;&#34;day</text>`, `<title>&lt;b&gt;&amp;&#34;day 00:00: 1 landed</title>`} {
 		if !strings.Contains(got, want) {
 			t.Errorf("label not escaped, want %q:\n%s", want, got)

@@ -902,7 +902,7 @@ func (v *dashboardView) week(rows []dashViewRow) error {
 	}
 	v.WeekRate = fmt.Sprintf("%d %s in the last 7 days: %.1f a day, %.1f an hour; busiest hour %s with %d.",
 		total, landings, float64(total)/7, float64(total)/168, busiest.Format("01-02 15:04"), most)
-	v.WeekGrid = hourGrid(days, counts)
+	v.WeekGrid = hourGrid(days, counts, dashboardWeekStart(now).Format("2006-01-02T15"), now.Format("2006-01-02T15"))
 	return nil
 }
 
