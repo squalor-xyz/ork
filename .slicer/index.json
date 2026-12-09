@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1682,
+  "next_id": 1684,
   "preamble": "",
   "passes": [
     {
@@ -75954,6 +75954,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1682",
+      "title": "Idle exit can cancel a manual pass for a project that is off",
+      "short_title": "Idle exit can cancel a manual pass for a project that is off",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1646",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-221711-e62858aa-later-2",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1683",
+      "title": "Test that leaving `ork auto pass` does not cancel the pass",
+      "short_title": "Test that leaving `ork auto pass` does not cancel the pass",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1646",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-221711-e62858aa-later-3",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
