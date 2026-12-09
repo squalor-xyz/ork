@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1633,
+  "next_id": 1634,
   "preamble": "",
   "passes": [
     {
@@ -74013,6 +74013,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ca698634",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1633",
+      "title": "ork api sym should accept --match like outline and refs, or the brief should not imply it",
+      "short_title": "ork api sym should accept --match like outline and refs, or the brief should not imply it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1533",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-03544e66",
         "pass": "v1.4",
         "group": "",
         "reason": "",
