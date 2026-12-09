@@ -20,6 +20,8 @@ import (
 const (
 	MethodAutoSet    = "auto.set"
 	MethodAutoStatus = "auto.status"
+	// MethodAutoPass runs one pass now (S1646, *proposed*; adj 1111).
+	MethodAutoPass = "auto.pass"
 )
 
 // autoPassEvery is the time from the end of one pass to the start of the next.
@@ -34,6 +36,8 @@ type autoState struct {
 	retried    map[string]bool // the runs the recovery step has retried, read from auto-retried.json at start (S1618)
 	publish    *AutoPublish    // the last build of the publish pages, nil before the first (S1619)
 	publishErr string          // the last build's error, empty when it built or had no pages to build
+	now        chan autoNowReq // the running loop's request channel, nil without a loop (S1646)
+	stopped    chan struct{}   // closed when that loop ends (S1646)
 }
 
 // autoLast is one project's last pass: res, or err when the wake call failed,
@@ -153,13 +157,21 @@ func (d *Daemon) autoOn() bool {
 // rebuilds the dashboard publish pages once (autoPublish) and saves the handoff
 // once. A step's error is recorded and does not stop the other steps.
 func (d *Daemon) autoPass(ctx context.Context) {
+	d.autoPassFor(ctx, "")
+}
+
+// autoPassFor is autoPass for one project when only is a name (S1646,
+// *proposed*; adj 1111): that project runs whatever its switch, and no other
+// does. With only empty it runs the projects with the switch on. It reports
+// whether any project ran.
+func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 	f, err := d.loadRegistry()
 	if err != nil {
-		return
+		return false
 	}
 	on := false
 	for _, proj := range f.Projects {
-		if !proj.Auto {
+		if only != "" && proj.Name != only || only == "" && !proj.Auto {
 			continue
 		}
 		on = true
@@ -197,7 +209,7 @@ func (d *Daemon) autoPass(ctx context.Context) {
 		d.auto.mu.Unlock()
 	}
 	if !on {
-		return
+		return false
 	}
 	d.autoPublish(ctx, f)
 	text := ""
@@ -207,6 +219,54 @@ func (d *Daemon) autoPass(ctx context.Context) {
 	d.auto.mu.Lock()
 	d.auto.handoffErr = text
 	d.auto.mu.Unlock()
+	return true
+}
+
+// autoNowReq asks the loop for a pass now: the project to run, empty for every
+// project with the switch on, and a channel the loop closes when the pass ends.
+type autoNowReq struct {
+	project string
+	done    chan struct{}
+}
+
+// autoPassNow serves auto.pass (S1646, *proposed*; adj 1111): one pass now, for
+// the projects with the switch on or for the named project whatever its switch.
+// The loop runs it, on its own context, so it never overlaps the timed pass and
+// a client that leaves does not cancel it. The reply is the status after it.
+// With no loop running (a daemon under test) it runs the pass itself.
+func (d *Daemon) autoPassNow(ctx context.Context, p AutoPassParams) (AutoStatusResult, error) {
+	f, err := d.loadRegistry()
+	if err != nil {
+		return AutoStatusResult{}, err
+	}
+	if p.Project != "" {
+		if !slices.ContainsFunc(f.Projects, func(proj registry.Project) bool { return proj.Name == p.Project }) {
+			return AutoStatusResult{}, notFound(p.Project, f)
+		}
+	} else if !slices.ContainsFunc(f.Projects, func(proj registry.Project) bool { return proj.Auto }) {
+		return AutoStatusResult{}, badParams(errors.New("no project has auto on; name a PROJECT"))
+	}
+	d.auto.mu.Lock()
+	now, stopped := d.auto.now, d.auto.stopped
+	d.auto.mu.Unlock()
+	if now == nil {
+		d.autoPassFor(ctx, p.Project)
+		return d.autoStatus()
+	}
+	req := autoNowReq{project: p.Project, done: make(chan struct{})}
+	select {
+	case now <- req:
+	case <-stopped:
+		return AutoStatusResult{}, errors.New("auto.pass: the daemon is stopping")
+	case <-ctx.Done():
+		return AutoStatusResult{}, ctx.Err()
+	}
+	select {
+	case <-req.done:
+	case <-ctx.Done():
+		return AutoStatusResult{}, ctx.Err()
+	}
+	return d.autoStatus()
 }
 
 // autoPublish rebuilds the dashboard publish pages once per pass when
@@ -231,10 +291,24 @@ func (d *Daemon) autoPublish(ctx context.Context, f *registry.File) {
 }
 
 // autoLoop runs a pass every autoPassEvery until ctx ends. The pass runs on the
-// loop's goroutine, not on the timer's, so two passes never overlap.
+// loop's goroutine, not on the timer's, so two passes never overlap. A request
+// from autoPassNow (S1646, *proposed*) runs there too, and the timer restarts
+// after it, as after any pass.
 func (d *Daemon) autoLoop(ctx context.Context) {
-	fire := make(chan struct{}, 1)
+	now, stopped := make(chan autoNowReq), make(chan struct{})
+	d.auto.mu.Lock()
+	d.auto.now, d.auto.stopped = now, stopped
+	d.auto.mu.Unlock()
+	defer func() {
+		d.auto.mu.Lock()
+		d.auto.now, d.auto.stopped = nil, nil
+		d.auto.mu.Unlock()
+		close(stopped)
+	}()
 	for {
+		// A new channel for each timer, so a timer that fired while a requested
+		// pass ran does not start a second pass at once.
+		fire := make(chan struct{}, 1)
 		timer := d.cfg.Clock.AfterFunc(autoPassEvery, func() { fire <- struct{}{} })
 		select {
 		case <-ctx.Done():
@@ -242,6 +316,10 @@ func (d *Daemon) autoLoop(ctx context.Context) {
 			return
 		case <-fire:
 			d.autoPass(ctx)
+		case req := <-now:
+			timer.Stop()
+			d.autoPassFor(ctx, req.project)
+			close(req.done)
 		}
 	}
 }

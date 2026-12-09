@@ -128,6 +128,14 @@ func (c *Client) AutoStatus(ctx context.Context) (AutoStatusResult, error) {
 	return out, err
 }
 
+// AutoPass runs one autopilot pass now and returns the status after it (S1646,
+// *proposed*; adj 1111).
+func (c *Client) AutoPass(ctx context.Context, p AutoPassParams) (AutoStatusResult, error) {
+	var out AutoStatusResult
+	err := c.c.Call(ctx, MethodAutoPass, p, &out)
+	return out, err
+}
+
 // Snapshot implements source.Source over the socket. The daemon looks the
 // project up by p.Name. A failed call gives a snapshot whose every part holds
 // the error, as an *ipc.Error with the tool's code when there was one.

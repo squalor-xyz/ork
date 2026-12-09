@@ -93,6 +93,74 @@ func TestAutoOnOffStatus(t *testing.T) {
 	}
 }
 
+// S1646 (adj 1111): ork auto pass sends auto.pass with the named project (none
+// when no project is named) and prints what ork auto status prints for the reply.
+func TestAutoPassCommand(t *testing.T) {
+	status := daemon.AutoStatusResult{EveryMinutes: 10, Projects: []daemon.AutoProject{
+		{Name: "a", On: true},
+		{Name: "b", LastPass: "2026-12-08T14:07:30Z", Tracking: "committed", Push: "ok", Started: []string{"S1"}},
+	}}
+	var sent []string
+	app := &App{
+		Socket: "/nonexistent/ork-auto.sock",
+		Start:  func(context.Context) error { t.Error("a daemon was started"); return nil },
+		Call: func(_ context.Context, method string, params, result any) error {
+			if method != "auto.pass" {
+				t.Errorf("method = %q", method)
+				return nil
+			}
+			data, err := json.Marshal(params)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sent = append(sent, string(data))
+			*result.(*daemon.AutoStatusResult) = status
+			return nil
+		},
+	}
+	const want = "a on no pass yet\n" +
+		"b off last pass 14:07 UTC (tracking committed, push ok) started S1\n" +
+		"pass every 10 minutes\n"
+
+	code, stdout, stderr := run(t, app, "auto", "pass", "b")
+	if code != 0 || stderr != "" || stdout != want {
+		t.Errorf("pass b: exit %d, stdout:\n%s\nstderr %q\nwant:\n%s", code, stdout, stderr, want)
+	}
+	code, stdout, stderr = run(t, app, "auto", "pass")
+	if code != 0 || stderr != "" || stdout != want {
+		t.Errorf("pass: exit %d, stdout:\n%s\nstderr %q", code, stdout, stderr)
+	}
+	if wantSent := []string{`{"project":"b"}`, `{}`}; !reflect.DeepEqual(sent, wantSent) {
+		t.Errorf("sent = %q, want %q", sent, wantSent)
+	}
+
+	code, stdout, stderr = run(t, app, "auto", "pass", "b", "--json")
+	var got daemon.AutoStatusResult
+	if err := json.Unmarshal([]byte(stdout), &got); err != nil {
+		t.Fatalf("json: exit %d, stdout %q, stderr %q: %v", code, stdout, stderr, err)
+	}
+	if code != 0 || !reflect.DeepEqual(got, status) {
+		t.Errorf("json: exit %d, result %+v", code, got)
+	}
+
+	sent = nil
+	code, stdout, stderr = run(t, app, "auto", "pass", "a", "b")
+	if code != 2 || stdout != "" || !strings.Contains(stderr, "auto pass takes at most one PROJECT") {
+		t.Errorf("two projects: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	if len(sent) != 0 {
+		t.Errorf("a usage error sent %q", sent)
+	}
+
+	failing := &App{Call: func(context.Context, string, any, any) error {
+		return errors.New("no project has auto on; name a PROJECT")
+	}}
+	code, stdout, stderr = run(t, failing, "auto", "pass")
+	if code != 1 || stdout != "" || !strings.Contains(stderr, "no project has auto on") {
+		t.Errorf("refused: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}
+
 // Implement step 7: a time that is not UTC prints in UTC, a pass that failed
 // says why on the project's line, a failed call has no step states, and a failed
 // handoff save has its own line. Daemon text never adds a line.
@@ -157,7 +225,7 @@ func TestAutoStatusWithNoProjectsAndOnError(t *testing.T) {
 // Implement step 7: both usage blocks answer ork auto --help.
 func TestAutoHelp(t *testing.T) {
 	want := wantBlocks(t, "auto")
-	for _, entry := range []string{"  ork auto on|off PROJECT ", "  ork auto status "} {
+	for _, entry := range []string{"  ork auto on|off PROJECT ", "  ork auto status ", "  ork auto pass [PROJECT] [--json]\n"} {
 		if !strings.Contains(want, entry) {
 			t.Errorf("no usage entry %q:\n%s", entry, want)
 		}
@@ -166,6 +234,7 @@ func TestAutoHelp(t *testing.T) {
 	for _, text := range []string{
 		"put the project on the autopilot allowlist or take it off; every 10 minutes the daemon runs the wake steps (tracking commit, push, as the project's settings say) for each project on it and saves the handoff",
 		"show each project's switch and its last pass",
+		"run one autopilot pass now, for every project on it or for PROJECT even when off, then show the status",
 	} {
 		if !strings.Contains(flat, text) {
 			t.Errorf("usage lacks %q:\n%s", text, want)
@@ -179,6 +248,7 @@ func TestAutoHelp(t *testing.T) {
 		{[]string{"auto", "-h"}, want},
 		{[]string{"auto", "on", "--help"}, want},
 		{[]string{"auto", "status", "--help"}, wantBlocks(t, "auto", "status")},
+		{[]string{"auto", "pass", "--help"}, wantBlocks(t, "auto", "pass")},
 	} {
 		code, stdout, stderr := run(t, helpApp(t), c.args...)
 		if code != 0 || stderr != "" || stdout != c.want {

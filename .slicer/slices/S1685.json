@@ -1,0 +1,39 @@
+{
+  "id": "S1685",
+  "title": "Let a Check row in a subfolder project use `../` paths that stay inside the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 2 of ork run ork-20261209-221654-2050f2fc for S1642 (discovered from S1642):\n\nLet a Check row in a subfolder project use `../` paths that stay inside the worktree\nPLAUSIBLE, traced, not run. `checkStage` (`brief.go:2096-2103`) still joins relative arguments to the worktree root to check that they stay inside it. Rows now run from the project folder, so a row such as `cat ../shared/x.txt` names a real path inside the repo, but it is judged against the root and marked \"not run by ork: orchestrator\".\nImportance: 1\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

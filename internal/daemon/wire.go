@@ -890,6 +890,13 @@ type AutoSetParams struct {
 	On      bool   `json:"on"`
 }
 
+// AutoPassParams is an auto.pass call (S1646, *proposed*; adj 1111): it runs one
+// autopilot pass now. An empty Project runs every project with the switch on; a
+// name runs that project alone, whatever its switch.
+type AutoPassParams struct {
+	Project string `json:"project,omitempty"`
+}
+
 // AutoStatusResult is the pass interval and every registered project in registry
 // order. Error is the last pass's failure to save the handoff (S1594,
 // *proposed*), and only that. Publish is the last build of the dashboard pages

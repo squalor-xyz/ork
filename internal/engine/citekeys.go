@@ -242,6 +242,7 @@ func adjKeyCandidate(key string) bool {
 var wireMethods = map[string]bool{
 	"adj.answer":       true,
 	"adj.ask":          true,
+	"auto.pass":        true,
 	"auto.set":         true,
 	"auto.status":      true,
 	"daemon.info":      true,

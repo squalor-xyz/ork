@@ -211,6 +211,222 @@ func TestAutoPassRunsWakeForAutoProjectsOnly(t *testing.T) {
 	}
 }
 
+// autoNowRig is two projects like the ones of TestAutoPassRunsWakeForAutoProjectsOnly:
+// a with auto on and b with auto off, each with a tracking file to commit and an
+// origin to push to. It returns the daemon and the two paths.
+func autoNowRig(t *testing.T) (d *Daemon, aPath, bPath string) {
+	t.Helper()
+	bPath = filepath.Join(t.TempDir(), "b")
+	d, aPath = trackingDaemonWith(t, append(autoQuietRefill(), clitest.Route{Tool: "slicer", Args: []string{"render", "--json", "--root", bPath}, Stdout: `{}`})...)
+	d.cfg.Clock = &fakeClock{}
+	autoSecondRepo(t, bPath)
+	autoPushRepo(t, aPath)
+	autoPushRepo(t, bPath)
+	autoEdit(t, d, func(f *registry.File) {
+		a := f.Projects[0]
+		a.Name, a.Auto, a.WakeCommit, a.Push = "a", true, true, true
+		b := a
+		b.Name, b.Path, b.Auto = "b", bPath, false
+		f.Projects = []registry.Project{a, b}
+	})
+	trackingWrite(t, filepath.Join(aPath, ".slicer", "slices", "S9.json"), "{}\n")
+	trackingWrite(t, filepath.Join(bPath, ".slicer", "slices", "S9.json"), "{}\n")
+	return d, aPath, bPath
+}
+
+// autoPlanReads counts the plan-parallel reads of the project at path.
+func autoPlanReads(path string) (n int) {
+	for _, c := range lastFake.CallsTo("slicer") {
+		if c.Args[0] == "plan-parallel" && slices.Contains(c.Args, path) {
+			n++
+		}
+	}
+	return n
+}
+
+// S1646 (adj 1111): auto.pass with a project runs that project alone, whatever
+// its switch, and leaves the switch as it was.
+func TestAutoPassNowRunsNamedProjectEvenWhenOff(t *testing.T) {
+	d, aPath, bPath := autoNowRig(t)
+	aInit := trackingGit(t, aPath, "rev-parse", "HEAD")
+	bInit := trackingGit(t, bPath, "rev-parse", "HEAD")
+
+	var got AutoStatusResult
+	if err := json.Unmarshal(request(t, d, MethodAutoPass, `{"project":"b"}`), &got); err != nil {
+		t.Fatal(err)
+	}
+
+	if trackingGit(t, aPath, "rev-parse", "HEAD") != aInit {
+		t.Error("a was committed by a pass for b")
+	}
+	if trackingGit(t, bPath, "rev-parse", "HEAD") == bInit {
+		t.Error("b has no tracking commit")
+	}
+	want := []AutoProject{
+		{Name: "a", On: true},
+		{Name: "b", LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok"},
+	}
+	if !reflect.DeepEqual(got.Projects, want) || got.Error != "" {
+		t.Errorf("auto.pass = %+v\nwant projects %+v and no error", got, want)
+	}
+	if !reflect.DeepEqual(autoReport(t, d).Projects, want) {
+		t.Errorf("auto.status = %+v, want the reply's projects", autoReport(t, d).Projects)
+	}
+	if got := autoStored(t, d, "b")["auto"]; got != nil {
+		t.Errorf("b's switch = %v, want it left off", got)
+	}
+	// The handoff snapshot reads a once, and b's refill and spec-ahead read b too.
+	if n := autoPlanReads(aPath); n != 1 {
+		t.Errorf("the pass read %d plans of a, want 1 (the handoff snapshot)", n)
+	}
+	if n := autoPlanReads(bPath); n != 3 {
+		t.Errorf("the pass read %d plans of b, want 3: handoff snapshot, refill and spec-ahead", n)
+	}
+	if got := readHandoff(t, d).SavedBy; got != "daemon" {
+		t.Errorf("handoff saved by %q, want daemon", got)
+	}
+}
+
+// S1646: with no project named, auto.pass runs the projects with auto on, as the
+// timed pass does.
+func TestAutoPassNowWithNoProjectRunsAutoOnProjects(t *testing.T) {
+	d, aPath, bPath := autoNowRig(t)
+	bInit := trackingGit(t, bPath, "rev-parse", "HEAD")
+
+	var got AutoStatusResult
+	if err := json.Unmarshal(request(t, d, MethodAutoPass, `{}`), &got); err != nil {
+		t.Fatal(err)
+	}
+
+	want := []AutoProject{
+		{Name: "a", On: true, LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok"},
+		{Name: "b"},
+	}
+	if !reflect.DeepEqual(got.Projects, want) {
+		t.Errorf("auto.pass = %+v\nwant projects %+v", got.Projects, want)
+	}
+	if trackingGit(t, bPath, "rev-parse", "HEAD") != bInit {
+		t.Error("b was committed")
+	}
+	if n := autoPlanReads(aPath); n != 3 {
+		t.Errorf("the pass read %d plans of a, want 3", n)
+	}
+	if got := readHandoff(t, d).SavedBy; got != "daemon" {
+		t.Errorf("handoff saved by %q, want daemon", got)
+	}
+}
+
+// S1646: with no project on and none named, auto.pass is refused and runs nothing.
+func TestAutoPassNowRefusesWhenNothingIsOn(t *testing.T) {
+	d, aPath, _ := autoNowRig(t)
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = false })
+	aInit := trackingGit(t, aPath, "rev-parse", "HEAD")
+
+	_, err := d.handle(context.Background(), MethodAutoPass, json.RawMessage(`{}`))
+
+	if e := ipc.ErrorOf(err); err == nil || e.Code != CodeBadParams || !strings.Contains(e.Message, "no project has auto on; name a PROJECT") {
+		t.Errorf("err = %v, want bad params: no project has auto on; name a PROJECT", err)
+	}
+	if trackingGit(t, aPath, "rev-parse", "HEAD") != aInit || autoPlanReads(aPath) != 0 {
+		t.Error("a wake ran")
+	}
+	if _, err := os.Stat(filepath.Join(d.cfg.Paths.Dir, "handoff")); !os.IsNotExist(err) {
+		t.Errorf("a refused pass wrote the handoff: %v", err)
+	}
+}
+
+// S1646: an unregistered project is not found, as auto.set gives.
+func TestAutoPassNowUnknownProject(t *testing.T) {
+	d, aPath, _ := autoNowRig(t)
+
+	_, err := d.handle(context.Background(), MethodAutoPass, json.RawMessage(`{"project":"nope"}`))
+
+	if err == nil || ipc.ErrorOf(err).Code != CodeNotFound {
+		t.Errorf("err = %v, want code %s", err, CodeNotFound)
+	}
+	if autoPlanReads(aPath) != 0 {
+		t.Error("a wake ran")
+	}
+}
+
+// S1646: a pass asked for while the loop's pass is running waits for it and then
+// runs; the two never run at once. The hook of each project's push marks it busy
+// (mkdir fails when the other holds it), and the first holds until released.
+func TestAutoPassNowDoesNotOverlapTheLoop(t *testing.T) {
+	d, aPath, bPath := autoNowRig(t)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	scratch := t.TempDir()
+	busy, overlap, release := filepath.Join(scratch, "busy"), filepath.Join(scratch, "overlap"), filepath.Join(scratch, "release")
+	for name, path := range map[string]string{"a": aPath, "b": bPath} {
+		trackingGit(t, path, "commit", "-q", "--allow-empty", "-m", "ahead")
+		hook := filepath.Join(path, ".git", "hooks", "pre-push")
+		script := "#!/bin/sh\n" +
+			"mkdir '" + busy + "' || echo " + name + " >> '" + overlap + "'\n" +
+			": > '" + filepath.Join(scratch, "in-"+name) + "'\n" +
+			"while [ ! -f '" + release + "' ]; do sleep 0.02; done\n" +
+			"rmdir '" + busy + "'\n"
+		trackingWrite(t, hook, script)
+		if err := os.Chmod(hook, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exists := func(name string) bool {
+		_, err := os.Stat(filepath.Join(scratch, name))
+		return err == nil
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	loopDone := make(chan struct{})
+	go func() { defer close(loopDone); d.autoLoop(ctx) }()
+	defer func() {
+		cancel()
+		<-loopDone
+	}()
+	waitFor(t, "pass timer armed", func() bool { return clock.Pending() == 1 })
+	clock.Advance(10 * time.Minute)
+	waitFor(t, "the loop's pass in a's push", func() bool { return exists("in-a") })
+
+	type reply struct {
+		res AutoStatusResult
+		err error
+	}
+	replied := make(chan reply, 1)
+	go func() {
+		v, err := d.handle(context.Background(), MethodAutoPass, json.RawMessage(`{"project":"b"}`))
+		res, _ := v.(AutoStatusResult)
+		replied <- reply{res, err}
+	}()
+	settle()
+	select {
+	case r := <-replied:
+		t.Fatalf("auto.pass answered during the loop's pass: %+v, %v", r.res, r.err)
+	default:
+	}
+	if exists("in-b") {
+		t.Fatal("b's push ran during the loop's pass")
+	}
+
+	trackingWrite(t, release, "x")
+	var r reply
+	select {
+	case r = <-replied:
+	case <-time.After(10 * time.Second):
+		t.Fatal("auto.pass did not answer after the loop's pass ended")
+	}
+	if r.err != nil {
+		t.Fatal(r.err)
+	}
+	if !exists("in-b") {
+		t.Error("b's push never ran")
+	}
+	if exists("overlap") {
+		t.Error("two passes ran at once")
+	}
+	if len(r.res.Projects) != 2 || r.res.Projects[0].LastPass == "" || r.res.Projects[1].LastPass == "" {
+		t.Errorf("auto.pass = %+v, want both projects passed", r.res.Projects)
+	}
+}
+
 // S1619 (adj 1083): a pass drafts specs for an auto project that has fewer than
 // eight ready slices and rebuilds the dashboard publish pages once. A second
 // project with auto off has the same plan and gets no draft.
@@ -592,5 +808,11 @@ func TestAutoClientMethods(t *testing.T) {
 	got, err := c.AutoStatus(ctx)
 	if err != nil || got.EveryMinutes != 10 || !reflect.DeepEqual(got.Projects, []AutoProject{{Name: "alpha", On: true}}) {
 		t.Errorf("AutoStatus = %+v, %v", got, err)
+	}
+
+	// S1646: auto.pass over the socket runs one pass and returns the status.
+	passed, err := c.AutoPass(ctx, AutoPassParams{Project: "alpha"})
+	if err != nil || len(passed.Projects) != 1 || passed.Projects[0].Name != "alpha" || passed.Projects[0].LastPass == "" {
+		t.Errorf("AutoPass = %+v, %v, want a pass of alpha", passed, err)
 	}
 }
