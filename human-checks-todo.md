@@ -573,3 +573,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S374 (run ork-20261207-051716-19b3012b, 2026-12-07)
 
 - [ ] [AFTER LAND] `` On 2026-12-08 the orchestrator runs `ork vendor out grok --reason "accounts end 2026-12-09"` and `ork vendor` shows grok out with no end time.
+
+## S1620 (run ork-20261209-190423-f3d7563f, 2026-12-09)
+
+- [ ] the handoff-resume render shows one Project section per project with content, an idle line, a Notes list of 10 lines plus 2 more, and the held slice's options under it.
