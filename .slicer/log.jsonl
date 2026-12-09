@@ -15308,3 +15308,15 @@
 {"when": "2026-12-09T21:37:26Z", "item": "S1670", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-09T21:38:28Z", "item": "S1671", "action": "add", "from": "", "to": "open", "note": "give each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen"}
 {"when": "2026-12-09T21:38:28Z", "item": "S1671", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:40Z", "item": "S1672", "action": "add", "from": "", "to": "open", "note": "`projects show` says `check_tools found` when no check ran"}
+{"when": "2026-12-09T21:39:41Z", "item": "S1672", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:41Z", "item": "S1672", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:39:42Z", "item": "S1673", "action": "add", "from": "", "to": "open", "note": "A slice Check row like `sh -c 'dotnet build'` that exits 127 pauses with `sh was not found on the daemon's PATH`"}
+{"when": "2026-12-09T21:39:42Z", "item": "S1673", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:43Z", "item": "S1673", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-09T21:39:43Z", "item": "S1674", "action": "add", "from": "", "to": "open", "note": "The pause reason says `(exit 127)` when the command never started"}
+{"when": "2026-12-09T21:39:44Z", "item": "S1674", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:44Z", "item": "S1674", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:39:45Z", "item": "S1675", "action": "add", "from": "", "to": "open", "note": "The `check_tools` row can show problems that are not missing tools"}
+{"when": "2026-12-09T21:39:45Z", "item": "S1675", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:46Z", "item": "S1675", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

@@ -1,0 +1,39 @@
+{
+  "id": "S1672",
+  "title": "`projects show` says `check_tools found` when no check ran",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261209-211510-23d36275 for S1641 (discovered from S1641):\n\n`projects show` says `check_tools found` when no check ran\nCONFIRMED, from `projects-show.txt` lines 45-47: `PATH unset` / `check_tools found`. `internal/cli/daemoncmds.go:527-528` prints `found` whenever `CheckTools` is empty. That includes a reply with no `daemon_path`, for example from an older daemon before `ork daemon restart`, where nothing was checked. The spec says to print `found` when `CheckTools` is empty, so the implementer followed it. Fix later: when `DaemonPath == \"\"`, print `PATH not reported (restart the daemon)` and leave out the `check_tools` row.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

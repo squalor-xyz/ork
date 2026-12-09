@@ -1,0 +1,39 @@
+{
+  "id": "S1674",
+  "title": "The pause reason says `(exit 127)` when the command never started",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261209-211510-23d36275 for S1641 (discovered from S1641):\n\nThe pause reason says `(exit 127)` when the command never started\nCONFIRMED by reading the code. In `runSliceChecks`, the `exec.ErrNotFound` case also uses `MissingToolReason`, and its text includes `(exit 127)` (`internal/engine/check.go`, `MissingToolReason`). That exit code never happened. Fix later: build the text without the exit code for the not-found case, or say `(not found)`.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
