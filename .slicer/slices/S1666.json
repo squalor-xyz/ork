@@ -1,0 +1,39 @@
+{
+  "id": "S1666",
+  "title": "Release a dismissed run's worktree and allow retry with a different implementer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "From slicer-go S76 (owner OK 2026-12-09). After `ork dismiss ork-20261209-155114-51e8db1b` (a stopped claude-local run), `ork run slicer-go S76 --implementer claude:sonnet:high` is refused: \"run ork-20261209-155114-51e8db1b already owns .worktrees/S76\", even after the worktree and branch were removed. `ork retry` has no --implementer, and --restart-chain returns to the run's local-only chain. Needed: dismiss (or a flag) releases the worktree claim, and retry can escalate to another VENDOR:MODEL:EFFORT, as role-matrix rule u13 (escalate local to cloud after failures) requires."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
