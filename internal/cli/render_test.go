@@ -125,7 +125,7 @@ func renderViews() []renderView {
 		// ork auto status (S1594): one project on with a pass, one off.
 		{name: "auto-status", text: func(t *testing.T) string {
 			return renderOK(t, fakeReplyApp(map[string]string{daemon.MethodAutoStatus: `{"every_minutes":10,"projects":[` +
-				`{"name":"ork","on":true,"last_pass":"2026-11-25T11:50:00Z","tracking":"committed","push":"ok"},` +
+				`{"name":"ork","on":true,"last_pass":"2026-11-25T11:50:00Z","tracking":"committed","push":"ok","started":["S1"],"skipped":[{"item":"S2","reason":"adj 12"}]},` +
 				`{"name":"slicer","on":false}]}`}, nil), "auto", "status")
 		}},
 	}
@@ -818,7 +818,7 @@ func TestRenderReportFixtures(t *testing.T) {
 	})
 	t.Run("auto-status", func(t *testing.T) {
 		text := renderViewText(t, "auto-status")
-		const want = "ork on last pass 11:50 UTC (tracking committed, push ok)\nslicer off no pass yet\npass every 10 minutes\n"
+		const want = "ork on last pass 11:50 UTC (tracking committed, push ok) started S1; skipped S2 (adj 12)\nslicer off no pass yet\npass every 10 minutes\n"
 		if text != want {
 			t.Errorf("auto-status = %q, want %q", text, want)
 		}

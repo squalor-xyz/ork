@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -82,6 +83,15 @@ func autoSecondRepo(t *testing.T, dir string) {
 	trackingGit(t, dir, "commit", "-q", "-m", "init")
 }
 
+// autoQuietRefill answers the slicer reads of the refill step (S1617) with an
+// empty plan, so a pass test that is not about the refill sees it start nothing.
+func autoQuietRefill() []clitest.Route {
+	return []clitest.Route{
+		{Tool: "slicer", Args: []string{"plan-parallel"}, Prefix: true, Stdout: `{"width":4,"waves":[]}`},
+		{Tool: "slicer", Args: []string{"list", "--json", "--lean"}, Prefix: true, Stdout: `[]`},
+	}
+}
+
 func TestAutoSetStoresTheSwitch(t *testing.T) {
 	d, store, _ := runDaemon(t, nil)
 	// An unfinished run does not block the switch.
@@ -143,7 +153,7 @@ func TestAutoStatusListsEveryProject(t *testing.T) {
 
 func TestAutoPassRunsWakeForAutoProjectsOnly(t *testing.T) {
 	bPath := filepath.Join(t.TempDir(), "b")
-	d, aPath := trackingDaemonWith(t, clitest.Route{Tool: "slicer", Args: []string{"render", "--json", "--root", bPath}, Stdout: `{}`})
+	d, aPath := trackingDaemonWith(t, append(autoQuietRefill(), clitest.Route{Tool: "slicer", Args: []string{"render", "--json", "--root", bPath}, Stdout: `{}`})...)
 	d.cfg.Clock = &fakeClock{}
 	autoSecondRepo(t, bPath)
 	aOrigin, bOrigin := autoPushRepo(t, aPath), autoPushRepo(t, bPath)
@@ -188,11 +198,12 @@ func TestAutoPassRunsWakeForAutoProjectsOnly(t *testing.T) {
 		{Name: "b"},
 	}
 	report := autoReport(t, d)
-	if !slices.Equal(report.Projects, want) || report.Error != "" {
+	if !reflect.DeepEqual(report.Projects, want) || report.Error != "" {
 		t.Errorf("status = %+v\nwant projects %+v and no error", report, want)
 	}
-	if got := snapshots() - before; got != 1 {
-		t.Errorf("the pass saved %d handoff snapshots, want 1", got)
+	// One plan-parallel read is the handoff snapshot, one is the refill of a.
+	if got := snapshots() - before; got != 2 {
+		t.Errorf("the pass read %d plans of a, want 2: one handoff snapshot and one refill", got)
 	}
 	if got := readHandoff(t, d).SavedBy; got != "daemon" {
 		t.Errorf("handoff saved by %q, want daemon", got)
@@ -200,7 +211,7 @@ func TestAutoPassRunsWakeForAutoProjectsOnly(t *testing.T) {
 }
 
 func TestAutoPassKeepsGoingAfterAProjectError(t *testing.T) {
-	d, aPath := trackingDaemon(t)
+	d, aPath := trackingDaemonWith(t, autoQuietRefill()...)
 	cPath := filepath.Join(t.TempDir(), "c")
 	autoSecondRepo(t, cPath)
 	cOrigin := autoPushRepo(t, cPath)
@@ -239,7 +250,7 @@ func TestAutoPassKeepsGoingAfterAProjectError(t *testing.T) {
 // text, and the pass goes on to the next project. The first project's pre-push
 // hook breaks the registry, so every later wake call fails.
 func TestAutoPassRecordsAFailedWakeCall(t *testing.T) {
-	d, aPath := trackingDaemon(t)
+	d, aPath := trackingDaemonWith(t, autoQuietRefill()...)
 	autoPushRepo(t, aPath)
 	trackingGit(t, aPath, "commit", "-q", "--allow-empty", "-m", "ahead")
 	autoEdit(t, d, func(f *registry.File) {
@@ -270,8 +281,9 @@ func TestAutoPassRecordsAFailedWakeCall(t *testing.T) {
 	if len(report.Projects) != 3 {
 		t.Fatalf("status = %+v", report)
 	}
-	if p := report.Projects[0]; p.Push != "ok" || p.Error != "" {
-		t.Errorf("p = %+v, want a push", p)
+	// p's wake went through, and its refill ran after the hook broke the registry.
+	if p := report.Projects[0]; p.Push != "ok" || !strings.Contains(p.Error, "projects.json") {
+		t.Errorf("p = %+v, want a push and the refill's registry error", p)
 	}
 	for _, got := range report.Projects[1:] {
 		if got.LastPass == "" || got.Tracking != "" || got.Push != "" || !strings.Contains(got.Error, "projects.json") {
@@ -293,7 +305,7 @@ func TestAutoStatusReportsAKeptPass(t *testing.T) {
 		},
 	}}
 	want := []AutoProject{{Name: "p", LastPass: "2026-12-08T14:05:00Z", Tracking: "error", Push: "skipped", Error: "dirty; adj failed"}}
-	if got := autoReport(t, d); !slices.Equal(got.Projects, want) {
+	if got := autoReport(t, d); !reflect.DeepEqual(got.Projects, want) {
 		t.Errorf("projects = %+v\nwant %+v", got.Projects, want)
 	}
 }
@@ -467,11 +479,11 @@ func TestAutoClientMethods(t *testing.T) {
 	ctx := context.Background()
 
 	set, err := c.AutoSet(ctx, AutoSetParams{Project: "alpha", On: true})
-	if err != nil || set != (AutoProject{Name: "alpha", On: true}) {
+	if err != nil || !reflect.DeepEqual(set, AutoProject{Name: "alpha", On: true}) {
 		t.Fatalf("AutoSet = %+v, %v", set, err)
 	}
 	got, err := c.AutoStatus(ctx)
-	if err != nil || got.EveryMinutes != 10 || !slices.Equal(got.Projects, []AutoProject{{Name: "alpha", On: true}}) {
+	if err != nil || got.EveryMinutes != 10 || !reflect.DeepEqual(got.Projects, []AutoProject{{Name: "alpha", On: true}}) {
 		t.Errorf("AutoStatus = %+v, %v", got, err)
 	}
 }

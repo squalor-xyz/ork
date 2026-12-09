@@ -6,6 +6,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
@@ -61,6 +62,27 @@ func (a *App) auto(ctx context.Context, o *output, args []string) int {
 	}
 }
 
+// autoRefillText is what the last pass's refill step did (S1617, *proposed*):
+// "started S1, S2; skipped S3 (adj 12)", or empty when it did neither.
+func autoRefillText(p daemon.AutoProject) string {
+	var parts []string
+	if len(p.Started) > 0 {
+		ids := make([]string, len(p.Started))
+		for i, id := range p.Started {
+			ids[i] = plainLine(id)
+		}
+		parts = append(parts, "started "+strings.Join(ids, ", "))
+	}
+	if len(p.Skipped) > 0 {
+		skips := make([]string, len(p.Skipped))
+		for i, s := range p.Skipped {
+			skips[i] = plainLine(s.Item) + " (" + plainLine(s.Reason) + ")"
+		}
+		parts = append(parts, "skipped "+strings.Join(skips, ", "))
+	}
+	return strings.Join(parts, "; ")
+}
+
 // printAutoStatus prints one line per project, the pass interval, and the last
 // pass's failure to save the handoff. Text from the daemon stays on one line.
 func printAutoStatus(o *output, res daemon.AutoStatusResult) {
@@ -84,6 +106,9 @@ func printAutoStatus(o *output, res daemon.AutoStatusResult) {
 			line += " last pass " + at
 			if p.Tracking != "" || p.Push != "" {
 				line += " (tracking " + plainLine(p.Tracking) + ", push " + plainLine(p.Push) + ")"
+			}
+			if refill := autoRefillText(p); refill != "" {
+				line += " " + refill
 			}
 			if p.Error != "" {
 				line += " error: " + plainLine(p.Error)

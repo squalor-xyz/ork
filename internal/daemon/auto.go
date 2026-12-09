@@ -32,11 +32,16 @@ type autoState struct {
 	handoffErr string
 }
 
-// autoLast is one project's last pass: res, or err when the wake call failed.
+// autoLast is one project's last pass: res, or err when the wake call failed,
+// and what the refill step did (S1617, *proposed*): the slices it started and
+// skipped, and refillErr when the step was refused as a whole.
 type autoLast struct {
-	at  time.Time
-	res *WakeResult
-	err string
+	at        time.Time
+	res       *WakeResult
+	err       string
+	started   []string
+	skipped   []AutoSkip
+	refillErr string
 }
 
 // autoSet puts a project on the autopilot allowlist or takes it off. Unfinished
@@ -84,6 +89,10 @@ func (d *Daemon) autoStatus() (AutoStatusResult, error) {
 				item.Tracking, item.Push = last.res.Tracking.State, last.res.Push.State
 				item.Error = wakeErrors(last.res)
 			}
+			item.Started, item.Skipped = last.started, last.skipped
+			if last.refillErr != "" {
+				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.refillErr}, func(s string) bool { return s == "" }), "; ")
+			}
 		}
 		out.Projects = append(out.Projects, item)
 	}
@@ -109,9 +118,9 @@ func (d *Daemon) autoOn() bool {
 	return err == nil && slices.ContainsFunc(f.Projects, func(p registry.Project) bool { return p.Auto })
 }
 
-// autoPass runs the wake steps for each project with the switch on, in registry
-// order, and then saves the handoff once. A project's error is recorded and does
-// not stop the pass.
+// autoPass runs the wake steps and then the refill step (S1617, *proposed*) for
+// each project with the switch on, in registry order, and then saves the handoff
+// once. A project's error is recorded and does not stop the pass.
 func (d *Daemon) autoPass(ctx context.Context) {
 	f, err := d.loadRegistry()
 	if err != nil {
@@ -127,6 +136,12 @@ func (d *Daemon) autoPass(ctx context.Context) {
 		last.res, err = d.projectWake(ctx, WakeParams{Project: proj.Name})
 		if err != nil {
 			last.err = ipc.ErrorOf(err).Message
+		}
+		// The refill runs after the wake step, also when the wake failed (S1617).
+		var refillErr error
+		last.started, last.skipped, refillErr = d.autoRefill(ctx, proj)
+		if refillErr != nil {
+			last.refillErr = ipc.ErrorOf(refillErr).Message
 		}
 		d.auto.mu.Lock()
 		if d.auto.last == nil {

@@ -886,14 +886,25 @@ type AutoStatusResult struct {
 // returns the switch alone. LastPass is RFC 3339 UTC and is empty before the
 // first pass of this daemon. Tracking and Push are WakeStep states, empty when
 // the wake call failed outright. Error holds the pass's error text (S1594,
-// *proposed*).
+// *proposed*). Started lists the slices the last pass started and Skipped the
+// slices it left out, each with its reason (S1617, *proposed*; adj 1068, adj
+// 1071).
 type AutoProject struct {
-	Name     string `json:"name"`
-	On       bool   `json:"on"`
-	LastPass string `json:"last_pass,omitempty"`
-	Tracking string `json:"tracking,omitempty"`
-	Push     string `json:"push,omitempty"`
-	Error    string `json:"error,omitempty"`
+	Name     string     `json:"name"`
+	On       bool       `json:"on"`
+	LastPass string     `json:"last_pass,omitempty"`
+	Tracking string     `json:"tracking,omitempty"`
+	Push     string     `json:"push,omitempty"`
+	Error    string     `json:"error,omitempty"`
+	Started  []string   `json:"started,omitempty"`
+	Skipped  []AutoSkip `json:"skipped,omitempty"`
+}
+
+// AutoSkip is a slice the autopilot pass did not start and why (S1617,
+// *proposed*).
+type AutoSkip struct {
+	Item   string `json:"item"`
+	Reason string `json:"reason"`
 }
 
 // RelayAnswerParams is an explicitly confirmed external ledger answer. Proposed.

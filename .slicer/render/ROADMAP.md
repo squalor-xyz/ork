@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1650 items · — 376 · done 896 · retired 378
+1650 items · — 375 · done 897 · retired 378
 
 ## v1.4
 
@@ -614,7 +614,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 560 | [S1614](slices/S1614.md) | have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache |  | - |  | discovered from S1610 | — |
 | 561 | S1615 | Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593) |  | - |  |  | — |
 | 562 | [S1616](slices/S1616.md) | Skip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check | S | 1 |  | discovered from S1605 | — |
-| 563 | [S1617](slices/S1617.md) | autopilot refill: each auto pass starts the next planned wave slices within the free cloud and local slots, skipping held and needs-owner slices; a spec-check question is filed in adj and the slice skipped (adj 1070, adj 1071) | M | 2 |  | discovered from S1594 | — |
+| 563 | [S1617](slices/S1617.md) | autopilot refill: each auto pass starts the next planned wave slices within the free cloud and local slots, skipping held and needs-owner slices; a spec-check question is filed in adj and the slice skipped (adj 1070, adj 1071) | M | 2 |  | discovered from S1594 | done |
 | 564 | [S1618](slices/S1618.md) | autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070) | M | 2 |  | discovered from S1594 | — |
 | 565 | [S1619](slices/S1619.md) | autopilot spec-ahead and dashboard: each auto pass drafts specs when fewer than 8 slices are ready and rebuilds the dashboard publish pages, both inside the daemon (adj 1083) | L | 2 |  | discovered from S1594 | — |
 | 566 | [S1620](slices/S1620.md) | ork handoff: structured session notes (ork handoff note add\|list\|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork | L | - |  |  | — |

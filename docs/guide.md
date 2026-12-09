@@ -1205,7 +1205,7 @@ over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing
 and one held slice. *Proposed (S1101):* both are built by `ork dashboard` from
 a fixed daemon status, and the `dashboard-help` fixture is
-`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status. To show a phone layout, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures render the static dashboard page and the relay report page as text at 400 px: they drop the columns the phone rules hide, put a `[width 400 px: ...]` line of estimated column widths above each table, flag each cell whose longest word (or whole text, for a nowrap cell) is wider than its column with a `[breaks: ...]` or `[overflows: ...]` line, and end with a count; the widths are an estimate at 6.5 px per character, not a layout. *Proposed (S1594):* the `auto-status` fixture is `ork auto status` with one project on and one off.
+`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status. To show a phone layout, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures render the static dashboard page and the relay report page as text at 400 px: they drop the columns the phone rules hide, put a `[width 400 px: ...]` line of estimated column widths above each table, flag each cell whose longest word (or whole text, for a nowrap cell) is wider than its column with a `[breaks: ...]` or `[overflows: ...]` line, and end with a count; the widths are an estimate at 6.5 px per character, not a layout. *Proposed (S1594):* the `auto-status` fixture is `ork auto status` with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one.
 
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
@@ -1672,9 +1672,16 @@ pushes and files later findings only where the project's `wake_commit`, `push`
 and `file_later` settings say so. Then it saves the session handoff. The daemon
 does not idle-exit while a project is on the list, but nothing starts it again
 after a stop: the next `ork` command does. `ork auto status [--json]` shows
-each project's switch, its last pass (time in UTC, tracking and push states and
-any error) and the pass interval. This pass starts no run, writes no spec,
-retries nothing and publishes no page.
+each project's switch, its last pass (time in UTC, tracking and push states,
+the slices the pass started and skipped, and any error) and the pass interval.
+*Proposed (S1617):* after the wake steps the pass starts the next planned wave
+slices, and those that only the wave cap left out (adj 1106), that fit the free
+cloud and local slots and that the spec check finds
+ready (adj 1068, adj 1070). It leaves held and needs-owner slices out. A slice
+with a spec question is not started: the pass files the question in adj and
+skips the slice (adj 1071). A project with no adj, or with `file_answers` off,
+files nothing and the slice is skipped with that reason. This pass writes no
+spec, retries nothing and publishes no page.
 
 ### Web dashboard (S1101, proposed)
 

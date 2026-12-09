@@ -44,7 +44,21 @@ ork (TUI)  ork status --json (CLI)
   daemon's background work includes one autopilot pass every 10 minutes. For
   each project with `auto` set it runs the wake steps in process, as
   `project.wake` does, and then it saves the session handoff once
-  (`internal/daemon/auto.go`, `autoPass`). A project's error is kept for
+  (`internal/daemon/auto.go`, `autoPass`). *Proposed (S1617):* after the wake
+  steps of a project comes its refill step (`internal/daemon/autorefill.go`,
+  `autoRefill`). It reads the free cloud and local slots (`slotUseLocked`) and
+  reads nothing when none is free. It takes the next planned wave slices, and
+  those that only the wave cap left out (adj 1106), that fit those slots, a
+  local plan counting against the local slots, and leaves
+  held and needs-owner slices out (adj 1068, adj 1070). It runs the spec check
+  on the slices it took and starts each ready one with `startWave`. A slice
+  with a spec question is skipped, and the question is filed in adj under its
+  decision key, or under `autopilot.ITEM-qN` when it has none
+  (`autoAskSpecQuestion`; adj 1071). A project with no adj, or with
+  `file_answers` off, files nothing and skips the slice. The started and
+  skipped slices are kept for `auto.status`, and an error of the step, or owner
+  text the spec check leaves with no question, joins the
+  project's error. A project's error is kept for
   `auto.status` and the pass goes on with the next project. The next timer is
   set when a pass ends, so passes do not overlap. While any project has `auto`
   set the daemon does not idle-exit; a registry it cannot read counts as none.
@@ -1125,7 +1139,7 @@ slice.
     is the page `ork dashboard --html --out DIR` writes from a fixed daemon
     status and registry, and `dashboard-live` is one build of the page
     `ork dashboard` serves. The `dashboard-help` fixture is
-    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry. For a phone width, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures are the static dashboard page and the relay report page as text at 400 px, with the hidden phone columns dropped, a line of estimated column widths above each table, a `[breaks: ...]` or `[overflows: ...]` line for each cell wider than its column and a final count; it is an estimate, not a layout (`internal/cli/pagetext_test.go`, `pageTextAt`). *Proposed (S1594):* the `auto-status` fixture is `ork auto status` over a fixed daemon reply, with one project on and one off.
+    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry. For a phone width, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures are the static dashboard page and the relay report page as text at 400 px, with the hidden phone columns dropped, a line of estimated column widths above each table, a `[breaks: ...]` or `[overflows: ...]` line for each cell wider than its column and a final count; it is an estimate, not a layout (`internal/cli/pagetext_test.go`, `pageTextAt`). *Proposed (S1594):* the `auto-status` fixture is `ork auto status` over a fixed daemon reply, with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one.
 
     A relative `-renders` path
     is resolved against the module root (the worktree), not the package

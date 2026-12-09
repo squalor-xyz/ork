@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1650 items · — 376 · done 896 · retired 378</p>
+<p class="summary">1650 items · — 375 · done 897 · retired 378</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -614,7 +614,7 @@
 <tr class="open"><td>560</td><td>S1614</td><td>have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache</td><td></td><td>-</td><td></td><td>discovered from S1610</td><td class="status">—</td></tr>
 <tr class="open"><td>561</td><td>S1615</td><td>Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593)</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>562</td><td>S1616</td><td>Skip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check</td><td>S</td><td>1</td><td></td><td>discovered from S1605</td><td class="status">—</td></tr>
-<tr class="open"><td>563</td><td>S1617</td><td>autopilot refill: each auto pass starts the next planned wave slices within the free cloud and local slots, skipping held and needs-owner slices; a spec-check question is filed in adj and the slice skipped (adj 1070, adj 1071)</td><td>M</td><td>2</td><td></td><td>discovered from S1594</td><td class="status">—</td></tr>
+<tr class="done"><td>563</td><td>S1617</td><td>autopilot refill: each auto pass starts the next planned wave slices within the free cloud and local slots, skipping held and needs-owner slices; a spec-check question is filed in adj and the slice skipped (adj 1070, adj 1071)</td><td>M</td><td>2</td><td></td><td>discovered from S1594</td><td class="status">done</td></tr>
 <tr class="open"><td>564</td><td>S1618</td><td>autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070)</td><td>M</td><td>2</td><td></td><td>discovered from S1594</td><td class="status">—</td></tr>
 <tr class="open"><td>565</td><td>S1619</td><td>autopilot spec-ahead and dashboard: each auto pass drafts specs when fewer than 8 slices are ready and rebuilds the dashboard publish pages, both inside the daemon (adj 1083)</td><td>L</td><td>2</td><td></td><td>discovered from S1594</td><td class="status">—</td></tr>
 <tr class="open"><td>566</td><td>S1620</td><td>ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork</td><td>L</td><td>-</td><td></td><td></td><td class="status">—</td></tr>
