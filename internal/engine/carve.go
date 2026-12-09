@@ -30,6 +30,7 @@ import (
 // it and what its implementer needs to start.
 type CarvedSliver struct {
 	Title  string
+	Effort int // 1 or 2; a report with no Effort line is 1 (S1544)
 	Files  []string
 	Tests  []string
 	Checks []string
@@ -163,6 +164,10 @@ entries:
 // carveLabel is the line that opens one of a sliver's lists.
 var carveLabel = regexp.MustCompile(`(?i)^(files|failing tests|check):$`)
 
+// carveEffortLine is the `Effort: N` line of a sliver block (S1544); the value
+// is read and checked in ParseCarve.
+var carveEffortLine = regexp.MustCompile(`(?i)^effort:\s*(.*)$`)
+
 // carveTitleNumber is the "1." or "2)" a role may put before a sliver's title.
 var carveTitleNumber = regexp.MustCompile(`^\d+[.)]\s*`)
 
@@ -199,15 +204,28 @@ func ParseCarve(text string) ([]CarvedSliver, error) {
 	}
 	var out []CarvedSliver
 	var list *[]string
+	var badEffort []string // per sliver: the `Effort:` line that is not 1 or 2 (S1544)
 	for _, line := range strings.Split(body, "\n") {
 		trimmed := strings.TrimSpace(line)
 		switch {
 		case strings.HasPrefix(line, "### "):
 			title := strings.TrimSpace(carveTitleNumber.ReplaceAllString(strings.TrimSpace(strings.TrimPrefix(line, "### ")), ""))
-			out = append(out, CarvedSliver{Title: strings.Join(strings.Fields(title), " ")})
+			out = append(out, CarvedSliver{Title: strings.Join(strings.Fields(title), " "), Effort: 1})
 			list = nil
+			badEffort = append(badEffort, "")
 		case len(out) == 0:
 			continue
+		case carveEffortLine.MatchString(trimmed):
+			cur := &out[len(out)-1]
+			switch value := strings.TrimSpace(carveEffortLine.FindStringSubmatch(trimmed)[1]); value {
+			case "1":
+				cur.Effort = 1
+			case "2":
+				cur.Effort = 2
+			default:
+				badEffort[len(out)-1] = "Effort: " + value
+			}
+			list = nil
 		case carveLabel.MatchString(trimmed):
 			cur := &out[len(out)-1]
 			switch strings.ToLower(trimmed) {
@@ -235,6 +253,8 @@ func ParseCarve(text string) ([]CarvedSliver, error) {
 		switch {
 		case sl.Title == "":
 			return nil, fmt.Errorf("sliver %d has no title", i+1)
+		case badEffort[i] != "":
+			return nil, fmt.Errorf("sliver %d (%s) has `%s`: its Effort is 1 or 2", i+1, sl.Title, badEffort[i])
 		case len(sl.Files) == 0:
 			return nil, fmt.Errorf("sliver %d (%s) has no Files: it needs one or two files", i+1, sl.Title)
 		case len(sl.Files) > 2:
@@ -247,6 +267,37 @@ func ParseCarve(text string) ([]CarvedSliver, error) {
 	}
 	return out, nil
 }
+
+// ErrCarveEffort is what CarveEffortCheck wraps: a carve with a sliver of
+// effort 2 cannot be filed for a local implementer (S1544; adj 1087, rule u6).
+var ErrCarveEffort = errors.New("a carved sliver is effort 2")
+
+// CarveEffortCheck keeps the slivers of item only when every one is effort 1
+// (rule u6; S1544, adj 1087). Otherwise it returns an error that wraps
+// ErrCarveEffort and names each effort 2 sliver by number and title; nothing is
+// filed for it.
+func CarveEffortCheck(item string, slivers []CarvedSliver) error {
+	var heavy []string
+	for i, sl := range slivers {
+		if sl.Effort > 1 {
+			heavy = append(heavy, fmt.Sprintf("sliver %d (%s)", i+1, sl.Title))
+		}
+	}
+	if len(heavy) == 0 {
+		return nil
+	}
+	verb := "is"
+	if len(heavy) > 1 {
+		verb = "are"
+	}
+	return carveEffortError{fmt.Sprintf("%s cannot be carved for a local implementer: %s %s effort 2; rule u6 keeps slivers only when every sliver is effort 1 (adj 1087). Pick a cloud implementer for it.", item, strings.Join(heavy, ", "), verb)}
+}
+
+// carveEffortError carries the finding's exact text and matches ErrCarveEffort.
+type carveEffortError struct{ msg string }
+
+func (e carveEffortError) Error() string        { return e.msg }
+func (e carveEffortError) Is(target error) bool { return target == ErrCarveEffort }
 
 // FileSliver files one carved sliver under its parent at size S and effort 1
 // (rule u6) and gives it the Files, Failing tests and Check sections: `slicer

@@ -779,14 +779,21 @@ slice.
       under the spec check's lock and fingerprint, with ork's own carve prompt
       (`internal/roles/prompts/carve.md`) in place of the spec check's. The role
       writes a `## Slivers` report: one `### N. Title` block for each sliver, in
-      run order, with its `Files:` (one or two), `Failing tests:` and `Check:`.
+      run order, with its `Effort:` (1 or 2; none means 1), `Files:` (one or two),
+      `Failing tests:` and `Check:`.
       ork refuses a report that breaks that shape, or that says under `## Owner
       needed` that it cannot carve, and files nothing. Otherwise ork files each
       sliver with `slicer add --parent PARENT --size S --effort 1` and gives it
       its sections with `slicer promote`. The check reports the filed ids
       (`carved`). The carve role changes nothing in the checkout; ork's filing is
       slicer's own write. The carve is not a run record. ork saves the role's
-      report in the slice's spec directory (`carve.md`) before it files.
+      report in the slice's spec directory (`carve.md`) before it files. Each
+      carved sliver states its effort, and ork files the slivers only when
+      every one is effort 1 (rule u6; adj 1087 launch.carve-vendors). When any
+      sliver is effort 2, nothing is filed and the spec check holds the slice
+      with a finding that names the sliver and tells the owner to pick a cloud
+      implementer; the same spec is not carved again, and an edited spec is
+      (S1544; adj 1084 above-s, adj 1087 local-only, both decided).
     - The command line then plans again, shows the plan that lists the slivers
       (`slivers: N`, one `sliver I of N` block each, as for `--slivers`) and
       takes it as the plan the start compares: the owner's one approval is of

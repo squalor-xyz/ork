@@ -313,12 +313,15 @@ type specRig struct {
 	// onCarve runs when a carve round starts, before it answers (S359): a test
 	// uses it to change what `slicer list` finds afterwards.
 	onCarve func()
-	reqs    []engine.Request
-	others  []engine.Request // the rounds of the runs that start afterwards
-	gate    chan struct{}    // when set, the role waits for it
-	root    string
-	draft   string           // the report of the spec-draft role (S179)
-	drafts  []engine.Request // the rounds the spec-draft role was asked for
+	// setShowS1 rewrites the Why section of S1 in a carveRig, which changes its
+	// spec fingerprint (S1544).
+	setShowS1 func(why string)
+	reqs      []engine.Request
+	others    []engine.Request // the rounds of the runs that start afterwards
+	gate      chan struct{}    // when set, the role waits for it
+	root      string
+	draft     string           // the report of the spec-draft role (S179)
+	drafts    []engine.Request // the rounds the spec-draft role was asked for
 }
 
 func (r *specRig) requests() []engine.Request {

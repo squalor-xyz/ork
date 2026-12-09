@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1634 items · — 373 · done 884 · retired 377
+1634 items · — 372 · done 885 · retired 377
 
 ## v1.4
 
@@ -541,7 +541,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 487 | [S1541](slices/S1541.md) | let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout |  | - |  | discovered from S1500 | — |
 | 488 | [S1542](slices/S1542.md) | Escalate on gate failure per the role matrix: a sliver, split part or whole slice that fails its gate twice moves up its ladder, never down (pieces: codex-local -> haiku high -> terra medium -> sonnet high; whole slices: next cloud row -> sonnet high -> opus medium at effort 3). Today the chain advances only on vendor-out or infra exits. |  | - |  |  | — |
 | 489 | [S1543](slices/S1543.md) | Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start on codex-local (r41/r43); other slivers start on terra medium. slicer's when has no parent condition, so this needs either a slicer when.parent field or an ork-side rule. |  | - |  |  | — |
-| 490 | [S1544](slices/S1544.md) | Local carve: each sliver states its effort, and the slivers are filed only when every one is effort 1 (rule u6; adj 1084, adj 1087) | M | 2 |  |  | — |
+| 490 | [S1544](slices/S1544.md) | Local carve: each sliver states its effort, and the slivers are filed only when every one is effort 1 (rule u6; adj 1084, adj 1087) | M | 2 |  |  | done |
 | 491 | [S1545](slices/S1545.md) | Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor. |  | - |  |  | — |
 | 492 | [S1546](slices/S1546.md) | A spec-writer role (opus medium): fleshes out a slice the spec check finds not well specified, writes specs ahead (spec-ahead buffer) and carves slivers; edits specs only, never code, and is never a spec-check fallback. Needs a role kind or setting so its row is not classified as a spec-check row. |  | - |  |  | — |
 | 493 | [S1547](slices/S1547.md) | A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows. |  | - |  |  | — |
@@ -603,7 +603,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 549 | [S1603](slices/S1603.md) | Treat the last open sliver of a partly run batched chain as a batched last sliver |  | 1 |  | discovered from S1590 | — |
 | 550 | [S1604](slices/S1604.md) | Show each child's status in the Sliver chain brief section | S | 1 |  | discovered from S1590 | done |
 | 551 | [S1605](slices/S1605.md) | flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go | S | - |  | discovered from S1585 | done |
-| 552 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save |  | 1 |  | discovered from S1585 | — |
+| 552 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save | S | 1 |  | discovered from S1585 | — |
 | 553 | [S1607](slices/S1607.md) | ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost | S | 1 |  | discovered from S1587 | — |
 | 554 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
 | 555 | [S1609](slices/S1609.md) | make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1585 | retired |
@@ -618,9 +618,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 564 | [S1618](slices/S1618.md) | autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070) | M | 2 |  | discovered from S1594 | — |
 | 565 | [S1619](slices/S1619.md) | autopilot spec-ahead and dashboard: each auto pass drafts specs when fewer than 8 slices are ready and rebuilds the dashboard publish pages, both inside the daemon (adj 1083) | L | 2 |  | discovered from S1594 | — |
 | 566 | [S1620](slices/S1620.md) | ork handoff: structured session notes (ork handoff note add\|list\|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork | L | - |  |  | — |
-| 567 | [S1621](slices/S1621.md) | when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go |  | - |  | discovered from S1594 | — |
+| 567 | [S1621](slices/S1621.md) | when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go | S | - |  | discovered from S1594 | — |
 | 568 | [S1622](slices/S1622.md) | give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1594 | retired |
-| 569 | [S1623](slices/S1623.md) | Show the auto switch in ork projects show |  | 1 |  | discovered from S1594 | — |
+| 569 | [S1623](slices/S1623.md) | Show the auto switch in ork projects show | S | 1 |  | discovered from S1594 | — |
 | 570 | [S1624](slices/S1624.md) | Make ork auto status easier to read when a pass failed or the autopilot is off |  | 1 |  | discovered from S1594 | — |
 | 571 | [S1625](slices/S1625.md) | Update slicer non-goals C05 and C16 for the autopilot allowlist |  | 1 |  | discovered from S1594 | — |
 | 572 | [S1626](slices/S1626.md) | allow reads of a reference repository that the slice tells the implementer to check against |  | - |  |  | — |

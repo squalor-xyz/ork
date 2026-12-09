@@ -27,8 +27,8 @@ func TestParseCarveReadsEachSliversTitleFilesTestsAndChecks(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []CarvedSliver{
-		{Title: "Add the Parent field", Files: []string{"internal/slicercli/write.go", "internal/slicercli/add_test.go:89"}, Tests: []string{"TestAddItemArguments names --parent"}, Checks: []string{"`go test ./internal/slicercli`"}},
-		{Title: "Wire the carve step", Files: []string{"internal/daemon/runs.go"}, Tests: []string{"a local run files its slivers", "a cloud run is not slivered"}, Checks: []string{"`go test ./internal/daemon`", "`gofmt -l .`"}},
+		{Title: "Add the Parent field", Effort: 1, Files: []string{"internal/slicercli/write.go", "internal/slicercli/add_test.go:89"}, Tests: []string{"TestAddItemArguments names --parent"}, Checks: []string{"`go test ./internal/slicercli`"}},
+		{Title: "Wire the carve step", Effort: 1, Files: []string{"internal/daemon/runs.go"}, Tests: []string{"a local run files its slivers", "a cloud run is not slivered"}, Checks: []string{"`go test ./internal/daemon`", "`gofmt -l .`"}},
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v\nwant %+v", got, want)
@@ -70,6 +70,59 @@ func TestParseCarveRefusesAReportThatBreaksTheShape(t *testing.T) {
 				t.Fatalf("got %+v, %v; want an error naming %q", got, err, tc.want)
 			}
 		})
+	}
+}
+
+// carveBlock is one sliver block with the given extra lines before its Files
+// list (S1544).
+func carveBlock(n, title, extra string) string {
+	return "### " + n + ". " + title + "\n\n" + extra + "Files:\n- `a.go`\n\nFailing tests:\n- t\n\nCheck:\n- c\n\n"
+}
+
+// Each sliver states its effort (rule u6; S1544): an `Effort: 2` line is read, and
+// a block with none is effort 1, so a report written before this slice parses.
+func TestParseCarveReadsEachSliversEffort(t *testing.T) {
+	text := "## Slivers\n\n" + carveBlock("1", "One", "Effort: 1\n\n") + carveBlock("2", "Two", "effort: 2\n\n") + carveBlock("3", "Three", "") + "## Owner needed\nnone\n"
+	got, err := ParseCarve(text)
+	if err != nil || len(got) != 3 {
+		t.Fatalf("%+v, %v", got, err)
+	}
+	for i, want := range []int{1, 2, 1} {
+		if got[i].Effort != want {
+			t.Errorf("sliver %d effort %d, want %d", i+1, got[i].Effort, want)
+		}
+	}
+	old, err := ParseCarve(carveReport)
+	if err != nil || old[0].Effort != 1 || old[1].Effort != 1 {
+		t.Fatalf("a report with no Effort lines: %+v, %v", old, err)
+	}
+}
+
+func TestParseCarveRefusesABadEffort(t *testing.T) {
+	for _, bad := range []string{"3", "x", "0", ""} {
+		t.Run("Effort "+bad, func(t *testing.T) {
+			text := "## Slivers\n\n" + carveBlock("1", "Fine", "") + carveBlock("2", "Heavy", "Effort: "+bad+"\n\n") + "## Owner needed\nnone\n"
+			got, err := ParseCarve(text)
+			if err == nil || !strings.Contains(err.Error(), "sliver 2 (Heavy)") || !strings.Contains(err.Error(), "Effort") {
+				t.Fatalf("got %+v, %v; want an error naming sliver 2 (Heavy) and its Effort", got, err)
+			}
+		})
+	}
+}
+
+func TestCarveEffortCheckKeepsAllEffortOne(t *testing.T) {
+	ones := []CarvedSliver{{Title: "A", Effort: 1}, {Title: "B", Effort: 1}}
+	if err := CarveEffortCheck("S9", ones); err != nil {
+		t.Fatalf("every sliver is effort 1: %v", err)
+	}
+	err := CarveEffortCheck("S9", []CarvedSliver{{Title: "A", Effort: 1}, {Title: "B", Effort: 2}})
+	want := "S9 cannot be carved for a local implementer: sliver 2 (B) is effort 2; rule u6 keeps slivers only when every sliver is effort 1 (adj 1087). Pick a cloud implementer for it."
+	if !errors.Is(err, ErrCarveEffort) || err.Error() != want {
+		t.Fatalf("one effort 2 sliver: %v", err)
+	}
+	err = CarveEffortCheck("S9", []CarvedSliver{{Title: "A", Effort: 2}, {Title: "B", Effort: 1}, {Title: "C", Effort: 2}})
+	if !errors.Is(err, ErrCarveEffort) || !strings.Contains(err.Error(), "sliver 1 (A)") || !strings.Contains(err.Error(), "sliver 3 (C)") || strings.Contains(err.Error(), "sliver 2") {
+		t.Fatalf("two effort 2 slivers: %v", err)
 	}
 }
 

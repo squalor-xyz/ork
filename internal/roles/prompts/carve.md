@@ -47,7 +47,10 @@ brief and this prompt disagree, the brief wins; say so in your report.
    - is size S and effort 1: a small model finishes it in one short session without
      exploring;
    - builds on the slivers before it, so that the slivers run in the order you list
-     them and each leaves the tree green.
+     them and each leaves the tree green;
+   - a sliver that cannot be made effort 1 is still listed, marked `Effort: 2`, so that
+     ork can see the slice cannot be slivered: ork files the slivers only when every one
+     is effort 1.
    Together the slivers do what the slice says and no more. Keep the slice's own
    Check for the last sliver. Do not add scope and do not review code quality.
 4. Make as few slivers as the files allow. A slice whose work cannot be cut so that
@@ -57,7 +60,8 @@ brief and this prompt disagree, the brief wins; say so in your report.
 
 Give your whole report as plain text with no code fence. Write a `## Slivers` section
 with one `### N. Title` block for each sliver, in the order they run. The title is one
-line, in the imperative. Each block holds three labelled lists:
+line, in the imperative. Each block has an `Effort:` line (1 or 2) before its three
+labelled lists:
 
 - `Files:` one or two bullets, each a backticked path, with an optional `:N` or `:N-M`
   line anchor;
@@ -71,6 +75,8 @@ Example:
 
 ### 1. Add the Parent field to AddSpec
 
+Effort: 1
+
 Files:
 - `internal/slicercli/write.go`
 - `internal/slicercli/add_test.go`
@@ -82,6 +88,8 @@ Check:
 - `go test ./internal/slicercli`
 
 ### 2. File carved slivers from the report
+
+Effort: 1
 
 Files:
 - `internal/engine/carve.go`

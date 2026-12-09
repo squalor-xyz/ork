@@ -100,6 +100,10 @@ type specEntry struct {
 	questions   []engine.SpecQuestion
 	ownerNeeded string
 	decisions   string // the paragraph recorded for the answers; the item's run carries it
+	// carveRefused is the finding of a carve with an effort 2 sliver (S1544; adj
+	// 1087, rule u6). While the entry stands, the item is held with it and is not
+	// carved again; a spec edit makes a new entry.
+	carveRefused string
 }
 
 func specKey(project, item string) string { return project + "\x00" + item }
@@ -397,12 +401,23 @@ func (d *Daemon) specCheck(ctx context.Context, p SpecCheckParams) (*SpecCheckRe
 	carved := map[string][]string{}
 	for _, item := range carveItems {
 		d.runs.mu.Lock()
-		ready := d.runs.specs[specKey(proj.Name, item)].ready
+		e := d.runs.specs[specKey(proj.Name, item)]
 		d.runs.mu.Unlock()
-		if !ready {
+		if !e.ready {
+			continue
+		}
+		// A carve that an effort 2 sliver refused holds the item for a cloud
+		// implementer until its spec changes (S1544; adj 1087, rule u6).
+		if e.carveRefused != "" {
+			findings[item] = []string{e.carveRefused}
 			continue
 		}
 		ids, err := d.carveSlivers(ctx, deps, proj, item, carve[item])
+		if errors.Is(err, engine.ErrCarveEffort) {
+			findings[item] = []string{err.Error()}
+			d.rememberCarveRefused(proj.Name, item, err.Error())
+			continue
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -634,6 +649,11 @@ func (d *Daemon) carveSlivers(ctx context.Context, deps engine.Deps, proj regist
 			return nil, fmt.Errorf("carve %s: %w. The carve changes nothing; run it again", item, err)
 		}
 	}
+	// Slivers are kept only when every one is effort 1: nothing is filed for an
+	// effort 2 sliver (S1544; adj 1087, rule u6).
+	if err := engine.CarveEffortCheck(item, slivers); err != nil {
+		return nil, err
+	}
 	if err := os.MkdirAll(filepath.Join(dir, "tmp"), 0o700); err != nil {
 		return nil, fmt.Errorf("carve %s: temp directory: %w", item, err)
 	}
@@ -650,6 +670,17 @@ func (d *Daemon) carveSlivers(ctx context.Context, deps engine.Deps, proj regist
 		ids = append(ids, id)
 	}
 	return ids, nil
+}
+
+// rememberCarveRefused keeps finding on item's spec entry, so a check of the same
+// spec does not carve it again (S1544).
+func (d *Daemon) rememberCarveRefused(project, item, finding string) {
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	key := specKey(project, item)
+	e := d.runs.specs[key]
+	e.carveRefused = finding
+	d.runs.specs[key] = e
 }
 
 // savedCarve is the carve report that RunCarve saved in item's spec directory,
@@ -747,6 +778,9 @@ func (d *Daemon) specAnswer(ctx context.Context, p SpecAnswerParams) (*SpecAnswe
 	var ids []string
 	if plan, err := d.planRun(ctx, RunParams{Project: proj.Name, Item: p.Item, Lineup: p.Lineup}); err == nil && plan.Carve {
 		if ids, err = d.carveSlivers(ctx, deps, proj, p.Item, plan.carved); err != nil {
+			if errors.Is(err, engine.ErrCarveEffort) {
+				d.rememberCarveRefused(proj.Name, p.Item, err.Error())
+			}
 			return nil, fmt.Errorf("answers recorded in %s: %w", p.Item, err)
 		}
 	}

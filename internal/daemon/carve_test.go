@@ -57,8 +57,16 @@ func carveRigAdds(t *testing.T, size string, effort int, adds []clitest.Reply, b
 		return fmt.Sprintf(`{"id":%q,"agent":"Claude Code","vendor":"Claude","model":%q,"reasoning":%q}`, id, model, effort)
 	}
 	sliverRoles := `{"sliver":true,"roles":[{"role":"implementer","row":` + row("r8", "haiku", "xhigh") + `},{"role":"reviewer","row":` + row("r5", "opus", "medium") + `,"alternatives":[` + row("r16", "sonnet-spec", "low") + `]},{"role":"architect","row":null,"alternatives":[]}]}`
+	show := filepath.Join(t.TempDir(), "show.json")
+	setShow := func(why string) {
+		body := fmt.Sprintf(`{"id":"S1","title":"T","fields":{"size":%q,"effort":%d},"slice":{"id":"S1","title":"T","size":%q,"sections":[{"heading":"Why","body":%q}]}}`, size, effort, size, why)
+		if err := os.WriteFile(show, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	setShow("why S1")
 	routes := []clitest.Route{
-		{Tool: "slicer", Args: []string{"show", "S1", "--json"}, Prefix: true, Stdout: fmt.Sprintf(`{"id":"S1","title":"T","fields":{"size":%q,"effort":%d},"slice":{"id":"S1","title":"T","size":%q,"sections":[{"heading":"Why","body":"why S1"}]}}`, size, effort, size)},
+		{Tool: "slicer", Args: []string{"show", "S1", "--json"}, Prefix: true, File: show},
 		{Tool: "slicer", Args: []string{"list", "--parent", "S1"}, Prefix: true, File: children},
 		{Tool: "slicer", Args: []string{"add"}, Prefix: true, Seq: adds},
 		{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
@@ -73,6 +81,7 @@ func carveRigAdds(t *testing.T, size string, effort int, adds []clitest.Reply, b
 	rig.report = carveReadyReport
 	rig.carve = carveTwoSlivers
 	rig.onCarve = func() { setChildren(after) }
+	rig.setShowS1 = setShow
 	return rig
 }
 
@@ -397,6 +406,71 @@ func TestSavedCarveReportDoesNotRefileAFiledChain(t *testing.T) {
 	}
 	if plan.Carve || len(plan.Slivers) != 2 || len(rig.requests()) != 2 || len(rig.slicerCalls("add")) != 2 {
 		t.Fatalf("a fully filed chain: carve %v, %d slivers, %d rounds, %d adds", plan.Carve, len(plan.Slivers), len(rig.requests()), len(rig.slicerCalls("add")))
+	}
+}
+
+// carveWithEffortTwo is a carve report whose second sliver is effort 2 (S1544).
+const carveWithEffortTwo = "## Slivers\n\n" +
+	"### 1. Add the flag\n\nEffort: 1\n\nFiles:\n- `internal/a.go`\n\nFailing tests:\n- TestA\n\nCheck:\n- `go test ./internal/a`\n\n" +
+	"### 2. Rework the engine\n\nEffort: 2\n\nFiles:\n- `internal/b.go`\n\nFailing tests:\n- TestB\n\nCheck:\n- `go test ./internal/b`\n\n" +
+	"## Owner needed\nnone\n"
+
+const effortTwoFinding = "S1 cannot be carved for a local implementer: sliver 2 (Rework the engine) is effort 2; rule u6 keeps slivers only when every sliver is effort 1 (adj 1087). Pick a cloud implementer for it."
+
+func (r *specRig) carveRounds() int {
+	n := 0
+	for _, req := range r.requests() {
+		if strings.Contains(req.Brief, "Role: carve.") {
+			n++
+		}
+	}
+	return n
+}
+
+// Rule u6 keeps slivers only when every one is effort 1 (adj 1087): a carve with
+// an effort 2 sliver files nothing, and the spec check holds the slice for a
+// cloud implementer (S1544).
+func TestCarveWithAnEffortTwoSliverFilesNothing(t *testing.T) {
+	rig := carveRig(t, "M", 2, nil, nil)
+	rig.carve = carveWithEffortTwo
+	item := rig.checkS1(t, localImplementer)
+	if item.Ready || len(item.Carved) != 0 || len(item.Findings) != 1 || item.Findings[0] != effortTwoFinding {
+		t.Fatalf("a carve with an effort 2 sliver: %+v", item)
+	}
+	if rig.carveRounds() != 1 {
+		t.Fatalf("carve rounds: %d", rig.carveRounds())
+	}
+	if len(rig.slicerCalls("add")) != 0 || len(rig.slicerCalls("promote")) != 0 || len(rig.runsOf(t)) != 0 {
+		t.Fatalf("filed or started after a refused carve: adds %v", rig.slicerCalls("add"))
+	}
+}
+
+// A refused carve is remembered with the spec it was made against: the same spec
+// is not carved again, and an edited one is (S1544).
+func TestRefusedCarveIsNotRunAgainForTheSameSpec(t *testing.T) {
+	rig := carveRig(t, "M", 2, nil, nil)
+	rig.carve = carveWithEffortTwo
+	if item := rig.checkS1(t, localImplementer); len(item.Findings) != 1 || item.Findings[0] != effortTwoFinding {
+		t.Fatalf("first check: %+v", item)
+	}
+	rounds := len(rig.requests())
+	item := rig.checkS1(t, localImplementer)
+	if item.Ready || len(item.Findings) != 1 || item.Findings[0] != effortTwoFinding {
+		t.Fatalf("second check of the same spec: %+v", item)
+	}
+	if n := len(rig.requests()); n != rounds {
+		t.Fatalf("the second check ran %d more rounds", n-rounds)
+	}
+	rig.setShowS1("why S1, edited")
+	item = rig.checkS1(t, localImplementer)
+	if len(item.Findings) != 1 || item.Findings[0] != effortTwoFinding {
+		t.Fatalf("check after the edit: %+v", item)
+	}
+	if rig.carveRounds() != 2 {
+		t.Fatalf("a spec edit carves again: %d carve rounds", rig.carveRounds())
+	}
+	if len(rig.slicerCalls("add")) != 0 {
+		t.Fatalf("filed after a refused carve: %v", rig.slicerCalls("add"))
 	}
 }
 
