@@ -1788,6 +1788,32 @@ func TestCodexRunnerForwardsRequestAndClasses(t *testing.T) {
 		}
 	}
 }
+
+// S1634 (adj 1094): the codex runner hands the input total of each
+// turn.completed event to OnContext, and only that event. A request with no
+// OnContext still runs.
+func TestCodexRunnerReportsTurnContext(t *testing.T) {
+	turn := func(s codex.Spec) {
+		s.OnEvent(codex.Event{Type: "item.completed", Item: &codex.Command{Type: "agent_message", Text: "hi"}})
+		s.OnEvent(codex.Event{Type: "turn.completed", Usage: codex.Usage{InputTokens: 1234, OutputTokens: 56}})
+	}
+	r := codexRunner{round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+		turn(s)
+		return codex.Round{Exit: codex.ExitOK}, nil
+	}}
+	var got []int
+	events := 0
+	if _, err := r.Run(context.Background(), engine.Request{Vendor: "codex-local", OnEvent: func() { events++ }, OnContext: func(tokens int) { got = append(got, tokens) }}); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, []int{1234}) || events != 2 {
+		t.Errorf("OnContext got %v, events %d; want [1234] and 2", got, events)
+	}
+	if _, err := r.Run(context.Background(), engine.Request{Vendor: "codex-local"}); err != nil {
+		t.Errorf("nil OnContext: %v", err)
+	}
+}
+
 func TestRunDepsWiresBothVendorEnvironments(t *testing.T) {
 	d, _, p := runDaemon(t, nil)
 	d.runs.deps.Runner = nil

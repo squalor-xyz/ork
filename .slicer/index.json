@@ -74040,10 +74040,25 @@
       "id": "S1634",
       "title": "codex-local: start every round fresh from the S1244 handoff, and record each round's end-of-turn context (adj 1094, adj 1095)",
       "short_title": "codex-local: start every round fresh from the S1244 handoff, and record each round's end-of-turn context (adj 1094, adj 1095)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "bca4f66a-4129-4547-a294-eb7ec5cca1b8",
+          "kind": "",
+          "text": "**2026-12-09** — A codex-local role never resumes a session, its implementer and part rounds start from the S1244 handoff, and each round records the end-of-turn input total as context_tokens without ever being ended for it (adj 1094, adj 1095).",
+          "created_at": "2026-12-09T13:13:10Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -74061,7 +74076,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

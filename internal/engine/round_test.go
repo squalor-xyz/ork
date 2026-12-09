@@ -552,6 +552,27 @@ func TestUnreadableStartStatDoesNotStartTheImplementer(t *testing.T) {
 	}
 }
 
+// S1634 step 2: a codex-local implementer has no stat baseline, so an unreadable
+// start stat fails the round at the handoff, before any session starts, rather
+// than handing it an empty stat.
+func TestUnreadableStartStatDoesNotStartTheCodexLocalImplementer(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Exit: 1}}
+		}
+	})
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen"}}
+	hr := localTurnsRunner()
+	h.deps.Runner = hr
+	rec := h.start().Snapshot()
+	if !strings.Contains(rec.Reason, "handoff git diff") {
+		t.Fatalf("state %q reason %q, want the handoff git diff failure", rec.State, rec.Reason)
+	}
+	if n := len(hr.requests()); n != 0 {
+		t.Fatalf("%d sessions started, want 0", n)
+	}
+}
+
 // S1275, adj 975: a failed git status at the handoff of a claude-local
 // implementer or part round pauses before any session starts.
 func TestUnreadableHandoffStatusPausesTheLocalRound(t *testing.T) {
@@ -2408,6 +2429,71 @@ func TestClaudeLocalRoundNeverResumes(t *testing.T) {
 				t.Fatalf("second claude-local implementer: vendor %q resume %q, want a fresh session", again.Vendor, again.Resume)
 			}
 		})
+	}
+}
+
+// S1634 (adj 1095): a codex-local round never resumes either. Fix rounds,
+// automatic shape retries, answered questions and connection retries all start
+// a fresh session.
+func TestCodexLocalRoundNeverResumes(t *testing.T) {
+	for _, hist := range resumeHistories() {
+		t.Run(hist.name, func(t *testing.T) {
+			h := newHarness(t)
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen"}}
+			again := hist.run(t, h)
+			if again.Vendor != "codex-local" || again.Resume != "" {
+				t.Fatalf("second codex-local implementer: vendor %q resume %q, want a fresh session", again.Vendor, again.Resume)
+			}
+		})
+	}
+}
+
+// S1634 (adj 1094): a codex-local round records its end-of-turn context as
+// context_tokens and is never ended for it; a claude-local round given the same
+// call still ends at the 90,000 ceiling.
+func TestCodexLocalRecordsTheTurnContext(t *testing.T) {
+	h := newHarness(t)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen"}}
+	hr := localTurnsRunner([]int{95000})
+	h.deps.Runner = hr
+	rec := h.start().Snapshot()
+	role := rec.Roles[0]
+	if role.Role != RoleImplementer || role.Vendor != "codex-local" {
+		t.Fatalf("first role = %s %s, want the codex-local implementer", role.Role, role.Vendor)
+	}
+	if role.ContextTokens != 95000 || role.PromptTokens != 0 {
+		t.Errorf("context_tokens %d prompt_tokens %d, want 95000 and 0", role.ContextTokens, role.PromptTokens)
+	}
+	if role.Exit != string(ExitOK) || len(role.Restarts) != 0 || strings.Contains(role.Reason, "ceiling") || strings.Contains(rec.Reason, "ceiling") {
+		t.Errorf("codex-local round was ended: exit %q reason %q run reason %q restarts %+v", role.Exit, role.Reason, rec.Reason, role.Restarts)
+	}
+	if rec.State == runrec.StateStopped {
+		t.Errorf("run stopped: %q", rec.Reason)
+	}
+	sessions := 0
+	for _, req := range hr.requests() {
+		if req.Role == RoleImplementer {
+			sessions++
+		}
+	}
+	if sessions != 1 {
+		t.Errorf("implementer sessions = %d, want 1", sessions)
+	}
+
+	claude, _ := localTurnsHarness(t, nil, []int{95000})
+	if want := "at or over the 90,000-token ceiling"; claude.State != runrec.StateStopped || !strings.Contains(claude.Reason, want) || claude.Roles[0].ContextTokens != 0 {
+		t.Errorf("claude-local: state %q reason %q context_tokens %d, want stopped at the ceiling and no context_tokens", claude.State, claude.Reason, claude.Roles[0].ContextTokens)
+	}
+}
+
+// S1634: the last value of a codex-local round's turns wins.
+func TestCodexLocalContextTokensKeepTheLastTurn(t *testing.T) {
+	h := newHarness(t)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen"}}
+	h.deps.Runner = localTurnsRunner([]int{20000, 40000})
+	rec := h.start().Snapshot()
+	if got := rec.Roles[0].ContextTokens; got != 40000 {
+		t.Errorf("context_tokens = %d, want the last turn, 40000", got)
 	}
 }
 

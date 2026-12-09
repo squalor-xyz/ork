@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1634 items · — 373 · done 884 · retired 377
+1637 items · — 375 · done 885 · retired 377
 
 ## v1.4
 
@@ -630,7 +630,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 576 | [S1630](slices/S1630.md) | Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself |  | - |  |  | — |
 | 577 | [S1632](slices/S1632.md) | allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens |  | - |  |  | — |
 | 578 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it |  | - |  | discovered from S1533 | — |
-| 579 | [S1634](slices/S1634.md) | codex-local: start every round fresh from the S1244 handoff, and record each round's end-of-turn context (adj 1094, adj 1095) | M | 2 |  |  | — |
+| 579 | [S1634](slices/S1634.md) | codex-local: start every round fresh from the S1244 handoff, and record each round's end-of-turn context (adj 1094, adj 1095) | M | 2 |  |  | done |
 
 ---
 
@@ -1725,9 +1725,12 @@ v1.2
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 1633 | [S1631](slices/S1631.md) | Owner session pane | L `[needs-owner]` | 3 |  |  | — |
+| 1634 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | — |
+| 1635 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay |  | - |  |  | — |
+| 1636 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit |  | - |  |  | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 1634 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 1637 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |

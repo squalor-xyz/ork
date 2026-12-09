@@ -4759,6 +4759,41 @@ func TestLocalFixBriefCarriesTheHandoff(t *testing.T) {
 	}
 }
 
+// S1634 (adj 1095): a codex-local fix round starts fresh with the handoff and
+// the open findings, not the earlier reports. It has no progress note.
+func TestCodexLocalFixBriefCarriesTheHandoff(t *testing.T) {
+	h := newHarness(t, withDiff, withHandoffStatus)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen"}}
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer {
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview("1. engine.go:42 drops the error.")}, nil
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	fix := secondImplementerRequest(t, h)
+	handoff, ok := briefSection(fix.Brief, "Handoff")
+	if !ok {
+		t.Fatalf("fix brief has no Handoff section:\n%s", fix.Brief)
+	}
+	for _, want := range []string{"Slice: S04\n", strings.TrimRight(stat, "\n"), " M internal/engine/engine.go", "?? internal/tui/card.go"} {
+		if !strings.Contains(handoff, want) {
+			t.Errorf("handoff lacks %q:\n%s", want, handoff)
+		}
+	}
+	if strings.Contains(handoff, "Progress note") {
+		t.Errorf("codex-local handoff names a progress note:\n%s", handoff)
+	}
+	if !strings.Contains(fix.Brief, "engine.go:42 drops the error.") {
+		t.Errorf("fix brief lost the review findings:\n%s", fix.Brief)
+	}
+	for _, unwanted := range []string{"## Earlier reports", "## Resumed session"} {
+		if strings.Contains(fix.Brief, unwanted) {
+			t.Errorf("local fix brief has %q", unwanted)
+		}
+	}
+}
+
 // S1244 step 2: the handoff reads the worktree once: one `git diff --stat
 // HEAD` (also the S841 baseline) and one `git status --porcelain`.
 func TestLocalHandoffReadsTheWorktreeOnce(t *testing.T) {
