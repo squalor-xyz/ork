@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -207,6 +208,56 @@ func TestShowNamePrintsOneReportOrOneLog(t *testing.T) {
 	code, _, errs = runCLI(&App{Call: log.call}, "show", "other", "nope.md")
 	if code != ExitFailure || errs != "ork: no report nope.md for run other\n" {
 		t.Fatalf("unknown run: code %d, stderr %q", code, errs)
+	}
+}
+
+// S1551 (*proposed*): a report name may leave out .md when the run lists NAME.md
+// and no NAME. One retry only; an unknown name still makes one run.report call.
+func TestShowNameAddsTheReportSuffix(t *testing.T) {
+	texts := map[string]string{"reviewer-3-attempt-3.md": "REPORT TEXT\n", "checks-2.log": "LOG TEXT"}
+	log := showDouble(pausedShow(), texts)
+	code, out, errs := runCLI(&App{Call: log.call}, "show", "r1", "reviewer-3-attempt-3")
+	want := []string{
+		`run.report {"name":"reviewer-3-attempt-3","run":"r1"}`,
+		`run.show {"run":"r1"}`,
+		`run.report {"name":"reviewer-3-attempt-3.md","run":"r1"}`,
+	}
+	if code != ExitOK || out != "REPORT TEXT\n" || errs != "" || !slices.Equal(log.calls, want) {
+		t.Fatalf("code %d, stdout %q, stderr %q, calls %q", code, out, errs, log.calls)
+	}
+
+	// An unknown name fails as before, with no second run.report call.
+	log = showDouble(pausedShow(), texts)
+	code, out, errs = runCLI(&App{Call: log.call}, "show", "r1", "nope")
+	wantErr := "ork: no report or log nope for run r1; names: implementer-1.md, reviewer-3-attempt-3.md, checks-2.log\n"
+	if code != ExitFailure || out != "" || errs != wantErr {
+		t.Fatalf("unknown name: code %d, stdout %q, stderr %q, want %q", code, out, errs, wantErr)
+	}
+	if len(log.calls) != 2 || !strings.HasPrefix(log.calls[0], "run.report ") || !strings.HasPrefix(log.calls[1], "run.show ") {
+		t.Errorf("unknown name calls %q, want one run.report then run.show", log.calls)
+	}
+
+	// A log name is not completed: checks-2 does not reach checks-2.log.
+	log = showDouble(pausedShow(), texts)
+	code, _, errs = runCLI(&App{Call: log.call}, "show", "r1", "checks-2")
+	if code != ExitFailure || !strings.Contains(errs, "no report or log checks-2 for run r1") || len(log.calls) != 2 {
+		t.Errorf("log name: code %d, stderr %q, calls %q", code, errs, log.calls)
+	}
+
+	// A name that already ends in .md is not completed again.
+	odd := daemon.ShowReply{ID: "r1", Roles: []daemon.ShowRole{{Role: "implementer", Round: 1, Attempt: 1, Report: "x.md.md"}}}
+	log = showDouble(odd, map[string]string{"x.md.md": "ODD"})
+	code, _, errs = runCLI(&App{Call: log.call}, "show", "r1", "x.md")
+	if code != ExitFailure || !strings.Contains(errs, "no report or log x.md for run r1") || len(log.calls) != 2 {
+		t.Errorf("name with suffix: code %d, stderr %q, calls %q", code, errs, log.calls)
+	}
+
+	// --json prints the report reply of the .md name.
+	log = showDouble(pausedShow(), texts)
+	code, out, _ = runCLI(&App{Call: log.call}, "show", "r1", "reviewer-3-attempt-3", "--json")
+	var rep daemon.ReportReply
+	if err := json.Unmarshal([]byte(out), &rep); err != nil || code != ExitOK || rep.Name != "reviewer-3-attempt-3.md" || rep.Text != "REPORT TEXT\n" {
+		t.Fatalf("--json: code %d, err %v, out %s", code, err, out)
 	}
 }
 

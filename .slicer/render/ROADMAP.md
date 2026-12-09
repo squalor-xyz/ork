@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1634 items · — 374 · done 883 · retired 377
+1634 items · — 373 · done 884 · retired 377
 
 ## v1.4
 
@@ -548,7 +548,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 494 | [S1548](slices/S1548.md) | Thin out the bar totals of the static Trends charts on a phone |  | 1 |  | Closed on the spec check's recommendation (2026-12-07 wave tick): the static Trends charts draw 14 days, so three-digit totals fit and the 18-day overlap is not reached. Reopen if a chart draws more days. adj 1054 stays as the rule. · discovered from S1500 | retired |
 | 495 | [S1549](slices/S1549.md) | Dashboard Runs table: keep the Project column visible on a phone (adj 1047) | S | 1 |  |  | done |
 | 496 | [S1550](slices/S1550.md) | list every cited adj number in Cited decisions, including later numbers in a list such as "adj 926, 946, 947" | S | - |  | discovered from S1502 | — |
-| 497 | [S1551](slices/S1551.md) | let ork show accept a report name without its .md suffix | S | - |  | discovered from S1501 | — |
+| 497 | [S1551](slices/S1551.md) | let ork show accept a report name without its .md suffix | S | - |  | discovered from S1501 | done |
 | 498 | [S1552](slices/S1552.md) | Gate passes in code on a clean first round; cheaper gate model after a fix round (adj: owner 2026-12-07) | M | 2 |  |  | done |
 | 499 | [S1553](slices/S1553.md) | Stop spending an implementer round on a missing changelog entry | S | 1 |  |  | done |
 | 500 | [S1554](slices/S1554.md) | Check what the stats line fix rounds with no fix finding counts | S | 1 |  |  | done |
