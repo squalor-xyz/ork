@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1650 items · — 379 · done 894 · retired 377</p>
+<p class="summary">1650 items · — 378 · done 894 · retired 378</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -637,7 +637,7 @@
 <tr class="open"><td>583</td><td>S1641</td><td>Checks: exit 127 / executable-not-found pauses as a missing tool instead of burning a red round; show the daemon PATH</td><td>L</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>584</td><td>S1642</td><td>Check rows: run folder and validation folder disagree for projects in a repo subfolder; backticked prose runs as a command</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>585</td><td>S1644</td><td>Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself</td><td></td><td>2</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>586</td><td>S1645</td><td>Daemon rebuild is required only when a landing changes code the daemon runs</td><td></td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="retired"><td>586</td><td>S1645</td><td>Daemon rebuild is required only when a landing changes code the daemon runs</td><td></td><td>2</td><td></td><td>Done by S721 (adj 761), which skips the rebuild for inert-only landings. Jon, 2026-12-09: retire as done. Reopen with a landing that rebuilt for inert files.</td><td class="status">retired</td></tr>
 <tr class="open"><td>587</td><td>S1646</td><td>ork tick: one command lands passing runs, pushes main and prints the tick report</td><td></td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>588</td><td>S1647</td><td>Landing: install slicer merge drivers and render inside the merge step to cut tracking-commit churn</td><td></td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>589</td><td>S1648</td><td>in &quot;Proposed text cites a decided record&quot;, say when the slice&#x27;s own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec</td><td></td><td>-</td><td></td><td>discovered from S1544</td><td class="status">—</td></tr>

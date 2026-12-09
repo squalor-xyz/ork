@@ -15164,3 +15164,7 @@
 {"when": "2026-12-09T14:51:24Z", "item": "S1640", "action": "edit", "from": "", "to": "", "note": "boundary"}
 {"when": "2026-12-09T14:51:25Z", "item": "S1641", "action": "edit", "from": "", "to": "", "note": "boundary"}
 {"when": "2026-12-09T14:51:25Z", "item": "S1642", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-09T15:16:10Z", "item": "S1645", "action": "retire", "from": "open", "to": "retired", "note": "Done by S721 (adj 761), which skips the rebuild for inert-only landings. Jon, 2026-12-09: retire as done. Reopen with a landing that rebuilt for inert files."}
+{"when": "2026-12-09T15:16:10Z", "item": "S1644", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09: spec only pull-before-file in ork now; file", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:16:10Z", "item": "S1646", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09: fold ork tick into ork auto (one loop; a on", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:16:11Z", "item": "S1647", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09: ork runs 'slicer setup-git' itself when a p", "by": "Jon Robbins"}
