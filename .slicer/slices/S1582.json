@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** the role allow list for `go -C DIR run ./cmd/ork` (adj 790, `launch.check-line-go-run`, decided brief-marks: no allowlist change), the run-start admission gate (`checkFindings`, `internal/daemon/runs.go`), and projects other than one whose checkout has `cmd/ork`.",
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261208-024233-b38ce76c, project ork, item S1538:\n\nat spec check, flag a Check command that starts with bare ork in ork's own repo, since it runs the installed binary and cannot see the slice's change\n\nEvidence: S1538 fix round 1 was spent on `ork api outline internal/relayreport/dashboard.js` exiting 2"
+      "body": "ork runs a slice's Check rows itself (`runSliceChecks`, `internal/engine/states.go`). A row such as `ork api spec S10` runs the `ork` on PATH, which is the installed daemon build, not the slice's worktree, so it passes or fails on old code. The right form in ork's own repo is `go -C DIR run ./cmd/ork ...`. The spec check already lints Check entries (`SliceCheckCommandWarnings`, `internal/engine/brief.go`, called from `internal/daemon/speccheck.go`) and has the checkout path, so it can flag the bare form with no model call. Duplicate S1580 asked for the same flag limited to slices that change `internal/codemap` or `internal/cli`; it is retired into this slice, which flags every slice in a checkout with `cmd/ork`."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/bareork.go` (new: `BareOrkCheckWarnings`)\n- `internal/engine/bareork_test.go` (new)\n- `internal/daemon/speccheck.go` (`specCheck`: append the new findings after `SliceCheckCommandWarnings`)\n- `internal/daemon/speccheck_test.go` (a new test beside `TestSpecCheckAppendsAProposedFindingAfterCheckWarnings`)\n- `landed-changed/S1582.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestBareOrkCheckWarnings` (`internal/engine/bareork_test.go`, new): a temp checkout with `cmd/ork/main.go`; a slice JSON whose Check has three backticked entries, ork api spec S10, ORK_X=1 ork status and go -C . run ./cmd/ork api spec S10, gives two warnings (for the first two), each `Check entry \"CMD\": it runs the installed ork, not this slice's build; write \"go -C DIR run ./cmd/ork ARGS\" with DIR the worktree`. The same slice in a checkout with no `cmd/ork` directory gives none.\n- `TestSpecCheckFlagsABareOrkCheckLine` (`internal/daemon/speccheck_test.go`, new), with `proposedUntilRig` and `writeImplementSlice`: the project path has `cmd/ork/`; a slice whose Check holds the backticked entry ork status comes back not Ready with that finding, and the spec-check role does not run.\n- `TestSpecCheckAppendsAProposedFindingAfterCheckWarnings` (`internal/daemon/speccheck_test.go`): unchanged and must stay green."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. `internal/engine/bareork.go` (new; SPDX line first): `BareOrkCheckWarnings(raw, checkout string) []string`. Return nil unless `checkout/cmd/ork` is a directory. For each entry of `checkBodyCommands(sliceChecklistSections(raw)[\"Check\"])`, take `leadingCommandWord(entry.command)`; when it is exactly `ork`, add the warning the test names. Comment it as S1582, *proposed*; cite adj 790.\n3. `internal/daemon/speccheck.go`, `specCheck`: after `engine.SliceCheckCommandWarnings(string(raw), proj.Path)`, append `engine.BareOrkCheckWarnings(string(raw), proj.Path)`. The run-start plan (`internal/daemon/runs.go`) is not changed.\n4. No docs change: the finding text explains itself, and the spec-check findings list is not documented line by line.\n5. Changelog: `slicer changelog add S1582 --text 'The spec check flags a Check line that runs bare ork in a checkout with cmd/ork, and names the go -C DIR run ./cmd/ork form.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- In a checkout with cmd/ork, the spec check reports a finding for each Check command whose first word, after NAME=value words, is ork, and the slice is not Ready.\n- A go -C DIR run ./cmd/ork line, and any slice in a checkout with no cmd/ork, get no such finding.\n- Run-start admission is unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestBareOrkCheckWarnings' ./internal/engine` exits 0.\n- `go test -count=1 -run 'TestSpecCheckFlagsABareOrkCheckLine|TestSpecCheckAppendsAProposedFindingAfterCheckWarnings' ./internal/daemon` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

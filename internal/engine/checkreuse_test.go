@@ -49,6 +49,8 @@ func newReuseRun(t *testing.T, command, body string, s reuseSetup) reuseRun {
 		gitRun(t, h.W, "add", "-A")
 		gitRun(t, h.W, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "seed")
 	}
+	// An untracked product file makes the round non-empty, so its checks run (S1452).
+	writeFile(t, filepath.Join(h.W, "internal", "x", "x.go"), "package x\n")
 	e, err := New(context.Background(), h.deps, h.cfg)
 	if err != nil {
 		t.Fatal(err)

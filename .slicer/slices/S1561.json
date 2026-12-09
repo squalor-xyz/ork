@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "M",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** non-Go projects (no `go.mod` at the worktree root), test names that are not Go test functions (`test_x` in Python, subtest or table-case names on their own), the slice's own Check rows (a `go test -run` row that matches no test still exits 0; a later slice may judge its `no tests to run` line), and the spec check's Failing tests outside Files finding (S1028).",
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261207-213612-dd02fef9, project ork, item S1506:\n\nFail the round check when a test named in the slice's Failing tests section does not exist in the tree\n\nEvidence: go test -run TestSpecChurn ./internal/relayreport prints \"no tests to run\" and exits 0"
+      "body": "A slice's Failing tests section names the tests the implementer must write. In run ork-20261207-213612-dd02fef9 (S1506) the implementer never wrote `TestSpecChurn`, and the slice's Check row `go test -run TestSpecChurn ./internal/relayreport` printed `no tests to run` and exited 0, so the round looked green. ork already reads the section (`sliceChecklistSections`, `internal/engine/brief.go`) and a Go worktree can be searched for `func TestX(` with no model call. Failing the round check on a missing name sends the implementer back before a reviewer is spent. Duplicate S1559 asked for the same check before review and is retired into this slice."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/namedtests.go` (new: `failingTestNames`, `missingNamedTests`)\n- `internal/engine/namedtests_test.go` (new)\n- `internal/engine/states.go` (`runChecks`: the round check reads the missing names)\n- `internal/engine/engine_test.go` (a new harness test beside `TestRoundChecksRunTheRoundCommand`)\n- `docs/design.md` (the round check paragraph that holds *Proposed (S1452)*)\n- `landed-changed/S1561.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestFailingTestNames` (`internal/engine/namedtests_test.go`, new): from a slice JSON whose Failing tests body is ``- `TestA` (`x_test.go`, new): ...\\n- `TestB/sub case` ...\\n- `internal/cli/render_test.go`, `TestRenderCLIViews`, subtest `auto-status`\\n- `helperFn` and `TestA` again``, `failingTestNames` returns `TestA`, `TestB`, `TestRenderCLIViews` (backticked tokens that match `^Test[A-Z0-9_][A-Za-z0-9_]*`, the part before a `/`, deduplicated, in order). A slice with no Failing tests section returns nil.\n- `TestMissingNamedTests` (`internal/engine/namedtests_test.go`, new): a temp worktree with `go.mod`, `a/a_test.go` declaring `func TestA(t *testing.T)` and `vendor/v/v_test.go` declaring `func TestV(`; for names `TestA`, `TestB`, `TestV` it returns `TestB`, `TestV` (vendor, testdata, `.git` and `.worktrees` are not searched). A worktree with no `go.mod` returns nil for any names.\n- `TestRoundCheckFailsOnAMissingNamedTest` (`internal/engine/engine_test.go`, new), with the harness: the slice's Failing tests names `TestNotWritten`, the worktree has `go.mod` and no such function; the check command and slicer check are green; the round check is recorded red, its log ends with `Failing tests names TestNotWritten, which no _test.go file in the worktree declares.`, and the next implementer brief's Checks failed section carries that line. With the function present the round goes on to review.\n- `TestRoundCheckCommandUnsetChangesNothing`, `TestRoundCheckLogsTheSlicerCheckCommandBesideTheGate` and `TestRoundChecksRunTheRoundCommand` (`internal/engine/engine_test.go`): unchanged and must stay green (their worktrees have no `go.mod`)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. `internal/engine/namedtests.go` (new; SPDX line first): `failingTestNames(raw string) []string` as the test describes, reading `sliceChecklistSections(raw)[\"Failing tests\"]`. `missingNamedTests(worktree string, names []string) []string`: nil when `worktree/go.mod` is not a regular file or names is empty; else walk the worktree, skipping directories named `vendor`, `testdata`, `.git` and `.worktrees`, read each `*_test.go`, and mark a name found when the file has a line matching `^func NAME\\(`. Return the names not found, in input order. Comment both as S1561, *proposed*.\n3. `internal/engine/states.go`, `runChecks`: only when `state == runrec.StateChecks` (the round check; the gate's check, the landing re-check and the replay are unchanged), after the slicer check, read the slice with `e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)`; a read error or invalid JSON skips the step and pauses nothing. For each missing name write `Failing tests names NAME, which no _test.go file in the worktree declares.` to the log, set `ok = false`, and set `failure` to that line when it is still empty.\n4. `docs/design.md`: extend a line of the round check paragraph that ends with the S1452 sentence (no bare line insertion): *Proposed (S1561):* in a project with `go.mod`, the round check is also red when a `TestX` name in the slice's Failing tests has no `func TestX(` in any `_test.go` file of the worktree.\n5. Changelog: `slicer changelog add S1561 --text 'The round check is red when a Go test the slice names in Failing tests is not declared in the worktree.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- In a worktree with go.mod, a round check whose slice names a TestX in Failing tests that no _test.go declares is red, and its log and the next brief name the test.\n- A named test that is declared, a non-Go worktree, and a slice that cannot be read leave the round check as it was.\n- The gate check, the landing re-check and the slice Check rows are unchanged.\n- docs/design.md states it as proposed with S1561.\n\nCommands:\n- `go test -count=1 -run 'TestFailingTestNames|TestMissingNamedTests|TestRoundCheck|TestRoundChecks' ./internal/engine` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

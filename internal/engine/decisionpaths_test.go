@@ -56,7 +56,8 @@ func TestDecisionPathsReviewerBrief(t *testing.T) {
 						{Tool: "adj", Args: []string{"show", "12", "--json", "--root", P}, Stdout: `{"id":12,"status":"decided","decision":"Edit landed-changed/S548.md"}`},
 						{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", P}, Stdout: `{"decided":[{"id":12,"key":"changelog.correct-entry","decision":"Edit landed-changed/S548.md"}]}`},
 						{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
-						{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "base"}, Stdout: tc.changed},
+						// Every case also changes a product file, so the round is not empty (S1452).
+						{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "base"}, Stdout: tc.changed + "internal/x/x.go\x00"},
 						{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
 					}
 					if tc.failure == "diff" {

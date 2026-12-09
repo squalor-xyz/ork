@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** which problems a round check defers (adj 178, S279), the wording of the Deferred tracking problems section, and the gate-in-code rules other than the deferred check.",
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-001820-60797d43, project ork, item S1552:\n\nhave deferredSection pick the last non-slice check record, so the gate brief keeps the deferred tracking problems when slice Check rows follow the round check\n\nEvidence: by code reading, internal/engine/brief.go deferredSection reads only checks[len-1].Deferred and the gate in internal/engine/states.go passes all of rec.Checks"
+      "body": "`deferredSection` (`internal/engine/brief.go`, `deferredSection`) reads only `checks[len(checks)-1]`. The gate runs the slice's own Check rows (`runSliceChecks`, `internal/engine/states.go`) before its brief is built, and each row is appended to `checks[]` with `Slice: true`. So by the time the gate brief is written the last record is a slice row, which never carries `Deferred`, and the gate loses the Deferred tracking problems section that the reviewer got. `gateInCode` (`internal/engine/gateincode.go`) already works around this by trimming trailing `Slice` rows before it calls `deferredSection`, with a comment that says why. Moving the skip into `deferredSection` fixes every caller (the three in `internal/engine/states.go`: reviewer, gate, finish) and lets the workaround go."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go` (`deferredSection`)\n- `internal/engine/gateincode.go` (`gateInCode`: drop the trailing-Slice trim)\n- `internal/engine/engine_test.go` (`TestReviewerAndGateBriefsNameTheDeferredProblems` and a new test beside it)\n- `internal/engine/gateincode_test.go` (run only; `TestCleanFirstRoundNeedsEveryConditionInCode` covers the deferred case and must stay green)\n- `landed-changed/S1573.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestDeferredSectionSkipsSliceRows` (`internal/engine/engine_test.go`, new): `deferredSection` given `[]runrec.CheckRecord{{Round: 1, Deferred: []string{\"S9: stale\"}}, {Slice: true, Round: 1, OK: true}, {Slice: true, Round: 1, OK: true}}` returns a section whose body holds `S9: stale`; given `{{Round: 1, Deferred: []string{\"S9: stale\"}}, {Round: 2}, {Slice: true}}` it returns nil (the newest round check deferred nothing); given only slice rows it returns nil.\n- `TestReviewerAndGateBriefsNameTheDeferredProblems` (`internal/engine/engine_test.go`): extend it so the run's slice has a Check row; the gate brief still has the `Deferred tracking problems` section. It fails before the change."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. `internal/engine/brief.go`, `deferredSection`: walk `checks` from the end, skip every record with `Slice` true, and use the first other record; return nil when there is none or its `Deferred` is empty. Update the doc comment: the newest round check, not counting the slice's own Check rows (S1573).\n3. `internal/engine/gateincode.go`, `gateInCode`: remove the `last` loop and its comment and call `deferredSection(rec.Checks, false)`.\n4. No docs change: `docs/design.md` already says the reviewer and gate briefs carry the section.\n5. Changelog: `slicer changelog add S1573 --text 'The gate brief keeps the Deferred tracking problems section when the slice has its own Check rows.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- deferredSection ignores slice Check rows and reads the newest round check record before them.\n- The gate brief of a run whose round check deferred problems and whose slice has Check rows carries the Deferred tracking problems section.\n- gateInCode no longer trims slice rows itself, and its result is unchanged for every existing test.\n\nCommands:\n- `go test -count=1 -run 'TestDeferredSection|TestReviewerAndGateBriefsNameTheDeferredProblems|TestCleanFirstRound|TestInCode' ./internal/engine` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

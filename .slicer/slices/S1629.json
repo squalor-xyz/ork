@@ -1,0 +1,39 @@
+{
+  "id": "S1629",
+  "title": "ork api spec: skip the cited-decision lookup when the project has no decision log",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** dotted code identifiers read as adj keys (already left out by `engine.SkipCodeNames`, S993); the spec check and spec draft briefs, which already gate on the project's `adj` flag (`noAdjBody`, `internal/engine/speccheck.go`); any change to `ork api spec` in a project that has `.adjudicate.json`.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ork api spec ID` (`internal/cli/api.go`, `apiSpec`) always wraps an `adj check` lookup for every dotted name a slice cites and an `adj show` for every `adj N`. In a project with no decision log (no `.adjudicate.json` at the root, such as slicer and slicer-go), each lookup fails, and the text view prints `Check incomplete: adj key X could not be read` lines (`internal/engine/citeddecisions.go`, `resolveSpecCites`) for names that were never adj keys. The spec check and spec draft briefs already skip the lookup for such projects (`noAdjBody`); `ork api spec` needs no daemon and reads no registry, so it uses the file itself as the signal.\n\nUI slice: `ork api spec` text output changes, so it gets the UI pass (rule u10)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/api.go` (`apiSpec`)\n- `internal/engine/citeddecisions.go` (`SpecView`: new `NoDecisionLog`; `SpecViewOf`, `SpecText`, `specTextCited`)\n- `internal/cli/api_test.go` (the `TestAPISpec*` tests that route adj, and a new test)\n- `internal/cli/render_test.go` (`renderAPI`: write `.adjudicate.json` in its temp root)\n- `docs/guide.md` (the `ork api spec ID` paragraph, S805)\n- `landed-changed/S1629.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAPISpecWithoutDecisionLogSkipsAdj` (`internal/cli/api_test.go`, new): a temp root with no `.adjudicate.json`; the slice's Why cites `storage.engine` and `adj 7`; the fake has a slicer show route and no adj route, and an adj call fails the test. The text output has the sections and ends with `## Cited decisions` then the line `This project has no decision log (.adjudicate.json), so cited keys were not looked up.`, and has no `Check incomplete` line. With `--json`, `no_decision_log` is true and `keys` is `[]`.\n- These existing tests run adj lookups in a `t.TempDir()` root with no `.adjudicate.json`, so each writes `{}` to `ROOT/.adjudicate.json` first: `TestAPISpecPrintsSectionsAndKeyLines`, `TestAPISpecLeavesOutCodeNames`, `TestAPISpecHasItsOwnIntro`, `TestAPISpecJSONOmitsDecisionText`, `TestAPISpecKeepsSectionsWhenAKeyCannotBeRead`, `TestAPISpecNeedsNoDaemon` (`internal/cli/api_test.go`), and `renderAPI` (`internal/cli/render_test.go`, used by `TestRenderCLIViews`). `apiSpecRealSliceApp` cites no key and needs no change."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch the new one fail.\n2. `internal/engine/citeddecisions.go`: add `NoDecisionLog bool `json:\"no_decision_log,omitempty\"`` to `SpecView`. A nil `check` (and nil `show`) means the project has no decision log: `SpecViewOf` then sets `NoDecisionLog` and returns `Keys: []SpecKey{}` with no Missing, Unreadable or ProposedDecided, and `SpecText` writes, in place of `specTextCited`, `## Cited decisions\\n\\nThis project has no decision log (.adjudicate.json), so cited keys were not looked up.\\n` only when the slice cites at least one key or number (the same scan `resolveSpecCites` uses, with no lookups). A slice that cites nothing prints no section, as today. Comment it as S1629, *proposed*.\n3. `internal/cli/api.go`, `apiSpec`: `os.Stat(filepath.Join(root, \".adjudicate.json\"))`; when the file does not exist, pass nil `check` and `show`. Any other stat error keeps today's lookups.\n4. `docs/guide.md`: extend a line of the `*Proposed (S805, adj 822):*` `ork api spec ID` paragraph (no bare line insertion): *Proposed (S1629):* in a project with no `.adjudicate.json` it looks up no key and says so in one line.\n5. Run `go test ./internal/cli -run TestRenderCLIViews -renders DIR` for the UI pass; the `api` render is unchanged.\n6. Changelog: `slicer changelog add S1629 --text 'ork api spec looks up no adj key in a project with no .adjudicate.json, and says so in one line.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- In a root with no .adjudicate.json, ork api spec calls adj zero times, prints no Check incomplete line, and prints one no-decision-log line under Cited decisions when the slice cites a key or number.\n- --json there carries no_decision_log true and an empty keys list.\n- In a root with .adjudicate.json, text and JSON output are unchanged.\n- docs/guide.md states the behaviour as proposed with S1629.\n\nCommands:\n- `go test -count=1 -run 'TestAPISpec|TestRenderCLIViews' ./internal/cli` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

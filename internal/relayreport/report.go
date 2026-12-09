@@ -50,7 +50,7 @@ func reportPercent(n, d int) float64 {
 func Build(project, since, release string, stats *slicercli.RelayReportStats, items []slicercli.Item, runs []runrec.Record, now time.Time) Report {
 	at := now.UTC().Format(time.RFC3339)
 	r := Report{Version: 1, GeneratedAt: at, Project: project, Rows: []map[string]any{
-		{"kind": "summary", "key": "summary", "generated_at": at, "generated_iso": at, "active_runs": 0, "needs_you": 0, "behind_main": 0, "roles_running": 0, "queue_open": 0, "models_unavailable": true},
+		{"kind": "summary", "key": "summary", "generated_at": at, "generated_iso": at, "active_runs": 0, "needs_you": 0, "behind_main": 0, "roles_running": 0, "queue_open": 0, "models_unavailable": stats.ByModel == nil},
 	}}
 	var total reportProgress
 	releases := map[string]reportProgress{}
@@ -171,6 +171,10 @@ func Build(project, since, release string, stats *slicercli.RelayReportStats, it
 	for _, key := range hardKeys {
 		r.Rows = append(r.Rows, hard[key])
 	}
+	// The model rows lay out slicer's by_model rows as they come (S916).
+	for _, m := range stats.ByModel {
+		r.Rows = append(r.Rows, map[string]any{"kind": "model", "key": "model:" + m.Role + ":" + m.Vendor + ":" + m.Model, "role": m.Role, "vendor": m.Vendor, "model": m.Model, "steps": m.Steps, "done": m.Done, "fail": m.Fail, "gate_pass": m.GatePass, "gate_fail": m.GateFail, "runs": m.Runs, "first_pass": m.FirstPass, "fix_rounds": m.FixRounds, "ok_pct": reportPercent(m.Done, m.Steps)})
+	}
 	r.Rows = append(r.Rows, leftRows(items, target, runs)...)
 	r.Rows = append(r.Rows, outageRows(runs, now)...)
 	r.Rows = append(r.Rows, fallbackRow(runs, now))
@@ -252,6 +256,11 @@ type reportRunRow struct {
 	Committed, Other                      int
 	Open, Done                            int
 	First, Recheck, Failed, Checks        int
+	Role, Model                           string
+	Steps, Fail                           int
+	GatePass                              int `json:"gate_pass"`
+	GateFail                              int `json:"gate_fail"`
+	FirstPass                             int `json:"first_pass"`
 }
 
 // liveRow is the typed template view of the flat rows AddLive adds (S892).
@@ -501,15 +510,16 @@ func trialChart(id, label, series string, rows []reportRunRow, share func(report
 
 func renderPage(r Report, mode pageMode) ([]byte, error) {
 	tmpl, err := template.New("report").Funcs(template.FuncMap{
-		"percent":    func(v any) string { return strconv.FormatFloat(v.(float64), 'f', 1, 64) },
-		"outageTime": outageTime,
+		"percent":      func(v any) string { return strconv.FormatFloat(v.(float64), 'f', 1, 64) },
+		"wholePercent": func(v float64) string { return strconv.FormatFloat(v, 'f', 0, 64) },
+		"outageTime":   outageTime,
 	}).Parse(reportHTML)
 	if err != nil {
 		return nil, err
 	}
 	// The page shows the hardest slices; the data file keeps every hard row.
 	var hard []map[string]any
-	var left, outage, trial, rounds, days, burndown, specDay, specSlice []reportRunRow
+	var left, outage, trial, rounds, days, burndown, specDay, specSlice, models []reportRunRow
 	var axis, fallback *reportRunRow
 	var paths []fallbackPath
 	var vendors []string
@@ -525,7 +535,7 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 	var picked []map[string]any
 	for _, row := range r.Rows {
 		switch row["kind"] {
-		case "left", "outage", "trial", "outage_axis", "fallback", "rounds", "day", "burndown", "spec_day", "spec_slice":
+		case "left", "outage", "trial", "outage_axis", "fallback", "rounds", "day", "burndown", "spec_day", "spec_slice", "model":
 			picked = append(picked, row)
 		}
 	}
@@ -555,6 +565,8 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 			specDay = append(specDay, row)
 		case "spec_slice":
 			specSlice = append(specSlice, row)
+		case "model":
+			models = append(models, row)
 		case "outage_axis":
 			axis = &row
 			if err := json.Unmarshal([]byte(row.Vendors), &vendors); err != nil {
@@ -638,6 +650,7 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 		LeftTotal, LeftMore int
 		LeftCounts          string
 		Outage, Trial       []reportRunRow
+		Models              []reportRunRow
 		Axis, Fallback      *reportRunRow
 		Vendors             []string
 		Target              string
@@ -647,7 +660,7 @@ func renderPage(r Report, mode pageMode) ([]byte, error) {
 		Spec                specView
 
 		RunsPerDay, RunsPerDayLegend, RoundsChart, TrialOK, TrialLanded, FallbackMeters, Burndown, OutageStrip template.HTML
-	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, axis, fallback, vendors, target, lv, brandLogo, dashboardSeries, spec,
+	}{r, hard, mode == pageLive, mode == pageStatic, generated, shown, len(left), len(left) - len(shown), strings.Join(counts, ", "), outage, trial, models, axis, fallback, vendors, target, lv, brandLogo, dashboardSeries, spec,
 		perDay.SVG(), perDay.legend(), roundsChart(rounds).SVG(),
 		trialChart("trial-ok", "OK share of implementer attempts", "OK", trial, func(row reportRunRow) float64 { return row.OKPct }),
 		trialChart("trial-landed", "Landed share of runs", "landed", trial, func(row reportRunRow) float64 { return reportPercent(row.Landed, row.Runs) }),

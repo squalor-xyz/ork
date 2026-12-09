@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** adj keys (dotted names), numbers inside code spans (still skipped, S1061, adj 989), and numbers after other words such as \"S12\" or \"round 3\".",
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1502, project ork, item S1502:\n\nlist every cited adj number in Cited decisions, including later numbers in a list such as \"adj 926, 946, 947\"\n\nEvidence: S1502 Why and Implement cite adj 947, but the brief's Cited decisions lists only 926, 945 and 946, so it took a separate adj show 947 (decided, ui.dashboard-interactivity)"
+      "body": "`decisionIDs` (`internal/engine/citekeys.go`, `decisionIDs`) takes only the number right after `adj` or `decision` (`decisionNumber`, `internal/engine/decisionpaths.go`). A spec that writes \"adj 926, 946, 947\" or \"adj 960 and 961\" gets only 926 or 960 in its Cited decisions section, so the roles never see the status of the later records, and the held-cited, proposed-decided and decision-paths checks miss them too. Every caller goes through `decisionIDs` (`internal/engine/heldcited.go`, `internal/engine/proposeddecided.go`, `internal/engine/decisionpaths.go`, `internal/engine/citeddecisions.go`), so the fix is in that one function."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/citekeys.go` (`decisionIDs`, new `decisionListNext`)\n- `internal/engine/citekeys_test.go` (`TestDecisionIDsSkipDates` and a new test)\n- `landed-changed/S1550.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestDecisionIDsReadsListContinuations` (`internal/engine/citekeys_test.go`, new), table of text and want:\n  - `adj 926, 946, 947` -> 926, 946, 947\n  - `adj 960 and 961` -> 960, 961; `adj 960 or 961` -> 960, 961; `adj 1, 2, and 3` -> 1, 2, 3; `adj #7, #8` -> 7, 8\n  - `decision 12, 2026-11-17` -> 12 (a date ends the list)\n  - `adj 408, x` -> 408 (the existing case)\n  - `adj 7, 3 slices later` -> 7 (a number followed by a space and a word other than and/or is not a record)\n  - `adj 7, 3.` -> 7, 3; `(adj 7, 9)` -> 7, 9\n  - `adj 5 and S12` -> 5\n- `TestDecisionIDsSkipDates` (`internal/engine/citekeys_test.go`): unchanged, and must stay green."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. `internal/engine/citekeys.go`: after each `decisionNumber` match that is kept, read on from its end with `decisionListNext(text, end) (num string, next int, ok bool)`: optional spaces, then either `,` (optionally followed by spaces and `and ` or `or `) or a space-separated `and`/`or`, then spaces, an optional `#`, and a run of digits. The digit run is taken when the byte after it is not `-` followed by a digit (a date), not a letter, digit or `.` followed by a digit, and not a space followed by a letter-word other than `and`/`or`. Keep reading while a number is taken. Keep text order and duplicates as today. Update the doc comment (S1550, *proposed*).\n3. No docs change: the Cited decisions section's text does not change.\n4. Changelog: `slicer changelog add S1550 --text 'Cited decisions lists every number in a list such as adj 926, 946, 947 or adj 960 and 961.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- decisionIDs returns every number of a comma, and or or list after adj or decision, in text order.\n- A date, a non-number, or a number followed by a word other than and/or ends the list and is not returned.\n- Every existing decisionIDs caller test stays green.\n\nCommands:\n- `go test -count=1 -run 'TestDecisionIDs|TestProposedCited|TestHeldCited|TestCitedDecisions' ./internal/engine` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

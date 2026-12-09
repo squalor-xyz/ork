@@ -135,6 +135,57 @@ func TestRelayPerRunDecodesTheRecordedOutput(t *testing.T) {
 	}
 }
 
+func TestRelayPerRunDecodesByModel(t *testing.T) {
+	c, _ := client(t, route("relay-run-stats-per-run.json", "relay-run", "stats", "--json", "--since", "2026-12-03", "--root", root))
+	got, err := c.RelayStatsPerRun(context.Background(), root, "2026-12-03")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(recorded("relay-run-stats-per-run.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want struct {
+		ByModel []map[string]any `json:"by_model"`
+	}
+	if err := json.Unmarshal(raw, &want); err != nil {
+		t.Fatal(err)
+	}
+	if len(want.ByModel) == 0 {
+		t.Fatal("recorded file has no by_model rows")
+	}
+	data, err := json.Marshal(got.ByModel)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var actual []map[string]any
+	if err := json.Unmarshal(data, &actual); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(actual, want.ByModel) {
+		t.Fatalf("by_model fields differ: got %s", data)
+	}
+
+	for _, tc := range []struct {
+		name, body string
+		wantNil    bool
+	}{
+		{"absent", `{"per_run":[]}`, true},
+		{"empty", `{"per_run":[],"by_model":[]}`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats", "--json", "--root", root}, Stdout: tc.body})
+			got, err := c.RelayStatsPerRun(context.Background(), root, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if (got.ByModel == nil) != tc.wantNil || len(got.ByModel) != 0 {
+				t.Fatalf("ByModel = %#v, want nil=%v and empty", got.ByModel, tc.wantNil)
+			}
+		})
+	}
+}
+
 func TestRelayRunStepDecodesVerdict(t *testing.T) {
 	var run RelayRun
 	if err := json.Unmarshal([]byte(`{"steps":[{"role":"gate","verdict":"PASS"},{"role":"reviewer"}]}`), &run); err != nil {

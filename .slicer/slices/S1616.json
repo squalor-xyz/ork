@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** the wording of the finding, the files the check reads (`internal/engine/citekeys.go`, `internal/daemon`), and an unqualified name such as `MethodGet`, which is still flagged when `internal/daemon` does not declare it.",
   "sections": [
     {
       "heading": "Why",
-      "body": "Raised by the reviewer in round 1 of ork run ork-20261208-171540-fb38816a for S1605 (discovered from S1605):\n\nSkip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check\nCONFIRMED by reading; I did not run a probe. The pattern at `internal/engine/wiremethodfiles.go:17` also matches after a dot. A slice whose Implement names `http.MethodGet` (used at `internal/cli/statsserve.go:171`) would be told it is a new daemon Method constant. The slice prescribes this pattern and the list is advisory, so it is not a defect here. A follow-up could accept only bare names and `daemon.` names.\nImportance: 1\nUrgency: 1\nEffort: 1"
+      "body": "The spec check's new-wire-method check (S1605; `internal/engine/wiremethodfiles.go`, `wireMethodFindings`) takes every `\\bMethod[A-Z]...` word in Implement (`wireMethodName`). `\\b` matches after a dot, so a slice whose Implement names `http.MethodGet` (as `internal/cli/statsserve.go` uses it) is told `MethodGet` is a new daemon Method constant and that Files must list `internal/engine/citekeys.go`. Only a bare name or one qualified by `daemon.` is a daemon wire method."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/wiremethodfiles.go` (`wireMethodFindings`, `wireMethodName`)\n- `internal/engine/wiremethodfiles_test.go` (`TestWireMethodFindings`)\n- `landed-changed/S1616.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestWireMethodFindings` (`internal/engine/wiremethodfiles_test.go`): add cases. Implement `check r.Method == http.MethodGet and http.MethodPost` gives no finding. Implement `add daemon.MethodWaveFoo and http.MethodGet` gives one finding, for `MethodWaveFoo`. A bare `MethodWaveFoo` still gives one finding. The existing case \"distinct names in order\" (with `daemon.MethodA`) is unchanged and must stay green."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the new cases and watch them fail.\n2. `internal/engine/wiremethodfiles.go`: change `wireMethodName` to capture an optional qualifier, for example `(?:\\b([A-Za-z_][A-Za-z0-9_]*)\\.)?\\bMethod[A-Z][A-Za-z0-9]*\\b` with the name in its own group, and in `wireMethodFindings` keep a match only when it has no qualifier or the qualifier is `daemon`. Comment it as S1616, *proposed*.\n3. No docs change.\n4. Changelog: `slicer changelog add S1616 --text 'The spec check no longer reads http.MethodGet and other package-qualified Method names as new daemon wire methods.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A Method name qualified by a package other than daemon never yields a wire-method finding.\n- A bare Method name or one qualified by daemon is judged as before.\n\nCommands:\n- `go test -count=1 -run 'TestWireMethod|TestSpecCheckBriefListsNewWireMethods' ./internal/engine` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

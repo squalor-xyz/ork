@@ -1,0 +1,39 @@
+{
+  "id": "S1630",
+  "title": "Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261209-040837-d206e600, project slicer-go, item S46:\n\nLet the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself\n\nEvidence: the brief grants read access to /home/jon/code/squalor-xyz/slicer/src (adj 1029) and lists the go run drift check, but the PreToolUse hook denied it as outside the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
