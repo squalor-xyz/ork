@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1648 items · — 382 · done 889 · retired 377
+1648 items · — 381 · done 890 · retired 377
 
 ## v1.4
 
@@ -561,7 +561,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 507 | [S1561](slices/S1561.md) | Fail the round check when a test named in the slice's Failing tests section does not exist in the tree | M | - |  | discovered from S1506 | — |
 | 508 | [S1562](slices/S1562.md) | In a report-shape retry, leave out "Keep your owner question as it was" when the owner has already answered that question for another role | S | - |  | discovered from S1506 | done |
 | 509 | [S1563](slices/S1563.md) | Count only ended spec-check runs as failed on the relay report | S | 1 |  | discovered from S1506 | done |
-| 510 | [S1564](slices/S1564.md) | leave a quoted check command out of the role allow list, and tell roles to run its parts separately | M | - |  | discovered from S1505 | — |
+| 510 | [S1564](slices/S1564.md) | leave a quoted check command out of the role allow list, and tell roles to run its parts separately | M | - |  | discovered from S1505 | done |
 | 511 | [S1565](slices/S1565.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, or tell the UI brief to use dashboard-static and dashboard-text |  | - |  | discovered from S1505 | — |
 | 512 | [S1566](slices/S1566.md) | skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form |  | - |  | discovered from S1505 | — |
 | 513 | [S1567](slices/S1567.md) | Tell hours outside the 168-hour window apart from hours with no landing |  | 1 |  | discovered from S1505 | done |
