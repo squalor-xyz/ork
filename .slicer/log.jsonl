@@ -15197,3 +15197,5 @@
 {"when": "2026-12-09T16:04:30Z", "item": "S1655", "action": "add", "from": "", "to": "open", "note": "Say why a run is queued while a daemon restart is pending."}
 {"when": "2026-12-09T16:04:30Z", "item": "S1655", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T16:04:31Z", "item": "S1655", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-09T16:24:32Z", "item": "S1656", "action": "add", "from": "", "to": "open", "note": "allow go build -o into the reviewer temp dir so a reviewer can run the CLI against a scratch project"}
+{"when": "2026-12-09T16:24:32Z", "item": "S1656", "action": "promote", "from": "", "to": "", "note": ""}
