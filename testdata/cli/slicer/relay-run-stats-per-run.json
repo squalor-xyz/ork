@@ -858,5 +858,46 @@
         "spec-check": 95
       }
     }
+  ],
+  "by_model": [
+    {
+      "role": "implementer",
+      "vendor": "claude",
+      "model": "sonnet",
+      "steps": 4,
+      "done": 3,
+      "fail": 1,
+      "gate_pass": 0,
+      "gate_fail": 0,
+      "runs": 3,
+      "first_pass": 2,
+      "fix_rounds": 1
+    },
+    {
+      "role": "implementer",
+      "vendor": "codex",
+      "model": "gpt-6.1-sol",
+      "steps": 2,
+      "done": 2,
+      "fail": 0,
+      "gate_pass": 0,
+      "gate_fail": 0,
+      "runs": 2,
+      "first_pass": 1,
+      "fix_rounds": 0
+    },
+    {
+      "role": "gate",
+      "vendor": "codex",
+      "model": "gpt-6.1-sol",
+      "steps": 3,
+      "done": 3,
+      "fail": 0,
+      "gate_pass": 2,
+      "gate_fail": 1,
+      "runs": 3,
+      "first_pass": 0,
+      "fix_rounds": 0
+    }
   ]
 }

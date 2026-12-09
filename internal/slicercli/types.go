@@ -308,6 +308,23 @@ type RelayStats struct {
 type RelayReportStats struct {
 	RelayStats
 	PerRun []RelayRunStats `json:"per_run"`
+	// ByModel is nil when slicer prints no by_model key.
+	ByModel []RelayModelStats `json:"by_model"`
+}
+
+// RelayModelStats is one by_model row of slicer relay-run stats (s518).
+type RelayModelStats struct {
+	Role      string `json:"role"`
+	Vendor    string `json:"vendor"`
+	Model     string `json:"model"`
+	Steps     int    `json:"steps"`
+	Done      int    `json:"done"`
+	Fail      int    `json:"fail"`
+	GatePass  int    `json:"gate_pass"`
+	GateFail  int    `json:"gate_fail"`
+	Runs      int    `json:"runs"`
+	FirstPass int    `json:"first_pass"`
+	FixRounds int    `json:"fix_rounds"`
 }
 
 // RelayRunStats is one ended run in slicer relay-run stats.
