@@ -1,4 +1,4 @@
 /.scratch/
 /.worktrees/
-# Claude Code settings (local, never commit)
-**/.claude/settings*.json
+# Claude Code local settings (never commit)
+**/.claude/settings.local.json
