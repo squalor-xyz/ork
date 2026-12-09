@@ -1,0 +1,39 @@
+{
+  "id": "S1661",
+  "title": "flag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The architect reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-182022-f269b1d2, project ork, item S1619:\n\nflag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state\n\nEvidence: internal/daemon/specahead.go:107 checks open only; internal/engine/adjrecord.go:131 refuses any state but not found; internal/daemon/autorefill.go:210 uses the not-found rule"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
