@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1630,
+  "next_id": 1631,
   "preamble": "",
   "passes": [
     {
@@ -73885,6 +73885,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-48a72a8c",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1630",
+      "title": "Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself",
+      "short_title": "Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-616a48bf",
         "pass": "v1.4",
         "group": "",
         "reason": "",
