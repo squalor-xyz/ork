@@ -91,6 +91,11 @@ func (e *Engine) unmergedFiles(ctx context.Context, dir string) ([]string, error
 // conflict leaves markers in the copy and the pause names it. On a retry an
 // old path that is absent, with the done/ copy in place and free of markers,
 // is staged as deleted.
+//
+// The base side is handled the same way (S1640, *proposed*): when the base
+// moved the slice JSON to done/ and the branch edited the old path (git marks
+// it deleted by them), ork merges the branch's edit into the base's done/ copy;
+// a retry stages the deletion and the owner's copy together.
 func (e *Engine) settleMerge(ctx context.Context, rec runrec.Record, base string, afterOwner bool) (done bool, err error) {
 	W := rec.Worktree
 	pauseWith := func(reason string) (bool, error) {
@@ -171,17 +176,38 @@ func (e *Engine) settleMerge(ctx context.Context, rec runrec.Record, base string
 			}
 		}
 	}
+	// The mirror (S1640, *proposed*): the base moved the item's slice JSON to
+	// done/ while the branch edited the old path, so git marks the old path
+	// deleted by them and the done/ copy came in clean from the base. ork merges
+	// the branch's edit into that copy; a conflict leaves markers in it.
+	if perr == nil && !afterOwner && len(files) == 1 && files[0] == oldJSON && e.baseMovedSliceJSON(ctx, W, oldJSON, doneJSON) {
+		clean, merr := e.mergeSliceJSONIntoDone(ctx, rec, base, oldJSON, doneJSON)
+		switch {
+		case clean:
+			files, err = e.unmergedFiles(ctx, W)
+			if err != nil {
+				return pauseWith("git diff: " + err.Error())
+			}
+		case merr != nil:
+			note = "; ork could not merge " + doneJSON + ": " + merr.Error()
+		}
+	}
 	if afterOwner {
 		for _, f := range files {
 			path := filepath.Join(W, f)
 			if _, serr := os.Lstat(path); os.IsNotExist(serr) && perr == nil && f == oldJSON {
 				// An absent old slice JSON that git marks deleted on one side (DU or
 				// UD), with the item's done/ copy in place, is a deletion, not a
-				// conflict (S334, adj 304), once the copy has no markers.
+				// conflict (S334, adj 304), once the copy has no markers. The copy
+				// is staged with it, so the merge commit holds the owner's text
+				// (S1640).
 				done := filepath.Join(W, doneJSON)
 				if _, derr := os.Lstat(done); derr == nil && !hasConflictMarkers(done) && e.deletedBySide(ctx, W, f) {
 					if _, rerr := e.gitWrite(ctx, W, "rm", "-q", "--cached", "--", f); rerr != nil {
 						return pauseWith("git rm " + f + ": " + rerr.Error())
+					}
+					if _, aerr := e.gitWrite(ctx, W, "add", "--", doneJSON); aerr != nil {
+						return pauseWith("git add " + doneJSON + ": " + aerr.Error())
 					}
 				}
 				continue
@@ -210,17 +236,44 @@ func (e *Engine) settleMerge(ctx context.Context, rec runrec.Record, base string
 			}
 			if trackingOnly {
 				reason = trackingConflictReason(base, rec.Branch, W, rec.ID, files)
-				if _, derr := os.Lstat(filepath.Join(W, doneJSON)); derr == nil && len(files) == 1 && files[0] == oldJSON && e.deletedByUs(ctx, W, oldJSON) {
-					reason = movedConflictReason(base, rec.Branch, W, rec.ID, oldJSON, doneJSON)
+				if _, derr := os.Lstat(filepath.Join(W, doneJSON)); derr == nil && len(files) == 1 && files[0] == oldJSON {
+					switch {
+					case e.deletedByUs(ctx, W, oldJSON):
+						reason = movedConflictReason(base, rec.Branch, W, rec.ID, oldJSON, doneJSON)
+					case e.baseMovedSliceJSON(ctx, W, oldJSON, doneJSON):
+						reason = mainMovedConflictReason(base, rec.Branch, W, rec.ID, oldJSON, doneJSON)
+					}
 				}
 			}
 		}
+		// A modify/delete has no markers and no merge driver applies to it
+		// (S1640, *proposed*): say how to keep either side. The item's own slice
+		// JSON keeps the tracking wording above only when its done/ copy is in the
+		// worktree (a copy to merge into); without one it is a plain modify/delete
+		// and gets the generic reason and the note.
+		_, doneErr := os.Lstat(filepath.Join(W, doneJSON))
+		oldBare := perr == nil && doneErr != nil
+		if oldBare && len(files) == 1 && files[0] == oldJSON && e.deletedBySide(ctx, W, oldJSON) {
+			reason = conflictReason(base, rec.Branch, W, rec.ID, files)
+		}
+		driverFile := false
 		for _, f := range files {
-			if strings.HasPrefix(f, ".slicer/") {
-				if missing, err := MissingMergeDrivers(ctx, W, e.d.gitBin()); err == nil && len(missing) > 0 {
-					note += "; slicer merge drivers are not configured in this clone; run slicer setup-git and the lines it prints, then git -C " + ShellWord(W) + " merge --abort and retry"
+			if !e.deletedBySide(ctx, W, f) {
+				driverFile = driverFile || strings.HasPrefix(f, ".slicer/")
+			} else if f != oldJSON || oldBare {
+				// The item's own slice JSON is removed from the worktree too (owner,
+				// adj 1105): the landing's post-merge git add -A would stage a file
+				// left behind by --cached again, and the deletion would be lost.
+				rm := "rm -q --cached "
+				if f == oldJSON {
+					rm = "rm -q "
 				}
-				break
+				note += "; " + f + " is a modify/delete conflict and has no markers: keep the deletion with git -C " + ShellWord(W) + " " + rm + ShellWord(f) + ", or keep the file with git -C " + ShellWord(W) + " add " + ShellWord(f) + ", then retry"
+			}
+		}
+		if driverFile {
+			if missing, err := MissingMergeDrivers(ctx, W, e.d.gitBin()); err == nil && len(missing) > 0 {
+				note += "; slicer merge drivers are not configured in this clone; run slicer setup-git and the lines it prints, then git -C " + ShellWord(W) + " merge --abort and retry"
 			}
 		}
 		return false, e.pauseFriction(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: oneLine(reason + note)}, FrictionMergeConflict)
@@ -254,6 +307,29 @@ func trackingConflictReason(base, branch, worktree, _ string, files []string) st
 func (e *Engine) deletedByUs(ctx context.Context, dir, path string) bool {
 	stages := e.unmergedStages(ctx, dir, path)
 	return stages["1"] && !stages["2"] && stages["3"]
+}
+
+// deletedByThem reports whether git marks path unmerged as deleted by the base
+// branch: the merge base (stage 1) and the slice branch (stage 2) have it and
+// the base (stage 3) does not.
+func (e *Engine) deletedByThem(ctx context.Context, dir, path string) bool {
+	stages := e.unmergedStages(ctx, dir, path)
+	return stages["1"] && stages["2"] && !stages["3"]
+}
+
+// baseMovedSliceJSON reports whether the base moved the item's slice JSON to
+// done/ while the branch edited the old path (S1640): git marks the old path
+// deleted by them, the base has the done/ copy (MERGE_HEAD) and the copy is in
+// the worktree. A copy that only the worktree holds does not count.
+func (e *Engine) baseMovedSliceJSON(ctx context.Context, dir, oldJSON, doneJSON string) bool {
+	if !e.deletedByThem(ctx, dir, oldJSON) {
+		return false
+	}
+	if _, err := os.Lstat(filepath.Join(dir, doneJSON)); err != nil {
+		return false
+	}
+	_, err := e.gitRead(ctx, dir, "cat-file", "-e", "MERGE_HEAD:"+doneJSON)
+	return err == nil
 }
 
 // deletedBySide reports whether git marks path unmerged as deleted on one
@@ -321,6 +397,63 @@ func (e *Engine) mergeMovedSliceJSON(ctx context.Context, rec runrec.Record, bas
 		return false, err
 	}
 	return true, nil
+}
+
+// mergeSliceJSONIntoDone is the mirror of mergeMovedSliceJSON (S1640): it three-way
+// merges the branch's edit of the old slice JSON into the done/ copy that came
+// in from the base (`git merge-file`, with the merge base as the ancestor).
+// clean is true when it merged without markers: the copy is staged and the old
+// path removed. With conflicts, clean is false and err nil: the markers are in
+// the done/ copy and the old path is gone from the worktree, still unmerged in
+// the index. err is set when the merge could not run.
+func (e *Engine) mergeSliceJSONIntoDone(ctx context.Context, rec runrec.Record, base, oldJSON, doneJSON string) (clean bool, err error) {
+	W := rec.Worktree
+	ancestor, err := e.gitRead(ctx, W, "show", ":1:"+oldJSON)
+	if err != nil {
+		return false, err
+	}
+	branch, err := e.gitRead(ctx, W, "show", ":2:"+oldJSON)
+	if err != nil {
+		return false, err
+	}
+	dir, err := os.MkdirTemp(e.run.Dir(), "merge-")
+	if err != nil {
+		return false, err
+	}
+	defer os.RemoveAll(dir)
+	ancestorFile, branchFile := filepath.Join(dir, "ancestor"), filepath.Join(dir, "branch")
+	if err := os.WriteFile(ancestorFile, []byte(ancestor), 0o600); err != nil {
+		return false, err
+	}
+	if err := os.WriteFile(branchFile, []byte(branch), 0o600); err != nil {
+		return false, err
+	}
+	donePath := filepath.Join(W, doneJSON)
+	_, merr := e.gitWrite(ctx, W, "merge-file", "-L", base, "-L", "merge base", "-L", rec.Branch, donePath, ancestorFile, branchFile)
+	if merr != nil && !hasConflictMarkers(donePath) {
+		return false, merr
+	}
+	if err := os.Remove(filepath.Join(W, oldJSON)); err != nil && !os.IsNotExist(err) {
+		return false, err
+	}
+	if merr != nil {
+		return false, nil
+	}
+	if _, err := e.gitWrite(ctx, W, "add", "--", doneJSON); err != nil {
+		return false, err
+	}
+	if _, err := e.gitWrite(ctx, W, "rm", "-q", "--cached", "--", oldJSON); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// mainMovedConflictReason is movedConflictReason for the base's done/ copy of
+// the item's slice JSON: the branch's edit of the old path is git's stage 2,
+// the base's text is in MERGE_HEAD.
+func mainMovedConflictReason(base, branch, worktree, _, oldJSON, doneJSON string) string {
+	return fmt.Sprintf("merging %s into %s stopped on conflicts in %s; slicer tracking files: both sides changed them; inspect branch with git -C %s show %s; inspect base with git -C %s show %s; keep both changes and remove the markers in %s (no need to git add), then retry; ork commits the merge",
+		base, branch, doneJSON, ShellWord(worktree), ShellWord(":2:"+oldJSON), ShellWord(worktree), ShellWord("MERGE_HEAD:"+doneJSON), worktree)
 }
 
 // movedConflictReason is trackingConflictReason for the branch's done/ copy of

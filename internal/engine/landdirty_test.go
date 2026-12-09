@@ -373,6 +373,37 @@ func TestLandingTrackingCommitLeavesInPlaceDoneEdit(t *testing.T) {
 	}
 }
 
+// S1640: main's checkout moved the item's own slice JSON to done/ by hand (the
+// old path deleted, the done/ copy untracked) while the branch edited the old
+// path. The tracking commit takes the deletion and the done/ copy together, so
+// the merge sees the move and the owner's checkout is left clean.
+func TestLandingTrackingCommitTakesTheItemsDoneCopy(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase(movedOldPath, sliceDoc('a', "old"))
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(env.W, movedOldPath), sliceDoc('a', "branch note"))
+	gitRun(t, env.W, "add", "--", movedOldPath)
+	gitRun(t, env.W, "commit", "-q", "-m", "branch edits the slice JSON")
+	if err := os.MkdirAll(filepath.Join(env.P, ".slicer/slices/done"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(filepath.Join(env.P, movedOldPath), filepath.Join(env.P, movedDonePath)); err != nil {
+		t.Fatal(err)
+	}
+	env.approve()
+	commits := trackingCommits(t, env)
+	if len(commits) != 1 {
+		t.Fatalf("%d tracking commits on main, want 1", len(commits))
+	}
+	want := ".slicer/slices/S04.json\n.slicer/slices/done/S04.json"
+	if got := gitRun(t, env.P, "show", "--name-only", "--no-renames", "--format=", commits[0]); got != want {
+		t.Errorf("the tracking commit holds %q, want %q", got, want)
+	}
+	if got := gitRun(t, env.P, "status", "--porcelain"); got != "" {
+		t.Errorf("main checkout status %q, want clean", got)
+	}
+}
+
 // S254: the landing looks at the main checkout before it merges, and again
 // before the fast-forward. These tests run real git in temp repos (newLandEnv).
 

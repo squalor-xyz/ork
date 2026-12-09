@@ -15171,9 +15171,29 @@
 {"when": "2026-12-09T15:16:10Z", "item": "S1644", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09: spec only pull-before-file in ork now; file", "by": "Jon Robbins"}
 {"when": "2026-12-09T15:16:10Z", "item": "S1646", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09: fold ork tick into ork auto (one loop; a on", "by": "Jon Robbins"}
 {"when": "2026-12-09T15:16:11Z", "item": "S1647", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09: ork runs 'slicer setup-git' itself when a p", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:19:57Z", "item": "S1640", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T16:06:48Z", "item": "S1640", "action": "note", "from": "", "to": "", "note": "The item's own slice JSON deleted by main with no done/ copy", "by": "Jon Robbins"}
+{"when": "2026-12-09T16:06:49Z", "item": "S1640", "action": "status", "from": "started", "to": "done", "note": "The item's own slice JSON deleted by main with no done/ copy now pauses with the modify/delete note naming git rm -q (which also removes the working file), a retry after it lands with the old path off main, and the full suite is green (6878 passed, 0 failed).", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:19:30Z", "item": "S1638", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:39:18Z", "item": "S1638", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T15:47:37Z", "item": "S1638", "action": "note", "from": "", "to": "", "note": "A pending daemon rebuild now holds role starts from the star", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:47:37Z", "item": "S1638", "action": "status", "from": "started", "to": "done", "note": "A pending daemon rebuild now holds role starts from the start of the drain, before the build; new and queued runs queue until the restart, a failed build or the hold-limit release starts the queue, queued runs keep their order, and the guide text matches.", "by": "Jon Robbins"}
 {"when": "2026-12-09T15:20:07Z", "item": "S1621", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-09T15:32:16Z", "item": "S1621", "action": "note", "from": "", "to": "", "note": "The spec check now adds an advisory \"New CLI render fixtures", "by": "Jon Robbins"}
 {"when": "2026-12-09T15:32:17Z", "item": "S1621", "action": "status", "from": "started", "to": "done", "note": "The spec check now adds an advisory \"New CLI render fixtures\" section for a slice whose Implement adds a CLI render fixture missing from the checkout's cliRenderFixtureFiles table while Files lacks internal/engine/clifixtures.go; the wire-method section is unchanged and the full suite is green.", "by": "Jon Robbins"}
 {"when": "2026-12-09T15:37:10Z", "item": "S1617", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-09T16:12:49Z", "item": "S1617", "action": "note", "from": "", "to": "", "note": "done, fix round 1 applied: the spec check owner text is kept", "by": "Jon Robbins"}
 {"when": "2026-12-09T16:12:49Z", "item": "S1617", "action": "status", "from": "started", "to": "done", "note": "done, fix round 1 applied: the spec check owner text is kept as the pass error, finding and adj ask failure reasons follow the spec, docs say cap-deferred slices are taken (adj 1106); 6889 tests pass", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:42:35Z", "item": "S1651", "action": "add", "from": "", "to": "open", "note": "when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found"}
+{"when": "2026-12-09T15:42:35Z", "item": "S1651", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T16:02:45Z", "item": "S1652", "action": "add", "from": "", "to": "open", "note": "flag a CLI render fixture whose line is wider than 80 columns on the approval card"}
+{"when": "2026-12-09T16:02:45Z", "item": "S1652", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T16:04:27Z", "item": "S1653", "action": "add", "from": "", "to": "open", "note": "Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices."}
+{"when": "2026-12-09T16:04:27Z", "item": "S1653", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T16:04:28Z", "item": "S1653", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T16:04:28Z", "item": "S1654", "action": "add", "from": "", "to": "open", "note": "Cover the refill's per-item failure paths"}
+{"when": "2026-12-09T16:04:29Z", "item": "S1654", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T16:04:29Z", "item": "S1654", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-09T16:04:30Z", "item": "S1655", "action": "add", "from": "", "to": "open", "note": "Say why a run is queued while a daemon restart is pending."}
+{"when": "2026-12-09T16:04:30Z", "item": "S1655", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T16:04:31Z", "item": "S1655", "action": "set", "from": "", "to": "", "note": "effort -→1"}

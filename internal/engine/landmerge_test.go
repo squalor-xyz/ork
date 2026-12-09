@@ -611,6 +611,203 @@ func TestLandRetryKeepsAnAbsentSliceJSONWithoutADoneCopy(t *testing.T) {
 	}
 }
 
+// mainMovedSliceJSON is the mirror landing (S1640): the branch edits the old
+// path (branchNote) while the base moves it to done/ (a new text, doneNote).
+// Git reports the old path as deleted by them and the done/ copy as new.
+func mainMovedSliceJSON(t *testing.T, doneNote string) *landEnv {
+	t.Helper()
+	env := newLandEnv(t)
+	env.moveBase(movedOldPath, sliceDoc('a', "old"))
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(env.W, movedOldPath), sliceDoc('a', "branch note"))
+	gitRun(t, env.W, "add", "--", movedOldPath)
+	gitRun(t, env.W, "commit", "-q", "-m", "branch edits the slice JSON")
+	if err := os.Remove(filepath.Join(env.P, movedOldPath)); err != nil {
+		t.Fatal(err)
+	}
+	env.moveBase(movedDonePath, sliceDoc('A', doneNote))
+	return env
+}
+
+func wantMainMovedPause(rec runrec.Record) string {
+	return "merging main into " + rec.Branch + " stopped on conflicts in " + movedDonePath +
+		"; slicer tracking files: both sides changed them; inspect branch with git -C " + ShellWord(rec.Worktree) +
+		" show " + ShellWord(":2:"+movedOldPath) + "; inspect base with git -C " + ShellWord(rec.Worktree) +
+		" show " + ShellWord("MERGE_HEAD:"+movedDonePath) + "; keep both changes and remove the markers in " + rec.Worktree +
+		" (no need to git add), then retry; ork commits the merge"
+}
+
+func TestLandMergesTheBranchEditIntoMainsDoneCopy(t *testing.T) {
+	env := mainMovedSliceJSON(t, "old")
+	env.approve()
+	rec := requireState(t, env.e, runrec.StateCommitted)
+	if rec.LandFixes != 0 {
+		t.Errorf("LandFixes = %d, want 0", rec.LandFixes)
+	}
+	if want := sliceDoc('A', "branch note"); gitRun(t, env.P, "show", "main:"+movedDonePath) != strings.TrimSpace(want) {
+		t.Errorf("done copy on main:\n%s\nwant:\n%s", gitRun(t, env.P, "show", "main:"+movedDonePath), want)
+	}
+	if pathOnMain(env, movedOldPath) {
+		t.Error("the old path is back on main")
+	}
+	// The merge commit itself holds the merged copy, not main's text.
+	merge := gitRun(t, env.P, "log", "--merges", "-1", "--format=%H", "main")
+	if got, want := gitRun(t, env.P, "show", merge+":"+movedDonePath), strings.TrimSpace(sliceDoc('A', "branch note")); got != want {
+		t.Errorf("done copy in the merge commit:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestLandPausesWhenTheBranchAndMainsDoneCopyConflict(t *testing.T) {
+	env := mainMovedSliceJSON(t, "main note")
+	env.approve()
+	rec := requireConflictPause(t, env)
+	if want := wantMainMovedPause(rec); rec.Reason != want {
+		t.Errorf("pause = %q; want %q", rec.Reason, want)
+	}
+	b, err := os.ReadFile(filepath.Join(env.W, movedDonePath))
+	if err != nil || !hasConflictMarkers(filepath.Join(env.W, movedDonePath)) {
+		t.Errorf("the done copy holds no markers: %q %v", b, err)
+	}
+	for _, want := range []string{"branch note", "main note"} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("the done copy lost %q:\n%s", want, b)
+		}
+	}
+	if _, err := os.Lstat(filepath.Join(env.W, movedOldPath)); !os.IsNotExist(err) {
+		t.Errorf("the old path is in the worktree: %v", err)
+	}
+	if got := unmerged(t, env); got != movedOldPath {
+		t.Errorf("unmerged = %q, want the old path", got)
+	}
+	// The owner merges into the done copy; no git rm.
+	const resolved = "{\"merged\":\"by hand\"}"
+	writeFile(t, filepath.Join(env.W, movedDonePath), resolved+"\n")
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	if got := gitRun(t, env.P, "show", "main:"+movedDonePath); got != resolved {
+		t.Errorf("done copy on main = %q; want %q", got, resolved)
+	}
+	if pathOnMain(env, movedOldPath) {
+		t.Error("the old path is back on main")
+	}
+	// The merge commit itself holds the owner's text (the retry staged it).
+	merge := gitRun(t, env.P, "log", "--merges", "-1", "--format=%H", "main")
+	if got := gitRun(t, env.P, "show", merge+":"+movedDonePath); got != resolved {
+		t.Errorf("done copy in the merge commit = %q; want %q", got, resolved)
+	}
+}
+
+// The base moved the file only when its done/ copy comes from the base
+// (MERGE_HEAD); a copy that is just in the worktree does not count (S1640,
+// step 5).
+func TestBaseMovedSliceJSONNeedsTheCopyFromTheBase(t *testing.T) {
+	ctx := context.Background()
+	moved := mainMovedSliceJSON(t, "main note")
+	if out, err := exec.Command("git", "-C", moved.W, "merge", "main").CombinedOutput(); err == nil {
+		t.Fatalf("the merge did not stop: %s", out)
+	}
+	if !moved.e.baseMovedSliceJSON(ctx, moved.W, movedOldPath, movedDonePath) {
+		t.Error("main moved the file, but baseMovedSliceJSON is false")
+	}
+	removed := newLandEnv(t)
+	removed.moveBase(movedOldPath, sliceDoc('a', "old"))
+	gitRun(t, removed.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(removed.W, movedOldPath), sliceDoc('a', "branch note"))
+	gitRun(t, removed.W, "add", "--", movedOldPath)
+	gitRun(t, removed.W, "commit", "-q", "-m", "branch edits the slice JSON")
+	gitRun(t, removed.P, "rm", "-q", movedOldPath)
+	gitRun(t, removed.P, "commit", "-q", "-m", "base removes the old path")
+	if out, err := exec.Command("git", "-C", removed.W, "merge", "main").CombinedOutput(); err == nil {
+		t.Fatalf("the merge did not stop: %s", out)
+	}
+	writeFile(t, filepath.Join(removed.W, movedDonePath), sliceDoc('A', "branch note"))
+	if removed.e.baseMovedSliceJSON(ctx, removed.W, movedOldPath, movedDonePath) {
+		t.Error("main only removed the file, but baseMovedSliceJSON is true")
+	}
+}
+
+func TestLandPauseNamesAModifyDeleteConflict(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("notes.txt", "one\n")
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(env.W, "notes.txt"), "branch\n")
+	gitRun(t, env.W, "add", "--", "notes.txt")
+	gitRun(t, env.W, "commit", "-q", "-m", "branch edits notes")
+	gitRun(t, env.P, "rm", "-q", "notes.txt")
+	gitRun(t, env.P, "commit", "-q", "-m", "base removes notes")
+	env.approve()
+	rec := requireConflictPause(t, env)
+	w := ShellWord(env.W)
+	want := "; notes.txt is a modify/delete conflict and has no markers: keep the deletion with git -C " + w +
+		" rm -q --cached notes.txt, or keep the file with git -C " + w + " add notes.txt, then retry"
+	if !strings.HasSuffix(rec.Reason, want) {
+		t.Errorf("pause = %q; want it to end with %q", rec.Reason, want)
+	}
+	if strings.Contains(rec.Reason, "merge driver") {
+		t.Errorf("pause names a merge driver: %q", rec.Reason)
+	}
+}
+
+// Main deletes the item's own slice JSON and no done/ copy exists (S1640, fix
+// round 1): it is a plain modify/delete, so the pause names the git rm fix and
+// not the markers wording, and a retry after that fix lands.
+func TestLandPausesOnTheItemsSliceJSONDeletedWithNoDoneCopy(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase(movedOldPath, sliceDoc('a', "old"))
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(env.W, movedOldPath), sliceDoc('a', "branch note"))
+	gitRun(t, env.W, "add", "--", movedOldPath)
+	gitRun(t, env.W, "commit", "-q", "-m", "branch edits the slice JSON")
+	gitRun(t, env.P, "rm", "-q", movedOldPath)
+	gitRun(t, env.P, "commit", "-q", "-m", "base removes the slice JSON")
+	env.approve()
+	rec := requireConflictPause(t, env)
+	w := ShellWord(env.W)
+	want := "; " + movedOldPath + " is a modify/delete conflict and has no markers: keep the deletion with git -C " + w +
+		" rm -q " + movedOldPath + ", or keep the file with git -C " + w + " add " + movedOldPath + ", then retry"
+	if !strings.HasSuffix(rec.Reason, want) {
+		t.Errorf("pause = %q; want it to end with %q", rec.Reason, want)
+	}
+	for _, bad := range []string{"remove the markers", ":3:"} {
+		if strings.Contains(rec.Reason, bad) {
+			t.Errorf("pause = %q; want no %q wording", rec.Reason, bad)
+		}
+	}
+	gitRun(t, env.W, "rm", "-q", "--", movedOldPath)
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	if pathOnMain(env, movedOldPath) {
+		t.Error("the old path is back on main")
+	}
+}
+
+// Merge drivers do not apply to a modify/delete (S1640, step 6): with the
+// drivers missing, the pause names the deletion fix and holds no driver note.
+func TestLandModifyDeleteOfASlicerFileHasNoMergeDriverNote(t *testing.T) {
+	const path = ".slicer/render/ROADMAP.md"
+	env := newLandEnv(t)
+	writeFile(t, filepath.Join(env.W, ".slicer", ".gitattributes"), "render/* merge=slicer-generated\n")
+	env.moveBase(path, "one\n")
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(env.W, path), "branch\n")
+	gitRun(t, env.W, "add", "--", path)
+	gitRun(t, env.W, "commit", "-q", "-m", "branch edits the render")
+	gitRun(t, env.P, "rm", "-q", path)
+	gitRun(t, env.P, "commit", "-q", "-m", "base removes the render")
+	env.approve()
+	rec := requireConflictPause(t, env)
+	if !strings.Contains(rec.Reason, path+" is a modify/delete conflict and has no markers") {
+		t.Errorf("pause = %q; want the modify/delete note", rec.Reason)
+	}
+	if strings.Contains(rec.Reason, "merge driver") {
+		t.Errorf("pause names a merge driver: %q", rec.Reason)
+	}
+}
+
 func TestLandMixedTrackingAndCodeConflictPausesAsToday(t *testing.T) {
 	env := trackingConflict(t)
 	writeFile(t, filepath.Join(env.W, "main.go"), "branch\n")

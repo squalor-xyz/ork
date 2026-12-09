@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1651,
+  "next_id": 1656,
   "preamble": "",
   "passes": [
     {
@@ -74379,7 +74379,7 @@
       "id": "S1638",
       "title": "Daemon rebuild goes to the top of the queue: when a restart is needed, start nothing new, let running slots flush, restart, then resume the queue",
       "short_title": "Daemon rebuild goes to the top of the queue: when a restart is needed, start nothing new, let running slots flush, restart, then resume the queue",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74389,6 +74389,20 @@
           "text": "**2026-12-09** — Owner decision 2026-12-09: hold everything while a restart is pending, including the next role of in-flight runs. Running roles flush, the daemon restarts, queued runs resume in their old order.",
           "created_at": "2026-12-09T12:59:59Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b4f6238c-ca39-4015-86c7-b5453d2f1857",
+          "kind": "",
+          "text": "**2026-12-09** — A pending daemon rebuild now holds role starts from the start of the drain, before the build; new and queued runs queue until the restart, a failed build or the hold-limit release starts the queue, queued runs keep their order, and the guide text matches.",
+          "created_at": "2026-12-09T15:47:37Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -74415,7 +74429,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74465,10 +74479,25 @@
       "id": "S1640",
       "title": "Landing: resolve a modify/delete conflict on the slice's own JSON (.slicer/slices/ID.json) instead of pausing",
       "short_title": "Landing: resolve a modify/delete conflict on the slice's own JSON (.slicer/slices/ID.json) instead of pausing",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b902ab3f-9203-445d-ba6e-12c50e8fedfa",
+          "kind": "",
+          "text": "**2026-12-09** — The item's own slice JSON deleted by main with no done/ copy now pauses with the modify/delete note naming git rm -q (which also removes the working file), a retry after it lands with the old path off main, and the full suite is green (6878 passed, 0 failed).",
+          "created_at": "2026-12-09T16:06:48Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -74486,7 +74515,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74855,6 +74884,146 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1651",
+      "title": "when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found",
+      "short_title": "when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1638",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6d2f52c9",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1652",
+      "title": "flag a CLI render fixture whose line is wider than 80 columns on the approval card",
+      "short_title": "flag a CLI render fixture whose line is wider than 80 columns on the approval card",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1617",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-43be5f4d",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1653",
+      "title": "Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices.",
+      "short_title": "Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1617",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-153658-ab97405d-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1654",
+      "title": "Cover the refill's per-item failure paths",
+      "short_title": "Cover the refill's per-item failure paths",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1617",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-153658-ab97405d-later-2",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1655",
+      "title": "Say why a run is queued while a daemon restart is pending.",
+      "short_title": "Say why a run is queued while a daemon restart is pending.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1638",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-151924-72e2ec78-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }

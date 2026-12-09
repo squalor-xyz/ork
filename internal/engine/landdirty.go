@@ -369,6 +369,28 @@ func (e *Engine) checkMainState(ctx context.Context, P, base, B, item string, co
 			tracking = append(tracking, rel)
 		}
 	}
+	// S1640 (*proposed*): the item's own slice JSON deleted in P, with its done/
+	// copy untracked or changed there, is a move by hand. The commit takes the
+	// copy with the deletion, so the merge sees the move and the owner's
+	// checkout is left clean. It is the item's own file, so adj 483 allows it.
+	ownJSON, doneJSON := ".slicer/slices/"+item+".json", ".slicer/slices/done/"+item+".json"
+	if seen[ownJSON] && !seen[doneJSON] {
+		if _, serr := os.Lstat(filepath.Join(P, ownJSON)); os.IsNotExist(serr) {
+			if _, derr := os.Lstat(filepath.Join(P, doneJSON)); derr == nil {
+				dirty, err := e.changedPaths(ctx, P)
+				if err != nil {
+					return false, oneLine("git status: " + err.Error()), false
+				}
+				for _, f := range dirty {
+					if f == prefix+doneJSON {
+						seen[doneJSON] = true
+						tracking = append(tracking, doneJSON)
+						break
+					}
+				}
+			}
+		}
+	}
 	if seen[".slicer/index.json"] {
 		dirty, err := e.changedPaths(ctx, P)
 		if err != nil {
