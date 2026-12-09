@@ -1,0 +1,39 @@
+{
+  "id": "S1658",
+  "title": "flag an implementer report that says a reviewer [fix] was already resolved when the cited lines still hold the text the finding quoted",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-155114-51e8db1b, project slicer-go, item S76:\n\nflag an implementer report that says a reviewer [fix] was already resolved when the cited lines still hold the text the finding quoted\n\nEvidence: implementer-2 and attempt-3 left docs/commands.md:407-408 unchanged even though reviewer-1 asked for that fix"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

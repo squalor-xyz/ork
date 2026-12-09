@@ -15204,3 +15204,5 @@
 {"when": "2026-12-09T16:24:32Z", "item": "S1656", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T16:42:41Z", "item": "S1657", "action": "add", "from": "", "to": "open", "note": "flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns"}
 {"when": "2026-12-09T16:42:41Z", "item": "S1657", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T17:16:08Z", "item": "S1658", "action": "add", "from": "", "to": "open", "note": "flag an implementer report that says a reviewer [fix] was already resolved when the cited lines still hold the text the finding quoted"}
+{"when": "2026-12-09T17:16:09Z", "item": "S1658", "action": "promote", "from": "", "to": "", "note": ""}
