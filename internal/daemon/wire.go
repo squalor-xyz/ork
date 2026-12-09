@@ -563,7 +563,8 @@ func (p SetProjectParams) SetsNothing() bool {
 // budgets are copied into the run record at start, the patterns are used only
 // when a run is planned, the TUI reads the bell at its start (S224, owner
 // 2026-11-11), and wake_commit and file_later are read only by a relay wake
-// (S803; adj 806, decided; S809; adj 808, decided). The ref bundle is not among
+// (S803; adj 806, decided; S809; adj 808, decided) and on an autopilot pass
+// (S1594, proposed). The ref bundle is not among
 // them either: like the budgets, it is copied only when a run starts (S1420;
 // adj 1014). No run reads report_artifact (S1589; adj 1072).
 // Auto-land is among them: a started run reads it at its gate (S331, *proposed*).
@@ -852,6 +853,36 @@ type WakeResult struct {
 	Push     WakeStep `json:"push"`
 	Tracking WakeStep `json:"tracking"`
 	File     WakeStep `json:"file"`
+}
+
+// AutoSetParams is an auto.set call: it puts a registered project on the
+// autopilot allowlist or takes it off (S1594, *proposed*; adj 1069, adj 1070).
+type AutoSetParams struct {
+	Project string `json:"project"`
+	On      bool   `json:"on"`
+}
+
+// AutoStatusResult is the pass interval and every registered project in registry
+// order. Error is the last pass's failure to save the handoff (S1594,
+// *proposed*).
+type AutoStatusResult struct {
+	EveryMinutes int           `json:"every_minutes"`
+	Projects     []AutoProject `json:"projects"`
+	Error        string        `json:"error,omitempty"`
+}
+
+// AutoProject is a project's switch and its last autopilot pass; auto.set
+// returns the switch alone. LastPass is RFC 3339 UTC and is empty before the
+// first pass of this daemon. Tracking and Push are WakeStep states, empty when
+// the wake call failed outright. Error holds the pass's error text (S1594,
+// *proposed*).
+type AutoProject struct {
+	Name     string `json:"name"`
+	On       bool   `json:"on"`
+	LastPass string `json:"last_pass,omitempty"`
+	Tracking string `json:"tracking,omitempty"`
+	Push     string `json:"push,omitempty"`
+	Error    string `json:"error,omitempty"`
 }
 
 // RelayAnswerParams is an explicitly confirmed external ledger answer. Proposed.

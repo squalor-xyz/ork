@@ -244,13 +244,15 @@ Notes on the fields:
   because `Load` uses strict keys.
 
 - `wake_commit` (S803, adj 806, decided) says `ork wait --wake` commits
-  tracking files before the wait and again after it. Absent means off, the
-  same as `push`. A started run does not read it. An older ork refuses the
-  key because `Load` uses strict keys.
+  tracking files before the wait and again after it, and on an autopilot pass
+  (S1594, proposed) the daemon commits them too. Absent means off, the same
+  as `push`. A started run does not read it. An older ork refuses the key
+  because `Load` uses strict keys.
 
 - `file_later` (S809, adj 808, decided) says `ork wait --wake` files every
   open later finding as a slice, through `run.file`, before the wait and
-  again after it. Absent means off, the same as `push` and `wake_commit`.
+  again after it, and on an autopilot pass (S1594, proposed) the daemon files
+  them too. Absent means off, the same as `push` and `wake_commit`.
   A started run does not read it, so it may change while runs are unfinished.
   With it off, the owner files them with `ork file RUN N` or the run pane.
   An older ork refuses the key because `Load` uses strict keys.
@@ -266,6 +268,14 @@ Notes on the fields:
   not in ork's state) and commits it with the landing's tracking commit
   (design.md, Engine). An older ork refuses a registry with `auto_land`
   because `Load` uses strict keys.
+
+- `auto` (*proposed*, S1594; adj 1069, adj 1070) says the project is on the
+  autopilot allowlist: the daemon runs its wake steps every 10 minutes and
+  does not idle-exit. Absent means off. The owner sets it with `ork auto
+  on|off PROJECT` or by editing the file. A started run does not read it, so
+  it may change while runs are unfinished. An older ork refuses a registry
+  with `auto` because `Load` uses strict keys.
+
 - `ui_doc` (*proposed*, S136, owner decision 2026-10-27) is the path of the
   project's UI design doc, relative to the project (the example uses
   `docs/ui.md`). The UI pass's brief names it, so the pass judges the screens

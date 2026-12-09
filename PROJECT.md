@@ -151,16 +151,25 @@ only after the owner approves that section.
 - **No unattended runs.** The owner approves each wave launch and each
   slice's result after the gate. Roles run on their own between those
   checkpoints, on the host, with scoped permissions (`scope.attended`,
-  `launch.sandbox`, `launch.permissions`).
+  `launch.sandbox`, `launch.permissions`). By owner decision 2026-12-08
+  (adj 1068-1071), a project on the autopilot allowlist (`ork auto on`)
+  runs without a session: the daemon lands, commits, pushes and, in later
+  slices, starts and specs work within the caps. It never decides an owner
+  question, which it files in adj and skips. Projects off the allowlist
+  keep the attended rules as written.
 - **No scheduler.** ork does not pick waves on its own. It suggests them,
-  and the owner launches.
+  and the owner launches. The autopilot allowlist above is the one
+  exception (adj 1068-1071): for a project on it, later slices let the
+  daemon start work.
 - **No second copy of project state.** Roadmaps, slices, readiness and
   decisions are always read live.
 - **No reading or writing `.slicer/` or `decisions/` files directly.**
 - **No merges or pushes without approval.** ork commits on slice
   branches, and merges into the base branch or pushes only after the owner
   approves the slice, and pushes only when the project's setting allows it
-  (`landing.in-ork`, #162).
+  (`landing.in-ork`, #162). A project on the autopilot allowlist is the
+  exception to the approval (adj 1068-1071): the daemon lands and pushes for
+  it with no session, and still pushes only when the setting allows it.
 - **Not an LLM.** All model work happens in the launched role sessions.
 - **One workflow kind: the slice relay** (`workflow.model`).
 

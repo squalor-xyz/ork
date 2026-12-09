@@ -1,0 +1,39 @@
+{
+  "id": "S1625",
+  "title": "Update slicer non-goals C05 and C16 for the autopilot allowlist",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-024304-542a61f5 for S1594 (discovered from S1594):\n\nUpdate slicer non-goals C05 and C16 for the autopilot allowlist\nThey still read \"No unattended runs; the owner attends every relay\" and \"No scheduler\", and ork puts them in every brief's Direction section. They contradict adj 1068-1071 and the new PROJECT.md text, so a reviewer of the refill slice could flag it as off-goal.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

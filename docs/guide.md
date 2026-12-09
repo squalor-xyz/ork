@@ -242,8 +242,8 @@ The registry holds optional per-project settings. Change them with
 | `--budget-minutes N` | run-time budget per slice |
 | `--budget-tokens N` | token budget per slice |
 | `--push on\|off` | push the base branch after landing; off by default. This is the existing landing switch (adj 162, `landing.in-ork`) |
-| `--wake-commit on\|off` | commit tracking files on a relay wake (`ork wait --wake`); off by default (S803, adj 806). A started run does not read it, so it may change while runs are unfinished |
-| `--file-later on\|off` | file every open later finding as a slice on a relay wake (`ork wait --wake`), through `run.file`; off by default (S809, adj 808, decided). A started run does not read it, so it may change while runs are unfinished. With it off, the owner files them with `ork file RUN N` or the run pane |
+| `--wake-commit on\|off` | commit tracking files on a relay wake (`ork wait --wake`) and on an autopilot pass (S1594, proposed); off by default (S803, adj 806). A started run does not read it, so it may change while runs are unfinished |
+| `--file-later on\|off` | file every open later finding as a slice on a relay wake (`ork wait --wake`) and on an autopilot pass (S1594, proposed), through `run.file`; off by default (S809, adj 808, decided). A started run does not read it, so it may change while runs are unfinished. With it off, the owner files them with `ork file RUN N` or the run pane |
 | `--auto-land on\|off` | ork approves and lands a run whose gate passes with no open owner finding and a green check, with no `ork approve`; on when unset, `off` is the opt-out (*proposed*, S331, adj 281). Refused while runs are unfinished: a started run reads it at its gate |
 | `--bell on\|off` | the terminal bell for the project's runs and counts; on when unset (*proposed*, S224). Allowed while runs are unfinished; the TUI reads it at start, so restart ork to apply it |
 | `--notify CMD` | *Proposed (S311):* run this executable when a run needs the owner or lands; `--notify ''` clears it. The whole value is one executable name or path, including spaces, with no arguments or implicit shell (adj 358). Allowed while runs are unfinished (adj 279). `ork projects list` and `ork doctor` display it; doctor warns if it cannot resolve to an executable |
@@ -1205,7 +1205,7 @@ over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing
 and one held slice. *Proposed (S1101):* both are built by `ork dashboard` from
 a fixed daemon status, and the `dashboard-help` fixture is
-`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status. To show a phone layout, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures render the static dashboard page and the relay report page as text at 400 px: they drop the columns the phone rules hide, put a `[width 400 px: ...]` line of estimated column widths above each table, flag each cell whose longest word (or whole text, for a nowrap cell) is wider than its column with a `[breaks: ...]` or `[overflows: ...]` line, and end with a count; the widths are an estimate at 6.5 px per character, not a layout.
+`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status. To show a phone layout, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures render the static dashboard page and the relay report page as text at 400 px: they drop the columns the phone rules hide, put a `[width 400 px: ...]` line of estimated column widths above each table, flag each cell whose longest word (or whole text, for a nowrap cell) is wider than its column with a `[breaks: ...]` or `[overflows: ...]` line, and end with a count; the widths are an estimate at 6.5 px per character, not a layout. *Proposed (S1594):* the `auto-status` fixture is `ork auto status` with one project on and one off.
 
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
@@ -1659,6 +1659,20 @@ that fails leaves its field empty, says why, and the snapshot is still
 written. `resume` reads the file and needs no daemon; with `--json` it prints
 `handoff.json`.
 
+### Autopilot (S1594, proposed)
+
+`ork auto on PROJECT` puts a project on the autopilot allowlist and `ork auto
+off PROJECT` takes it off (adj 1069, adj 1070); it is off by default.
+*Proposed (S1594):* every 10 minutes the daemon runs the wake steps for each
+project on the list, as `ork wait --wake` does: it commits tracking files,
+pushes and files later findings only where the project's `wake_commit`, `push`
+and `file_later` settings say so. Then it saves the session handoff. The daemon
+does not idle-exit while a project is on the list, but nothing starts it again
+after a stop: the next `ork` command does. `ork auto status [--json]` shows
+each project's switch, its last pass (time in UTC, tracking and push states and
+any error) and the pass interval. This pass starts no run, writes no spec,
+retries nothing and publishes no page.
+
 ### Web dashboard (S1101, proposed)
 
 `ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
@@ -1705,6 +1719,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork status [--project P] [--summary]
     ork stats [PROJECT] [--since DATE] [--usage | --friction | --score] [--json]
     ork handoff save [--prompt FILE] [--scratch DIR] [--json] | resume [--json]
+    ork auto on|off PROJECT | status [--json]
     ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
     ork show RUN [NAME]
     ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage] [--wake]

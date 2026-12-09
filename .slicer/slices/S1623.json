@@ -1,0 +1,39 @@
+{
+  "id": "S1623",
+  "title": "Show the auto switch in ork projects show",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261209-024304-542a61f5 for S1594 (discovered from S1594):\n\nShow the auto switch in ork projects show\nCONFIRMED by reading. The \"ork (projects.json)\" block lists `push`, `wake_commit`, `file_later` and `auto_land` but not `auto` (`internal/cli/daemoncmds.go:462-476`). An owner who checks a project's settings there cannot see that it is on the autopilot allowlist. Add an `{\"auto\", onOff(p.Auto)}` row after `auto_land`. The file is outside this slice's Files list.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
