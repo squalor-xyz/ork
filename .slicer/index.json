@@ -45982,7 +45982,7 @@
       "id": "S862",
       "title": "Trial the local models in grok-local and codex-local as implementer and compare them with claude-local on the implementer scorecard",
       "short_title": "Local models in other harnesses",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [
         "S855",
@@ -46033,7 +46033,7 @@
         "key": "",
         "pass": "v1.4",
         "group": "",
-        "reason": "",
+        "reason": "Jon 2026-12-08 interactive question: close S862, no code needed.",
         "importance": 3,
         "urgency": 2,
         "effort": 2,
@@ -70441,7 +70441,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8335c7ff-19c9-4689-a1e1-2751e087d36f",
+          "kind": "",
+          "text": "**2026-12-09** — Jon 2026-12-08 confirmed: ork settings set --vendor-out-minutes VENDOR=N, codex 120, others 60 (adj 1043).",
+          "created_at": "2026-12-09T02:46:06Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -70809,7 +70824,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "53b69f8c-36f2-464e-a0ea-a4b599eec0fd",
+          "kind": "",
+          "text": "**2026-12-09** — Jon 2026-12-08: carve only slices above size S (adj launch.local-carve-scope).",
+          "created_at": "2026-12-09T02:46:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -73505,13 +73535,26 @@
       "depends_on": [
         "S1594"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0534d13c-ec1b-4720-b84f-3bec2106f3d5",
+          "kind": "decision",
+          "text": "**2026-12-09** — Jon 2026-12-08: run the steps inside the daemon (launch.autopilot-compose = in-daemon).",
+          "created_at": "2026-12-09T02:46:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -73533,7 +73576,7 @@
       "title": "ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork",
       "short_title": "ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -73567,7 +73610,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "L",
         "flags": [],
         "trees": [],
         "trees_literal": false,

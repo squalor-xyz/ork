@@ -14926,3 +14926,12 @@
 {"when": "2026-12-09T02:38:04Z", "item": "S1620", "action": "add", "from": "", "to": "open", "note": "ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork"}
 {"when": "2026-12-09T02:38:04Z", "item": "S1620", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08: 'create a script to handle most of the hando", "by": "Jon Robbins"}
 {"when": "2026-12-09T02:40:03Z", "item": "S1620", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08: also cut the noise in the snapshot. Skip emp", "by": "Jon Robbins"}
+{"when": "2026-12-09T02:43:02Z", "item": "S1621", "action": "add", "from": "", "to": "open", "note": "when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go"}
+{"when": "2026-12-09T02:43:03Z", "item": "S1621", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T02:46:05Z", "item": "S1619", "action": "decide", "from": "", "to": "", "note": "Jon 2026-12-08: run the steps inside the daemon (launch.auto", "by": "Jon Robbins"}
+{"when": "2026-12-09T02:46:05Z", "item": "S1544", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08: carve only slices above size S (adj launch.l", "by": "Jon Robbins"}
+{"when": "2026-12-09T02:46:06Z", "item": "S1533", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08 confirmed: ork settings set --vendor-out-minu", "by": "Jon Robbins"}
+{"when": "2026-12-09T02:46:06Z", "item": "S862", "action": "retire", "from": "open", "to": "retired", "note": "Jon 2026-12-08 interactive question: close S862, no code needed."}
+{"when": "2026-12-09T02:47:51Z", "item": "S1620", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T02:47:52Z", "item": "S1620", "action": "set", "from": "", "to": "", "note": "size -→L"}
+{"when": "2026-12-09T02:47:57Z", "item": "S1620", "action": "promote", "from": "", "to": "", "note": ""}
