@@ -74204,7 +74204,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d83b81a9-f82b-4a06-ad4e-cc0676995a4e",
+          "kind": "decision",
+          "text": "**2026-12-09** — Owner decision 2026-12-09: hold everything while a restart is pending, including the next role of in-flight runs. Running roles flush, the daemon restarts, queued runs resume in their old order.",
+          "created_at": "2026-12-09T12:59:59Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -74303,7 +74318,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7055f7ef-fb02-4ef6-a77d-dcaf901acd63",
+          "kind": "decision",
+          "text": "**2026-12-09** — Owner decision 2026-12-09: all three. Pause on exit 127 or 'executable file not found' naming the missing tool (no red round); show the daemon PATH or first-command resolution in ork status and ork projects show; an auto-started daemon keeps the environment of the last explicit ork daemon restart.",
+          "created_at": "2026-12-09T12:59:58Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -74331,7 +74361,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d3c1264b-569d-4e9f-a957-d9c4e3f088d2",
+          "kind": "decision",
+          "text": "**2026-12-09** — Owner decision 2026-12-09: run and validate Check rows from the project folder inside the worktree. Only a backtick span at the start of a row, or a whole fenced command, runs; backticks inside prose never run.",
+          "created_at": "2026-12-09T12:59:58Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -74387,7 +74432,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "66cb347e-e350-4702-aeae-1be3dc4a68af",
+          "kind": "decision",
+          "text": "**2026-12-09** — Owner decision 2026-12-09: both. Fast-forward pull before every filing, and detect a clash at push time and renumber the new slice itself, rewriting its links.",
+          "created_at": "2026-12-09T12:59:58Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",

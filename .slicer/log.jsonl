@@ -15093,3 +15093,7 @@
 {"when": "2026-12-09T12:57:26Z", "item": "S1644", "action": "add", "from": "", "to": "open", "note": "Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself"}
 {"when": "2026-12-09T12:57:26Z", "item": "S1644", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T12:57:26Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T12:59:58Z", "item": "S1644", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-09: both. Fast-forward pull before ev", "by": "Jon Robbins"}
+{"when": "2026-12-09T12:59:58Z", "item": "S1641", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-09: all three. Pause on exit 127 or '", "by": "Jon Robbins"}
+{"when": "2026-12-09T12:59:58Z", "item": "S1642", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-09: run and validate Check rows from ", "by": "Jon Robbins"}
+{"when": "2026-12-09T12:59:59Z", "item": "S1638", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-09: hold everything while a restart i", "by": "Jon Robbins"}
