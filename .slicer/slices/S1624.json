@@ -1,0 +1,39 @@
+{
+  "id": "S1624",
+  "title": "Make ork auto status easier to read when a pass failed or the autopilot is off",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261209-024304-542a61f5 for S1594 (discovered from S1594):\n\nMake ork auto status easier to read when a pass failed or the autopilot is off\nCONFIRMED by tracing, at any terminal size.\nA git push rejection with hint lines becomes one long line that the terminal wraps anywhere (`internal/cli/auto.go:88-90`). Put the error on its own indented line, wrapped at 80 columns.\nA filing error prints after `(tracking committed, push ok)` with no step name, because the file state is not shown (`internal/daemon/auto.go:97`). Prefix it with `file: `.\nWhen the last project is switched off, an old handoff error stays on screen until a project is on again and a later save works, or the daemon restarts (`internal/daemon/auto.go:138-147`). Hide or clear it when no project is on.\nAn off project can show a last pass from an earlier day as HH:MM only. Add the date when it is not today.\n`nothing_to_commit` prints raw, while `ork wait --wake` prints \"nothing to commit\" (`internal/cli/wait.go:811`).\nThe slice spec sets the one-line format and the raw states, so these are not defects here.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
