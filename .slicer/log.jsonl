@@ -15097,3 +15097,12 @@
 {"when": "2026-12-09T12:59:58Z", "item": "S1641", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-09: all three. Pause on exit 127 or '", "by": "Jon Robbins"}
 {"when": "2026-12-09T12:59:58Z", "item": "S1642", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-09: run and validate Check rows from ", "by": "Jon Robbins"}
 {"when": "2026-12-09T12:59:59Z", "item": "S1638", "action": "note", "from": "", "to": "", "note": "Owner decision 2026-12-09: hold everything while a restart i", "by": "Jon Robbins"}
+{"when": "2026-12-09T13:02:57Z", "item": "S1645", "action": "add", "from": "", "to": "open", "note": "Daemon rebuild is required only when a landing changes code the daemon runs"}
+{"when": "2026-12-09T13:02:57Z", "item": "S1645", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T13:02:57Z", "item": "S1645", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T13:02:57Z", "item": "S1646", "action": "add", "from": "", "to": "open", "note": "ork tick: one command lands passing runs, pushes main and prints the tick report"}
+{"when": "2026-12-09T13:02:57Z", "item": "S1646", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T13:02:57Z", "item": "S1646", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T13:02:58Z", "item": "S1647", "action": "add", "from": "", "to": "open", "note": "Landing: install slicer merge drivers and render inside the merge step to cut tracking-commit churn"}
+{"when": "2026-12-09T13:02:58Z", "item": "S1647", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T13:02:58Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Why"}
