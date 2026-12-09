@@ -1,0 +1,39 @@
+{
+  "id": "S1665",
+  "title": "Close S1606 as covered once S1620 lands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-190423-f3d7563f for S1620 (discovered from S1620):\n\nClose S1606 as covered once S1620 lands\nThe `handoff-resume` fixture covers S1606's ask: a running run, a paused run with a question block, an unlanded run and a failed read. The spec's Why says this and leaves it to the orchestrator.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

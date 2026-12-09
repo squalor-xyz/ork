@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1665,
+  "next_id": 1666,
   "preamble": "",
   "passes": [
     {
@@ -75348,6 +75348,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1665",
+      "title": "Close S1606 as covered once S1620 lands",
+      "short_title": "Close S1606 as covered once S1620 lands",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1620",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-190423-f3d7563f-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
