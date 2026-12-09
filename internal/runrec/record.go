@@ -594,7 +594,8 @@ type Record struct {
 	Approvals        []Approval               `json:"approvals"`
 	Questions        []Question               `json:"questions"`
 	Findings         []Finding                `json:"findings,omitempty"`
-	ToolFeedback     []ToolFeedback           `json:"tool_feedback,omitempty"` // advisory, at most MaxToolFeedback, in report order (relay v12, adj 325)
+	ToolFeedback     []ToolFeedback           `json:"tool_feedback,omitempty"`  // advisory, at most MaxToolFeedback, in report order (relay v12, adj 325)
+	FilingWarning    string                   `json:"filing_warning,omitempty"` // the last pre-filing pull warning of the run (S1644, adj 1110)
 	Card             *ApprovalCard            `json:"card,omitempty"`
 	Fixes            []OwnerFix               `json:"fixes,omitempty"`
 	Writes           []Write                  `json:"writes"`

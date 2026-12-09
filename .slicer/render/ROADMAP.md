@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1685 items · — 398 · done 909 · retired 378
+1685 items · — 397 · done 910 · retired 378
 
 ## v1.4
 
@@ -636,7 +636,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 582 | [S1640](slices/S1640.md) | Landing: resolve a modify/delete conflict on the slice's own JSON (.slicer/slices/ID.json) instead of pausing | M | 2 |  |  | done |
 | 583 | [S1641](slices/S1641.md) | Checks: exit 127 / executable-not-found pauses as a missing tool instead of burning a red round; show the daemon PATH | L | 2 |  |  | done |
 | 584 | [S1642](slices/S1642.md) | Check rows: run folder and validation folder disagree for projects in a repo subfolder; backticked prose runs as a command | M | 2 |  |  | done |
-| 585 | [S1644](slices/S1644.md) | Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself | M | 2 |  |  | — |
+| 585 | [S1644](slices/S1644.md) | Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself | M | 2 |  |  | done |
 | 586 | [S1645](slices/S1645.md) | Daemon rebuild is required only when a landing changes code the daemon runs |  | 2 |  | Done by S721 (adj 761), which skips the rebuild for inert-only landings. Jon, 2026-12-09: retire as done. Reopen with a landing that rebuilt for inert files. | retired |
 | 587 | [S1646](slices/S1646.md) | ork auto pass: run one autopilot pass now, for the projects on auto or a named one | M | 2 |  |  | done |
 | 588 | [S1647](slices/S1647.md) | Landing: install slicer merge drivers and render inside the merge step to cut tracking-commit churn | M | 2 |  |  | — |

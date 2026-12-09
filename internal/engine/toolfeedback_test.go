@@ -814,6 +814,31 @@ const (
 	tfFeature  = "tool feedback: 1. reviewer | tool: slicer | kind: feature | proposal: Print the run id on start | evidence: had to run ork status"
 )
 
+// Implement step 5 (S1644, adj 1110): a failed pull before the run-end filing
+// is kept on the run record as filing_warning, and the entry is filed anyway.
+func TestToolFeedbackRunEndKeepsThePullWarning(t *testing.T) {
+	slicerPath := filepath.Join(t.TempDir(), "slicer")
+	h, e := toolFeedbackRun(t, slicerPath, func(o *harnessOpts) {
+		fileRoutes("S130")(o)
+		o.routes = append(o.routes,
+			clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", slicerPath}, Stdout: `[]`},
+			clitest.Route{Tool: "git", Args: []string{"-C", slicerPath, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"},
+			clitest.Route{Tool: "git", Args: []string{"-C", slicerPath, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"}, Stdout: "origin/main\n"},
+			clitest.Route{Tool: "git", Args: []string{"-C", slicerPath, "pull", "--ff-only"}, Exit: 128, Stderr: "fatal: Not possible to fast-forward, aborting.\n"},
+		)
+	}, tfFriction)
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if !strings.HasPrefix(rec.FilingWarning, "pull before filing: ") || strings.Contains(rec.FilingWarning, "\n") {
+		t.Errorf("FilingWarning = %q", rec.FilingWarning)
+	}
+	if len(rec.ToolFeedback) != 1 || rec.ToolFeedback[0].Filed != "S130" {
+		t.Errorf("the failed pull stopped the filing: %+v", rec.ToolFeedback)
+	}
+	if n := len(h.calls("git", "-C", slicerPath, "pull")); n != 1 {
+		t.Errorf("pull calls = %d, want 1", n)
+	}
+}
+
 func TestToolFeedbackFrictionIsFiledInTheToolsProject(t *testing.T) {
 	slicerPath := filepath.Join(t.TempDir(), "slicer")
 	h, e := toolFeedbackRun(t, slicerPath, func(o *harnessOpts) {

@@ -309,6 +309,7 @@ func FileSliver(ctx context.Context, d Deps, proj registry.Project, parent strin
 	identity, _ := json.Marshal([]any{proj.Path, parent, index, title, sl.Files})
 	sum := sha256.Sum256(identity)
 	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	PullBeforeFiling(ctx, d, proj.Path) // S1644, adj 1110: the filing goes on whatever it returns
 	added, err := d.Slicer.AddItem(ctx, w, proj.Path, slicercli.AddSpec{Title: title, Parent: parent, Key: fmt.Sprintf("ork-sliver-%x", sum[:8]), Size: "S", Effort: 1})
 	if err != nil {
 		return "", fmt.Errorf("slicer add: %w", err)

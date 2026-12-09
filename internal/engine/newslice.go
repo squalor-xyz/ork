@@ -75,6 +75,7 @@ func FileNewSlice(ctx context.Context, d Deps, cfg NewSliceConfig) (id string, e
 		why += "\n\nDiscovered from " + cfg.From + "."
 	}
 	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	PullBeforeFiling(ctx, d, cfg.Project.Path) // S1644, adj 1110: the filing goes on whatever it returns
 	added, err := d.Slicer.AddItem(ctx, w, cfg.Project.Path, slicercli.AddSpec{Title: title, DiscoveredFrom: cfg.From, Key: key, Size: cfg.Size, Importance: cfg.Importance, Urgency: cfg.Urgency, Effort: cfg.Effort})
 	if err != nil {
 		return "", false, fmt.Errorf("slicer add: %w", err)

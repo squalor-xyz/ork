@@ -618,6 +618,7 @@ chain started with `--review-each-sliver` also sets `review_each_sliver`
   "tool_feedback": [{"role": "reviewer", "tool": "slicer", "kind": "friction", "proposal": "...", "evidence": "...",
                      "key": "tool-feedback-slicer-1a2b3c4d", "filed": "S12", "filed_at": "...", "file_error": "...", "asked": 12, "near": ["S419"]}],
   "findings": [{"kind": "later", "role": "reviewer", "round": 1, "title": "Add a --json flag", "text": "...", "at": "...", "filed": "S130", "filed_at": "..."}],
+  "filing_warning": "pull before filing: ...",
   "card": {"round": 1, "verdict": "PASS", "passed": 12, "failed": 0, "diff_stat": " a.go | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
            "untracked": ["b.go"], "human_checks": [{"text": "...", "state": "ticked"}],
            "ui_round": 1, "renders": [{"name": "launch-80x24.txt", "size": 1210}]},
@@ -960,6 +961,12 @@ ork that does not know `scores`, `answer`, `answered_at` or `ledger_question`
 refuses a `run.json` containing them because `Store.Open` uses strict keys.
 Landed, dismissed and superseded runs retain their findings for the run pane,
 but those findings no longer contribute to Needs you or status counts.
+
+`filing_warning` (omitted when empty; *proposed*, S1644, adj 1110, decided) is
+the last warning of a pull before filing in this run: before ork files a slice
+it runs `git pull --ff-only` in the main checkout, and a failed pull, or one
+skipped during a landing, leaves a one-line warning here. The filing goes on.
+
 `card` (omitted until the gate first passes; *proposed*, S118) is the approval
 card, built each time the gate passes: the gate's `verdict` and test counts
 (`passed`, `failed`, from its `Tests:` line), `diff_stat` (the output of `git
