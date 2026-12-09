@@ -1,0 +1,39 @@
+{
+  "id": "S1640",
+  "title": "Landing: resolve a modify/delete conflict on the slice's own JSON (.slicer/slices/ID.json) instead of pausing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Reported by Jon from another PC, project prism (registered in a subfolder of a repo, auto_land on). On two landings (S70, S65) the 'Tracking edits on main before landing' commit deleted .slicer/slices/ID.json while done/ID.json was untracked on main. Merging main into the slice branch then stopped with UD (modify/delete) on that file. ork paused with the content-conflict message ('keep both changes and remove the markers'), but a modify/delete has no markers. Deleting the file and ork retry paused again (path still unmerged in the index). What worked: git -C WORKTREE rm -q --cached PATH; ork retry RUN. Spec: when the unmerged path is the slice's own tracking JSON and main's done/ID.json holds the branch's content, resolve in favor of the deletion automatically (or move the file on the branch before merging main). Also make the pause message cover modify/delete and say to stage the deletion with git rm --cached. One case (S70) showed the branch copy behind main's done copy on the Files section; cause not found. The missing merge drivers warning (slicer setup-git) does not apply to modify/delete."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -15077,3 +15077,15 @@
 {"when": "2026-12-09T12:43:45Z", "item": "S1639", "action": "add", "from": "", "to": "open", "note": "mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay"}
 {"when": "2026-12-09T12:43:45Z", "item": "S1639", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T12:43:46Z", "item": "S1639", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1636", "by": "Jon Robbins"}
+{"when": "2026-12-09T12:50:05Z", "item": "S1640", "action": "add", "from": "", "to": "open", "note": "Landing: resolve a modify/delete conflict on the slice's own JSON (.slicer/slices/ID.json) instead of pausing"}
+{"when": "2026-12-09T12:50:05Z", "item": "S1640", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:50:05Z", "item": "S1640", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T12:50:05Z", "item": "S1641", "action": "add", "from": "", "to": "open", "note": "Checks: exit 127 / executable-not-found pauses as a missing tool instead of burning a red round; show the daemon PATH"}
+{"when": "2026-12-09T12:50:05Z", "item": "S1641", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:50:05Z", "item": "S1641", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T12:50:06Z", "item": "S1642", "action": "add", "from": "", "to": "open", "note": "Check rows: run folder and validation folder disagree for projects in a repo subfolder; backticked prose runs as a command"}
+{"when": "2026-12-09T12:50:06Z", "item": "S1642", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:50:06Z", "item": "S1642", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T12:50:10Z", "item": "S1640", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-09T12:50:11Z", "item": "S1641", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-09T12:50:11Z", "item": "S1642", "action": "set", "from": "", "to": "", "note": "effort -→2"}
