@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1663,
+  "next_id": 1664,
   "preamble": "",
   "passes": [
     {
@@ -75258,6 +75258,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-98128b5a",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1663",
+      "title": "The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones",
+      "short_title": "The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1620",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1db6ac98",
         "pass": "v1.4",
         "group": "",
         "reason": "",

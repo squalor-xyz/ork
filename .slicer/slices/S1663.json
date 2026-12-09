@@ -1,0 +1,39 @@
+{
+  "id": "S1663",
+  "title": "The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-190423-f3d7563f, project ork, item S1620:\n\nThe brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones\n\nEvidence: go test -run TestRenderCLIViews ./internal/cli -renders DIR -render-print exited 1 with \"flag provided but not defined: -render-print\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

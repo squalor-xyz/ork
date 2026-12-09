@@ -15221,3 +15221,5 @@
 {"when": "2026-12-09T18:56:02Z", "item": "S1661", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T19:26:22Z", "item": "S1662", "action": "add", "from": "", "to": "open", "note": "let a role read its own earlier report path, so a re-run can edit it instead of rebuilding it"}
 {"when": "2026-12-09T19:26:23Z", "item": "S1662", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T19:34:39Z", "item": "S1663", "action": "add", "from": "", "to": "open", "note": "The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones"}
+{"when": "2026-12-09T19:34:39Z", "item": "S1663", "action": "promote", "from": "", "to": "", "note": ""}
