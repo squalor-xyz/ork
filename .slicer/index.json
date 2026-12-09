@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1681,
+  "next_id": 1682,
   "preamble": "",
   "passes": [
     {
@@ -75906,6 +75906,34 @@
         "parent": "",
         "cites": [],
         "key": "ork-20261209-221711-e62858aa-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1681",
+      "title": "the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production",
+      "short_title": "the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1646",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7348da22",
         "pass": "v1.4",
         "group": "",
         "reason": "",

@@ -15341,3 +15341,5 @@
 {"when": "2026-12-09T22:32:45Z", "item": "S1679", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T22:34:41Z", "item": "S1680", "action": "add", "from": "", "to": "open", "note": "Say on screen that a pass ran, and which project it was for."}
 {"when": "2026-12-09T22:34:41Z", "item": "S1680", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T22:38:47Z", "item": "S1681", "action": "add", "from": "", "to": "open", "note": "the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production"}
+{"when": "2026-12-09T22:38:48Z", "item": "S1681", "action": "promote", "from": "", "to": "", "note": ""}
