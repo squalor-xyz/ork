@@ -385,11 +385,11 @@ func shapeFindingText(findings []string) string {
 
 // pendingSection is what a resumed round tells its role about why it runs
 // again. The owner's note, when a retry carried one, follows (S256, *proposed*).
-func pendingSection(p *runrec.Pending) []BriefSection {
+func pendingSection(p *runrec.Pending, othersAnswered bool) []BriefSection {
 	if p == nil {
 		return nil
 	}
-	sections := pendingKindSection(p)
+	sections := pendingKindSection(p, othersAnswered)
 	if note := strings.TrimSpace(p.Note); note != "" {
 		sections = append(sections, BriefSection{Title: "Owner note", Body: note})
 	}
@@ -413,10 +413,15 @@ func reportAsksOwner(text string) bool {
 
 // shapeRetryBrief is the brief of a shape retry. asked is true when the
 // refused report asked the owner: the role then keeps its question (S287,
-// *proposed*).
-func shapeRetryBrief(reason string, asked bool) string {
+// *proposed*). othersAnswered is true when the brief also lists the answers the
+// owner gave other roles: the role then keeps its question only when no listed
+// answer settles it (S1562, *proposed*).
+func shapeRetryBrief(reason string, asked, othersAnswered bool) string {
 	body := "ork checked your last report and refused it: " + reason + "\n\nWrite the report again so that it has the shape the prompt asks for, and exit."
-	if asked {
+	switch {
+	case asked && othersAnswered:
+		body += "\n\nKeep your owner question unless an answer under \"Answers the owner gave other roles\" settles it; then follow that answer, drop the question, and fix only the shape."
+	case asked:
 		body += "\n\nKeep your owner question as it was; fix only the shape."
 	}
 	return body
@@ -437,7 +442,7 @@ func ownerAnswerTitle(p *runrec.Pending) string {
 	return "Owner answer (" + p.Key + ")"
 }
 
-func pendingKindSection(p *runrec.Pending) []BriefSection {
+func pendingKindSection(p *runrec.Pending, othersAnswered bool) []BriefSection {
 	if p.Answer != "" {
 		return []BriefSection{{Title: ownerAnswerTitle(p), Body: fmt.Sprintf("Your report asked the owner:\n\n%s\n\nThe owner answered:\n\n%s", p.Question, p.Answer)}}
 	}
@@ -450,7 +455,7 @@ func pendingKindSection(p *runrec.Pending) []BriefSection {
 		if reason == "" {
 			reason = p.Reason
 		}
-		body := shapeRetryBrief(reason, p.Asked)
+		body := shapeRetryBrief(reason, p.Asked, othersAnswered)
 		if p.ShapeFinding != "" {
 			// The role may not resume its session, and then sees only this.
 			fence := fenceFor(p.ShapeFinding)
@@ -837,6 +842,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if r.role == RoleImplementer && slices.ContainsFunc(rec.Roles, r.is) {
 		sections = retriedFirstRound(rec.Item, sliceStatus(sliceJSON), sections)
 	}
+	// S1562, *proposed*: a shape retry that keeps its question yields to an
+	// answer the owner gave another role, which the brief lists.
+	othersAnswered := otherAnswersSection(rec.Questions, r.role) != nil
 	in := BriefInput{
 		Role: r.role, SliceID: rec.Item, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
 		SliceJSON: string(sliceJSON), SliceDone: sliceStatusDone(sliceJSON), EnvLines: e.proj.EnvironmentLines,
@@ -849,7 +857,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		UIPassSkills: e.proj.UIPassSkills,
 		Finish:       r.finish,
 		Lead:         r.lead,
-		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend)...), sections...),
+		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend, othersAnswered)...), sections...),
 	}
 	if refsDir != "" {
 		in.RefsDir, in.RefFiles = refsDir, refFiles

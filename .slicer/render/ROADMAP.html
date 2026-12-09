@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1648 items · — 383 · done 888 · retired 377</p>
+<p class="summary">1648 items · — 382 · done 889 · retired 377</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -559,7 +559,7 @@
 <tr class="retired"><td>505</td><td>S1559</td><td>check that every test named in the slice&#x27;s Failing tests section exists in the tree before review</td><td></td><td>-</td><td></td><td>duplicate of S1561 (Failing tests names must exist before review) · discovered from S1502</td><td class="status">retired</td></tr>
 <tr class="retired"><td>506</td><td>S1560</td><td>Before starting a reviewer, stop the round when the worktree has no diff against the base and the slice lists files to change</td><td></td><td>-</td><td></td><td>duplicate of S1452 (done): empty-diff rounds already skip review · discovered from S1506</td><td class="status">retired</td></tr>
 <tr class="open"><td>507</td><td>S1561</td><td>Fail the round check when a test named in the slice&#x27;s Failing tests section does not exist in the tree</td><td>M</td><td>-</td><td></td><td>discovered from S1506</td><td class="status">—</td></tr>
-<tr class="open"><td>508</td><td>S1562</td><td>In a report-shape retry, leave out &quot;Keep your owner question as it was&quot; when the owner has already answered that question for another role</td><td>S</td><td>-</td><td></td><td>discovered from S1506</td><td class="status">—</td></tr>
+<tr class="done"><td>508</td><td>S1562</td><td>In a report-shape retry, leave out &quot;Keep your owner question as it was&quot; when the owner has already answered that question for another role</td><td>S</td><td>-</td><td></td><td>discovered from S1506</td><td class="status">done</td></tr>
 <tr class="done"><td>509</td><td>S1563</td><td>Count only ended spec-check runs as failed on the relay report</td><td>S</td><td>1</td><td></td><td>discovered from S1506</td><td class="status">done</td></tr>
 <tr class="open"><td>510</td><td>S1564</td><td>leave a quoted check command out of the role allow list, and tell roles to run its parts separately</td><td>M</td><td>-</td><td></td><td>discovered from S1505</td><td class="status">—</td></tr>
 <tr class="open"><td>511</td><td>S1565</td><td>make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, or tell the UI brief to use dashboard-static and dashboard-text</td><td></td><td>-</td><td></td><td>discovered from S1505</td><td class="status">—</td></tr>
