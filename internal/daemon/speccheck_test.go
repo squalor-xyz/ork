@@ -663,6 +663,26 @@ func TestSpecCheckAppendsAProposedFindingAfterCheckWarnings(t *testing.T) {
 	}
 }
 
+func TestSpecCheckFlagsABareOrkCheckLine(t *testing.T) {
+	rig := proposedUntilRig(t, true)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(proj.Path, "cmd", "ork"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeImplementSlice(t, rig, "S1", "", "- `ork status`")
+	held := rig.item(rig.check(t, "S1"), "S1")
+	want := `Check entry "ork status": it runs the installed ork, not this slice's build; write "go -C DIR run ./cmd/ork ARGS" with DIR the worktree`
+	if held.Ready || len(held.Questions) != 0 || !reflect.DeepEqual(held.Findings, []string{want}) {
+		t.Fatalf("findings %+v, ready %t", held.Findings, held.Ready)
+	}
+	if len(rig.requests()) != 0 {
+		t.Fatal("spec-check role ran")
+	}
+}
+
 func TestSpecCheckSkipsProposedUntilWhenTheProjectHasNoAdj(t *testing.T) {
 	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
 	rig := proposedUntilRig(t, false)

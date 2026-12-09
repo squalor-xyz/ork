@@ -72211,10 +72211,25 @@
       "id": "S1582",
       "title": "at spec check, flag a Check command that starts with bare ork in ork's own repo, since it runs the installed binary and cannot see the slice's change",
       "short_title": "at spec check, flag a Check command that starts with bare ork in ork's own repo, since it runs the installed binary and cannot see the slice's change",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d1aa4144-3919-455b-bc2c-ab8a8f4feb2d",
+          "kind": "",
+          "text": "**2026-12-09** — The spec check now flags each Check entry whose first word (after NAME=value words) is bare ork, in a checkout with cmd/ork, and the slice comes back not Ready; go -C DIR run ./cmd/ork lines and checkouts without cmd/ork get no finding.",
+          "created_at": "2026-12-09T14:38:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -72232,7 +72247,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

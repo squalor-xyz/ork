@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1649 items · — 381 · done 891 · retired 377
+1649 items · — 380 · done 892 · retired 377
 
 ## v1.4
 
@@ -579,7 +579,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 525 | [S1579](slices/S1579.md) | let `ork api outline` read .html and .js files, or name the supported types in the error for them |  | - |  | discovered from S1549 | — |
 | 526 | [S1580](slices/S1580.md) | when a slice changes `internal/codemap` or `internal/cli`, flag a Check line that runs a bare `ork` command and suggest `go -C DIR run ./cmd/ork` |  | - |  | duplicate of S1582 (bare ork Check line flag at spec check) · discovered from S1538 | retired |
 | 527 | [S1581](slices/S1581.md) | keep GOMODCACHE, GOCACHE and the toolchain pointed at the real caches in the allowed `HOME=... go run` form |  | - |  | discovered from S1538 | — |
-| 528 | [S1582](slices/S1582.md) | at spec check, flag a Check command that starts with bare ork in ork's own repo, since it runs the installed binary and cannot see the slice's change | S | - |  | discovered from S1538 | — |
+| 528 | [S1582](slices/S1582.md) | at spec check, flag a Check command that starts with bare ork in ork's own repo, since it runs the installed binary and cannot see the slice's change | S | - |  | discovered from S1538 | done |
 | 529 | [S1583](slices/S1583.md) | drop the joined project check command from the allowed forms or make it pass the permission check |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1538 | retired |
 | 530 | [S1584](slices/S1584.md) | list the round check in the brief as separate commands, or allow its quoted substitution |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1537 | retired |
 | 531 | [S1585](slices/S1585.md) | Session handoff snapshot: ork handoff save and resume | M | - |  |  | done |

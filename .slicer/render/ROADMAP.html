@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1649 items · — 381 · done 891 · retired 377</p>
+<p class="summary">1649 items · — 380 · done 892 · retired 377</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -579,7 +579,7 @@
 <tr class="open"><td>525</td><td>S1579</td><td>let `ork api outline` read .html and .js files, or name the supported types in the error for them</td><td></td><td>-</td><td></td><td>discovered from S1549</td><td class="status">—</td></tr>
 <tr class="retired"><td>526</td><td>S1580</td><td>when a slice changes `internal/codemap` or `internal/cli`, flag a Check line that runs a bare `ork` command and suggest `go -C DIR run ./cmd/ork`</td><td></td><td>-</td><td></td><td>duplicate of S1582 (bare ork Check line flag at spec check) · discovered from S1538</td><td class="status">retired</td></tr>
 <tr class="open"><td>527</td><td>S1581</td><td>keep GOMODCACHE, GOCACHE and the toolchain pointed at the real caches in the allowed `HOME=... go run` form</td><td></td><td>-</td><td></td><td>discovered from S1538</td><td class="status">—</td></tr>
-<tr class="open"><td>528</td><td>S1582</td><td>at spec check, flag a Check command that starts with bare ork in ork&#x27;s own repo, since it runs the installed binary and cannot see the slice&#x27;s change</td><td>S</td><td>-</td><td></td><td>discovered from S1538</td><td class="status">—</td></tr>
+<tr class="done"><td>528</td><td>S1582</td><td>at spec check, flag a Check command that starts with bare ork in ork&#x27;s own repo, since it runs the installed binary and cannot see the slice&#x27;s change</td><td>S</td><td>-</td><td></td><td>discovered from S1538</td><td class="status">done</td></tr>
 <tr class="retired"><td>529</td><td>S1583</td><td>drop the joined project check command from the allowed forms or make it pass the permission check</td><td></td><td>-</td><td></td><td>duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1538</td><td class="status">retired</td></tr>
 <tr class="retired"><td>530</td><td>S1584</td><td>list the round check in the brief as separate commands, or allow its quoted substitution</td><td></td><td>-</td><td></td><td>duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1537</td><td class="status">retired</td></tr>
 <tr class="done"><td>531</td><td>S1585</td><td>Session handoff snapshot: ork handoff save and resume</td><td>M</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
