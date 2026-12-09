@@ -15223,3 +15223,9 @@
 {"when": "2026-12-09T19:57:55Z", "item": "S1620", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S1620):", "by": "Jon Robbins"}
 {"when": "2026-12-09T19:57:56Z", "item": "S1620", "action": "note", "from": "", "to": "", "note": "ork handoff note add, list and done keep per-project session", "by": "Jon Robbins"}
 {"when": "2026-12-09T19:57:56Z", "item": "S1620", "action": "status", "from": "started", "to": "done", "note": "ork handoff note add, list and done keep per-project session notes in notes.json, and each handoff save shows the 10 newest notes, the linked adj ask under a held slice, no empty subsections and an idle: line; the architect round 2 report has no change-now finding, so this round changed nothing and the full suite is green.", "by": "Jon Robbins"}
+{"when": "2026-12-09T19:26:22Z", "item": "S1662", "action": "add", "from": "", "to": "open", "note": "let a role read its own earlier report path, so a re-run can edit it instead of rebuilding it"}
+{"when": "2026-12-09T19:26:23Z", "item": "S1662", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T19:34:39Z", "item": "S1663", "action": "add", "from": "", "to": "open", "note": "The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones"}
+{"when": "2026-12-09T19:34:39Z", "item": "S1663", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T19:46:09Z", "item": "S1664", "action": "add", "from": "", "to": "open", "note": "flag a spec Check line that runs `go test -run TestRenderCLIViews` with no -renders flag, since that test returns at once and proves nothing; name the TestRenderReportFixtures subtest instead"}
+{"when": "2026-12-09T19:46:10Z", "item": "S1664", "action": "promote", "from": "", "to": "", "note": ""}

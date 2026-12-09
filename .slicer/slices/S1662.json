@@ -1,0 +1,39 @@
+{
+  "id": "S1662",
+  "title": "let a role read its own earlier report path, so a re-run can edit it instead of rebuilding it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261209-190423-f3d7563f, project ork, item S1620:\n\nlet a role read its own earlier report path, so a re-run can edit it instead of rebuilding it\n\nEvidence: the Read hook refused the previous report path in the run directory when the report shape was refused."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
