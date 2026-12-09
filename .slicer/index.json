@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1643,
+  "next_id": 1644,
   "preamble": "",
   "passes": [
     {
@@ -74349,6 +74349,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1643",
+      "title": "leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix",
+      "short_title": "leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c1b7aa25",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

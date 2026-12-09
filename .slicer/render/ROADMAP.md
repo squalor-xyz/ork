@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1642 items · — 380 · done 885 · retired 377
+1643 items · — 381 · done 885 · retired 377
 
 ## v1.4
 
@@ -1733,9 +1733,10 @@ v1.2
 | 1639 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | — |
 | 1640 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay |  | - |  |  | — |
 | 1641 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit |  | - |  |  | — |
+| 1642 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix |  | - |  |  | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 1642 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 1643 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |

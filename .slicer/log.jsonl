@@ -15089,3 +15089,4 @@
 {"when": "2026-12-09T12:50:10Z", "item": "S1640", "action": "set", "from": "", "to": "", "note": "effort -→2"}
 {"when": "2026-12-09T12:50:11Z", "item": "S1641", "action": "set", "from": "", "to": "", "note": "effort -→2"}
 {"when": "2026-12-09T12:50:11Z", "item": "S1642", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-09T12:52:32Z", "item": "S1643", "action": "add", "from": "", "to": "open", "note": "leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix"}
