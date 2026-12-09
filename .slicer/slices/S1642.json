@@ -1,0 +1,39 @@
+{
+  "id": "S1642",
+  "title": "Check rows: run folder and validation folder disagree for projects in a repo subfolder; backticked prose runs as a command",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Reported by Jon from another PC, project prism (a subfolder of a bigger repo; worktrees are full-repo checkouts). ork runs slice Check rows from the worktree root (the repo root), so 'dotnet build Prism.slnx' failed with MSB1009. When ork run starts a slice it validates the rows' path arguments against the project folder, so the repo-relative form was refused with 'path argument ... does not exist in the worktree'. No single path passes both. Workaround: the dotnet rows were dropped from S66-S69, S71, S72 since the project check already runs them. Second problem: any backticked text in a row runs as a command; in S65 a backticked test name in a 'Mutation:' row failed with exec: executable file not found; the backticks were removed. Spec: run and validate rows from the same folder (the project folder inside the worktree), and decide how prose backticks in a row are told from commands (owner design call)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1647",
+  "title": "Landing: install slicer merge drivers and render inside the merge step to cut tracking-commit churn",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner-approved idea 2026-12-09. Evidence: each landing produces Tracking edits on main before landing, Merge main into SID, and Render after merging main (for example S1551: b3a95b269, b943ccb6b, 083ed4943). The prism PC's ork run warns merge drivers missing: slicer-generated, slicer-index, slicer-relay-roles (fix: the lines slicer setup-git prints). Spec: have ork check and install the drivers (or tell the owner once), and run slicer render inside the merge step so the separate render commit goes away. Not yet checked against the code. Per adj and slicer boundaries, check first that slicer does not already provide this (slicer --root ../slicer find TEXT). Related: S1640 (modify/delete conflict, which merge drivers do not handle)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

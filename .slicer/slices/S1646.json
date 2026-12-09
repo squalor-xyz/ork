@@ -1,0 +1,39 @@
+{
+  "id": "S1646",
+  "title": "ork tick: one command lands passing runs, pushes main and prints the tick report",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner-approved idea 2026-12-09, from the deterministic-by-code rule. The wave tick is deterministic: ork status, land passing runs, push main, restart a stale idle daemon, refill from ork wave suggest within the real slot caps, refresh the dashboard, print a 3-line report. Today an outer model session does it by hand, and its prompt carries stale caps (it said cap 2 when the settings said global 3, ork 3). Spec: an ork command that does these steps from settings, not from a prompt. Open for the spec (owner design calls): which steps are in the first cut, how it differs from auto mode (ork auto on is still the owner's call), and what stays with the owner (architectural questions, vendor outages)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
