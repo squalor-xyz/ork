@@ -60,6 +60,7 @@ type fakeClock struct {
 
 type fakeTimer struct {
 	c       *fakeClock
+	d       time.Duration
 	at      time.Duration
 	f       func()
 	stopped bool
@@ -69,7 +70,7 @@ type fakeTimer struct {
 func (c *fakeClock) AfterFunc(d time.Duration, f func()) Timer {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	t := &fakeTimer{c: c, at: c.now + d, f: f}
+	t := &fakeTimer{c: c, d: d, at: c.now + d, f: f}
 	c.timers = append(c.timers, t)
 	return t
 }
@@ -92,6 +93,20 @@ func (c *fakeClock) Pending() int {
 	n := 0
 	for _, t := range c.timers {
 		if !t.stopped && !t.fired {
+			n++
+		}
+	}
+	return n
+}
+
+// idlePending is Pending without the autopilot pass timer, which a running
+// daemon also holds.
+func (c *fakeClock) idlePending() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n := 0
+	for _, t := range c.timers {
+		if !t.stopped && !t.fired && t.d != autoPassEvery {
 			n++
 		}
 	}
@@ -459,7 +474,7 @@ func TestConnectedClientHoldsOffIdleAndResetsTheTimer(t *testing.T) {
 	if _, err := c.Projects(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	waitFor(t, "idle timer stopped while connected", func() bool { return e.clock.Pending() == 0 })
+	waitFor(t, "idle timer stopped while connected", func() bool { return e.clock.idlePending() == 0 })
 
 	e.clock.Advance(time.Hour)
 	r.stays(t, "daemon exited with a client connected")
@@ -468,7 +483,7 @@ func TestConnectedClientHoldsOffIdleAndResetsTheTimer(t *testing.T) {
 	}
 
 	c.Close()
-	waitFor(t, "idle timer restarted on disconnect", func() bool { return e.clock.Pending() == 1 })
+	waitFor(t, "idle timer restarted on disconnect", func() bool { return e.clock.idlePending() == 1 })
 	e.clock.Advance(59 * time.Second) // the 50 s before the client do not count
 	r.stays(t, "daemon exited before a full idle period after the last client left")
 	e.clock.Advance(time.Second)
@@ -487,7 +502,7 @@ func TestAStaleTimerDoesNotEndTheIdlePeriodEarly(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.Close()
-	waitFor(t, "second idle timer armed", func() bool { return e.clock.Pending() == 2 })
+	waitFor(t, "second idle timer armed", func() bool { return e.clock.idlePending() == 2 })
 
 	e.clock.Advance(30 * time.Second) // 60 s: the stale timer fires, 30 s after the client left
 	time.Sleep(100 * time.Millisecond)
@@ -520,7 +535,7 @@ func TestRunningWaveHoldsOffIdle(t *testing.T) {
 		t.Fatalf("daemon exited while a wave runs: %v", err)
 	case <-time.After(100 * time.Millisecond):
 	}
-	waitFor(t, "idle timer re-armed", func() bool { return e.clock.Pending() == 1 })
+	waitFor(t, "idle timer re-armed", func() bool { return e.clock.idlePending() == 1 })
 	mu.Lock()
 	wave = false
 	mu.Unlock()

@@ -140,7 +140,7 @@ type rebuildState struct {
 	stop      context.CancelFunc          // ends Run
 	failures  map[string]rebuildFailure   // by project path
 	wake      chan struct{}               // a drain looks again when it receives; buffered by one
-	bg        sync.WaitGroup              // the checkRebuild and drain goroutines this daemon started; only tests wait on it (S1213)
+	bg        sync.WaitGroup              // the checkRebuild, drain and autoLoop goroutines this daemon started; only tests wait on it (S1213)
 }
 
 type buildEntry struct {

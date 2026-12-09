@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/squalor-xyz/ork/internal/daemon"
+)
+
+// autoApp records the calls and answers auto.status with status.
+func autoApp(t *testing.T, sent *[]daemon.AutoSetParams, status *daemon.AutoStatusResult) *App {
+	return &App{
+		Socket: "/nonexistent/ork-auto.sock",
+		Start:  func(context.Context) error { t.Error("a daemon was started"); return nil },
+		Call: func(_ context.Context, method string, params, result any) error {
+			switch method {
+			case "auto.set":
+				p := params.(daemon.AutoSetParams)
+				*sent = append(*sent, p)
+				*result.(*daemon.AutoProject) = daemon.AutoProject{Name: p.Project, On: p.On}
+			case "auto.status":
+				*result.(*daemon.AutoStatusResult) = *status
+			default:
+				t.Errorf("method = %q", method)
+			}
+			return nil
+		},
+	}
+}
+
+func TestAutoOnOffStatus(t *testing.T) {
+	var sent []daemon.AutoSetParams
+	status := &daemon.AutoStatusResult{EveryMinutes: 10, Projects: []daemon.AutoProject{
+		{Name: "ork", On: true, LastPass: "2026-12-08T14:07:30Z", Tracking: "committed", Push: "ok"},
+		{Name: "slicer", On: false},
+		{Name: "waiting", On: true},
+	}}
+	app := autoApp(t, &sent, status)
+
+	code, stdout, stderr := run(t, app, "auto", "on", "p")
+	if code != 0 || stderr != "" || stdout != "auto on: p\n" {
+		t.Errorf("on: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	code, stdout, stderr = run(t, app, "auto", "off", "p")
+	if code != 0 || stderr != "" || stdout != "auto off: p\n" {
+		t.Errorf("off: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	if want := []daemon.AutoSetParams{{Project: "p", On: true}, {Project: "p", On: false}}; !reflect.DeepEqual(sent, want) {
+		t.Errorf("sent = %+v", sent)
+	}
+
+	code, stdout, stderr = run(t, app, "auto", "status")
+	const want = "ork on last pass 14:07 UTC (tracking committed, push ok)\n" +
+		"slicer off no pass yet\n" +
+		"waiting on no pass yet\n" +
+		"pass every 10 minutes\n"
+	if code != 0 || stderr != "" || stdout != want {
+		t.Errorf("status: exit %d, stdout:\n%s\nstderr %q\nwant:\n%s", code, stdout, stderr, want)
+	}
+
+	code, stdout, stderr = run(t, app, "auto", "status", "--json")
+	var got daemon.AutoStatusResult
+	if err := json.Unmarshal([]byte(stdout), &got); err != nil {
+		t.Fatalf("json: exit %d, stdout %q, stderr %q: %v", code, stdout, stderr, err)
+	}
+	if code != 0 || !reflect.DeepEqual(got, *status) {
+		t.Errorf("json: exit %d, result %+v", code, got)
+	}
+
+	sent = nil
+	for _, args := range [][]string{
+		{"auto"},
+		{"auto", "on"},
+		{"auto", "off"},
+		{"auto", "on", "p", "q"},
+		{"auto", "status", "p"},
+		{"auto", "nonsense"},
+	} {
+		code, stdout, stderr := run(t, app, args...)
+		if code != 2 || stdout != "" || !strings.Contains(stderr, "auto") {
+			t.Errorf("%q: exit %d, stdout %q, stderr %q", args, code, stdout, stderr)
+		}
+	}
+	if len(sent) != 0 {
+		t.Errorf("a usage error sent %+v", sent)
+	}
+}
+
+// Implement step 7: a time that is not UTC prints in UTC, a pass that failed
+// says why on the project's line, a failed call has no step states, and a failed
+// handoff save has its own line. Daemon text never adds a line.
+func TestAutoStatusShowsErrors(t *testing.T) {
+	var sent []daemon.AutoSetParams
+	status := &daemon.AutoStatusResult{EveryMinutes: 10, Error: "handoff:\nno space", Projects: []daemon.AutoProject{
+		{Name: "a", On: true, LastPass: "2026-12-08T09:05:00-05:00", Tracking: "off", Push: "error", Error: "git push: exit 128:\nfatal: no remote\x1b[31m"},
+		{Name: "b", On: true, LastPass: "2026-12-08T14:05:00Z", Error: "registry broken"},
+	}}
+	code, stdout, stderr := run(t, autoApp(t, &sent, status), "auto", "status")
+	const want = "a on last pass 14:05 UTC (tracking off, push error) error: git push: exit 128: fatal: no remote\n" +
+		"b on last pass 14:05 UTC error: registry broken\n" +
+		"pass every 10 minutes\n" +
+		"handoff error: handoff: no space\n"
+	if code != 0 || stderr != "" || stdout != want {
+		t.Errorf("exit %d, stdout:\n%q\nstderr %q\nwant:\n%q", code, stdout, stderr, want)
+	}
+}
+
+// Implement step 7: with no registered project, status says how to add one, and
+// a daemon error exits 1.
+func TestAutoStatusWithNoProjectsAndOnError(t *testing.T) {
+	var sent []daemon.AutoSetParams
+	code, stdout, stderr := run(t, autoApp(t, &sent, &daemon.AutoStatusResult{EveryMinutes: 10}), "auto", "status")
+	if code != 0 || stderr != "" || stdout != daemon.NoProjectsGuide+"\n" {
+		t.Errorf("no projects: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+
+	app := &App{Call: func(context.Context, string, any, any) error { return errors.New("disk is full") }}
+	for _, args := range [][]string{{"auto", "on", "p"}, {"auto", "status"}} {
+		code, stdout, stderr := run(t, app, args...)
+		if code != 1 || stdout != "" || !strings.Contains(stderr, "disk is full") {
+			t.Errorf("%q: exit %d, stdout %q, stderr %q", args, code, stdout, stderr)
+		}
+	}
+}
+
+// Implement step 7: both usage blocks answer ork auto --help.
+func TestAutoHelp(t *testing.T) {
+	want := wantBlocks(t, "auto")
+	for _, entry := range []string{"  ork auto on|off PROJECT ", "  ork auto status "} {
+		if !strings.Contains(want, entry) {
+			t.Errorf("no usage entry %q:\n%s", entry, want)
+		}
+	}
+	flat := strings.Join(strings.Fields(want), " ")
+	for _, text := range []string{
+		"put the project on the autopilot allowlist or take it off; every 10 minutes the daemon runs the wake steps (tracking commit, push, as the project's settings say) for each project on it and saves the handoff",
+		"show each project's switch and its last pass",
+	} {
+		if !strings.Contains(flat, text) {
+			t.Errorf("usage lacks %q:\n%s", text, want)
+		}
+	}
+	for _, c := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"auto", "--help"}, want},
+		{[]string{"auto", "-h"}, want},
+		{[]string{"auto", "on", "--help"}, want},
+		{[]string{"auto", "status", "--help"}, wantBlocks(t, "auto", "status")},
+	} {
+		code, stdout, stderr := run(t, helpApp(t), c.args...)
+		if code != 0 || stderr != "" || stdout != c.want {
+			t.Errorf("%q: exit %d, stdout:\n%s\nstderr %q\nwant:\n%s", c.args, code, stdout, stderr, c.want)
+		}
+	}
+}

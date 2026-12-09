@@ -100,6 +100,8 @@ type Daemon struct {
 
 	rebuild rebuildState // the daemon's own rebuild: the drain, a failed build, the successor (S431, *proposed*)
 
+	auto autoState // what the last autopilot pass did (S1594, *proposed*)
+
 	subsMu sync.Mutex
 	focus  map[*ipc.Conn][]string // the projects each subscribed connection shows
 }
@@ -199,10 +201,22 @@ func (d *Daemon) Run(ctx context.Context) error {
 	defer d.closeRuns()
 	// A daemon that starts behind main, for a project that opted in, rebuilds.
 	d.rebuild.bg.Go(d.checkRebuild)
+	// The autopilot pass (S1594). Deferred after closeRuns, so it ends before
+	// it. On exit a tracking commit in flight finishes and the rest of the pass
+	// is cancelled, both before the runs close.
+	autoDone := make(chan struct{})
+	d.rebuild.bg.Go(func() {
+		defer close(autoDone)
+		d.autoLoop(ctx)
+	})
+	defer func() {
+		cancel()
+		<-autoDone
+	}()
 	idle := &idleTimer{
 		clock:       d.cfg.Clock,
 		timeout:     d.idleTimeout,
-		waveRunning: func() bool { return d.cfg.WaveRunning() || d.activeRuns() },
+		waveRunning: func() bool { return d.cfg.WaveRunning() || d.activeRuns() || d.autoOn() },
 		onIdle:      cancel,
 	}
 	srv := &ipc.Server{Handler: d.handle, OnConnect: idle.connect, OnDisconnect: idle.disconnect,

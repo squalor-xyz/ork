@@ -238,6 +238,12 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               save repeats; --scratch puts the markdown copy in
                               DIR (proposed, S1585)
   ork handoff resume          print the saved handoff; needs no daemon
+  ork auto on|off PROJECT     put the project on the autopilot allowlist or take
+                              it off; every 10 minutes the daemon runs the wake
+                              steps (tracking commit, push, as the project's
+                              settings say) for each project on it and saves
+                              the handoff
+  ork auto status [--json]    show each project's switch and its last pass
   ork dashboard [--all | --project NAME] [--html [--out DIR]]
                               [--addr HOST:PORT] [--since DATE] [--release KEY]
                               [--static]
@@ -636,6 +642,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.stats(ctx, o, rest)
 	case "handoff":
 		return a.handoff(ctx, o, rest)
+	case "auto":
+		return a.auto(ctx, o, rest)
 	case "dashboard":
 		return a.dashboard(ctx, o, rest)
 	case "show":

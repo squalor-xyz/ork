@@ -49,7 +49,10 @@ func (d *Daemon) trackingCommit(ctx context.Context, p TrackingCommitParams) (*T
 	if err := deps.Slicer.Render(ctx, runrec.Writer{}, proj.Path); err != nil {
 		return nil, fmt.Errorf("slicer render: %w", err)
 	}
-	got, err := engine.CommitTrackingFiles(ctx, engine.PlainGit(deps), proj.Path, base, p.Leave)
+	// A cancel kills git, which then leaves .git/index.lock in the main checkout,
+	// so a daemon that is exiting lets the commit finish (S1594). Each git call
+	// keeps its own time limit.
+	got, err := engine.CommitTrackingFiles(context.WithoutCancel(ctx), engine.PlainGit(deps), proj.Path, base, p.Leave)
 	if err != nil {
 		var refusal *engine.TrackingError
 		if errors.As(err, &refusal) {

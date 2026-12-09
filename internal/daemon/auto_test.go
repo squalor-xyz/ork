@@ -1,0 +1,477 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package daemon
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
+)
+
+// autoEdit loads the daemon's registry, changes it and saves it.
+func autoEdit(t *testing.T, d *Daemon, edit func(*registry.File)) {
+	t.Helper()
+	f, err := registry.Load(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	edit(f)
+	if err := registry.Save(d.registryPath(), f); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// autoStored returns the keys projects.json holds for the named project.
+func autoStored(t *testing.T, d *Daemon, name string) map[string]any {
+	t.Helper()
+	data, err := os.ReadFile(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f struct{ Projects []map[string]any }
+	if err := json.Unmarshal(data, &f); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range f.Projects {
+		if p["name"] == name {
+			return p
+		}
+	}
+	t.Fatalf("projects.json has no project %q:\n%s", name, data)
+	return nil
+}
+
+// autoReport reads auto.status.
+func autoReport(t *testing.T, d *Daemon) AutoStatusResult {
+	t.Helper()
+	var out AutoStatusResult
+	if err := json.Unmarshal(request(t, d, MethodAutoStatus, `{}`), &out); err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+// autoPushRepo makes dir, a git repository on main, push to a new bare origin
+// and returns the origin.
+func autoPushRepo(t *testing.T, dir string) string {
+	t.Helper()
+	origin := t.TempDir()
+	trackingGit(t, origin, "init", "-q", "--bare", "-b", "main")
+	trackingGit(t, dir, "remote", "add", "origin", origin)
+	trackingGit(t, dir, "push", "-q", "-u", "origin", "HEAD")
+	return origin
+}
+
+// autoSecondRepo makes a repository like the one trackingDaemon makes.
+func autoSecondRepo(t *testing.T, dir string) {
+	t.Helper()
+	trackingWrite(t, filepath.Join(dir, ".adjudicate.json"), "{\"store\":\"decisions\"}\n")
+	trackingWrite(t, filepath.Join(dir, ".slicer", "index.json"), "{}\n")
+	trackingGit(t, dir, "init", "-q", "-b", "main")
+	trackingGit(t, dir, "add", "-A")
+	trackingGit(t, dir, "commit", "-q", "-m", "init")
+}
+
+func TestAutoSetStoresTheSwitch(t *testing.T) {
+	d, store, _ := runDaemon(t, nil)
+	// An unfinished run does not block the switch.
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: "p", State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+
+	request(t, d, MethodAutoSet, `{"project":"p","on":true}`)
+	if got := autoStored(t, d, "p")["auto"]; got != true {
+		t.Errorf("after on, auto = %v, want true", got)
+	}
+	d.runs.mu.Lock()
+	last := d.runs.lastRegistry
+	d.runs.mu.Unlock()
+	if last == nil || !last.Projects[0].Auto {
+		t.Errorf("the run manager's last registry has no switch: %+v", last)
+	}
+
+	request(t, d, MethodAutoSet, `{"project":"p","on":false}`)
+	if got, ok := autoStored(t, d, "p")["auto"]; ok {
+		t.Errorf("after off, auto = %v, want no key", got)
+	}
+
+	before, err := os.ReadFile(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ params, code string }{
+		{`{"project":"nope","on":true}`, CodeNotFound},
+		{`{"project":"","on":true}`, CodeBadParams},
+		{`{"on":true}`, CodeBadParams},
+	} {
+		_, err := d.handle(context.Background(), MethodAutoSet, json.RawMessage(c.params))
+		if err == nil || ipc.ErrorOf(err).Code != c.code {
+			t.Errorf("%s: err = %v, want code %s", c.params, err, c.code)
+		}
+	}
+	after, err := os.ReadFile(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(after) != string(before) {
+		t.Errorf("a refused call changed projects.json:\n%s", after)
+	}
+}
+
+func TestAutoStatusListsEveryProject(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	// "a" comes after "p" in the registry and must stay after it.
+	autoEdit(t, d, func(f *registry.File) {
+		f.Projects = append(f.Projects, registry.Project{Name: "a", Path: "/p/a", Auto: true})
+	})
+	got := string(request(t, d, MethodAutoStatus, `{}`))
+	const want = `{"every_minutes":10,"projects":[{"name":"p","on":false},{"name":"a","on":true}]}`
+	if got != want {
+		t.Errorf("auto.status = %s\nwant %s", got, want)
+	}
+}
+
+func TestAutoPassRunsWakeForAutoProjectsOnly(t *testing.T) {
+	bPath := filepath.Join(t.TempDir(), "b")
+	d, aPath := trackingDaemonWith(t, clitest.Route{Tool: "slicer", Args: []string{"render", "--json", "--root", bPath}, Stdout: `{}`})
+	d.cfg.Clock = &fakeClock{}
+	autoSecondRepo(t, bPath)
+	aOrigin, bOrigin := autoPushRepo(t, aPath), autoPushRepo(t, bPath)
+	// a and b differ only in the switch.
+	autoEdit(t, d, func(f *registry.File) {
+		a := f.Projects[0]
+		a.Name, a.Auto, a.WakeCommit, a.Push = "a", true, true, true
+		b := a
+		b.Name, b.Path, b.Auto = "b", bPath, false
+		f.Projects = []registry.Project{a, b}
+	})
+	trackingWrite(t, filepath.Join(aPath, ".slicer", "slices", "S9.json"), "{}\n")
+	trackingWrite(t, filepath.Join(bPath, ".slicer", "slices", "S9.json"), "{}\n")
+	aInit, bInit := trackingGit(t, aPath, "rev-parse", "HEAD"), trackingGit(t, bPath, "rev-parse", "HEAD")
+	snapshots := func() (n int) {
+		for _, c := range lastFake.CallsTo("slicer") {
+			if c.Args[0] == "plan-parallel" && slices.Contains(c.Args, aPath) {
+				n++
+			}
+		}
+		return n
+	}
+	before := snapshots()
+
+	d.autoPass(context.Background())
+
+	aHead := trackingGit(t, aPath, "rev-parse", "HEAD")
+	if aHead == aInit {
+		t.Error("a has no tracking commit")
+	}
+	if got := trackingGit(t, aOrigin, "rev-parse", "main"); got != aHead {
+		t.Errorf("a's origin = %s, want the tracking commit %s", got, aHead)
+	}
+	if got := trackingGit(t, bPath, "rev-parse", "HEAD"); got != bInit {
+		t.Errorf("b was committed: HEAD = %s", got)
+	}
+	if got := trackingGit(t, bOrigin, "rev-parse", "main"); got != bInit {
+		t.Errorf("b was pushed: origin = %s", got)
+	}
+	want := []AutoProject{
+		{Name: "a", On: true, LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok"},
+		{Name: "b"},
+	}
+	report := autoReport(t, d)
+	if !slices.Equal(report.Projects, want) || report.Error != "" {
+		t.Errorf("status = %+v\nwant projects %+v and no error", report, want)
+	}
+	if got := snapshots() - before; got != 1 {
+		t.Errorf("the pass saved %d handoff snapshots, want 1", got)
+	}
+	if got := readHandoff(t, d).SavedBy; got != "daemon" {
+		t.Errorf("handoff saved by %q, want daemon", got)
+	}
+}
+
+func TestAutoPassKeepsGoingAfterAProjectError(t *testing.T) {
+	d, aPath := trackingDaemon(t)
+	cPath := filepath.Join(t.TempDir(), "c")
+	autoSecondRepo(t, cPath)
+	cOrigin := autoPushRepo(t, cPath)
+	trackingGit(t, cPath, "commit", "-q", "--allow-empty", "-m", "ahead")
+	// a has no remote, so its push fails.
+	autoEdit(t, d, func(f *registry.File) {
+		a := f.Projects[0]
+		a.Name, a.Auto, a.Push = "a", true, true
+		c := a
+		c.Name, c.Path = "c", cPath
+		f.Projects = []registry.Project{a, c}
+	})
+	if got := trackingGit(t, aPath, "remote"); got != "" {
+		t.Fatalf("a has a remote: %q", got)
+	}
+
+	d.autoPass(context.Background())
+
+	if got, want := trackingGit(t, cOrigin, "rev-parse", "main"), trackingGit(t, cPath, "rev-parse", "HEAD"); got != want {
+		t.Errorf("c's origin = %s, want %s", got, want)
+	}
+	report := autoReport(t, d)
+	if len(report.Projects) != 2 {
+		t.Fatalf("status = %+v", report)
+	}
+	a, c := report.Projects[0], report.Projects[1]
+	if a.LastPass == "" || a.Tracking != "off" || a.Push != "error" || !strings.HasPrefix(a.Error, "git push: exit ") {
+		t.Errorf("a = %+v, want a push error", a)
+	}
+	if c.LastPass == "" || c.Push != "ok" || c.Error != "" {
+		t.Errorf("c = %+v, want a push", c)
+	}
+}
+
+// Implement step 3: a wake call that fails outright is recorded as its error
+// text, and the pass goes on to the next project. The first project's pre-push
+// hook breaks the registry, so every later wake call fails.
+func TestAutoPassRecordsAFailedWakeCall(t *testing.T) {
+	d, aPath := trackingDaemon(t)
+	autoPushRepo(t, aPath)
+	trackingGit(t, aPath, "commit", "-q", "--allow-empty", "-m", "ahead")
+	autoEdit(t, d, func(f *registry.File) {
+		a := f.Projects[0]
+		a.Auto, a.Push = true, true
+		q := a
+		q.Name = "q"
+		r := a
+		r.Name = "r"
+		f.Projects = []registry.Project{a, q, r}
+	})
+	good, err := os.ReadFile(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	hook := filepath.Join(aPath, ".git", "hooks", "pre-push")
+	trackingWrite(t, hook, "#!/bin/sh\nprintf broken > '"+d.registryPath()+"'\n")
+	if err := os.Chmod(hook, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	d.autoPass(context.Background())
+
+	if err := os.WriteFile(d.registryPath(), good, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	report := autoReport(t, d)
+	if len(report.Projects) != 3 {
+		t.Fatalf("status = %+v", report)
+	}
+	if p := report.Projects[0]; p.Push != "ok" || p.Error != "" {
+		t.Errorf("p = %+v, want a push", p)
+	}
+	for _, got := range report.Projects[1:] {
+		if got.LastPass == "" || got.Tracking != "" || got.Push != "" || !strings.Contains(got.Error, "projects.json") {
+			t.Errorf("%s = %+v, want the wake call's error and no step states", got.Name, got)
+		}
+	}
+}
+
+// Implement step 3: the kept pass time is sent in UTC, and an error that two
+// steps share is named once.
+func TestAutoStatusReportsAKeptPass(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	d.auto.last = map[string]autoLast{"p": {
+		at: time.Date(2026, 12, 8, 9, 5, 0, 0, time.FixedZone("east", -5*3600)),
+		res: &WakeResult{
+			Tracking: WakeStep{State: "error", Error: "dirty"},
+			Push:     WakeStep{State: "skipped", Error: "dirty"},
+			File:     WakeStep{State: "error", Error: "adj failed"},
+		},
+	}}
+	want := []AutoProject{{Name: "p", LastPass: "2026-12-08T14:05:00Z", Tracking: "error", Push: "skipped", Error: "dirty; adj failed"}}
+	if got := autoReport(t, d); !slices.Equal(got.Projects, want) {
+		t.Errorf("projects = %+v\nwant %+v", got.Projects, want)
+	}
+}
+
+// Implement step 3: with no project on, a pass saves no handoff snapshot.
+func TestAutoPassWithNoProjectOnSavesNoHandoff(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	d.autoPass(context.Background())
+	if _, err := os.Stat(filepath.Join(d.cfg.Paths.Dir, "handoff")); !os.IsNotExist(err) {
+		t.Errorf("a pass with no project on wrote the handoff: %v", err)
+	}
+}
+
+// Implement step 3: the handoff error is kept until a pass saves the snapshot.
+func TestAutoPassKeepsTheHandoffError(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = true })
+	// A file where the handoff directory belongs makes the save fail.
+	blocker := filepath.Join(d.cfg.Paths.Dir, "handoff")
+	trackingWrite(t, blocker, "x")
+
+	d.autoPass(context.Background())
+	if got := autoReport(t, d); !strings.Contains(got.Error, "handoff") {
+		t.Errorf("status error = %q, want the handoff failure", got.Error)
+	}
+
+	if err := os.Remove(blocker); err != nil {
+		t.Fatal(err)
+	}
+	d.autoPass(context.Background())
+	if got := autoReport(t, d); got.Error != "" {
+		t.Errorf("status error after a good save = %q", got.Error)
+	}
+}
+
+// Implement steps 3 and 6: Run starts the loop, which runs a pass every 10
+// minutes and stops its timer when the daemon does.
+func TestAutoRunPassesEveryTenMinutes(t *testing.T) {
+	root := shortDir(t)
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = true })
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- d.Run(ctx) }()
+	select {
+	case <-d.Ready():
+	case err := <-done:
+		t.Fatalf("daemon stopped before it was ready: %v", err)
+	}
+	// The idle timer and the pass timer.
+	armed := func() bool { return clock.Pending() == 2 }
+	lastPass := func() string { return autoReport(t, d).Projects[0].LastPass }
+
+	waitFor(t, "pass timer armed", armed)
+	clock.Advance(10*time.Minute - time.Second)
+	settle()
+	if got := lastPass(); got != "" {
+		t.Fatalf("a pass ran before 10 minutes: %s", got)
+	}
+	clock.Advance(time.Second)
+	waitFor(t, "first pass", func() bool { return lastPass() == "2026-10-19T12:10:00Z" })
+	waitFor(t, "pass timer armed again", armed)
+	clock.Advance(10 * time.Minute)
+	waitFor(t, "second pass", func() bool { return lastPass() == "2026-10-19T12:20:00Z" })
+	waitFor(t, "pass timer armed a third time", armed)
+
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("daemon did not stop")
+	}
+	// Run has stopped the pass timer. The idle timer is stopped too.
+	if got := clock.Pending(); got != 0 {
+		t.Errorf("%d timers pending after Run returned", got)
+	}
+}
+
+// Implement steps 3 and 6: a daemon that exits during a pass's tracking commit
+// lets the commit finish. A killed git would leave .git/index.lock behind.
+func TestAutoExitDuringCommitLetsItFinish(t *testing.T) {
+	d, p := trackingDaemon(t)
+	d.cfg.Paths = PathsIn(shortDir(t)) // a socket path has a length limit
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto, f.Projects[0].WakeCommit = true, true })
+	trackingWrite(t, filepath.Join(p, ".slicer", "slices", "S9.json"), "{}\n")
+	// The hook says the commit is in flight, then holds it there.
+	marker := filepath.Join(t.TempDir(), "committing")
+	hook := filepath.Join(p, ".git", "hooks", "pre-commit")
+	trackingWrite(t, hook, "#!/bin/sh\n: > '"+marker+"'\nsleep 1\n")
+	if err := os.Chmod(hook, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	before := trackingGit(t, p, "rev-parse", "HEAD")
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- d.Run(ctx) }()
+	select {
+	case <-d.Ready():
+	case err := <-done:
+		t.Fatalf("daemon stopped before it was ready: %v", err)
+	}
+	// The idle timer and the pass timer.
+	waitFor(t, "pass timer armed", func() bool { return clock.Pending() == 2 })
+	clock.Advance(10 * time.Minute)
+	waitFor(t, "commit in flight", func() bool {
+		_, err := os.Stat(marker)
+		return err == nil
+	})
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("daemon did not stop")
+	}
+
+	if got := trackingGit(t, p, "rev-parse", "HEAD"); got == before {
+		t.Error("the tracking commit was not made")
+	}
+	if _, err := os.Stat(filepath.Join(p, ".git", "index.lock")); !os.IsNotExist(err) {
+		t.Errorf("index.lock is left behind: %v", err)
+	}
+}
+
+func TestIdleTimerHoldsWhileAutoIsOn(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		off  func(t *testing.T, e *env, p registry.Project)
+	}{
+		{"switched off", func(t *testing.T, e *env, p registry.Project) {
+			p.Auto = false
+			e.writeRegistry(t, 1, p)
+		}},
+		// A registry that cannot be read counts as off.
+		{"unreadable registry", func(t *testing.T, e *env, _ registry.Project) {
+			if err := os.WriteFile(e.regPath, []byte("broken"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			e := newEnv(t)
+			p := registry.Project{Name: "alpha", Path: "/p/alpha", Auto: true}
+			e.writeRegistry(t, 1, p)
+			r := e.start(t)
+			waitFor(t, "idle timer armed", func() bool { return e.clock.Pending() > 0 })
+
+			e.clock.Advance(time.Minute)
+			r.stays(t, "daemon exited with auto on, no client and no run")
+
+			c.off(t, e, p)
+			e.clock.Advance(time.Minute)
+			r.waitExit(t)
+		})
+	}
+}
+
+// Implement step 5: the client sends both methods over the socket.
+func TestAutoClientMethods(t *testing.T) {
+	e := newEnv(t)
+	e.writeRegistry(t, 0, registry.Project{Name: "alpha", Path: "/p/alpha"})
+	e.start(t)
+	c := e.dial(t)
+	ctx := context.Background()
+
+	set, err := c.AutoSet(ctx, AutoSetParams{Project: "alpha", On: true})
+	if err != nil || set != (AutoProject{Name: "alpha", On: true}) {
+		t.Fatalf("AutoSet = %+v, %v", set, err)
+	}
+	got, err := c.AutoStatus(ctx)
+	if err != nil || got.EveryMinutes != 10 || !slices.Equal(got.Projects, []AutoProject{{Name: "alpha", On: true}}) {
+		t.Errorf("AutoStatus = %+v, %v", got, err)
+	}
+}

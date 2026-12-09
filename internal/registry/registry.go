@@ -387,6 +387,10 @@ type Project struct {
 	// owner finding and green checks, with no `ork approve` call (S331,
 	// *proposed*; adj 281). Absent means on; false is the opt-out.
 	AutoLand *bool `json:"auto_land,omitempty"`
+
+	// Auto says the project is on the autopilot allowlist (S1594; adj 1069,
+	// adj 1070). Off by default.
+	Auto bool `json:"auto,omitempty"`
 }
 
 // MaskedValue replaces every vendor_env value in a result that leaves the

@@ -360,6 +360,14 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.setSettings(p)
+	case MethodAutoSet:
+		var p AutoSetParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.autoSet(p)
+	case MethodAutoStatus:
+		return d.autoStatus()
 	}
 	return nil, &ipc.Error{Code: CodeUnknownMethod, Message: "unknown method " + method}
 }

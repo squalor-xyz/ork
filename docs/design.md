@@ -38,6 +38,20 @@ ork (TUI)  ork status --json (CLI)
   five seconds (S13). A daemon that finds the lock held while nothing
   answers retries it for two seconds, because an idle exit unlinks its
   socket before it releases the lock (S13).
+
+- **Autopilot pass.** The autopilot lives in the daemon, behind an allowlist
+  that `ork auto on|off` edits (adj 1069, adj 1070). *Proposed (S1594):* the
+  daemon's background work includes one autopilot pass every 10 minutes. For
+  each project with `auto` set it runs the wake steps in process, as
+  `project.wake` does, and then it saves the session handoff once
+  (`internal/daemon/auto.go`, `autoPass`). A project's error is kept for
+  `auto.status` and the pass goes on with the next project. The next timer is
+  set when a pass ends, so passes do not overlap. While any project has `auto`
+  set the daemon does not idle-exit; a registry it cannot read counts as none.
+  The pass results are held in memory and are gone after a restart. A daemon
+  that exits lets a tracking commit in flight finish, so git leaves no
+  `index.lock`, and cancels the rest of the pass.
+
 - **Stop and restart (S46).** `ork daemon stop` requests shutdown over the
   socket. It refuses while a role or engine job is active, unless `--force`
   is given. The daemon closes admission before cancelling and waiting for
@@ -174,6 +188,8 @@ ork (TUI)  ork status --json (CLI)
   | `project.setup` (*proposed*, S249) | `{"project","step","preview"?}` | `{"command","done","adj"?}`; steps `slicer-init`, `relay-roles-init`, `adj-init`, `adj-off`; previews run nothing; adj steps return the current registry flag and refuse writes while runs are unfinished (`project_busy`); tool errors retain their code and message |
   | `settings.get` (*proposed*, S174) | none | `{"global_cap","daemon_idle_minutes","effective_global_cap","effective_daemon_idle_minutes","owner"?,"file_answers"}`; the first two are the stored values (0 is unset); from S314 (*proposed*) `owner` is the stored name (absent when unset) and `file_answers` is true unless the registry turns it off |
   | `settings.set` (*proposed*, S174) | `{"global_cap"?,"daemon_idle_minutes"?,"owner"?,"file_answers"?}`, at least one | the same shape as `settings.get`; 0 clears one, `""` clears `owner` and `true` clears `file_answers` (on is the default and is not written); `bad_params` for no field, a negative number or an owner that is not one line; not refused while runs are unfinished; a raised `global_cap` starts the queued runs that now fit |
+  | `auto.set` (*proposed*, S1594) | `{"project","on"}` | `{"name","on"}`; stores the project's `auto` switch; `bad_params` for no project, `not_found` for an unknown one; not refused while runs are unfinished |
+  | `auto.status` (*proposed*, S1594) | none | `{"every_minutes","projects":[{"name","on","last_pass"?,"tracking"?,"push"?,"error"?}],"error"?}`; every registry project in its order; `last_pass` is RFC 3339 UTC, `tracking` and `push` are the wake report's states and the outer `error` is the last handoff save's |
 
   Error codes the daemon adds: `unknown_method`, `bad_params`, `not_found`,
   `duplicate_name`, `invalid_path`, `registry`, *proposed* `project_busy`, *proposed*
@@ -1093,7 +1109,7 @@ slice.
     is the page `ork dashboard --html --out DIR` writes from a fixed daemon
     status and registry, and `dashboard-live` is one build of the page
     `ork dashboard` serves. The `dashboard-help` fixture is
-    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry. For a phone width, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures are the static dashboard page and the relay report page as text at 400 px, with the hidden phone columns dropped, a line of estimated column widths above each table, a `[breaks: ...]` or `[overflows: ...]` line for each cell wider than its column and a final count; it is an estimate, not a layout (`internal/cli/pagetext_test.go`, `pageTextAt`).
+    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry. For a phone width, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures are the static dashboard page and the relay report page as text at 400 px, with the hidden phone columns dropped, a line of estimated column widths above each table, a `[breaks: ...]` or `[overflows: ...]` line for each cell wider than its column and a final count; it is an estimate, not a layout (`internal/cli/pagetext_test.go`, `pageTextAt`). *Proposed (S1594):* the `auto-status` fixture is `ork auto status` over a fixed daemon reply, with one project on and one off.
 
     A relative `-renders` path
     is resolved against the module root (the worktree), not the package
@@ -5046,6 +5062,10 @@ ork handoff save [--prompt FILE] [--scratch DIR] [--json]
                             `handoffSave`; S1585, proposed; adj 1061)
 ork handoff resume [--json] print the saved snapshot, with no daemon call
                             (S1585, proposed)
+ork auto on|off PROJECT     put the project on the autopilot allowlist or take
+                            it off (S1594, proposed; adj 1069, adj 1070)
+ork auto status [--json]    show each project's switch and its last pass
+                            (S1594, proposed)
 ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
                             serve the web dashboard live on 127.0.0.1, all
                             projects by default; --html writes the static

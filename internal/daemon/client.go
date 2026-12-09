@@ -113,6 +113,21 @@ func (c *Client) Settings(ctx context.Context) (SettingsResult, error) {
 	return out, err
 }
 
+// AutoSet puts a project on the autopilot allowlist or takes it off and returns
+// its switch (S1594, *proposed*).
+func (c *Client) AutoSet(ctx context.Context, p AutoSetParams) (AutoProject, error) {
+	var out AutoProject
+	err := c.c.Call(ctx, MethodAutoSet, p, &out)
+	return out, err
+}
+
+// AutoStatus returns each project's switch and last pass (S1594, *proposed*).
+func (c *Client) AutoStatus(ctx context.Context) (AutoStatusResult, error) {
+	var out AutoStatusResult
+	err := c.c.Call(ctx, MethodAutoStatus, nil, &out)
+	return out, err
+}
+
 // Snapshot implements source.Source over the socket. The daemon looks the
 // project up by p.Name. A failed call gives a snapshot whose every part holds
 // the error, as an *ipc.Error with the tool's code when there was one.
