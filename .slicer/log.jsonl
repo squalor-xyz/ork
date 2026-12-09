@@ -15388,3 +15388,6 @@
 {"when": "2026-12-09T22:58:42Z", "item": "S1683", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-09T22:58:42Z", "item": "S1675", "action": "set", "from": "", "to": "", "note": "depends_on -→S1672"}
 {"when": "2026-12-09T22:58:52Z", "item": "S1683", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T23:24:19Z", "item": "S1686", "action": "add", "from": "", "to": "open", "note": "Wake with a failed pull re-runs the pull, and its warning, for every finding filed"}
+{"when": "2026-12-09T23:24:19Z", "item": "S1686", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T23:24:20Z", "item": "S1686", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

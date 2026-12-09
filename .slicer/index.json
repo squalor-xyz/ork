@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1686,
+  "next_id": 1687,
   "preamble": "",
   "passes": [
     {
@@ -76082,6 +76082,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1686",
+      "title": "Wake with a failed pull re-runs the pull, and its warning, for every finding filed",
+      "short_title": "Wake with a failed pull re-runs the pull, and its warning, for every finding filed",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1644",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-225630-efdeb163-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
