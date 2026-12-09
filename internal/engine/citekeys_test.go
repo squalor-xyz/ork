@@ -29,6 +29,33 @@ func TestDecisionIDsSkipDates(t *testing.T) {
 	}
 }
 
+func TestDecisionIDsReadsListContinuations(t *testing.T) {
+	for _, tc := range []struct {
+		text string
+		want []string
+	}{
+		{"adj 926, 946, 947", []string{"926", "946", "947"}},
+		{"adj 960 and 961", []string{"960", "961"}},
+		{"adj 960 or 961", []string{"960", "961"}},
+		{"adj 1, 2, and 3", []string{"1", "2", "3"}},
+		{"adj #7, #8", []string{"7", "8"}},
+		{"decision 12, 2026-11-17", []string{"12"}},
+		{"adj 408, x", []string{"408"}},
+		{"adj 7, 3 slices later", []string{"7"}},
+		{"adj 7, 3.", []string{"7", "3"}},
+		{"(adj 7, 9)", []string{"7", "9"}},
+		{"adj 5 and S12", []string{"5"}},
+		{"adj 7, 3.5", []string{"7"}},
+		{"adj 7, 3rd", []string{"7"}},
+		{"adj 7 and 8 and 9", []string{"7", "8", "9"}},
+		{"adj 7, adj 8", []string{"7", "8"}},
+	} {
+		if got := decisionIDs(tc.text); !slices.Equal(got, tc.want) {
+			t.Errorf("decisionIDs(%q) = %q, want %q", tc.text, got, tc.want)
+		}
+	}
+}
+
 func TestProposedCitedLinesSkipDates(t *testing.T) {
 	got := proposedCitedLines([]decisionLine{{"docs/x.md", "*proposed* (decision 2026-11-17, adj 42)"}})
 	if len(got) != 1 {

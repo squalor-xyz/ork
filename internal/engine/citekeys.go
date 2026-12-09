@@ -48,7 +48,10 @@ func SkipCodeNames(root string, check func(string) (string, *adjcli.Record, erro
 
 // decisionIDs returns the record numbers cited after "adj" or "decision" in
 // text, in text order, duplicates kept. A number followed by a hyphen and a
-// digit is a date such as 2026-11-17, not a record (S838, adj 861).
+// digit is a date such as 2026-11-17, not a record (S838, adj 861). Each kept
+// number is followed through a list of further numbers joined by commas,
+// "and" or "or", such as "adj 926, 946, 947" (decisionListNext; S1550,
+// *proposed*).
 func decisionIDs(text string) []string {
 	var out []string
 	for _, m := range decisionNumber.FindAllStringSubmatchIndex(text, -1) {
@@ -57,8 +60,82 @@ func decisionIDs(text string) []string {
 			continue
 		}
 		out = append(out, text[m[2]:m[3]])
+		for {
+			num, next, ok := decisionListNext(text, end)
+			if !ok {
+				break
+			}
+			out = append(out, num)
+			end = next
+		}
 	}
 	return out
+}
+
+// decisionListNext reads one list continuation of record numbers at text[end:]:
+// optional spaces, then a comma (optionally followed by spaces and "and " or
+// "or ") or a spaced "and" or "or", then spaces, an optional "#" and a run of
+// digits. It returns the number and the index after it. The digits are not a
+// record when a hyphen and a digit follow (a date), a letter follows, a dot
+// and a digit follow, or spaces and a word other than "and" or "or" follow
+// (S1550, *proposed*).
+func decisionListNext(text string, end int) (num string, next int, ok bool) {
+	skipSpaces := func(i int) int {
+		for i < len(text) && text[i] == ' ' {
+			i++
+		}
+		return i
+	}
+	// conjunction returns the index after an "and " or "or " at i, or i.
+	conjunction := func(i int) int {
+		for _, w := range []string{"and", "or"} {
+			if i+len(w) < len(text) && strings.EqualFold(text[i:i+len(w)], w) && text[i+len(w)] == ' ' {
+				return i + len(w)
+			}
+		}
+		return i
+	}
+	isDigit := func(i int) bool { return i < len(text) && text[i] >= '0' && text[i] <= '9' }
+	isLetter := func(i int) bool {
+		return i < len(text) && (text[i] >= 'a' && text[i] <= 'z' || text[i] >= 'A' && text[i] <= 'Z')
+	}
+	i := skipSpaces(end)
+	if i < len(text) && text[i] == ',' {
+		i = conjunction(skipSpaces(i + 1))
+	} else if j := conjunction(i); j != i {
+		i = j
+	} else {
+		return "", 0, false
+	}
+	i = skipSpaces(i)
+	if i < len(text) && text[i] == '#' {
+		i++
+	}
+	start := i
+	for isDigit(i) {
+		i++
+	}
+	if i == start {
+		return "", 0, false
+	}
+	switch {
+	case i+1 < len(text) && text[i] == '-' && isDigit(i+1):
+		return "", 0, false
+	case isLetter(i):
+		return "", 0, false
+	case i+1 < len(text) && text[i] == '.' && isDigit(i+1):
+		return "", 0, false
+	}
+	if w := skipSpaces(i); w > i && isLetter(w) {
+		e := w
+		for isLetter(e) {
+			e++
+		}
+		if word := strings.ToLower(text[w:e]); word != "and" && word != "or" {
+			return "", 0, false
+		}
+	}
+	return text[start:i], i, true
 }
 
 // outsideCodeSpans returns text with every byte inside a code span replaced by
