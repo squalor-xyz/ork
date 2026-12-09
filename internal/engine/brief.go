@@ -78,12 +78,13 @@ func (e *Engine) ownerDecisionBody(ctx context.Context, text string) string {
 // resumed.
 type EarlierReport struct{ Name, Text string }
 
-// maxHandoffReport is the largest refused report a claude-local handoff
-// carries (S1244).
+// maxHandoffReport is the largest refused report a claude-local or codex-local
+// handoff carries (S1244, S1634).
 const maxHandoffReport = 8 << 10
 
-// Handoff is what a claude-local implementer or part round starts from in
-// place of the earlier reports (S1244, adj 960): the worktree's change so far
+// Handoff is what a claude-local or codex-local implementer or part round
+// starts from in place of the earlier reports (S1244, adj 960; S1634, adj
+// 1095): the worktree's change so far
 // and, on a shape retry, the refused report.
 type Handoff struct {
 	DiffStat    string // `git diff --stat HEAD` when the round started
@@ -151,8 +152,8 @@ type BriefInput struct {
 	// CitedCopies are the cited files ork copied into the role's process temp
 	// dir for this round, sorted by original, for every vendor (adj 1079).
 	CitedCopies []citedCopy
-	// Handoff is a claude-local implementer or part round's handoff (S1244,
-	// adj 960); nil for every other round.
+	// Handoff is a claude-local or codex-local implementer or part round's
+	// handoff (S1244, adj 960; S1634, adj 1095); nil for every other round.
 	Handoff *Handoff
 }
 
@@ -586,8 +587,8 @@ func BuildBrief(in BriefInput) (string, error) {
 	return strings.TrimRight(b.String(), "\n") + "\n", nil
 }
 
-// writeHandoff writes the Handoff section of a claude-local implementer or part
-// round (S1244, adj 960). The open findings are the round's own Review findings
+// writeHandoff writes the Handoff section of a claude-local or codex-local
+// implementer or part round (S1244, S1634). The open findings are the round's own Review findings
 // or Checks failed section.
 func writeHandoff(b *strings.Builder, in BriefInput) {
 	h := in.Handoff

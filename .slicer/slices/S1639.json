@@ -1,0 +1,39 @@
+{
+  "id": "S1639",
+  "title": "mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-123102-19bdc2e6, project slicer-go, item S40:\n\nmark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay\n\nEvidence: the overlay-1 run for ./cmd/slicer passes with common.go reverted, while a probe that passes -overlay to the inner go build prints slicer 0.0.0-dev"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

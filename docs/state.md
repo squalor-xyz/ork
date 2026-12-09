@@ -1051,7 +1051,10 @@ The note stays in the run's state directory; ork creates no project
 *Proposed (S1240):* `roles[].prompt_tokens`, omitted when zero, is the first
 context size (input plus cached input) of a claude-local round's first
 session: the size of the prompt it started with. A fresh session does not
-change it, and a cloud round leaves it out.
+change it, and a cloud round leaves it out. *Proposed (S1634, adj 1094):*
+`roles[].context_tokens`, omitted when zero, is the input-token total of a
+codex-local round's last `turn.completed`; ork records it and never ends the
+round for it.
 
 *Proposed (S371, S864):* the role's read log is
 `RUNDIR/tmp/readlog-<role>-<round>.txt` for attempt 1 and

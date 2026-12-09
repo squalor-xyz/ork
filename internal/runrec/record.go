@@ -113,6 +113,11 @@ type RoleRecord struct {
 	// change it; a cloud round leaves it zero.
 	PromptTokens int `json:"prompt_tokens,omitempty"`
 
+	// ContextTokens is the input-token total of a codex-local round's last
+	// turn.completed event (S1634, *proposed*; adj 1094). Other rounds leave it
+	// zero.
+	ContextTokens int `json:"context_tokens,omitempty"`
+
 	// ShapeRetry keeps the automatic retry context with its role, including
 	// when a concurrent sibling owns Pending (S275, proposed).
 	ShapeRetry *Pending `json:"shape_retry,omitempty"`

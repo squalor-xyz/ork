@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** TUI render fixtures (`internal/tui/render_views_test.go`), a fixture that the table already lists (extending it needs no table change), and making the finding blocking (it is advisory, like the wire-method section).",
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1594, project ork, item S1594:\n\nwhen a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go\n\nEvidence: S1594 step 8 adds auto-status; Files lists render_test.go but not clifixtures.go, which TestCLIRenderFixtureFilesCoverEveryFixture requires"
+      "body": "`TestCLIRenderFixtureFilesCoverEveryFixture` keeps the declared table `cliRenderFixtureFiles` (`internal/engine/clifixtures.go`) in step with `renderViews` in `internal/cli/render_test.go`, so a slice that adds a CLI render fixture must also edit `internal/engine/clifixtures.go`. In the spec check of S1594, step 8 added `auto-status` and Files listed `internal/cli/render_test.go` but not `internal/engine/clifixtures.go`; the implementer then edits a file outside Files or the test fails. The spec check already flags the same gap for a new daemon Method constant (`wireMethodFindings` and `wireMethodSection`, `internal/engine/wiremethodfiles.go`, S1605) and can read the checkout's table with `worktreeCLIFixtureFiles` (`internal/engine/clifixtures.go`) with no model call."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/clifixturefiles.go` (new: `cliFixtureFindings`, `cliFixtureSection`)\n- `internal/engine/clifixturefiles_test.go` (new)\n- `internal/engine/speccheck.go` (the per-item finding maps and the brief sections, beside `wireLines` and `wireMethodSection`)\n- `landed-changed/S1621.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestCLIFixtureFindings` (`internal/engine/clifixturefiles_test.go`, new), with a temp checkout whose `internal/engine/clifixtures.go` declares `var cliRenderFixtureFiles = []CLIFixtureSource{{\"status\", []string{\"internal/cli/statusfmt.go\"}}}`:\n  - Implement step `8. internal/cli/render_test.go: add the auto-status fixture (renderAutoStatus).` with `auto-status` in backticks and Files without `internal/engine/clifixtures.go` gives one finding naming `auto-status` and `internal/engine/clifixtures.go`.\n  - The same slice with `internal/engine/clifixtures.go` in Files gives none.\n  - A step that extends the existing `status` fixture gives none.\n  - A step that names a backticked kebab name and the word fixture but not `internal/cli/render_test.go` gives none.\n  - A checkout without `internal/engine/clifixtures.go`, or one whose table cannot be read, gives none.\n- `TestSpecCheckBriefListsNewCLIFixtures` (`internal/engine/clifixturefiles_test.go`, new), with the harness as in `TestSpecCheckBriefListsNewWireMethods`: the spec-check brief has a `New CLI render fixtures` section with a `- S10: ...` line, and none for S11.\n- `TestWireMethodFindings`, `TestWireMethodSection` and `TestSpecCheckBriefListsNewWireMethods` (`internal/engine/wiremethodfiles_test.go`): unchanged and must stay green."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. `internal/engine/clifixturefiles.go` (new; SPDX line first). `cliFixtureFindings(root, raw string) []string`: nil when `root/internal/engine/clifixtures.go` is not a regular file, when Files lists `internal/engine/clifixtures.go` (line anchors stripped, as `wireMethodFindings` does), or when `worktreeCLIFixtureFiles(root)` returns nil. Otherwise, for each line of `ImplementBody(raw)` that contains `internal/cli/render_test.go` and the word `fixture`, take each backticked token that matches `^[a-z][a-z0-9]*(-[a-z0-9]+)+$` or `^[a-z][a-z0-9]+$` and is not a fixture of the table; deduplicate in order; each gives ``- `NAME` looks like a new CLI render fixture; `TestCLIRenderFixtureFilesCoverEveryFixture` needs it in `cliRenderFixtureFiles` in `internal/engine/clifixtures.go`, which Files does not list.``. `cliFixtureSection(findings map[string][]string) *BriefSection` is built like `wireMethodSection`, titled `New CLI render fixtures`, with the closing sentence: add `internal/engine/clifixtures.go` to Files and an Implement step that adds the fixture and the files that print it; the list is advisory. Comment both as S1621, *proposed*.\n3. `internal/engine/speccheck.go`: beside `wireLines`, fill `fixtureLines[id] = cliFixtureFindings(root, string(raw))`, and append `cliFixtureSection(fixtureLines)` after the wire-method section.\n4. No docs change: the spec-check advisory sections are not documented one by one.\n5. Changelog: `slicer changelog add S1621 --text 'The spec check flags a new CLI render fixture whose slice does not list internal/engine/clifixtures.go in Files.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A slice whose Implement adds a CLI render fixture that the checkout's cliRenderFixtureFiles table does not list, and whose Files lacks internal/engine/clifixtures.go, gets an advisory line in the spec-check brief.\n- A fixture already in the table, a slice whose Files lists clifixtures.go, and a checkout without that file get none.\n- The wire-method section is unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestCLIFixtureFindings|TestSpecCheckBriefListsNewCLIFixtures|TestWireMethod|TestSpecCheckBriefListsNewWireMethods|TestCLIRenderFixtureFiles' ./internal/engine` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

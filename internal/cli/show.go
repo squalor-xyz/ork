@@ -76,22 +76,31 @@ func showName(o *output, call func(method string, params, result any) error, run
 	var rep daemon.ReportReply
 	err := call(daemon.MethodRunReport, daemon.RunAction{Run: run, Name: name}, &rep)
 	if err != nil {
-		if e := ipc.ErrorOf(err); e.Code == daemon.CodeNotFound {
-			var reply daemon.ShowReply
-			if call(daemon.MethodRunShow, daemon.RunAction{Run: run}, &reply) == nil {
-				names := showNames(reply)
-				if slices.Contains(names, name) {
-					// The record lists it; the file is gone or cannot be read.
-					return o.fail(ExitFailure, e.Code, fmt.Sprintf("%s is listed for run %s but cannot be read", name, run))
-				}
-				list := "no reports or logs yet"
-				if len(names) > 0 {
-					list = "names: " + strings.Join(names, ", ")
-				}
-				return o.fail(ExitFailure, e.Code, fmt.Sprintf("no report or log %s for run %s; %s", name, run, list))
-			}
+		e := ipc.ErrorOf(err)
+		if e.Code != daemon.CodeNotFound {
+			return o.failErr(err)
 		}
-		return o.failErr(err)
+		var reply daemon.ShowReply
+		if call(daemon.MethodRunShow, daemon.RunAction{Run: run}, &reply) != nil {
+			return o.failErr(err)
+		}
+		names := showNames(reply)
+		switch {
+		case slices.Contains(names, name):
+			// The record lists it; the file is gone or cannot be read.
+			return o.fail(ExitFailure, e.Code, fmt.Sprintf("%s is listed for run %s but cannot be read", name, run))
+		case !strings.HasSuffix(name, ".md") && slices.Contains(names, name+".md"):
+			// S1551 (*proposed*): a report name may leave out .md; one retry with it.
+			if err := call(daemon.MethodRunReport, daemon.RunAction{Run: run, Name: name + ".md"}, &rep); err != nil {
+				return o.failErr(err)
+			}
+		default:
+			list := "no reports or logs yet"
+			if len(names) > 0 {
+				list = "names: " + strings.Join(names, ", ")
+			}
+			return o.fail(ExitFailure, e.Code, fmt.Sprintf("no report or log %s for run %s; %s", name, run, list))
+		}
 	}
 	if o.json {
 		return o.printJSON(rep)

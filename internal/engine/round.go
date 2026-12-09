@@ -197,6 +197,12 @@ func (r round) is(old runrec.RoleRecord) bool {
 	return old.Role == r.role && old.Round == r.n && old.Part == r.part
 }
 
+// freshLocalVendor reports whether a role of this vendor never resumes a
+// session and starts from the S1244 handoff instead (S1634, adj 960, adj 1095).
+func freshLocalVendor(vendor string) bool {
+	return vendor == "claude-local" || vendor == "codex-local"
+}
+
 // latestSession returns the newest session id among the roles. A part never
 // resumes another part's session.
 func latestSession(rec runrec.Record, from []string, vendor, model string, partID ...string) string {
@@ -813,10 +819,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if pend != nil && (pend.Kind == runrec.PendingQuestion || pend.Kind == runrec.PendingShape) {
 		allowed = append([]string{r.role}, allowed...)
 	}
-	// A claude-local role never resumes, in any round or retry: adj 960
-	// narrows adj 26 for it (S1244). Cloud roles resume as before.
+	// A claude-local or codex-local role never resumes, in any round or retry:
+	// adj 960 and adj 1095 narrow adj 26 for them (S1244, S1634). Cloud roles
+	// resume as before.
 	session := ""
-	if entry.Vendor != "claude-local" {
+	if !freshLocalVendor(entry.Vendor) {
 		session = latestSession(rec, allowed, entry.Vendor, entry.Model, r.part)
 	}
 
@@ -960,17 +967,19 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return fail("old read log", err)
 		}
 	}
-	// A claude-local implementer or part starts from a short handoff instead of
-	// the earlier reports (S1244, adj 960): one diff stat and one status read of
-	// the worktree, and a shape retry's refused report. The implementer's stat
-	// is also its S841 start-of-session baseline; a failed read ends its round
-	// below, before any session starts, and a failed `git status` pauses the
-	// round (S1275, adj 975).
+	// A claude-local or codex-local implementer or part starts from a short
+	// handoff instead of the earlier reports (S1244, adj 960; S1634, adj 1095):
+	// one diff stat and one status read of the worktree, and a shape retry's
+	// refused report. A claude-local implementer's stat is also its S841
+	// start-of-session baseline; a failed read ends its round below, before any
+	// session starts, and a failed `git status` pauses the round (S1275, adj 975).
+	// A codex-local implementer has no baseline, so a failed stat read pauses it
+	// here like a part's.
 	var startStat string
 	var startStatErr error
-	if entry.Vendor == "claude-local" && (r.role == RoleImplementer || r.role == RolePart) {
+	if freshLocalVendor(entry.Vendor) && (r.role == RoleImplementer || r.role == RolePart) {
 		startStat, startStatErr = e.gitRead(ctx, rec.Worktree, "diff", "--stat", "HEAD")
-		if startStatErr != nil && r.role != RoleImplementer {
+		if startStatErr != nil && (r.role != RoleImplementer || entry.Vendor != "claude-local") {
 			return fail("handoff git diff", startStatErr)
 		}
 		status, err := e.treeStatus(ctx, rec.Worktree)
@@ -1205,6 +1214,12 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			Brief: brief, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
 			ProgressFile: progressFile, ReadLog: readLog, RefsDir: refsDir, CitedPaths: cited,
 			OnContext: func(tokens int) {
+				if entry.Vendor == "codex-local" {
+					// S1634, adj 1094: codex reports usage only at the end of its
+					// turn, so the total is recorded and nothing ends the session.
+					e.run.Update(func(rr *runrec.Record) { rr.Roles[idx].ContextTokens = tokens })
+					return
+				}
 				if entry.Vendor != "claude-local" {
 					return
 				}

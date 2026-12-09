@@ -1,0 +1,39 @@
+{
+  "id": "S1637",
+  "title": "copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-123102-19bdc2e6, project slicer-go, item S40:\n\ncopy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit\n\nEvidence: the slice Why cites ../slicer/install.sh but only RELEASING.md was copied, so no role could compare the scripts"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

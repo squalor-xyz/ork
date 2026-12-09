@@ -1,0 +1,39 @@
+{
+  "id": "S1645",
+  "title": "Daemon rebuild is required only when a landing changes code the daemon runs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner-approved idea 2026-12-09. Evidence: after S1551 landed the daemon showed stale again at once and a new rebuild drain started (rebuild pending: waiting for 3 roles), though the drain costs throughput each time. Idea: mark the daemon stale only when the landed diff touches code the daemon or CLI runs (for example internal/daemon, internal/engine, internal/cli), not docs, tracking, or tests-only landings. Not yet checked against the code. Open for the spec: which paths count, how the build id is compared today (daemon status compares the full commit id), and whether a skipped rebuild can leave a CLI/daemon contract mismatch. Related: S1638."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

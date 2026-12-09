@@ -375,6 +375,11 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 		}
 		if ev.Type == "turn.completed" {
 			live.usage(ev.Usage.InputTokens + ev.Usage.OutputTokens)
+			// S1634, adj 1094: the end-of-turn input total is the only context
+			// size codex reports.
+			if req.OnContext != nil {
+				req.OnContext(ev.Usage.InputTokens)
+			}
 		}
 		if req.OnEvent != nil {
 			req.OnEvent()
