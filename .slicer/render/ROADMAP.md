@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1669 items · — 386 · done 905 · retired 378
+1669 items · — 385 · done 906 · retired 378
 
 ## v1.4
 
@@ -641,7 +641,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 587 | [S1646](slices/S1646.md) | ork auto pass: run one autopilot pass now, for the projects on auto or a named one | M | 2 |  |  | — |
 | 588 | [S1647](slices/S1647.md) | Landing: install slicer merge drivers and render inside the merge step to cut tracking-commit churn | M | 2 |  |  | — |
 | 589 | [S1648](slices/S1648.md) | in "Proposed text cites a decided record", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec |  | - |  | discovered from S1544 | — |
-| 590 | [S1649](slices/S1649.md) | give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown | S | - |  |  | — |
+| 590 | [S1649](slices/S1649.md) | give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown | S | - |  |  | done |
 | 591 | [S1650](slices/S1650.md) | the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built |  | - |  | discovered from S1576 | — |
 | 592 | [S1651](slices/S1651.md) | when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found | M | - |  | discovered from S1638 | — |
 | 593 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card |  | - |  | discovered from S1617 | — |

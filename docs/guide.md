@@ -1853,7 +1853,8 @@ JavaScript, Python or Markdown file directly in DIR, in name order, with
 text is at most 150 lines, whole files are left out past that, and `--json`
 gives `dir`, `files` and `cut_files`. When the first file alone fills all 150
 lines and more files follow, its text is one line shorter so the cut note
-fits.
+fits. *Proposed (S1649):* every brief's Helpers line says outline reads only
+these four kinds of file.
 
 *Proposed (S804):* `ork api files ID` prints each path in the slice's Files
 section, its line count, and the symbol each cited range sits in now, with
