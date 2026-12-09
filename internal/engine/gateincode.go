@@ -59,13 +59,7 @@ func (e *Engine) cleanFirstRound(ctx context.Context, rec runrec.Record) bool {
 	if len(rows) == 0 || slices.ContainsFunc(rows, func(c runrec.CheckRecord) bool { return c.NotRun != "" || !c.OK }) {
 		return false
 	}
-	// The slice Check rows are recorded after the round check, and
-	// deferredSection reads only the last record it is given.
-	last := len(rec.Checks)
-	for last > 0 && rec.Checks[last-1].Slice {
-		last--
-	}
-	if deferredSection(rec.Checks[:last], false) != nil {
+	if deferredSection(rec.Checks, false) != nil {
 		return false
 	}
 	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)

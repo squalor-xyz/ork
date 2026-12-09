@@ -1300,16 +1300,47 @@ func TestTheLandingRecheckDoesNotDefer(t *testing.T) {
 	}
 }
 
+func TestDeferredSectionSkipsSliceRows(t *testing.T) {
+	deferred := runrec.CheckRecord{Round: 1, Deferred: []string{"S9: stale"}}
+	slice := runrec.CheckRecord{Slice: true, Round: 1, OK: true}
+	got := deferredSection([]runrec.CheckRecord{deferred, slice, slice}, false)
+	if got == nil || !strings.Contains(got.Body, "S9: stale") {
+		t.Errorf("slice rows after the round check hide its deferred problems: %+v", got)
+	}
+	if got := deferredSection([]runrec.CheckRecord{deferred, {Round: 2}, {Slice: true}}, false); got != nil {
+		t.Errorf("the newest round check deferred nothing, got %+v", got)
+	}
+	if got := deferredSection([]runrec.CheckRecord{slice, slice}, false); got != nil {
+		t.Errorf("only slice rows, got %+v", got)
+	}
+}
+
+// The slice has a Check row, so the gate brief is built after a slice row is
+// the last check record (S1573).
 func TestReviewerAndGateBriefsNameTheDeferredProblems(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) {
+		o.routes = []clitest.Route{{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: checksSpec("- `go test ./pkg`")}}
 		o.routesFor = func(P, w string) []clitest.Route {
 			return []clitest.Route{branchIs(w, true), {Tool: "slicer", Args: []string{"check", "--json", "--root", w},
-				Stdout: slicerCheckJSON(t, []any{outsideProblem}, nil, nil, nil), Exit: 1}}
+				Stdout: slicerCheckJSON(t, []any{outsideProblem}, nil, nil, nil), Exit: 1},
+				{Tool: "git", Args: []string{"-C", w, "ls-files", "--cached", "--others", "--exclude-standard", "-z"}, Stdout: "go\u0000"},
+				{Tool: "git", Args: []string{"-C", w, "rev-parse", "--show-toplevel"}, Stdout: w}}
 		}
 	})
+	// The tool appears once the worktree is set up: an existing worktree is a reused one.
+	t.Setenv("PATH", h.W+string(os.PathListSeparator)+os.Getenv("PATH"))
+	h.runner.script = func(req Request, n int) (Result, error) {
+		writeCheckTool(t, h.W, "go", "true")
+		return Result{}, nil
+	}
 	e := h.start()
 	requireState(t, e, runrec.StateAwaitingApproval)
+	if len(sliceCheckRows(e)) == 0 {
+		t.Fatal("the slice's Check row did not run, so the test does not cover the slice rows")
+	}
+	seen := map[string]bool{}
 	for _, req := range h.runner.requests() {
+		seen[req.Role] = true
 		if req.Role != RoleReviewer && req.Role != RoleGate {
 			if strings.Contains(req.Brief, outsideProblem) {
 				t.Errorf("the %s brief does not carry the deferred problems", req.Role)
@@ -1321,6 +1352,11 @@ func TestReviewerAndGateBriefsNameTheDeferredProblems(t *testing.T) {
 		}
 		if !strings.Contains(req.Brief, "name them in your report as deferred problems, not as findings") {
 			t.Errorf("the %s brief must ask for the problems to be named as deferred, not as findings:\n%s", req.Role, req.Brief)
+		}
+	}
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		if !seen[role] {
+			t.Errorf("no %s round ran, so its brief was not checked", role)
 		}
 	}
 }
