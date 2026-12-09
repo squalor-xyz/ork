@@ -5,6 +5,7 @@ package engine
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -33,11 +34,39 @@ type Finding struct {
 
 // Triaged is a report's findings sorted by kind.
 type Triaged struct {
-	Fix      string // the fix findings, empty when there are none
-	FixCount int    // individual tagged findings and untagged list items or paragraphs (adj 855)
-	Owner    []Finding
-	Later    []Finding
-	Tagged   bool // the report carries at least one kind tag
+	Fix       string   // the fix findings, empty when there are none
+	FixCount  int      // individual tagged findings and untagged list items or paragraphs (adj 855)
+	FixItems  []string // one entry per finding FixCount counts, in report order (S1226; adj 1085)
+	FixTagged []bool   // parallel to FixItems: the item is a [fix] tagged finding (S1226; adj 1091)
+	Owner     []Finding
+	Later     []Finding
+	Tagged    bool // the report carries at least one kind tag
+}
+
+// addFixItems appends fix items with the same tagged mark (S1226; adj 1091).
+func (t *Triaged) addFixItems(items []string, tagged bool) {
+	for _, it := range items {
+		t.FixItems = append(t.FixItems, it)
+		t.FixTagged = append(t.FixTagged, tagged)
+	}
+}
+
+// firstFixItem is the one fix finding a one-finding fix round takes: the first
+// [fix] tagged item, reviewer items before UI ones, else the first item of
+// either (S1226; adj 1085, adj 1091). It returns the report the item is from,
+// or nil when neither has one.
+func firstFixItem(a, b *Triaged) (from *Triaged, text string) {
+	for _, t := range []*Triaged{a, b} {
+		if j := slices.Index(t.FixTagged, true); j >= 0 {
+			return t, t.FixItems[j]
+		}
+	}
+	for _, t := range []*Triaged{a, b} {
+		if len(t.FixItems) > 0 {
+			return t, t.FixItems[0]
+		}
+	}
+	return nil, ""
 }
 
 // Blocker returns the first owner finding marked as a blocker.
@@ -58,16 +87,37 @@ var fixListItem = regexp.MustCompile(`^[\t ]*(?:[-*+]|[0-9]+[.)])[\t ]+`)
 var fixHeading = regexp.MustCompile(`^#{1,6}(?:[\t ]|$)`)
 
 // countUntaggedFixes counts list items and paragraphs in legacy fix prose
-// (adj 855). Wrapped lines and indented list evidence belong to their item.
-// Headings and fenced examples are not findings. Call this before triage
-// joins segments, so blank lines between paragraphs are still available.
-func countUntaggedFixes(lines []string) int {
-	count, listIndent := 0, -1
+// (adj 855).
+func countUntaggedFixes(lines []string) int { return len(splitUntaggedFixes(lines)) }
+
+// splitUntaggedFixes returns the list items and paragraphs of legacy fix
+// prose, each as its trimmed text (S1226). Wrapped lines and indented list
+// evidence belong to their item. Headings and fenced examples are not
+// findings; a fence that follows an item stays in its text as evidence. Call
+// this before triage joins segments, so blank lines between paragraphs are
+// still available.
+func splitUntaggedFixes(lines []string) []string {
+	var items [][]string
+	var blanks []string // held until a later line joins the open item
+	open := false       // the last item still takes lines
+	listIndent := -1
 	paragraph, blank := false, false
 	fence := ""
+	add := func(line string) {
+		if open {
+			last := len(items) - 1
+			items[last] = append(append(items[last], blanks...), line)
+		}
+		blanks = nil
+	}
+	start := func(line string) {
+		items = append(items, []string{line})
+		open, blanks = true, nil
+	}
 	for _, line := range lines {
 		text := strings.TrimSpace(line)
 		if fence != "" {
+			add(line)
 			if strings.HasPrefix(text, fence) && strings.TrimSpace(text[len(fence):]) == "" {
 				fence = ""
 			}
@@ -76,16 +126,18 @@ func countUntaggedFixes(lines []string) int {
 		if strings.HasPrefix(text, "```") || strings.HasPrefix(text, "~~~") {
 			width := len(text) - len(strings.TrimLeft(text, text[:1]))
 			fence = text[:width]
+			add(line)
 			paragraph, blank = false, true
 			continue
 		}
 		if text == "" {
 			blank = true
+			blanks = append(blanks, line)
 			continue
 		}
 		indent := indentOf(line)
 		if fixListItem.MatchString(line) {
-			count++
+			start(line)
 			if listIndent < 0 || indent < listIndent {
 				listIndent = indent
 			}
@@ -93,23 +145,32 @@ func countUntaggedFixes(lines []string) int {
 			continue
 		}
 		if listIndent >= 0 && indent > listIndent {
+			add(line)
 			blank = false
 			continue
 		}
 		if fixHeading.MatchString(text) {
+			open = false
 			paragraph, blank, listIndent = false, false, -1
 			continue
 		}
 		if listIndent >= 0 && !blank {
+			add(line)
 			continue
 		}
 		listIndent = -1
 		if !paragraph || blank {
-			count++
+			start(line)
+		} else {
+			add(line)
 		}
 		paragraph, blank = true, false
 	}
-	return count
+	var out []string
+	for _, item := range items {
+		out = append(out, strings.TrimSpace(strings.Join(item, "\n")))
+	}
+	return out
 }
 
 // segment is a run of report lines: one tagged finding, or untagged text

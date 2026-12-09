@@ -704,6 +704,7 @@ func triage(text string, lenient bool) (*Triaged, error) {
 					body = []string{content}
 				}
 				t.FixCount += countUntaggedFixes(body)
+				t.addFixItems(splitUntaggedFixes(body), false)
 			}
 			continue
 		}
@@ -717,10 +718,12 @@ func triage(text string, lenient bool) (*Triaged, error) {
 				if letter != "C" && !nothing && text != "" && !saysNothing(text) {
 					keep = append(keep, text)
 					t.FixCount += countUntaggedFixes(g.lines)
+					t.addFixItems(splitUntaggedFixes(g.lines), false)
 				}
 			case KindFix:
 				keep = append(keep, text)
 				t.FixCount++
+				t.addFixItems([]string{text}, true)
 			default:
 				f, perr := g.finding(lenient)
 				if perr != "" {

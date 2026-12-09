@@ -14961,3 +14961,12 @@
 {"when": "2026-12-09T03:06:16Z", "item": "S1618", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
 {"when": "2026-12-09T03:08:06Z", "item": "S1622", "action": "add", "from": "", "to": "open", "note": "give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt"}
 {"when": "2026-12-09T03:08:06Z", "item": "S1622", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:01:08Z", "item": "S1226", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T04:02:50Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T04:02:51Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T04:02:51Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T04:02:52Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T04:50:35Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T04:50:36Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T05:09:26Z", "item": "S1226", "action": "note", "from": "", "to": "", "note": "S1226 fix round 1 applied: a claude-local or codex-local fix", "by": "Jon Robbins"}
+{"when": "2026-12-09T05:09:26Z", "item": "S1226", "action": "status", "from": "started", "to": "done", "note": "S1226 fix round 1 applied: a claude-local or codex-local fix round takes the first tagged fix finding before untagged prose (adj 1091); engine suite 6832 passed, 0 failed, vet, gofmt, docscheck and slicer check clean.", "by": "Jon Robbins"}

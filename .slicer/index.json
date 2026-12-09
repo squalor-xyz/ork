@@ -59823,10 +59823,25 @@
       "id": "S1226",
       "title": "For claude-local and codex-local implementers, send review findings one per fix round (adj 1085, adj 1088; tool feedback adj 956)",
       "short_title": "For claude-local and codex-local implementers, send review findings one per fix round (adj 1085, adj 1088; tool feedback adj 956)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ac520b53-0351-4a96-92ca-da1c3774d0c3",
+          "kind": "",
+          "text": "**2026-12-09** — S1226 fix round 1 applied: a claude-local or codex-local fix round takes the first tagged fix finding before untagged prose (adj 1091); engine suite 6832 passed, 0 failed, vet, gofmt, docscheck and slicer check clean.",
+          "created_at": "2026-12-09T05:09:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -59844,7 +59859,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
