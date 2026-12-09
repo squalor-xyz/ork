@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1633 items · — 373 · done 883 · retired 377
+1634 items · — 374 · done 883 · retired 377
 
 ## v1.4
 
@@ -1724,4 +1724,10 @@ v1.2
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 1633 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 1633 | [S1631](slices/S1631.md) | Owner session pane | L `[needs-owner]` | 3 |  |  | — |
+
+---
+
+| # | Slice | Title | Size | Effort | Trees | Findings | Status |
+|---|---|---|---|---|---|---|---|
+| 1634 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
