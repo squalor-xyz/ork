@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** outline support for .cs or any other new language (option A, deferred until a C# project needs it), `ork api sym` and `refs`, and the outline error text in `internal/codemap/codemap.go`.",
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-124318-43ead430, project prism, item S66:\n\ngive ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown\n\nEvidence: ork api outline on Analyzer.cs returned \"outline reads a .go, .js, .py or .md file\""
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-124318-43ead430, project prism, item S66:\n\ngive ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown\n\nEvidence: ork api outline on Analyzer.cs returned \"outline reads a .go, .js, .py or .md file\"\n\nOwner call 2026-12-09 (spec batch 4): option B. The brief's Helpers section tells every role to run `ork api outline PATH` before reading a long file, with no word on which files it reads (`internal/engine/brief.go`, `BuildBrief`, the `helpers` string). `outlines` in `internal/codemap/codemap.go` accepts only .go, .js, .py and .md, so a role in a C# project spends a call on an error. One sentence in the Helpers text fixes that."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go` (`BuildBrief`, the `helpers` string of the Helpers section)\n- `internal/engine/brief_test.go` (a new test beside `TestBriefHelpersSayRepeatMatch`)\n- `docs/guide.md` (the S1610 `ork api outline DIR` paragraph)\n- `landed-changed/S1649.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestBriefHelpersNameOutlineLanguages` (`internal/engine/brief_test.go`, new): for the same role table as `TestBriefHelpersSayRepeatMatch`, the Helpers section contains the sentence `ork api outline reads only Go, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges.`\n- `TestBriefHelpersSayRepeatMatch`, `TestBriefNamesTheHelpersForEveryRole` and `TestBriefHelpersWhenTheAllowlistDeniesOrkAPI`: unchanged and must stay green (the denied-allowlist, codex UI pass and grok plan texts replace the whole helpers string and do not get the sentence)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. `internal/engine/brief.go` (`BuildBrief`): append to the first `helpers` string, after the sentence that ends `Each command prints at most 150 lines.`, the sentence `ork api outline reads only Go, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges.` Comment it as S1649.\n3. `docs/guide.md`: extend a line of the S1610 `ork api outline DIR` paragraph (do not insert a bare line; see AGENTS.md Editing): *Proposed (S1649):* every brief's Helpers line says outline reads only these four kinds of file.\n4. Changelog: `slicer changelog add S1649 --text 'Briefs say ork api outline reads only Go, JavaScript, Python and Markdown files.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- Every role's brief Helpers section says ork api outline reads only Go, JavaScript, Python and Markdown files, and to use Grep and Read in line ranges for any other file.\n- The denied-allowlist, codex UI pass and grok plan helper texts are unchanged.\n- ork api outline's behavior and error text are unchanged.\n- docs/guide.md states the change as proposed with S1649.\n\nCommands:\n- `go test -count=1 -run 'TestBriefHelpers|TestBriefNamesTheHelpersForEveryRole' ./internal/engine` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

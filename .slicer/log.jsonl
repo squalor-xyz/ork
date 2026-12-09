@@ -15248,3 +15248,29 @@
 {"when": "2026-12-09T21:08:29Z", "item": "S1668", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T21:08:29Z", "item": "S1668", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-09T21:14:50Z", "item": "S1641", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:15:42Z", "item": "S1649", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09 (spec batch 4, .scratch/specs/questions-batc", "by": "Jon Robbins"}
+{"when": "2026-12-09T21:15:42Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-09T21:15:42Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T21:15:42Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:15:43Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:15:43Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T21:15:43Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:15:44Z", "item": "S1649", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T21:18:28Z", "item": "S1669", "action": "add", "from": "", "to": "open", "note": "Mark a Base overlay as unable to reach a test that reads the source with os.ReadFile, not only tests that list a directory"}
+{"when": "2026-12-09T21:18:29Z", "item": "S1669", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:18:29Z", "item": "S1644", "action": "note", "from": "", "to": "", "note": "Spec-ahead 2026-12-09: held for adj 1110 (filing.pull-before", "by": "Claude (spec-ahead)"}
+{"when": "2026-12-09T21:18:29Z", "item": "S1646", "action": "note", "from": "", "to": "", "note": "Spec-ahead 2026-12-09: held for adj 1111 (launch.auto-one-sh", "by": "Claude (spec-ahead)"}
+{"when": "2026-12-09T21:18:30Z", "item": "S1651", "action": "note", "from": "", "to": "", "note": "Spec-ahead 2026-12-09: held for adj 1112 (roles.superseded-c", "by": "Claude (spec-ahead)"}
+{"when": "2026-12-09T21:18:30Z", "item": "S1644", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-09T21:18:30Z", "item": "S1646", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-09T21:18:30Z", "item": "S1651", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-09T21:19:24Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-09T21:19:24Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T21:19:25Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:19:25Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:19:25Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T21:19:25Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:19:26Z", "item": "S1647", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-09T21:19:37Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:19:47Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:19:47Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Check"}

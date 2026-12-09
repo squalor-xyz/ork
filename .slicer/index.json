@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1669,
+  "next_id": 1670,
   "preamble": "",
   "passes": [
     {
@@ -74769,12 +74769,28 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a98493bc-4525-44bc-864f-5cedcff27242",
+          "kind": "",
+          "text": "**2026-12-09** — Spec-ahead 2026-12-09: held for adj 1110 (filing.pull-before-file): what ork does when the pre-filing pull cannot run or fails. Filing call sites: internal/engine/toolfeedback.go (FileToolFeedback, FileDecidedToolFeedback), internal/engine/later.go (FileLater, also from the daemon wake), internal/engine/newslice.go (FileNewSlice), internal/engine/carve.go (FileSliver). The slicer renumber slice the owner asked for (cross-repo, ../slicer) is not filed yet.",
+          "created_at": "2026-12-09T21:18:29Z",
+          "attempt": 0,
+          "by": "Claude (spec-ahead)",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -74840,12 +74856,28 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "88181bb2-fa11-48b9-b6b9-fcd1f22ca2fc",
+          "kind": "",
+          "text": "**2026-12-09** — Spec-ahead 2026-12-09: held for adj 1111 (launch.auto-one-shot): command shape and scope of the one-shot ork auto pass. autoPass (internal/daemon/auto.go) already covers wake, recover, refill, spec-ahead, publish and handoff; checkRebuild (internal/daemon/build.go) already rebuilds when behind.",
+          "created_at": "2026-12-09T21:18:29Z",
+          "attempt": 0,
+          "by": "Claude (spec-ahead)",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -74887,7 +74919,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74940,10 +74972,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "62835d83-a848-455d-a2af-b4772c21f653",
+          "kind": "decision",
+          "text": "**2026-12-09** — Jon, 2026-12-09 (spec batch 4, .scratch/specs/questions-batch-4.md, relayed by the orchestrator session): option B, state in the brief that ork api outline reads only Go, JavaScript, Python and Markdown files; C# support waits until a C# project needs it.",
+          "created_at": "2026-12-09T21:15:42Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74996,11 +75043,28 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1cf4c7ca-9766-400e-a071-e09b08c35ee1",
+          "kind": "",
+          "text": "**2026-12-09** — Spec-ahead 2026-12-09: held for adj 1112 (roles.superseded-citations): where the list of docs lines citing a superseded record or its slices goes (implementer/reviewer briefs, ork api spec, or both).",
+          "created_at": "2026-12-09T21:18:30Z",
+          "attempt": 0,
+          "by": "Claude (spec-ahead)",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -75490,6 +75554,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1669",
+      "title": "Mark a Base overlay as unable to reach a test that reads the source with os.ReadFile, not only tests that list a directory",
+      "short_title": "Mark a Base overlay as unable to reach a test that reads the source with os.ReadFile, not only tests that list a directory",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e51e8c7a",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
