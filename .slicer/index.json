@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1651,
+  "next_id": 1652,
   "preamble": "",
   "passes": [
     {
@@ -74834,6 +74834,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f5c22435",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1651",
+      "title": "when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found",
+      "short_title": "when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1638",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6d2f52c9",
         "pass": "v1.4",
         "group": "",
         "reason": "",

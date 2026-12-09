@@ -1,0 +1,39 @@
+{
+  "id": "S1651",
+  "title": "when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-151924-72e2ec78, project ork, item S1638:\n\nwhen a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found\n\nEvidence: docs/guide.md:1553 still cites S777 build-first timing after S1638 moved the hold before the build"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
