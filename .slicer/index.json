@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1670,
+  "next_id": 1671,
   "preamble": "",
   "passes": [
     {
@@ -75576,6 +75576,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1670",
+      "title": "Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing",
+      "short_title": "Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1649",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-212605-b6416d5e-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
