@@ -1,0 +1,39 @@
+{
+  "id": "S1605",
+  "title": "flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "Not in this slice: a check for other lists kept in step by a test; changing `wireMethods` or `TestWireMethodsMatchDaemonConstants`.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1585, project ork, item S1585:\n\nflag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go\n\nEvidence: S1585 adds MethodHandoffSave and omits citekeys.go, which TestWireMethodsMatchDaemonConstants requires"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/wiremethodfiles.go` (new: `wireMethodFindings`, `wireMethodSection`)\n- `internal/engine/wiremethodfiles_test.go` (new)\n- `internal/engine/speccheck.go` (`RunSpecCheck`: the per-slice findings loop and the advisory sections after `structFieldSection`)\n- `docs/design.md` (a new paragraph after the `spec.struct-field-names` paragraph)\n- `landed-changed/S1605.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/engine/wiremethodfiles_test.go` (new):\n  - `TestWireMethodFindings`, a table test over a temp root holding `internal/daemon/wire.go` with `const MethodOld = \"old.get\"` and an empty `internal/engine/citekeys.go`:\n    - Implement names `MethodHandoffSave`, Files lacks `internal/engine/citekeys.go`: one finding that names `MethodHandoffSave`, `internal/engine/citekeys.go`, `wireMethods` and `TestWireMethodsMatchDaemonConstants`;\n    - the same with `` - `internal/engine/citekeys.go` `` or `` - `internal/engine/citekeys.go:160-170` `` in Files: no finding;\n    - Implement names only `MethodOld` (already declared): no finding;\n    - Implement names `MethodA` twice and `MethodB` once: two findings, in name order;\n    - a root without `internal/engine/citekeys.go`: no finding;\n    - `MethodOld` declared only in `internal/daemon/wire_test.go` does not count as declared.\n  - `TestWireMethodSection`: nil for no findings; otherwise title `New daemon wire methods`, lines `- ID: TEXT` in id order, and the advisory sentence that ends \"This list is advisory.\"\n  - `TestSpecCheckBriefListsNewWireMethods`: with the harness of `promptHelperSpecCheckBrief` (`internal/engine/prompthelpers_test.go`), a slice whose Implement names `MethodNewThing` and whose Files lacks `internal/engine/citekeys.go`, plus a fixture `internal/daemon/wire.go` and `internal/engine/citekeys.go` under the project root, gives a brief with exactly one `## New daemon wire methods` section."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n\n2. New `internal/engine/wiremethodfiles.go` (starts with `// SPDX-License-Identifier: GPL-3.0-or-later`), `wireMethodFindings(root, raw string) []string` (S1605):\n   - Return nil when `root/internal/engine/citekeys.go` is not a regular file, so the check only runs on a project that keeps the wire list there.\n   - Return nil when the slice's Files section lists `internal/engine/citekeys.go`. Read Files paths as `promptHelperFindings` does (`sliceChecklistSections(raw)[\"Files\"]`, `filesLine`, `lineAnchor` stripped).\n   - Collect the distinct names in `ImplementBody(raw)` that match `\\bMethod[A-Z][A-Za-z0-9]*\\b`.\n   - Read the constants already declared: parse every non-test `.go` file directly in `root/internal/daemon` with `go/parser` (mode 0) and keep each `const` name that starts with `Method`, as `TestWireMethodsMatchDaemonConstants` (`internal/daemon/wiremethods_test.go`) reads them. A file that does not parse is skipped. A missing directory gives no declared names.\n   - For each collected name not declared, in sorted order, add: ``- `NAME` is a new daemon Method constant; `TestWireMethodsMatchDaemonConstants` needs its value in `wireMethods` in `internal/engine/citekeys.go`, which Files does not list.``\n\n3. Same file, `wireMethodSection(findings map[string][]string) *BriefSection`, built like `promptHelperSection`: nil when no slice has a finding; otherwise title `New daemon wire methods`, one line `- ID: TEXT` per finding in id order, then: \"For each line above, write a Finding: line after the slice's Ready: add `internal/engine/citekeys.go` to Files and an Implement step that adds the method's value to `wireMethods`. This list is advisory.\"\n\n4. `internal/engine/speccheck.go`, `RunSpecCheck`: add `wireLines := map[string][]string{}` with the other maps, set `wireLines[id] = wireMethodFindings(root, string(raw))` after `fieldLines[id]`, and append `wireMethodSection(wireLines)` after the `structFieldSection` block.\n\n5. `docs/design.md`: add a new paragraph, with a blank line before and after it, after the `spec.struct-field-names` paragraph (the one that ends \"form. The list is advisory.\") and before the S814 bullet, in the same style and indent: \"(S1605, *proposed*): when a slice's Implement names a `Method...` identifier that no non-test `const` in `internal/daemon` declares, and its Files lacks `internal/engine/citekeys.go`, the spec check brief lists it under `## New daemon wire methods`, since `TestWireMethodsMatchDaemonConstants` needs its value in `wireMethods` (`internal/engine/wiremethodfiles.go`, `wireMethodFindings`). The list is advisory.\"\n\n6. Changelog: `slicer changelog add S1605 --text 'The spec check flags a slice that adds a daemon Method constant without internal/engine/citekeys.go in its Files.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A spec check of a slice whose Implement names a `Method...` identifier that no non-test `const` in `internal/daemon` declares, and whose Files lacks `internal/engine/citekeys.go`, gets an advisory `New daemon wire methods` section naming the identifier, `wireMethods` and `TestWireMethodsMatchDaemonConstants`.\n- No section when Files lists `internal/engine/citekeys.go` (with or without a line anchor), when every named `Method...` is already declared, or when the project has no `internal/engine/citekeys.go`.\n- The section is advisory, like the other code-built sections; it does not make a slice not ready by itself.\n- docs/design.md describes the section as proposed with S1605.\n\nCommands:\n- `go test -count=1 -run 'TestWireMethod|TestSpecCheckBriefListsNewWireMethods' ./internal/engine` exits 0.\n- `go test -count=1 -run 'TestPromptHelper|TestSpecCheckBrief' ./internal/engine` exits 0.\n- `go test -count=1 -run TestWireMethodsMatchDaemonConstants ./internal/daemon` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1136",
+  "title": "Include symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-171422-13f7f893, project slicer, item s469:\n\nInclude symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given\n\nEvidence: The Files resolution listed only \"src/slicer/check.py  544 lines\" and so on, while the spec cites check.py:127/156/365, which have drifted to 136/166/452."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

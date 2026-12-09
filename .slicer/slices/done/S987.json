@@ -1,0 +1,39 @@
+{
+  "id": "S987",
+  "title": "tag a slice that changes only brief or prompt text in internal/engine as not touching the UI, or say in the brief that no screen changes, so the UI pass is not started for a diff with no view",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** prompt files under internal/roles; a brief line saying no screen changes; the Files-based sliceTouchesUI test itself.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261203-175657-615be9df, project ork, item S936:\n\ntag a slice that changes only brief or prompt text in internal/engine as not touching the UI, or say in the brief that no screen changes, so the UI pass is not started for a diff with no view\n\nEvidence: S936 changes only internal/engine/brief.go, clifixtures.go and docs/design.md, and has no TUI or CLI view or fixture change, but a ui-1 pass was run for it\n\nOwner decision 2026-12-04 (adj 921, `ui.pass-brief-only-skip`): a slice that changes only brief or prompt text in internal/engine is treated as not touching the UI and runs no UI pass.\n\nSpec check 2026-12-04: `review` (`internal/engine/states.go`) starts the UI round when the lineup has a `ui` row and `sliceTouchesUI` finds a UI path in backticks in the slice's Files section. S936's Files named `internal/cli/render_test.go` (read only), so a ui-1 pass ran although the diff changed only `internal/engine/brief.go`, `internal/engine/clifixtures.go` and `docs/design.md`. The branch's changed paths are already read in `review` (`branchPaths`) for the No renders sections; this slice uses them to skip the round. The rule u10 text (`slicer relay-roles show`), the AGENTS.md Project Rules bullet and the design doc say the same."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/states.go:849-899` (`review`, the UI round)\n- `internal/engine/states.go:1105-1128` (`sliceTouchesUI`; read only)\n- `internal/engine/states.go:1189-1207` (`onlyTestAndDocFiles`; the pattern to copy; add `engineOnlyDiff` after `cliOutputOnly`)\n- `internal/engine/uipass_test.go:952-972` (`noRendersHarness`; reuse, unchanged)\n- `internal/engine/uipass_test.go:203-210` (`TestUIPassSkippedOnEngineSlice`; read only)\n- `internal/engine/uibriefonly_test.go` (new)\n- `docs/design.md:945-950` (the UI pass item)\n- `AGENTS.md:133-138` (Project Rules, the UI pass bullet)\n- `landed-changed/S987.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestEngineOnlyDiff` (`internal/engine/uibriefonly_test.go`, new), table cases for `engineOnlyDiff(paths)`:\n  1. `internal/engine/brief.go`, `internal/engine/clifixtures.go`, `docs/design.md` is true.\n  2. the same with `.slicer/index.json` and `landed-changed/S1.md` is true (tracking paths are skipped, adj 600).\n  3. `internal/engine/brief_test.go` alone is true.\n  4. adding `docs/dashboard.md`, `internal/cli/show.go`, `internal/tui/model.go`, `internal/roles/prompts/ui.md` or `docs/sub/x.md` makes it false.\n  5. `docs/design.md` alone, tracking paths alone and an empty list are false.\n  6. `internal/engine2/x.go` is false.\n- `TestUIPassSkippedOnBriefOnlyDiff` (`internal/engine/uibriefonly_test.go`, new): `noRendersHarness` with Files \"- `internal/engine/brief.go`\\n- `internal/cli/render_test.go` (read only)\" and changed paths `internal/engine/brief.go`, `internal/engine/clifixtures.go`, `docs/design.md`. `h.runner.roles()` is `implementer-1`, `reviewer-1`, `gate-1`. A second case with changed paths `internal/engine/brief.go` and `internal/cli/show.go` runs `ui-1` once (`briefsOf`). Fails now: case 1 runs `ui-1`.\n- Existing `TestUIPassBriefHasNoRendersNoteWhenTheDiffCannotBeRead` passes unchanged (a diff that cannot be read keeps the UI pass)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests (Failing tests); see them fail.\n\n2. `internal/engine/states.go`: after `cliOutputOnly`, add `engineOnlyDiff(paths []string) bool`. It skips the run's tracking paths (`.slicer/`, `landed-changed/`, as `onlyTestAndDocFiles` does) and returns true when every other path is under `internal/engine/` or is a direct `docs/*.md` path other than `docs/dashboard.md`, and at least one is under `internal/engine/`. Its comment names S987 and adj 921: internal/engine holds no view, so such a diff (brief or prompt text) changes no screen.\n\n3. `internal/engine/states.go`, `review`: inside `if ui {`, read `paths, err := e.branchPaths(ctx, rec)` once before the sections are built, and reuse it for the No renders `switch` (which reads it today). When the read succeeds and `engineOnlyDiff(paths)` is true, append no UI round. A diff that cannot be read keeps the UI round as before.\n\n4. `docs/design.md`, the UI pass item: after \"On any other slice no UI round runs.\" add \"*Proposed (S987, adj 921):* nor on a slice whose diff, the run's tracking paths aside, changes only files under `internal/engine` and docs other than `docs/dashboard.md` (brief or prompt text); a diff that cannot be read keeps the UI pass.\" Rewrap only inside the item, at its width and indent, so `go test ./internal/docscheck` passes.\n\n5. `AGENTS.md`, the Project Rules UI pass bullet: after \"`ui.*` adj key)\" add \", except a slice whose diff changes only brief or prompt text in `internal/engine` (adj 921),\". Keep the bullet's indent and width.\n\n6. Rule u10: run `slicer relay-roles rule-edit u10 TEXT --render`, with TEXT the current u10 text (`slicer relay-roles show`) plus, after its first sentence, \"A slice whose diff changes only brief or prompt text in internal/engine (with docs other than docs/dashboard.md) does not touch the UI and runs no UI pass (adj 921).\" Change nothing else in the rule.\n\n7. Run the Check commands. Write the changelog entry with `slicer changelog add S987 --text 'A slice whose diff changes only internal/engine files and docs, such as brief or prompt text, no longer starts a UI pass.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: with a ui lineup row, a slice whose Files names a UI path but whose diff (tracking paths aside) changes only internal/engine files and docs other than docs/dashboard.md runs no UI round; the reviewer and the gate run as before.\n- Acceptance: a diff that also changes internal/cli, internal/tui, internal/roles or docs/dashboard.md, or a diff that cannot be read, keeps the UI pass; rule u10, AGENTS.md and the design doc state the exception.\n\n- `go test -run TestEngineOnlyDiff ./internal/engine`\n- `go test -run TestUIPassSkippedOnBriefOnlyDiff ./internal/engine`\n- `go test -run TestUIPass ./internal/engine`\n- `go test ./internal/engine ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer relay-roles show`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

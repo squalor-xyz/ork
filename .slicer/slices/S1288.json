@@ -1,0 +1,39 @@
+{
+  "id": "S1288",
+  "title": "the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261205-093631-a9f1d157, project ork, item S1211:\n\nthe dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture\n\nEvidence: dashboard-html.txt is 82,666 bytes and dashboard-live.txt is 82,658 bytes after -render-fixture dashboard-html,dashboard-live"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

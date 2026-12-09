@@ -1,0 +1,39 @@
+{
+  "id": "S1283",
+  "title": "Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Tool feedback adj 969 (`tool-feedback.ork-4f2ccac7`, decided `file`; filed as S1283): in run `ork-20261205-090122-db6e561c` (S1210) the implementer added 308 lines to `internal/relayreport/dashboard.js`, and no allowed command could parse them; the Go tests only search the script for strings. adj 976 (`review.js-syntax-check`, decided `go-test-node` by Jon Robbins, 2026-12-06) decides the fix: a Go test runs `node --check` on the dashboard JavaScript and skips when node is not on PATH.\n\nMechanism (code): `internal/relayreport/dashboard.go` embeds `dashboard.js` as `dashboardScript`, and `DashboardPage` puts it, plus a live or static reload line, into one inline `<script>` of `dashboard.html`. `report.html` holds its own inline script, rendered by `renderPage` (static, `renderReportHTML`) and `LivePage` (live). No test parses any of them.\n\nWhat it reads: the test runs `node` from PATH only when it is there; it widens nothing an agent role may run (adj 976 chose this over a reviewer allowlist entry). On this host node is not on PATH (adj 976 reasoning), so the node part skips here and runs only where node is installed; the script-extraction helper is tested without node. slicer has no such check (`slicer --root ../slicer find \"node --check\"`: no matching items)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/jscheck_test.go` (new: `TestDashboardScriptsParseWithNode`, `TestInlineScripts`, helper `inlineScripts`)\n- `docs/dashboard.md` (the Drill-down paragraph line that ends \"panels list) so later views join the same render pass.\")\n- `landed-changed/S1283.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In the new `internal/relayreport/jscheck_test.go` (package `relayreport`):\n\n- `TestInlineScripts`: `inlineScripts(\"<p>a</p><script id=\\\"d\\\" type=\\\"application/json\\\">{\\\"x\\\":1}</script><script>var a=1;</script><script>\\nf()\\n</script>\")` returns `[]string{\"var a=1;\", \"\\nf()\\n\"}` (JSON data blocks dropped, other script bodies kept in order); a page with no script gives an empty slice. Fails now: `inlineScripts` is undefined (build error).\n- `TestDashboardScriptsParseWithNode`: when `exec.LookPath(\"node\")` fails it calls `t.Skip(\"node not on PATH (adj 976)\")`. Otherwise it writes each of these to its own `.js` file in `t.TempDir()` and runs `node --check FILE` with `exec.Command`, failing with node's combined output on a non-zero exit: `dashboardScript`; each `inlineScripts` body of `DashboardPage(BuildDashboard(DashboardInput{}, now), false)` and of the same with `true`; each `inlineScripts` body of `renderReportHTML(runReport(nil, nil))` and of `LivePage(liveFixture())`. A sub-test writes `function (` to a file and requires `node --check` to exit non-zero, so a node that accepts anything is caught. Skips on this host; passes where node is installed.\n\nExisting tests that must still pass unchanged: everything in `./internal/relayreport`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestInlineScripts`; see it fail to build.\n\n2. `internal/relayreport/jscheck_test.go` (new file, starting with `// SPDX-License-Identifier: GPL-3.0-or-later`): add `func inlineScripts(page string) []string`, commented with S1283 and adj 976. It walks the page for each `<script` open tag, reads the tag up to its `>`, skips the element when the tag holds `type=\"application/json\"`, and otherwise appends the text up to the next `</script>`. Standard library only (`strings`).\n\n3. Same file: add `TestDashboardScriptsParseWithNode` as written in Failing tests, skipping with \"node not on PATH (adj 976)\" when `exec.LookPath(\"node\")` fails. Build the pages with the existing helpers (`DashboardPage`, `BuildDashboard`, `renderReportHTML`, `runReport`, `LivePage`, `liveFixture`); use a fixed `now` (`time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC)`). *Proposed:* the report page scripts are checked too, since they are the other inline JavaScript ork ships; the adj names the dashboard. Do not add node to any role allowlist (adj 976 chose the Go test).\n\n4. `docs/dashboard.md`, Drill-down: extend the line that ends \"panels list) so later views join the same render pass.\" in place with: \" A Go test (`TestDashboardScriptsParseWithNode`, S1283, adj 976) runs `node --check` on the script and on the pages' inline scripts, and skips when node is not on PATH.\" Do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n5. Changelog: `slicer changelog add S1283 --text 'A Go test runs node --check on the dashboard and report page JavaScript, and skips when node is not on PATH.'`\n\nNot in this slice: installing node; a reviewer allowlist entry for node (adj 976 option allowlist-node, not chosen); linting beyond a parse; the scripts of other projects."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A Go test in `internal/relayreport` runs `node --check` on `dashboard.js` and on the inline scripts of the static and live dashboard and report pages, fails with node's output when one does not parse, and skips with \"node not on PATH (adj 976)\" when node is not on PATH (adj 976, go-test-node).\n- The script extraction drops the JSON data blocks and is tested without node.\n- No role allowlist changes.\n- `docs/dashboard.md` names the test with S1283 and adj 976.\n\nCommands:\n- `go test -count=1 -run 'TestInlineScripts|TestDashboardScriptsParseWithNode' -v ./internal/relayreport` exits 0 (on a host without node the second test reports SKIP).\n- `go test -count=1 ./internal/relayreport ./internal/docscheck` exits 0.\n- `rg -n 'S1283, adj 976' docs/dashboard.md` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1283: check the dashboard and report JavaScript with node --check in a Go test\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

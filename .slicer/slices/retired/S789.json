@@ -1,0 +1,39 @@
+{
+  "id": "S789",
+  "title": "Report a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261130-231740-68aba4c9, project ork, item S782:\n\nReport a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round\n\nEvidence: TestFrictionDraftIsAskedWhenARunRecordsARepeat failed at landing and again as the fix-round input, then passed -count=200 on the same tree; cause is a goroutine race in the test (internal/daemon/runs.go:275-276)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

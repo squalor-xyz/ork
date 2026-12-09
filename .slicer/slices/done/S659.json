@@ -1,0 +1,39 @@
+{
+  "id": "S659",
+  "title": "Base overlays could flag a new exported symbol whose only test sits in an importer, so a \"no test covers it\" note on the defining package is not misread",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The Base overlays section runs each single-file overlay's package tests and, on an exit-zero run, adds `baseOverlayPassNote`. That note reads \"Passes in full with this file reverted: no test in the package fails for this change, so no test covers it.\" (`internal/engine/baseoverlay.go:34`, added at `:200-201`). The claim is wider than what ork ran. ork runs only the defining package's tests, but a test in an importer package can cover the file too.\n\nIn run ork-20261127-194957-90f9 (item S538), overlay-1 for `internal/daemon` carried that note for `runs.go`. `TestRenderWaitPausesUsePausedNext` in `internal/cli` covers the new exported symbol and fails to build with the file reverted. The `- Importer` lines (S620) already vet that importer, but they come after the note and the note does not point at them. S661 (merged here) asked for the same thing.\n\nThe fix scopes the note to the package and ties it to the importer evidence the section already has. When importers of the file are listed, the note points to them. It names any importer whose vet shows it does not build with the file reverted. No new `go test` or `go vet` runs are added. The form follows the recommended option in Owner needed."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go:34`\n- `internal/engine/baseoverlay.go:128-129`\n- `internal/engine/baseoverlay.go:196-250`\n- `internal/engine/baseoverlay_test.go:414`\n- `internal/engine/baseoverlay_test.go:437-538`\n- `docs/design.md:2266-2272`\n- `docs/design.md:2288-2297`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "The names follow adj 723 (`base-overlay.pass-note-importers`, scope-and-name).\n\n- TestBaseOverlayPassNoteNamesImporterThatDoesNotBuild (`internal/engine/baseoverlay_test.go`): the changed file `internal/x/x.go` passes its own vet and test run. The importer `./internal/cli` fails vet, and `./internal/tui` builds. The `x.go` entry ends with the scoped pass note, then the pointer sentence, then \"`./internal/cli` does not build with this file reverted, so code or a test there uses it.\" `./internal/tui` is not named. The `- Importer` lines are unchanged.\n- TestBaseOverlayPassNotePointsToImporterLines (`internal/engine/baseoverlay_test.go`): the package passes and every importer builds. The entry ends with the scoped note and the pointer sentence \"A test in a package that imports this one may still cover it: see the importer lines below.\" It has no \"does not build\" sentence.\n- TestBaseOverlayPassNoteNamesOnlyThatFilesImporters (`internal/engine/baseoverlay_test.go`): `a.go` and `b.go` both pass in their packages. An importer of `a.go`'s package fails vet, and an importer of `b.go`'s package builds. Only `a.go`'s entry names a failing importer. Both entries carry the pointer sentence.\n- TestBaseOverlayPassNoteHasNoImporterSentenceWithoutImporters (`internal/engine/baseoverlay_test.go`): the package passes. The importer list has no importer of it, or fails (`go list` exit 1 or invalid JSON). The entry ends with the scoped note only, with no pointer and no \"does not build\" sentence.\n- The tests that use `overlayPassWant` (`internal/engine/baseoverlay_test.go:414`) fail once the constant holds the scoped wording \"Passes in full with this file reverted: no test in the package fails for this change, so no test in this package covers it.\". They are TestBaseOverlayMarksPackagePassWithFileReverted, TestBaseOverlayNoPassNoteWhenVetFails, TestBaseOverlayPassNoteNeedsAnExitZeroTestRun and TestBaseOverlayPassNoteOnNewFile. No importer exists in those fixtures, so they assert the scoped note alone."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/baseoverlay.go:34` change `baseOverlayPassNote` to \"Passes in full with this file reverted: no test in the package fails for this change, so no test in this package covers it.\" Add constants for two sentences: `baseOverlayImporterPointer` (\"A test in a package that imports this one may still cover it: see the importer lines below.\") and a format for the failing-importer sentence (\"%s does not build with this file reverted, so code or a test there uses it.\", with each package in backticks, joined by \", \").\n2. In the per-file loop (`:196-224`), stop appending the pass note while building the entry. Record in `builtOverlay` (`:128`) the index of the entry in `entries` and whether the package run passed. Keep the entry's text from the command up to the note position, and the per-test and product-only lines after it, so the note can be put in once importers are known. A reverted-tests entry still gets no note.\n3. In the importer loop (`:229-250`), count the lines listed for each built file, and collect the packages whose vet failed, keyed by the file. The `- Importer` line text, the cap of 20 and the left-out count stay as they are.\n4. After the importer loop, finish each passed entry. Add `baseOverlayPassNote`. Add `baseOverlayImporterPointer` when at least one importer line was listed for that file. Add the failing-importer sentence when at least one listed importer for that file failed vet. Importers left out by the cap are not named. When no importer lines were listed, or the list failed, the entry gets the scoped note only.\n5. In `internal/engine/baseoverlay_test.go` set `overlayPassWant` (`:414`) to the scoped wording. Add a helper that routes `go list`, `go vet` (a reply sequence: own vet, then each importer) and `go test` for the harness, with `importerJSON`. Add the four tests under Failing tests next to `TestBaseOverlayPassNoteOnNewFile` (`:531`).\n6. In `docs/design.md:2266-2272` state the scoped wording, and that the pointer and failing-importer sentences are added after the importer step (S659). In `docs/design.md:2288-2297` say that an importer's vet result also feeds the file's pass note. Keep the rest of the text.\n7. Run `go test ./internal/engine`, `go vet ./...` and `gofmt -l .`. Add the changelog entry with `slicer changelog add S659 --text \"...\"`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 723, scope-and-name): the Base overlays pass note says no test in this package covers the reverted file, points to the importer lines when importers are listed, and names importers whose vet failed; no new runs are added.\n\n- `go test -run TestBaseOverlayPassNoteNamesImporterThatDoesNotBuild ./internal/engine`\n- `go test -run TestBaseOverlayPassNotePointsToImporterLines ./internal/engine`\n- `go test -run TestBaseOverlayPassNoteNamesOnlyThatFilesImporters ./internal/engine`\n- `go test -run TestBaseOverlayPassNoteHasNoImporterSentenceWithoutImporters ./internal/engine`\n- `go test -run TestBaseOverlayMarksPackagePassWithFileReverted ./internal/engine`\n- `go test -run TestBaseOverlayNoPassNoteWhenVetFails ./internal/engine`\n- `go test -run TestBaseOverlayPassNoteNeedsAnExitZeroTestRun ./internal/engine`\n- `go test -run TestBaseOverlayPassNoteOnNewFile ./internal/engine`\n- `go test -run TestBaseOverlayListsDirectImporterPackages ./internal/engine`\n- `go test -run TestBaseOverlayImporterThatDoesNotBuildIsReported ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

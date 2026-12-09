@@ -2,25 +2,27 @@
 
 # ork
 
-A terminal dashboard and engine for parallel slice relays across projects.
+A terminal UI (TUI) and engine for parallel slice relays across projects.
 
 ## Status
 
 In development: the core registry and CLI adapters (S02), the role
 prompts (S10), the TUI shell with project tabs and the Overview (S11), and the
 daemon's wiring into the binary (S13) are in. `go run ./cmd/ork` opens the
-dashboard over the projects in your registry, through a background daemon that
+TUI over the projects in your registry, through a background daemon that
 starts when none runs. It can approve, stop and retry a run from the
 Overview, and answer a paused run's question in its detail pane. `ork status` and `ork projects` use
 the same daemon, and `ork roles print` and `ork doctor` run in the command
 itself; `ork --version` prints the version. v1 is the monitoring
-dashboard plus launching and supervising slice waves. See [PROJECT.md](PROJECT.md).
+TUI plus launching and supervising slice waves. See [PROJECT.md](PROJECT.md).
 
 `ork wave suggest PROJECT` prints slicer's suggested waves. Choose item ids
 and run `ork wave start PROJECT ITEM...` to review the plans and confirm
 the launch. `ork stop WAVE` stops the unfinished runs in the returned
 `wave-` id, including queued runs.
 The Waves screen also composes and launches waves.
+
+*Proposed (S123):* `ork stats [PROJECT] [--since DATE] [--json]` displays slicer's relay-run statistics.
 
 *Proposed (S215):* a wave you start often can be saved under a name:
 `ork wave define --project PROJECT NAME ITEM...` keeps the item ids in
@@ -72,6 +74,8 @@ and writes slicer and adj only through their CLIs.
   tools, one slice, and who drafts, checks and judges.
 - [docs/guide.md](docs/guide.md): a walk-through for a new owner, from
   install to a landed slice, a wave, and daily monitoring.
+  An agent that drives ork's CLI runs `ork ai instructions` for its own
+  guide; `ork ai skill --install` writes it as a skill (*proposed*, S233).
 - [docs/diagrams.md](docs/diagrams.md): Mermaid diagrams of the components,
   a run's states, one relay round, a wave, setup and daily use.
 - [docs/orchestrator-parity.md](docs/orchestrator-parity.md): what the
@@ -82,7 +86,7 @@ and writes slicer and adj only through their CLIs.
 - [PROJECT.md](PROJECT.md): summary, v1 scope, goals, non-goals, risks.
 - [docs/design.md](docs/design.md): the engine: wave lifecycle, slice state
   machine, roles, vendors, CLI, build order.
-- [docs/dashboard.md](docs/dashboard.md): the screens.
+- [docs/tui.md](docs/tui.md): the screens of the TUI.
 - [docs/state.md](docs/state.md): the files ork owns.
 - [docs/boundaries.md](docs/boundaries.md): what slicer, adjudicate, the
   agents repo and ork each own.

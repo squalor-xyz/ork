@@ -116,9 +116,130 @@ func TestAFindingKeptOnceAcrossRounds(t *testing.T) {
 		t.Errorf("the fix round after a gate FAIL carries only the fix findings:\n%s", fix)
 	}
 	notes := h.calls("slicer", "note")
-	if len(notes) != 1 || !strings.Contains(notes[0][3], "engine.go:10 missing nil check") || strings.Contains(notes[0][3], "--json flag") {
+	if len(notes) != 1 || !strings.Contains(noteText(notes[0]), "engine.go:10 missing nil check") || strings.Contains(noteText(notes[0]), "--json flag") {
 		t.Errorf("the Review FAIL note carries only the fix findings: %q", notes)
 	}
+}
+
+const (
+	rewordedLaterFinding = "- [later] Add a json flag to the ork status command"
+	otherLaterFinding    = "- [later] Move the cache to its own package"
+	similarOwnerFinding  = "- [owner] Add a --json flag to ork status?\n" +
+		"  Options:\n" +
+		"  1. add: add the flag\n" +
+		"  2. skip: leave it\n" +
+		"  Recommend: 1 - cheap"
+)
+
+// reviewerThenGateRepeat has the reviewer report laterFinding in round 1 and
+// the gate FAIL round 1 report the reworded copy.
+func reviewerThenGateRepeat(h *harness) {
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer && req.Round == 1 {
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: review(laterFinding, "nothing", "nothing", "nothing")}, nil
+		}
+		if req.Role == RoleGate && req.Round == 1 {
+			return Result{Exit: ExitOK, Report: "VERDICT: FAIL\n\n- engine.go:10 missing nil check\n" + rewordedLaterFinding + "\nTests: 1 passed, 0 failed\n\n## Owner needed\n\nnone\n"}, nil
+		}
+		return Result{}, nil
+	}
+}
+
+func TestSimilarLaterFindingFromAnotherRoleIsMerged(t *testing.T) {
+	h := newHarness(t)
+	reviewerThenGateRepeat(h)
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if len(rec.Findings) != 1 {
+		t.Fatalf("a reworded later finding from another role is merged: %+v", rec.Findings)
+	}
+	f := rec.Findings[0]
+	if f.Kind != runrec.FindingLater || f.Title != "Add a --json flag to ork status" || f.Role != RoleReviewer || f.Round != 1 {
+		t.Errorf("the first finding is kept: %+v", f)
+	}
+}
+
+func TestSimilarLaterFindingsInOneReportAreMerged(t *testing.T) {
+	h := newHarness(t)
+	reviewerSays(h, review(laterFinding+"\n"+rewordedLaterFinding, "nothing", "nothing", "nothing"))
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if len(rec.Findings) != 1 {
+		t.Fatalf("two wordings in one report are one finding: %+v", rec.Findings)
+	}
+	if f := rec.Findings[0]; f.Title != "Add a --json flag to ork status" || f.Role != RoleReviewer || f.Round != 1 {
+		t.Errorf("the first wording is kept: %+v", f)
+	}
+}
+
+func TestMergedLaterFindingNamesTheRepeatingRole(t *testing.T) {
+	h := newHarness(t, fileRoutes("S130"))
+	reviewerThenGateRepeat(h)
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if len(rec.Findings) != 1 {
+		t.Fatalf("findings %+v", rec.Findings)
+	}
+	if want := "Also reported by the gate in round 1."; strings.Count(rec.Findings[0].Text, want) != 1 {
+		t.Errorf("the kept finding lacks the line %q once:\n%s", want, rec.Findings[0].Text)
+	}
+	if _, err := e.FileLater(context.Background(), 1); err != nil {
+		t.Fatal(err)
+	}
+	adds := h.calls("slicer", "add")
+	if len(adds) != 1 || adds[0][1] != "Add a --json flag to ork status" {
+		t.Errorf("filing uses the first finding's title: %q", adds)
+	}
+}
+
+func TestMergedLaterFindingNoteIsNotRepeatedOnARerun(t *testing.T) {
+	h := newHarness(t)
+	reviewerThenGateRepeat(h)
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	again := &Triaged{Later: []Finding{{Kind: runrec.FindingLater, Title: "Add a json flag to the ork status command", Text: "Add a json flag to the ork status command"}}}
+	if err := e.recordFindings(round{role: RoleGate, n: 1}, again); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.recordFindings(round{role: RoleUI, n: 2}, again); err != nil {
+		t.Fatal(err)
+	}
+	found := e.Snapshot().Findings
+	if len(found) != 1 {
+		t.Fatalf("findings %+v", found)
+	}
+	for _, want := range []string{"Also reported by the gate in round 1.", "Also reported by the ui in round 2."} {
+		if n := strings.Count(found[0].Text, want); n != 1 {
+			t.Errorf("%q appears %d times:\n%s", want, n, found[0].Text)
+		}
+	}
+}
+
+func TestDifferentLaterFindingsAreBothKept(t *testing.T) {
+	t.Run("different titles", func(t *testing.T) {
+		h := newHarness(t)
+		reviewerSays(h, review(laterFinding+"\n"+otherLaterFinding, "nothing", "nothing", "nothing"))
+		e := h.start()
+		rec := requireState(t, e, runrec.StateAwaitingApproval)
+		if len(rec.Findings) != 2 || rec.Findings[0].Title != "Add a --json flag to ork status" || rec.Findings[1].Title != "Move the cache to its own package" {
+			t.Fatalf("findings %+v", rec.Findings)
+		}
+		for _, f := range rec.Findings {
+			if strings.Contains(f.Text, "Also reported") {
+				t.Errorf("an unrelated finding is not noted as repeated: %+v", f)
+			}
+		}
+	})
+
+	t.Run("a later and an owner finding", func(t *testing.T) {
+		h := newHarness(t)
+		reviewerSays(h, review(similarOwnerFinding+"\n"+laterFinding, "nothing", "nothing", "nothing"))
+		e := h.start()
+		rec := requireState(t, e, runrec.StateAwaitingApproval)
+		if len(rec.Findings) != 2 || rec.Findings[0].Kind != runrec.FindingOwner || rec.Findings[1].Kind != runrec.FindingLater {
+			t.Fatalf("only later findings merge: %+v", rec.Findings)
+		}
+	})
 }
 
 func TestOwnerFindingBlocksOnlyWhenMarked(t *testing.T) {
@@ -457,7 +578,7 @@ func TestBlockerBesideAnotherRolesPauseIsStillAsked(t *testing.T) {
 				return Result{}, nil
 			}
 			defer close(uiDone)
-			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", "Which library?", 1)}, nil
+			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", queuedQuestion("Which library?"), 1)}, nil
 		case RoleReviewer:
 			reviewerCalls++
 			if reviewerCalls == 1 {

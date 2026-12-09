@@ -1,0 +1,39 @@
+{
+  "id": "S1328",
+  "title": "Let the implementer sandbox read the project's named Python reference checkout read-only, or provide its source through ork api",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-132748-ab804ab2, project slicer-go, item S21:\n\nLet the implementer sandbox read the project's named Python reference checkout read-only, or provide its source through ork api\n\nEvidence: Read of /home/jon/code/squalor-xyz/slicer/src/slicer/cli_track.py was denied as outside the worktree although the slice ports it and AGENTS.md names it as the reference"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

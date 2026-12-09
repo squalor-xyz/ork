@@ -77,7 +77,7 @@ func editMatrix(pad int, marker string) *daemon.RolesMatrixResult {
 		Rows: []daemon.MatrixRow{
 			{ID: "r5", Role: "implementer", Agent: "Codex", Vendor: "OpenAI", Model: "gpt-6.1-sol", Reasoning: "medium", Note: "default implementer", Use: "used as codex"},
 			{ID: "r2", Role: "reviewer", Agent: "Claude Code", Vendor: "Claude", Model: "opus", Reasoning: "high", Use: "used as claude"},
-			{ID: "r7", Role: "gate", Agent: "Claude Code", Use: "not used: the gate runs the reviewer's lineup"},
+			{ID: "r7", Role: "gate", Agent: "Claude Code", Use: "used as claude"},
 		},
 		Rules: []slicercli.Rule{
 			{ID: "u3", Text: "A reviewer never wrote the code it reviews."},

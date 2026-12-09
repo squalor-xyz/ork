@@ -1,0 +1,39 @@
+{
+  "id": "S929",
+  "title": "have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261203-081937-66835c41, project ork, item S901:\n\nhave the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles\n\nEvidence: `-run TestRenderCLIViews` also matches TestRenderCLIViewsWritesFiles, which the implementer-1 report says failed in its sandbox with `setsockopt: operation not permitted` in the wait-* subtests"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/render_test.go:1014-1093` (`TestRenderCLIViewsWritesFiles`, rename)\n- `internal/cli/render_test.go:1095-1124` (`TestRenderCLIViewsCreatesRendersDir`, rename)\n- `internal/cli/render_test.go:1126-1164` (`TestRenderCLIViewsResolvesRelativeRendersDir`, rename)\n- `internal/tui/render_views_test.go:446-509` (`TestRenderTUIViewsWritesFiles`, rename)\n- `internal/tui/render_views_test.go:523-545` (`TestRenderTUIViewsCreatesRendersDir`, rename)\n- `internal/tui/render_views_test.go:547-579` (`TestRenderTUIViewsResolvesRelativeRendersDir`, rename)\n- `internal/tui/render_views_test.go:581-594` (`TestRenderTUIViewsPrintCreatesNoDir`, rename)\n- `internal/tui/render_views_test.go:596-625` (`TestRenderTUIViewsFitTheirSize`, rename)\n- `internal/tui/render_views_test.go:891-944` (`TestRenderTUIViewsPrintsText`, rename)\n- `internal/cli/render_name_test.go` (new)\n- `internal/tui/render_name_test.go` (new)\n- `internal/engine/brief.go:279-301` (the render commands; reference only, no change)\n- `docs/design.md:980-984` (the CLI render command paragraph)\n- `landed-changed/S929.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCLIRenderRunPatternMatchesOneTest` (`internal/cli/render_name_test.go`, new): parse every `_test.go` file of the package directory with `go/parser` and collect the top-level func names that contain `TestRenderCLIViews`; the list must be exactly `[\"TestRenderCLIViews\"]`. Fails now: it also finds the three suffixed tests.\n- `TestTUIRenderRunPatternMatchesOneTest` (`internal/tui/render_name_test.go`, new): the same for `TestRenderTUIViews` in `internal/tui`; fails now on its six suffixed tests.\n- The renamed tests keep their bodies and pass under their new names."
+    },
+    {
+      "heading": "Implement",
+      "body": "Why: the UI brief runs `go test ./internal/cli -run TestRenderCLIViews -renders DIR` (`internal/engine/brief.go:281`) and `go test ./internal/tui -run TestRenderTUIViews -renders DIR` (`internal/engine/brief.go:286`). go test treats `-run` as an unanchored regexp, so the command also runs every test whose name contains that text, such as TestRenderCLIViewsWritesFiles, which failed in the S901 UI pass sandbox (`setsockopt: operation not permitted`). An anchored pattern is not an option: the read-only allowlist denies a `$` anchor (S610, adj 623, adj 669). So the other tests get names that do not contain the render test's name, and the brief text stays as it is.\n\n1. Add the two new tests first and see them fail.\n\n2. Rename, keeping each body and doc comment (update a doc comment that starts with the old name):\n   - `internal/cli/render_test.go`: `TestRenderCLIViewsWritesFiles` to `TestCLIRenderFlagWritesFiles`, `TestRenderCLIViewsCreatesRendersDir` to `TestCLIRenderFlagCreatesRendersDir`, `TestRenderCLIViewsResolvesRelativeRendersDir` to `TestCLIRenderFlagResolvesRelativeRendersDir`.\n   - `internal/tui/render_views_test.go`: `TestRenderTUIViewsWritesFiles` to `TestTUIRenderFlagWritesFiles`, `TestRenderTUIViewsCreatesRendersDir` to `TestTUIRenderFlagCreatesRendersDir`, `TestRenderTUIViewsResolvesRelativeRendersDir` to `TestTUIRenderFlagResolvesRelativeRendersDir`, `TestRenderTUIViewsPrintCreatesNoDir` to `TestTUIRenderFlagPrintCreatesNoDir`, `TestRenderTUIViewsFitTheirSize` to `TestTUIRenderFlagViewsFitTheirSize`, `TestRenderTUIViewsPrintsText` to `TestTUIRenderFlagPrintsText`.\n   Then `rg -n \"TestRender(CLI|TUI)Views[A-Z]\" internal docs AGENTS.md` must find nothing outside `decisions/` (which ork does not edit).\n\n3. Add `internal/cli/render_name_test.go` and `internal/tui/render_name_test.go` (SPDX header first) with the tests under Failing tests. Each comment says the render command in the UI brief runs `-run NAME` unanchored, so no other test name may contain NAME (S929).\n\n4. `docs/design.md`: after \"(adj 505, superseding adj 487; adj 667, superseding adj 508).\" (about line 984), add a sentence starting `*Proposed (S929):*` that says no other test in either package has a name that contains `TestRenderCLIViews` or `TestRenderTUIViews`, so the unanchored `-run` pattern runs the render test alone, and a test in each package checks this.\n\n5. Run `go test ./internal/cli ./internal/tui`, then the full checks.\n\n6. Write the changelog entry: `slicer changelog add S929 --text 'The UI brief render commands run only the render test: the other render tests were renamed so the unanchored -run name matches one test.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: in the CLI and TUI packages exactly one test name contains each render test's name, so the brief's unanchored render command runs only the render test; the renamed tests still pass.\n\n- `go test -run TestCLIRenderRunPatternMatchesOneTest ./internal/cli`\n- `go test -run TestTUIRenderRunPatternMatchesOneTest ./internal/tui`\n- `go test -run TestCLIRenderFlag ./internal/cli`\n- `go test -run TestTUIRenderFlag ./internal/tui`\n- `rg -n \"S929\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

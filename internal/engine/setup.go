@@ -3,12 +3,72 @@
 package engine
 
 import (
+	"context"
+	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/registry"
 )
+
+// MissingMergeDrivers reports distinct unconfigured drivers named by slicer.
+// Projects without slicer attributes need no drivers.
+func MissingMergeDrivers(ctx context.Context, dir, git string) ([]string, error) {
+	data, err := os.ReadFile(filepath.Join(dir, ".slicer", ".gitattributes"))
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if git == "" {
+		git = "git"
+	}
+	names := map[string]bool{}
+	for _, line := range strings.Split(string(data), "\n") {
+		line, _, _ = strings.Cut(line, "#")
+		fields := strings.Fields(line)
+		for _, attr := range fields[min(1, len(fields)):] {
+			if name, ok := strings.CutPrefix(attr, "merge="); ok && name != "" {
+				names[name] = true
+			}
+		}
+	}
+	var missing []string
+	for name := range names {
+		// Git supplies these drivers without a merge.NAME.driver setting.
+		if name == "text" || name == "binary" || name == "union" {
+			continue
+		}
+		_, err := clirun.Run(ctx, clirun.Call{Bin: git, Args: []string{"-C", dir, "config", "--get", "merge." + name + ".driver"}, Timeout: 10 * time.Second})
+		if err == nil {
+			continue
+		}
+		var exit *clirun.ExitError
+		if !errors.As(err, &exit) || exit.Result.ExitCode != 1 {
+			return nil, err
+		}
+		missing = append(missing, name)
+	}
+	slices.Sort(missing)
+	return missing, nil
+}
+
+// MissingDriversPrefix starts both plan warnings about merge drivers, `merge
+// drivers missing: ...` and `merge drivers: ERR`, so the TUI launch confirm can
+// show either by the check line (S348).
+const MissingDriversPrefix = "merge drivers"
+
+// MissingDriversWarning is the text for unconfigured merge drivers. ork doctor
+// and the run plan word it the same way (S328, S348).
+func MissingDriversWarning(names []string) string {
+	return MissingDriversPrefix + " missing: " + strings.Join(names, ", ") + " (fix: run the lines slicer setup-git prints)"
+}
 
 // ShellWord quotes s for a shell only when it needs it.
 func ShellWord(s string) string {
@@ -29,7 +89,7 @@ func ShellWord(s string) string {
 // also the first setup warning, so the plan, ork doctor and the refusal word it
 // the same way.
 func NoCheckMessage(name string) string {
-	return fmt.Sprintf("no check command: ork refuses to start a run (fix: ork projects set %s --check CMD, or start with --allow-no-check)", ShellWord(name))
+	return fmt.Sprintf("no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set %s --check CMD, or start with --allow-no-check)", ShellWord(name))
 }
 
 // NoCheckAllowedNote is the plan's warning for a start that carries

@@ -13,6 +13,7 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
@@ -380,13 +381,20 @@ func TestSummaryAtEightyByTwentyFour(t *testing.T) {
 	}
 }
 
-func TestSummarySelectedRowShowsEverythingOnTheDetailLine(t *testing.T) {
+// The detail line under the rows holds only what the selected row lacks (S333,
+// adj 283): its state and age here, none of the row's own cells.
+func TestSummarySelectedRowShowsOnlyWhatTheRowLacksOnTheDetailLine(t *testing.T) {
 	h := runningHarness(t)
 	h.wide()
 	got := detailText(h.m, 150)
-	for _, want := range []string{"run-a", "S30", "review", "[##~~..]", "implementer>[reviewer]>gate", "heard 3m", sparkline(testActivity, false)} {
+	for _, want := range []string{"review", "10m"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the detail line lacks %q: %q", want, got)
+		}
+	}
+	for _, repeated := range []string{"run-a", "S30", "[##~~..]", "implementer>", "heard", "activity", sparkline(testActivity, false)} {
+		if strings.Contains(got, repeated) {
+			t.Errorf("the detail line repeats %q from the row: %q", repeated, got)
 		}
 	}
 }
@@ -551,15 +559,15 @@ func TestOverviewTabIsLabelledRunningWhileTheRunningEntryIsSelected(t *testing.T
 
 func TestSummaryDetailWrapsBetweenCellsOnly(t *testing.T) {
 	h := runningHarness(t)
-	for _, w := range []int{40, 50, 58, 72, 100} {
+	for _, w := range []int{12, 20, 40, 100} {
 		h.at(80, 24)
 		lines := h.m.overview(w).detail
 		if len(lines) == 0 {
 			t.Fatal("no detail line")
 		}
 		joined := strings.Join(lines, "\n")
-		for _, whole := range []string{"heard 3m", "activity " + sparkline(testActivity, false), "implementer>[reviewer]>gate", "[##~~..]"} {
-			if w >= 40 && !strings.Contains(joined, whole) {
+		for _, whole := range []string{"review", "10m"} {
+			if !strings.Contains(joined, whole) {
 				t.Errorf("width %d: %q is split across lines:\n%s", w, whole, joined)
 			}
 		}
@@ -1382,6 +1390,68 @@ func TestLongTitleOnLineTwoIsClippedToLeaveTheOutputRoom(t *testing.T) {
 	}
 }
 
+// A daemon wait on line 2 keeps its whole text when the line has room above the
+// 12-column floor. The title is what is cut. Any other output still keeps 20
+// columns (S792, adj 804).
+func TestDaemonWaitKeepsTheWholeTextBesideALongTitle(t *testing.T) {
+	long := "Make the very long slice title clip nicely"
+	const plainTail = "rechecking all four golden views carefully"
+	holdTail := "hold tail stays hidden from the row"
+	landTail := "land tail stays hidden from the row"
+	p := proj("ork", false)
+	h := newHarness(t, p)
+	items := []slicercli.Item{
+		{ID: "S79201", Title: long, ShortTitle: long},
+		{ID: "S79202", Title: long, ShortTitle: long},
+		{ID: "S79203", Title: long, ShortTitle: long},
+	}
+	created := t0.Add(-11 * time.Minute)
+	s := engineSnap(p,
+		source.EngineRun{ID: "hold", Item: "S79201", State: "implement", Wait: engine.HoldReason, Tail: holdTail, CreatedAt: created},
+		source.EngineRun{ID: "land", Item: "S79202", State: "land", Wait: engine.LandBuildReason, Tail: landTail, CreatedAt: created},
+		source.EngineRun{ID: "busy", Item: "S79203", State: "review", Tail: plainTail, CreatedAt: created},
+	)
+	s.Items.Value = items
+	h.src.set(s)
+	h.start()
+	body := h.body(80, 24)
+	plain := plainLines(body)
+	sel := bodyLine(t, plain, "S79201")
+	// The selected row's line 2 is padded to the pane: its width less the
+	// indent is the room line 2 has.
+	prefix := len(plain[sel+1]) - len(strings.TrimLeft(plain[sel+1], " "))
+	avail := lipgloss.Width(body[sel+1]) - prefix
+	for _, tc := range []struct {
+		id, output, tail string
+		reserved         int
+	}{
+		{"S79201", engine.HoldReason, holdTail, lipgloss.Width(engine.HoldReason)},
+		{"S79202", engine.LandBuildReason, landTail, lipgloss.Width(engine.LandBuildReason)},
+		{"S79203", plainTail, "", 20},
+	} {
+		i := bodyLine(t, plain, tc.id)
+		line2 := strings.TrimSpace(plain[i+1])
+		title, rest, ok := strings.Cut(line2, "...  ")
+		want := max(avail-2-tc.reserved, 12)
+		if !ok || lipgloss.Width(title+"...") != want || !strings.HasPrefix(long, title) {
+			t.Errorf("%s: the title must be cut to %d columns, then two spaces: %q", tc.id, want, line2)
+		}
+		rest = strings.TrimSpace(rest)
+		if tc.tail == "" {
+			if lipgloss.Width(rest) != 20 || !strings.HasPrefix(plainTail, strings.TrimSuffix(rest, "...")) {
+				t.Errorf("%s: the output must keep 20 columns: %q", tc.id, line2)
+			}
+			continue
+		}
+		if rest != tc.output {
+			t.Errorf("%s: line 2 must show the whole wait %q: %q", tc.id, tc.output, line2)
+		}
+		if strings.Contains(plain[i]+"\n"+plain[i+1], tc.tail) {
+			t.Errorf("%s: the waiting row shows its tail: %q", tc.id, plain[i+1])
+		}
+	}
+}
+
 // A title that fits beside its output is left whole, whatever its length; one
 // that does not is cut for a short output too, and never under 12 columns.
 func TestTitleIsWholeWhenItFitsBesideTheOutput(t *testing.T) {
@@ -1568,8 +1638,8 @@ func TestLiveRunCountIgnoresStaleRelayRuns(t *testing.T) {
 	if row := sidebarRow(h.m, "> Running"); !strings.Contains(compactSpaces(sgr.ReplaceAllString(row, "")), "> Running 1") {
 		t.Errorf("the sidebar badge must count one live run: %q", row)
 	}
-	if mainRow(v, "beta", "S41") == "" {
-		t.Errorf("the stale relay stays listed:\n%s", v)
+	if mainRow(v, "stale:", "1") == "" || mainRow(v, "beta", "S41") != "" {
+		t.Errorf("the stale relay must be behind the stale line, not listed (S333):\n%s", v)
 	}
 	if got := h.m.liveRunCount(); got != 1 {
 		t.Errorf("liveRunCount = %d, want 1", got)
@@ -1590,9 +1660,9 @@ func TestRunningDetailOrdersRoundBeforeHeard(t *testing.T) {
 	if r, hd := strings.Index(row, "fix 1"), strings.Index(row, "heard"); r < 0 || hd < 0 || r > hd {
 		t.Errorf("the row must show the round before last heard: %q", row)
 	}
-	got := detailText(h.m, 150)
-	if r, hd := strings.Index(got, "fix 1"), strings.Index(got, "heard"); r < 0 || hd < 0 || r > hd {
-		t.Errorf("the detail line must show the round before last heard: %q", got)
+	// The detail strip holds no cell of the row (S333), so the order is the row's only.
+	if got := detailText(h.m, 150); strings.Contains(got, "heard") || strings.Contains(got, "fix 1") {
+		t.Errorf("the detail line repeats the row: %q", got)
 	}
 }
 
@@ -1891,8 +1961,9 @@ func TestNothingRunningOnlyWhenNoRowIsListed(t *testing.T) {
 	h.start()
 	h.send(press("["))
 	v := h.wide()
-	if !strings.Contains(v, "Running 0") || mainRow(v, "alpha", "S41") == "" {
-		t.Fatalf("the stale relay is listed under Running 0:\n%s", v)
+	// The stale relay is behind the one `stale: N` line (S333, adj 284).
+	if !strings.Contains(v, "Running 0") || mainRow(v, "stale:", "1") == "" || mainRow(v, "alpha", "S41") != "" {
+		t.Fatalf("the stale relay is not folded into the stale line under Running 0:\n%s", v)
 	}
 	if strings.Contains(v, "nothing running") {
 		t.Errorf("\"nothing running\" above a listed row:\n%s", v)
@@ -1909,9 +1980,8 @@ func TestStoppedDetailBracketsItsRole(t *testing.T) {
 	h.src.set(engineSnap(runningProjects[0], stopped))
 	h.start()
 	h.send(press("["))
-	h.wide()
-	if got := detailText(h.m, 150); !strings.Contains(got, "implementer>[reviewer]>gate") {
-		t.Errorf("the detail line must bracket the stopped role: %q", got)
+	if row := mainRow(h.wide(), "alpha", "S07"); !strings.Contains(row, "implementer>[reviewer]>gate") {
+		t.Errorf("the row must bracket the stopped role: %q", row)
 	}
 
 	h = newHarness(t, runningProjects[0])
@@ -2051,5 +2121,55 @@ func TestRunningEntryHeardCellOfAVendorWaitCarriesNoCue(t *testing.T) {
 		if !strings.Contains(raw, th.Dim.Render("heard 31m")) {
 			t.Errorf("the heard cell of a vendor wait is dim:\n%s", raw)
 		}
+	}
+}
+
+// A run waiting for the daemon build or the rebuild hold has not gone quiet:
+// on the Running entry its heard cell is dim and carries no cue, as a vendor
+// wait is (S791). A run that is not waiting keeps the cue.
+func TestRunningEntryHeardCellOfARebuildWaitCarriesNoCue(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		wait       string
+		state      string
+		age        time.Duration
+		heard, cue string
+	}{
+		{"hold-12m", engine.HoldReason, "implement", 12 * time.Minute, "heard 12m", "! heard 12m"},
+		{"hold-42m", engine.HoldReason, "implement", 42 * time.Minute, "heard 42m", "!! heard 42m"},
+		{"land-12m", engine.LandBuildReason, "land", 12 * time.Minute, "heard 12m", "! heard 12m"},
+		{"land-42m", engine.LandBuildReason, "land", 42 * time.Minute, "heard 42m", "!! heard 42m"},
+		{"quiet-12m", "", "implement", 12 * time.Minute, "heard 12m", "! heard 12m"},
+		{"quiet-42m", "", "implement", 42 * time.Minute, "heard 42m", "!! heard 42m"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := proj("ork", false)
+			h := newHarness(t, p)
+			h.m.cfg.Theme = NewTheme(false)
+			th := h.m.cfg.Theme
+			first := liveEngine("run-a", "S29", "implement", nil)
+			second := liveEngine("run-b", "S30", tc.state, nil, roleRun("implementer", tc.age, 0))
+			second.Wait, second.CreatedAt = tc.wait, t0.Add(-tc.age)
+			h.src.set(engineSnap(p, first, second))
+			h.start()
+			h.send(press("["))
+			row := mainRow(h.wide(), "ork", "S30")
+			raw := h.m.View().Content
+			if tc.wait == "" {
+				if !strings.Contains(row, tc.cue) {
+					t.Errorf("a run that is not waiting keeps its cue %q: %q", tc.cue, row)
+				}
+				return
+			}
+			if !strings.Contains(row, tc.heard) {
+				t.Errorf("row lacks %q: %q", tc.heard, row)
+			}
+			if strings.Contains(row, "!") {
+				t.Errorf("a rebuild wait has a heard cell without a cue: %q", row)
+			}
+			if !strings.Contains(raw, th.Dim.Render(tc.heard)) {
+				t.Errorf("the heard cell of a rebuild wait is dim:\n%s", raw)
+			}
+		})
 	}
 }

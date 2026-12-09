@@ -1,0 +1,39 @@
+{
+  "id": "S1479",
+  "title": "set SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-031857-88a455dc, project slicer-go, item S60:\n\nset SLICER_PY_SRC in the role environment, or allow the prefixed parity command, when a slice Check needs it\n\nEvidence: go test ./parity/ -run TestParity/stats skips in the worktree and the allowed forms permit no env prefix"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

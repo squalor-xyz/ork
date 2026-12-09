@@ -1,0 +1,39 @@
+{
+  "id": "S1281",
+  "title": "Show a message when the project filter leaves Trends empty",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** a project that has history but none in the picked range (the charts then show zeros for that range); the other sections' empty lines; the no-script day table.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-090122-db6e561c for S1210 (discovered from S1210):\n\nShow a message when the project filter leaves Trends empty\nTrends has no `.filter-empty` line. A project with no history shows five charts with only a \"0\" axis label, which looks the same as charts that have not drawn.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/dashboard.html` (the Trends section)\n- `internal/relayreport/dashboard.js` (`drawTrends`)\n- `internal/relayreport/dashboard_test.go`\n- `docs/dashboard.md` (Trends)\n- `landed-changed/S1281.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/relayreport/dashboard_test.go`, from `dashboardHistoryFixture()`:\n- `TestDashboardPageTrendsFilterEmpty`: the Trends section (`trendsSection`) holds `<p id=\"trend-empty\" hidden data-empty=\"No run history for {project}.\"></p>` before the script-only box (`dashTrendBoxOpen`), and outside that box (`trendBox`); the line has no `filter-empty` class; the page's script holds `getElementById(\"trend-empty\")`.\nFails now: Trends has no empty line, so a filtered project with no history shows five blank charts."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the test (Failing tests); see it fail.\n\n2. `internal/relayreport/dashboard.html`: in the Trends section's `{{if .Days}}` branch, right after `<h2>Trends</h2>`, add `<p id=\"trend-empty\" hidden data-empty=\"No run history for {project}.\"></p>`. It does not take the `filter-empty` class: `renderEmpty` pairs each such line with the first table or svg of its section, which in Trends is the brush.\n\n3. `internal/relayreport/dashboard.js`, `drawTrends`: after `trendSums`, when the page-wide project filter is set and that project has no `dash_day` and no `dash_landed_day` row in the history (every day's landed and steps are 0), write the line from `data-empty` with `{project}` replaced, show it, and keep the script-only box (`trendBox`) hidden; return without drawing. Otherwise hide the line and draw as now. Under a live error the landings Not known line stays as it is.\n\n4. Docs, *Proposed (S1281)*: in `docs/dashboard.md`, Trends, add to the Days bullet (rewrap it, no bare line insert): when the project filter names a project with no row in the history, the section says \"No run history for PROJECT.\" and hides the charts, the brush and the controls.\n\n5. Run the Check commands. `slicer changelog add S1281 --text 'The Trends section of the web dashboard says \"No run history for PROJECT.\" when the project filter leaves it empty.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: with the project filter on a project that has no history row, Trends shows \"No run history for PROJECT.\" and no empty charts, brush or date controls; clearing the filter, or picking a project with history, draws the charts again and hides the line.\n- Acceptance: without JavaScript the section is unchanged (the line stays hidden); no test needs claude, codex, grok, slicer, adj, rg or a browser on PATH.\n\n- `go test ./internal/relayreport -run TestDashboardPageTrendsFilterEmpty -count=1`\n- `go test ./internal/relayreport -run 'TestDashboardPageTrends|TestDashboardPageFilterEmptyLines' -count=1`\n- `go test ./internal/relayreport ./internal/cli ./internal/docscheck -count=1`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] On the page from `ork dashboard --html --out DIR` with a registered project that has no run history, click that project's filter: Trends says \"No run history for PROJECT.\"; clear the filter and the charts return."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

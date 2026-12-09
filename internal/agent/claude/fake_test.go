@@ -5,6 +5,7 @@ package claude
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"strconv"
@@ -29,6 +30,7 @@ type plan struct {
 	Stderr     string `json:"stderr,omitempty"`      // file replayed on stderr
 	Exit       int    `json:"exit"`                  //
 	ArgsLog    string `json:"args_log,omitempty"`    // file that receives the arguments
+	StdinLog   string `json:"stdin_log,omitempty"`   // file that receives everything read from stdin
 	Gate       string `json:"gate,omitempty"`        // gated: file to wait for after the first line
 	PidFile    string `json:"pid_file,omitempty"`    // spawn: file that receives the grandchild pid
 	ChildHolds bool   `json:"child_holds,omitempty"` // spawn: grandchild inherits stdout
@@ -51,6 +53,17 @@ func helperMain(args []string) {
 	if p.ArgsLog != "" {
 		data, _ := json.Marshal(args)
 		os.WriteFile(p.ArgsLog, data, 0o644)
+	}
+	if p.StdinLog != "" {
+		data, err := io.ReadAll(os.Stdin)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(99)
+		}
+		if err := os.WriteFile(p.StdinLog, data, 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(99)
+		}
 	}
 	switch p.Mode {
 	case "replay":
@@ -162,6 +175,7 @@ func fakeSpec(t *testing.T, p plan) Spec {
 		Env:        append(os.Environ(), envHelper+"=1", envPlan+"="+string(data), "GORACE=atexit_sleep_ms=0"),
 		Prompt:     "Reply with exactly the word OK.",
 		Model:      "haiku",
+		Allowlist:  []string{"Read"},
 		FixtureDir: t.TempDir(),
 	}
 }

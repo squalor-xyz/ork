@@ -1,0 +1,39 @@
+{
+  "id": "S1093",
+  "title": "A Prefix clitest route should not match a backticked Implement sentence just because one Args word occurs inside that sentence.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1079, project ork, item S1079:\n\nA Prefix clitest route should not match a backticked Implement sentence just because one Args word occurs inside that sentence.\n\nEvidence: S1079 Implement backticks `slicer changelog add S1079 --text 'The spec check lists role prompts that name ork api commands when a slice changes what roles are told about them.'`. internal/engine/replyseq.go prefix-matches route Args as a subsequence of those words, so internal/engine/newslice_test.go:108 (`TestFileNewSliceRetryDoesNotPromoteTwice`, Args `add` with Prefix and Seq) is reported as answering that changelog command. The route is `slicer add` during FileNewSlice. The slice adds no call to it, so no Files finding was written."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

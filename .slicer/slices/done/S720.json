@@ -1,0 +1,39 @@
+{
+  "id": "S720",
+  "title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A spec draft can propose a `Decision key:` that adj already holds for a different question. ork does not look the key up before it shows the draft's Owner needed text to the owner. `RunSpecDraft` (`internal/engine/specdraft.go:404-413`) parses the report and returns the text unchanged, and the daemon, CLI and TUI only display it. The text is built from `SpecOwnerText` and shown at `internal/cli/specdraft.go:128` and `internal/tui/specdraft.go:314`. The question is then filed by hand under that key.\n\nTwo incidents came from this. The S673 draft proposed `ui.render-fixture-select`, which is decided as adj 542 for a different question. Earlier, adj 720 was recorded under `brief.reviewer-allowlist-build`, already held by adj 675. That broke `adj lint` on main and in four run branches.\n\nThis slice makes ork run `adj check KEY` on each proposed key, using the exact-key lookup `adjcli.Client.CheckRecord` already provides. When adj holds the key in any state (decided, open or closed), ork says so in the Owner needed text, names the record, and proposes a free key. A key adj does not know is left as written.\n\nThe answer path is not changed. `fileDecision` and `decideInAdj` (`internal/engine/answer_adj.go:58-91`) already leave a decided key unchanged and say `KEY already decided as #N; not changed`. That behaviour is covered by `internal/daemon/answer_adj_test.go:274` and `internal/tui/pane_test.go:763`. Whether to change it further is asked under Owner needed."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/specdraft.go`\n- `internal/engine/specdraft_test.go`\n- `docs/design.md:418-455`\n- `docs/design.md:3800-3807`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSpecDraftNamesATakenDecisionKey: a draft whose Owner needed text has `Decision key: ui.render-fixture-select`, with `adj check` answering decided as adj 542, returns text that names that key and adj 542 and rewrites the Decision key line to a free key (adj 748). The same holds when adj answers open (record 42) or closed (record 7).\n- TestSpecDraftProposesTheFirstFreeKey: when the key and its first proposed successor are both taken (adj check answers a record for each), the proposed key is the first one adj answers `not found` for.\n- TestSpecDraftKeepsAFreeKeyAsWritten: a key adj answers `not found` for leaves the Owner needed text byte for byte as the role wrote it.\n- TestSpecDraftChecksEveryQuestionKey: two question blocks with two keys, one taken and one free, change only the taken block.\n- TestSpecDraftSkipsTheKeyCheckWithoutAdj: with `Project.Adj` false the Owner needed text is unchanged and the fake adj receives no call.\n- TestSpecDraftKeepsTheTextWhenAdjCheckFails: when `adj check` exits non-zero the draft still succeeds. The key is left as written and one context line says `adj check KEY could not be read`.\n- TestSpecDraftKeyCheckLeavesTheSavedReport: the `spec-draft.md` file in the draft directory holds the role's text, not the adjusted text.\n- TestSpecDraftIgnoresNoneAndMarkedKeyLines: `none`, and a `- Decision key:` line behind a list marker, make no adj call."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/specdraft.go`, add `checkDraftKeys(ctx, d Deps, project registry.Project, ownerNeeded string) string`. It returns the text unchanged when `project.Adj` is false or the text is empty. It reads each unmarked line that starts with `Decision key:` and takes its value only when `decisionKey` (`internal/engine/report.go:119`) matches. It calls `d.Adj.CheckRecord(ctx, runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}, project.Path, key)`, as `ReuseSpecAnswers` does. It reuses each answer for a key that repeats.\n2. A key whose state is `decided`, `open` or `closed` is taken. For a taken key, `checkDraftKeys` finds the first free key with `KEY-2`, `KEY-3`, and so on, one `CheckRecord` call per candidate, and stops at `KEY-9`. If none of those is free, it writes a line saying no free key was found within that range and proposes none. It rewrites the `Decision key:` line to the proposed free key (adj 748, `draft.taken-key`, replace key). The added line names the taken key, its state and `adj N`, and the proposed key.\n3. A failed `CheckRecord` leaves the key as written and adds one context line after the key line: `adj check KEY could not be read`. It never fails the draft. Lines for a key that is not found are not added.\n4. In `RunSpecDraft`, after `os.WriteFile(reportPath, ...)` and before the return, set `draft.OwnerNeeded = checkDraftKeys(ctx, d, cfg.Project, draft.OwnerNeeded)`. The saved report keeps the role's own text. The daemon (`internal/daemon/specdraft.go:155`), the CLI and the TUI already show `OwnerNeeded` and need no change.\n5. In `internal/engine/specdraft_test.go`, add the tests above. Use `specHarnessRoutes` with `adj check` routes shaped like `{\"decided\":[{\"id\":542,\"key\":\"ui.render-fixture-select\"}],\"open\":[],\"closed\":[]}`, and set `h.deps.Adj = adjcli.Client{Bin: h.fake.Bin(\"adj\")}` and `h.proj.Adj = true`, as `answerHarness` does (`internal/engine/speccheck_test.go:1074`).\n6. In `docs/design.md`, add to the spec draft paragraph (lines 418-445) that ork runs `adj check` on each proposed Decision key and names a taken key and a free one in the Owner needed text. Update the sentence at line 3790 to match. Mark both *proposed* until adj records the decision (`draft.taken-key`).\n7. Add the slice's changelog entry with `slicer changelog add S720 --text \"...\"`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 748 replace key, adj 749 draft check only): a proposed key that adj holds (decided, open or closed) is named in the Owner needed text with its adj id and a free key. A key adj does not hold is unchanged. A project without adj, or a failed adj check, never fails the draft. The saved report is unchanged.\n\n- `go test -run TestSpecDraftNamesATakenDecisionKey ./internal/engine`\n- `go test -run TestSpecDraftProposesTheFirstFreeKey ./internal/engine`\n- `go test -run TestSpecDraftKeepsAFreeKeyAsWritten ./internal/engine`\n- `go test -run TestSpecDraftChecksEveryQuestionKey ./internal/engine`\n- `go test -run TestSpecDraftSkipsTheKeyCheckWithoutAdj ./internal/engine`\n- `go test -run TestSpecDraftKeepsTheTextWhenAdjCheckFails ./internal/engine`\n- `go test -run TestSpecDraftKeyCheckLeavesTheSavedReport ./internal/engine`\n- `go test -run TestSpecDraftIgnoresNoneAndMarkedKeyLines ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

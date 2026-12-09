@@ -1,0 +1,41 @@
+{
+  "id": "S336",
+  "title": "Polling: back off when no TUI is attached, and refresh live runs every 2 s",
+  "lead": [
+    "*Proposed.* Drafted 2026-11-11. With no TUI subscribed, the daemon reads only what its own engine needs. With a TUI attached, a live run refreshes every 2 s instead of every 1 s. The interval values are open (Q1, Q2)."
+  ],
+  "depends_note": null,
+  "findings_note": "Owner 2026-11-11 (polling too frequent). The daemon's cache keeps reading every registered project every 30 s with no TUI attached; a visible live run is read every 1 s.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "*Proposed.* Evidence read on 2026-11-11:\n\n- `intervalLocked` (`internal/cache/cache.go:162-175`) gives every project that is not visible `SlowInterval` (30 s), whether or not any TUI is attached. `SetVisible` (`:423`) is driven by TUI subscribers (`internal/daemon/daemon_test.go:1084`: \"The subscriber leaves: alpha is no longer visible, so it goes to 30 s\"). With none attached, all 12 projects keep being read every 30 s.\n- `LiveInterval` is 1 s (`cache.go:40`). A slicer call costs about 100 ms, so a live visible run alone keeps about 10% of a core busy.\n- The engine's own reads (its runs, landings) do not depend on the dashboard cache. The implementer confirms this first and records it.\n\nOwner decisions (2026-11-11, interactive question, relay session 8d711f67):\n- Q1: with no TUI attached, the cache reads nothing on a timer; a TUI that attaches triggers a full refresh of the projects it shows (adj 301, `poll.idle-backoff` = idle-none-live-2s).\n- Q2: with a TUI attached, a live run refreshes every 2 s (adj 301)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cache/cache.go` (`LiveInterval`, `intervalLocked`, `scheduleLocked`, `SetVisible`, new `Options.Idle` and `SetIdle`)\n- `internal/daemon/daemon.go` (`New`: the cache starts idle)\n- `internal/daemon/subscribe.go` (`setFocus` and `drop`: the subscriber count drives `SetIdle`)\n- `internal/cache/cache_test.go` (`TestLedgerRefreshIsTwoSecondsForTheVisibleProjectWhileARunIsLive` and `TestLedgerRefreshIsTwoSecondsForEveryVisibleProjectWithALiveRun` change with Q2; new idle tests)\n- `internal/daemon/daemon_test.go`\n- `docs/design.md`\n- `docs/dashboard.md` (the 1 s live-run sentence)\n- `CHANGELOG.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestIdleCacheReadsNothingOnATimer`: with no client attached, a fake clock advanced 10 minutes causes no read.\n- `TestAttachingReadsEachPartOfTheShownProjectsOnce`, `TestAttachingReadsTheShownProjectsWhenTheyAreSetBeforeTheAttach`: a client that attaches causes one read of each part for the projects it shows.\n- `TestDetachingStopsTheTimers`: the last client leaving stops the timers.\n- `TestLedgerRefreshIsTwoSecondsForTheVisibleProjectWhileARunIsLive`, `TestLedgerRefreshIsTwoSecondsForEveryVisibleProjectWithALiveRun`: a live visible run is read once every 2 s.\n- Daemon: `TestDaemonReadsNothingOnATimerUntilATUIAttaches`, `TestVisibleProjectRefreshesEvery5sAndOthersEvery30s` (nothing is read after the subscriber leaves)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Read adj 301.\n2. Confirm that the engine and the landing paths do not read the dashboard cache, and record this in the notes.\n3. Change `intervalLocked` and the timer start for the no-subscriber case, and set `LiveInterval`.\n4. Docs (*proposed*), and CHANGELOG.md.\n\nOwner decisions (2026-11-11): Merge detection rides on the cache's scheduled HEAD read, so with no timer it stops until a TUI attaches. What should happen? -> attach-only: Follow adj 301 as written. With no TUI there is no timed read, including HEAD. Merge detection (`checkMerged`) runs when a TUI attaches and refreshes the HEAD read. Until then, merged-run state, merged spec-dir removal and run pruning wait. The slice's Why and step 2 are amended to say this, and the \"engine landings do not depend on the cache\" claim is dropped. [poll.idle-merge-detection]."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go vet ./... && go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check --root /home/jon/code/squalor-xyz/ork` and `adj lint` exit 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

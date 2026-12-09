@@ -1,0 +1,39 @@
+{
+  "id": "S1389",
+  "title": "when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-210232-d0dd0344, project ork, item S983:\n\nwhen a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error\n\nEvidence: internal/cli/api.go:379 json.Unmarshal(val, &s) accepts null; probe printed \"\\n\" for value null"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

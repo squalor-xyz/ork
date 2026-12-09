@@ -1,0 +1,39 @@
+{
+  "id": "S1041",
+  "title": "allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** python3 -m unittest for the reviewer and gate (S1098); codex and grok sandboxes; other read-only roles.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261203-230134-bf0d25ca, project ork, item S914:\n\nallow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end\n\nEvidence: in the review round, git -C WORKTREE check-ignore -- .scratch/relay-snapshot.py was denied\n\nOwner decision 2026-12-04 (adj 919, `launch.reviewer-git-check-ignore`): the reviewer and the gate may run read-only `git check-ignore`. S1040 was retired into this item.\n\nSpec check 2026-12-04: a claude or claude-local reviewer or gate runs on `LocalReadOnlyAllowlist` (`internal/engine/perm.go`), set in `claudeRunner.Run` (`internal/daemon/runner.go`). That list has no `check-ignore` entry. A read-only role takes no per-project allowlist (`ResolvePermission` refuses one), so the grant is a code change, not `ork projects set --allow`. Codex runs its own read-only sandbox and grok runs plan mode, so neither takes a per-tool list. adj 94 pins only the implementer's default list (`TestDefaultImplementerAllowlistIsExactlyTheDecidedOne`), which this slice does not change. The spec check, the architect and the UI pass keep their lists."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go:33-78` (`LocalReadOnlyAllowlist`; add `ReviewerGateReadOnlyAllowlist` after it)\n- `internal/daemon/runner.go:40-46` (`claudeRunner.Run`, the read-only allowlist)\n- `internal/engine/brief.go:1005-1010` (`checkCommandSections`, the S996 `sandboxDenied` test)\n- `internal/engine/perm_test.go:437-445` (`matchingEntries`; reuse, unchanged)\n- `internal/daemon/runner_test.go:600-643` (`TestClaudeRunnerGivesOnlyTheReviewerTheTempSlicerWrites`; the pattern to copy)\n- `internal/engine/checkignore_test.go` (new)\n- `internal/daemon/checkignore_test.go` (new)\n- `docs/design.md:2450-2452` (the S996 sentence)\n- `landed-changed/S1041.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestReviewerGateReadOnlyAllowlistAdmitsCheckIgnore` (`internal/engine/checkignore_test.go`, new): with `ReviewerGateReadOnlyAllowlist(\"/w\")` and `matchingEntries`:\n  1. `git check-ignore -- .scratch/relay-snapshot.py` and `git -C /w check-ignore -v -- a.go` each match an entry.\n  2. `git -C /other check-ignore a.go` matches none.\n  3. every entry of `LocalReadOnlyAllowlist(\"/w\")` is in the list, and no entry starts with `Bash(git -C *`.\n  4. `LocalReadOnlyAllowlist(\"/w\")` matches neither command of case 1 (the other read-only roles are unchanged).\n  Fails now: `ReviewerGateReadOnlyAllowlist` does not exist (build failure).\n- `TestClaudeRunnerGivesReviewerAndGateCheckIgnore` (`internal/daemon/checkignore_test.go`, new): for vendors `claude` and `claude-local`, a read-only request with `Worktree: \"/work/tree\"`, run through `claudeRunner` with the `round` and `approval` stubs of `TestClaudeRunnerGivesOnlyTheReviewerTheTempSlicerWrites`. The reviewer and the gate get `Bash(git -C /work/tree check-ignore*)` in `claude.Spec.Allowlist` (and, on claude-local, in the hook list); the architect, the spec check and the UI pass do not. Fails now: no role gets it.\n- Existing `TestReviewerBriefMarksImplementerCommandsItsSandboxDenies` and `TestDefaultImplementerAllowlistIsExactlyTheDecidedOne` pass unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the two tests (Failing tests); see them fail.\n\n2. `internal/engine/perm.go`: after `LocalReadOnlyAllowlist`, add `ReviewerGateReadOnlyAllowlist(worktree string) []string`. It returns `append(LocalReadOnlyAllowlist(worktree), PinGitC([]string{\"Bash(git check-ignore*)\", \"Bash(git -C * check-ignore*)\"}, worktree)...)`, so the `-C` form names the worktree as the other `git -C` entries do (adj 577). Its comment names S1041 and adj 919, says only the claude and claude-local reviewer and gate get it, and says `git check-ignore` writes nothing (its flags, `--stdin`, `-v`, `-n`, `-z`, `--no-index`, only read).\n\n3. `internal/daemon/runner.go`, `claudeRunner.Run`: where `req.ReadOnly` sets `allowlist = engine.LocalReadOnlyAllowlist(req.Worktree)`, use `engine.ReviewerGateReadOnlyAllowlist(req.Worktree)` when `req.Role` is `engine.RoleReviewer` or `engine.RoleGate`. Leave the UI pass, temp-dir and hook code as it is; the claude-local hook gets the list through `hookAllow` already.\n\n4. `internal/engine/brief.go`, `checkCommandSections`: the S996 `sandboxDenied` test judges the reviewer and the gate on `ReviewerGateReadOnlyAllowlist(in.Worktree)` instead of `LocalReadOnlyAllowlist(in.Worktree)`, so the brief and the runner use one list.\n\n5. `docs/design.md`, after the S996 sentence (\"... is marked as denied in the role's sandbox.\"): add \"*Proposed (S1041, adj 919):* a claude or claude-local reviewer or gate also gets read-only `git check-ignore`, plain and in the worktree-pinned `git -C` form; the other read-only roles do not.\" Keep the paragraph's width and indent, so `go test ./internal/docscheck` passes.\n\n6. Run the Check commands. Write the changelog entry with `slicer changelog add S1041 --text 'Claude reviewer and gate roles may run read-only git check-ignore, so a slice that calls it can be checked against real git output.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a claude or claude-local reviewer or gate may run git check-ignore ... and git -C WORKTREE check-ignore ...; git -C with another path stays denied.\n- Acceptance: the spec check, the architect and the UI pass keep their lists; the implementer's default list (adj 94) is unchanged; the S996 brief marker judges the reviewer and the gate on the same list the runner sends.\n\n- `go test -run TestReviewerGateReadOnlyAllowlistAdmitsCheckIgnore ./internal/engine`\n- `go test -run TestClaudeRunnerGivesReviewerAndGateCheckIgnore ./internal/daemon`\n- `go test -run TestReviewerBriefMarksImplementerCommandsItsSandboxDenies ./internal/engine`\n- `go test -run TestDefaultImplementerAllowlistIsExactlyTheDecidedOne ./internal/engine`\n- `go test ./internal/engine ./internal/daemon ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

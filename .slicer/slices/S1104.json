@@ -1,0 +1,39 @@
+{
+  "id": "S1104",
+  "title": "Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-133758-4dabc7b0, project ork, item S1078:\n\nDo not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role\n\nEvidence: S1078 Done when forbids plan.md and exit_plan_mode and says test commands remain unverified; this review traced the diff and cited ork's round check instead of running go test"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

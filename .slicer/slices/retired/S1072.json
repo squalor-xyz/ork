@@ -1,0 +1,39 @@
+{
+  "id": "S1072",
+  "title": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-083708-fd461697, project ork, item S1060:\n\nthe brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply\n\nEvidence: brief listed paragraphSectionMin as moved to 1263 and nearestBlock to 1320-1339, computed on the earlier attempt's uncommitted diff"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

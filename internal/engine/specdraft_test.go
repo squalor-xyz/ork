@@ -1,0 +1,1290 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
+)
+
+const draftReport = `## Section Why
+Why text, first line.
+
+Second paragraph.
+
+## Section Files
+- ` + "`internal/a/a.go`" + `
+
+## Section Failing tests
+- ` + "`TestA`" + `: a asserts b.
+
+## Section Implement
+1. Do it.
+
+### Detail
+A level-three heading stays inside the section.
+
+## Section Check
+unchanged
+
+## Owner needed
+none
+`
+
+func draftNames(secs []SpecDraftSection) []string {
+	var out []string
+	for _, s := range secs {
+		out = append(out, s.Name)
+	}
+	return out
+}
+
+func TestSpecDraftReportParsesOneBlockPerSection(t *testing.T) {
+	d, err := ParseSpecDraft(draftReport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"Why", "Files", "Failing tests", "Implement", "Check"}; !reflect.DeepEqual(draftNames(d.Sections), want) {
+		t.Fatalf("sections %v, want %v", draftNames(d.Sections), want)
+	}
+	if got := d.Sections[0].Text; got != "Why text, first line.\n\nSecond paragraph." {
+		t.Errorf("Why text %q", got)
+	}
+	if got := d.Sections[3].Text; !strings.Contains(got, "### Detail") || !strings.HasPrefix(got, "1. Do it.") {
+		t.Errorf("Implement text %q", got)
+	}
+	if !d.Sections[4].Unchanged || d.Sections[4].Text != "" {
+		t.Errorf("Check should be unchanged: %+v", d.Sections[4])
+	}
+	if d.Sections[0].Unchanged {
+		t.Errorf("Why is not unchanged: %+v", d.Sections[0])
+	}
+	if d.OwnerNeeded != "" {
+		t.Errorf("owner needed %q, want none", d.OwnerNeeded)
+	}
+
+	// The section name is read without regard to case, and the Owner needed
+	// text of the role comes back for the owner.
+	withOwner := strings.Replace(draftReport, "## Section Why", "## Section why", 1)
+	withOwner = strings.Replace(withOwner, "## Owner needed\nnone", "## Owner needed\nQuestion: Which?\nOptions:\n1. a: A\n2. b: B\nRecommend: 1 - because", 1)
+	d, err = ParseSpecDraft(withOwner)
+	if err != nil || d.Sections[0].Name != "Why" || !strings.HasPrefix(d.OwnerNeeded, "Question: Which?") {
+		t.Fatalf("case and owner text: %+v, %v", d, err)
+	}
+
+	for _, tc := range []struct {
+		name, text, want string
+	}{
+		{"unknown section", strings.Replace(draftReport, "## Section Check", "## Section Checks", 1), "Checks"},
+		{"missing block", strings.Replace(draftReport, "## Section Check\nunchanged\n\n", "", 1), "no block for Check"},
+		{"two blocks", draftReport + "\n## Section Why\nagain\n", "two blocks for Why"},
+		{"no owner needed", strings.Replace(draftReport, "## Owner needed\nnone\n", "", 1), "Owner needed"},
+		{"empty block", strings.Replace(draftReport, "- `TestA`: a asserts b.\n", "", 1), "Failing tests: empty"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := ParseSpecDraft(tc.text)
+			var shape *ShapeError
+			if !errors.As(err, &shape) || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("want a shape error naming %q, got %v", tc.want, err)
+			}
+		})
+	}
+}
+
+// S341: the draft's read-only error names the paths that changed, and still
+// is errDraftTreeChanged.
+func TestSpecDraftTreeChangeNamesThePaths(t *testing.T) {
+	h := specHarnessStatusReads(t, nil, "", "", "?? src/a.py\n")
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: draftReport}, nil
+	}
+	cfg := SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}}
+	_, err := RunSpecDraft(context.Background(), h.deps, cfg)
+	if !errors.Is(err, errDraftTreeChanged) || !strings.HasSuffix(err.Error(), ": changed src/a.py") {
+		t.Fatalf("error %v", err)
+	}
+}
+
+func TestSpecDraftNamesAnUnclassifiedCause(t *testing.T) {
+	h := specHarness(t)
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitUnclassified, Reason: "model missing"}, nil
+	}
+	cfg := SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}}
+	if _, err := RunSpecDraft(context.Background(), h.deps, cfg); err == nil || !strings.Contains(err.Error(), "exited unclassified: model missing") {
+		t.Fatalf("error %v", err)
+	}
+}
+
+func TestSpecDraftShapeFailureKeepsTheReport(t *testing.T) {
+	h := specHarness(t)
+	malformed := strings.ReplaceAll(draftReport, "## Section ", "## ")
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if err := os.WriteFile(req.ReportPath, []byte(malformed), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return Result{Exit: ExitOK, Session: "sess"}, nil
+	}
+	dir := t.TempDir()
+	_, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: dir, Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	var shape *ShapeError
+	if !errors.As(err, &shape) {
+		t.Errorf("want ShapeError, got %v", err)
+	}
+	if err == nil || !strings.HasSuffix(err.Error(), "[report kept in "+filepath.Join(dir, "spec-draft-failed-2.md")+"]") {
+		t.Errorf("error does not name second kept report: %v", err)
+	}
+	for _, name := range []string{"spec-draft-failed-1.md", "spec-draft-failed-2.md"} {
+		got, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil || string(got) != malformed {
+			t.Errorf("%s: report %q, error %v; want %q", name, got, err, malformed)
+		}
+	}
+}
+
+func TestSpecDraftShapeSuccessKeepsNoFailedReport(t *testing.T) {
+	h := specHarness(t)
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "spec-draft-failed-1.md"), []byte("stale"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: draftReport}, nil
+	}
+	_, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: dir, Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if files, err := filepath.Glob(filepath.Join(dir, "spec-draft-failed-*.md")); err != nil || len(files) != 0 {
+		t.Fatalf("failed reports %v, error %v; want none", files, err)
+	}
+}
+
+func TestSpecDraftShapeRetryThatPassesKeepsNoFailedReport(t *testing.T) {
+	h := specHarness(t)
+	dir := t.TempDir()
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		report := strings.ReplaceAll(draftReport, "## Section ", "## ")
+		if req.Resume != "" {
+			report = draftReport
+		}
+		return Result{Exit: ExitOK, Session: "sess", Report: report}, nil
+	}
+	_, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: dir, Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if files, err := filepath.Glob(filepath.Join(dir, "spec-draft-failed-*.md")); err != nil || len(files) != 0 {
+		t.Fatalf("failed reports %v, error %v; want none", files, err)
+	}
+}
+
+func TestSpecDraftDenialResumeAsksForTheSectionBlocks(t *testing.T) {
+	h := specHarness(t)
+	h.runner.script = func(_ Request, n int) (Result, error) {
+		res := Result{Exit: ExitOK, Session: "sess", Report: draftReport}
+		if n == 0 {
+			res.Denials = []runrec.DeniedCommand{{Tool: "Bash", Command: "rg spec | head"}}
+		}
+		return res, nil
+	}
+	_, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 2 || reqs[1].Resume != "sess" {
+		t.Fatalf("want two requests resuming sess: %+v", reqs)
+	}
+	brief := reqs[1].Brief
+	for _, want := range []string{"Bash: rg spec | head", "## Section NAME", "Why, Files, Failing tests, Implement, Check", "## Owner needed"} {
+		if !strings.Contains(brief, want) {
+			t.Errorf("draft denial nudge lacks %q:\n%s", want, brief)
+		}
+	}
+	for _, unwanted := range []string{"## Slice", "Ready", "Question:"} {
+		if strings.Contains(brief, unwanted) {
+			t.Errorf("draft denial nudge contains spec-check form %q:\n%s", unwanted, brief)
+		}
+	}
+}
+
+func TestSpecDraftShapeResumeAsksForEverySection(t *testing.T) {
+	h := specHarness(t)
+	malformed := strings.ReplaceAll(draftReport, "## Section ", "## ")
+	h.runner.script = func(_ Request, n int) (Result, error) {
+		report := malformed
+		if n > 0 {
+			report = draftReport
+		}
+		return Result{Exit: ExitOK, Session: "sess", Report: report}, nil
+	}
+	_, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 2 {
+		t.Fatalf("want two requests, got %d", len(reqs))
+	}
+	_, shapeErr := ParseSpecDraft(malformed)
+	for _, want := range []string{shapeErr.Error(), "every section again", "even when the earlier report was right", "ork reads only the resumed reply", "new text, or `unchanged`", "Why, Files, Failing tests, Implement, Check", "owner questions in the same reply"} {
+		if !strings.Contains(reqs[1].Brief, want) {
+			t.Errorf("draft shape nudge lacks %q:\n%s", want, reqs[1].Brief)
+		}
+	}
+}
+
+func TestSpecDraftDenialResumeThatSendsTheFullReportPasses(t *testing.T) {
+	h := specHarness(t)
+	dir := t.TempDir()
+	h.runner.script = func(_ Request, n int) (Result, error) {
+		res := Result{Exit: ExitOK, Session: "sess", Report: draftReport}
+		if n == 0 {
+			res.Denials = []runrec.DeniedCommand{{Tool: "Bash", Command: "rg spec | head"}}
+		}
+		return res, nil
+	}
+	got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: dir, Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := ParseSpecDraft(draftReport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got.Draft, want) {
+		t.Errorf("parsed draft %+v, want %+v", got.Draft, want)
+	}
+	if files, err := filepath.Glob(filepath.Join(dir, "spec-draft-failed-*.md")); err != nil || len(files) != 0 {
+		t.Errorf("failed reports %v, error %v; want none", files, err)
+	}
+}
+
+func TestSpecDraftShapeFailureDropsFailedReportsOfAnOldDraft(t *testing.T) {
+	h := specHarness(t)
+	dir := t.TempDir()
+	stale := filepath.Join(dir, "spec-draft-failed-3.md")
+	if err := os.WriteFile(stale, []byte("stale"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Session: "sess", Report: strings.ReplaceAll(draftReport, "## Section ", "## ")}, nil
+	}
+	_, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: dir, Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err == nil {
+		t.Error("want shape failure")
+	}
+	if _, err := os.Stat(stale); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("stale report remains: %v", err)
+	}
+}
+
+func TestCheckDraftCheckFlagsAMissingPathArgument(t *testing.T) {
+	tree := t.TempDir()
+	sections := []SpecDraftSection{{Name: "Check", Text: "- `gofmt -l ./roles`"}}
+	want := []SpecDraftProblem{{Section: "Check", Message: `Check entry "gofmt -l ./roles": path argument "./roles" does not exist in the worktree`}}
+	if got := CheckDraftCheck(tree, sections, nil); !reflect.DeepEqual(got, want) {
+		t.Fatalf("problems %+v, want %+v", got, want)
+	}
+	sections = append(sections, SpecDraftSection{Name: "Files", Text: "- `roles/x.go` (new)"})
+	if got := CheckDraftCheck(tree, sections, nil); len(got) != 0 {
+		t.Fatalf("Files parent problems %+v", got)
+	}
+}
+
+func TestCheckDraftCheckAllowsAMissingRendersPath(t *testing.T) {
+	tree := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(tree, "internal", "tui"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	command := "go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait"
+	t.Run("tui", func(t *testing.T) {
+		sections := []SpecDraftSection{{Name: "Check", Text: "- `" + command + "`"}}
+		if got := CheckDraftCheck(tree, sections, nil); len(got) != 0 {
+			t.Fatalf("problems %+v, want none", got)
+		}
+	})
+	t.Run("render-fixture", func(t *testing.T) {
+		fixture := "go test -run TestRenderTUIViews ./internal/tui -render-fixture ./scratch/out"
+		sections := []SpecDraftSection{{Name: "Check", Text: "- `" + fixture + "`"}}
+		want := []SpecDraftProblem{{Section: "Check", Message: `Check entry "` + fixture + `": path argument "./scratch/out" does not exist in the worktree`}}
+		if got := CheckDraftCheck(tree, sections, nil); !reflect.DeepEqual(got, want) {
+			t.Fatalf("problems %+v, want %+v", got, want)
+		}
+	})
+}
+
+func TestCheckDraftCheckFlagsASecondCommandOutsideTheBackticks(t *testing.T) {
+	tree := t.TempDir()
+	sections := []SpecDraftSection{{Name: "Check", Text: "- `go test ./...` exits 0, go vet ./... prints nothing"}}
+	want := []SpecDraftProblem{{Section: "Check", Message: `Check entry "go test ./...": text outside the backticks names a second command "go vet"; put each command in its own backticked entry`}}
+	if got := CheckDraftCheck(tree, sections, nil); !reflect.DeepEqual(got, want) {
+		t.Fatalf("problems %+v, want %+v", got, want)
+	}
+	split := []SpecDraftSection{{Name: "Check", Text: "- `go test ./...` exits 0\n- `go vet ./...` prints nothing"}}
+	if got := CheckDraftCheck(tree, split, nil); len(got) != 0 {
+		t.Fatalf("separate entries gave problems %+v", got)
+	}
+	unchanged := []SpecDraftSection{{Name: "Check", Text: "unchanged"}}
+	if got := CheckDraftCheck(tree, unchanged, nil); len(got) != 0 {
+		t.Fatalf("unchanged Check gave problems %+v", got)
+	}
+}
+
+func TestSpecDraftRefusesACheckEntryThatIsNotACommand(t *testing.T) {
+	for _, tc := range specDraftCheckCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			got, _, _ := runDraftCheckCase(t, tc)
+			assertDraftCheckCase(t, got, tc)
+		})
+	}
+}
+
+func TestSpecDraftRefusesAFilesPathThatDoesNotExist(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "internal", "a"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "internal", "a", "a.go"), []byte("package a\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	files := strings.Join([]string{
+		"- `internal/a/a.go`",
+		"- `internal/a/a.go:3-9` (an anchor is not part of the path)",
+		"- `internal/a/gone.go`",
+		"- `internal/a/fresh.go` (new)",
+		"- not a path line",
+		"- `../outside.go`",
+	}, "\n")
+	secs := []SpecDraftSection{
+		{Name: "Why", Text: "- `internal/a/missing.go` is a list line, but the Why section is not checked."},
+		{Name: "Files", Text: files},
+		{Name: "Check", Unchanged: true},
+	}
+	got := CheckDraftFiles(root, secs)
+	want := []SpecDraftProblem{
+		{Section: "Files", Message: "`internal/a/gone.go` is not in the checkout; mark a new file `(new)`"},
+		{Section: "Files", Message: "`../outside.go` is outside the checkout"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("problems %+v, want %+v", got, want)
+	}
+	// An unchanged Files section is the slice's own text, so it is not checked.
+	secs[1] = SpecDraftSection{Name: "Files", Unchanged: true, Text: "- `internal/a/gone.go`"}
+	if got := CheckDraftFiles(root, secs); len(got) != 0 {
+		t.Fatalf("unchanged Files: %+v", got)
+	}
+}
+
+// S730: a draft made with the owner's answers carries them in the role's brief.
+func TestSpecDraftBriefCarriesOwnerAnswers(t *testing.T) {
+	brief := func(answers []FiledAnswer) string {
+		h := specHarness(t)
+		h.runner.script = func(Request, int) (Result, error) {
+			return Result{Exit: ExitOK, Report: draftReport}, nil
+		}
+		_, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Answers: answers,
+			Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		reqs := h.runner.requests()
+		if len(reqs) != 1 {
+			t.Fatalf("%d role rounds, want 1", len(reqs))
+		}
+		// The role prompt names the section too; look in the brief after it.
+		_, body, ok := strings.Cut(reqs[0].Brief, "\n# Brief\n")
+		if !ok {
+			t.Fatal("the brief has no # Brief marker")
+		}
+		return body
+	}
+
+	got := brief([]FiledAnswer{
+		{Title: "Which store holds the index?", Key: "cache.index-store", Answer: "memory: rebuilt at each start", ID: 42},
+		{Title: "What names the flag?", Answer: "--extra"},
+		{Title: "Which path?", Key: "cli.path", Answer: "free text"},
+	})
+	before, section, ok := strings.Cut(got, "\n## Owner answers\n")
+	if !ok || !strings.Contains(before, "\n## Spec draft\n") {
+		t.Fatalf("the Owner answers section must follow the Spec draft section:\n%s", got)
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	for _, want := range []string{
+		"Which store holds the index? -> memory: rebuilt at each start [cache.index-store, adj 42]",
+		"What names the flag? -> --extra",
+		"Which path? -> free text [cli.path]",
+		"settled",
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("Owner answers lacks %q:\n%s", want, section)
+		}
+	}
+	if strings.Contains(section, "What names the flag? -> --extra [") {
+		t.Errorf("an unkeyed answer has no key or record:\n%s", section)
+	}
+
+	for name, none := range map[string][]FiledAnswer{"nil": nil, "empty": {}} {
+		if b := brief(none); strings.Contains(b, "Owner answers") {
+			t.Errorf("%s answers: the brief has an Owner answers section:\n%s", name, b)
+		}
+	}
+}
+
+// S720 (adj 748, adj 749): the draft's Owner needed text is checked against
+// adj for each proposed Decision key.
+
+const adjNoRecord = `{"decided":[],"open":[],"closed":[]}`
+
+// adjHolds is what `adj check KEY --json` prints for a key held in state.
+func adjHolds(state string, id int, key string) string {
+	groups := map[string]string{"decided": "[]", "open": "[]", "closed": "[]"}
+	groups[state] = fmt.Sprintf(`[{"id":%d,"key":%q}]`, id, key)
+	return `{"decided":` + groups["decided"] + `,"open":` + groups["open"] + `,"closed":` + groups["closed"] + `}`
+}
+
+func adjCheckRoute(key, stdout string) clitest.Route {
+	return clitest.Route{Tool: "adj", Args: []string{"check", key, "--json"}, Prefix: true, Stdout: stdout}
+}
+
+// keyedQuestion is one question block that ends with its Decision key line.
+func keyedQuestion(key string) string {
+	return "Question: Which flag?\nOptions:\n1. A: first\n2. B: second\nRecommend: 1 - simple\nDecision key: " + key
+}
+
+func keyDraftReport(owner string) string {
+	return strings.Replace(draftReport, "## Owner needed\nnone\n", "## Owner needed\n"+owner+"\n", 1)
+}
+
+func keyDraftHarness(t *testing.T, adj bool, routes ...clitest.Route) *harness {
+	t.Helper()
+	h := specHarnessRoutes(t, routes, nil, "", "", "")
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	h.proj.Adj = adj
+	return h
+}
+
+func runKeyDraft(t *testing.T, h *harness, owner string) (*SpecDraft, string) {
+	t.Helper()
+	dir := t.TempDir()
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: keyDraftReport(owner)}, nil
+	}
+	got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: dir, Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got.Draft, dir
+}
+
+// adjKeysChecked lists the key of each `adj check` call, in order.
+func adjKeysChecked(h *harness) []string {
+	var keys []string
+	for _, a := range h.calls("adj", "check") {
+		keys = append(keys, a[1])
+	}
+	return keys
+}
+
+func TestSpecDraftNamesATakenDecisionKey(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	for _, tc := range []struct {
+		state string
+		id    int
+	}{{"decided", 542}, {"open", 42}, {"closed", 7}} {
+		t.Run(tc.state, func(t *testing.T) {
+			h := keyDraftHarness(t, true,
+				adjCheckRoute(key, adjHolds(tc.state, tc.id, key)),
+				adjCheckRoute(key+"-2", adjNoRecord))
+			got, _ := runKeyDraft(t, h, keyedQuestion(key))
+			want := keyedQuestion(key+"-2") + fmt.Sprintf("\nadj check %s: %s as adj %d; proposed key %s-2.", key, tc.state, tc.id, key)
+			if got.OwnerNeeded != want {
+				t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+			}
+		})
+	}
+}
+
+func TestSpecDraftProposesTheFirstFreeKey(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	h := keyDraftHarness(t, true,
+		adjCheckRoute(key, adjHolds("decided", 542, key)),
+		adjCheckRoute(key+"-2", adjHolds("open", 600, key+"-2")),
+		adjCheckRoute(key+"-3", adjNoRecord))
+	got, _ := runKeyDraft(t, h, keyedQuestion(key))
+	if want := keyedQuestion(key+"-3") + "\nadj check " + key + ": decided as adj 542; proposed key " + key + "-3."; got.OwnerNeeded != want {
+		t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+	}
+	if want := []string{key, key + "-2", key + "-3"}; !reflect.DeepEqual(adjKeysChecked(h), want) {
+		t.Fatalf("adj check calls %v, want %v", adjKeysChecked(h), want)
+	}
+}
+
+func TestSpecDraftStopsLookingForAFreeKeyAtNine(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	routes := []clitest.Route{adjCheckRoute(key, adjHolds("decided", 542, key))}
+	for n := 2; n <= 10; n++ {
+		k := fmt.Sprintf("%s-%d", key, n)
+		routes = append(routes, adjCheckRoute(k, adjHolds("decided", 600+n, k)))
+	}
+	h := keyDraftHarness(t, true, routes...)
+	got, _ := runKeyDraft(t, h, keyedQuestion(key))
+	want := keyedQuestion(key) + "\nadj check " + key + ": decided as adj 542; no free key was found from " + key + "-2 to " + key + "-9."
+	if got.OwnerNeeded != want {
+		t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+	}
+	if n := len(adjKeysChecked(h)); n != 9 {
+		t.Fatalf("%d adj check calls, want 9: %v", n, adjKeysChecked(h))
+	}
+}
+
+func TestSpecDraftKeepsAFreeKeyAsWritten(t *testing.T) {
+	const key = "ui.brand-new-key"
+	h := keyDraftHarness(t, true, adjCheckRoute(key, adjNoRecord))
+	owner := "Some context.\n  " + keyedQuestion(key) + "\nTrailing line."
+	got, _ := runKeyDraft(t, h, owner)
+	if got.OwnerNeeded != owner {
+		t.Fatalf("owner text %q, want %q", got.OwnerNeeded, owner)
+	}
+	if want := []string{key}; !reflect.DeepEqual(adjKeysChecked(h), want) {
+		t.Fatalf("adj check calls %v, want %v", adjKeysChecked(h), want)
+	}
+}
+
+func TestSpecDraftChecksEveryQuestionKey(t *testing.T) {
+	const taken, free = "ui.taken-key", "ui.free-key"
+	h := keyDraftHarness(t, true,
+		adjCheckRoute(taken, adjHolds("decided", 542, taken)),
+		adjCheckRoute(taken+"-2", adjNoRecord),
+		adjCheckRoute(free, adjNoRecord))
+	got, _ := runKeyDraft(t, h, keyedQuestion(free)+"\n\n"+keyedQuestion(taken)+"\n\n"+keyedQuestion(free))
+	want := keyedQuestion(free) + "\n\n" + keyedQuestion(taken+"-2") + "\nadj check " + taken + ": decided as adj 542; proposed key " + taken + "-2.\n\n" + keyedQuestion(free)
+	if got.OwnerNeeded != want {
+		t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+	}
+	// A key that repeats is read from adj once.
+	if want := []string{free, taken, taken + "-2"}; !reflect.DeepEqual(adjKeysChecked(h), want) {
+		t.Fatalf("adj check calls %v, want %v", adjKeysChecked(h), want)
+	}
+}
+
+func TestSpecDraftSkipsTheKeyCheckWithoutAdj(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	h := keyDraftHarness(t, false, adjCheckRoute(key, adjHolds("decided", 542, key)))
+	got, _ := runKeyDraft(t, h, keyedQuestion(key))
+	if got.OwnerNeeded != keyedQuestion(key) {
+		t.Fatalf("owner text %q, want it unchanged", got.OwnerNeeded)
+	}
+	if n := len(h.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls with adj off", n)
+	}
+}
+
+func TestSpecDraftKeepsTheTextWhenAdjCheckFails(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	h := keyDraftHarness(t, true, clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stderr: "adj: store locked", Exit: 1})
+	got, _ := runKeyDraft(t, h, keyedQuestion(key))
+	want := keyedQuestion(key) + "\nadj check " + key + " could not be read"
+	if got.OwnerNeeded != want {
+		t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+	}
+	if n := strings.Count(got.OwnerNeeded, "could not be read"); n != 1 {
+		t.Fatalf("%d could-not-be-read lines, want 1", n)
+	}
+}
+
+func TestSpecDraftKeyCheckLeavesTheSavedReport(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	h := keyDraftHarness(t, true,
+		adjCheckRoute(key, adjHolds("decided", 542, key)),
+		adjCheckRoute(key+"-2", adjNoRecord))
+	got, dir := runKeyDraft(t, h, keyedQuestion(key))
+	if got.OwnerNeeded == keyedQuestion(key) {
+		t.Fatal("the shown text was not adjusted, so this test shows nothing")
+	}
+	saved, err := os.ReadFile(filepath.Join(dir, "spec-draft.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(saved) != keyDraftReport(keyedQuestion(key)) {
+		t.Fatalf("saved report:\n%s\nwant the role's text", saved)
+	}
+}
+
+func TestSpecDraftIgnoresNoneAndMarkedKeyLines(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	marked := "Question: Which flag?\nOptions:\n1. A: first\n2. B: second\nRecommend: 1 - simple\n- Decision key: " + key
+	for name, owner := range map[string]string{
+		"none":   "none",
+		"marked": marked,
+		"bad":    keyedQuestion("Not A Key"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := keyDraftHarness(t, true, adjCheckRoute(key, adjHolds("decided", 542, key)))
+			got, _ := runKeyDraft(t, h, owner)
+			want := owner
+			if owner == "none" {
+				want = ""
+			}
+			if got.OwnerNeeded != want {
+				t.Fatalf("owner text %q, want %q", got.OwnerNeeded, want)
+			}
+			if n := len(h.fake.CallsTo("adj")); n != 0 {
+				t.Fatalf("%d adj calls: %v", n, h.fake.CallsTo("adj"))
+			}
+		})
+	}
+}
+
+func implementDraftReport(implement string) string {
+	report := strings.Replace(draftReport, "- `internal/a/a.go`", "unchanged", 1)
+	return strings.Replace(report, "1. Do it.\n\n### Detail\nA level-three heading stays inside the section.", implement, 1)
+}
+
+func runImplementDraft(t *testing.T, h *harness, implement string) []SpecDraftProblem {
+	t.Helper()
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: implementDraftReport(implement)}, nil
+	}
+	got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got.Problems
+}
+
+func TestSpecDraftRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T) {
+	const key = "draft.taken-key"
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	want := []SpecDraftProblem{{Section: "Implement", Message: "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line}}
+	decided := adjCheckRoute(key, adjHolds("decided", 748, key))
+	t.Run("decided", func(t *testing.T) {
+		h := keyDraftHarness(t, true, decided)
+		if got := runImplementDraft(t, h, line); !reflect.DeepEqual(got, want) {
+			t.Fatalf("problems %+v, want %+v", got, want)
+		}
+	})
+	t.Run("unchanged", func(t *testing.T) {
+		h := keyDraftHarness(t, true, decided)
+		if got := runImplementDraft(t, h, "unchanged"); len(got) != 0 {
+			t.Fatalf("unchanged Implement: %+v", got)
+		}
+		secs := []SpecDraftSection{{Name: "Implement", Unchanged: true, Text: line}, {Name: "Check", Text: line}}
+		if got := implementDraftProblems(context.Background(), h.deps, h.proj, secs); len(got) != 0 {
+			t.Fatalf("unchanged Implement text and a Check section: %+v", got)
+		}
+	})
+	t.Run("no adj", func(t *testing.T) {
+		h := keyDraftHarness(t, false, decided)
+		if got := runImplementDraft(t, h, line); len(got) != 0 {
+			t.Fatalf("problems %+v, want none", got)
+		}
+		if n := len(h.fake.CallsTo("adj")); n != 0 {
+			t.Fatalf("%d adj calls with adj off", n)
+		}
+	})
+	for _, state := range []string{"open", "closed"} {
+		t.Run(state, func(t *testing.T) {
+			h := keyDraftHarness(t, true, adjCheckRoute(key, adjHolds(state, 12, key)))
+			if got := runImplementDraft(t, h, line); len(got) != 0 {
+				t.Fatalf("problems %+v, want none", got)
+			}
+		})
+	}
+	t.Run("not found", func(t *testing.T) {
+		h := keyDraftHarness(t, true, adjCheckRoute(key, adjNoRecord))
+		if got := runImplementDraft(t, h, line); len(got) != 0 {
+			t.Fatalf("problems %+v, want none", got)
+		}
+	})
+	t.Run("error", func(t *testing.T) {
+		h := keyDraftHarness(t, true, clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stderr: "adj: store locked", Exit: 1})
+		if got := runImplementDraft(t, h, line); len(got) != 0 {
+			t.Fatalf("problems %+v, want none", got)
+		}
+	})
+}
+
+func citedSliceJSON(t *testing.T, id, boundary, why string) string {
+	t.Helper()
+	b, err := json.Marshal(map[string]any{
+		"id": id, "title": "T" + id, "status": "ready",
+		"slice": map[string]any{
+			"id": id, "title": "T" + id, "boundary": boundary,
+			"sections": []map[string]string{{"heading": "Why", "body": why}},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func specDraftBriefHarness(t *testing.T, raw string, adj bool, adjRoutes func(string) []clitest.Route) *harness {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = adj }
+		o.routesFor = func(P, W string) []clitest.Route {
+			out := []clitest.Route{
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc\n"},
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
+				{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", P}, Stdout: raw},
+				{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
+			}
+			if adjRoutes != nil {
+				out = append(out, adjRoutes(P)...)
+			}
+			return out
+		}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Session: "sess", Report: draftReport}, nil
+	}
+	return h
+}
+
+// writeCodeName writes w/w.go, which declares the Go method
+// (*roleWatch).touch, under the project root (S993).
+func writeCodeName(t *testing.T, root string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(root, "w"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "w", "w.go"), []byte("package w\n\ntype roleWatch struct{}\n\nfunc (r *roleWatch) touch() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSpecDraftBriefLeavesOutCodeNames(t *testing.T) {
+	raw := citedSliceJSON(t, "S10", "Stay inside.", "Call `watch.touch`. Missing `storage.missing-key`.")
+	notFound := `{"decided":[],"open":[],"closed":[]}`
+	h := specDraftBriefHarness(t, raw, true, func(P string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"check", "watch.touch", "--json", "--root", P}, Stdout: notFound},
+			{Tool: "adj", Args: []string{"check", "storage.missing-key", "--json", "--root", P}, Stdout: notFound},
+		}
+	})
+	writeCodeName(t, h.proj.Path)
+	brief := runSpecDraftBrief(t, h)
+	_, cited, _ := strings.Cut(brief, "\n## Cited decisions\n")
+	cited, _, _ = strings.Cut(cited, "\n## ")
+	if !strings.Contains(cited, "- storage.missing-key: not found") {
+		t.Fatalf("Cited decisions lacks the missing key:\n%s", cited)
+	}
+	if strings.Contains(cited, "watch.touch") {
+		t.Fatalf("Cited decisions lists the code name watch.touch:\n%s", cited)
+	}
+}
+
+func runSpecDraftBrief(t *testing.T, h *harness) string {
+	t.Helper()
+	if _, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{
+		Project: h.proj, Item: "S10", Dir: t.TempDir(),
+		Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 1 || reqs[0].Role != RoleSpecDraft {
+		t.Fatalf("requests %+v", reqs)
+	}
+	return reqs[0].Brief
+}
+
+func TestSpecDraftBriefCarriesCitedKeyLines(t *testing.T) {
+	const why = "See `changelog.correct-entry` and adj 12, then again `changelog.correct-entry` and adj 12. Missing `storage.missing-key`. Unreadable `storage.unreadable-key`."
+	raw := citedSliceJSON(t, "S10", "Stay inside.", why)
+	h := specDraftBriefHarness(t, raw, true, func(P string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"show", "12", "--json", "--root", P}, Stdout: citedShow12},
+			{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", P}, Stdout: citedCheck},
+			{Tool: "adj", Args: []string{"check", "storage.missing-key", "--json", "--root", P}, Stdout: `{"decided":[],"open":[],"closed":[]}`},
+			{Tool: "adj", Args: []string{"check", "storage.unreadable-key", "--json", "--root", P}, Exit: 1, Stderr: "adj: down"},
+		}
+	})
+	brief := runSpecDraftBrief(t, h)
+	if !strings.Contains(brief, why) || !strings.Contains(brief, "```json\n{") {
+		t.Fatal("brief dropped the Slice JSON")
+	}
+	if strings.Count(brief, "\n## Cited decisions\n") != 1 {
+		t.Fatalf("Cited decisions sections: %d", strings.Count(brief, "\n## Cited decisions\n"))
+	}
+	line := "- adj 12 (key changelog.correct-entry, decided: Edit the entry in place): Corrections edit the entry"
+	if strings.Count(brief, line) != 1 {
+		t.Fatalf("merged record line count %d", strings.Count(brief, line))
+	}
+	if strings.Count(brief, "- storage.missing-key: not found") != 1 {
+		t.Fatal("missing key line absent")
+	}
+	if !strings.Contains(brief, "Check incomplete: adj key storage.unreadable-key could not be read.") {
+		t.Fatal("unreadable key notice absent")
+	}
+	if !strings.Contains(brief, "this slice cites") {
+		t.Fatal("intro does not name this slice")
+	}
+	for _, leak := range []string{"Decision:", "Rationale:", "One file per slice"} {
+		if strings.Contains(brief, leak) {
+			t.Fatalf("brief holds %q", leak)
+		}
+	}
+}
+
+func TestSpecDraftBriefOmitsCitedDecisionsWithoutACitation(t *testing.T) {
+	raw := citedSliceJSON(t, "S10", "Stay inside.", "The slice explains itself.")
+	h := specDraftBriefHarness(t, raw, true, nil)
+	brief := runSpecDraftBrief(t, h)
+	if strings.Contains(brief, "\n## Cited decisions\n") {
+		t.Fatalf("brief has a cited decisions section:\n%s", brief)
+	}
+	if n := len(h.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls", n)
+	}
+}
+
+func TestSpecDraftBriefOmitsCitedDecisionsWhenAdjIsOff(t *testing.T) {
+	const why = "See `changelog.correct-entry` and adj 12."
+	raw := citedSliceJSON(t, "S10", "Stay inside.", why)
+	h := specDraftBriefHarness(t, raw, false, func(P string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"show", "12", "--json", "--root", P}, Stdout: citedShow12},
+			{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", P}, Stdout: citedCheck},
+		}
+	})
+	brief := runSpecDraftBrief(t, h)
+	if strings.Contains(brief, "\n## Cited decisions\n") {
+		t.Fatalf("brief has a cited decisions section with adj off:\n%s", brief)
+	}
+	if n := len(h.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls with adj off", n)
+	}
+}
+
+const (
+	checkOpensWithCommand = "Check opens with a command; open it with a plain acceptance line that says what the owner sees when the slice is done"
+	failingTestsNoName    = "Failing tests names no test in backticks"
+	filesItemNoPath       = "Files item has no backticked path at its start: "
+)
+
+func TestCheckDraftShapeFlagsACheckThatOpensWithACommand(t *testing.T) {
+	want := []SpecDraftProblem{{Section: "Check", Message: checkOpensWithCommand}}
+	for _, tc := range []struct {
+		name, text string
+		want       []SpecDraftProblem
+	}{
+		{"command item", "\n- `go test ./...` exits 0\n\nThe view shows it.", want},
+		{"star item", "* `go vet ./...`", want},
+		{"plus item", "+ `go vet ./...`", want},
+		{"human line", "- [HUMAN CHECK] look at the view", want},
+		{"after land line", "- [AFTER LAND] run it on main", want},
+		{"prose", "The owner sees the new view.\n- `go test ./...`", nil},
+		{"acceptance criteria", "Acceptance criteria:\n- `q quit` quits\nCommands:\n- `go test ./...`", nil},
+		{"prose item", "- The owner sees `ork status` say so.\n- `go test ./...`", nil},
+		{"empty", "", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := CheckDraftShape([]SpecDraftSection{{Name: "Check", Text: tc.text}})
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("problems %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+	unchanged := []SpecDraftSection{{Name: "Check", Unchanged: true, Text: "- `go test ./...`"}}
+	if got := CheckDraftShape(unchanged); len(got) != 0 {
+		t.Fatalf("unchanged Check: %+v", got)
+	}
+}
+
+func TestCheckDraftShapeFlagsAFilesItemWithNoBacktickedPath(t *testing.T) {
+	files := "The files:\n\n- `internal/engine/round.go` (`runRound`)\n- internal/engine/brief.go, the brief"
+	want := []SpecDraftProblem{{Section: "Files", Message: filesItemNoPath + "- internal/engine/brief.go, the brief"}}
+	if got := CheckDraftShape([]SpecDraftSection{{Name: "Files", Text: files}}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("problems %+v, want %+v", got, want)
+	}
+	// Each marker and an indented item are list items; a long one is cut to 80
+	// characters, not bytes.
+	long := "- " + strings.Repeat("é", 100)
+	files = "* a.go\n  + b.go\n" + long
+	want = []SpecDraftProblem{
+		{Section: "Files", Message: filesItemNoPath + "* a.go"},
+		{Section: "Files", Message: filesItemNoPath + "+ b.go"},
+		{Section: "Files", Message: filesItemNoPath + "- " + strings.Repeat("é", 78)},
+	}
+	if got := CheckDraftShape([]SpecDraftSection{{Name: "Files", Text: files}}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("problems %+v, want %+v", got, want)
+	}
+	if got := CheckDraftShape([]SpecDraftSection{{Name: "Files", Unchanged: true, Text: "- a.go"}}); len(got) != 0 {
+		t.Fatalf("unchanged Files: %+v", got)
+	}
+}
+
+func TestCheckDraftShapeFlagsFailingTestsWithNoTestName(t *testing.T) {
+	want := []SpecDraftProblem{{Section: "Failing tests", Message: failingTestsNoName}}
+	for _, tc := range []struct {
+		name, text string
+		want       []SpecDraftProblem
+	}{
+		{"no span", "- TestX: x asserts y.", want},
+		{"open span", "- `TestX: x asserts y.", want},
+		{"named", "- `TestX`: x asserts y.", nil},
+		{"empty", "", nil},
+		{"blank", "  \n\n", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := CheckDraftShape([]SpecDraftSection{{Name: "Failing tests", Text: tc.text}})
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("problems %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+	unchanged := []SpecDraftSection{{Name: "Failing tests", Unchanged: true, Text: "- TestX"}}
+	if got := CheckDraftShape(unchanged); len(got) != 0 {
+		t.Fatalf("unchanged Failing tests: %+v", got)
+	}
+}
+
+func TestRunSpecDraftScoresTheCurrentSpec(t *testing.T) {
+	run := func(t *testing.T, sections []map[string]string, report string) *SpecDraftResult {
+		t.Helper()
+		raw, err := json.Marshal(map[string]any{"id": "S10", "slice": map[string]any{"id": "S10", "sections": sections}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		h := specHarnessRoutes(t, []clitest.Route{{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: string(raw)}}, nil, "", "", "")
+		if err := os.MkdirAll(filepath.Join(h.proj.Path, "internal", "a"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(h.proj.Path, "internal", "a", "a.go"), []byte("package a\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: report}, nil }
+		got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	t.Run("current problems", func(t *testing.T) {
+		got := run(t, []map[string]string{
+			{"heading": "Files", "body": "- internal/a/a.go\n- `internal/a/gone.go`"},
+			{"heading": "Failing tests", "body": "- TestA: a asserts b."},
+			// A span NormalizeDraftCheck would strip: the current text is scored
+			// as it stands.
+			{"heading": "Check", "body": "- `go test ./...` exits 0, go vet ./... prints nothing\n- `TestFoo`"},
+		}, draftReport)
+		if len(got.Problems) != 0 {
+			t.Fatalf("draft problems %+v, want none", got.Problems)
+		}
+		want := []SpecDraftProblem{
+			{Section: "Files", Message: "`internal/a/gone.go` is not in the checkout; mark a new file `(new)`"},
+			{Section: "Check", Message: `Check entry "go test ./...": text outside the backticks names a second command "go vet"; put each command in its own backticked entry`},
+			{Section: "Check", Message: `Check entry "TestFoo": first word "TestFoo" is not a runnable command`},
+			{Section: "Files", Message: filesItemNoPath + "- internal/a/a.go"},
+			{Section: "Failing tests", Message: failingTestsNoName},
+			{Section: "Check", Message: checkOpensWithCommand},
+		}
+		if !reflect.DeepEqual(got.CurrentProblems, want) {
+			t.Fatalf("current problems %+v\nwant %+v", got.CurrentProblems, want)
+		}
+	})
+	t.Run("empty current", func(t *testing.T) {
+		got := run(t, []map[string]string{{"heading": "Why", "body": "why"}, {"heading": "Check", "body": ""}}, draftReport)
+		if len(got.CurrentProblems) != 0 {
+			t.Fatalf("current problems %+v, want none", got.CurrentProblems)
+		}
+	})
+	t.Run("draft shape problem", func(t *testing.T) {
+		got := run(t, nil, strings.Replace(draftReport, "- `TestA`", "- TestA", 1))
+		want := []SpecDraftProblem{{Section: "Failing tests", Message: failingTestsNoName}}
+		if !reflect.DeepEqual(got.Problems, want) {
+			t.Fatalf("draft problems %+v, want %+v", got.Problems, want)
+		}
+	})
+}
+
+// specDraftCheckCase is one Check body RunSpecDraft normalizes before it
+// reports Check problems.
+type specDraftCheckCase struct {
+	name, check, files, wantText string
+	want                         []SpecDraftProblem
+}
+
+func specDraftCheckCases() []specDraftCheckCase {
+	// A Check that opens with a command, a human line or an after-land line
+	// has no acceptance line (S1588).
+	opens := []SpecDraftProblem{{Section: "Check", Message: checkOpensWithCommand}}
+	return []specDraftCheckCase{
+		{"bad entries", "- `go test ./...`\n- `q quit`\n- `TestFoo`", "unchanged", "- q quit\n- TestFoo\n\n- `go test ./...`", nil},
+		{"acceptance", "Acceptance criteria:\n- `q quit`\nCommands:\n- `go test ./...`", "unchanged", "Acceptance criteria:\n- `q quit`\nCommands:\n\n- `go test ./...`", nil},
+		{"human", "- HUMAN CHECK: `q quit`", "unchanged", "- HUMAN CHECK: `q quit`", opens},
+		{"after land", "- [AFTER LAND] `q quit`", "unchanged", "- [AFTER LAND] `q quit`", opens},
+		{"unchanged", "unchanged", "unchanged", "", nil},
+		{"draft Files", "- `scripts/new-check.sh --x`", "- `scripts/new-check.sh` (new)", "- `scripts/new-check.sh --x`", opens},
+		{"current Files", "- `tools/current.sh`", "unchanged", "- `tools/current.sh`", opens},
+		{"replaced Files", "- `tools/current.sh`", "- `scripts/new-check.sh` (new)", "- tools/current.sh", nil},
+	}
+}
+
+func runDraftCheckCase(t *testing.T, tc specDraftCheckCase) (*SpecDraftResult, string, string) {
+	t.Helper()
+	raw := `{"id":"S10","slice":{"id":"S10","sections":[{"heading":"Files","body":"- ` + "`tools/current.sh`" + `"},{"heading":"Check","body":"- ` + "`q quit`" + `"}]}}`
+	h := specHarnessRoutes(t, []clitest.Route{{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: raw}}, nil, "", "", "")
+	report := strings.Replace(draftReport, "- `internal/a/a.go`", tc.files, 1)
+	report = strings.Replace(report, "## Section Check\nunchanged", "## Section Check\n"+tc.check, 1)
+	h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: report}, nil }
+	dir := t.TempDir()
+	got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: dir, Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got, dir, report
+}
+
+func assertDraftCheckCase(t *testing.T, got *SpecDraftResult, tc specDraftCheckCase) {
+	t.Helper()
+	var check SpecDraftSection
+	for _, s := range got.Draft.Sections {
+		if s.Name == "Check" {
+			check = s
+		}
+	}
+	if tc.check == "unchanged" {
+		if !check.Unchanged || check.Text != "" {
+			t.Fatalf("Check %+v, want unchanged", check)
+		}
+	} else if check.Text != tc.wantText {
+		t.Fatalf("Check text %q, want %q", check.Text, tc.wantText)
+	}
+	if !reflect.DeepEqual(got.Problems, tc.want) {
+		t.Fatalf("problems %+v, want %+v", got.Problems, tc.want)
+	}
+}
+
+func TestNormalizeDraftCheckStripsUnrunnableSpans(t *testing.T) {
+	root := t.TempDir()
+	exe := filepath.Join(root, "bin", "run-check")
+	if err := os.MkdirAll(filepath.Dir(exe), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(exe, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(exe, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	plain := filepath.Join(root, "scripts", "plain.sh")
+	if err := os.MkdirAll(filepath.Dir(plain), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(plain, []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	goAbs, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawFiles := `{"slice":{"sections":[{"heading":"Files","body":"- ` + "`tools/current.sh`" + `"}]}}`
+	checkOf := func(check, files string) string {
+		t.Helper()
+		secs := []SpecDraftSection{{Name: "Check", Text: check}}
+		raw := rawFiles
+		if files == "unchanged" {
+			secs = []SpecDraftSection{{Name: "Files", Unchanged: true}, {Name: "Check", Text: check}}
+		} else if files != "" {
+			secs = []SpecDraftSection{{Name: "Files", Text: files}, {Name: "Check", Text: check}}
+		}
+		NormalizeDraftCheck(root, secs, []byte(raw))
+		return secs[len(secs)-1].Text
+	}
+	if got := checkOf("- `q quit`\n- `TestFoo`", ""); got != "- q quit\n- TestFoo" {
+		t.Fatalf("unrunnable spans %q", got)
+	}
+	if got := checkOf("- `gofmt -l .`", ""); got != "- `gofmt -l .`" {
+		t.Fatalf("PATH command %q", got)
+	}
+	if got := checkOf("- `bin/run-check --x`", ""); got != "- `bin/run-check --x`" {
+		t.Fatalf("worktree executable %q", got)
+	}
+	if got := checkOf("- `tools/current.sh`", "unchanged"); got != "- `tools/current.sh`" {
+		t.Fatalf("Files path that does not exist %q", got)
+	}
+	if got := checkOf("- `scripts/new-check.sh --x`", "- `scripts/new-check.sh` (new)"); got != "- `scripts/new-check.sh --x`" {
+		t.Fatalf("(new) Files path %q", got)
+	}
+	if got := checkOf("- `scripts/plain.sh`", "- `scripts/plain.sh`"); strings.Contains(got, "`") {
+		t.Fatalf("existing non-executable Files path stayed backticked: %q", got)
+	}
+	accept := checkOf("Acceptance criteria:\n- `q quit`\nCommands:\n- `go test ./...`", "")
+	if strings.Contains(accept, "- q quit") || !strings.Contains(accept, "- `q quit`") {
+		t.Fatalf("acceptance span %q", accept)
+	}
+	if got := checkOf("- HUMAN CHECK: `q quit`", ""); got != "- HUMAN CHECK: `q quit`" {
+		t.Fatalf("human span %q", got)
+	}
+	if got := checkOf("- [AFTER LAND] `TestFoo`", ""); got != "- [AFTER LAND] `TestFoo`" {
+		t.Fatalf("after land span %q", got)
+	}
+	abs := "- `" + goAbs + " version`"
+	if got := checkOf(abs, ""); got != abs {
+		t.Fatalf("absolute path %q, want %q", got, abs)
+	}
+	if got := checkOf("- `/no/such/ork-not-a-command arg`", ""); strings.Contains(got, "`") {
+		t.Fatalf("missing absolute path stayed backticked: %q", got)
+	}
+	// checklistEntries skips a blank line and still joins an indented line to
+	// the bullet above, so the continuation is read as part of that entry.
+	if got, want := checkOf("- see the notes\n- `go vet ./...`\n\n  `TestFoo` belongs to vet", ""),
+		"- see the notes\n\n- `go vet ./...` TestFoo belongs to vet"; got != want {
+		t.Fatalf("continuation after a blank line %q, want %q", got, want)
+	}
+	// A body with no bullet is one entry for checklistEntries, so its spans are
+	// read and stripped too.
+	if got, want := checkOf("Run `q quit` then `go test ./...`", ""), "Run q quit then `go test ./...`"; got != want {
+		t.Fatalf("body without bullets %q, want %q", got, want)
+	}
+	if got, want := checkOf("Acceptance criteria:\n- `q quit`", ""), "Acceptance criteria:\n- `q quit`"; got != want {
+		t.Fatalf("acceptance block alone %q, want %q", got, want)
+	}
+}
+
+func TestNormalizeDraftCheckOrdersProseCommandsThenHuman(t *testing.T) {
+	root := t.TempDir()
+	goAbs, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := strings.Join([]string{
+		"See the notes.",
+		"Acceptance criteria:",
+		"- `q quit` is prose here",
+		"Commands:",
+		"- `go test ./...` exits 0",
+		"  and lists packages",
+		"- `q quit` stays words",
+		"- `TestFoo` names a test",
+		"- `go test ./...` duplicate",
+		"- `" + goAbs + " version`",
+		"- `go vet ./...`",
+		"- HUMAN CHECK: see `q quit`",
+		"- [AFTER LAND] `TestFoo` on main",
+		"- trailing note",
+	}, "\n")
+	want := strings.Join([]string{
+		"See the notes.",
+		"Acceptance criteria:",
+		"- `q quit` is prose here",
+		"Commands:",
+		"- q quit stays words",
+		"- TestFoo names a test",
+		"- trailing note",
+		"",
+		"- `go test ./...` exits 0 and lists packages",
+		"- `" + goAbs + " version`",
+		"- `go vet ./...`",
+		"",
+		"- HUMAN CHECK: see `q quit`",
+		"- [AFTER LAND] `TestFoo` on main",
+	}, "\n")
+	secs := []SpecDraftSection{{Name: "Why", Text: "- `q quit`"}, {Name: "Check", Text: body}}
+	NormalizeDraftCheck(root, secs, nil)
+	if secs[0].Text != "- `q quit`" {
+		t.Fatalf("Why was rewritten: %q", secs[0].Text)
+	}
+	if secs[1].Text != want {
+		t.Fatalf("Check\n%s\nwant\n%s", secs[1].Text, want)
+	}
+	for _, absent := range []string{"gofmt", "slicer check", "adj lint"} {
+		if strings.Contains(secs[1].Text, absent) {
+			t.Fatalf("added closer %q:\n%s", absent, secs[1].Text)
+		}
+	}
+	unchanged := "- `TestFoo`\n- `go test ./...`\n- [AFTER LAND] `q quit`"
+	left := []SpecDraftSection{{Name: "Check", Text: unchanged, Unchanged: true}}
+	NormalizeDraftCheck(root, left, nil)
+	if !left[0].Unchanged || left[0].Text != unchanged {
+		t.Fatalf("unchanged Check %+v", left[0])
+	}
+}
+
+func TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries(t *testing.T) {
+	bt := func(s string) string { return "`" + s + "`" }
+	for _, tc := range []struct {
+		name string
+		body string
+	}{
+		{"blank-then-indented", "- " + bt("go test ./a") + " runs\n\n  and lists packages"},
+		{"tab-continuation", "- " + bt("go test ./a") + "\n\t" + bt("go vet ./a") + " too"},
+		{"prose-ends-entry", "- " + bt("go test ./a") + "\nThen read the log.\n- " + bt("go vet ./b")},
+		{"two-blank-lines", "- " + bt("go test ./a") + "\n\n\n    -run TestX"},
+		{"bulletless", "Run " + bt("go test ./a") + " and " + bt("go vet ./a") + "."},
+		{"acceptance-block", "Acceptance criteria:\n- the views match\nCommands:\n- " + bt("go test ./a") + "\n  " + bt("go vet ./a")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			normalized := normalizeCheckBody(tc.body, t.TempDir(), nil)
+			want := commandEntries(checklistEntries(tc.body))
+			got := commandEntries(checklistEntries(normalized))
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("command entries = %q, want %q\nnormalized body:\n%s", got, want, normalized)
+			}
+		})
+	}
+}
+
+func commandEntries(entries []string) []string {
+	var commands []string
+	for _, entry := range entries {
+		if strings.Contains(entry, "`") {
+			commands = append(commands, entry)
+		}
+	}
+	return commands
+}
+
+func TestRunSpecDraftNormalizesCheckBeforeProblems(t *testing.T) {
+	for _, tc := range specDraftCheckCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			got, dir, report := runDraftCheckCase(t, tc)
+			saved, err := os.ReadFile(filepath.Join(dir, "spec-draft.md"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(saved) != report {
+				t.Fatalf("saved report\n%s\nwant the role report\n%s", saved, report)
+			}
+			assertDraftCheckCase(t, got, tc)
+		})
+	}
+	t.Run("second command", func(t *testing.T) {
+		check := "- `go test ./...` exits 0, go vet ./... prints nothing"
+		tc := specDraftCheckCase{
+			name: "second command", check: check, files: "unchanged", wantText: check,
+			want: []SpecDraftProblem{
+				{Section: "Check", Message: `Check entry "go test ./...": text outside the backticks names a second command "go vet"; put each command in its own backticked entry`},
+				{Section: "Check", Message: checkOpensWithCommand},
+			},
+		}
+		got, dir, report := runDraftCheckCase(t, tc)
+		saved, err := os.ReadFile(filepath.Join(dir, "spec-draft.md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(saved) != report {
+			t.Fatalf("saved report\n%s\nwant the role report\n%s", saved, report)
+		}
+		assertDraftCheckCase(t, got, tc)
+	})
+}

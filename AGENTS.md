@@ -19,8 +19,8 @@ before any other dependency. Every new Go file starts with
   defer to the owning tool's definition.
 - [docs/boundaries.md](docs/boundaries.md): what ork may and may not own.
 - [docs/design.md](docs/design.md): the engine.
-- [docs/dashboard.md](docs/dashboard.md) and [docs/state.md](docs/state.md):
-  the UI and the files ork owns.
+- [docs/tui.md](docs/tui.md) and [docs/state.md](docs/state.md):
+  the TUI and the files ork owns.
 - Decided adj records override these documents. When a record is decided,
   update the documents to match it.
 
@@ -44,12 +44,25 @@ before any other dependency. Every new Go file starts with
 
 ## Editing
 
+- In `docs/guide.md` and `docs/design.md`, cite code as (`path.go`, `Symbol`), with no line number; a unique string or path alone is allowed when no symbol fits (adj 409).
 - Short plain sentences, no emoji, ASCII by default.
 - Mark anything ork itself would add as *proposed* or *candidate* until an adj
   record decides it.
+- In `docs/`, add a sentence to an existing paragraph by changing one of
+  its lines (extend it, or rewrap the paragraph), never by inserting a bare
+  line into it: `TestDocsInsertionsKeepParagraphsApart` reads every pure
+  prose line insertion as a new paragraph and fails when it touches an unchanged
+  line. A new paragraph gets a blank line before and after it. A spec step
+  that says "add a sentence after X" means this.
 - In a slice's Files section, put each path in backticks, for example
   `internal/tui/model.go`, so slicer can read it. Inside the backticks, allow
   only a `:N` or `:N-M` line anchor; put any other anchor after the backtick.
+- *Proposed:* a slice's changelog entry is written with
+  `slicer changelog add ID --text '...'` (single quotes, so a backtick stays
+  literal) into `landed-changed/ID.md`. Never
+  edit `CHANGELOG.md`; `slicer changelog assemble` fills it at release. A spec
+  step that says "CHANGELOG.md: one bullet" means this command (adj 402,
+  adj 404, adj 445).
 
 ## Environment
 
@@ -70,11 +83,12 @@ Do not open, search, parse, or edit tracking files; use the slicer commands.
 ## Decisions (adj)
 
 This repo logs decisions with `adj`. Agents ask, check and read. Only the
-owner decides, so never run `adj reject` or `adj supersede`, and run
-`adj decide` only to record an option the owner explicitly picked in an
-interactive question that named it (`process.owner-answers`, #170): use
-`--by` with the owner's name and a `--why` that cites the session and the
-date. Anything the owner did not explicitly pick stays an open ask.
+owner decides. When the owner states a decision (in an interactive
+question or a chat reply), the agent records it as the owner's delegate:
+`adj ask` if needed, `adj decide`, and `adj supersede` or `adj reject` when
+the owner's decision calls for it (`process.owner-answers`, #316). Use
+`--by` with the owner's name and a `--why` that cites the session, the date
+and the owner's words. Anything the owner did not decide stays an open ask.
 
 - Before asking, check: `adj check "storage.engine"`. Line 1 of the output is
   `decided`, `open`, `closed` or `not found`, and the exit code is 0 for all
@@ -91,6 +105,18 @@ date. Anything the owner did not explicitly pick stays an open ask.
   only, since S11).
 - Rewrite TUI golden views after an intended layout change:
   `go test ./internal/tui -update`, then review the diff in `testdata/golden/`.
+- Rewrite CLI text goldens after an intended output change:
+  `go test ./internal/cli -update`, then review the diff in `testdata/golden/`.
+- Render TUI views (the UI pass; adj 644, S538). Run one plain command:
+  `go test ./internal/tui -run TestRenderTUIViews -renders DIR`, with the role's
+  renders directory as DIR. It writes `NAME-80x24.txt`, `NAME-120x40.txt` and
+  `NAME-ascii.txt` for the five default fixtures (`overview`, `roadmap`,
+  `launch-confirm`, `approval-card`, `approval-render`).
+  `-render-fixture NAME[,NAME...]` picks fixtures, `-render-size WxH[,WxH...]`
+  adds `NAME-WxH.txt`, and `-render-print` (with `-v`) prints each text to
+  stdout. The slice that changes a TUI view adds its fixture to
+  `internal/tui/render_views_test.go`. CLI views use the test flag of S475
+  (adj 505).
 - Run tests: `go test ./...`, plus `go vet ./...` and `gofmt -l .`.
 - Check tracking: `slicer check`.
 - Check decisions: `adj lint`.
@@ -102,7 +128,7 @@ date. Anything the owner did not explicitly pick stays an open ask.
   (`slicer show S05 --root DIR`), because the allowlist matches on the leading
   words. Keep `go -C DIR` and `git -C DIR` as they are.
 - ork implements slicer's relay contract and accepts only the versions it
-  lists (v10 and v11 on 2026-10-30; `boundary.contract-set`). Do not paste the contract's text into docs; refer to it by
+  lists (v12 and v13 on 2026-11-18; `boundary.contract-set`, adj 470). Do not paste the contract's text into docs; refer to it by
   command (`slicer ai relay`). Role prompts are ork's own text
   (`roles.prompts`).
 - Never read vendor credentials or login files; use each vendor CLI's own
@@ -111,11 +137,12 @@ date. Anything the owner did not explicitly pick stays an open ask.
   provide it or have it on its roadmap
   (`slicer --root ../slicer find TEXT`).
 - In a slice relay or wave, a slice that touches the UI (`internal/tui`
-  and its golden views, `docs/dashboard.md`, `internal/cli` output, or a
-  `ui.*` adj key) also gets a UI pass, as rule u10 says
-  (`slicer relay-roles show`): its own row (r14) on every size, a
-  general-purpose subagent that loads the skills enabled as plugins in
-  `.claude/settings.json`.
+  and its golden views, `docs/tui.md`, `docs/dashboard.md` (the web
+  dashboard, S1101), `internal/cli` output, or a `ui.*` adj key), except a slice whose diff changes only brief or
+  prompt text in `internal/engine` (adj 921), also gets a UI pass, as
+  rule u10 says (`slicer relay-roles show`): its own row (r14) on every
+  size, a general-purpose subagent that loads the skills enabled as
+  plugins in `.claude/settings.json`.
 
 ## Release
 

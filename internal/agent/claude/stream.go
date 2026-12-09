@@ -14,7 +14,10 @@ type envelope struct {
 	Type      string `json:"type"`
 	Subtype   string `json:"subtype"`
 	SessionID string `json:"session_id"`
-	Event     *struct {
+	Message   *struct {
+		Usage wireUsage `json:"usage"`
+	} `json:"message"`
+	Event *struct {
 		Type    string `json:"type"`
 		Message *struct {
 			Usage wireUsage `json:"usage"`
@@ -44,6 +47,7 @@ type wireResult struct {
 	Subtype           string    `json:"subtype"`
 	IsError           bool      `json:"is_error"`
 	APIErrorStatus    *int      `json:"api_error_status"`
+	APIError          string    `json:"api_error"`
 	TerminalReason    string    `json:"terminal_reason"`
 	TotalCostUSD      float64   `json:"total_cost_usd"`
 	Usage             wireUsage `json:"usage"`
@@ -65,6 +69,9 @@ func ParseLine(line []byte) (Event, error) {
 	}
 	ev := Event{Kind: EventOther, SessionID: env.SessionID, Raw: append(json.RawMessage(nil), line...)}
 	switch {
+	case env.Type == "assistant" && env.Message != nil:
+		u := env.Message.Usage
+		ev.ContextTokens = int(u.InputTokens + u.CacheCreationTokens + u.CacheReadTokens)
 	case env.Type == "system" && env.Subtype == "init":
 		ev.Kind = EventInit
 	case env.Type == "rate_limit_event":
@@ -77,6 +84,7 @@ func ParseLine(line []byte) (Event, error) {
 		ev.Kind = EventUsage
 		ev.UsageStart = true
 		ev.Usage = env.Event.Message.Usage.usage()
+		ev.ContextTokens = int(ev.Usage.InputTokens + ev.Usage.CacheCreationTokens + ev.Usage.CacheReadTokens)
 	case env.Type == "stream_event" && env.Event != nil && env.Event.Type == "message_delta":
 		ev.Kind = EventUsage
 		ev.Usage = env.Event.Usage.usage()
@@ -91,13 +99,16 @@ func ParseLine(line []byte) (Event, error) {
 			Subtype:        w.Subtype,
 			IsError:        w.IsError,
 			APIErrorStatus: w.APIErrorStatus,
+			APIError:       w.APIError,
 			TerminalReason: w.TerminalReason,
 			Usage: Usage{
 				InputTokens:         w.Usage.InputTokens,
 				OutputTokens:        w.Usage.OutputTokens,
 				CacheCreationTokens: w.Usage.CacheCreationTokens,
 				CacheReadTokens:     w.Usage.CacheReadTokens,
-				CostUSD:             w.TotalCostUSD,
+				// total_cost_usd is the session's running cost: a resumed session
+				// reports its earlier steps too (S380). The usage block is per step.
+				CostUSD: w.TotalCostUSD,
 			},
 			Raw: ev.Raw,
 		}

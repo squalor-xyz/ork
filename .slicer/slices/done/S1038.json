@@ -1,0 +1,39 @@
+{
+  "id": "S1038",
+  "title": "briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-230410-b6df3a09, project ork, item S917:\n\nbriefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path\n\nEvidence: the spec text \"put a `// ork:passes-on-base` line in\" made TestBriefWriteTargetsAreInsideTheAllowedSetForEveryRole report write target \"//\" for every implementer vendor\n\nSpec check 2026-12-04: `briefWriteTargets` (`internal/engine/brief_lint_test.go`) takes every word that starts with `/` after a write cue (write, edit, put, save, `-renders`) as a write path. Its path pattern `/[^\\s'\"();]+` also matches `//`, the Go comment marker, once backticks are stripped. When S917 added the `// ork:passes-on-base` marker to the implementer prompt, the wording \"put a `// ork:passes-on-base` line in\" made `TestBriefWriteTargetsAreInsideTheAllowedSetForEveryRole` report the write target `//` for every implementer vendor, and the implementer had to reword the prompt (\"add a ... line\") to get past a lint false positive. A future prompt or brief sentence that pairs a write cue with a Go comment, a URL path like `//host` or a bare `/` separator hits the same.\n\nThis slice changes test code only: a matched word made only of `/` characters is not a write target. A real absolute path always has a name after its first slash."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief_lint_test.go:130-161` (`briefWriteTargets`)\n- `internal/engine/brief_lint_test.go:220-250` (`TestBriefWriteTargetsFindsEachWriteInstruction`)\n- `internal/engine/brief_lint_test.go:304-330` (`TestBriefWriteTargetsAreInsideTheAllowedSetForEveryRole`; must still pass)\n- `landed-changed/S1038.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBriefWriteTargetsFindsEachWriteInstruction` (existing, `internal/engine/brief_lint_test.go:220-250`): add three table cases:\n  1. `{\"go comment\", \"Put a // ork:passes-on-base line in its doc comment.\", nil}`;\n  2. `{\"slashes only\", \"Write // here and /// there\", nil}`;\n  3. `{\"comment then path\", \"Put a // marker, then write /tmp/out\", []string{\"/tmp/out\"}}`.\n  Fails now: cases 1 and 2 give `[\"//\"]` and `[\"//\", \"///\"]`, and case 3 gives `[\"//\", \"/tmp/out\"]`.\n- `TestBriefWriteTargetsAreInsideTheAllowedSetForEveryRole` (`internal/engine/brief_lint_test.go:304-330`) and `TestBriefWritePathsOutsideTheAllowedSetAreFlagged` (existing) pass unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "Test code only. No product file changes.\n\n1. Add the three table cases (Failing tests); see them fail.\n\n2. `internal/engine/brief_lint_test.go`, `briefWriteTargets`: after `path` is trimmed, skip it when `strings.Trim(path, \"/\") == \"\"` (the word is only slashes), before the `seen` check. Add a comment line naming S1038 and the Go comment marker.\n\n3. Run the Check commands. Write the changelog entry with `slicer changelog add S1038 --text 'The brief write-path lint no longer reads a Go comment marker after a write cue as an absolute write path.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the brief write-path lint helper does not report a word made only of slashes, such as the Go comment marker, as a write target, and still reports a real absolute path in the same sentence.\n- Acceptance: every existing case of the helper table and the per-role lint test pass unchanged; only the test file and the changelog entry change.\n\n- `go test -run \"TestBriefWriteTargets|TestBriefWritePathsOutsideTheAllowedSetAreFlagged\" ./internal/engine`\n- `git diff --stat main -- internal/engine/brief.go internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

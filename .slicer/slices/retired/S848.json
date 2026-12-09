@@ -1,0 +1,39 @@
+{
+  "id": "S848",
+  "title": "Do not list a .go fixture name from a spec as a cited adj key.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S813, project ork, item S813:\n\nDo not list a .go fixture name from a spec as a cited adj key.\n\nEvidence: Cited decisions include \"z.go: not found\" and \"a.go: not found\". Those names are the fixture files TestRefsIsDeterministic creates, not decision keys."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

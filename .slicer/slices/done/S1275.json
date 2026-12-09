@@ -1,0 +1,39 @@
+{
+  "id": "S1275",
+  "title": "A failed `git status` now pauses a claude-local implementer or part round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer of S1244 (run `ork-20261205-080538-dde55af0`, round 1) noted that a failed `git status` now pauses a claude-local implementer or part round, while before S1244 a failed read only left `DirtyPaths` nil, and that the S1244 spec did not say which was meant.\n\nThe owner decided it: adj 975 (`roles.local-git-status-fail`, decided `pause` by Jon Robbins, 2026-12-06) keeps the pause and asks for a test that pins it. A failed `git diff --stat HEAD` already ends a local part round (`handoff git diff`), and read-only roles pause on the same failed status read (`read-only fingerprint`).\n\nCode today: in `runRound` (`internal/engine/round.go`), the claude-local implementer or part handoff reads `e.treeStatus` and on an error returns `fail(\"handoff\", err)`, which pauses the run with a `PendingError` (`pauseError`) before any session starts. No test covers that branch: `TestUnreadableStartStatDoesNotStartTheImplementer` covers only the stat read, and `TestLocalHandoffReadsTheWorktreeOnce` only the read count. The S1031 comment further down (\"A failed git status leaves DirtyPaths nil and does not pause the run\") is about the later `DirtyPaths` read for other roles and stays true.\n\nThis slice changes no behavior: one test, one code comment and one docs sentence. slicer has no round handoff (`slicer --root ../slicer find \"git status\"` shows no handoff item for local rounds)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/round.go` (`runRound`, the comment above the claude-local handoff block; no code change)\n- `internal/engine/round_test.go`\n- `docs/design.md` (the **Resume.** bullet under Roles, the line that holds \"over 8 KB. The open findings stay in the round's own `Review findings` or\")\n- `landed-changed/S1275.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/round_test.go`, next to `TestUnreadableStartStatDoesNotStartTheImplementer` and built like it (`newHarness` with a `routesFor` option, the implementer lineup set to `{Vendor: \"claude-local\", Model: \"local\"}`, a `hangRunner` with `silent: onlyRole(RoleImplementer)`):\n\n- `TestUnreadableHandoffStatusPausesTheLocalRound`: route `git -C W status --porcelain` to `Exit: 1` and `git -C W diff --stat HEAD` to a normal stat (`stat`). The run ends with `rec.State == runrec.StatePaused`, `rec.Pending` non-nil with `Kind` `runrec.PendingError`, `Role` `RoleImplementer`, and a `Reason` that holds \"handoff: git status\"; `hr.requests()` is empty (no session started). If a step before the round also reads `git status --porcelain` in the worktree, answer it with a `Seq` route so only the handoff read fails, and say so in the test comment.\n- `TestUnreadableHandoffStatusPausesTheLocalPart`: the same for a claude-local part, built on `splitHarness(t, \"M\", []string{partOne})` with `h.cfg.Lineup[RolePart]` set to claude-local: the run pauses with `Role` `RolePart` and a reason that holds \"handoff: git status\", and no part request is sent.\n\nBoth pass now (they pin today's behavior, adj 975). The spec check confirms they would fail if the `fail(\"handoff\", err)` branch were changed to continue with an empty status: the implementer may check this once by hand and revert."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the two tests in Failing tests; run them and see them pass. Then, as a mutation check, change `return fail(\"handoff\", err)` in the handoff block of `runRound` to `status = \"\"` (ignoring the error), see both tests fail, and revert the change.\n\n2. `internal/engine/round.go`, the comment above the claude-local handoff block (it starts \"A claude-local implementer or part starts from a short handoff instead of\"): extend its last sentence \"a failed read ends its round below, before any session starts.\" to \"a failed read ends its round below, before any session starts, and a failed `git status` pauses the round (S1275, adj 975).\" No code change.\n\n3. `docs/design.md`, the **Resume.** bullet under Roles: extend the line that holds \"over 8 KB. The open findings stay in the round's own `Review findings` or\" in place (rewrap the bullet if it grows past the margin) so that after \"The stat read is also the S841 baseline.\" the bullet says: \" When the status read fails, the round pauses before any session starts (S1275, adj 975).\" Do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n4. Changelog: `slicer changelog add S1275 --text 'A test pins that a claude-local implementer or part round pauses before any session starts when git status fails at its start (adj 975).'`\n\nNot in this slice: the later `DirtyPaths` read (S1031), which keeps leaving `DirtyPaths` nil on a failed status; cloud and read-only roles."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- When `git status --porcelain` fails at the start of a claude-local implementer or part round, the run pauses with a `PendingError` whose reason holds \"handoff: git status\", and no session starts (adj 975, decided `pause`).\n- Two tests in `internal/engine/round_test.go` pin this for the implementer and for a part, and fail if the handoff read error is ignored.\n- `docs/design.md` and the `runRound` comment say a failed status read pauses the round, citing S1275 and adj 975.\n- No other behavior changes.\n\nCommands:\n- `go test -count=1 -run 'TestUnreadableHandoffStatusPauses|TestUnreadableStartStat|TestLocalHandoff|TestLocalPartBrief' ./internal/engine` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `rg -n 'S1275, adj 975' docs/design.md internal/engine/round.go` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1275: pin that a failed git status pauses a claude-local round (adj 975)\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

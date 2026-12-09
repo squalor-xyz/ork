@@ -1,0 +1,39 @@
+{
+  "id": "S1157",
+  "title": "the anchor-drift section should re-find the cited symbol or item text rather than only shift the line range by git diff offsets",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1020, project ork, item S1020:\n\nthe anchor-drift section should re-find the cited symbol or item text rather than only shift the line range by git diff offsets\n\nEvidence: brief said docs/design.md:2798-2803 is now 2806-2811, but the S814 item is at 2813-2818 and 2806-2811 is the S1079 paragraph"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

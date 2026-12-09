@@ -1,0 +1,39 @@
+{
+  "id": "S1330",
+  "title": "skip a \"Proposed text cites decided\" flag when the cited key appears only inside a quoted anchor of existing doc text, not in the text the slice adds",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1315, project ork, item S1315:\n\nskip a \"Proposed text cites decided\" flag when the cited key appears only inside a quoted anchor of existing doc text, not in the text the slice adds\n\nEvidence: S1315 Implement step 6 quotes \"*Proposed (S524, adj 677\" only to locate the insertion point, yet the brief flagged it as Proposed text citing decided adj 677"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

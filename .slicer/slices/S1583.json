@@ -1,0 +1,39 @@
+{
+  "id": "S1583",
+  "title": "drop the joined project check command from the allowed forms or make it pass the permission check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-024233-b38ce76c, project ork, item S1538:\n\ndrop the joined project check command from the allowed forms or make it pass the permission check\n\nEvidence: `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` was denied with \"Quoted text in this command can't be checked before it runs\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

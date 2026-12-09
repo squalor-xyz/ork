@@ -1,0 +1,39 @@
+{
+  "id": "S921",
+  "title": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-053853-02b3fd34, project ork, item S910:\n\nthe earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count\n\nEvidence: implementer-1 \"Tests: 5513 passed, 276 failed\" vs Ork round check result Exit status: 0"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/round.go:473-495` (`roundCheckSection`)\n- `internal/engine/brief_test.go:1955-1999` (`TestRoundCheckSectionCarriesFailingLines`)\n- `internal/engine/brief_test.go:1901-1953` (`TestGateReceivesRoundCheckEvidence`, `TestReviewerReceivesRoundCheckEvidence`; must stay green)\n- `docs/design.md:2478-2481` (the reviewer paragraph on the `Ork round check result` section)\n- `landed-changed/S921.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRoundCheckSectionCarriesFailingLines` (`internal/engine/brief_test.go:1955`), new subtest `green replaces sandbox counts`: a record with `OK: true` gives a body that holds \"Exit status: 0\", then the sentence \"ork ran this check itself, outside every role's sandbox. When an earlier report counts full-suite failures as sandbox-limited, this result replaces that count: those failures are not open findings.\", before the fenced log. The existing `failure` subtest stays byte-for-byte equal (a red check gets no such sentence)."
+    },
+    {
+      "heading": "Implement",
+      "body": "Why: the reviewer and the gate get ork's own round check (`roundCheckSection`, `internal/engine/round.go:473`). The gate's criteria already say a green result is the tests-green evidence (`internal/engine/states.go:1223`), but the section itself says nothing about an implementer report that counted sandbox failures (S910 run: \"Tests: 5513 passed, 276 failed\" against Exit status 0). The reviewer had to reconcile the two by hand.\n\n1. Add the subtest under Failing tests and see it fail.\n\n2. In `roundCheckSection` (`internal/engine/round.go:473-494`), when `check.OK`, put one more paragraph between the `Exit status: 0` line and the fenced log: \"ork ran this check itself, outside every role's sandbox. When an earlier report counts full-suite failures as sandbox-limited, this result replaces that count: those failures are not open findings.\" Keep the red body unchanged. Add a comment naming S921.\n\n3. `docs/design.md`: at the end of the paragraph that starts \"The reviewer receives the same `Ork round check result` section as the gate\" (about line 2441-2444), add: `*Proposed (S921):* when the check passed, the section also says that ork ran it outside every role's sandbox and that it replaces an earlier report's count of sandbox-limited failures.`\n\n4. Run `go test ./internal/engine -run \"RoundCheck\"`, then the full checks.\n\n5. Write the changelog entry: `slicer changelog add S921 --text 'A green round check in the reviewer and gate briefs now says it replaces an earlier report count of sandbox-limited failures.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when ork's round check passed, the reviewer and gate briefs say it ran outside every role sandbox and replaces an earlier report's count of sandbox-limited failures; a failed check's section is unchanged.\n\n- `go test -run TestRoundCheckSectionCarriesFailingLines ./internal/engine`\n- `go test -run \"TestGateReceivesRoundCheckEvidence|TestReviewerReceivesRoundCheckEvidence\" ./internal/engine`\n- `rg -n \"S921\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

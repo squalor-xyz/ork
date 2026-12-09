@@ -6,7 +6,9 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -38,7 +40,7 @@ func TestMain(m *testing.M) {
 			os.Exit(1)
 		}
 	}
-	code := m.Run()
+	code := clitest.Run(m)
 	os.RemoveAll(dir)
 	os.Exit(code)
 }
@@ -186,7 +188,74 @@ type harnessOpts struct {
 	routesFor func(P, W string) []clitest.Route // the same, for routes that name the paths
 	project   func(*registry.Project)
 	exclude   *string // contents of .git/info/exclude; nil means the file does not exist
-	contract  int     // relay contract version the fake slicer prints: 10 (default) or 11
+	contract  int     // relay contract version the fake slicer prints: 12 (default) or 13
+}
+
+// diffRoute includes the run's own tracking paths before changed (adj 600, adj 602).
+// Use diffRouteExact for a diff that must list no tracking paths.
+func diffRoute(W, base string, changed ...string) clitest.Route {
+	paths := append([]string{".slicer/index.json", "landed-changed/" + item + ".md"}, changed...)
+	return diffRouteExact(W, base, paths...)
+}
+
+// diffRouteExact routes a diff listing only changed, without tracking defaults.
+func diffRouteExact(W, base string, changed ...string) clitest.Route {
+	var stdout string
+	for _, path := range changed {
+		stdout += path + "\x00"
+	}
+	return clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "-z", "--no-renames", "--no-relative", base}, Stdout: stdout}
+}
+
+func TestDiffRouteAddsTrackingPaths(t *testing.T) {
+	got := diffRoute("W", "base", "internal/tui/x_test.go")
+	want := clitest.Route{Tool: "git", Args: []string{"-C", "W", "diff", "--name-only", "-z", "--no-renames", "--no-relative", "base"}, Stdout: ".slicer/index.json\x00landed-changed/S04.md\x00internal/tui/x_test.go\x00"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("diffRoute = %#v, want %#v", got, want)
+	}
+}
+
+func TestDiffRouteExactListsOnlyGivenPaths(t *testing.T) {
+	got := diffRouteExact("W", "base", "internal/tui/x_test.go")
+	want := clitest.Route{Tool: "git", Args: []string{"-C", "W", "diff", "--name-only", "-z", "--no-renames", "--no-relative", "base"}, Stdout: "internal/tui/x_test.go\x00"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("diffRouteExact = %#v, want %#v", got, want)
+	}
+}
+
+func TestDiffRouteWithNoPathsStillAddsTrackingPaths(t *testing.T) {
+	got := diffRoute("W", "base")
+	if want := ".slicer/index.json\x00landed-changed/S04.md\x00"; got.Stdout != want {
+		t.Fatalf("empty diffRoute stdout = %q, want %q", got.Stdout, want)
+	}
+}
+
+func TestNoRendersHarnessDiffCarriesTrackingPaths(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/tui/scroll_sweep_test.go`", "internal/tui/scroll_sweep_test.go")
+	h.start()
+	wantArgs := []string{"-C", h.W, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "base"}
+	var args []string
+	for _, call := range h.fake.CallsTo("git") {
+		if reflect.DeepEqual(call.Args, wantArgs) {
+			args = call.Args
+			break
+		}
+	}
+	if args == nil {
+		t.Fatal("engine made no expected git diff --name-only call")
+	}
+	// Replay the engine's recorded call to inspect the installed fake's output.
+	out, err := exec.Command(h.fake.Bin("git"), args...).Output()
+	if err != nil {
+		t.Fatalf("replay git diff: %v", err)
+	}
+	if want := ".slicer/index.json\x00landed-changed/S04.md\x00internal/tui/scroll_sweep_test.go\x00"; string(out) != want {
+		t.Fatalf("harness diff stdout = %q, want %q", out, want)
+	}
+	_, ui, _ := briefsOf(h)
+	if !strings.Contains(ui, "## No renders expected") {
+		t.Fatalf("UI brief lacks No renders expected:\n%s", ui)
+	}
 }
 
 type harness struct {
@@ -259,29 +328,44 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 	if o.routesFor != nil {
 		routes = append(routes, o.routesFor(P, W)...)
 	}
-	version := 10
+	version := 12
 	if o.contract != 0 {
 		version = o.contract
 	}
 	routes = append(routes,
+		clitest.Route{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true},
+		clitest.Route{Tool: "go", Args: []string{"-C", W, "list"}, Prefix: true},
 		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", P}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", fmt.Sprintf("relay-v%d.json", version))},
 		with(clitest.Route{Tool: "slicer", Args: []string{"relay-run", "begin"}, Prefix: true}, `{"run":{"id":"run-1"}}`),
 		with(clitest.Route{Tool: "slicer", Args: []string{"relay-run", "ask"}, Prefix: true}, `{"question":{"id":"q1"}}`),
 		with(clitest.Route{Tool: "slicer", Args: []string{"relay-run", "answer"}, Prefix: true}, `{}`),
 		with(s("show", item, "--json", "--lean", "--root", W), sliceJSON()),
+		// ork reads the cited paths from the main checkout (adj 1029).
+		with(s("show", item, "--json", "--lean", "--root", P), sliceJSON()),
 		with(s("config", "implement_finish", "--json", "--root", W), `{"key":"implement_finish","value":"done"}`),
+		// The changelog entry folder is off by default (S332): no gate test needs an entry file.
+		with(s("config", "--json", "--root", W), `{"changelog_path":"","changelog_entries_dir":"landed-changed"}`),
 		with(s("check", "--json", "--root", W), `{"ok":true,"stale_render":[],"stale_sync":[],"problems":[],"warnings":[]}`),
 		with(s("relay-run", "begin", item, "--worktree", W, "--json", "--root", W), `{"run":{"id":"run-1","items":["S04"],"state":"active"}}`),
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "step", "run-1"}, Prefix: true, Seq: stepReplies(80)},
 		with(clitest.Route{Tool: "slicer", Args: []string{"relay-run", "end", "run-1"}, Prefix: true}, `{"run":{"id":"run-1","state":"ended"}}`),
 		with(clitest.Route{Tool: "slicer", Args: []string{"note", item}, Prefix: true}, `{"id":"S04","added":true}`),
+		// ork's own finish step on a plain v13 run (S384).
+		with(clitest.Route{Tool: "slicer", Args: []string{"done", item}, Prefix: true}, `{"id":"S04","status":"done"}`),
+		with(clitest.Route{Tool: "slicer", Args: []string{"handoff", item}, Prefix: true}, `{"id":"S04","status":"handoff"}`),
 		with(g("-C", P, "rev-parse", "--git-path", "info/exclude"), ".git/info/exclude\n"),
+		with(g("-C", P, "rev-parse", "--git-common-dir"), filepath.Join(P, ".git")+"\n"),
+		with(g("-C", P, "rev-parse", "HEAD"), "base123\n"),
 		g("-C", P, "worktree", "add", W, "-b", branch),
 		// The project is the repository root (S293); a test that wants a
 		// subfolder routes its own prefix first.
 		g("-C", P, "rev-parse", "--show-prefix"),
 		g("-C", W, "status", "--porcelain"),
+		g("-C", W, "status", "--untracked-files=normal", "--porcelain=v1", "-z"),
 		g("-C", W, "diff", "HEAD", "--binary", "--no-ext-diff"),
+		// A claude-local implementer reads the stat when its session starts (S841);
+		// withDiff routes ahead of this one and wins.
+		g("-C", W, "diff", "--stat", "HEAD"),
 		g("-C", W, "ls-files", "--others", "--exclude-standard", "-z"),
 		g("-C", W, "add", "-A"),
 		g("-C", W, "commit", "-m", gitTitle),
@@ -308,7 +392,7 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 		runner: &fakeRunner{}, checks: &fakeChecks{}, proc: &fakeProc{alive: map[int]bool{}}, sleep: &fakeSleep{}}
 	clock := &fakeClock{t: time.Date(2026, 10, 19, 16, 12, 0, 0, time.UTC)}
 	h.deps = Deps{
-		Runner: h.runner, Slicer: slicercli.Client{Bin: fake.Bin("slicer")}, GitBin: fake.Bin("git"),
+		Runner: h.runner, Slicer: slicercli.Client{Bin: fake.Bin("slicer")}, GitBin: fake.Bin("git"), GoBin: fake.Bin("go"),
 		Store: h.store, Check: h.checks.Run, Proc: h.proc, Now: clock.Now, Sleep: h.sleep.Sleep,
 		Backoff: []time.Duration{time.Millisecond, 2 * time.Millisecond, 4 * time.Millisecond},
 		RandHex: func() string { return "a1b2" },

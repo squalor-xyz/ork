@@ -1,0 +1,39 @@
+{
+  "id": "S1434",
+  "title": "The Reference copies brief text should not say the owner staged the copies.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261206-133034-8c8a20f6 for S1420 (discovered from S1420):\n\nThe Reference copies brief text should not say the owner staged the copies.\n`internal/engine/brief.go:307` still says \"The owner staged read-only copies ... (adj 959)\". Bundle files are now copied by ork at launch (adj 1014). The spec ruled out round code changes, so this belongs in a follow-up.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

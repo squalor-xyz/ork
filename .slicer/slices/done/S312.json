@@ -1,0 +1,39 @@
+{
+  "id": "S312",
+  "title": "Spec questions: print every open question at once and take all answers in one call",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "*Proposed.* `ork run P ID` and `ork wave start` stop the item with \"needs N answers\" and ask them one at a time on standard input. A session without a terminal sees only the first question: `askSpecQuestions` (`internal/cli/wave.go:312-360`) prints question 1, reads an empty line or end of input, and holds the item back, so questions 2 to N are never shown. On 2026-11-08 and 11-09 (S217: 4 questions, S243: 2, S244: 3, S310: 2) I had to read the others out of `~/.local/state/ork/spec-checks/*/spec-check.md` by hand, then pipe the answers in as `printf '2\\n1\\n' | ork run ...` in question order. That works but is fragile: a changed order, an added question or a stray newline gives wrong answers with no check.\n\nWhat this slice adds: show all questions in one pass, and take answers by number or key in one call.\n\n- `ork run P ID --questions` runs only the spec check and prints every open question (the same text the prompt shows, numbered, with each decision key), then exits with a distinct code (see `ork wait`'s exit codes in S257) and starts nothing.\n- `ork run P ID --answer KEY=N` (repeatable; `KEY=text` for a free-text answer) answers by decision key and not by position. A question with no key is addressed as `#N`. A key that matches no open question, or a number outside the options, is refused before anything starts. All questions must be answered or the item is held back with the missing keys listed.\n- `--json` prints the questions and the accepted answers as data.\n- The interactive prompt is unchanged.\n\nOpen questions (owner answers before the relay starts):\n- Q1 flag shape. (a) `--questions` and repeatable `--answer KEY=N` (recommended). (b) `--answers 1,2,1` by position only (shorter, fragile). (c) both.\n- Q2 does `--questions` leave a record. (a) no, read only (recommended; the spec check result is cached already). (b) hold the item as today."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/wave.go:795` (`askSpecQuestions`; shared printer, batch validation and question output)\n- `internal/cli/run.go:51` (`runSlice` and its flags)\n- `internal/cli/spec_questions_test.go:23` (batch-question CLI regression tests)\n- `internal/daemon/speccheck.go:46` (`SpecItemResult`, existing spec result types)\n- `internal/daemon/wire.go` (existing run result types)\n- `internal/engine/speccheck.go:604` (`RecordSpecAnswers`, existing answer recording path)\n- `internal/cli/cli.go:57` (usage text)\n- `docs/guide.md:324`\n- `docs/design.md:2029`\n- `CHANGELOG.md:3`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/cli/spec_questions_test.go:23` (`TestBatchQuestionsListing`): all questions and embedded spec blocks, item/address JSON, spec.check-only listing.\n- `internal/cli/spec_questions_test.go:75` (`TestBatchQuestionAddresses`): item/address in listing, accepted and incomplete results for run and two-item waves, including keyless questions.\n- `internal/cli/spec_questions_test.go:128` (`TestBatchListingAddressHints`) and `internal/cli/spec_questions_test.go:149` (`TestBatchWaveUnknownKeyExplainsPrefix`): copyable wave/keyless addresses and unknown-key prefix guidance.\n- `internal/cli/spec_questions_test.go:156` (`TestBatchListingNoOpenQuestions`) and `internal/cli/spec_questions_test.go:172` (`TestBatchEmptySavedWaveListing`): explicit empty results for run, wave and saved wave.\n- `internal/cli/spec_questions_test.go:180` (`TestBatchEmptySavedWaveRefusesAddressOnly`): empty saved-wave refusal names only the address.\n- `internal/cli/spec_questions_test.go:212` (`TestBatchAnswersAccepted`): keyed/keyless answers in any flag order reach spec.answer, start the run and report normalized answers.\n- `internal/cli/spec_questions_test.go:247` (`TestBatchAnswersRefused`) and `internal/cli/spec_questions_test.go:272` (`TestBatchWaveValidatesAllItemsBeforeRecording`): invalid/incomplete batches refuse before recording.\n- Existing `internal/cli/run_test.go:847` (`TestRunAsksSpecQuestionsOnStdinThenStarts`) and `internal/cli/wave_test.go:516` (`TestWaveStartAsksTheSpecQuestionsInOneSittingThenStartsEveryItem`) preserve interactive/piped prompt text."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Split `askSpecQuestions` into a printer (all questions) and the existing reader.\n2. Add `--questions` and `--answer` to `ork run` and `ork wave start`, parsed beside `--yes`; reject `--answer` without questions pending, and `--questions` with `--yes`.\n3. Map answers by key (or `#N`) to the question list before calling the existing answer path (`RecordSpecAnswers`), so one code path records them.\n4. Exit codes follow S257 when it has landed; until then use ExitHeld and say so in the docs.\n5. Docs and CHANGELOG, marked *proposed*.\n\nOwner decisions (2026-11-09, accepted the recommended answers): flag shape -> (a) `--questions` and repeatable `--answer KEY=N` (recommended) [specs.questions-flag-shape, adj 224]. does `--questions` leave a record -> (a) no, read only (recommended; the spec check result is cached already) [specs.questions-record, adj 225].\n\nOwner decisions (2026-11-11): How does `ork wave start` address answers when several items have questions? -> item prefix: `--answer ITEM:KEY=N` and `ITEM:#N` on `ork wave start`. `ork run` keeps `KEY=N` and `#N`, since it has one item. [specs.questions-wave-addressing]. What does each entry of `answered` hold in the `--json` output? -> key and answer: `answered` entries are `{item, key, answer}`. `key` is `#N` for a keyless question, and `answer` is the recorded \"Label: summary\" or free text. `questions` reuses `engine.SpecQuestion` (`ask`, `key`, `text`). [specs.questions-json-shape]."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./...`, `go vet ./...`, `gofmt -l .`, `slicer check`, `adj lint`.\n- UI pass (rule u10): this changes `internal/cli` output."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

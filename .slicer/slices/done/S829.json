@@ -1,0 +1,39 @@
+{
+  "id": "S829",
+  "title": "Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261201-100712-a4a0da9f for S810 (discovered from S810):\n\nReword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain\nThe line is at `internal/tui/lineup.go:297` and in the doc sample at `docs/dashboard.md:1979`. After this slice the gate follows the reviewer only when the reviewer is overridden or no Gate row has an adapter (`docs/dashboard.md:1937`). The owner reads the editor line as \"the gate always runs the reviewer's rows,\" which an unedited plan no longer does. The slice's Implement step 8 keeps the line on purpose, so this is not a fix here.\nPossible text: `Run only; a reviewer edit also sets the gate.`, or similar.\n`docs/how-it-works.md` also still says the gate uses the reviewer's lineup (the implementer's report says so; I did not open the file). A follow-up slice could cover both.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/lineup.go:297`\n- `internal/tui/lineup_test.go:185-190`\n- `internal/tui/render_views_test.go:47-122`\n- `docs/dashboard.md:1937`\n- `docs/dashboard.md:1979`\n- `testdata/golden/lineup-100x30-color.txt`\n- `testdata/golden/lineup-100x30-mono.txt`\n- `testdata/golden/lineup-architect-80x24-color.txt`\n- `testdata/golden/lineup-architect-80x24-mono.txt`\n- `testdata/golden/lineup-architect-off-80x24-color.txt`\n- `testdata/golden/lineup-architect-off-80x24-mono.txt`\n- `testdata/golden/lineup-stop-80x24-color.txt`\n- `testdata/golden/lineup-stop-80x24-mono.txt`\n- `testdata/golden/launch-lineup-100x30-color.txt`\n- `testdata/golden/launch-lineup-100x30-mono.txt`\n- `docs/guide.md:1180-1181`\n- `docs/design.md:1098-1099`\n- `landed-changed/S829.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestLineupEditorSaysAReviewerEditSetsTheGate`: with `lineupHarness`, the editor view contains the line `Run only; a reviewer edit also sets the gate.` and does not contain `gate follows reviewer`.\n- `TestLineupEditorHasNoGateField`: unchanged assertion (no `gate:` row); its failure message now reads `the editor has no gate field; a reviewer edit also sets the gate`.\n- `TestRenderTUIViews`: the fixture list includes `lineup-editor`, so `go test ./internal/tui -run TestRenderTUIViews -renders DIR -render-fixture lineup-editor` writes `lineup-editor-80x24.txt`, `lineup-editor-120x40.txt` and `lineup-editor-ascii.txt`.\n- `TestRenderLineupEditorFixture`: each of the three rendered fixture texts contains the reviewer-edit line; removing the fixture fails lookup (Implement step 3).\n- The goldens listed in Files: `TestLineupGolden`, `TestArchitectDroppedGolden`, `TestLineupStopRowGolden` and `TestLaunchLineupGolden` go red on the old line until they are rewritten with `-update`."
+    },
+    {
+      "heading": "Implement",
+      "body": "The text is decided: adj 860 (`ui.lineup-gate-line`) chose `Run only; a reviewer edit also sets the gate.` The rule it states is S810's (`docs/design.md:3341-3345`, `docs/dashboard.md:1937`): an unedited plan keeps the matrix Gate chain, and a reviewer override replaces the gate chain.\n\n1. Add `TestLineupEditorSaysAReviewerEditSetsTheGate` to `internal/tui/lineup_test.go` beside `TestLineupEditorHasNoGateField`, and change that test's `t.Fatal` message to `the editor has no gate field; a reviewer edit also sets the gate`. Run it red.\n2. In `(*Model).editorBody` in `internal/tui/lineup.go:297`, change `add(\"Run only; gate follows reviewer.\")` to `add(\"Run only; a reviewer edit also sets the gate.\")`. Change nothing else in the editor.\n3. In `renderViews()` in `internal/tui/render_views_test.go`, add after the `rebuild-draining` entry: a comment `// S829: the lineup editor and its run-only line.` and `{name: \"lineup-editor\", general: false, build: func(t *testing.T) *Model { h, _ := lineupHarness(t); return h.m }},`.\n4. Rewrite the goldens with `go test ./internal/tui -update` and review the diff in `testdata/golden/`: only the run-only line changes, in the ten lineup and launch-lineup files listed in Files. If wrapping moves any other line at 80 columns, stop and report it.\n5. Name the new fixture in the two doc lists, as `TestRenderTUIFixtureDocsListEveryFixture` requires. In `docs/guide.md:1180-1181`, after the `running-daemon-wait` entry and before the word `are`, add, joined with `and`, the entry `lineup-editor` (in backticks, as the other entries are) with the note (S829, *proposed*; the Waves lineup editor with its run-only line). In `docs/design.md:1098-1099`, add the same entry after `running-daemon-wait`, joined with `or`, before `to render a non-default fixture`. If another slice has already appended entries there, add this after the last one.\n6. In `docs/dashboard.md:1979`, change the sample line to `  Run only; a reviewer edit also sets the gate.` Leave the rule sentence at `docs/dashboard.md:1937` as it is.\n7. Add the changelog entry with `slicer changelog add S829 --text 'The lineup editor says a reviewer edit also sets the gate, since an unedited plan now runs the matrix Gate rows.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the lineup editor's second line reads Run only; a reviewer edit also sets the gate. in the TUI, in every lineup golden and in the docs/dashboard.md sample; no view or doc says the gate follows the reviewer; a lineup-editor render fixture exists.\n- UI pass (AGENTS.md, rule u10): this slice changes internal/tui and docs/dashboard.md. Render with go test ./internal/tui -run TestRenderTUIViews -renders DIR -render-fixture lineup-editor and check the line at 80x24 and 120x40.\n\n- `go -C DIR test -run TestLineupEditorSaysAReviewerEditSetsTheGate ./internal/tui`\n- `go -C DIR test -run TestLineupEditorHasNoGateField ./internal/tui`\n- `go -C DIR test -run 'TestLineupGolden|TestArchitectDroppedGolden|TestLineupStopRowGolden|TestLaunchLineupGolden' ./internal/tui`\n- `go -C DIR test -run TestRenderTUIViews ./internal/tui`\n- `go -C DIR test -run TestRenderTUIFixtureDocsListEveryFixture ./internal/tui`\n- `rg -n \"gate follows reviewer\" internal docs testdata` prints nothing\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

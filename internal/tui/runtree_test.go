@@ -112,6 +112,106 @@ func TestRunTreeReadOnly(t *testing.T) {
 
 const treeEngine = `{"id":"engine","item":"S55","state":"implement","roles":[{"role":"implementer","round":1,"vendor":"claude","model":"sonnet","effort":"high","step":"2","started_at":"2026-10-19T16:40:00Z","ended_at":"2026-10-19T16:41:00Z","exit":"ok"},{"role":"reviewer","round":1,"vendor":"claude","model":"opus","started_at":"2026-10-19T16:41:00Z"},{"role":"gate","round":1,"vendor":"codex","model":"sol","started_at":"2026-10-19T16:40:00Z","ended_at":"2026-10-19T16:40:30Z","exit":"error"}]}`
 
+// S61 (*proposed*): a split run's parts show in the run tree under the lead,
+// each as a part with its id. The ledger run holds each part's step under the
+// lead's step; a run with no ledger has the same nesting from its role records.
+const treeSplitEngine = `{"id":"engine","item":"S61","state":"checks","roles":[` +
+	`{"role":"implementer","round":1,"vendor":"claude","model":"sonnet","effort":"high","step":"2","started_at":"2026-10-19T16:40:00Z","ended_at":"2026-10-19T16:41:00Z","exit":"ok"},` +
+	`{"role":"part","part":"P1","round":1,"vendor":"claude","model":"haiku","effort":"medium","step":"3","started_at":"2026-10-19T16:41:00Z","ended_at":"2026-10-19T16:42:00Z","exit":"ok"},` +
+	`{"role":"part","part":"P2","round":1,"vendor":"claude","model":"haiku","effort":"medium","step":"4","started_at":"2026-10-19T16:41:00Z","ended_at":"2026-10-19T16:43:00Z","exit":"ok"}]}`
+
+func TestRunTreeNestsPartsUnderTheLead(t *testing.T) {
+	h := treeHarness(t, nil, treeSplitEngine)
+	tree := sgr.ReplaceAllString(strings.Join(h.m.runTreeLines(h.m.paneSteps(), 100, 0), "\n"), "")
+	lines := strings.Split(tree, "\n")
+	indent := func(line string) int { return len(line) - len(strings.TrimLeft(line, " ")) }
+	lead := -1
+	var parts []int
+	for i, line := range lines {
+		switch {
+		case strings.Contains(line, "implementer"):
+			lead = i
+		case strings.Contains(line, "part P1") || strings.Contains(line, "part P2"):
+			parts = append(parts, i)
+		}
+	}
+	if lead < 0 || len(parts) != 2 {
+		t.Fatalf("the tree lacks the lead or its two parts:\n%s", tree)
+	}
+	for _, p := range parts {
+		if p < lead || indent(lines[p]) <= indent(lines[lead]) {
+			t.Errorf("part row %q is not nested under the lead row %q", lines[p], lines[lead])
+		}
+	}
+}
+
+// The ledger holds the parts' steps under the lead's step as implementers
+// (slicer's contract has no part role); the engine record names each part.
+func TestRunTreeNamesTheLedgerStepOfEachPart(t *testing.T) {
+	ledger := slicercli.RelayRun{ID: "run-1", State: "active", Steps: []slicercli.Step{
+		{ID: "1", Role: "orchestrator", Agent: "ork", Phase: "start"},
+		{ID: "2", Role: "implementer", Vendor: "claude", Model: "sonnet", Parent: "1", Phase: "done"},
+		{ID: "3", Role: "implementer", Vendor: "claude", Model: "haiku", Parent: "2", Phase: "done"},
+		{ID: "4", Role: "implementer", Vendor: "claude", Model: "haiku", Parent: "2", Phase: "done"},
+	}}
+	raw := strings.TrimSuffix(treeSplitEngine, "}") + `,"relay_run":"run-1"}`
+	h := treeHarness(t, []slicercli.RelayRun{ledger}, raw)
+	tree := sgr.ReplaceAllString(strings.Join(h.m.runTreeLines(h.m.paneSteps(), 100, 0), "\n"), "")
+	for _, want := range []string{"part P1", "part P2"} {
+		if !strings.Contains(tree, want) {
+			t.Errorf("the ledger tree lacks %q:\n%s", want, tree)
+		}
+	}
+	for _, line := range strings.Split(tree, "\n") {
+		if strings.Contains(line, "part P1") && !strings.HasPrefix(line, "    ") {
+			t.Errorf("part row %q is not nested under the lead", line)
+		}
+	}
+}
+
+// UI pass: the part id is in the role column, which is never clipped before the
+// details, so a narrow tree still tells one part row from another.
+func TestRunTreeNamesEachPartInTheRoleColumnWhenNarrow(t *testing.T) {
+	const engineJSON = `{"id":"engine","item":"S61","state":"checks","roles":[` +
+		`{"role":"implementer","round":1,"vendor":"claude","model":"sonnet","effort":"high","step":"2","started_at":"2026-10-19T16:40:00Z","ended_at":"2026-10-19T16:41:00Z","exit":"ok"},` +
+		`{"role":"part","part":"P1","round":1,"vendor":"codex","model":"gpt-5.1-codex-max","effort":"xhigh","step":"3","started_at":"2026-10-19T16:41:00Z","ended_at":"2026-10-19T16:42:00Z","exit":"ok"},` +
+		`{"role":"part","part":"P2","round":1,"vendor":"codex","model":"gpt-5.1-codex-max","effort":"xhigh","step":"4","started_at":"2026-10-19T16:41:00Z","ended_at":"2026-10-19T16:45:00Z","exit":"error"}]}`
+	for _, width := range []int{80, 60, 40} {
+		h := treeHarness(t, nil, engineJSON)
+		tree := sgr.ReplaceAllString(strings.Join(h.m.runTreeLines(h.m.paneSteps(), width, 0), "\n"), "")
+		for _, want := range []string{"part P1", "part P2"} {
+			if !strings.Contains(tree, want) {
+				t.Errorf("width %d: the tree lacks %q:\n%s", width, want, tree)
+			}
+		}
+	}
+}
+
+// UI pass: a fallback note belongs to the part whose attempts it describes.
+func TestRunTreeFallbackNotesStayWithTheirPart(t *testing.T) {
+	roles := func(list ...string) string {
+		return `{"id":"engine","item":"S61","state":"checks","roles":[` + strings.Join(list, ",") + `]}`
+	}
+	lead := `{"role":"implementer","round":1,"vendor":"claude","model":"sonnet","effort":"high","step":"2","started_at":"2026-10-19T16:40:00Z","ended_at":"2026-10-19T16:41:00Z","exit":"ok"}`
+	part := func(id, step, vendor, model, exit string) string {
+		return `{"role":"part","part":"` + id + `","round":1,"vendor":"` + vendor + `","model":"` + model + `","effort":"high","step":"` + step + `","started_at":"2026-10-19T16:41:00Z","ended_at":"2026-10-19T16:42:00Z","exit":"` + exit + `"}`
+	}
+	render := func(raw string) string {
+		h := treeHarness(t, nil, raw)
+		return sgr.ReplaceAllString(strings.Join(h.m.runTreeLines(h.m.paneSteps(), 100, 0), "\n"), "")
+	}
+	// P2 ran out of credits on codex and nothing of P2 followed; P3 is another part on claude.
+	tree := render(roles(lead, part("P2", "3", "codex", "gpt", "out_of_credits"), part("P3", "4", "claude", "opus", "ok")))
+	if strings.Contains(tree, "fell back") {
+		t.Errorf("a part that did not fall back shows a fallback note:\n%s", tree)
+	}
+	// P2 went on to claude after P3 ran: one note, and it names P2.
+	tree = render(roles(lead, part("P2", "3", "codex", "gpt", "out_of_credits"), part("P3", "4", "claude", "opus", "ok"), part("P2", "5", "claude", "opus", "ok")))
+	if strings.Count(tree, "fell back") != 1 || !strings.Contains(tree, "part P2 out of credits, fell back to claude opus high") {
+		t.Errorf("want one fallback note that names part P2:\n%s", tree)
+	}
+}
+
 func TestRunTreeEngine(t *testing.T) {
 	for _, linked := range []string{"", "missing", "tree"} {
 		t.Run(linked, func(t *testing.T) {
@@ -705,6 +805,50 @@ func TestRunTreeFixRoundGoldens(t *testing.T) {
 			}
 		}
 		checkGolden(t, fmt.Sprintf("runtree-fix-round-%dx%d-mono-true.txt", size[0], size[1]), h.m.View().Content)
+	}
+}
+
+func fixRoundRealHarness(t *testing.T) *harness {
+	t.Helper()
+	runs := treeFixture(t, "relay-run-tree.json")[:1]
+	runs[0].Steps = []slicercli.Step{
+		{ID: "o", Role: "orchestrator", Phase: "start", BeganAt: "2026-10-19T16:36:00Z", UpdatedAt: "2026-10-19T16:42:00Z"},
+		{ID: "i1", Parent: "o", Role: "implementer", Phase: "done", Task: "Build the feature", Vendor: "claude", Model: "sonnet", Reasoning: "high", BeganAt: "2026-10-19T16:36:00Z", UpdatedAt: "2026-10-19T16:38:00Z"},
+		{ID: "r", Parent: "o", Role: "reviewer", Phase: "done", Task: "Review the feature", Vendor: "codex", Model: "gpt-6.2-sol", Reasoning: "medium", BeganAt: "2026-10-19T16:38:00Z", UpdatedAt: "2026-10-19T16:39:00Z"},
+		{ID: "g", Parent: "o", Role: "gate", Phase: "fail", Task: "Fix the rollback test", BeganAt: "2026-10-19T16:39:00Z", UpdatedAt: "2026-10-19T16:40:00Z"},
+		{ID: "i2", Parent: "o", Role: "implementer", Phase: "start", Task: "Repair the rollback test", Vendor: "claude", Model: "sonnet", Reasoning: "high", BeganAt: "2026-10-19T16:40:00Z", UpdatedAt: "2026-10-19T16:42:00Z"},
+	}
+	raw := fmt.Sprintf(`{"id":"engine","item":"S55","state":"implement","relay_run":%q,"roles":[
+		{"role":"implementer","round":1,"step":"i1","vendor":"claude","model":"sonnet","effort":"high","started_at":"2026-10-19T16:36:00Z","ended_at":"2026-10-19T16:38:00Z","tokens":23800,"exit":"ok"},
+		{"role":"reviewer","round":1,"step":"r","vendor":"codex","model":"gpt-6.2-sol","effort":"medium","started_at":"2026-10-19T16:38:00Z","ended_at":"2026-10-19T16:39:00Z","tokens":9100,"exit":"ok"},
+		{"role":"gate","round":1,"step":"g","started_at":"2026-10-19T16:39:00Z","ended_at":"2026-10-19T16:40:00Z","exit":"error"},
+		{"role":"implementer","round":2,"step":"i2","vendor":"claude","model":"sonnet","effort":"high","started_at":"2026-10-19T16:40:00Z"}]}`, runs[0].ID)
+	return treeHarness(t, runs, raw)
+}
+
+func TestRunTreeFixRoundRealGoldens(t *testing.T) {
+	for _, tc := range []struct {
+		w, h        int
+		mono, ascii bool
+		suffix      string
+	}{{80, 24, true, false, "mono-true"}, {100, 30, true, false, "mono-true"}, {100, 30, false, false, "mono-false"}, {100, 30, true, true, "ascii"}} {
+		t.Run(fmt.Sprintf("%dx%d-%s", tc.w, tc.h, tc.suffix), func(t *testing.T) {
+			h := fixRoundRealHarness(t)
+			h.m.cfg.Theme, h.m.cfg.ASCII = NewTheme(tc.mono), tc.ascii
+			h.m.Update(tea.WindowSizeMsg{Width: tc.w, Height: tc.h})
+			view := h.m.View().Content
+			found := false
+			for _, line := range strings.Split(stripANSI(view), "\n") {
+				if strings.Contains(line, "#1") && strings.Contains(line, "23.8k") {
+					found = true
+				}
+			}
+			// Finished usage drops first in the narrow 80-column pane.
+			if tc.w == 100 && !found {
+				t.Fatalf("#1 and 23.8k must share a line:\n%s", stripANSI(view))
+			}
+			checkGolden(t, fmt.Sprintf("runtree-fix-round-real-%dx%d-%s.txt", tc.w, tc.h, tc.suffix), view)
+		})
 	}
 }
 

@@ -1,0 +1,39 @@
+{
+  "id": "S1035",
+  "title": "Cut titles and stuck reasons show no cut cue.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-221721-243cd25d for S892 (discovered from S892):\n\nCut titles and stuck reasons on the relay report page show no cut cue. `itemTitle` cuts a title at 80 runes and `waitParts` cuts a reason at 140 (`internal/relayreport/live.go`, `itemTitle` and `waitParts`), with no marker, so a reader cannot tell a cut text from a whole one. The What's left rows of S915 cut titles at 80 runes the same way (`internal/relayreport/runrows.go`, `leftRows`). The specs of S892 and S915 set those limits, so a cue changes them.\n\nDesign choice (the finding gives an example, no adj record settles it):\n\n- A (recommended): a cut text keeps its first N-3 runes, drops trailing spaces, and ends with \"...\" (ASCII), so the result stays within the limit (80 or 140 runes). This is how ork already marks cuts elsewhere (`internal/engine/brief.go`, `cutTitle`; `internal/tui/overview.go`, `clip`).\n- B: keep N runes and append \"...\" past the limit (83 or 143 runes).\n- C: the Unicode ellipsis. Not chosen: AGENTS.md asks for ASCII by default.\n\nThis slice specs A, for all three cuts (titles of live rows, stuck reasons, and What's left titles), with one helper. A text at or under its limit is unchanged."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/live.go:162-168` (`itemTitle`)\n- `internal/relayreport/live.go:209-220` (`waitParts`)\n- `internal/relayreport/live.go:170-179` (`cutRunes`, new)\n- `internal/relayreport/runrows.go:17-70` (`leftRows`, title cut)\n- `internal/relayreport/live_test.go:122-155` (`TestLiveStuckRowsSayWhoTheyWaitOn`, long case)\n- `internal/relayreport/live_test.go:34-80` (`TestCutRunesMarksTheCut`, `TestLiveTitleCutShowsACue`, new tests)\n- `internal/relayreport/runrows_test.go:45-81` (`TestReportLeftRowsOrderOpenTargetSlicesByState`, 81-rune title)\n- `docs/design.md:4447-4468` (S892 live rows paragraph, moved anchor from brief)\n- `internal/cli/render_test.go` (report-live fixture, render only)\n- `landed-changed/S1035.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCutRunesMarksTheCut` (`internal/relayreport/live_test.go:34-52`, new): table over `cutRunes(s, n)` with 80 é unchanged at 80, 81 é cut to 77 plus \"...\", \"abc\" unchanged at 140, empty unchanged at 80, and \"aaaa bbbb cccc\" at 8 becoming \"aaaa...\". Fails before implementation: undefined `cutRunes`.\n- `TestLiveTitleCutShowsACue` (`internal/relayreport/live_test.go:54-80`, new): AddLive with S1 and an unfinished waiting run; active and stuck titles of 81 界 become 77 plus \"...\"; 80 界 stays whole. Fails before implementation: no cut cue.\n- `TestLiveStuckRowsSayWhoTheyWaitOn` (`internal/relayreport/live_test.go:122-155`, long case): wants 137 é plus \"...\". Fails before implementation: no cut cue.\n- `TestReportLeftRowsOrderOpenTargetSlicesByState` (`internal/relayreport/runrows_test.go:45-81`, 81-rune title): wants 77 界 plus \"...\". Fails before implementation: no cut cue.\n- `TestRenderReportFixtures` (`internal/cli/render_test.go`, S1033): remains passing by design."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the new tests and change the two existing expectations (Failing tests); see each fail.\n\n2. `internal/relayreport/live.go`: add `cutRunes(s string, n int) string` with a doc comment naming S1035: when `s` has at most `n` runes it returns `s`; otherwise it keeps the first `n-3` runes, drops trailing spaces (`strings.TrimRight(..., \" \")`) and appends `\"...\"`. Callers pass `n` of at least 4.\n\n3. Use it in the three cuts, with the same limits:\n   - `itemTitle` (`live.go:167-169`): `return cutRunes(title, 80)` in place of the rune slice.\n   - `waitParts` (`live.go:209-211`): `reason = cutRunes(reason, 140)`. Update its doc comment: \"at most 140 runes, a cut one ending in ...\".\n   - `leftRows` (`runrows.go:60-63`): `title = cutRunes(title, 80)`.\n\n4. `docs/design.md`, the S892 live rows paragraph (about lines 4406-4425): after the sentence on the `stuck` row, add `*Proposed (S1035):* a title over 80 runes and a stuck reason over 140 runes are cut to 77 and 137 runes plus \"...\", and so is a What's left title over 80 runes.` Keep the line width of the paragraph.\n\n5. Write the render: `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S1035 -render-fixture report-live` and check that the long title and the long reason end in `...` (needs S1033).\n\n6. Run the Check commands. Write the changelog entry with `slicer changelog add S1035 --text 'The relay report page ends a cut title or stuck reason with \"...\", so a cut text is visible as cut.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a slice title over 80 runes on a live row or a What's left row, and a stuck reason over 140 runes, show their first 77 or 137 runes followed by \"...\" in ASCII, so the text stays within its limit; a text at or under its limit is unchanged.\n- Acceptance: the report data file carries the same cut text as the page.\n\n- `go test -run \"TestCutRunesMarksTheCut|TestLiveTitleCutShowsACue|TestLiveStuckRowsSayWhoTheyWaitOn|TestReportLeftRowsOrderOpenTargetSlicesByState\" ./internal/relayreport`\n- `go test ./internal/relayreport`\n- `go test -run TestRenderReportFixtures ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

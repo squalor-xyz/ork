@@ -1,0 +1,39 @@
+{
+  "id": "S941",
+  "title": "name every commit in Files changed after the spec",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S929, project ork, item S929:\n\nname every commit in Files changed after the spec\n\nEvidence: the brief listed 22d16eef, 4343eebd, 8f2d8b09 and 1 more for docs/design.md; git log shows the other slice commit on that path is c7dbae88 S900"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/specfilechanges.go:47-63` (`filesChangedFindings`)\n- `internal/engine/specfilechanges_test.go:38-72` (`TestFilesChangedFindings`)\n- `internal/engine/specfilechanges_test.go:122-168` (`TestSpecCheckBriefListsFilesChangedAfterTheSpec`)\n- `docs/design.md:3393-3398` (the S894 sentence in Roles)\n- `landed-changed/S941.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestFilesChangedFindings` (`internal/engine/specfilechanges_test.go:38-72`), case `five labels`: the want becomes ``- `a.go`: a1 S1: one; a2 S2: two; a3 S3: three; and 2 more: a4, a5``. Fails now: the line ends `and 2 more`.\n- `TestFilesChangedFindings`, new case `four labels`: labels `a1 S1: one` to `a4 S4: four` give ``- `a.go`: a1 S1: one; a2 S2: two; a3 S3: three; and 1 more: a4``.\n- `TestFilesChangedFindings`, new case `label without subject`: a fourth label `a4` with no space is printed as `a4`.\n- The other cases and `TestSpecCheckBriefListsFilesChangedAfterTheSpec` (`internal/engine/specfilechanges_test.go:122-168`) stay green unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "Why: the spec check brief's Files changed after the spec section names the first three commits per path and then only a count (`and 1 more`), so the spec check could not see the S900 commit `c7dbae88` on `docs/design.md` in S929's check. Naming every later commit by its short hash keeps the line short and lets the role read each one.\n\n1. Change and add the cases named under Failing tests first; see them fail.\n\n2. In `filesChangedFindings` (`internal/engine/specfilechanges.go:56-59`), when there are more than three labels, append `fmt.Sprintf(\"; and %d more: %s\", len(labels)-3, strings.Join(hashes, \", \"))`, where `hashes` holds, for each label after the third, the text before its first space (the whole label when it has none). Update the function comment to say every later commit is named by its short hash (S941).\n\n3. `docs/design.md`: in the line `  checked against a field a later slice added. Its lineup row is the` (`docs/design.md:3398`), replace `checked against a field a later slice added.` with `checked against a field a later slice added; each path names its first three commits with their subjects and every later one by its short hash (S941, *proposed*).` Change that line only; insert no new line.\n\n4. Run `go test ./internal/engine -run \"TestFilesChanged|TestSpecCheckBriefListsFilesChangedAfterTheSpec|TestParseChangedLog\"`, then the full checks.\n\n5. Write the changelog entry with `slicer changelog add S941 --text 'The spec check names every commit that changed a Files path after the spec, giving the ones past the first three by short hash.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: in the spec check brief's Files changed after the spec section, a path changed by more than three commits names the first three with their subjects and every other one by its short hash, so no commit is left out.\n\n- `go test -run \"TestFilesChangedFindings\" ./internal/engine`\n- `go test -run \"TestSpecCheckBriefListsFilesChangedAfterTheSpec|TestParseChangedLog\" ./internal/engine`\n- `rg -n \"S941\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

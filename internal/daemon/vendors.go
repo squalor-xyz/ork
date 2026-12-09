@@ -14,7 +14,7 @@ import (
 
 // defaultVendorCaps is the built-in slot cap per vendor (S169, *proposed*): one
 // Codex role at a time, Claude unlimited. engine.Vendors also enforces one
-// shared pool of four for the local launchers (adj 187). Neither is a
+// shared pool of two for the local launchers (adj 187; S1405, adj 1008). Neither is a
 // registry field.
 var defaultVendorCaps = map[string]int{"codex": 1}
 
@@ -112,5 +112,6 @@ func (d *Daemon) vendorNote(lineup map[string][]runrec.LineupEntry) string {
 			notes = append(notes, fmt.Sprintf("%s; its rows are skipped where another vendor has one; ork vendor back %s ends it", v.SentenceAt(d.cfg.Clock.Now()), v.Vendor))
 		}
 	}
-	return strings.Join(notes, "; ")
+	// Each note holds "; " twice, so a vendor is a sentence of its own.
+	return strings.Join(notes, ". ")
 }

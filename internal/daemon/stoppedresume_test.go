@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -160,6 +161,31 @@ func TestRunRetryResumesAStoppedRunAfterARestart(t *testing.T) {
 	}
 }
 
+// S346 (*proposed*; adj 479): run.retry of a stopped run carries allow into the
+// resume, and a bad pattern is refused before the daemon builds an engine.
+func TestRunRetryAllowResumesAStoppedRunWithTheGrant(t *testing.T) {
+	rig := stoppedDaemon(t, retryRunner, false, stoppedDiff, nil)
+	got := decodeRecord(t, request(t, rig.d, "run.retry", `{"run":"r1","allow":["Bash(make test*)"]}`))
+	if got.State != runrec.StateAwaitingApproval || !reflect.DeepEqual(got.Grants, []string{"Bash(make test*)"}) {
+		t.Fatalf("resumed record: state %s grants %v", got.State, got.Grants)
+	}
+}
+
+func TestRunRetryAllowWithABadPatternBuildsNoEngine(t *testing.T) {
+	rig := stoppedDaemon(t, retryRunner, false, stoppedDiff, nil)
+	_, err := rig.d.handle(context.Background(), "run.retry", json.RawMessage(`{"run":"r1","allow":["  "]}`))
+	if err == nil || !strings.Contains(err.Error(), "blank pattern") {
+		t.Fatalf("retry with a blank pattern: %v", err)
+	}
+	if rig.d.runs.runs["r1"] != nil {
+		t.Error("the refused retry built an engine for the stopped run")
+	}
+	stored, err := rig.store.Open("r1")
+	if err != nil || stored.Snapshot().State != runrec.StateStopped || len(stored.Snapshot().Grants) != 0 {
+		t.Errorf("stored record: %+v, %v", stored.Snapshot(), err)
+	}
+}
+
 func TestRunRetryResumeIsBusyThenUnfinished(t *testing.T) {
 	g := &roleGate{started: make(chan struct{}, 8), release: make(chan struct{})}
 	rig := stoppedDaemon(t, g.run, false, stoppedDiff, func(r *runrec.Record) { r.Roles = nil })
@@ -296,6 +322,33 @@ func TestStatusNamesTheResumeOfAStoppedRun(t *testing.T) {
 	if show := string(request(t, rig.d, "run.show", `{"run":"r1"}`)); strings.Contains(show, `"next"`) {
 		t.Fatalf("run.show of a setup-stopped run names a retry: %s", show)
 	}
+	// A committed run stopped in land is retried with ork retry, not resumed
+	// by ork run, and status does not offer --rounds (adj 458, adj 459).
+	rig = stoppedDaemon(t, nil, false, stoppedDiff, func(r *runrec.Record) {
+		r.StoppedFrom = runrec.StateLand
+		r.Commit = &runrec.Commit{SHA: "abc123"}
+		r.LandFixes = 1
+	})
+	if b := string(request(t, rig.d, "status", `{"project":"p"}`)); strings.Contains(b, "ork retry r1 [--rounds N]") {
+		t.Fatalf("status offers --rounds on a re-landable run: %s", b)
+	}
+	if show := string(request(t, rig.d, "run.show", `{"run":"r1"}`)); strings.Contains(show, `"next"`) {
+		t.Fatalf("run.show of a re-landable run names a resume: %s", show)
+	}
+}
+
+// S246: the run that a start resumes runs slicer's check command.
+func TestRunStartResumedRunUsesSlicersCheckCommand(t *testing.T) {
+	root := t.TempDir()
+	rig := stoppedDaemonIn(t, root, retryRunner, false, stoppedDiff, nil, slicerCheckRoute(filepath.Join(root, "p"), "make test"))
+	var reply RunReply
+	if err := json.Unmarshal(request(t, rig.d, "run.start", `{"project":"p","item":"S1"}`), &reply); err != nil || reply.ID != "r1" {
+		t.Fatalf("run.start: %+v %v", reply, err)
+	}
+	waitIdle(t, rig.d, "r1")
+	if checks := rig.ranChecks(); len(checks) != 1 || checks[0] != "make test" {
+		t.Fatalf("checks of the resumed run: %v", checks)
+	}
 }
 
 // ---- ork run and ork wave start on an item with a stopped run ----
@@ -315,7 +368,7 @@ func TestRunStartResumesTheStoppedRunWhenTheTreeIsUnchanged(t *testing.T) {
 			if reply.ID != "r1" || reply.State == runrec.StateStopped {
 				t.Fatalf("run.start answered %s in state %s, want the resumed run r1", reply.ID, reply.State)
 			}
-			for _, want := range []string{"resumed stopped run r1", "implementer round 3", "granted 2 more implementer rounds", "uses the stopped run's lineup, budgets and stop-after"} {
+			for _, want := range []string{"resumed stopped run r1", "implementer round 3", "re-enters the checks", "granted 2 more implementer rounds", "uses the stopped run's lineup, budgets and stop-after"} {
 				if !strings.Contains(reply.Message, want) {
 					t.Errorf("message %q lacks %q", reply.Message, want)
 				}
@@ -333,6 +386,25 @@ func TestRunStartResumesTheStoppedRunWhenTheTreeIsUnchanged(t *testing.T) {
 			}
 		})
 	}
+}
+
+// S349: the message names what the resume enters. A stopped run that holds the
+// gate's findings starts an implementer fix round, not the checks.
+func TestRunStartResumeMessageNamesTheFixRound(t *testing.T) {
+	rig := stoppedDaemon(t, retryRunner, true, stoppedDiff, func(r *runrec.Record) {
+		r.Feedback = &runrec.Feedback{Kind: "fail", File: "gate-3-fix.md"}
+	})
+	var reply RunReply
+	if err := json.Unmarshal(request(t, rig.d, "run.start", `{"project":"p","item":"S1"}`), &reply); err != nil {
+		t.Fatal(err)
+	}
+	if want := "starts with an implementer fix round carrying the gate's findings"; !strings.Contains(reply.Message, want) {
+		t.Errorf("message %q lacks %q", reply.Message, want)
+	}
+	if strings.Contains(reply.Message, "re-enters the checks") {
+		t.Errorf("message %q names the checks path", reply.Message)
+	}
+	waitIdle(t, rig.d, "r1")
 }
 
 func TestRunStartStartsFreshAndSaysWhyWhenTheTreeChanged(t *testing.T) {
@@ -373,6 +445,11 @@ func TestRunStartNeverResumesADismissedOrUnresumableRun(t *testing.T) {
 		"dismissed":        func(r *runrec.Record) { r.DismissedAt = time.Date(2026, 11, 7, 10, 0, 0, 0, time.UTC) },
 		"stopped at setup": func(r *runrec.Record) { r.StoppedFrom = runrec.StateSetup },
 		"committed":        func(r *runrec.Record) { r.State = runrec.StateCommitted; r.StoppedFrom = "" },
+		"re-landable": func(r *runrec.Record) {
+			r.StoppedFrom = runrec.StateLand
+			r.Commit = &runrec.Commit{SHA: "abc123"}
+			r.LandFixes = 1
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			rig := stoppedDaemon(t, retryRunner, false, stoppedDiff, change)
@@ -459,6 +536,27 @@ func TestWaveStartResumesAndSaysSo(t *testing.T) {
 		t.Fatalf("wave result: %s", b)
 	}
 	waitIdle(t, rig.d, "r1")
+}
+
+// A member held behind another does not resume its stopped run: the resume
+// would start it before the earlier member has landed (S342, adj 477).
+func TestWaveStartHeldMemberDoesNotResumeItsStoppedRun(t *testing.T) {
+	rig := stoppedDaemon(t, retryRunner, false, stoppedDiff, nil, overlapRoute(`{"overlap":[{"a":"S0","b":"S1","shared":["x.go"]}]}`))
+	var result WaveResult
+	if err := json.Unmarshal(request(t, rig.d, "wave.start", `{"items":[{"project":"p","item":"S0"},{"project":"p","item":"S1"}]}`), &result); err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Items) != 2 || result.Items[1].Run == nil {
+		t.Fatalf("wave result: %+v", result)
+	}
+	held := result.Items[1].Run
+	if held.ID == "r1" || held.State != runrec.StateQueued || len(held.After) != 1 || held.After[0] != "S0" {
+		t.Errorf("held member: run %s state %s after %q", held.ID, held.State, held.After)
+	}
+	if r1, err := rig.store.Open("r1"); err != nil || r1.Snapshot().State != runrec.StateStopped {
+		t.Errorf("the stopped run was touched: %v", err)
+	}
+	waitIdle(t, rig.d, result.Items[0].Run.ID)
 }
 
 func TestWaveStartStartsFreshAndSaysWhy(t *testing.T) {

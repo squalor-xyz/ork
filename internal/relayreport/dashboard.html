@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{{if not .Live}}<noscript><meta http-equiv="refresh" content="30"></noscript>
+{{end}}<title>Relay runs across projects</title>
+<style>
+:root{--bg:#0f1419;--surface:#18242d;--surface2:#223542;--text:#ffffff;--muted:#b4c0c8;--teal:#6ee7d2;--gold:#f6c177;--ink:#000000;
+{{range $i, $c := .Series}}--p{{$i}}:{{$c}};{{end}}
+color-scheme:dark;background:var(--bg);color:var(--text);font-family:"Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,48px)}[hidden]{display:none !important}
+main{max-width:1200px;margin:auto;min-width:0}header{margin-bottom:24px}
+h1{font-size:clamp(24px,4vw,40px);margin:8px 0}h2{font-size:20px;margin-top:0;color:var(--teal)}
+p{line-height:1.6;color:var(--muted)}small{color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+section{background:var(--surface);border:1px solid var(--surface2);border-radius:16px;padding:22px;min-width:0;overflow-wrap:anywhere}
+.number{font-size:36px;color:var(--teal);font-variant-numeric:tabular-nums}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--surface2);overflow-wrap:anywhere}th{color:var(--teal)}
+.label{color:var(--teal);letter-spacing:.14em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
+.warn{color:var(--gold);overflow-wrap:anywhere}
+.slot{display:inline-block;width:22px;height:14px;border:1px solid var(--teal);border-radius:3px;margin-right:4px}.slot.on{background:var(--teal)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+th[aria-sort=ascending] button::after{content:" \25B2"}th[aria-sort=descending] button::after{content:" \25BC"}
+.proj{text-decoration:underline;text-underline-offset:3px}
+.proj.on{background:var(--teal);color:var(--ink);text-decoration:none;padding:0 6px;border-radius:4px}
+.filter{color:var(--muted);line-height:1.6}
+#filter.on #filter-text{background:var(--teal);color:var(--ink);border-radius:999px;padding:2px 12px}
+#filter-clear{margin-left:12px;border:1px solid var(--teal);color:var(--teal);border-radius:999px;padding:2px 12px}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10px}.axis{stroke:var(--surface2)}
+.brand{display:flex;align-items:center;gap:10px}.brand-logo{width:auto;height:28px;display:inline-block;flex:none}
+.p0{fill:var(--p0);background:var(--p0)}.p1{fill:var(--p1);background:var(--p1)}.p2{fill:var(--p2);background:var(--p2)}.p3{fill:var(--p3);background:var(--p3)}
+.p4{fill:var(--p4);background:var(--p4)}.p5{fill:var(--p5);background:var(--p5)}.p6{fill:var(--p6);background:var(--p6)}.p7{fill:var(--p7);background:var(--p7)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.h1{fill:#2b9a88}.h2{fill:#3fb8a5}.h3{fill:var(--teal)}.h4{fill:#a8f1e4}.h0{fill:var(--surface2)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px;color:var(--muted)}
+.range button{border:1px solid var(--teal);color:var(--teal);border-radius:999px;padding:2px 12px;margin-right:6px}
+.range button[aria-pressed=true]{background:var(--teal);color:var(--ink)}
+select{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--surface2);border-radius:6px;padding:2px 6px}
+select:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 12px;vertical-align:-1px}
+input[type=date]{font:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--surface2);border-radius:6px;padding:2px 6px;color-scheme:dark}
+input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#trend-all{border:1px solid var(--teal);color:var(--teal);border-radius:999px;padding:2px 12px}
+#trends .label{margin-top:16px}#trend-readout{min-height:1.6em;color:var(--text)}
+.tday .thit{fill:transparent}.tday.hot .thit{fill:var(--surface2)}.tday:focus{outline:none}.tday:focus-visible .thit{stroke:var(--teal);stroke-width:1}
+#trend-brush{cursor:ew-resize;touch-action:none}.tsel{fill:var(--teal);fill-opacity:.2;stroke:var(--teal)}
+.run{text-decoration:underline;text-underline-offset:3px}.run.on{background:var(--teal);color:var(--ink);text-decoration:none;padding:0 6px;border-radius:4px}
+#runs-all,#run-close{border:1px solid var(--teal);color:var(--teal);border-radius:999px;padding:2px 12px}
+#run-detail{margin-top:20px;background:var(--bg)}#run-detail h3{color:var(--teal);margin:0 12px 0 0;display:inline-block}#run-detail h3:focus{outline:none}
+#run-detail .label{margin-top:16px}#run-readout{min-height:1.6em;color:var(--text)}
+.tbar.ok{fill:var(--teal)}.tbar.fail{fill:var(--gold)}.tbar.running{fill:url(#run-hatch);stroke:var(--teal)}.out{fill:var(--gold)}.out.credits{fill:url(#credits-hatch)}
+.hatch-bg{fill:var(--surface2)}.hatch-line{stroke:var(--teal);stroke-width:3}
+svg text.on{fill:var(--ink)}.twait{fill:transparent;stroke:var(--muted);stroke-dasharray:3 3}
+.tstep:focus,.twaitg:focus{outline:none}.tstep.hot .tbar,.tstep:focus-visible .tbar,.twaitg.hot .twait,.twaitg:focus-visible .twait{stroke:var(--text);stroke-width:2}
+@media (max-width:600px){body{padding:12px}section{padding:14px}.number{font-size:28px}.opt{display:none}.nw{white-space:nowrap}table:has(.nw) th:first-child{width:80px}table{font-size:13px}th,td{padding:8px 3px}svg text{font-size:22px}section svg{overflow:visible}}
+</style></head><body><main>
+{{with .Totals}}<header><div class="label brand">{{$.Logo}}<span>SQUALOR / Relay runs</span></div><h1>Relay runs across projects</h1>
+{{if .LiveError}}<p id="lede">Not known: runs in progress, items that need you and runs landed in the last 24 hours across {{count .Projects "project" "projects"}}.</p>
+<p class="warn">Live data incomplete: {{.LiveError}}</p>
+{{else}}<p id="lede">{{count .Running "run" "runs"}} in progress across {{count .Projects "project" "projects"}}; {{count .NeedsYou "item needs" "items need"}} you; {{count .Landed24h "run" "runs"}} landed in the last 24 hours.</p>
+{{end}}<div id="filter" class="filter"><span id="filter-text">All projects</span><button type="button" id="filter-clear" hidden>Show all projects</button></div>
+<p><small>Generated {{$.Report.GeneratedAt}}. {{if $.Live}}Served live; reloads when the data changes.{{else}}Refreshes every 30 seconds.{{end}}</small></p></header>
+<div class="grid">
+<section><div class="label">Running now</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number" data-total="running">{{.Running}}</div>{{end}}<small>Runs in progress, as ork status counts them.</small></section>
+<section><div class="label">Needs you</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number" data-total="needs_you">{{.NeedsYou}}</div>{{end}}<small>Items the daemon counts as needing you.</small></section>
+<section><div class="label">Landed 24 h</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number" data-total="landed_24h">{{.Landed24h}}</div>{{end}}<small>Runs committed in the last 24 hours.</small></section>
+{{end}}
+{{if or .Totals.LiveError .SlotMeters}}<section class="wide" id="slots"><h2>Slots</h2><p class="nofilter" hidden>All projects; this section does not filter by project.</p>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else}}{{range .SlotMeters}}<p>{{.Label}}: {{if .Over}}<span class="warn">{{.Used}} of {{.Cap}}, over cap</span>{{else}}{{.Used}} of {{.Cap}}{{end}}<br>{{range .Boxes}}<span class="slot{{if .}} on{{end}}"></span>{{end}}</p>
+{{end}}<p><small>Used boxes are filled.</small></p>{{end}}</section>
+{{end -}}
+<section class="wide"><h2>Projects</h2><table class="sortable" id="projects"><thead><tr><th><button type="button">Project</button></th><th><button type="button">Running</button></th><th><button type="button">Cap</button></th><th><button type="button">Needs you</button></th><th><button type="button">Landed 24 h</button></th></tr></thead><tbody>
+{{range .Projects}}<tr data-project="{{.Project}}"><td><button type="button" class="proj" data-filter-project="{{.Project}}">{{.Project}}</button></td>{{if $.Totals.LiveError}}<td>Not known</td>{{else if .OverCap}}<td><span class="warn">{{.Running}} over cap</span></td>{{else}}<td>{{.Running}}</td>{{end}}<td>{{if .Cap}}{{.Cap}}{{else}}unset{{end}}</td>{{if $.Totals.LiveError}}<td>Not known</td>{{else}}<td>{{.NeedsYou}}</td>{{end}}<td>{{if $.Totals.LiveError}}Not known{{else}}{{.Landed24h}}{{end}}{{if .Unavailable}} (project unavailable){{end}}</td></tr>
+{{end}}</tbody></table>{{if .Idle}}<p>{{count .Idle "idle project" "idle projects"}} not shown.</p>{{end}}{{with .Totals.GlobalCap}}<p>Global cap: {{.}}.</p>{{end}}</section>
+<section class="wide"><h2>Runs in progress</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .Running}}<p class="filter-empty" hidden data-empty="Nothing running for {project}."></p><table class="sortable" id="running"><thead><tr><th><button type="button">Project</button></th><th><button type="button">Slice</button></th><th class="opt"><button type="button">Stage</button></th><th><button type="button">Running role</button></th><th><button type="button">Minutes since update</button></th><th class="opt"><button type="button">Run</button></th></tr></thead><tbody>
+{{range .Running}}<tr data-project="{{.Project}}"><td>{{.Project}}</td><td>{{if .Item}}<button type="button" class="run" data-run="{{.Run}}">{{.Item}}</button>{{end}}</td><td class="opt">{{.State}}</td><td>{{.Doing}}</td><td>{{if .Stale}}<span class="warn">{{.Minutes}} stale</span>{{else}}{{.Minutes}}{{end}}</td><td class="opt"><button type="button" class="run" data-run="{{.Run}}">{{.Run}}</button></td></tr>
+{{end}}</tbody></table>{{else}}<p>Nothing running.</p>{{end}}</section>
+<section class="wide"><h2>Needs you</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .Needs}}<p class="filter-empty" hidden data-empty="Nothing needs you for {project}."></p><table class="sortable" id="needs"><thead><tr><th><button type="button">Project</button></th><th><button type="button">Kind</button></th><th><button type="button">Item</button></th><th><button type="button">What</button></th></tr></thead><tbody>
+{{range .Needs}}<tr data-project="{{.Project}}"><td>{{.Project}}</td><td>{{.Type}}</td><td>{{.ID}}</td><td>{{.Title}}</td></tr>
+{{end}}</tbody></table>{{else}}<p>Nothing needs you.</p>{{end}}</section>
+<section class="wide"><h2>Landings by hour</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .Bars}}<p class="filter-empty" hidden data-empty="No landings for {project} in the last 24 hours."></p><svg id="landings" viewBox="0 0 {{.ChartW}} {{.ChartH}}" data-top="{{.Top}}" data-label-h="{{.LabelH}}" data-bar-w="{{.BarW}}" role="img" aria-label="Landings per hour over the last 24 hours, stacked by project">
+<line class="axis" x1="0" y1="{{.Top}}" x2="{{.ChartW}}" y2="{{.Top}}"></line>
+{{range .Bars}}<g class="bar" data-hour="{{.Hour}}" data-x="{{.X}}">{{range .Rects}}<rect class="p{{.Fill}}" data-project="{{.Project}}" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}"><title>{{.Title}}</title></rect>{{end}}{{if .Total}}<text class="total" x="{{.X}}" y="{{.TopY}}" dy="-3">{{.Total}}</text>{{end}}{{if .Label}}<text x="{{.X}}" y="{{$.ChartH}}" dy="-4">{{.Label}}</text>{{end}}</g>
+{{end}}</svg>
+<p>{{range .Legend}}<span data-project="{{.Name}}" data-fill="{{.Fill}}"><span class="swatch p{{.Fill}}"></span>{{.Name}} </span>{{end}}</p>
+{{with .Undrawn}}<p id="undrawn">{{count . "earlier landing" "earlier landings"}} (before {{$.FirstHour}}) not drawn; the Landed 24 h count includes them.</p>
+{{end}}<p><small>Times in {{.Totals.Zone}}. One bar per hour for the 24 hours that end at the current hour; the number above a bar is its landings.</small></p>{{else}}<p>No landings in the last 24 hours.</p>{{end}}</section>
+<section class="wide" id="week-hours"><h2>Landings by hour, last 7 days</h2><p class="nofilter" hidden>All projects; this section does not filter by project.</p>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .WeekGrid}}<p>{{.WeekRate}}</p>
+{{.WeekGrid}}
+<p><small>Times in {{.Totals.Zone}}. A cell is one hour; its number is the landings in it.</small></p>{{else}}<p>No landings in the last 7 days.</p>{{end}}</section>
+<section class="wide" id="models"><h2>Roles and models</h2>{{if .ModelRoles}}<div class="controls"><span class="range" role="group" aria-label="Time range"><button type="button" data-range="24h" aria-pressed="true">24 h</button><button type="button" data-range="7d" aria-pressed="false">7 d</button><button type="button" data-range="all" aria-pressed="false">All time</button></span>
+<label>Project <select id="models-project"><option value="">All projects</option>{{range .ModelProjects}}<option value="{{.}}">{{.}}</option>{{end}}</select></label>
+<label>Role <select id="models-role"><option value="">All roles</option>{{range .ModelRoles}}<option value="{{.}}">{{.}}</option>{{end}}</select></label></div>
+<p id="models-empty"{{if .Models}} hidden{{end}}>No role steps match these filters.</p><table class="sortable" id="model-rows"><thead><tr><th><button type="button">Role</button></th><th class="opt"><button type="button">Vendor</button></th><th><button type="button">Model</button></th><th class="num"><button type="button">Steps</button></th><th class="num"><button type="button">OK share</button></th><th class="num"><button type="button">Landed runs</button></th><th class="num opt"><button type="button">Tokens</button></th><th class="num opt"><button type="button">Cost</button></th><th class="num opt"><button type="button">Hours</button></th></tr></thead><tbody>
+{{range .Models}}<tr><td class="nw">{{.Role}}</td><td class="opt">{{.Vendor}}</td><td>{{.Model}}</td><td class="num" data-sort="{{.Steps}}">{{.Steps}}</td><td class="num" data-sort="{{.Share}}">{{.Share}}%</td>{{if $.Totals.LiveError}}<td class="num">Not known</td>{{else if eq .Role "implementer"}}<td class="num" data-sort="{{.Landed}}">{{.Landed}}</td>{{else}}<td class="num" data-sort="-1">-</td>{{end}}<td class="num opt" data-sort="{{.Tokens}}">{{thousands .Tokens}}</td><td class="num opt" data-sort="{{.Spent}}">{{.Cost}}</td><td class="num opt" data-sort="{{.Seconds}}">{{.Hours}}</td></tr>
+{{end}}</tbody></table><p><small>Steps count when they end. OK share is steps that exited ok. Landed runs credit a committed run to its last OK implementer step.{{if .Totals.LiveError}} Landed runs are not known: the daemon status could not be read.{{end}}</small></p>{{else}}<p>No role steps recorded.</p>{{end}}</section>
+<section class="wide" id="trends"><h2>Trends</h2>{{if .Days}}<p id="trend-empty" hidden data-empty="No run history for {project}."></p>{{if .Totals.LiveError}}<div class="label">Landings per day, by project</div><p class="warn" id="trend-landed">Not known: the daemon status could not be read.</p>
+{{end}}<div id="trend-charts" hidden><div class="controls"><label>From <input type="date" id="trend-from" min="{{.FirstDay}}" max="{{.LastDay}}"></label><label>To <input type="date" id="trend-to" min="{{.FirstDay}}" max="{{.LastDay}}"></label><button type="button" id="trend-all">Whole history</button></div>
+<div class="label">Range</div><svg id="trend-brush" viewBox="0 0 720 40" role="img" aria-label="Role steps per day over the whole history; drag across it to pick a range of days"></svg>
+<p id="trend-readout" aria-live="polite">Point at or focus a day to read its values.</p>
+{{if not .Totals.LiveError}}<div class="label">Landings per day, by project</div><svg id="trend-landed" viewBox="0 0 720 150" role="img" aria-label="Landings per day, by project"></svg><p id="trend-landed-legend"></p>
+{{end}}<div class="label">Role steps per day, by vendor</div><svg id="trend-steps" viewBox="0 0 720 150" role="img" aria-label="Role steps per day, by vendor"></svg><p id="trend-steps-legend"></p>
+<div class="label">Failed role steps per day</div><svg id="trend-failed" viewBox="0 0 720 150" role="img" aria-label="Failed role steps per day"></svg>
+<div class="label">Tokens per day</div><svg id="trend-tokens" viewBox="0 0 720 150" role="img" aria-label="Tokens per day"></svg>
+<div class="label">Cost per day, where reported</div><svg id="trend-cost" viewBox="0 0 720 150" role="img" aria-label="Cost per day, where reported"></svg>
+<p><small>Drag across the range strip or set the two dates to narrow every chart; Whole history clears the range.</small></p></div>
+<p><small>Days in {{.Totals.Zone}}, from the first to the last day with a run record. A step counts on the day it ends, a landing on the day its run was committed. Cost is cost where reported: a step that reports no cost adds nothing.</small></p>
+<noscript><table id="trend-days"><thead><tr><th>Day</th><th class="num">Landed</th><th class="num">Steps</th><th class="num">Failed</th><th class="num opt">Tokens</th><th class="num opt">Cost</th></tr></thead><tbody>
+{{range .Days}}<tr><td class="nw">{{.Day}}</td><td class="num">{{if $.Totals.LiveError}}Not known{{else}}{{.Landed}}{{end}}</td><td class="num">{{.Steps}}</td><td class="num">{{.Failed}}</td><td class="num opt">{{thousands .Tokens}}</td><td class="num opt">{{.Cost}}</td></tr>
+{{end}}</tbody></table></noscript>{{else}}<p>No run history yet.</p>{{end}}</section>
+<section class="wide" id="runs"><h2>Runs</h2>{{if .Records}}<p class="filter-empty" hidden data-empty="No runs recorded for {project}."></p><table class="sortable" id="run-rows"><thead><tr><th><button type="button">Project</button></th><th><button type="button">Slice</button></th><th class="opt"><button type="button">Run</button></th><th><button type="button">State</button></th><th class="opt"><button type="button">Started</button></th><th><button type="button">Updated</button></th><th class="num opt"><button type="button">Steps</button></th><th class="num"><button type="button">Fix rounds</button></th><th class="num opt"><button type="button">Gate runs</button></th><th class="num opt"><button type="button">Tokens</button></th><th class="num opt"><button type="button">Cost</button></th></tr></thead><tbody>
+{{range .Records}}<tr data-project="{{.Project}}"><td>{{.Project}}</td><td>{{if .Item}}<button type="button" class="run" data-run="{{.Run}}">{{.Item}}</button>{{end}}</td><td class="opt"><button type="button" class="run" data-run="{{.Run}}">{{.Run}}</button></td><td>{{.State}}</td><td class="opt">{{when .Created}}</td><td>{{when .Updated}}</td><td class="num opt" data-sort="{{.Steps}}">{{.Steps}}</td><td class="num" data-sort="{{.FixRounds}}">{{.FixRounds}}</td><td class="num opt" data-sort="{{.GateRuns}}">{{.GateRuns}}</td><td class="num opt" data-sort="{{.Tokens}}">{{thousands .Tokens}}</td><td class="num opt" data-sort="{{.CostSort}}">{{.CostText}}</td></tr>
+{{end}}</tbody></table>{{if gt .RecordCount (len .Records)}}<p><button type="button" id="runs-all" hidden>Show all {{.RecordCount}} runs</button></p>{{end}}
+<p><small>Times in {{.Totals.Zone}}. Newest update first. Fix rounds count implementer rounds after the first; gate runs count gate steps. A click on a run shows its role steps and timeline.</small></p>
+<noscript><p>Run detail needs JavaScript.</p></noscript>
+<section id="run-detail" aria-live="polite" hidden></section>{{else}}<p>No runs recorded.</p>{{end}}</section>
+<section class="wide"><h2>Vendor availability</h2><p class="nofilter" hidden>All projects; this section does not filter by project.</p>{{with .OutageStrip}}{{.}}<small>Gold bars are failure windows; hatched bars are out of credits.</small>{{end}}{{if .Vendors}}<table class="sortable" id="vendors"><thead><tr><th><button type="button">Vendor</button></th><th><button type="button">Now</button></th><th><button type="button">Failure windows, last 24 hours</button></th></tr></thead><tbody>
+{{range .Vendors}}<tr><td>{{.Vendor}}</td><td>{{if $.Totals.LiveError}}Not known{{else if .Out}}<strong class="warn">out</strong>: {{.Sentence}}{{else}}available{{end}}</td><td>{{range $i, $w := .WindowText}}{{if $i}}; {{end}}{{$w}}{{else}}none{{end}}</td></tr>
+{{end}}</tbody></table>{{if .Totals.LiveError}}<p class="warn">Not known whether a vendor is out: the daemon status could not be read.</p>{{end}}{{else if .Totals.LiveError}}<p class="warn">Not known whether a vendor is out: the daemon status could not be read. No failures in the last 24 hours.</p>{{else}}<p>No vendor is out and no failures in the last 24 hours.</p>{{end}}<p><small>Times in {{.Totals.Zone}}. A failure window is a run of failed role exits of one vendor, across projects, with no clean exit between and no gap over 90 minutes.</small></p></section>
+<section class="wide"><h2>Usage by vendor and model, last 24 hours</h2><p class="nofilter" hidden>All projects; this section does not filter by project.</p>{{if .Usage}}<table class="sortable" id="usage"><thead><tr><th><button type="button">Vendor</button></th><th><button type="button">Model</button></th><th class="opt"><button type="button">Running</button></th><th><button type="button">Attempts</button></th><th class="opt"><button type="button">OK</button></th><th><button type="button">Failed</button></th><th><button type="button">Out of credits</button></th><th class="opt"><button type="button">Tokens</button></th><th class="opt"><button type="button">Cost</button></th><th class="opt"><button type="button">Role time</button></th></tr></thead><tbody>
+{{range .Usage}}<tr><td>{{.Vendor}}</td><td>{{.Model}}</td><td class="opt">{{if $.Totals.LiveError}}Not known{{else}}{{.Running}}{{end}}</td><td>{{count .Attempts "attempt" "attempts"}}</td><td class="opt">{{.OK}}</td><td>{{.Failed}}</td><td>{{.OutOfCredits}}</td><td class="opt">{{.Tokens}}</td><td class="opt">{{if .CostKnown}}{{usd .CostUSD}}{{else}}not reported{{end}}</td><td class="opt">{{.RoleMinutes}} min</td></tr>
+{{end}}</tbody></table>{{else}}<p>No role ran in the last 24 hours.</p>{{end}}<p><small>Counts cover the runs ork keeps (state.runs-retention).</small></p></section>
+</div>
+<script id="dashboard-data" type="application/json">{{.JSON}}</script>
+<script>{{.Script}}
+{{if .Live}}new EventSource("events").addEventListener("report", function(){ location.reload(); });
+{{else}}setTimeout(function(){location.reload()}, 30000);
+{{end}}</script>
+</main></body></html>

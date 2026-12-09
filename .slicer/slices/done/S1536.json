@@ -1,0 +1,39 @@
+{
+  "id": "S1536",
+  "title": "Fit the day table and the Role column of the dashboard on a phone",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the UI pass in round 1 of ork run ork-20261207-191702-a540c5c9 for S1500 (discovered from S1500): at 400 px the six-column `trend-days` table of Trends gives each cell about 51 px, so \"2026-12-07\" breaks after \"12-\" and long token counts break inside the number. In Roles and models, \"implementer\" needs about 72 px and has 63, so it breaks inside the word.\n\nThe day table is drawn by `internal/relayreport/dashboard_static.html` (the `<table id=\"trend-days\">` of the Trends section) and, inside `<noscript>`, by `internal/relayreport/dashboard.html` (the interactive and live pages). Neither marks a column `opt`, so the phone rule of S1500 (`.opt{display:none}` in the `@media (max-width:600px)` block that ends each page's style block) hides none of its columns. The Role cell of Roles and models is a plain `<td>{{.Role}}</td>` in both templates and `modelCell(s.role, false)` in `drawModels` (`internal/relayreport/dashboard.js`).\n\nRoutine design choice made in this spec (no owner call), following the S1500 pattern: every other dashboard table already hides Tokens and Cost on a phone (Roles and models, Runs, Usage, a run's Steps; `docs/dashboard.md`, the *Proposed (S1500):* phone paragraph), so the day table hides Tokens and Cost there too and keeps Day, Landed, Steps and Failed. The Day cell and the Role cell stay on one line on a phone through a new class `nw` (`white-space:nowrap`) in the same media block. Wider screens are unchanged.\n\nNot in this slice: chart labels (S1537); the relay report pages; any other table."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/dashboard_static.html` (the phone `@media` block; Roles and models: the Role `td`; Trends: the `trend-days` header and row)\n- `internal/relayreport/dashboard.html` (the phone `@media` block; Roles and models: the Role `td`; Trends: the `trend-days` table inside `<noscript>`)\n- `internal/relayreport/dashboard.js` (`drawModels`: the role cell)\n- `internal/relayreport/dashboard_test.go` (`phoneBlock`, `TestDashboardPageOptionalColumns`, `TestDashboardScriptOptionalColumns`, and the expected rows that hold `<td>2026-11-24</td>`, `<td>gate</td>` or `<td>implementer</td>`)\n- `docs/dashboard.md` (the paragraph that begins \"*Proposed (S1500):* on a screen 600 px wide or less\")\n- `landed-changed/S1536.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All in `internal/relayreport/dashboard_test.go`.\n\n- `phoneBlock` (the constant `checkPhoneBlock` and `TestDashboardPagePhoneLayout` use) gains `.nw{white-space:nowrap}` right after `.opt{display:none}`. Fails now: no page holds it.\n- `TestDashboardPageOptionalColumns`: the `want` map of each of the interactive, live and static pages gains `\"Trends\": {\"Tokens\", \"Cost\"}`. Fails now: `optColumns` finds no opt column in Trends.\n- A new test `TestDashboardPageNowrapCells`: for each of the three pages (`dashboardPage(t, in, now, false)`, `dashboardPage(t, in, now, true)`, `staticPage(t, BuildDashboard(in, now))` with `dashboardHistoryFixture`), the markup holds `<td class=\"nw\">2026-11-24</td>` and `<td class=\"nw\">implementer</td>`, and every `class=\"nw\"` in the markup is on a `td` (no `th` and no other element). Fails now: no cell has `nw`.\n- `TestDashboardScriptOptionalColumns` gains a check that the column-0 cell of `drawModels` (from `cellList`) is `modelCell(s.role, false, null, \"nw\")`. Fails now: it is `modelCell(s.role, false)`.\n- The expected rows that hold `<td>2026-11-24</td>`, `<td>gate</td>` or `<td>implementer</td>` (the static page section list and the Trends order list, `Not known` row and the interactive Roles row; `rg -n '<td>(2026-11-24|gate|implementer)</td>' internal/relayreport/dashboard_test.go` finds them) expect `<td class=\"nw\">...</td>`, and each Trends row string expects `class=\"num opt\"` on its Tokens and Cost cells where it holds them."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n2. In the phone `@media (max-width:600px)` block of both `internal/relayreport/dashboard_static.html` and `internal/relayreport/dashboard.html`, add `.nw{white-space:nowrap}` right after `.opt{display:none}`. The block stays the last rule of the style block.\n3. `trend-days` in both templates (in `dashboard.html` it is inside `<noscript>`): the Tokens and Cost headers become `<th class=\"num opt\">`, their cells `<td class=\"num opt\">`, and the Day cell `<td class=\"nw\">{{.Day}}</td>`. The other columns stay as they are.\n4. Roles and models in both templates: the Role cell becomes `<td class=\"nw\">{{.Role}}</td>`. The header stays as it is.\n5. `drawModels` in `internal/relayreport/dashboard.js`: the role cell becomes `modelCell(s.role, false, null, \"nw\")`; `modelCell` already adds its fourth argument as a class.\n6. `docs/dashboard.md`, the *Proposed (S1500):* phone paragraph: change its existing lines (do not insert a bare line; `TestDocsInsertionsKeepParagraphsApart`) so the hidden list also names \"Tokens and Cost of the Trends day table (S1536)\", and add the sentence \"The Day cell of that table and the Role cell of Roles and models stay on one line there (S1536).\"\n7. Changelog: `slicer changelog add S1536 --text 'On a phone the dashboard day table hides Tokens and Cost, and its dates and the role names of Roles and models no longer break inside a word.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- At 600 px or less, the Trends day table of the interactive (noscript), live and static dashboard pages hides Tokens and Cost and shows Day, Landed, Steps and Failed, and a date such as \"2026-12-07\" stays on one line.\n- At 600 px or less, the Role cell of Roles and models stays on one line (\"implementer\" does not break), in the server-rendered rows and in the rows `drawModels` draws.\n- Wider screens show every column as before; the other tables hide the same columns as before.\n- `docs/dashboard.md` names both changes with S1536.\n\nCommands:\n- `go -C DIR test -count=1 -run 'TestDashboardPage|TestDashboardScript|TestDashboardStatic' ./internal/relayreport` exits 0.\n- `go -C DIR test -count=1 ./internal/relayreport ./internal/docscheck` exits 0.\n- `rg -n 'modelCell\\(s.role, false, null, \"nw\"\\)' internal/relayreport/dashboard.js` prints one line.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

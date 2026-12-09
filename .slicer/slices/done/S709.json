@@ -1,0 +1,39 @@
+{
+  "id": "S709",
+  "title": "docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Round 1 of ork run ork-20261130-003409-0360f931 for S683 found a gap in `docs/design.md`. The paragraph on the spec check's S379 refusal (the Spec check bullet, `docs/design.md:2753-2755`) says only that the check is refused when \"every row is on a vendor that is out\". The code now does more. `specChain` (`internal/daemon/speccheck.go:261-273`) also leaves out a local row whose launcher is not on PATH (S324, adj 713). When some rows were left out for that reason and the rest because their vendor is out, it refuses with code `refused`. It then:\n- changes the first line to \"every spec check row is on a vendor that is out or has no launcher on PATH, so the check cannot run:\";\n- lists one `skipped: launcher X is not on PATH` line for each missing launcher, after the vendor lines;\n- ends with `end one with: ork vendor back VENDOR`.\n\nThe doc does not say this. The paragraph is still true for the case it covers; it is incomplete. This slice adds the mixed case to the doc and changes no code.\n\nThe brief cites `docs/design.md:2707-2709`, but that text is at lines 2753-2755 in this checkout. The slice's title and Why are unchanged."
+    },
+    {
+      "heading": "Files",
+      "body": "- `docs/design.md:2753-2755`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None new. The slice changes docs only. The behavior it describes is already covered by `TestSpecCheckOutVendorRefusalNamesMissingLaunchers` (`internal/daemon/speccheck_test.go:2059`). That test asserts:\n- the refusal has code `refused`;\n- the message names the out vendor, names the missing launcher once, and ends with `ork vendor back`;\n- the first line names both causes.\n\nThe docs tests `TestGuideAndDesignCitationsResolve` and `TestDesignCLIOutputQuotesMatchCLITests` (`internal/docscheck`) read `docs/design.md`. They must keep passing after the edit."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `docs/design.md`, at the Spec check bullet (`docs/design.md:2753-2755`), extend the sentence that begins \"When every row is on a vendor that is out, the check is refused with code `refused`\". It should say two things:\n   - When some rows were left out because their local launcher is not on PATH (S324), the refusal is the same, but its first line reads \"every spec check row is on a vendor that is out or has no launcher on PATH, so the check cannot run:\".\n   - After the vendor lines, the message adds one line for each missing launcher, each named once. The last line is still `ork vendor back VENDOR`.\n2. Cite the source as `internal/daemon/speccheck.go:261-273`, and keep the line range correct. Add no other backtick span with a `FILE:N` anchor that does not resolve.\n3. Leave the Local launchers bullet (`docs/design.md:3003-3005`) as it is. It already says the spec check refuses, naming each missing launcher, when no row is left.\n4. Use short plain ASCII sentences. Do not edit `CHANGELOG.md`. If a changelog entry is wanted, use `slicer changelog add S709 --text \"...\"`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance criteria:\n  - The Spec check bullet in docs/design.md states that a refusal with rows left out for both causes uses the first line \"... is on a vendor that is out or has no launcher on PATH, so the check cannot run:\".\n  - The same bullet states that the message also lists each missing launcher.\n  - No code file changes.\n\n- `go test -run TestSpecCheckOutVendorRefusalNamesMissingLaunchers ./internal/daemon`\n- `go test -run TestGuideAndDesignCitationsResolve ./internal/docscheck`\n- `go test -run TestDesignCLIOutputQuotesMatchCLITests ./internal/docscheck`\n- `git -C /home/jon/code/squalor-xyz/ork diff --stat`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

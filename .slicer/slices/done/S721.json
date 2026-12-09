@@ -1,0 +1,39 @@
+{
+  "id": "S721",
+  "title": "Shorten the wait for a daemon rebuild after a landing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "After most landings on 2026-11-29/30, new or resuming roles showed `waiting for daemon rebuild` for 5-10 minutes. The slices were S252, S234, S675, S689, S690, S695, S702 and S685. The daemon let 3-4 running roles end before it rebuilt, so vendor slots sat idle. This comes from the drain of S431 (adj 464, `docs/design.md` \"Trigger\" and \"Drain\"). `checkRebuild` in `internal/daemon/build.go` starts a drain after every landing that leaves the daemon behind main. `drain` then holds every new role start until no role runs.\n\nMany landings change no code that goes into the `ork` binary. Examples are tracking files, decision records, docs, tests and changelog entries. A rebuild after such a landing gives a binary with the same behavior, yet it holds new starts for as long as the longest running role. This slice stops the drain for those landings. The daemon starts no drain, holds no role and builds nothing when every file that differs between the running build and main cannot change the binary. Any other landing drains as it does today."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/build.go:347-395`\n- `internal/daemon/build_test.go:537-588`\n- `docs/design.md:5189-5236`\n- `docs/guide.md:1248-1252`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All tests are in `internal/daemon/build_test.go` and use `rebuildDaemon`, `pausedRun`, `blockingFirstRunner`, `rebuildOf` and `engineRunWait`. The `git diff --name-only` call is a new `clitest.Route` on the project path.\n- TestAutoRebuildSkipsALandingThatChangedOnlyInertFiles: the diff between the daemon's build and main lists only `docs/design.md`, `decisions/0410-x.md`, `landed-changed/S1.md`, `.slicer/tracking.json` and `internal/daemon/build_test.go`. A role runs and `checkRebuild` is called. `d.runs.deps.Hold.Held()` is false and `rebuildOf` is nil. A second run's role starts at once, with no `engine.HoldReason` wait. The fake records 0 builds and 0 successor starts.\n- TestAutoRebuildDrainsWhenALandingChangedACodeFile: the diff lists `docs/design.md` and `internal/engine/hold.go`. The drain starts as in TestAutoRebuildDrainsThenRestarts. The status reads `rebuild pending: waiting for 1 role` and the second run's start waits with `engine.HoldReason`.\n- TestAutoRebuildDrainsWhenTheDiffCannotBeTrusted: this is a table of four cases, and each starts a drain. They are a diff that exits non-zero, a diff with empty output, a path outside the inert set (`internal/roles/prompts/implementer.md`, which is embedded in the binary), and a daemon build id that ends in `+modified=true`.\n- TestInertLandingPath: a table test of the path rule. These paths are inert: `docs/x.md`, `README.md`, `PROJECT.md`, `decisions/1.md`, `.slicer/a/b.json`, `landed-changed/S1.md`, `internal/x/y_test.go`, `internal/x/testdata/golden/a.txt`. These are not inert: `internal/daemon/build.go`, `go.mod`, `go.sum`, `build-only-in-home-dir.sh`, `internal/roles/prompts/a.md`, `internal/cli/ai_instructions.md`, `docs/embedded.go`."
+    },
+    {
+      "heading": "Implement",
+      "body": "This text assumes option 1 of the owner question. A different answer changes steps 1-3.\n1. In `internal/daemon/build.go`, add `inertPath(p string) bool`. It cleans the path with `path.Clean` and returns true only for these paths:\n   - `*_test.go`\n   - anything under `docs/`, `decisions/`, `landed-changed/`, `.slicer/` or a `testdata/` directory\n   - a `*.md` file in the repository root\n\n   Everything else returns false, so a file that could enter the binary is never skipped. This includes `go.mod`, `go.sum`, scripts, and `.md` files under `internal/` that are embedded (`internal/roles/prompts/`, `internal/cli/ai_instructions.md`). A non-test `.go` file under `docs/` is not inert.\n2. In `internal/daemon/build.go`, add `(d *Daemon) landingNeedsRebuild(ctx, p, head string) bool`:\n   - It returns true when `d.cfg.BuildID` ends in `+modified=true`.\n   - Otherwise it cuts the revision from `d.cfg.BuildID` with `strings.Cut(..., \"+modified=\")`, as `projectBuild` does. It runs `d.git(ctx, p, \"diff\", \"--name-only\", \"-z\", revision, head)`.\n   - It returns true on a git error, on empty output, or when any listed path is not `inertPath`.\n   - It returns false only when the list is non-empty and every path is inert.\n3. In `checkRebuild`, after the `selfHost && behind` check and the failure check, and before `d.rebuild.active` is set, call `d.landingNeedsRebuild(ctx, p, head)`. When it returns false, `continue`: no hold, no `active`, no `go d.drain`. The `behind` flag, `BehindWarning` and `ork daemon restart --rebuild` stay as they are, so the daemon is still reported behind main. The diff always runs from the running build to main's head, not from the last landing. A later landing that changes code therefore drains, and the skipped files go into that rebuild.\n4. Cite adj 761 (`selfhost.rebuild-skip-inert`) in the comment of `landingNeedsRebuild`.\n5. In `internal/daemon/build_test.go`, add the four tests of Failing tests. Add a helper that returns the `git diff --name-only -z REV HEAD` route for a list of paths, with `NUL` separators. Existing tests keep the catch-all `git` route, which returns empty output, so they still drain.\n6. In `docs/design.md`, under the S431 **Trigger** bullet, add that the daemon starts no drain when every file that differs from the running build to main is inert. Give the inert set, and say that an unreadable diff, an empty diff or a `+modified=true` daemon build drains as before. In `docs/guide.md` (lines 1248-1252), say the same in one sentence where the auto-rebuild is described. Update both documents to match the adj record once it is decided.\n7. Write the changelog entry with `slicer changelog add S721 --text \"...\"`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 761, skip inert landings): after a landing that changed only docs, tests, decision records or tracking files, ork status shows no rebuild pending notice and a new role starts at once. After a landing that changed a Go source file, the drain, the hold and the rebuild work as before.\n\n- `go -C DIR test -run TestAutoRebuildSkipsALandingThatChangedOnlyInertFiles ./internal/daemon`\n- `go -C DIR test -run TestAutoRebuildDrainsWhenALandingChangedACodeFile ./internal/daemon`\n- `go -C DIR test -run TestAutoRebuildDrainsWhenTheDiffCannotBeTrusted ./internal/daemon`\n- `go -C DIR test -run TestInertLandingPath ./internal/daemon`\n- `go -C DIR test -run TestAutoRebuild ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

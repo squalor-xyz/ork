@@ -1,0 +1,39 @@
+{
+  "id": "S1285",
+  "title": "let ork api outline list the top-level functions of a .js file, or say which file types it reads in its help",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1211, project ork, item S1211:\n\nlet ork api outline list the top-level functions of a .js file, or say which file types it reads in its help\n\nEvidence: `ork api outline internal/relayreport/dashboard.js` exited 2 with \"outline reads a .go or a .md file\"; the Helpers section of the brief says to run outline before reading a long file, and dashboard.js is 765 lines"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1339",
+  "title": "the dashboard-html and dashboard-live CLI render fixtures produce files over the 64 KiB card limit, and the UI role cannot delete them; give them a trimmed fixture or let the brief warn about it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261205-151659-bd1df640, project ork, item S1289:\n\nthe dashboard-html and dashboard-live CLI render fixtures produce files over the 64 KiB card limit, and the UI role cannot delete them; give them a trimmed fixture or let the brief warn about it\n\nEvidence: dashboard-html.txt 87510 bytes, dashboard-live.txt 87502 bytes in the renders directory"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

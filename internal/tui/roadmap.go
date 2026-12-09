@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"regexp"
 	"strings"
 
 	"charm.land/bubbles/v2/key"
@@ -19,6 +20,8 @@ import (
 
 const roadmapView = 3
 
+var noteLeadingDate = regexp.MustCompile(`^\*\*([0-9]{4}-[0-9]{2}-[0-9]{2})\*\*`)
+
 type itemPane struct {
 	project, id string
 	request     uint64
@@ -29,6 +32,7 @@ type itemPane struct {
 	err         error
 	offset      int // the first line shown below the heading (Roadmap item pane)
 	room        int // the lines of the scrolling part the last draw had
+	page        int // the offset step of a page key: the lines of the scrolling part the last draw showed above the "+N more lines" marker
 }
 
 type itemShowMsg struct {
@@ -94,10 +98,13 @@ func (m *Model) openMatrix() tea.Cmd {
 
 // scrollRoadmapPane moves the item pane or the matrix pane by a line (j, k), a
 // page (pgdown, pgup) or to an end (g, G), as the Waves item pane does; ctrl+d
-// and ctrl+u are scrollHalf's. The draw clamps an offset past the end
-// (scrollItemPane).
+// and ctrl+u are scrollHalf's. A load or a resize clamps an offset past the end
+// (clampPaneOffset) and the draw does too (scrollItemPane).
 func (m *Model) scrollRoadmapPane(msg tea.KeyPressMsg) {
 	pane := m.itemPane
+	if m.specDraft != nil {
+		pane = m.specDraft.pane // the draft view scrolls by itself (S179)
+	}
 	switch {
 	case key.Matches(msg, m.keys.First):
 		pane.offset = 0
@@ -108,9 +115,9 @@ func (m *Model) scrollRoadmapPane(msg tea.KeyPressMsg) {
 	case key.Matches(msg, m.keys.RowPrev):
 		pane.offset = max(pane.offset-1, 0)
 	case key.Matches(msg, m.keys.PageDown):
-		pane.offset += max(pane.room, 1)
+		pane.offset += max(pane.page, 1)
 	case key.Matches(msg, m.keys.PageUp):
-		pane.offset = max(pane.offset-max(pane.room, 1), 0)
+		pane.offset = max(pane.offset-max(pane.page, 1), 0)
 	}
 }
 
@@ -150,27 +157,51 @@ func (m *Model) openItem() tea.Cmd {
 	}
 }
 
+// clampPaneOffset clamps the stored offset of the open Roadmap pane (item,
+// matrix or spec draft) to the lines it has at the current width and height. It
+// runs when the pane's content loads and when the window changes, so the offset
+// does not stay past the end until the next draw (adj 710). The draw keeps its
+// own clamp (scrollItemPane). It lays the pane out as the draw does and drops the
+// lines.
+func (m *Model) clampPaneOffset() {
+	if m.view != roadmapView || m.itemPane == nil || m.active < 0 || !m.projects[m.active].loaded {
+		return
+	}
+	w, _, sideW := m.layoutSize()
+	m.roadmap(max(w-sideW, 1))
+}
+
 // scrollItemPane keeps the heading of the item pane and shows the rest from
 // the pane's offset, as the Waves item pane does. It notes how many lines the
 // scrolling part has for ctrl+d and ctrl+u (S152).
 func (m *Model) scrollItemPane(pane *itemPane, out *overviewView, head int) {
-	_, visible := m.decisionPage()
-	visible = max(visible-head, 1)
+	_, total := m.decisionPage()
+	visible := max(total-head, 1)
 	pane.room = visible
+	// The window starts at line 0, so only the "+N more lines" marker takes a
+	// line. span draws no marker below 3 lines, but the heading is at least a
+	// line, so then visible is 1 and the step is 1 either way.
+	pane.page = max(visible-1, 1)
 	pane.offset = min(pane.offset, max(len(out.body)-head-visible, 0))
 	out.body = append(out.body[:head:head], out.body[head+pane.offset:]...)
 }
 
 // hangWrap wraps text with its first line at first columns and the lines that
 // follow at rest columns, which leaves room for the hang the caller adds under
-// the first line. The words break as wrapText breaks them.
+// the first line. The words break as wrapText breaks them. A newline starts a
+// paragraph: the first wraps as above and every later one at rest columns.
 func hangWrap(text string, first, rest int) []string {
-	lines := wrapText(text, first)
-	if len(lines) < 2 || strings.Contains(text, "\n") {
-		return lines
+	text = strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(text)
+	head, tail, more := strings.Cut(text, "\n")
+	lines := wrapText(head, first)
+	if len(lines) >= 2 {
+		remainder := strings.TrimLeft(strings.TrimPrefix(head, lines[0]), " ")
+		lines = append(lines[:1:1], wrapText(remainder, rest)...)
 	}
-	remainder := strings.TrimLeft(strings.TrimPrefix(text, lines[0]), " ")
-	return append(lines[:1:1], wrapText(remainder, rest)...)
+	if more {
+		lines = append(lines, wrapText(tail, rest)...)
+	}
+	return lines
 }
 
 // matrixLines draws the role matrix pane's body: ork's section first, with the
@@ -244,6 +275,22 @@ func (m *Model) roadmap(w int) overviewView {
 		m.scrollItemPane(pane, &out, head)
 		return out
 	}
+	if st := m.specDraft; st != nil && m.itemPane != nil {
+		heading("Spec draft " + st.item + "  (esc returns)")
+		head := len(out.body)
+		switch {
+		case st.pending:
+			add("pending: spec.draft (the role reads the checkout; this can take minutes)")
+		case st.err != nil:
+			add(actionError(st.err))
+		case st.result != nil:
+			m.specDraftLines(&out, st, w)
+		default:
+			add("No draft returned")
+		}
+		m.scrollItemPane(st.pane, &out, head)
+		return out
+	}
 	if pane := m.itemPane; pane != nil {
 		heading("Item " + pane.id + "  (esc returns)")
 		head := len(out.body)
@@ -272,6 +319,7 @@ func (m *Model) roadmap(w int) overviewView {
 			if len(d.Notes) > 0 {
 				heading(fmt.Sprintf("Notes (%d)", len(d.Notes)))
 				for _, note := range d.Notes {
+					note = noteLeadingDate.ReplaceAllString(note, "$1")
 					for i, line := range wrapText(note, max(w-4, 1)) {
 						prefix := "- "
 						if i > 0 {
@@ -310,10 +358,13 @@ func (m *Model) roadmap(w int) overviewView {
 		}
 	}
 	out.body = append(out.body, "")
-	ready, open := 0, 0
+	ready, open, parked := 0, 0, 0
 	for _, it := range s.Items.Value {
 		if it.Status == "open" {
 			open++
+		}
+		if it.Status == "parked" {
+			parked++
 		}
 		if readySlice(s, it) {
 			ready++
@@ -321,7 +372,14 @@ func (m *Model) roadmap(w int) overviewView {
 	}
 	summary := "all open"
 	if open != len(s.Items.Value) {
-		summary = fmt.Sprintf("%d open, %d other", open, len(s.Items.Value)-open)
+		counts := []string{fmt.Sprintf("%d open", open)}
+		if parked > 0 {
+			counts = append(counts, fmt.Sprintf("%d parked", parked))
+		}
+		if other := len(s.Items.Value) - open - parked; other > 0 {
+			counts = append(counts, fmt.Sprintf("%d other", other))
+		}
+		summary = strings.Join(counts, ", ")
 	}
 	if s.Items.Err != nil {
 		heading("Roadmap")
@@ -414,11 +472,11 @@ func (r passRun) label() string {
 func passRuns(items []slicercli.Item) []passRun {
 	var runs []passRun
 	for i, it := range items {
-		if i > 0 && it.Fields.Pass == runs[len(runs)-1].pass {
+		if i > 0 && it.Fields.Target() == runs[len(runs)-1].pass {
 			runs[len(runs)-1].n++
 			continue
 		}
-		runs = append(runs, passRun{pass: it.Fields.Pass, start: i, n: 1})
+		runs = append(runs, passRun{pass: it.Fields.Target(), start: i, n: 1})
 	}
 	return runs
 }

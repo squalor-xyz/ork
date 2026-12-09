@@ -1,0 +1,39 @@
+{
+  "id": "S1313",
+  "title": "compare a Check command's exit code with the code the Check line states (for example \"exits 1 (no match)\") before marking the check red",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-120855-4054fcc5, project ork, item S1309:\n\ncompare a Check command's exit code with the code the Check line states (for example \"exits 1 (no match)\") before marking the check red\n\nEvidence: fix round 1 of S1309 reported `rg -U -n '\\*Proposed\\s+\\(S993\\):\\*' docs/design.md: exit 1` as failed though the slice Check line expects exit 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

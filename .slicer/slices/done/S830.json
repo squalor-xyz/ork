@@ -1,0 +1,39 @@
+{
+  "id": "S830",
+  "title": "Update how-it-works.md and state.md, which still say the gate uses the reviewer's lineup",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261201-100712-a4a0da9f for S810 (discovered from S810):\n\nUpdate how-it-works.md and state.md, which still say the gate uses the reviewer's lineup\n`docs/how-it-works.md:74` and `docs/how-it-works.md:98`, and `docs/state.md:435`, still say the gate runs on the reviewer's lineup or chain. They are outside this slice's Files list. The chain rule is the one at `docs/design.md:3289-3291`.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `docs/how-it-works.md:74-75`\n- `docs/how-it-works.md:98`\n- `docs/state.md:440-445`\n- `landed-changed/S830.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "The rule to copy is `docs/design.md:3341-3345` (S810): the gate chain is the matrix Gate rows that have an adapter, in recommend order; it is the reviewer's chain when no Gate row has an adapter, and when the launch overrides the reviewer. Docs only; no Go change.\n\n1. In `docs/how-it-works.md:74`, replace `The gate uses the reviewer's lineup.` with `The gate runs the matrix Gate rows. It runs the reviewer's lineup only when no Gate row has an adapter or when the launch overrides the reviewer (`docs/design.md:3341-3345`).` Keep the next sentence about a refused gate override and its citation.\n2. In the table row at `docs/how-it-works.md:98`, replace `The gate says pass or fail, on the reviewer's lineup.` with `The gate says pass or fail, on the matrix Gate rows (the reviewer's lineup when none has an adapter or the reviewer is overridden).`\n3. In `docs/state.md:442`, replace `the gate uses the reviewer's chain.` with `the gate uses the matrix Gate rows, or the reviewer's chain when no Gate row has an adapter or the launch overrides the reviewer.` Re-wrap that paragraph to the file's line width; change no other sentence.\n4. Run `rg -n \"reviewer's (lineup|chain)\" docs/how-it-works.md docs/state.md`. Any remaining hit must be one of the new exception clauses above.\n5. Add the changelog entry with `slicer changelog add S830 --text 'docs/how-it-works.md and docs/state.md say the gate runs the matrix Gate rows and falls back to the reviewer lineup only with no Gate adapter or a reviewer override.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: how-it-works.md and state.md (under docs/) state the S810 gate chain rule (matrix Gate rows; the reviewer's lineup only when no Gate row has an adapter or the launch overrides the reviewer), and no sentence in either file says the gate always uses the reviewer's lineup.\n\n- `rg -n \"reviewer's (lineup|chain)\" docs/how-it-works.md docs/state.md` shows only the exception clauses\n- `go test ./internal/docscheck ./internal/runrec ./internal/registry`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -53,17 +53,21 @@ const defaultGlobalCap = 2
 
 // RunParams are the owner's launch inputs (run.lineup-inputs, run.launch-wire).
 type RunParams struct {
-	StopAfter     string                          `json:"stop_after,omitempty"`
-	wave          string                          // daemon-assigned; never accepted from a run.start client
-	waveName      string                          // daemon-assigned from WaveStartParams.Name (S215, *proposed*)
-	Project       string                          `json:"project"`
-	Item          string                          `json:"item"`
-	WellSpecified bool                            `json:"well_specified"`
-	Split         bool                            `json:"split"`
-	Expected      *RunPlan                        `json:"expected,omitempty"`
-	Lineup        map[string][]runrec.LineupEntry `json:"lineup,omitempty"`
-	Budgets       *registry.Budgets               `json:"budgets,omitempty"`
-	AllowNoCheck  bool                            `json:"allow_no_check,omitempty"` // proposed (S265, adj 191): start although the project has no check command
+	StopAfter        string                          `json:"stop_after,omitempty"`
+	chained          bool                            // daemon-assigned: this plan is one sliver of a chain, which is never carved (S359)
+	wave             string                          // daemon-assigned; never accepted from a run.start client
+	waveName         string                          // daemon-assigned from WaveStartParams.Name (S215, *proposed*)
+	after            []string                        // daemon-assigned: the wave members this run waits on until they land (S342, *proposed*; adj 477)
+	Project          string                          `json:"project"`
+	Item             string                          `json:"item"`
+	WellSpecified    bool                            `json:"well_specified"`
+	Split            bool                            `json:"split"`
+	Slivers          bool                            `json:"slivers,omitempty"`            // ork run PARENT --slivers (S62)
+	ReviewEachSliver bool                            `json:"review_each_sliver,omitempty"` // --review-each-sliver: each sliver of the chain runs its own review and gate (adj 1066)
+	Expected         *RunPlan                        `json:"expected,omitempty"`
+	Lineup           map[string][]runrec.LineupEntry `json:"lineup,omitempty"`
+	Budgets          *registry.Budgets               `json:"budgets,omitempty"`
+	AllowNoCheck     bool                            `json:"allow_no_check,omitempty"` // proposed (S265, adj 191): start although the project has no check command
 }
 
 // RunAction names a run, and an owner answer when answering.
@@ -82,24 +86,65 @@ type RunAction struct {
 	// report's owner findings that have no options, or run the role once more.
 	AcceptShape bool `json:"accept_shape,omitempty"`
 	Again       bool `json:"again,omitempty"`
-	NoWait      bool `json:"no_wait,omitempty"` // proposed, run.answer and run.retry: return once the action is applied and the run has left its pause (S237)
+	// run.retry (S346, *proposed*; adj 479): tool patterns granted to this run's
+	// implementer only. The registry is not written.
+	Allow      []string `json:"allow,omitempty"`
+	NoWait     bool     `json:"no_wait,omitempty"`     // proposed, run.answer and run.retry: return once the action is applied and the run has left its pause (S237)
+	WaitQueued bool     `json:"wait_queued,omitempty"` // CLI answer/retry --wait also waits for a stored resume (adj 511)
+	// run.retry --restart-chain (adj 706): restart the role's vendor chain at its
+	// first row, whatever the pause kind.
+	RestartChain bool `json:"restart_chain,omitempty"`
+	// run.retry --merge-main (adj 738, retry.merge-main): fast-forward the run's
+	// branch to the base branch before the checks run again.
+	MergeMain bool `json:"merge_main,omitempty"`
+	// S316 (*proposed*; adj 233, 234): run.check with All marks every open check
+	// later (State must be "later"); run.approve with LaterChecks does the same
+	// and then approves.
+	All         bool `json:"all,omitempty"`
+	LaterChecks bool `json:"later_checks,omitempty"`
+	// S355 (*proposed*; adj 524, adj 525): run.answer files the answer in adj by
+	// default when an owner is known (the caller's By, else the registry's owner);
+	// NoAdj opts this call out.
+	NoAdj bool `json:"no_adj,omitempty"`
 }
 
 // RunPlan is checkpoint 1 (run.launch-wire).
 type RunPlan struct {
+	checkFindings     []string                        // private admission gate; Warnings keeps the public plan unchanged
+	proposedFindings  []string                        // Implement steps that keep a decided key proposed (S735); private, same gate
+	unspecified       []string                        // required sections slicer lists as empty (S992); private, same gate
+	emptyUnspecified  []string                        // listed sections with no text (S1059); private warning detail
+	placeholders      []string                        // listed sections with text that slicer treats as placeholders (S1059)
 	StopAfter         string                          `json:"stop_after,omitempty"`
 	project           registry.Project                // registry settings are private to the daemon
+	effective         registry.Project                // project with the check command the run uses (S246); the engine gets this one
 	Project           registry.Project                `json:"project"`
 	Item              string                          `json:"item"`
+	Parent            string                          `json:"parent,omitempty"`             // set when the item is a sliver, or the parent of a sliver chain (S62)
+	Split             bool                            `json:"split,omitempty"`              // a lead and parts in one worktree (S61, *proposed*); the lineup then has a part chain
+	Slivers           []SliverPlan                    `json:"slivers,omitempty"`            // the chain, in slicer's order; empty for one item
+	ReviewEachSliver  bool                            `json:"review_each_sliver,omitempty"` // each sliver of the chain runs its own review and gate (adj 1066)
+	carved            []engine.CarvedSliver           // the saved carve report whose filing a spec check finishes (S359); private to the daemon
+	Carve             bool                            `json:"carve,omitempty"` // a local implementer on a slice above size S with its slivers not filed yet: the spec check carves them, and the plan is made again to list them (S359, *proposed*)
 	Worktree          string                          `json:"worktree"`
 	Branch            string                          `json:"branch"`
 	CheckCommand      string                          `json:"check_command"`
+	CheckSource       string                          `json:"check_source,omitempty"`        // S246: where CheckCommand came from, "slicer", "registry" or "none"
 	RoundCheckCommand string                          `json:"round_check_command,omitempty"` // S285, *proposed*: the faster check after implementer rounds
 	Lineup            map[string][]runrec.LineupEntry `json:"lineup"`
 	Budgets           registry.Budgets                `json:"budgets"`
 	Permissions       map[string]engine.Permission    `json:"permissions"`
 	Note              string                          `json:"note,omitempty"`     // why rule-based roles could not be identified
 	Warnings          []string                        `json:"warnings,omitempty"` // proposed (S265): setup problems, see engine.SetupWarnings
+}
+
+// SliverPlan is one sliver of a chain the owner confirms as one plan (S62).
+type SliverPlan struct {
+	Item   string                          `json:"item"`
+	Parent string                          `json:"parent,omitempty"`
+	Index  int                             `json:"index"`
+	Count  int                             `json:"count"`
+	Lineup map[string][]runrec.LineupEntry `json:"lineup,omitempty"`
 }
 
 // EngineRun is the owner's status of one engine run. Wire fields are proposed.
@@ -122,11 +167,16 @@ type managedRun struct {
 	filed          chan struct{} // closed when that filing ends; a stop waits on it
 	stopping       bool
 	stop           *stopCall // the owner stop in flight, which later stops join
+	queuedResume   *stopCall // a CLI waiter joins the next resume or stop job
+	// lastPermission is how the run's last permission call stopped waiting,
+	// guarded by d.runs.mu; approveTool replaces it and never changes it (S1362).
+	lastPermission *permissionEnd
 }
 
 // stopCall is an owner stop that has not returned. A stop that arrives while
 // it is in flight joins it: the joiner waits for the stop's job and returns
-// that job's record and error.
+// that job's record and error. A queued CLI resume uses the same handle to
+// wait for the next resume or stop job.
 type stopCall struct {
 	started chan struct{} // closed once done and result are set
 	done    chan struct{} // closed when the stop's job ends
@@ -149,14 +199,20 @@ func (c *stopCall) abandon(err error) {
 // runManager serializes admission and owner actions; the engine serializes
 // each run's state transitions. Background jobs use the daemon's lifetime.
 type runManager struct {
-	recordLocks     map[string]*sync.Mutex // per-run record writes; guarded by mu
-	cleaning        map[string]bool        // cleanup calls in flight; guarded by mu
+	reports         *reportQueue
+	handoffs        *handoffQueue
+	notifications   *notifier
+	approvals       map[string]*approvalSession // live local attempts, guarded by mu
+	permissionSeq   uint64                      // monotonically orders live permission questions
+	recordLocks     map[string]*sync.Mutex      // per-run record writes; guarded by mu
+	cleaning        map[string]bool             // cleanup calls in flight; guarded by mu
 	heads           map[string]string
 	merged          map[string]*bool
 	mergeLogged     map[string]string          // run ID to the last merge detection error logged for it; guarded by mu (S263)
 	lastRegistry    *registry.File             // last successful run-manager read; guarded by mu
 	waveStops       map[string]int             // suppress queued members while a wave stop is in progress
 	specs           map[string]specEntry       // the spec checks the daemon remembers, by project and item; guarded by mu
+	drafts          map[string]specDraftEntry  // the spec drafts the owner has not approved yet, by project and item; guarded by mu (S179)
 	specJobs        int                        // spec checks in flight; guarded by mu
 	specSeq         int                        // numbers the spec check jobs; guarded by mu
 	specCancels     map[int]context.CancelFunc // cancels each spec check job; guarded by mu
@@ -193,6 +249,24 @@ func (d *Daemon) initRunManager() {
 			}
 		}
 	}
+	if deps.Hold == nil {
+		// One hold for every run of the daemon (S431): a drain for a rebuild sets
+		// it, and a run's role start waits while it is set. No spec check role
+		// waits at it (S1365; adj 997).
+		deps.Hold = engine.NewHold(d.rebuildKick)
+	}
+	if deps.Landings == nil {
+		// One slot per project for every landing of the daemon, which a rebuild's
+		// build takes too (S777).
+		deps.Landings = &engine.Landings{}
+	}
+	if deps.Behind == nil {
+		// The same signal as behind_main in status (S598, adj 591).
+		deps.Behind = func(ctx context.Context, p registry.Project) bool {
+			selfHost, behind := d.projectBuild(ctx, p)
+			return selfHost && behind
+		}
+	}
 	if deps.Wake == nil {
 		// One detector for every run of the daemon (S235); recoverRuns starts it.
 		now := time.Now
@@ -202,6 +276,95 @@ func (d *Daemon) initRunManager() {
 		deps.Wake = engine.NewWake(now)
 	}
 	d.runs = runManager{recordLocks: map[string]*sync.Mutex{}, cleaning: map[string]bool{}, heads: map[string]string{}, merged: map[string]*bool{}, mergeLogged: map[string]string{}, ctx: context.Background(), deps: deps, runs: map[string]*managedRun{}, waveStops: map[string]int{}, specs: map[string]specEntry{}, specCancels: map[int]context.CancelFunc{}}
+	d.runs.notifications = newNotifier(d)
+	d.runs.reports = newReportQueue(d.rewriteReport, os.Stderr)
+	d.runs.handoffs = newHandoffQueue(d.daemonHandoff, os.Stderr)
+	deps.Store.OnChange = func(run *runrec.Run, before, after runrec.Record) {
+		if reportEnd(before, after) {
+			d.runs.reports.request(after.Project)
+		}
+		// Every change of state saves the session handoff (S1585, adj 1061).
+		if before.State != after.State {
+			d.runs.handoffs.request()
+		}
+		d.runs.notifications.changed(run, before, after)
+		if runNoticeDue(before, after) {
+			d.changedRuns(after.Project, source.Runs, []string{after.ID})
+		}
+		// A friction event can make a kind repeat: ask its draft (S727). The ask
+		// calls adj, so it runs on its own goroutine, as the look below does.
+		// closeRuns joins it: the call must not still be running, or logging,
+		// after the daemon is gone.
+		if frictionChanged(before, after) {
+			project := after.Project
+			d.runs.mu.Lock()
+			if !d.runs.closed {
+				d.runs.wg.Add(1)
+				go func() {
+					defer d.runs.wg.Done()
+					d.askFrictionDrafts(project)
+				}()
+			}
+			d.runs.mu.Unlock()
+		}
+		// A landing can leave the daemon behind main (S431, *proposed*; adj 464).
+		if before.LandedAt.IsZero() && !after.LandedAt.IsZero() {
+			d.rebuild.bg.Go(d.checkRebuild)
+		}
+		// A run that enters its land step frees its slot: look at the queue.
+		// The write may come from code that holds the manager lock, so the
+		// look runs on its own goroutine (S731; adj 760 `land.slot-cap`).
+		if before.State != runrec.StateLand && after.State == runrec.StateLand {
+			go d.startQueuedAfterLand()
+		}
+	}
+}
+
+// startQueuedAfterLand starts the queued runs that fit once a run has entered
+// its land step and released its slot.
+func (d *Daemon) startQueuedAfterLand() {
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	if d.runs.closed {
+		return
+	}
+	f, err := d.loadRunRegistryLocked()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "start queued runs: %v\n", err)
+	}
+	d.startQueuedLocked(f)
+}
+
+// runNoticeDue reports whether a record write is one a waiting ork wait must
+// learn of: the state, the pending kind or key, or the number of role rounds
+// with an end differs (S403, *proposed*; adj 451, cli.wait-signal). A write of
+// tokens or updated_at alone is not.
+func runNoticeDue(before, after runrec.Record) bool {
+	if before.State != after.State {
+		return true
+	}
+	var bk, ak, bkey, akey string
+	if before.Pending != nil {
+		bk, bkey = before.Pending.Kind, before.Pending.Key
+	}
+	if after.Pending != nil {
+		ak, akey = after.Pending.Kind, after.Pending.Key
+	}
+	if bk != ak || bkey != akey {
+		return true
+	}
+	return endedRoles(before) != endedRoles(after)
+}
+
+// endedRoles counts the role rounds of a record that have an end.
+func endedRoles(rec runrec.Record) int {
+	n := 0
+	for _, role := range rec.Roles {
+		if !role.EndedAt.IsZero() {
+			n++
+		}
+	}
+	return n
 }
 
 // watchLocalSlots admits queued runs when a local role/spec check frees a
@@ -233,10 +396,44 @@ func (d *Daemon) watchLocalSlots() {
 		}
 	}()
 }
+
+// toolProject resolves the registered project that a tool feedback entry's tool
+// slug names (S387, *proposed*; adj 412). The registry is read when an entry is
+// filed; a project is matched by its name's slug, so case does not matter. An
+// unreadable registry resolves nothing, and the entry is filed in the run's own
+// project.
+func (d *Daemon) toolProject(slug string) (registry.Project, bool) {
+	f, err := d.loadRegistry()
+	if err != nil {
+		return registry.Project{}, false
+	}
+	for _, p := range f.Projects {
+		if engine.ToolFeedbackSlug(p.Name) == slug {
+			return p, true
+		}
+	}
+	return registry.Project{}, false
+}
+
+// proposedFindingsFor reports Implement steps that say to keep a change
+// proposed until a key adj already reports decided (S735). A project without
+// adj skips the scan.
+func (d *Daemon) proposedFindingsFor(ctx context.Context, proj registry.Project, raw string) []string {
+	if !proj.Adj {
+		return nil
+	}
+	return engine.ProposedUntilDecidedFindings(engine.ImplementBody(raw), func(key string) (string, int, error) {
+		return d.runs.deps.Adj.Check(ctx, runrec.Writer{}, proj.Path, key)
+	})
+}
+
 func (d *Daemon) runDeps(p registry.Project) engine.Deps {
 	deps := d.runs.deps
 	if deps.HungAfter == 0 {
 		deps.HungAfter = engine.DefaultHungAfter // a role silent for 30 minutes is killed (S182); not a setting
+	}
+	if deps.Project == nil {
+		deps.Project = d.toolProject
 	}
 	if deps.Runner == nil {
 		envFor := func(vendor string) []string {
@@ -250,10 +447,10 @@ func (d *Daemon) runDeps(p registry.Project) engine.Deps {
 			return env
 		}
 		deps.Runner = vendorRunner{
-			claude:      claudeRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "claude"), env: envFor("claude")},
+			claude:      claudeRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "claude"), env: envFor("claude"), approval: d.prepareApproval},
 			codex:       codexRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "codex"), env: envFor("codex")},
 			grok:        grokRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "grok"), env: envFor("grok")},
-			claudeLocal: claudeRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "claude-local")},
+			claudeLocal: claudeRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "claude-local"), approval: d.prepareApproval},
 			codexLocal:  codexRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "codex-local")},
 			grokLocal:   grokRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "grok-local")},
 		}
@@ -281,8 +478,21 @@ func (d *Daemon) recoverRuns(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	var rebuildResumes []string
 	for _, r := range stored {
 		rec := r.Snapshot()
+		if rec.RebuildResume {
+			// Consume before retrying, including failed recovery or a refused
+			// retry. A later daemon must not repeat this automatic attempt.
+			if err := r.Update(func(rec *runrec.Record) {
+				rec.RebuildResume = false
+				rec.CloseFriction(engine.FrictionRebuildWait, time.Now().UTC())
+			}); err != nil {
+				fmt.Fprintf(os.Stderr, "clear rebuild resume %s: %v\n", rec.ID, err)
+			} else {
+				rebuildResumes = append(rebuildResumes, rec.ID)
+			}
+		}
 		if runrec.IsFinal(rec.State) {
 			if !rec.LandedAt.IsZero() {
 				d.runs.specStateMu.Lock()
@@ -290,6 +500,19 @@ func (d *Daemon) recoverRuns(ctx context.Context) error {
 				d.removeSpecDirLocked(rec.Project, rec.Item)
 				d.runs.mu.Unlock()
 				d.runs.specStateMu.Unlock()
+			}
+			// A stopped sliver keeps its chain's branch for a retry; its later
+			// slivers must stay queued after a restart too. A committed sliver
+			// that is not the last is loaded so its chain keeps its one cap slot
+			// while the next sliver waits (S62). Neither is reconciled or started.
+			chainRest := rec.State == runrec.StateStopped || (rec.State == runrec.StateCommitted && rec.SliverIndex < rec.SliverCount)
+			if rec.Chain != "" && chainRest && rec.DismissedAt.IsZero() {
+				if p, ok := find(f, rec.Project); ok {
+					ep := d.runProject(ctx, p)
+					d.runs.mu.Lock()
+					d.runs.runs[rec.ID] = &managedRun{engine: engine.Load(d.runDeps(ep), ep, r)}
+					d.runs.mu.Unlock()
+				}
 			}
 			continue
 		}
@@ -317,7 +540,9 @@ func (d *Daemon) recoverRuns(ctx context.Context) error {
 			}
 			continue
 		}
-		e := engine.Load(d.runDeps(p), p, r)
+		// A run loaded again uses the same check command rule as a new one (S246).
+		ep := d.runProject(ctx, p)
+		e := engine.Load(d.runDeps(ep), ep, r)
 		if rec.State == runrec.StateQueued {
 			// A queued run has no process and wrote nothing; it keeps its place.
 			d.runs.mu.Lock()
@@ -339,6 +564,13 @@ func (d *Daemon) recoverRuns(ctx context.Context) error {
 		d.runs.runs[rec.ID] = &managedRun{engine: e}
 		d.runs.mu.Unlock()
 	}
+	// All recovered runs are published before retry uses the ordinary owner
+	// action path, including its cap and durable waiting-resume handling.
+	for _, id := range rebuildResumes {
+		if _, err := d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: id, NoWait: true}); err != nil {
+			fmt.Fprintf(os.Stderr, "rebuild resume %s: %v\n", id, err)
+		}
+	}
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
 	d.startQueuedLocked(f)
@@ -351,6 +583,10 @@ func (d *Daemon) closeRuns() {
 		d.runs.localWakeCancel()
 	}
 	for _, r := range d.runs.runs {
+		if r.queuedResume != nil {
+			r.queuedResume.abandon(errors.New("run manager is closed"))
+			r.queuedResume = nil
+		}
 		if r.cancel != nil {
 			r.cancel()
 		}
@@ -359,6 +595,9 @@ func (d *Daemon) closeRuns() {
 		cancel()
 	}
 	d.runs.mu.Unlock()
+	d.runs.notifications.close()
+	d.runs.reports.close()
+	d.runs.handoffs.close()
 	d.runs.wg.Wait()
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
@@ -418,14 +657,6 @@ func (d *Daemon) stopDaemon(p StopParams) (*StopResult, error) {
 // matrixAdapters maps matrix agents to the names used by the dispatcher.
 var matrixAdapters = map[string]string{"claude code": "claude", "codex": "codex", "grok": "grok", "claude-local": "claude-local", "codex-local": "codex-local", "grok-local": "grok-local"}
 
-// grokNoWrite is why a plan skips a grok row of a write role (S268,
-// *proposed*): probes 10 to 12 in testdata/vendors/grok show dontAsk and
-// acceptEdits refusing every headless write, and the owner rules out
-// bypassPermissions (the grok adapter refuses the same round).
-const grokNoWrite = "grok has no write mode"
-
-func isGrokVendor(vendor string) bool { return vendor == "grok" || vendor == "grok-local" }
-
 // launcherMissing checks only local launchers. Cloud binaries retain their
 // existing adapter launch and fallback behavior.
 func launcherMissing(vendor string) string {
@@ -463,46 +694,73 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 	if err != nil {
 		return nil, err
 	}
-	proj, ok := find(f, p.Project)
+	registered, ok := find(f, p.Project)
 	if !ok {
 		return nil, notFound(p.Project, f)
 	}
-	rec, err := d.runs.deps.Slicer.RecommendRoles(ctx, proj.Path, p.Item, p.WellSpecified, p.Split)
+	// proj is the project the run uses: the registry entry with the check
+	// command slicer names, when it names one (S246). registered stays the
+	// entry the plan-changed checks compare.
+	proj, checkSource, checkErr := d.effectiveProject(ctx, registered)
+	if p.Slivers {
+		if p.Split {
+			return nil, badParams(errors.New("--slivers cannot be combined with --split y"))
+		}
+		return d.planSliverChain(ctx, p, proj)
+	}
+	// A split run (S61, *proposed*) asks the matrix twice: split no for the lead
+	// (the implementer's slot, the reviewer, the gate and the architect, which the
+	// matrix gives to size L only) and split yes for the parts, whose rows only the
+	// part chain takes.
+	rec, err := d.runs.deps.Slicer.RecommendRoles(ctx, proj.Path, p.Item, p.WellSpecified, false)
 	if err != nil {
 		return nil, err
+	}
+	var partRec *slicercli.Recommendation
+	if p.Split {
+		if partRec, err = d.runs.deps.Slicer.RecommendRoles(ctx, proj.Path, p.Item, p.WellSpecified, true); err != nil {
+			return nil, err
+		}
 	}
 	rules, rulesErr := d.runs.deps.Slicer.RelayRules(ctx, proj.Path)
 	if rulesErr != nil {
 		rules = nil
 	}
-	// The UI pass row is a reviewer row that only the rule naming it tells
-	// apart (rule u10). Its ledger role is ui. It runs as the UI
-	// pass on a UI slice and is never a fallback of the reviewer or the gate.
-	uiRow := slicercli.UIPassRowID(rules)
+	// UI rows are selected in project or rule order. All UI rows, including
+	// classified trial rows, stay out of reviewer and gate fallbacks.
+	uiIDs := uiPassRows(proj, rules)
+	uiSet := uiPassRowSet(proj, rules)
 	// The spec check row is a reviewer row too (rule u11). It runs only the
 	// spec check, so a run's chains never hold it. The project's
 	// spec_check_rows are spec check rows too (S258).
 	specRows := specCheckRowSet(proj, rules)
-	var uiRows []slicercli.Row
+	// A fix-round gate row runs only a gate after a fix round, from its own
+	// chain, so the reviewer and gate chains never hold it (adj 1052, adj 1062).
+	fixIDs := slicercli.GateFixRowIDs(rules)
+	var uiRows, fixRows []slicercli.Row
 	// The chains are built here, each entry with whether its row is local
 	// (vendor column Local), and become plan.Lineup once their models are
 	// resolved (S244).
 	chains := map[string][]chainEntry{}
-	plan := &RunPlan{StopAfter: p.StopAfter, project: proj, Project: registry.Project{Name: proj.Name, Path: proj.Path}, Item: p.Item, CheckCommand: proj.CheckCommand, RoundCheckCommand: proj.RoundCheckCommand, Lineup: map[string][]runrec.LineupEntry{}, Permissions: map[string]engine.Permission{}}
+	plan := &RunPlan{Split: p.Split, StopAfter: p.StopAfter, project: registered, effective: proj, Project: registry.Project{Name: proj.Name, Path: proj.Path}, Item: p.Item, CheckCommand: proj.CheckCommand, CheckSource: checkSource, RoundCheckCommand: proj.RoundCheckCommand, Lineup: map[string][]runrec.LineupEntry{}, Permissions: map[string]engine.Permission{}}
+	if checkErr != nil {
+		plan.Note = checkErr.Error()
+	}
 	if rulesErr != nil {
-		plan.Note = "slicer relay-roles show failed; planning without UI or spec-check rules: " + rulesErr.Error()
+		if plan.Note != "" {
+			plan.Note += "; "
+		}
+		plan.Note += "slicer relay-roles show failed; planning without UI or spec-check rules: " + rulesErr.Error()
 	}
 	for _, role := range []string{engine.RoleImplementer, engine.RoleReviewer, engine.RoleGate, engine.RoleArchitect} {
+		// The gate uses its own matrix rows. UI and spec-check skips stay on the
+		// reviewer scan, so a cloned reviewer chain does not gain those rows.
 		sourceRole := role
-		if role == engine.RoleGate {
-			sourceRole = engine.RoleReviewer
-		}
 		recommended := false
-		// A role that writes cannot run on grok (S268, *proposed*): such a row
-		// is skipped here, with its reason, instead of failing when the round
-		// runs. An error from the permission waits for the check below.
+		// An error from the permission waits for the check below.
 		perm, permErr := engine.ResolvePermission(proj, role)
 		var skipped []string
+		var specSkipped []string
 		for _, choice := range rec.Roles {
 			if choice.Role != sourceRole {
 				continue
@@ -517,28 +775,40 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			}
 			for _, row := range rows {
 				if sourceRole == engine.RoleReviewer && slices.Contains(specRows, row.ID) {
+					specSkipped = append(specSkipped, row.ID)
 					continue
 				}
-				if uiRow != "" && sourceRole == engine.RoleReviewer && row.ID == uiRow {
+				if sourceRole == engine.RoleReviewer && slices.Contains(uiSet, row.ID) {
 					if role == engine.RoleReviewer {
 						uiRows = append(uiRows, row)
 					}
 					continue
 				}
-				if vendor := matrixAdapters[strings.ToLower(row.Agent)]; vendor != "" {
-					if permErr == nil && !perm.ReadOnly && isGrokVendor(vendor) {
-						skipped = append(skipped, fmt.Sprintf("skipped: row %s (%s) as %s: %s", row.ID, row.Agent, role, grokNoWrite))
-						continue
+				if (sourceRole == engine.RoleReviewer || sourceRole == engine.RoleGate) && slices.Contains(fixIDs, row.ID) {
+					if sourceRole == engine.RoleGate {
+						fixRows = append(fixRows, row)
 					}
+					continue
+				}
+				if vendor := matrixAdapters[strings.ToLower(row.Agent)]; vendor != "" {
 					entry := runrec.LineupEntry{Vendor: vendor, Model: row.Model, Effort: row.Reasoning}
 					chains[role] = appendChain(chains[role], chainEntry{entry, isLocalRow(row)})
 				}
 			}
 		}
+		// No gate role, or no gate row with an adapter: the gate runs the
+		// reviewer's chain, local mark included (adj 820). A missing launcher
+		// is not this case; the filter below drops it from the chosen chain.
+		if role == engine.RoleGate && len(chains[role]) == 0 {
+			chains[role] = slices.Clone(chains[engine.RoleReviewer])
+		}
 		if role == engine.RoleArchitect && !recommended {
 			continue
 		}
 		if len(chains[role]) == 0 {
+			if len(specSkipped) > 0 {
+				return nil, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("spec_check_rows excludes reviewer rows %s and leaves no reviewer chain; fix: ork projects set %s --spec-check-rows ... (keep a reviewer row for review)", strings.Join(specSkipped, ", "), engine.ShellWord(proj.Name))}
+			}
 			if len(skipped) > 0 {
 				return nil, fmt.Errorf("lineup has no row that can run as %s: %s", sourceRole, strings.Join(skipped, "; "))
 			}
@@ -555,11 +825,44 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		}
 		plan.Permissions[role] = perm
 	}
+	if p.Split {
+		// The parts' chain is the implementer rows the matrix gives a part of a
+		// split slice (split yes). A part has the implementer's permission, less
+		// the slicer commands that write.
+		for _, choice := range partRec.Roles {
+			if choice.Role != engine.RoleImplementer {
+				continue
+			}
+			rows := choice.Alternatives
+			if choice.Row != nil {
+				rows = append([]slicercli.Row{*choice.Row}, rows...)
+			}
+			for _, row := range rows {
+				if vendor := matrixAdapters[strings.ToLower(row.Agent)]; vendor != "" {
+					entry := runrec.LineupEntry{Vendor: vendor, Model: row.Model, Effort: row.Reasoning}
+					chains[engine.RolePart] = appendChain(chains[engine.RolePart], chainEntry{entry, isLocalRow(row)})
+				}
+			}
+		}
+		if len(chains[engine.RolePart]) == 0 {
+			return nil, errors.New("lineup has no row with an adapter for a part")
+		}
+		perm, err := engine.ResolvePermission(proj, engine.RolePart)
+		if err != nil {
+			return nil, err
+		}
+		plan.Permissions[engine.RolePart] = perm
+	}
 	var uiChain []chainEntry
-	for _, row := range uiRows {
-		if vendor := matrixAdapters[strings.ToLower(row.Agent)]; vendor != "" {
-			entry := runrec.LineupEntry{Vendor: vendor, Model: row.Model, Effort: row.Reasoning}
-			uiChain = appendChain(uiChain, chainEntry{entry, isLocalRow(row)})
+	for _, id := range uiIDs {
+		for _, row := range uiRows {
+			if row.ID != id {
+				continue
+			}
+			if vendor := matrixAdapters[strings.ToLower(row.Agent)]; vendor != "" {
+				entry := runrec.LineupEntry{Vendor: vendor, Model: row.Model, Effort: row.Reasoning}
+				uiChain = appendChain(uiChain, chainEntry{entry, isLocalRow(row)})
+			}
 		}
 	}
 	if len(uiChain) > 0 {
@@ -570,8 +873,20 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		chains[engine.RoleUI] = uiChain
 		plan.Permissions[engine.RoleUI] = perm
 	}
+	// In rule order. The gate's permission covers this chain.
+	for _, id := range fixIDs {
+		for _, row := range fixRows {
+			if row.ID != id {
+				continue
+			}
+			if vendor := matrixAdapters[strings.ToLower(row.Agent)]; vendor != "" {
+				entry := runrec.LineupEntry{Vendor: vendor, Model: row.Model, Effort: row.Reasoning}
+				chains[engine.LineupGateFix] = appendChain(chains[engine.LineupGateFix], chainEntry{entry, isLocalRow(row)})
+			}
+		}
+	}
 	for role, entries := range p.Lineup {
-		if role != engine.RoleImplementer && role != engine.RoleReviewer && role != engine.RoleArchitect {
+		if role != engine.RoleImplementer && role != engine.RoleReviewer && role != engine.RoleArchitect && !(role == engine.RolePart && p.Split) {
 			return nil, badParams(fmt.Errorf("cannot override lineup role %q", role))
 		}
 		if role == engine.RoleArchitect && len(entries) == 0 {
@@ -591,19 +906,32 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			if !supportsVendor(entry.Vendor) {
 				return nil, badParams(fmt.Errorf("unsupported vendor %q for %s; use %s", typed, role, vendorList()))
 			}
-			if isGrokVendor(entry.Vendor) && role == engine.RoleImplementer && !plan.Permissions[role].ReadOnly {
-				return nil, badParams(fmt.Errorf("vendor %q cannot run as %s: %s", entry.Vendor, role, grokNoWrite))
-			}
 			if strings.TrimSpace(entry.Model) == "" || strings.TrimSpace(entry.Effort) == "" {
 				return nil, badParams(fmt.Errorf("lineup for %s needs a model and effort", role))
 			}
 		}
 		// An override replaces the role's chain, and with it every local mark.
+		// A reviewer override replaces the gate chain too, including when the
+		// matrix gate chain was non-empty (adj 820). An implementer or
+		// architect override leaves the gate chain as the matrix built it.
 		replaced := make([]chainEntry, len(entries))
 		for i, entry := range entries {
 			replaced[i] = chainEntry{LineupEntry: entry}
 		}
 		chains[role] = replaced
+		// S1238 (adj 963): the caller passes the cloud row after a local
+		// implementer; a chain of only local rows is kept, with a warning.
+		if role == engine.RoleImplementer && !slices.ContainsFunc(entries, func(entry runrec.LineupEntry) bool { return !engine.IsLocalVendor(entry.Vendor) }) {
+			if plan.Note != "" {
+				plan.Note += "; "
+			}
+			plan.Note += "implementer chain has only local rows; a local failure has no cloud row to fall back to"
+		}
+		if role == engine.RoleReviewer {
+			chains[engine.RoleGate] = slices.Clone(replaced)
+			// Every gate runs on the override rows (adj 1075).
+			delete(chains, engine.LineupGateFix)
+		}
 		if role == engine.RoleArchitect {
 			perm, err := engine.ResolvePermission(proj, role)
 			if err != nil {
@@ -632,18 +960,15 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 	// Models are resolved last, after the overrides replaced their roles' rows
 	// and the missing launchers dropped theirs, so a family that cannot be
 	// resolved in a row the owner overrides does not refuse the plan. The gate
-	// is the reviewer's chain, copied below.
+	// is resolved on its own chain: the matrix Gate rows, the reviewer's chain
+	// when none of those have an adapter, or the reviewer override.
 	for _, role := range slices.Sorted(maps.Keys(chains)) {
-		if role == engine.RoleGate {
-			continue
-		}
 		resolved, err := d.resolveEntries(ctx, chains[role])
 		if err != nil {
 			return nil, fmt.Errorf("lineup for %s: %w", role, err)
 		}
 		plan.Lineup[role] = resolved
 	}
-	plan.Lineup[engine.RoleGate] = append([]runrec.LineupEntry(nil), plan.Lineup[engine.RoleReviewer]...)
 	if note := d.vendorNote(plan.Lineup); note != "" {
 		if plan.Note != "" {
 			plan.Note += "; "
@@ -654,14 +979,31 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		_, err := os.Stat(filepath.Join(proj.Path, name))
 		return err == nil
 	})
+	// S348 (adj 480): missing slicer merge drivers show in the plan, before
+	// the start, as ork doctor words them. A warning never refuses the
+	// start, and the plan does not run slicer setup-git (adj 289).
+	if info, err := os.Stat(proj.Path); err == nil && info.IsDir() {
+		if missing, err := engine.MissingMergeDrivers(ctx, proj.Path, d.runs.deps.GitBin); err != nil {
+			plan.Warnings = append(plan.Warnings, fmt.Sprintf(engine.MissingDriversPrefix+": %v", err))
+		} else if len(missing) > 0 {
+			plan.Warnings = append(plan.Warnings, engine.MissingDriversWarning(missing))
+		}
+	}
 	// S295 (*proposed*): a check command that cannot run in the project's
 	// folder shows in the plan, before the start. The worktree does not exist
 	// yet, so the main checkout's folder stands in for the folder the check
 	// runs in (the same folder, S293); setup verifies again in the worktree.
 	if info, err := os.Stat(proj.Path); err == nil && info.IsDir() && !proj.NoVerifyCheck {
 		if problems, flag := engine.CheckCommandProblems(ctx, proj, proj.Path, nil); len(problems) > 0 {
-			plan.Warnings = append(plan.Warnings, fmt.Sprintf(engine.CheckCannotRunPrefix+"%s: %s (fix: ork projects set %s %s CMD)",
-				proj.Path, strings.Join(problems, "; "), engine.ShellWord(proj.Name), flag))
+			// A command that came from slicer is fixed in slicer's config: ork
+			// projects set --check writes the registry, which slicer's value
+			// overrides (S246, adj 367). The round check stays in the registry.
+			fix := fmt.Sprintf("ork projects set %s %s CMD", engine.ShellWord(proj.Name), flag)
+			if checkSource == "slicer" && flag == "--check" {
+				fix = fmt.Sprintf("slicer config check_command CMD --root %s", engine.ShellWord(proj.Path))
+			}
+			plan.Warnings = append(plan.Warnings, fmt.Sprintf(engine.CheckCannotRunPrefix+"%s: %s (fix: %s)",
+				proj.Path, strings.Join(problems, "; "), fix))
 		}
 	}
 	plan.Budgets = proj.Budgets
@@ -676,21 +1018,242 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			plan.Budgets.Tokens = p.Budgets.Tokens
 		}
 	}
+	if rec.Sliver {
+		detail, showErr := d.runs.deps.Slicer.Show(ctx, proj.Path, p.Item)
+		if showErr != nil {
+			return nil, showErr
+		}
+		if detail.Parent == "" {
+			return nil, fmt.Errorf("%s is a sliver with no parent", p.Item)
+		}
+		plan.Parent = detail.Parent
+	}
+	// A local implementer takes a slice above size S as slivers (S359, *proposed*).
+	if !rec.Sliver && !p.Split && !p.chained && engine.IsLocalRun(plan.Lineup) {
+		chain, err := d.localSliverGate(ctx, p, proj, plan)
+		if err != nil {
+			return nil, err
+		}
+		if chain != nil {
+			return chain, nil
+		}
+	}
+	treeID := p.Item
+	if plan.Parent != "" {
+		treeID = plan.Parent
+	}
+	plan.Worktree, plan.Branch = filledTree(proj, treeID)
+	if raw, err := d.runs.deps.Slicer.ShowRaw(ctx, proj.Path, p.Item); err == nil {
+		checkDir := plan.Worktree
+		if info, err := os.Stat(checkDir); err != nil || !info.IsDir() {
+			checkDir = proj.Path
+		}
+		var shown struct {
+			Unspecified []string `json:"unspecified"`
+			Slice       *struct {
+				Sections []struct {
+					Heading string `json:"heading"`
+					Body    string `json:"body"`
+				} `json:"sections"`
+			} `json:"slice"`
+		}
+		if json.Unmarshal(raw, &shown) == nil && len(shown.Unspecified) > 0 {
+			plan.unspecified = shown.Unspecified
+			for _, heading := range shown.Unspecified {
+				var body string
+				if shown.Slice != nil {
+					for _, section := range shown.Slice.Sections {
+						if section.Heading == heading {
+							body = section.Body
+							break
+						}
+					}
+				}
+				if strings.TrimSpace(body) == "" {
+					plan.emptyUnspecified = append(plan.emptyUnspecified, heading)
+				} else {
+					plan.placeholders = append(plan.placeholders, heading)
+				}
+			}
+			plan.Warnings = append(plan.Warnings, unspecifiedWarning(p.Item, plan.emptyUnspecified, plan.placeholders))
+		}
+		plan.checkFindings = engine.SliceCheckCommandWarnings(string(raw), checkDir)
+		plan.proposedFindings = d.proposedFindingsFor(ctx, proj, string(raw))
+		plan.Warnings = append(plan.Warnings, plan.checkFindings...)
+		plan.Warnings = append(plan.Warnings, plan.proposedFindings...)
+	}
+	return plan, nil
+}
+
+// unspecifiedWarning names empty sections (S992) and written placeholders
+// (S1059), keeping slicer's order within each group.
+func unspecifiedWarning(item string, empty, placeholders []string) string {
+	var parts []string
+	if len(empty) > 0 {
+		parts = append(parts, fmt.Sprintf("slicer lists %s as unspecified (the spec is not written)", strings.Join(empty, ", ")))
+	}
+	for _, heading := range placeholders {
+		text := "it has text, which slicer reads as a placeholder"
+		if heading == "Failing tests" {
+			text = "it has text but no test name in backticks, which slicer reads as a placeholder; name at least one test in backticks (for a docs-only slice, an existing test that must still pass)"
+		}
+		parts = append(parts, fmt.Sprintf("slicer lists %s as unspecified: %s", heading, text))
+	}
+	return item + ": " + strings.Join(parts, "; ")
+}
+
+// localSliverGate decides what a local implementer may take of a slice that is
+// not a sliver (S359, *proposed*; adj 338, owner decision 2026-11-16, rule u6):
+//   - an effort 3 slice is refused, whatever its size: rule u6 never slivers it;
+//   - a slice above size S that already has slivers is planned as the chain of
+//     those slivers, which is returned;
+//   - a slice above size S with none is marked in the plan to be carved
+//     (plan.Carve), and nil is returned: the spec check carves and files the
+//     slivers, and the plan is made again to show them for the owner's one
+//     approval (owner decision 2026-11-16, adj 396). A start of a plan still
+//     marked is refused;
+//   - any other slice goes whole, and nil is returned.
+//
+// A slice with no size or no effort is not above size S and not effort 3.
+func (d *Daemon) localSliverGate(ctx context.Context, p RunParams, proj registry.Project, plan *RunPlan) (*RunPlan, error) {
+	detail, err := d.runs.deps.Slicer.Show(ctx, proj.Path, p.Item)
+	if err != nil {
+		return nil, err
+	}
+	if detail.Fields.Effort >= 3 {
+		return nil, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("%s is an effort 3 slice. Rule u6 never slivers one, and a local implementer takes only slivers or a slice of size S, so ork does not run it on a local implementer. Pick a cloud implementer for it.", p.Item)}
+	}
+	size := detail.Fields.Size
+	if size == "" && detail.Slice != nil {
+		size = detail.Slice.Size
+	}
+	if size != "M" && size != "L" {
+		return nil, nil
+	}
+	kids, err := d.runs.deps.Slicer.ListChildren(ctx, proj.Path, p.Item)
+	if err != nil {
+		return nil, err
+	}
+	if len(kids) > 0 {
+		// A carve whose filing failed part way saved its report: when it holds
+		// more slivers than are filed, the start files the rest from it, so the
+		// chain does not land the parent with part of its work.
+		saved := d.savedCarve(proj.Name, p.Item)
+		if len(saved) <= len(kids) {
+			p.Slivers = true
+			return d.planSliverChain(ctx, p, proj)
+		}
+		plan.Carve, plan.carved = true, saved
+		if plan.Note != "" {
+			plan.Note += "; "
+		}
+		plan.Note += fmt.Sprintf("%s has %d of the %d slivers of its saved carve filed: the spec check files the rest from that report, with no new carve, and the plan then lists them as one chain", p.Item, len(kids), len(saved))
+		return nil, nil
+	}
+	plan.Carve = true
+	if plan.Note != "" {
+		plan.Note += "; "
+	}
+	plan.Note += fmt.Sprintf("%s is size %s and the implementer is local: the spec check row carves slivers (size S, effort 1) and ork files them under %s with no confirmation, and the plan then lists them as one chain for your approval", p.Item, size, p.Item)
+	return nil, nil
+}
+
+// filledTree is the project's worktree and branch patterns with id filled.
+// A relative worktree is joined to the project directory.
+func filledTree(proj registry.Project, id string) (string, string) {
 	pattern := proj.WorktreePattern
 	if pattern == "" {
 		pattern = ".worktrees/{id}"
 	}
-	plan.Worktree = registry.FillPattern(pattern, p.Item)
-	if !filepath.IsAbs(plan.Worktree) {
-		plan.Worktree = filepath.Join(proj.Path, plan.Worktree)
+	worktree := registry.FillPattern(pattern, id)
+	if !filepath.IsAbs(worktree) {
+		worktree = filepath.Join(proj.Path, worktree)
 	}
-	plan.Worktree = filepath.Clean(plan.Worktree)
 	pattern = proj.BranchPattern
 	if pattern == "" {
 		pattern = "{id}"
 	}
-	plan.Branch = registry.FillPattern(pattern, p.Item)
-	return plan, nil
+	return filepath.Clean(worktree), registry.FillPattern(pattern, id)
+}
+
+// planSliverChain plans every sliver of p.Item, in slicer's order, as one
+// plan. The plan's item is the parent. Each sliver keeps its own lineup. The
+// worktree and branch are the parent's (record 124).
+func (d *Daemon) planSliverChain(ctx context.Context, p RunParams, proj registry.Project) (*RunPlan, error) {
+	kids, err := d.runs.deps.Slicer.ListChildren(ctx, proj.Path, p.Item)
+	if err != nil {
+		return nil, err
+	}
+	if len(kids) == 0 {
+		return nil, fmt.Errorf("%s has no slivers", p.Item)
+	}
+	var slivers []SliverPlan
+	var first *RunPlan
+	for _, kid := range kids {
+		child := p
+		child.Item = kid.ID
+		child.Slivers = false
+		child.chained = true
+		child.Split = false
+		child.Expected = nil
+		cp, err := d.planRun(ctx, child)
+		if err != nil {
+			return nil, err
+		}
+		if cp.Parent == "" {
+			cp.Parent = p.Item
+		}
+		if cp.Parent != p.Item {
+			return nil, fmt.Errorf("sliver %s belongs to %s, not %s", kid.ID, cp.Parent, p.Item)
+		}
+		slivers = append(slivers, SliverPlan{
+			Item: kid.ID, Parent: p.Item, Index: len(slivers) + 1, Count: len(kids), Lineup: cp.Lineup,
+		})
+		if first == nil {
+			first = cp
+		}
+	}
+	worktree, branch := filledTree(proj, p.Item)
+	first.Item = p.Item
+	first.Parent = p.Item
+	first.Worktree = worktree
+	first.Branch = branch
+	first.Slivers = slivers
+	first.ReviewEachSliver = p.ReviewEachSliver
+	first.Lineup = slivers[0].Lineup
+	return first, nil
+}
+
+// effectiveProject is p with the check command a run of it uses (S246; adj 32,
+// project.check-command, slicer-then-registry): slicer's `check_command` when
+// it is set, else the registry's. The source is "slicer", "registry", or
+// "none" when both are empty. A failed read keeps the registry value and
+// returns the failure for the caller to show. It never writes the registry.
+func (d *Daemon) effectiveProject(ctx context.Context, p registry.Project) (registry.Project, string, error) {
+	source := "registry"
+	if p.CheckCommand == "" {
+		source = "none"
+	}
+	value, err := d.runs.deps.Slicer.Config(ctx, p.Path, "check_command")
+	if err != nil {
+		return p, source, fmt.Errorf("slicer config check_command failed: %w", err)
+	}
+	if value = strings.TrimSpace(value); value != "" {
+		p.CheckCommand = value
+		source = "slicer"
+	}
+	return p, source, nil
+}
+
+// runProject is effectiveProject for a run that is loaded again, where there
+// is no plan to show a failed read in: it is logged, and the registry's
+// command stays.
+func (d *Daemon) runProject(ctx context.Context, p registry.Project) registry.Project {
+	eff, _, err := d.effectiveProject(ctx, p)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "project %s: %v; using the registry's check command\n", p.Name, err)
+	}
+	return eff
 }
 
 // NoCheckRefusalMessage is why a start on a project with no check command is
@@ -717,8 +1280,21 @@ func (d *Daemon) startRunReply(ctx context.Context, p RunParams) (RunReply, erro
 	if err != nil {
 		return RunReply{}, err
 	}
-	if !p.AllowNoCheck && plan.project.CheckCommand == "" {
+	if !p.AllowNoCheck && plan.effective.CheckCommand == "" {
 		return RunReply{}, noCheckRefusal(plan.project.Name)
+	}
+	if len(plan.unspecified) > 0 {
+		return RunReply{}, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("%s; write them with ork spec draft %s %s --apply or slicer edit %s --section NAME, then start again", unspecifiedWarning(p.Item, plan.emptyUnspecified, plan.placeholders), plan.project.Name, p.Item, p.Item)}
+	}
+	if len(plan.checkFindings) > 0 || len(plan.proposedFindings) > 0 {
+		var sentences []string
+		if len(plan.checkFindings) > 0 {
+			sentences = append(sentences, fmt.Sprintf("%s: %s; edit the Check section, then start again", p.Item, strings.Join(plan.checkFindings, "; ")))
+		}
+		if len(plan.proposedFindings) > 0 {
+			sentences = append(sentences, fmt.Sprintf("%s: %s; edit the Implement step, then start again", p.Item, strings.Join(plan.proposedFindings, "; ")))
+		}
+		return RunReply{}, &ipc.Error{Code: CodeRefused, Message: strings.Join(sentences, " ")}
 	}
 	if err := d.restoreRunSpecAnswers(ctx, plan.project, p.Item); err != nil {
 		return RunReply{}, err
@@ -730,9 +1306,16 @@ func (d *Daemon) startRunReply(ctx context.Context, p RunParams) (RunReply, erro
 			return RunReply{}, errors.New("plan changed; run the command again to confirm it")
 		}
 	}
+	// A local implementer on a slice above size S runs its slivers, which the
+	// spec check carves and files (S359, *proposed*; owner decision 2026-11-16,
+	// adj 396). A start never carves: with no slivers filed yet, the owner has
+	// not seen the chain, so the start refuses instead of running the slice whole.
+	if plan.Carve {
+		return RunReply{}, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("%s has no slivers filed yet, and a local implementer runs a slice above size S only as slivers. The spec check carves them: run it first, then confirm the chain it plans, or pick a cloud implementer.", p.Item)}
+	}
 	// The tree is fingerprinted here, outside the locks; admitRun re-checks
 	// under the lock that the run it probed is unchanged.
-	probe := d.probeResume(ctx, plan.project, p.Item, plan.Worktree)
+	probe := d.probeResume(ctx, plan.effective, p.Item, plan.Worktree)
 	rec, message, resumed, err := d.admitRun(ctx, plan, p, probe)
 	if err != nil {
 		return RunReply{}, err
@@ -787,11 +1370,22 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 	if err != nil {
 		return runrec.Record{}, "", nil, err
 	}
+	// A second ordinary run on a worktree is refused. A sliver, alone or in a
+	// chain, queues behind the run that owns the parent's worktree (S62).
+	behind := false
 	for _, r := range stored {
 		rec := r.Snapshot()
-		if !runrec.IsFinal(rec.State) && rec.Worktree == plan.Worktree {
+		if m := d.runs.runs[rec.ID]; m != nil && m.engine != nil {
+			rec = m.engine.Snapshot()
+		}
+		if runrec.IsFinal(rec.State) || rec.Worktree != plan.Worktree {
+			continue
+		}
+		if plan.Parent == "" && len(plan.Slivers) == 0 {
 			return runrec.Record{}, "", nil, fmt.Errorf("run %s already owns %s", rec.ID, rec.Worktree)
 		}
+		behind = true
+		break
 	}
 	// Admission is here and only here: owner actions never reach startRun, so
 	// approve and stop bypass the caps (adj 122). An answer or retry of a
@@ -818,12 +1412,23 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 	if wave == "" {
 		wave = newWaveID(time.Now())
 	}
-	message, resumed, err := d.autoResumeLocked(ctx, f, current, p.Item, plan.Worktree, wave, p.waveName, stored, probe)
-	if err != nil {
-		return runrec.Record{}, "", nil, err
+	if len(plan.Slivers) > 0 {
+		return d.admitChainLocked(ctx, plan, p, wave, behind)
 	}
-	if resumed != nil {
-		return resumed.m.engine.Snapshot(), message, resumed, nil
+	// current equals plan.project here, so the plan's effective project is
+	// current with the check command the run uses (S246).
+	// A member held behind another does not resume a stopped run: the resume
+	// would start it now (S342, adj 477).
+	message := ""
+	if len(p.after) == 0 {
+		var resumed *resumeLaunch
+		message, resumed, err = d.autoResumeLocked(ctx, f, plan.effective, p.Item, plan.Worktree, wave, p.waveName, stored, probe)
+		if err != nil {
+			return runrec.Record{}, "", nil, err
+		}
+		if resumed != nil {
+			return resumed.m.engine.Snapshot(), message, resumed, nil
+		}
 	}
 	local := engine.IsLocalRun(plan.Lineup)
 	if local {
@@ -831,13 +1436,28 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 	}
 	// Local admission claims its shared slot after New has saved a queued
 	// record. This avoids a check/claim race with spec checks and role slots.
-	queued := local || !d.hasRoomLocked(f, plan.project.Name)
+	// A sliver whose parent's worktree is already owned waits, even when a
+	// cap slot is free (S62).
+	held := len(p.after) > 0
+	queued := local || !d.hasRoomLocked(f, plan.project.Name) || behind || held
 	// A spec check that the owner answered gave the item decisions that its
 	// worktree's spec lacks; the run carries them into every brief (S116).
-	cfg := engine.Config{StopAfter: plan.StopAfter, Project: plan.project, Item: p.Item, Lineup: plan.Lineup, Budgets: plan.Budgets, Wave: wave, WaveName: p.waveName, Queued: queued, Decisions: d.runs.specs[specKey(plan.project.Name, p.Item)].decisions}
-	e, err := engine.New(ctx, d.runDeps(plan.project), cfg)
+	cfg := engine.Config{StopAfter: plan.StopAfter, Project: plan.effective, Item: p.Item, Lineup: plan.Lineup, Split: plan.Split, Budgets: plan.Budgets, Wave: wave, WaveName: p.waveName, After: p.after, Queued: queued, Decisions: d.runs.specs[specKey(plan.project.Name, p.Item)].decisions, Worktree: plan.Worktree, Branch: plan.Branch, Parent: plan.Parent}
+	var orientation []byte
+	if local {
+		orientation, err = os.ReadFile(filepath.Join(d.specDir(plan.project.Name, p.Item), "orientation.md"))
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return runrec.Record{}, "", nil, fmt.Errorf("read orientation: %w", err)
+		}
+	}
+	e, err := engine.New(ctx, d.runDeps(plan.effective), cfg)
 	if err != nil {
 		return runrec.Record{}, "", nil, err
+	}
+	if len(orientation) > 0 {
+		if err := os.WriteFile(filepath.Join(d.runs.deps.Store.RunDir(e.Snapshot().ID), "orientation.md"), orientation, 0600); err != nil {
+			return runrec.Record{}, "", nil, fmt.Errorf("copy orientation: %w", err)
+		}
 	}
 	// The run record now owns the paragraph, including for queued runs.
 	if err := os.Remove(filepath.Join(d.specDir(plan.project.Name, p.Item), "answers.json")); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -845,7 +1465,7 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 	}
 	delete(d.runs.specs, specKey(plan.project.Name, p.Item))
 	r := &managedRun{engine: e}
-	if local && e.TryReserveLocal() {
+	if local && !held && e.TryReserveLocal() {
 		if err := e.Dequeue(); err != nil {
 			e.ReleaseLocal()
 			return runrec.Record{}, "", nil, err
@@ -858,6 +1478,96 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 		d.launchRun(r, e.Run)
 	}
 	return rec, message, nil, nil
+}
+
+// admitChainLocked starts one run per sliver in the parent's worktree. The
+// first takes a cap slot when one is free and the worktree is free. The rest
+// wait, and the chain keeps that one slot until the last sliver ends. The
+// caller holds the manager lock.
+func (d *Daemon) admitChainLocked(ctx context.Context, plan *RunPlan, p RunParams, wave string, behind bool) (runrec.Record, string, *resumeLaunch, error) {
+	chain := newChainID(time.Now())
+	f, err := d.loadRunRegistryLocked()
+	if err != nil {
+		return runrec.Record{}, "", nil, err
+	}
+	room := d.hasRoomLocked(f, plan.project.Name)
+	// engine.New checks one sliver at a time, after earlier ones have started, so
+	// check every sliver's cited paths before the first run (adj 1029).
+	for _, sliver := range plan.Slivers {
+		if err := engine.CheckCitedPaths(ctx, d.runDeps(plan.effective), plan.effective.Path, sliver.Item, plan.Worktree); err != nil {
+			return runrec.Record{}, "", nil, err
+		}
+	}
+	var first runrec.Record
+	for i, sliver := range plan.Slivers {
+		local := engine.IsLocalRun(sliver.Lineup)
+		if local {
+			d.watchLocalSlots()
+		}
+		held := len(p.after) > 0
+		queued := behind || i > 0 || local || !room || held
+		var orientation []byte
+		if local {
+			orientation, err = os.ReadFile(filepath.Join(d.specDir(plan.project.Name, sliver.Item), "orientation.md"))
+			if err != nil && !errors.Is(err, os.ErrNotExist) {
+				return runrec.Record{}, "", nil, fmt.Errorf("read orientation: %w", err)
+			}
+		}
+		cfg := engine.Config{
+			StopAfter: plan.StopAfter, Project: plan.effective, Item: sliver.Item, Lineup: sliver.Lineup,
+			Budgets: plan.Budgets, Wave: wave, WaveName: p.waveName, After: p.after, Queued: queued,
+			Decisions: d.runs.specs[specKey(plan.project.Name, sliver.Item)].decisions,
+			Worktree:  plan.Worktree, Branch: plan.Branch, Parent: plan.Parent,
+			Chain: chain, SliverIndex: sliver.Index, SliverCount: sliver.Count,
+			ReviewEachSliver: plan.ReviewEachSliver,
+		}
+		e, err := engine.New(ctx, d.runDeps(plan.effective), cfg)
+		if err != nil {
+			return runrec.Record{}, "", nil, err
+		}
+		if len(orientation) > 0 {
+			if err := os.WriteFile(filepath.Join(d.runs.deps.Store.RunDir(e.Snapshot().ID), "orientation.md"), orientation, 0600); err != nil {
+				return runrec.Record{}, "", nil, fmt.Errorf("copy orientation: %w", err)
+			}
+		}
+		if i == 0 && !behind && local && !held && e.TryReserveLocal() {
+			if err := e.Dequeue(); err != nil {
+				e.ReleaseLocal()
+				return runrec.Record{}, "", nil, err
+			}
+			queued = false
+		}
+		rec := e.Snapshot()
+		d.runs.runs[rec.ID] = &managedRun{engine: e}
+		if !queued {
+			d.launchRun(d.runs.runs[rec.ID], e.Run)
+		}
+		if i == 0 {
+			first = e.Snapshot()
+		}
+	}
+	for _, id := range append([]string{p.Item}, sliverItems(plan.Slivers)...) {
+		if err := os.Remove(filepath.Join(d.specDir(plan.project.Name, id), "answers.json")); err != nil && !errors.Is(err, os.ErrNotExist) {
+			fmt.Fprintf(os.Stderr, "remove transferred spec answers: %v\n", err)
+		}
+		delete(d.runs.specs, specKey(plan.project.Name, id))
+	}
+	return first, fmt.Sprintf("sliver chain %s: %d slivers, one cap slot", chain, len(plan.Slivers)), nil, nil
+}
+
+func sliverItems(slivers []SliverPlan) []string {
+	ids := make([]string, len(slivers))
+	for i, sliver := range slivers {
+		ids[i] = sliver.Item
+	}
+	return ids
+}
+
+// newChainID links the run records of one sliver chain.
+func newChainID(now time.Time) string {
+	b := make([]byte, 4)
+	rand.Read(b)
+	return "chain-" + now.UTC().Format("20060102-150405") + "-" + hex.EncodeToString(b)
 }
 
 // resumeProbe is what a start learned about the item's stopped run before it
@@ -895,7 +1605,7 @@ func (d *Daemon) resumeCandidateLocked(proj registry.Project, item, worktree str
 			newest = &c
 		}
 	}
-	if newest == nil || newest.State != runrec.StateStopped || !newest.DismissedAt.IsZero() || engine.NotResumable(*newest) != "" || newest.Worktree != worktree {
+	if newest == nil || newest.State != runrec.StateStopped || !newest.DismissedAt.IsZero() || engine.NotResumable(*newest) != "" || engine.RelandsOnRetry(*newest) || newest.Worktree != worktree {
 		return nil
 	}
 	if m := d.runs.runs[newest.ID]; m != nil && (m.busy || m.stopping || m.filing || m.engine == nil) {
@@ -997,7 +1707,7 @@ func (d *Daemon) autoResumeLocked(ctx context.Context, f *registry.File, proj re
 		return e.RetryNote(ctx, "")
 	})
 	launch.done, launch.result = m.done, m.result
-	return fmt.Sprintf("resumed stopped run %s: its worktree is unchanged since implementer round %d; granted 2 more implementer rounds; uses the stopped run's lineup, budgets and stop-after", id, probe.round), launch, nil
+	return fmt.Sprintf("resumed stopped run %s: its worktree is unchanged since implementer round %d; %s; granted 2 more implementer rounds; uses the stopped run's lineup, budgets and stop-after", id, probe.round, engine.ResumeEntry(*cand)), launch, nil
 }
 
 // unfinishedOfItemLocked names another unfinished run of the item. The caller
@@ -1026,63 +1736,99 @@ func (d *Daemon) unfinishedOfItemLocked(project, item, except string) (string, e
 // reaches the resumed run. Anything else, a run that is not stopped, busy or
 // unknown, is left to the retry that follows. The record lock keeps a
 // finding action from writing through an older handle meanwhile.
-func (d *Daemon) prepareResume(p RunAction) error {
+//
+// The read of slicer's check command (S246) is a command with a deadline, so
+// it runs with no lock held: a first pass under the locks decides whether
+// there is anything to prepare and copies the registry project, the read
+// follows, and a second pass under the locks checks again and installs the
+// engine only when the run is still resumable and the project is unchanged.
+func (d *Daemon) prepareResume(ctx context.Context, p RunAction) error {
+	proj, ok, err := d.resumableProject(p)
+	if err != nil || !ok {
+		return err
+	}
+	effective := d.runProject(ctx, proj)
 	lock := d.runRecordLock(p.Run)
 	lock.Lock()
 	defer lock.Unlock()
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
-	if d.runs.closed {
-		return nil
-	}
-	var rec runrec.Record
-	if m := d.runs.runs[p.Run]; m != nil {
-		if m.busy || m.stopping || m.filing || m.engine == nil {
-			return nil
-		}
-		rec = m.engine.Snapshot()
-	} else {
-		run, err := d.runs.deps.Store.Open(p.Run)
-		if err != nil {
-			return nil // no such run, or not readable: the retry says so
-		}
-		rec = run.Snapshot()
-	}
-	if rec.State == runrec.StateCommitted {
-		return &ipc.Error{Code: CodeRefused, Message: "run " + p.Run + " is committed; there is nothing to resume"}
-	}
-	if rec.State != runrec.StateStopped {
-		return nil
-	}
-	if why := engine.NotResumable(rec); why != "" {
-		return &ipc.Error{Code: CodeRefused, Message: why}
-	}
-	if other, err := d.unfinishedOfItemLocked(rec.Project, rec.Item, rec.ID); err != nil {
-		return err
-	} else if other != "" {
-		return &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("run %s cannot resume while run %s of %s is unfinished; ork stop %s first", p.Run, other, rec.Item, other)}
-	}
-	stored, err := d.runs.deps.Store.List()
-	if err != nil {
+	again, ok, err := d.resumableProjectLocked(p)
+	if err != nil || !ok {
 		return err
 	}
-	if newer := supersededBy(rec, stored); newer != "" {
-		return &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("run %s is superseded by run %s, which uses the same worktree; resume or stop %s instead", p.Run, newer, newer)}
-	}
-	f, err := d.loadRunRegistryLocked()
-	if err != nil {
-		return err
-	}
-	proj, ok := find(f, rec.Project)
-	if !ok {
-		return notFound(rec.Project, f)
+	if !reflect.DeepEqual(again, proj) {
+		return &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("project %s or run %s changed while the retry was being prepared; retry again", proj.Name, p.Run)}
 	}
 	run, err := d.runs.deps.Store.Open(p.Run)
 	if err != nil {
 		return err
 	}
-	d.runs.runs[p.Run] = &managedRun{engine: engine.Load(d.runDeps(proj), proj, run)}
+	d.runs.runs[p.Run] = &managedRun{engine: engine.Load(d.runDeps(effective), effective, run)}
 	return nil
+}
+
+// resumableProject is resumableProjectLocked under the record and manager locks.
+func (d *Daemon) resumableProject(p RunAction) (registry.Project, bool, error) {
+	lock := d.runRecordLock(p.Run)
+	lock.Lock()
+	defer lock.Unlock()
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	return d.resumableProjectLocked(p)
+}
+
+// resumableProjectLocked refuses a run that cannot be resumed and returns the
+// registry project of one that can. ok is false when there is nothing to
+// prepare and the retry that follows says the rest. The caller holds the
+// record lock and the manager lock.
+func (d *Daemon) resumableProjectLocked(p RunAction) (proj registry.Project, ok bool, err error) {
+	if d.runs.closed {
+		return proj, false, nil
+	}
+	var rec runrec.Record
+	if m := d.runs.runs[p.Run]; m != nil {
+		if m.busy || m.stopping || m.filing || m.engine == nil {
+			return proj, false, nil
+		}
+		rec = m.engine.Snapshot()
+	} else {
+		run, err := d.runs.deps.Store.Open(p.Run)
+		if err != nil {
+			return proj, false, nil // no such run, or not readable: the retry says so
+		}
+		rec = run.Snapshot()
+	}
+	if rec.State == runrec.StateCommitted {
+		return proj, false, &ipc.Error{Code: CodeRefused, Message: "run " + p.Run + " is committed; there is nothing to resume"}
+	}
+	if rec.State != runrec.StateStopped {
+		return proj, false, nil
+	}
+	if why := engine.NotResumable(rec); why != "" {
+		return proj, false, &ipc.Error{Code: CodeRefused, Message: why}
+	}
+	if other, err := d.unfinishedOfItemLocked(rec.Project, rec.Item, rec.ID); err != nil {
+		return proj, false, err
+	} else if other != "" {
+		return proj, false, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("run %s cannot resume while run %s of %s is unfinished; ork stop %s first", p.Run, other, rec.Item, other)}
+	}
+	stored, err := d.runs.deps.Store.List()
+	if err != nil {
+		return proj, false, err
+	}
+	if newer := supersededBy(rec, stored); newer != "" {
+		return proj, false, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("run %s is superseded by run %s, which uses the same worktree; resume or stop %s instead", p.Run, newer, newer)}
+	}
+	f, err := d.loadRunRegistryLocked()
+	if err != nil {
+		return proj, false, err
+	}
+	found, isRegistered := find(f, rec.Project)
+	if !isRegistered {
+		return proj, false, notFound(rec.Project, f)
+	}
+	return found, true, nil
 }
 
 // supersededBy names a newer run of the same item that uses the same worktree
@@ -1104,7 +1850,7 @@ func supersededBy(rec runrec.Record, stored []*runrec.Run) string {
 // stoppedNext is the command that resumes a stopped run, as ork status and
 // ork show print it, or "" when the run cannot be resumed (S296, *proposed*).
 func stoppedNext(rec runrec.Record, stored []*runrec.Run) string {
-	if engine.NotResumable(rec) != "" || supersededBy(rec, stored) != "" {
+	if engine.NotResumable(rec) != "" || engine.RelandsOnRetry(rec) || supersededBy(rec, stored) != "" {
 		return ""
 	}
 	if info, err := os.Stat(rec.Worktree); err != nil || !info.IsDir() {
@@ -1116,7 +1862,7 @@ func stoppedNext(rec runrec.Record, stored []*runrec.Run) string {
 // newWaveID returns a wave id in the form docs/state.md shows. A run started
 // alone is a wave of one. The generator is proposed.
 func newWaveID(now time.Time) string {
-	b := make([]byte, 2)
+	b := make([]byte, 4)
 	rand.Read(b)
 	return "wave-" + now.UTC().Format("20060102-150405") + "-" + hex.EncodeToString(b)
 }
@@ -1230,7 +1976,7 @@ func (d *Daemon) startWave(ctx context.Context, p WaveStartParams) (*WaveResult,
 	}
 	// A project with no check command refuses the whole wave, before any
 	// member is admitted, unless every item carries allow_no_check.
-	if proj.CheckCommand == "" {
+	if proj.CheckCommand == "" && d.runProject(ctx, proj).CheckCommand == "" { // slicer's check_command counts too (S246)
 		for _, item := range p.Items {
 			if !item.AllowNoCheck {
 				return nil, noCheckRefusal(project)
@@ -1256,15 +2002,43 @@ func (d *Daemon) startWave(ctx context.Context, p WaveStartParams) (*WaveResult,
 			}
 		}
 	}
+	// Members that share Files paths start in the typed order: a later one waits
+	// until the earlier one lands (S342, *proposed*; adj 477 wave.overlap-order).
+	var holds []OrderHold
+	var distinct []string
+	for _, id := range ids {
+		if !slices.Contains(distinct, id) {
+			distinct = append(distinct, id)
+		}
+	}
+	if len(distinct) > 1 {
+		overlap, err := d.runs.deps.Slicer.DepsOverlap(ctx, proj.Path, distinct...)
+		if err != nil {
+			return nil, err
+		}
+		holds = WaveOrder(ids, overlap.Overlap)
+	}
+	// A member that did not start leaves no run to wait on.
+	failed := map[string]bool{}
 	result := &WaveResult{Wave: newWaveID(time.Now()), Name: p.Name, Items: []WaveItemResult{}}
 	for _, item := range p.Items {
 		item.wave = result.Wave
 		item.waveName = p.Name
+		behind := holdsOf(holds, item.Item, failed)
+		for _, h := range behind {
+			item.after = append(item.after, h.After)
+		}
 		if err := d.specGate(ctx, item.Project, item.Item); err != nil {
+			failed[item.Item] = true
 			result.Items = append(result.Items, waveItem(item.Item, runrec.Record{}, err))
 			continue
 		}
 		reply, err := d.startRunReply(ctx, item)
+		if err != nil {
+			failed[item.Item] = true
+		} else if len(behind) > 0 {
+			reply.Message = holdMessage(behind)
+		}
 		result.Items = append(result.Items, waveItem(item.Item, reply.Record, err, reply.Message))
 	}
 	return result, nil
@@ -1349,7 +2123,10 @@ func (d *Daemon) loadRunRegistryLocked() (*registry.File, error) {
 // and the project's cap. Zero reads as unset: the global cap then defaults
 // and a project has no cap (adj 57, adj 172). Only busy frontier runs hold
 // these slots; local reservations are checked by runBlockedByLocked.
-// A paused frontier run holds none (adj 122, adj 177). The caller holds the manager lock.
+// A paused frontier run holds none (adj 122, adj 177). A busy run in state
+// land holds none: landing is serialized per project by Landings.Acquire and
+// the run runs no role (S731; adj 760 `land.slot-cap`). The caller holds the
+// manager lock.
 func (d *Daemon) hasRoomLocked(f *registry.File, project string) bool {
 	return d.blockedByLocked(f, project) == ""
 }
@@ -1367,19 +2144,7 @@ func (d *Daemon) blockedByLocked(f *registry.File, project string) string {
 	if p, ok := find(f, project); ok {
 		projectCap = p.Cap
 	}
-	total, inProject := 0, 0
-	for _, r := range d.runs.runs {
-		if !r.busy || r.engine == nil {
-			continue
-		}
-		if r.engine.LocalPrimary() {
-			continue
-		}
-		total++
-		if r.engine.Snapshot().Project == project {
-			inProject++
-		}
-	}
+	total, inProject := d.frontierSlotsLocked(project)
 	if projectCap != 0 && inProject >= projectCap {
 		return fmt.Sprintf("project cap %d", projectCap)
 	}
@@ -1403,6 +2168,149 @@ func (d *Daemon) recordBlockedByLocked(f *registry.File, rec runrec.Record, held
 		return fmt.Sprintf("local pool cap %d", engine.LocalSlotCap)
 	}
 	return d.blockedByLocked(f, rec.Project)
+}
+
+// frontierSlotsLocked counts cap slots. A busy frontier run holds one, unless
+// its record is in state land: landing is serialized per project by
+// Landings.Acquire and the run runs no role, so it holds none (S731; adj 760
+// `land.slot-cap`). A sliver chain holds one between its slivers too: the
+// slot stays taken from the first sliver that leaves the queue until the chain
+// has no queued sliver left, so another run cannot take it in the gap. A chain
+// that has not started, or that a sliver stopped, holds none. The caller holds
+// the manager lock.
+func (d *Daemon) frontierSlotsLocked(project string) (total, inProject int) {
+	seen := map[string]bool{}
+	add := func(key, proj string) {
+		if key == "" || seen[key] {
+			return
+		}
+		seen[key] = true
+		total++
+		if proj == project {
+			inProject++
+		}
+	}
+	chains := map[string][]runrec.Record{}
+	for _, r := range d.runs.runs {
+		if r.engine == nil {
+			continue
+		}
+		rec := r.engine.Snapshot()
+		if rec.Chain != "" && !r.engine.LocalPrimary() {
+			chains[rec.Chain] = append(chains[rec.Chain], rec)
+		}
+		if !r.busy || r.engine.LocalPrimary() || rec.State == runrec.StateLand {
+			continue
+		}
+		key := rec.ID
+		if rec.Chain != "" {
+			key = rec.Chain
+		}
+		add(key, rec.Project)
+	}
+	for id, members := range chains {
+		if chainHolds(members) {
+			add(id, members[0].Project)
+		}
+	}
+	return total, inProject
+}
+
+// slotUseLocked is the slots held now and their caps, counted as admission
+// counts them (S1503; adj 1034). The caller holds the manager lock.
+func (d *Daemon) slotUseLocked(f *registry.File) SlotUse {
+	global := f.GlobalCap
+	if global == 0 {
+		global = defaultGlobalCap
+	}
+	total, _ := d.frontierSlotsLocked("")
+	return SlotUse{CloudUsed: total, CloudCap: global, LocalUsed: d.runs.deps.Vendors.HeldLocal(), LocalCap: engine.LocalSlotCap}
+}
+
+// chainHolds reports that a chain has started, has not been stopped, and
+// still has a sliver waiting.
+func chainHolds(members []runrec.Record) bool {
+	admitted, queued, stopped := false, false, false
+	for _, m := range members {
+		switch m.State {
+		case runrec.StateStopped:
+			stopped = true
+		case runrec.StateQueued:
+			queued = true
+		default:
+			admitted = true
+		}
+	}
+	return admitted && queued && !stopped
+}
+
+// sliverBlockedLocked reports that an earlier sliver of this chain has not
+// finished, or stopped. The chain does not pass a stopped sliver.
+func (d *Daemon) sliverBlockedLocked(rec runrec.Record) bool {
+	if rec.Chain == "" || rec.SliverIndex <= 1 {
+		return false
+	}
+	for _, r := range d.runs.runs {
+		if r.engine == nil {
+			continue
+		}
+		other := r.engine.Snapshot()
+		if other.Chain != rec.Chain || other.SliverIndex >= rec.SliverIndex {
+			continue
+		}
+		if (other.State == runrec.StateStopped && other.DismissedAt.IsZero()) || !runrec.IsFinal(other.State) {
+			return true
+		}
+	}
+	return false
+}
+
+// worktreeOwnedLocked reports a non-queued run that still holds rec's
+// worktree, or a stopped sliver of another chain that keeps the worktree and
+// its branch for a retry while a later sliver of that chain has not finished.
+func (d *Daemon) worktreeOwnedLocked(rec runrec.Record) bool {
+	var all []runrec.Record
+	for _, r := range d.runs.runs {
+		if r.engine == nil {
+			continue
+		}
+		all = append(all, r.engine.Snapshot())
+	}
+	for _, other := range all {
+		if other.ID == rec.ID || other.Worktree != rec.Worktree {
+			continue
+		}
+		if !runrec.IsFinal(other.State) && other.State != runrec.StateQueued {
+			return true
+		}
+		if other.Chain != "" && other.Chain != rec.Chain && other.State == runrec.StateStopped && other.DismissedAt.IsZero() {
+			for _, later := range all {
+				if later.Chain == other.Chain && later.SliverIndex > other.SliverIndex && !runrec.IsFinal(later.State) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// chainContinuesLocked reports that rec is the waiting sliver of a chain that
+// already holds its one cap slot.
+func (d *Daemon) chainContinuesLocked(rec runrec.Record) bool {
+	if rec.Chain == "" || rec.State != runrec.StateQueued {
+		return false
+	}
+	var members []runrec.Record
+	for _, r := range d.runs.runs {
+		if r.engine == nil {
+			continue
+		}
+		other := r.engine.Snapshot()
+		if other.Chain == rec.Chain {
+			members = append(members, other)
+		}
+	}
+	return chainHolds(members)
 }
 
 // startQueuedLocked first starts the paused runs whose answer or retry waits
@@ -1440,6 +2348,7 @@ func (d *Daemon) startQueuedLocked(f *registry.File) {
 		}
 		return a.ID < b.ID
 	})
+	var all []runrec.Record // read once, and only when a queued run is held
 	for _, w := range queue {
 		if _, ok := find(f, w.rec.Project); !ok {
 			if err := w.r.engine.StopQueued(d.runs.ctx, "project was removed"); err != nil {
@@ -1447,7 +2356,22 @@ func (d *Daemon) startQueuedLocked(f *registry.File) {
 			}
 			continue
 		}
-		if d.runBlockedByLocked(f, w.r.engine) != "" || !w.r.engine.TryReserveLocal() {
+		// A member held behind another stays queued until that one has landed.
+		// An earlier run that stopped or failed does not release it (S342, adj 477).
+		if len(w.rec.After) > 0 {
+			if all == nil {
+				all = d.runRecordsLocked()
+			}
+			if len(waitingOn(w.rec, all)) > 0 {
+				continue
+			}
+		}
+		if d.sliverBlockedLocked(w.rec) || d.worktreeOwnedLocked(w.rec) {
+			continue
+		}
+		// The next sliver of a chain that already holds its slot does not take
+		// a second one (S62).
+		if (!d.chainContinuesLocked(w.rec) && d.runBlockedByLocked(f, w.r.engine) != "") || !w.r.engine.TryReserveLocal() {
 			continue
 		}
 		if err := w.r.engine.Dequeue(); err != nil {
@@ -1501,7 +2425,7 @@ func (d *Daemon) startResumesLocked(f *registry.File) {
 			continue
 		}
 		req := w.rec.Resume
-		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Adj: req.Adj, By: req.By}, nil))
+		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, MergeMain: req.MergeMain, Adj: req.Adj, By: req.By}, nil))
 	}
 }
 
@@ -1532,6 +2456,48 @@ func (d *Daemon) fileWaitingAnswerLocked(ctx context.Context, r *managedRun, p R
 	return notice, nil
 }
 
+// runAnswerFilingLocked says whether a run.answer is filed in adj and under
+// whose name (S355, *proposed*; adj 524, adj 525). The owner is the caller's By,
+// else the registry's owner. The daemon files by default when the question has
+// a decision key, the project uses adj and an owner is known; NoAdj opts the
+// call out, and the registry's file_answers off stops it for every caller. An
+// explicit Adj files without the project check and is refused later when no
+// owner is known. The notice says why a wanted filing did not happen (no
+// owner, or file_answers off in a project that has adj). The
+// caller holds the manager lock and has checked that a question is pending.
+func (d *Daemon) runAnswerFilingLocked(rec runrec.Record, p RunAction) (adj bool, by, notice string) {
+	by = strings.TrimSpace(p.By)
+	f, err := d.loadRunRegistryLocked()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "answer %s: %v\n", p.Run, err)
+	}
+	if f == nil {
+		return p.Adj && !p.NoAdj, by, ""
+	}
+	by = engine.ResolveOwner(p.By, f.Owner)
+	if p.NoAdj || rec.Pending.Key == "" {
+		return false, by, ""
+	}
+	proj, _ := find(f, rec.Project)
+	if !f.FileAnswersOn() {
+		// An answer that would have been filed says why it was not.
+		if p.Adj || proj.Adj {
+			return false, by, "file_answers is off; answer not filed in adj (ork settings set --file-answers on)"
+		}
+		return false, by, ""
+	}
+	if p.Adj {
+		return true, by, ""
+	}
+	if !proj.Adj {
+		return false, by, ""
+	}
+	if by == "" {
+		return false, by, "no owner set; run ork settings set --owner NAME (answer not filed in adj)"
+	}
+	return true, by, ""
+}
+
 // resumeJob is the job of an answer or a retry of a paused run. Both the owner
 // action and a waiting resume that starts later run it. A filed adj notice
 // goes to message when it is not nil.
@@ -1551,7 +2517,7 @@ func (d *Daemon) resumeJob(r *managedRun, method string, p RunAction, message *s
 		}
 	}
 	return func(ctx context.Context) error {
-		return r.engine.RetryWith(ctx, engine.RetryOptions{Note: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again})
+		return r.engine.RetryWith(ctx, engine.RetryOptions{Note: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain})
 	}
 }
 
@@ -1566,6 +2532,10 @@ func (d *Daemon) launchRun(r *managedRun, fn func(context.Context) error) {
 	r.failure = nil
 	r.recoveryFailed = false
 	r.stop = nil // a handle left by an earlier stop must not join this job
+	if r.queuedResume != nil {
+		r.queuedResume.begin(r.done, r.result)
+		r.queuedResume = nil
+	}
 	result := r.result
 	d.runs.wg.Add(1)
 	go func() {
@@ -1598,6 +2568,7 @@ func (d *Daemon) launchRun(r *managedRun, fn func(context.Context) error) {
 		}
 		d.startQueuedLocked(f)
 		d.runs.mu.Unlock()
+		d.rebuildKick() // a drain looks again: this run's job is over
 	}()
 }
 
@@ -1608,6 +2579,9 @@ const ResumeWaitNote = "resume waits for a slot; it starts before queued runs"
 type RunReply struct {
 	runrec.Record
 	Message string `json:"message,omitempty"`
+	// Deferred lists the human checks a run.approve with later_checks, or a
+	// run.check with all, marked later, as "N. text" (S316, *proposed*).
+	Deferred []string `json:"deferred,omitempty"`
 }
 
 func (d *Daemon) ownerRun(ctx context.Context, method string, p RunAction) (runrec.Record, error) {
@@ -1668,10 +2642,38 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 		d.runs.mu.Unlock()
 		return RunReply{}, fmt.Errorf("run %s is stopping", p.Run)
 	}
+	if method == MethodRunAnswer {
+		if waiting := d.firstPermissionLocked(p.Run); waiting != nil {
+			answer, err := permissionAnswer(p.Text)
+			if err != nil {
+				d.runs.mu.Unlock()
+				return RunReply{}, err
+			}
+			select {
+			case waiting.reply <- answer:
+			default:
+				d.runs.mu.Unlock()
+				return RunReply{}, fmt.Errorf("permission answer is already being delivered")
+			}
+			waiting.answered = true
+			rec := r.engine.Snapshot()
+			d.runs.mu.Unlock()
+			return RunReply{Record: rec}, nil
+		}
+	}
 	if (r.busy || r.filing) && method != MethodRunStop {
+		busy, last := r.busy, r.lastPermission
 		d.runs.mu.Unlock()
 		if method == MethodRunRetry {
 			return RunReply{}, fmt.Errorf("run %s is busy; use ork stop %s to stop it", p.Run, p.Run)
+		}
+		// S1362: an answer that finds no waiting call says so and names the
+		// run's last permission call, how it ended and how long ago.
+		if method == MethodRunAnswer && busy {
+			if last != nil {
+				return RunReply{}, fmt.Errorf("run %s is busy: no permission question waits now; the last one (call %d) %s %s ago", p.Run, last.seq, last.outcome, time.Since(last.at).Round(time.Second))
+			}
+			return RunReply{}, fmt.Errorf("run %s is busy: its role runs and no permission question waits", p.Run)
 		}
 		return RunReply{}, fmt.Errorf("run %s is busy", p.Run)
 	}
@@ -1703,6 +2705,7 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 	}
 	var fn func(context.Context) error
 	var message string
+	var deferred []string // set by the job; read once the job is done
 	var resume *runrec.ResumeRequest
 	switch method {
 	case MethodRunAnswer:
@@ -1715,10 +2718,13 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 			d.runs.mu.Unlock()
 			return RunReply{}, errors.New("run needs a pending question and a non-empty answer")
 		}
+		var notFiled string
+		p.Adj, p.By, notFiled = d.runAnswerFilingLocked(rec, p)
 		if p.Adj && rec.Pending.Key != "" && strings.TrimSpace(p.By) == "" {
 			d.runs.mu.Unlock()
-			return RunReply{}, errors.New("ADJ_DECIDED_BY is unset; set it in the caller before filing an answer in adj")
+			return RunReply{}, errors.New("ADJ_DECIDED_BY is unset and no owner is set; set it in the caller or run ork settings set --owner NAME before filing an answer in adj")
 		}
+		message = notFiled
 		fn = d.resumeJob(r, method, p, &message)
 		resume = &runrec.ResumeRequest{Method: runrec.ResumeAnswer, Text: p.Text, Adj: p.Adj, By: p.By}
 	case MethodRunRetry:
@@ -1740,13 +2746,30 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 			return RunReply{}, fmt.Errorf("run %s waits for an answer; use ork answer %s TEXT or ork stop %s", p.Run, p.Run, p.Run)
 		}
 		fn = d.resumeJob(r, method, p, nil)
-		resume = &runrec.ResumeRequest{Method: runrec.ResumeRetry, Text: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again}
+		resume = &runrec.ResumeRequest{Method: runrec.ResumeRetry, Text: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain}
 	case MethodRunApprove:
 		fn = r.engine.Approve
+		if p.LaterChecks {
+			fn = func(ctx context.Context) (err error) {
+				deferred, err = r.engine.ApproveLater(ctx)
+				return err
+			}
+		}
 	case MethodRunFix:
 		fn = func(ctx context.Context) error { return r.engine.Fix(ctx, p.Text) }
 	case MethodRunCheck:
 		fn = func(context.Context) error { return r.engine.MarkCheck(p.Check, p.State) }
+		if p.All {
+			// Ticking says the owner looked, so all marks later only (adj 234).
+			if p.State != runrec.CheckLater {
+				d.runs.mu.Unlock()
+				return RunReply{}, &ipc.Error{Code: CodeRefused, Message: "all marks checks later only; tick each check on its own"}
+			}
+			fn = func(context.Context) (err error) {
+				deferred, err = r.engine.MarkOpenLater()
+				return err
+			}
+		}
 	case MethodRunStop:
 		fn = func(ctx context.Context) error {
 			// A cancelled round leaves its role live in the record. Reconcile checks
@@ -1764,8 +2787,9 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 		return RunReply{}, errors.New("unknown owner action")
 	}
 	// A paused run holds no slot, so its answer or retry needs one (adj 177). With
-	// none free the request is kept in the record, the owner is told at once, and
-	// the run starts ahead of queued runs when a slot frees (startResumesLocked).
+	// none free the request is kept in the record, and the run starts ahead of
+	// queued runs when a slot frees (startResumesLocked). Only CLI --wait joins
+	// that future job; other callers hear the slot-wait notice at once.
 	if resume != nil {
 		f, err := d.loadRunRegistryLocked()
 		if err != nil {
@@ -1774,7 +2798,7 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 		waits := f != nil && d.runBlockedByLocked(f, r.engine) != ""
 		if waits && resume.Adj && r.engine.Snapshot().Pending.Key != "" {
 			// The answer goes to adj now; only the engine resume waits.
-			notice, err := d.fileWaitingAnswerLocked(ctx, r, p)
+			notice, err := d.fileWaitingAnswerLocked(d.runs.ctx, r, p)
 			if err != nil {
 				d.runs.mu.Unlock()
 				return RunReply{}, err
@@ -1791,6 +2815,12 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 			resume.At = time.Now()
 			err := r.engine.SetResume(*resume)
 			rec := r.engine.Snapshot()
+			if err == nil && p.WaitQueued {
+				queued := &stopCall{started: make(chan struct{})}
+				r.queuedResume = queued
+				rec, err := d.joinStop(ctx, queued)
+				return d.finishOwnerReply(ctx, r, p.Run, RunReply{Record: rec, Message: message}, err)
+			}
 			d.runs.mu.Unlock()
 			if engine.IsRefusal(err) {
 				err = &ipc.Error{Code: CodeRefused, Message: err.Error()}
@@ -1838,12 +2868,34 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 		}
 	case <-done:
 	}
-	err := result.err
+	return d.finishOwnerReply(ctx, r, p.Run, RunReply{Record: result.record, Message: message, Deferred: deferred}, result.err)
+}
+
+// finishOwnerReply keeps the filing notice when a stop cancelled either an
+// immediate answer or a queued answer whose resumed round has now started.
+func (d *Daemon) finishOwnerReply(ctx context.Context, r *managedRun, id string, reply RunReply, err error) (RunReply, error) {
+	if errors.Is(err, context.Canceled) && reply.Message != "" {
+		d.runs.mu.Lock()
+		if stop := r.stop; stop != nil {
+			rec, stopErr := d.joinStop(ctx, stop)
+			if stopErr != nil {
+				return RunReply{}, stopErr
+			}
+			if number, filed := strings.CutPrefix(reply.Message, "decided in adj as #"); filed {
+				reply.Message = fmt.Sprintf("run %s was stopped; answer filed in adj as #%s", id, number)
+			} else {
+				reply.Message = fmt.Sprintf("run %s was stopped; %s", id, reply.Message)
+			}
+			reply.Record = rec
+			return reply, nil
+		}
+		d.runs.mu.Unlock()
+	}
 	if engine.IsRefusal(err) {
 		// A refusal has its own wire code, so a client shows its text as it is (S141).
 		err = &ipc.Error{Code: CodeRefused, Message: err.Error()}
 	}
-	return RunReply{Record: result.record, Message: message}, err
+	return reply, err
 }
 
 // joinStop waits for the stop in flight and returns its outcome. The caller
@@ -1853,11 +2905,15 @@ func (d *Daemon) joinStop(ctx context.Context, c *stopCall) (runrec.Record, erro
 	select {
 	case <-ctx.Done():
 		return runrec.Record{}, ctx.Err()
+	case <-d.runs.ctx.Done():
+		return runrec.Record{}, d.runs.ctx.Err()
 	case <-c.started:
 	}
 	select {
 	case <-ctx.Done():
 		return runrec.Record{}, ctx.Err()
+	case <-d.runs.ctx.Done():
+		return runrec.Record{}, d.runs.ctx.Err()
 	case <-c.done:
 	}
 	return c.result.record, c.result.err
@@ -1955,7 +3011,10 @@ func (d *Daemon) handleRun(ctx context.Context, method string, params json.RawMe
 		// A project with no check command refuses the start before the spec
 		// gate asks the owner anything (adj 191). startRun checks it again.
 		if proj, err := d.registered(p.Project); err == nil && proj.CheckCommand == "" && !p.AllowNoCheck {
-			return nil, noCheckRefusal(proj.Name)
+			// slicer's check_command counts too (S246).
+			if eff := d.runProject(ctx, proj); eff.CheckCommand == "" {
+				return nil, noCheckRefusal(proj.Name)
+			}
 		}
 		if err := d.specGate(ctx, p.Project, p.Item); err != nil {
 			return nil, err
@@ -1976,7 +3035,11 @@ func (d *Daemon) handleRun(ctx context.Context, method string, params json.RawMe
 		return d.findingAction(ctx, p, true)
 	}
 	if method == MethodRunRetry {
-		if err := d.prepareResume(p); err != nil {
+		// A bad pattern is refused before anything changes (S346).
+		if err := registry.ValidatePatterns("--allow", p.Allow); err != nil {
+			return nil, &ipc.Error{Code: CodeRefused, Message: err.Error()}
+		}
+		if err := d.prepareResume(ctx, p); err != nil {
 			return nil, err
 		}
 	}
@@ -2000,6 +3063,9 @@ func (d *Daemon) handleRun(ctx context.Context, method string, params json.RawMe
 	}
 	if method == MethodRunEndLedger {
 		return d.endLedger(ctx, p)
+	}
+	if method == MethodRunApprove || method == MethodRunCheck {
+		return d.ownerRunReply(ctx, method, p) // the reply names the checks it deferred (S316)
 	}
 	return d.ownerRun(ctx, method, p)
 }
@@ -2091,6 +3157,13 @@ func runTokens(roles []runrec.RoleRecord, live map[string]engine.Live) int {
 }
 
 func (d *Daemon) engineRuns(project string) []EngineRun {
+	runs, _ := d.engineRunsRead(project)
+	return runs
+}
+
+// engineRunsRead is engineRuns with the error of the run-store listing. A failed
+// listing still returns the runs it could read (adj 703, *proposed*).
+func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
 	stored, err := d.runs.deps.Store.List()
@@ -2098,6 +3171,7 @@ func (d *Daemon) engineRuns(project string) []EngineRun {
 		fmt.Fprintf(os.Stderr, "run status: %v\n", err)
 	}
 	runs := []EngineRun{}
+	var heldAll []runrec.Record // read once, and only when a queued run is held
 	for _, r := range stored {
 		rec := r.Snapshot()
 		var byRole map[string]engine.Live
@@ -2138,8 +3212,10 @@ func (d *Daemon) engineRuns(project string) []EngineRun {
 				wait += "; next: " + next
 			}
 		}
+		var resumeQueuedAt time.Time
 		if rec.State == runrec.StatePaused && rec.Resume != nil {
 			// The owner has answered or retried; the run waits for a slot (adj 177).
+			resumeQueuedAt = rec.Resume.At
 			wait = "resume waits for a slot"
 			if f, _ := d.loadRunRegistryLocked(); f != nil {
 				held := false
@@ -2152,12 +3228,26 @@ func (d *Daemon) engineRuns(project string) []EngineRun {
 			}
 			wait += "; next: ork stop " + rec.ID
 		}
+		if rec.State == runrec.StateQueued && len(rec.After) > 0 {
+			// A member held behind another says what it waits on (S342, adj 477).
+			if heldAll == nil {
+				heldAll = d.runRecordsLocked()
+			}
+			if on := waitingOn(rec, heldAll); len(on) > 0 {
+				wait = "waits on " + strings.Join(on, ", ")
+			}
+		}
+		if permission := d.firstPermissionLocked(rec.ID); permission != nil {
+			question = permission.question
+			pending = "permission"
+			wait = question.Title + "; next: ork answer " + rec.ID + " allow|deny"
+		}
 		var denials []string
 		denialCounts := map[string]int{}
 		shapeRetry := rec.AutomaticShapeRetry() != nil
 		var roles []source.EngineRole
 		for _, role := range rec.Roles {
-			roles = append(roles, source.EngineRole{ShapeRetry: role.ShapeRetry != nil && role.ShapeRetry.ShapePauses == 0, Report: role.Report, Role: role.Role, Round: role.Round, Vendor: role.Vendor, Model: role.Model, Effort: role.Effort, Step: role.Step, StartedAt: role.StartedAt, EndedAt: role.EndedAt, Exit: role.Exit, Tokens: role.Tokens, CostUSD: role.CostUSD})
+			roles = append(roles, source.EngineRole{ShapeRetry: role.ShapeRetry != nil && role.ShapeRetry.ShapePauses == 0, Report: role.Report, Role: role.Role, Part: role.Part, Round: role.Round, Vendor: role.Vendor, Model: role.Model, Effort: role.Effort, Step: role.Step, StartedAt: role.StartedAt, EndedAt: role.EndedAt, Exit: role.Exit, Tokens: role.Tokens, CostUSD: role.CostUSD})
 			for _, text := range roleDenials(role) {
 				if denialCounts[text] == 0 {
 					denials = append(denials, text)
@@ -2187,6 +3277,14 @@ func (d *Daemon) engineRuns(project string) []EngineRun {
 				working = append(working, source.EngineWork{What: w.What, Since: w.Since, LastOutput: w.LastOutput, SleptSeconds: int(w.Slept.Seconds())})
 			}
 		}
+		// A run whose next role start waits for the daemon's rebuild says so (S431).
+		if m := d.runs.runs[rec.ID]; m != nil && m.engine != nil && m.engine.WaitsForHold() && d.runs.deps.Hold.Held() {
+			wait = engine.HoldReason
+		} else if m := d.runs.runs[rec.ID]; m != nil && m.engine != nil && m.engine.WaitsForLanding() && d.rebuildHoldsSlot(m.engine.ProjectPath()) {
+			// A landing that waits for the slot while the build holds it says so;
+			// one that waits behind another landing says nothing (S784).
+			wait = engine.LandBuildReason
+		}
 		unavailable := false
 		if m := d.runs.runs[rec.ID]; m != nil {
 			unavailable = m.engine == nil
@@ -2215,10 +3313,18 @@ func (d *Daemon) engineRuns(project string) []EngineRun {
 			c := rec.Checks[n-1]
 			lastCheck = &source.EngineCheck{Round: c.Round, Command: c.Command, OK: c.OK, Log: c.Log}
 		}
-		runs = append(runs, EngineRun{LastCheck: lastCheck, Lineup: rec.Lineup, VendorWait: vendorWait, StopAfter: rec.StopAfter, Findings: findings, Card: card, Question: question, Key: questionKey, Unavailable: unavailable, Error: failure, Activity: activity, Working: working, Tail: live.Text, TailTruncated: live.TailTruncated, UsageKnown: usageKnown || live.UsageKnown, LiveUsageKnown: live.UsageKnown, Tokens: tokens, CostUSD: cost, Roles: roles, Denials: denials, ID: rec.ID, Item: rec.Item, Branch: rec.Branch, Worktree: rec.Worktree, Merged: d.runs.merged[rec.ID], Landed: !rec.LandedAt.IsZero(), LandFixes: rec.LandFixes, Dismissed: !rec.DismissedAt.IsZero(), CleanupFailed: cleanupFailed(rec), Cleaned: rec.Cleaned(), WorktreeGone: rec.State == runrec.StateCommitted && !rec.Cleaned() && worktreeGone(rec), State: rec.State, ShapeRetry: shapeRetry, Wait: wait, ResumeWaiting: rec.State == runrec.StatePaused && rec.Resume != nil, Pending: pending, RelayRun: rec.RelayRun, CreatedAt: rec.CreatedAt, UpdatedAt: rec.UpdatedAt, WaitStartedAt: rec.WaitStartedAt})
+		runs = append(runs, EngineRun{ResumeQueuedAt: resumeQueuedAt, LastCheck: lastCheck, Lineup: rec.Lineup, VendorWait: vendorWait, StopAfter: rec.StopAfter, Findings: findings, Card: card, Question: question, Key: questionKey, Unavailable: unavailable, Error: failure, Activity: activity, Working: working, Tail: live.Text, TailTruncated: live.TailTruncated, UsageKnown: usageKnown || live.UsageKnown, LiveUsageKnown: live.UsageKnown, Tokens: tokens, CostUSD: cost, Roles: roles, Denials: denials, ID: rec.ID, Item: rec.Item, Parent: rec.Parent, Chain: rec.Chain, SliverIndex: rec.SliverIndex, SliverCount: rec.SliverCount, Branch: rec.Branch, Worktree: rec.Worktree, Merged: d.runs.merged[rec.ID], Landed: !rec.LandedAt.IsZero(), LandFixes: rec.LandFixes, Dismissed: !rec.DismissedAt.IsZero(), CleanupFailed: cleanupFailed(rec), Cleaned: rec.Cleaned(), WorktreeGone: rec.State == runrec.StateCommitted && !rec.Cleaned() && worktreeGone(rec), State: rec.State, ShapeRetry: shapeRetry, Wait: wait, ResumeWaiting: rec.State == runrec.StatePaused && rec.Resume != nil, Pending: pending, RelayRun: rec.RelayRun, Wave: rec.Wave, WaveName: rec.WaveName, CreatedAt: rec.CreatedAt, UpdatedAt: rec.UpdatedAt, WaitStartedAt: rec.WaitStartedAt})
+		if rec.Card != nil {
+			runs[len(runs)-1].HumanChecks = rec.Card.HumanChecks
+		}
 	}
-	return runs
+	return runs, err
 }
+
+// PausedNext is pausedNext for a caller outside the package, so a render
+// fixture of the CLI or the TUI takes its next: hint from the daemon's own rule
+// (S538, adj 651).
+func PausedNext(rec runrec.Record) string { return pausedNext(rec) }
 
 // pausedNext is the command that resumes a paused run, as ork status and
 // ork show print it.
@@ -2286,6 +3392,23 @@ type ShowReply struct {
 	Findings     []ShowFinding `json:"findings"`
 	LatestReport string        `json:"latest_report,omitempty"` // the pending role and round's newest report, else the newest report
 	Landed       bool          `json:"landed,omitempty"`        // proposed (S257): committed and landed on the base branch by ork
+	Grants       []string      `json:"grants,omitempty"`        // proposed (S346): the patterns ork retry --allow granted this run's implementer
+
+	ToolFeedback []ShowToolFeedback `json:"tool_feedback,omitempty"` // proposed (S389; adj 417): the kept entries, in report order
+}
+
+// ShowToolFeedback is one kept tool feedback entry with what came of filing it:
+// Filed is the new item's id, Asked the adj record id of its question and Error
+// why nothing was filed or asked. It has no evidence and no key.
+type ShowToolFeedback struct {
+	N        int    `json:"n"`
+	Role     string `json:"role"`
+	Tool     string `json:"tool"`
+	Kind     string `json:"kind"`
+	Proposal string `json:"proposal"`
+	Filed    string `json:"filed,omitempty"`
+	Asked    int    `json:"asked,omitempty"`
+	Error    string `json:"error,omitempty"`
 }
 
 // ShowCheck is one run of the project's checks, with the name of its log. It
@@ -2314,13 +3437,16 @@ type ShowPending struct {
 // ShowRole is one role attempt. Denied counts its denied commands and
 // DeniedFirst holds the first three.
 type ShowRole struct {
-	Role        string   `json:"role"`
-	Round       int      `json:"round"`
-	Attempt     int      `json:"attempt"`
-	Exit        string   `json:"exit,omitempty"`
-	Report      string   `json:"report,omitempty"`
-	Denied      int      `json:"denied,omitempty"`
-	DeniedFirst []string `json:"denied_first,omitempty"`
+	Role        string    `json:"role"`
+	Round       int       `json:"round"`
+	Attempt     int       `json:"attempt"`
+	Exit        string    `json:"exit,omitempty"`
+	Reason      string    `json:"reason,omitempty"`
+	EndedAt     time.Time `json:"ended_at,omitzero"` // zero while the round runs (S403, *proposed*)
+	Report      string    `json:"report,omitempty"`
+	ExitLog     string    `json:"exit_log,omitempty"` // the role's exit log (S1218, *proposed*)
+	Denied      int       `json:"denied,omitempty"`
+	DeniedFirst []string  `json:"denied_first,omitempty"`
 }
 
 // ShowFinding is an owner or later finding with its full text.
@@ -2381,7 +3507,8 @@ func (d *Daemon) unreadableCause(id string, err error) string {
 }
 
 // runReport reads only a file the stored record lists: a role report
-// (roles[].report) or a check log (checks[].log, S297). It does not wait for
+// (roles[].report), a role's exit log (roles[].exit_log, S1218) or a check
+// log (checks[].log, S297). It does not wait for
 // the run; every missing name or file is not_found, and so is a run with no
 // record. A record that cannot be read is an error that says so. The reader
 // applies its guards to the file (engine.ReadReport).
@@ -2392,7 +3519,7 @@ func (d *Daemon) runReport(p RunAction) (ReportReply, error) {
 	}
 	missing := &ipc.Error{Code: CodeNotFound, Message: "no report " + p.Name + " for run " + p.Run}
 	rec := run.Snapshot()
-	listed := slices.ContainsFunc(rec.Roles, func(r runrec.RoleRecord) bool { return r.Report == p.Name }) ||
+	listed := slices.ContainsFunc(rec.Roles, func(r runrec.RoleRecord) bool { return r.Report == p.Name || r.ExitLog == p.Name }) ||
 		slices.ContainsFunc(rec.Checks, func(c runrec.CheckRecord) bool { return c.Log == p.Name })
 	if p.Name == "" || !listed {
 		return ReportReply{}, missing
@@ -2409,14 +3536,15 @@ const maxShownDenials = 3
 
 // runShow answers what the stored record says of a run (run.show, S297,
 // *proposed*). Like run.report it reads the stored record and does not wait for
-// the run. It serves no file and writes nothing.
+// the run. It serves no file and writes nothing. Besides the record it reads
+// the run's live permission question, which is memory-only (S370).
 func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	run, err := d.openRun(p.Run)
 	if err != nil {
 		return ShowReply{}, err
 	}
 	rec := run.Snapshot()
-	reply := ShowReply{ID: rec.ID, Item: rec.Item, State: rec.State, Reason: rec.Reason, Landed: !rec.LandedAt.IsZero() && rec.State == runrec.StateCommitted, Roles: []ShowRole{}, Checks: []ShowCheck{}, Findings: []ShowFinding{}}
+	reply := ShowReply{ID: rec.ID, Item: rec.Item, State: rec.State, Reason: rec.Reason, Landed: !rec.LandedAt.IsZero() && rec.State == runrec.StateCommitted, Grants: rec.Grants, Roles: []ShowRole{}, Checks: []ShowCheck{}, Findings: []ShowFinding{}}
 	var pendingRole string
 	pendingRound := 0
 	if rec.State == runrec.StatePaused && rec.Pending != nil {
@@ -2425,7 +3553,17 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 		reply.Reason = pd.Reason
 		pendingRole, pendingRound = pd.Role, pd.Round
 	}
-	if rec.State == runrec.StatePaused {
+	// A live permission question is not in the record. It shows with the whole
+	// tool input, as ork status does (S370).
+	d.runs.mu.Lock()
+	permission := d.firstPermissionLocked(rec.ID)
+	d.runs.mu.Unlock()
+	if permission != nil {
+		ask := *permission.question
+		reply.Pending = &ShowPending{Ask: &ask, Kind: "permission", State: rec.State, Reason: ask.Reason}
+		reply.Next = "ork answer " + rec.ID + " allow|deny"
+	}
+	if rec.State == runrec.StatePaused && permission == nil {
 		reply.Next = pausedNext(rec) // as ork status, also for a record with no pending
 	}
 	if rec.State == runrec.StateStopped {
@@ -2436,7 +3574,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	for _, role := range rec.Roles {
 		key := fmt.Sprintf("%s\x00%d", role.Role, role.Round)
 		attempts[key]++
-		row := ShowRole{Role: role.Role, Round: role.Round, Attempt: attempts[key], Exit: role.Exit, Report: role.Report}
+		row := ShowRole{Role: role.Role, Round: role.Round, Attempt: attempts[key], Exit: role.Exit, Reason: role.Reason, EndedAt: role.EndedAt, Report: role.Report, ExitLog: role.ExitLog}
 		denials := roleDenials(role)
 		row.Denied = len(denials)
 		row.DeniedFirst = denials[:min(len(denials), maxShownDenials)]
@@ -2460,11 +3598,14 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	for i, f := range rec.Findings {
 		reply.Findings = append(reply.Findings, ShowFinding{Ask: f.Ask, N: i + 1, Kind: f.Kind, Title: f.Title, Text: f.Text, Answer: f.Answer, Filed: f.Filed})
 	}
+	for i, f := range rec.ToolFeedback {
+		reply.ToolFeedback = append(reply.ToolFeedback, ShowToolFeedback{N: i + 1, Role: f.Role, Tool: f.Tool, Kind: f.Kind, Proposal: f.Proposal, Filed: f.Filed, Asked: f.Asked, Error: f.FileError})
+	}
 	return reply, nil
 }
 
 // RenderReply is the answer of run.render: the render's name and its text,
-// plain text of at most 24 KiB.
+// plain text of at most 64 KiB.
 type RenderReply struct {
 	Name string `json:"name"`
 	Text string `json:"text"`
@@ -2473,7 +3614,7 @@ type RenderReply struct {
 // runRender reads one render of a run (run.render, S121, *proposed*). The
 // render must be one the run's card lists, and the engine's ReadRender applies
 // its guards to the file: a regular .txt file of the UI pass's renders
-// directory, not a link, as plain text of at most 24 KiB. Any run, name or file
+// directory, not a link, as plain text of at most 64 KiB. Any run, name or file
 // that fails is not_found, except a record that exists and cannot be read: that
 // is an error saying so (openRun). It does not wait for the run: it reads the
 // stored record and the file.
@@ -2534,4 +3675,328 @@ func (d *Daemon) endLedger(ctx context.Context, p RunAction) (LedgerEndReply, er
 		return LedgerEndReply{}, err
 	}
 	return LedgerEndReply{Run: p.Run}, nil
+}
+
+// usageRoleOrder is the role order `ork stats --usage` prints. Any other role
+// follows, in name order.
+var usageRoleOrder = []string{"implementer", "reviewer", "gate", "architect", "orchestrator", "ui", "ui-pass"}
+
+func usageRoleRank(role string) int {
+	if i := slices.Index(usageRoleOrder, role); i >= 0 {
+		return i
+	}
+	return len(usageRoleOrder)
+}
+
+func usageSeconds(role runrec.RoleRecord) int {
+	if role.StartedAt.IsZero() || role.EndedAt.IsZero() || role.EndedAt.Before(role.StartedAt) {
+		return 0
+	}
+	return int(role.EndedAt.Sub(role.StartedAt).Seconds())
+}
+
+func usageReviewRole(role string) bool {
+	switch role {
+	case engine.RoleReviewer, engine.RoleArchitect, engine.RoleUI, "ui-pass":
+		return true
+	default:
+		return false
+	}
+}
+
+// countUsageFindings counts fix, owner and later findings in one role report.
+// Implementer and orchestrator reports are not finding reports. A stored
+// Record.Findings entry is not counted here: the report is the source.
+// Use accepted-report rules, including the owner's --accept-shape choice.
+func countUsageFindings(role, report string) (fix, owner, later int) {
+	if strings.TrimSpace(report) == "" {
+		return 0, 0, 0
+	}
+	switch {
+	case role == engine.RoleGate:
+		t, err := engine.TriageGateAccepted(report)
+		if err != nil || t == nil {
+			return 0, 0, 0
+		}
+		return t.FixCount, len(t.Owner), len(t.Later)
+	case usageReviewRole(role):
+		t, err := engine.TriageAccepted(report)
+		if err != nil || t == nil {
+			return 0, 0, 0
+		}
+		return t.FixCount, len(t.Owner), len(t.Later)
+	default:
+		return 0, 0, 0
+	}
+}
+
+// usageFindingRole reports whether a role writes a finding report that
+// countUsageFindings reads: a reviewer, architect, UI pass or gate.
+func usageFindingRole(role string) bool {
+	return role == engine.RoleGate || usageReviewRole(role)
+}
+
+// findingReportText reads a stored finding report by the file name its record
+// holds, from the run directory (S1554). It returns "" when the record names no
+// report, the role writes no finding report, or the file cannot be read.
+func findingReportText(dir string, role runrec.RoleRecord) string {
+	if role.Report == "" || !usageFindingRole(role.Role) {
+		return ""
+	}
+	text, err := engine.ReadReport(dir, role.Report)
+	if err != nil {
+		return ""
+	}
+	return text
+}
+
+// usageEmptyFix reports a run that reached round 2 with no fix finding in any
+// round-1 finding report. A round-1 report that cannot be read leaves the run
+// uncounted (S1554).
+func usageEmptyFix(dir string, rec runrec.Record) bool {
+	if rec.Round < 2 {
+		return false
+	}
+	for _, role := range rec.Roles {
+		if role.Round != 1 || role.Report == "" || !usageFindingRole(role.Role) {
+			continue
+		}
+		text, err := engine.ReadReport(dir, role.Report)
+		if err != nil {
+			return false
+		}
+		fix, _, _ := countUsageFindings(role.Role, text)
+		if fix > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+type usageKey struct{ role, vendor, model string }
+
+type usageAcc struct {
+	steps, tokens, seconds int
+	cost                   float64
+	known                  bool
+}
+
+type exitKey struct{ role, vendor, class string }
+
+type findingAcc struct{ fix, owner, later int }
+
+func usageCostValue(known bool, cost float64) *float64 {
+	if !known {
+		return nil
+	}
+	v := cost
+	return &v
+}
+
+// statsUsage folds the project's stored run records into usage totals (S386,
+// *proposed*). ork keeps only the latest finished runs, so the read covers the
+// runs still on disk. Tokens and cost are each round's own, not the vendor
+// session total. The reply carries no report or record text. It also counts
+// sliver chains and reads the spec checks from slicer's ledger (S1587).
+func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, error) {
+	var since time.Time
+	if p.Since != "" {
+		t, err := time.Parse("2006-01-02", p.Since)
+		if err != nil {
+			return UsageResult{}, badParams(fmt.Errorf("since %q is not a YYYY-MM-DD date", p.Since))
+		}
+		since = t
+	}
+	stored, err := d.runs.deps.Store.List()
+	if err != nil {
+		return UsageResult{}, err
+	}
+	rows := map[usageKey]*usageAcc{}
+	exits := map[exitKey]int{}
+	rounds := map[int]int{}
+	findings := map[string]*findingAcc{}
+	var runCount, empty int
+	var earliest time.Time
+	var chains UsageChains
+	var midCost float64
+	var midKnown, midUnknown bool
+	chainIDs := map[string]bool{}
+	for _, r := range stored {
+		rec := r.Snapshot()
+		if p.Project != "" && rec.Project != p.Project {
+			continue
+		}
+		if !since.IsZero() && rec.CreatedAt.Before(since) {
+			continue
+		}
+		runCount++
+		rounds[rec.Round]++
+		dir := r.Dir()
+		if usageEmptyFix(dir, rec) {
+			empty++
+		}
+		if earliest.IsZero() || rec.CreatedAt.Before(earliest) {
+			earliest = rec.CreatedAt
+		}
+		mid := false
+		if rec.Chain != "" {
+			chains.Slivers++
+			chainIDs[rec.Chain] = true
+			if mid = rec.SliverIndex < rec.SliverCount; mid {
+				chains.MidSlivers++
+			}
+		}
+		for _, role := range rec.Roles {
+			// "ork" is the vendor of a gate ork passed in code: no model call.
+			if mid && usageFindingRole(role.Role) && role.Vendor != "ork" {
+				chains.MidSteps++
+				chains.MidTokens += role.Tokens
+				if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+					midKnown = true
+					midCost += role.CostUSD
+				} else {
+					midUnknown = true
+				}
+			}
+			key := usageKey{role.Role, role.Vendor, role.Model}
+			acc := rows[key]
+			if acc == nil {
+				acc = &usageAcc{}
+				rows[key] = acc
+			}
+			acc.steps++
+			acc.tokens += role.Tokens
+			acc.seconds += usageSeconds(role)
+			if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+				acc.known = true
+				acc.cost += role.CostUSD
+			}
+			if role.Exit != "" && role.Exit != string(engine.ExitOK) {
+				exits[exitKey{role.Role, role.Vendor, role.Exit}]++
+			}
+			fix, owner, later := countUsageFindings(role.Role, findingReportText(dir, role))
+			if fix+owner+later == 0 {
+				continue
+			}
+			f := findings[role.Role]
+			if f == nil {
+				f = &findingAcc{}
+				findings[role.Role] = f
+			}
+			f.fix += fix
+			f.owner += owner
+			f.later += later
+		}
+	}
+	res := UsageResult{
+		Project:        p.Project,
+		Since:          p.Since,
+		Runs:           runCount,
+		Rows:           make([]UsageRow, 0, len(rows)),
+		Exits:          make([]UsageExit, 0, len(exits)),
+		Rounds:         make([]UsageRounds, 0, len(rounds)),
+		EmptyFixRounds: empty,
+		Findings:       make([]UsageFinding, 0, len(findings)),
+		Outside:        []UsageOutside{},
+	}
+	chains.Chains = len(chainIDs)
+	chains.MidCostUSD = usageCostValue(midKnown, midCost)
+	chains.MidCostKnown = !midUnknown
+	res.Chains = chains
+	// The spec check runs outside a run, so only slicer's ledger has it. A
+	// failed read is named in the reply and changes no other number (S1587).
+	from := p.Since
+	if from == "" && !earliest.IsZero() {
+		from = earliest.UTC().Format("2006-01-02")
+	}
+	if p.Project != "" && from != "" {
+		file, err := d.loadRegistry()
+		if err != nil {
+			res.OutsideError = err.Error()
+		} else if project, ok := find(file, p.Project); ok {
+			res.OutsideSince = from
+			stats, err := d.runs.deps.Slicer.RelayStatsPerRun(ctx, project.Path, from)
+			if err != nil {
+				res.OutsideError = err.Error()
+			} else {
+				row := UsageOutside{Role: engine.RoleSpecCheck}
+				for _, run := range stats.PerRun {
+					// The ledger role of the spec check on contract v12 and v13.
+					if seconds, ok := run.RoleSeconds[engine.RoleSpecCheck]; ok {
+						row.Runs++
+						row.Seconds += seconds
+					}
+				}
+				if row.Runs > 0 {
+					res.Outside = append(res.Outside, row)
+				}
+			}
+		}
+	}
+	rowKeys := make([]usageKey, 0, len(rows))
+	for key := range rows {
+		rowKeys = append(rowKeys, key)
+	}
+	slices.SortFunc(rowKeys, func(a, b usageKey) int {
+		if c := usageRoleRank(a.role) - usageRoleRank(b.role); c != 0 {
+			return c
+		}
+		if a.role != b.role {
+			return strings.Compare(a.role, b.role)
+		}
+		if a.vendor != b.vendor {
+			return strings.Compare(a.vendor, b.vendor)
+		}
+		return strings.Compare(a.model, b.model)
+	})
+	for _, key := range rowKeys {
+		acc := rows[key]
+		res.Rows = append(res.Rows, UsageRow{
+			Role: key.role, Vendor: key.vendor, Model: key.model,
+			Steps: acc.steps, Tokens: acc.tokens, Seconds: acc.seconds,
+			CostUSD: usageCostValue(acc.known, acc.cost),
+		})
+	}
+	exitKeys := make([]exitKey, 0, len(exits))
+	for key := range exits {
+		exitKeys = append(exitKeys, key)
+	}
+	slices.SortFunc(exitKeys, func(a, b exitKey) int {
+		if c := usageRoleRank(a.role) - usageRoleRank(b.role); c != 0 {
+			return c
+		}
+		if a.role != b.role {
+			return strings.Compare(a.role, b.role)
+		}
+		if a.vendor != b.vendor {
+			return strings.Compare(a.vendor, b.vendor)
+		}
+		return strings.Compare(a.class, b.class)
+	})
+	for _, key := range exitKeys {
+		res.Exits = append(res.Exits, UsageExit{Role: key.role, Vendor: key.vendor, Class: key.class, Count: exits[key]})
+	}
+	roundKeys := make([]int, 0, len(rounds))
+	for n := range rounds {
+		roundKeys = append(roundKeys, n)
+	}
+	slices.Sort(roundKeys)
+	for _, n := range roundKeys {
+		res.Rounds = append(res.Rounds, UsageRounds{Rounds: n, Runs: rounds[n]})
+	}
+	findKeys := make([]string, 0, len(findings))
+	for role := range findings {
+		findKeys = append(findKeys, role)
+	}
+	slices.SortFunc(findKeys, func(a, b string) int {
+		if c := usageRoleRank(a) - usageRoleRank(b); c != 0 {
+			return c
+		}
+		return strings.Compare(a, b)
+	})
+	for _, role := range findKeys {
+		f := findings[role]
+		res.Findings = append(res.Findings, UsageFinding{Role: role, Fix: f.fix, Owner: f.owner, Later: f.later})
+	}
+	return res, nil
 }

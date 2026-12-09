@@ -1,0 +1,39 @@
+{
+  "id": "S1163",
+  "title": "name the Python reference checkout as a read-only reference in the spec-check brief when a slice cites ../slicer files, or say the role must not open them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S08, project slicer-go, item S08:\n\nname the Python reference checkout as a read-only reference in the spec-check brief when a slice cites ../slicer files, or say the role must not open them\n\nEvidence: S08 cites ../slicer/ARCHITECTURE.md and Python store.py:333. The brief's workspace limit forbids reads outside the worktree, so the cited Python files and the source of the \"configured timeout\" were not checked against the reference. I found no lock-timeout field in Go's Config (internal/config/config.go:42-82)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

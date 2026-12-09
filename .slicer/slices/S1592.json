@@ -1,0 +1,39 @@
+{
+  "id": "S1592",
+  "title": "do not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-123517-c4f39c23, project ork, item S1530:\n\ndo not list the combined vet, test and gofmt command as an allowed form in the implementer brief, or allow it without an approval prompt\n\nEvidence: the brief lists it; the call was denied with \"Quoted text in this command can't be checked before it runs\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

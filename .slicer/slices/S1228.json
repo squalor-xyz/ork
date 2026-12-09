@@ -1,0 +1,39 @@
+{
+  "id": "S1228",
+  "title": "add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1208, project ork, item S1208:\n\nadd an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec\n\nEvidence: the Python one-liner checking the S1208 series colors was denied (no approval surface), so I checked the contrast and hue by hand: all eight proposed colors pass 3:1 against #18242d and fall within 12 degrees of the teal or gold hue"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

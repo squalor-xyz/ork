@@ -1,0 +1,67 @@
+$ ork spec draft ork S1
+Spec draft of S1 (nothing is written until you answer y):
+
+== Why ==
+Current:
+  The old why.
+New:
+  A new why.
+Run: slicer edit S1 --section Why --text 'A new why.' --render
+Apply Why? [y/N] y
+Applied Why (uncommitted)
+
+== Files ==
+Current:
+  - a.go
+New:
+  - b.go
+Problem: b.go is not in the checkout
+Files has a problem and cannot be applied.
+
+== Failing tests ==
+unchanged
+
+== Implement ==
+Current:
+  1. Old.
+New:
+  1. New.
+Run: slicer edit S1 --section Implement --text '1. New.' --render
+Apply Implement? [y/N] n
+Skipped Implement
+
+== Check ==
+Current:
+  - go test
+New:
+  - go test ./...
+Run: slicer edit S1 --section Check --text '- go test ./...' --render
+Apply Check? [y/N] y
+Applied Check (uncommitted)
+
+Owner needed:
+  Question: Which store?
+
+2 of 5 sections applied
+
+$ ork spec draft ork S1 --answer 'cache.store=memory'
+filed in adj: cache.store (adj 42)
+already decided in adj: cli.flag (adj 77); not changed
+Spec draft of S1 (nothing is written until you answer y):
+
+== Why ==
+Current:
+  The old why.
+New:
+  The store is memory (adj 42).
+Run: slicer edit S1 --section Why --text 'The store is memory (adj 42).' --render
+Apply Why? [y/N] n
+Skipped Why
+
+== Files ==
+unchanged
+
+0 of 2 sections applied
+
+$ ork spec draft ork S1 (exit 1)
+ork: spec draft needs a terminal to approve each section; run it in one, or use --apply to write every section that can be applied, or --json to print the draft and apply nothing

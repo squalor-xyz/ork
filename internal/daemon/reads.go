@@ -18,8 +18,9 @@ var allParts = []source.Part{source.Items, source.Deps, source.Goals, source.Run
 
 // snapshotOf reads a project's parts from the cache (dash.cache). A part with
 // no value yet is read now, one call for each part however many clients ask;
-// the others are answered from the cache. Parts the project does not have are
-// empty, with no error.
+// the others are answered from the cache. With no TUI attached, a part whose
+// last read started an interval ago or more is also read again first (S1237,
+// adj 1017). Parts the project does not have are empty, with no error.
 func (d *Daemon) snapshotOf(ctx context.Context, p registry.Project) source.Snapshot {
 	s := source.Snapshot{Project: p}
 	calls := []func(){
@@ -39,7 +40,20 @@ func (d *Daemon) snapshotOf(ctx context.Context, p registry.Project) source.Snap
 		}()
 	}
 	wg.Wait()
-	s.EngineRuns = d.engineRuns(p.Name)
+	runs, err := d.engineRunsRead(p.Name)
+	s.EngineRuns = runs
+	if err != nil {
+		s.EngineRunsError = err.Error()
+	}
+	for i := range s.EngineRuns {
+		for _, item := range s.Items.Value {
+			if item.ID == s.EngineRuns[i].Item {
+				s.EngineRuns[i].ReleaseTarget = item.Fields.Target()
+				s.EngineRuns[i].PlannedWave = item.Fields.Wave
+				break
+			}
+		}
+	}
 	return s
 }
 
@@ -63,7 +77,30 @@ func (d *Daemon) waveSuggest(ctx context.Context, p WaveSuggestParams) (*slicerc
 	if err != nil {
 		return nil, err
 	}
-	return SuggestWithEngineRule(ctx, d.runs.deps.Slicer, project.Path, plan), nil
+	plan = SuggestWithEngineRule(ctx, d.runs.deps.Slicer, project.Path, plan)
+	items, listErr := d.runs.deps.Slicer.List(ctx, project.Path)
+	if listErr != nil {
+		if p.Next {
+			return nil, listErr
+		}
+		return plan, nil
+	}
+	plan = AnnotatePlan(plan, items)
+	if p.Next {
+		f, err := d.loadRegistry()
+		if err != nil {
+			return nil, err
+		}
+		cap := f.GlobalCap
+		if cap == 0 {
+			cap = defaultGlobalCap
+		}
+		if project.Cap != 0 && project.Cap < cap {
+			cap = project.Cap
+		}
+		plan = NextWave(items, plan, cap, p.ReleaseTarget, p.Wave)
+	}
+	return plan, nil
 }
 
 // waveOverlap reads the paths that the given items share. Slicer computes the

@@ -1,0 +1,39 @@
+{
+  "id": "S1269",
+  "title": "in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-032824-aaf587ad, project slicer-go, item S15:\n\nin the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check\n\nEvidence: a Grep with glob *.md over the worktree returned .slicer/render/slices/*.md lines"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

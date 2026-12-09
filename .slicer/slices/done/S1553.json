@@ -1,0 +1,43 @@
+{
+  "id": "S1553",
+  "title": "Stop spending an implementer round on a missing changelog entry",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "Not in this slice: ork writing the entry itself (a stub or the spec's own changelog text), and moving the gate's changelog check earlier.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Two runs since Dec 1 spent a whole fix round on a missing changelog entry. ork checks the entry at the gate (S332, adj 404 `gate.changelog-entry`): `gate` in `internal/engine/states.go` writes `changelog-entry-ROUND.md` and calls `bumpRound` when `landed-changed/ITEM.md` is missing. That check runs after the round check, the review and the slice checks, so the next round reruns all of them for one file.\n\nThe implementer brief never names the entry. `firstRoundBody` (`internal/engine/firstround.go`) says only to start the slice, and the fix-round body says only the round number. The entry path and command are known before the implementer starts: `changelogEntry` (`internal/engine/changelog.go`) reads them from `slicer config`.\n\nOf the two ways in the Goal, this slice takes the brief: when the project uses entry files and the entry is missing, the implementer brief names the path and the exact `slicer changelog add` command. An entry written by ork would land text that no role wrote or reviewed, and the spec's own changelog step already gives the implementer the text. The gate check of S332 stays as the backstop."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/states.go` (`implement`: the Changelog entry section)\n- `internal/engine/changelog.go` (`changelogSection` (new))\n- `internal/engine/changelog_test.go`\n- `docs/design.md` (the S332 gate changelog paragraph)\n- `landed-changed/S1553.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/engine/changelog_test.go` (with `entryHarness` and `entryFolderOn`):\n  - `TestImplementerBriefNamesTheMissingChangelogEntry`: with the folder on and no `landed-changed/S04.md`, the round-1 implementer brief has a `## Changelog entry` section that names `landed-changed/S04.md` and `slicer changelog add S04 --text '...'`, says to run it before handing off, and says a missing entry costs a fix round at the gate.\n  - `TestImplementerBriefOmitsTheChangelogEntryWhenItExists`: with the entry file present, no implementer brief has the section.\n  - `TestImplementerBriefOmitsTheChangelogEntryWhenTheFolderIsOff`: with `changelog_path` empty, no brief has the section.\n  - `TestImplementerBriefChangelogConfigReadFailureIsSilent`: a failed `slicer config` read leaves the brief without the section and does not pause in `implement`; the gate check still pauses as `TestGateChangelogConfigReadFailurePauses` expects.\n  - `TestFixRoundBriefNamesTheMissingChangelogEntry`: in a fix round (after a reviewer fix finding) with the entry still missing, the round-2 implementer brief has the section too."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n\n2. `internal/engine/changelog.go`: add `func (e *Engine) changelogSection(ctx context.Context, rec runrec.Record) *BriefSection`. It calls `changelogEntry`. It returns nil when the call fails, when the folder is off, or when a regular file is at the entry path in `rec.Worktree`. Otherwise it returns a section titled `Changelog entry` with this body (ENTRY, DIR and ITEM filled in):\n\n   \"This project keeps one changelog entry per slice in DIR/ (adj 404), and ENTRY is not written yet. Before you hand off, write it with `slicer changelog add ITEM --text '...'`, using the text the spec's changelog step gives. Quote the text with single quotes, never double quotes, and put no apostrophe in it. Do not edit CHANGELOG.md. ork checks the entry before the gate; a missing entry costs a whole fix round.\"\n\n3. `internal/engine/states.go`, `implement`: after `r.sections` is built for a first round or a fix round (not for split parts), append `changelogSection` when it is not nil. The gate's `changelog-entry-N.md` text stays as `TestGateFailsWithoutTheChangelogEntryWhenTheProjectUsesTheFolder` expects.\n\n4. `docs/design.md`: in the S332 paragraph that begins \"*Proposed* (S332; adj 404, `gate.changelog-entry`, under adj 280)\", change its last line (\"files` section, so it is never flagged there.\") to add a sentence after it: *proposed* (S1553): while the entry is missing, each implementer brief of a first or fix round has a Changelog entry section that names the path and the `slicer changelog add` command (`Engine.changelogSection`), and a failed config read leaves the section out. Change existing lines only (`TestDocsInsertionsKeepParagraphsApart`).\n\n5. Changelog: `slicer changelog add S1553 --text 'The implementer brief names a missing changelog entry and its slicer changelog add command, so a forgotten entry no longer costs a fix round at the gate (S1553).'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- When the project keeps changelog entry files and the slice's entry is missing, the implementer brief of the first round and of each fix round has a Changelog entry section with the entry path and the slicer changelog add command for the item, to run before handing off.\n- With the entry present, the folder off, or a failed config read, the brief has no such section and the run does not pause in implement.\n- The gate's changelog check (S332) is unchanged.\n- docs/design.md describes the section as proposed with S1553.\n\nCommands:\n- `go test -count=1 -run 'Changelog' ./internal/engine` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Two runs since Dec 1 spent a whole fix round because the changelog entry was missing at the gate (`changelog-entry-1.md`, `internal/engine/states.go` `gate`). Tell the implementer in its brief to run `slicer changelog add` before it hands off, or have ork write a stub entry when the slice names one. Owner approved the filing on 2026-12-07."
+    }
+  ],
+  "notes": []
+}

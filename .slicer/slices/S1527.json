@@ -1,0 +1,39 @@
+{
+  "id": "S1527",
+  "title": "allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-191702-a540c5c9, project ork, item S1500:\n\nallow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief\n\nEvidence: S1500 round 1, the command was denied with \"Quoted text in this command can't be checked before it runs\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

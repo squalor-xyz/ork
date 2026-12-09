@@ -1,0 +1,39 @@
+{
+  "id": "S996",
+  "title": "in claude reviewer and gate briefs, mark an implementer-runnable Check command that the read-only sandbox denies",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-181030-018c124d, project slicer, item s473:\n\nallow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied\n\nEvidence: `python3 -m unittest discover -s tests -t tests -k '*UnspecifiedWarning*'` was denied with \"This command requires approval\", though the brief lists it as runnable\n\nSpec check 2026-12-04: `checkCommandSections` (`internal/engine/brief.go`) sorts the slice's Check lines by the implementer's allowlist (S406, adj 454) and gives the reviewer and the gate the same groups. A claude or claude-local reviewer or gate runs on `LocalReadOnlyAllowlist` (`internal/daemon/runner.go`, `claudeRunner.Run`), which has no python entry. So in the slicer project (implementer list with `Bash(python3 -m unittest*)`, per `ork projects show slicer`), the reviewer brief listed `python3 -m unittest discover ...` as implementer-runnable, the reviewer ran it and was denied.\n\nOptions:\n- A (recommended, specced here): in the reviewer and gate briefs of a claude or claude-local vendor, an implementer-runnable command that `LocalReadOnlyAllowlist(in.Worktree)` does not admit (judged with `checkCommandRunnable`) gets a fixed suffix saying the read-only sandbox denies it, so the role does not run it and judges it from the implementer's report and the checks ork runs. Groups and order are unchanged.\n- B: add python3 -m unittest (or each project's check command) to the read-only allowlist. That widens a decided read-only list and needs an owner adj decision, so it is not specced.\n\nCodex and grok reviewers have their own sandboxes, so they get no suffix."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:928-987` (`checkCommandSections`)\n- `internal/engine/brief.go:1699-1736` (`checkCommandRunnable`; reuse)\n- `internal/engine/perm.go:22-67` (`LocalReadOnlyAllowlist`; read only)\n- `internal/daemon/runner.go:32-199` (`claudeRunner.Run`, the read-only allowlist of a claude role; read only)\n- `internal/engine/brief_test.go:1578-1599` (`TestGateBriefQuotesARunPatternWithAPipe`; the pattern to copy)\n- `internal/engine/reviewerdenied_test.go` (new)\n- `docs/design.md:2440-2470` (the S309, S406 paragraph on the three Check groups)\n- `landed-changed/S996.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestReviewerBriefMarksImplementerCommandsItsSandboxDenies` (`internal/engine/reviewerdenied_test.go`, new). `baseBrief()`, `Allow` = `Bash(go vet*)`, `Bash(python3 -m unittest*)`, Check body with the two lines `go vet ./...` and `python3 -m unittest discover -s tests` (each backticked), built as `TestGateBriefQuotesARunPatternWithAPipe` builds its slice JSON:\n  1. Role reviewer, vendor `claude`, `ReadOnly` true: the Implementer-runnable group holds `- go vet ./...\\n` with no suffix and `- python3 -m unittest discover -s tests` followed by the suffix of Implement step 2.\n  2. Role gate, vendor `claude-local`: the same.\n  3. Role reviewer, vendor `codex`: both lines have no suffix.\n  4. Role spec check, vendor `claude`: no suffix.\n  Fails now: no line has a suffix.\n- Existing check-group tests (`TestCheckSectionsSplitThreeWays`, `TestGateBriefQuotesARunPatternWithAPipe`) keep passing: their go commands are admitted by the read-only list."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the test (Failing tests); see it fail.\n\n2. `internal/engine/brief.go`, `checkCommandSections`: when `in.Role` is `RoleReviewer` or `RoleGate` and `in.Vendor` is `claude` or `claude-local`, for each command in the runnable group judge it with `checkCommandRunnable(command, in.Worktree, LocalReadOnlyAllowlist(in.Worktree))`, on the same text the group lists (after `quoteRunPipe` and before the renders rewrite). When it is not admitted, list it as `- COMMAND (denied in your read-only sandbox: do not run it; judge it from the implementer's report and the checks ork runs)`. Add a comment naming S996. Other roles, vendors and groups are unchanged.\n\n3. `docs/design.md`, the S309, S406 paragraph: after the sentence `A line goes to the first group that fits.` add `*Proposed (S996):* in a claude or claude-local reviewer or gate brief, an implementer-runnable command that the read-only allowlist does not admit is marked as denied in the role's sandbox.` Keep the paragraph's indent and width.\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S996 --text 'Reviewer and gate briefs mark an implementer-runnable Check command that their read-only sandbox denies.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: in a claude or claude-local reviewer or gate brief, each implementer-runnable Check command the read-only allowlist does not admit carries the denied suffix; admitted commands carry none.\n- Acceptance: codex and grok reviewers, the spec check and the implementer get no suffix; the groups and their order are unchanged; no allowlist changes.\n- Acceptance: the design doc says so; the test needs no vendor CLI on PATH.\n\n- `go test -run \"TestReviewerBriefMarksImplementerCommandsItsSandboxDenies|TestCheckSectionsSplitThreeWays|TestGateBriefQuotesARunPatternWithAPipe\" ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1494",
+  "title": "in the \"Proposed text cites decided\" check, ignore a record cited only inside a double-quoted example introduced by \"such as\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1219, project ork, item S1219:\n\nin the \"Proposed text cites decided\" check, ignore a record cited only inside a double-quoted example introduced by \"such as\"\n\nEvidence: the S1219 brief flagged adj 752, which Implement step 2 cites only in the example \"(*proposed*, S733, adj 752)\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

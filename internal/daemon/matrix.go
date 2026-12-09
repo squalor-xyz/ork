@@ -4,14 +4,85 @@ package daemon
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
+
+// MatrixApplyParams passes slicer's change set through without interpreting
+// its operations. Slicer owns validation and the atomic write.
+type MatrixApplyParams struct {
+	Project string          `json:"project"`
+	Set     json.RawMessage `json:"set"`
+	DryRun  bool            `json:"dry_run,omitempty"`
+}
+
+// MatrixApplyResult preserves slicer's result and adds adapter warnings.
+type MatrixApplyResult struct {
+	Slicer   json.RawMessage `json:"slicer"`
+	Warnings []string        `json:"warnings"`
+}
+
+func (d *Daemon) matrixApply(ctx context.Context, p MatrixApplyParams) (*MatrixApplyResult, error) {
+	if p.Project == "" {
+		return nil, badParams(errors.New("matrix.apply needs a project"))
+	}
+	var set map[string]json.RawMessage
+	if err := json.Unmarshal(p.Set, &set); err != nil || set == nil {
+		return nil, badParams(errors.New("matrix.apply set must be a JSON object"))
+	}
+	_, ops := set["ops"]
+	_, replace := set["replace"]
+	if ops == replace {
+		return nil, badParams(errors.New("matrix.apply set needs exactly one of ops and replace"))
+	}
+	project, err := d.registered(p.Project)
+	if err != nil {
+		return nil, err
+	}
+	raw, err := d.runDeps(project).Slicer.RelayRolesApply(ctx, runrec.Writer{}, project.Path, p.Set, p.DryRun)
+	if err != nil {
+		var exit *clirun.ExitError
+		if errors.As(err, &exit) && exit.Tool == nil && exit.Result.ExitCode == 2 &&
+			strings.Contains(string(exit.Result.Stderr), "invalid choice: 'apply'") {
+			return nil, &ipc.Error{Code: "slicer_too_old", Message: "slicer relay-roles apply is not available in this slicer; upgrade slicer (ork doctor --upgrade)"}
+		}
+		return nil, err
+	}
+	var result struct {
+		Rows  []slicercli.Row `json:"rows"`
+		Steps []struct {
+			Op      string `json:"op"`
+			ID      string `json:"id"`
+			Changed bool   `json:"changed"`
+		} `json:"steps"`
+	}
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return nil, err
+	}
+	changed := map[string]bool{}
+	for _, step := range result.Steps {
+		if (step.Op == "add" || step.Op == "set") && step.Changed {
+			changed[step.ID] = true
+		}
+	}
+	out := &MatrixApplyResult{Slicer: raw, Warnings: []string{}}
+	for _, row := range result.Rows {
+		if changed[row.ID] && matrixAdapters[strings.ToLower(row.Agent)] == "" {
+			out.Warnings = append(out.Warnings, fmt.Sprintf("%s: agent %q has no ork adapter: a plan skips this row", row.ID, row.Agent))
+		}
+	}
+	return out, nil
+}
 
 // RolesMatrixParams selects the project whose role matrix roles.matrix reads.
 type RolesMatrixParams struct {
@@ -53,21 +124,28 @@ func (d *Daemon) rolesMatrix(ctx context.Context, p RolesMatrixParams) (*RolesMa
 	if err != nil {
 		return nil, err
 	}
-	uiRow, specRows := slicercli.UIPassRowID(m.Rules), specCheckRowSet(project, m.Rules)
-	implPerm, permErr := engine.ResolvePermission(project, engine.RoleImplementer)
-	implReadOnly := permErr != nil || implPerm.ReadOnly
-	out := &RolesMatrixResult{Markdown: m.Markdown, Rows: []MatrixRow{}, Rules: m.Rules}
-	if out.Rules == nil {
-		out.Rules = []slicercli.Rule{}
-	}
+	rows, rules := matrixRows(project, m)
+	return &RolesMatrixResult{Markdown: m.Markdown, Rows: rows, Rules: rules}, nil
+}
+
+// matrixRows is ork's reading of the matrix m of project: each row with what
+// ork does with it, and the rules. Neither is nil.
+func matrixRows(project registry.Project, m *slicercli.Matrix) ([]MatrixRow, []slicercli.Rule) {
+	uiRows, specRows := uiPassRowSet(project, m.Rules), specCheckRowSet(project, m.Rules)
+	fixRows := slicercli.GateFixRowIDs(m.Rules)
+	rows := []MatrixRow{}
 	for _, row := range m.Rows {
-		out.Rows = append(out.Rows, MatrixRow{
+		rows = append(rows, MatrixRow{
 			ID: row.ID, Role: row.Role, Agent: row.Agent,
 			Vendor: row.Vendor, Model: row.Model, Reasoning: row.Reasoning, Note: row.Note,
-			Use: matrixUse(row, uiRow, specRows, implReadOnly),
+			Use: matrixUse(row, uiRows, specRows, fixRows),
 		})
 	}
-	return out, nil
+	rules := m.Rules
+	if rules == nil {
+		rules = []slicercli.Rule{}
+	}
+	return rows, rules
 }
 
 // MatrixEditParams is one edit of the project's role matrix (S173,
@@ -172,38 +250,35 @@ func quoteWord(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
-// matrixUse is what ork does with a row. The gate follows the reviewer's
-// lineup (S83), ork is the orchestrator, and a row maps to an engine adapter
-// by its agent (adj 155). The UI pass row and the Spec check row are
-// reviewer rows that a rule names; they use the same adapters.
-//
-// implementerReadOnly is whether the project gives the implementer a read-only
-// permission; a grok row of the implementer is skipped unless it does (S268,
-// *proposed*).
-func matrixUse(row slicercli.Row, uiRow string, specRows []string, implementerReadOnly bool) string {
+// matrixUse is what ork does with a row. ork is the orchestrator, and a row
+// maps to an engine adapter by its agent (adj 155). A Gate row uses the same
+// adapter words as the implementer, the reviewer and the architect (adj 811).
+// The UI pass row and the Spec check row are
+// reviewer rows named by project settings or rules; they use the same adapters. A grok row of
+// the implementer is used as grok: it runs a write role (S305, adj 373). The
+// Fix-round gate row is a Gate row named by a rule (adj 1052, adj 1062).
+func matrixUse(row slicercli.Row, uiRows, specRows, fixRows []string) string {
 	switch row.Role {
-	case engine.RoleGate:
-		return "not used: the gate runs the reviewer's lineup"
 	case "orchestrator":
 		return "not run by ork"
-	case engine.RoleImplementer, engine.RoleReviewer, engine.RoleArchitect:
+	case engine.RoleImplementer, engine.RoleReviewer, engine.RoleArchitect, engine.RoleGate:
 	default:
 		return "not used: ork has no role " + row.Role
 	}
 	use := "skipped: no adapter for " + row.Agent
 	if adapter := matrixAdapters[strings.ToLower(row.Agent)]; adapter != "" {
 		use = "used as " + adapter
-		if row.Role == engine.RoleImplementer && !implementerReadOnly && isGrokVendor(adapter) {
-			use = "skipped: " + grokNoWrite
-		} else if reason := launcherMissing(adapter); reason != "" {
+		if reason := launcherMissing(adapter); reason != "" {
 			use = reason
 		}
 	}
 	switch {
-	case uiRow != "" && row.ID == uiRow:
-		return "UI pass row, " + use
-	case slices.Contains(specRows, row.ID):
+	case row.Role == engine.RoleReviewer && slices.Contains(specRows, row.ID):
 		return "Spec check row, " + use
+	case row.ID != "" && slices.Contains(uiRows, row.ID):
+		return "UI pass row, " + use
+	case row.Role == engine.RoleGate && slices.Contains(fixRows, row.ID):
+		return "Fix-round gate row, " + use
 	}
 	return use
 }

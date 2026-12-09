@@ -1,0 +1,39 @@
+{
+  "id": "S1506",
+  "title": "Spec-check churn on the relay report from the slicer relay-run ledger",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Adj 1034 (`ui.dashboard-metrics`, decided: cap-burndown, landing-rate and spec-churn) adds spec-check churn. Jon has watched spec checks re-run on the same slices. Neither page shows it: spec-check rounds are not ork run-record roles (the `dash_step` roles are implementer, gate, reviewer, ui and architect), and the relay report reads slicer's per-run stats, which give no spec-check counts.\n\nSlicer's relay-run ledger has the data. `slicer relay-run list --json --lean` returns each spec-check run as a run whose steps are all `spec-check` (the shape of `isSpecCheckRun`, `internal/tui/relayboard.go`), with `items`, `begun_at` and `outcome`. On 2026-12-07 the ork ledger had 1,015 such runs out of 1,730. Of the slices they checked, 399 were checked once, 175 twice, 49 three times and 27 four or more times.\n\n*Proposed* definition (this slice; adj 1034 decided the metric, not its form):\n- a spec check is a spec-check-only ledger run;\n- it is a first check for a slice the first time the slice appears in such a run;\n- every later run that names the slice is a re-check.\n\nChurn is re-checks per day, and the slices checked most often.\n\nNot in this slice: why a check repeated (owner answers, spec edits), and the all-projects page. The data is per project and comes from slicer, which the all-projects builder does not call (adj 925)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/specchurn.go` (new: `AddSpecChurn`)\n- `internal/relayreport/specchurn_test.go` (new)\n- `internal/relayreport/report.go` (`renderPage`: the chart and the table)\n- `internal/relayreport/report.html` (a new Spec checks section after Most fix rounds)\n- `internal/relayreport/report_test.go`\n- `internal/cli/statsreport.go` (`buildReport`: `client.RelayRuns` and `AddSpecChurn`)\n- `internal/daemon/report.go` (the daemon's report build: the same)\n- `internal/cli/statsreport_test.go`\n- `docs/guide.md` (the relay report rows paragraph)\n- `landed-changed/S1506.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/relayreport/specchurn_test.go`:\n  - `TestSpecChurnRows`: ledger runs, in begin order:\n    - spec-check on S1 (12-05, pass);\n    - spec-check on S1 and S2 (12-06, fail);\n    - a relay run on S1 with an implementer step (12-06), not a spec check;\n    - spec-check on S1 (12-07, pass).\n\n    `AddSpecChurn` with now 2026-12-07T12:00Z gives:\n    - `spec_day` rows: 12-05 with `first` 1, `recheck` 0 and `failed` 0; 12-06 with `first` 1 (S2), `recheck` 1 (S1) and `failed` 1; 12-07 with `first` 0, `recheck` 1 and `failed` 0;\n    - `spec_slice` rows: S1 with `checks` 3 and S2 with `checks` 1.\n\n    First and re-check are decided over the whole ledger, not only the 14 days.\n  - `TestSpecChurnWindow`: `spec_day` rows cover only the 14 UTC days that end today. `spec_slice` rows count checks in those 14 days and keep only slices with 2 or more.\n  - `TestSpecChurnRowsAreFlat`: keys `spec_day:DAY` and `spec_slice:ID`, and scalar values only.\n- `internal/relayreport/report_test.go`, `TestReportSpecChurn`: with the rows of the first test, the page has a section `<h2>Spec checks</h2>` containing:\n  - a stacked chart `<svg role=\"img\" aria-label=\"Spec checks per day, first checks and re-checks\">` (first checks fill 0, re-checks fill 1), with a legend;\n  - the line `14 days: 3 spec checks, 2 re-checks (67%), 1 failed.`;\n  - a table of the slices checked most (Slice, Title, Checks), at most 10, most first.\n\n  With no rows the section says `No spec checks in the last 14 days.`\n- `internal/cli/statsreport_test.go`, `TestBuildReportSpecChurn`: `buildReport` with a recorded `slicer relay-run list` reply adds the rows. A failed call leaves them out and writes `relay report spec checks: ERR` to stderr."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n\n2. `internal/relayreport/specchurn.go` (new, SPDX header): `AddSpecChurn(r *Report, runs []slicercli.RelayRun, titles map[string]string, now time.Time)`.\n   - Keep runs whose steps are all `spec-check` (at least one step), sorted by `begun_at`.\n   - Walk them in that order, keeping the set of slices seen. Each item of a run is a first check the first time it is seen, else a re-check.\n   - For runs that began in the 14 UTC days that end today:\n     - add to that day's `first` and `recheck` counts;\n     - add to `failed` when the run's outcome is not `pass`;\n     - add to each item's `checks`.\n   - Rows: `{\"kind\":\"spec_day\",\"key\":\"spec_day:DAY\",\"day\":DAY,\"first\":N,\"recheck\":N,\"failed\":N}` per day with any check, and `{\"kind\":\"spec_slice\",\"key\":\"spec_slice:ID\",\"slice\":ID,\"title\":TITLE,\"checks\":N}` for items with 2 or more.\n\n3. `internal/cli/statsreport.go`, `buildReport`: call `client.RelayRuns(ctx, root, false)` and `relayreport.AddSpecChurn`, with titles from the items already read. On error, write `relay report spec checks: ERR` to `warnings` and go on. Do the same in `internal/daemon/report.go`.\n\n4. `internal/relayreport/report.go` and `report.html`: after Most fix rounds, add `<section class=\"wide\"><h2>Spec checks</h2>` with:\n   - the stacked chart over the 14 days (zero-filled), drawn with S1497's `barChart`;\n   - the summary line, where the percentage is re-checks over checks, rounded;\n   - the top-10 table;\n   - the note `A spec check is a spec-check-only relay run; a re-check names a slice an earlier spec check already named. Days are UTC.`\n\n5. `docs/guide.md`: in the paragraph that begins \"S915: the file also has\", change a line to add: *proposed* (S1506; adj 1034): `spec_day` and `spec_slice` rows count spec-check-only relay runs of the last 14 UTC days as first checks and re-checks, and the slices checked twice or more, and the page draws them in a Spec checks section. Change existing lines only (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S1506 --text 'The relay report shows spec-check churn: spec checks per day split into first checks and re-checks, and the slices checked most, from the slicer relay-run ledger (adj 1034).'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- relay-report.json gains spec_day rows (first checks, re-checks and failed spec-check runs per UTC day, last 14 days) and spec_slice rows (slices checked 2 or more times in those days). A spec check is a ledger run whose steps are all spec-check, and first versus re-check is judged over the whole ledger.\n- The relay report pages (refreshing, live, static) show a Spec checks section with a stacked per-day chart, a summary line with the re-check share, and the top 10 slices by checks.\n- With no spec checks the section says so. A failed ledger read leaves the rows out and names the error on stderr.\n- docs/guide.md describes the rows and section as proposed with this slice and adj 1034.\n\nCommands:\n- `go test -count=1 -run 'TestSpecChurn|TestReport' ./internal/relayreport` exits 0.\n- `go test -count=1 -run 'TestBuildReportSpecChurn|TestRenderCLIViews' ./internal/cli` exits 0.\n- `go test -count=1 ./internal/daemon` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

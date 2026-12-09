@@ -1,0 +1,39 @@
+{
+  "id": "S960",
+  "title": "Give the Vendor availability table readable column widths on narrow screens",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-131531-719a691e for S915 (discovered from S915):\n\nGive the Vendor availability table readable column widths on narrow screens\nAt 390 px the six equal columns wrap the start and end times over several lines. Showing times as `HH:MM` with the date in the axis line, or a `colgroup` that widens Start and End, would fix it.\nImportance: 1\nUrgency: 1\nEffort: 1\n\nChecked on main 2026-12-05: the Vendor availability table of the relay report page (`internal/relayreport/report.html`, the section that starts `<section class=\"wide\"><h2>Vendor availability</h2>`) has six columns under the page-wide `table{width:100%;table-layout:fixed}` rule, so each gets a sixth of the width. Its Start and End cells print the row's full RFC 3339 time (`internal/relayreport/runrows.go`, `reportTime`, for example `2026-12-03T11:00:00Z`), which wraps over several lines at 390 px. The axis line above the table already gives the full From and To times, and the page already says \"UTC dates.\"\n\nOf the two fixes the finding offers, this slice takes the shorter time: the page shows Start and End as `MM-DD HH:MM` (UTC), which wraps at most once at its space; the data file and the all-projects dashboard keep the full times. A `colgroup` alone would still leave 20-character cells in a phone-width column. No decided adj record covers the format, so the guide marks it proposed."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/report.go` (`renderPage`: its template FuncMap)\n- `internal/relayreport/report.html` (the Vendor availability section)\n- `internal/relayreport/report_test.go`\n- `docs/guide.md` (the S915 paragraph: \"Failure windows end at the last\")\n- `landed-changed/S960.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/relayreport/report_test.go`, reusing `runReport`, `ended`, `renderReportHTML` and `reportClock` (2026-12-03 12:00 UTC):\n\n- `TestReportHTMLShortensOutageTimes`: render `runReport(nil, []runrec.Record{{Roles: []runrec.RoleRecord{ended(\"error\", -60), ended(\"error\", -30)}}})` with `renderReportHTML`; in the visible page (the part before `<script id=\"report-data\"`), the Vendor availability table holds `<td>12-03 11:00</td><td>12-03 11:30</td><td>30</td>`, and the visible page does not hold `2026-12-03T11:00:00Z` inside a `<td>`. The axis line still holds `<small>2026-12-02T12:00:00Z to 2026-12-03T12:00:00Z</small>`. Fails now: the cells hold the full RFC 3339 times.\n- `TestReportOutageTimeShortForm`: the new template helper (`outageTime`, a package-level func) gives `12-03 11:00` for `2026-12-03T11:00:00Z`, `12-03 16:00` for `2026-12-03T11:00:00-05:00` (UTC), and returns an unparsable string such as `soon` unchanged. Fails now: the func does not exist (compile error).\n\nExisting tests that must pass unchanged: `TestReportOutageWindowsJoinFailedExits` and `TestReportOutageAxisListsVendors` (the rows keep RFC 3339), `TestReportHTMLShowsRunSections`, `TestReportHTMLIsSelfContained`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/relayreport/report.go`: add `func outageTime(s string) string` that parses `s` with `time.RFC3339` and returns `t.UTC().Format(\"01-02 15:04\")`, or `s` unchanged when it does not parse. Comment it with S960: the page shows a failure window's start and end short; the rows keep the full time.\n\n3. `renderPage`: add `\"outageTime\": outageTime` to the template FuncMap next to `percent`.\n\n4. `internal/relayreport/report.html`, the Vendor availability table row: change `<td>{{.Start}}</td><td>{{.End}}</td>` to `<td>{{outageTime .Start}}</td><td>{{outageTime .End}}</td>`. Leave the axis line (`{{with .Axis}}<small>{{.From}} to {{.To}}</small>{{end}}`), the rows in `internal/relayreport/runrows.go` and the dashboard (`internal/relayreport/dashboard.html`) unchanged.\n\n5. `docs/guide.md`, the S915 paragraph: change \"Failure windows end at the last failure, not recovery.\" to \"Failure windows end at the last failure, not recovery; *proposed (S960):* the page shows a window's start and end as `MM-DD HH:MM` in UTC, and the data file keeps the full times.\" Rewrap only the lines of that paragraph; no bare inserted line (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S960 --text 'The relay report page shows vendor failure windows with short MM-DD HH:MM start and end times, so the table stays readable on a phone.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- The relay report page's Vendor availability table shows each window's Start and End as `MM-DD HH:MM` in UTC; the axis line keeps the full From and To times.\n- The `outage` and `outage_axis` rows in the data file, and the all-projects dashboard, are unchanged.\n- `docs/guide.md` describes the short times, marked proposed with S960.\n\nCommands:\n- `go test -count=1 -run 'TestReportHTMLShortensOutageTimes|TestReportOutageTimeShortForm|TestReportOutage|TestReportHTML' ./internal/relayreport` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `rg -n 'proposed \\(S960\\)' docs/guide.md` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S960: show short failure-window times on the relay report page\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

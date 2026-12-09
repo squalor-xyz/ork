@@ -1,0 +1,39 @@
+{
+  "id": "S1520",
+  "title": "Trim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Claude (orchestrator) filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nTrim template whitespace ({{- -}}) in the static relay report so empty range/if blocks leave no blank lines\n\nEvidence: ork dashboard --project ork --html --static on 2026-12-07 wrote about 1,040 blank lines inside the Progress section (relay-report.html lines 31-1075 of 1110)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1010",
+  "title": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-184114-e33a279e, project ork, item S938:\n\nin Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out\n\nEvidence: TestAPITestsNoTailWhenSomethingFailed passes under overlay-1-api.json by design; S917 and S988 already cover this"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

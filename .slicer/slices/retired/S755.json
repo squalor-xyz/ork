@@ -1,0 +1,39 @@
+{
+  "id": "S755",
+  "title": "in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261130-064048-7f127fe4, project ork, item S691:\n\nin the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures\n\nEvidence: gate-1 was refused with \"report shape: PASS reports failed tests\" because its Tests line counted 3 intended-red overlay failures"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

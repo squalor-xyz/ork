@@ -193,14 +193,52 @@ func (s *Server) Serve(ctx context.Context, l net.Listener) error {
 	}
 }
 
+// decoded is one request the read goroutine of serveConn decoded, or the
+// error that ended its reading.
+type decoded struct {
+	req Request
+	err error
+}
+
+// serveConn answers the requests on one connection, one at a time and in
+// order. A goroutine reads the requests, so the connection is marked done
+// when the client closes it while a handler still runs (S1261). serveConn
+// closes the connection and waits for that goroutine before it returns.
 func (s *Server) serveConn(ctx context.Context, nc net.Conn) {
 	c := &Conn{conn: nc, enc: json.NewEncoder(nc), done: make(chan struct{})} // one compact line per message
-	defer close(c.done)
+	defer c.markDone()
 	ctx = context.WithValue(ctx, connKey{}, c)
-	dec := json.NewDecoder(nc)
+	reads := make(chan decoded)
+	stop := make(chan struct{})
+	readerDone := make(chan struct{})
+	go func() {
+		defer close(readerDone)
+		dec := json.NewDecoder(nc)
+		for {
+			var req Request
+			err := dec.Decode(&req)
+			if err != nil {
+				c.markDone()
+			}
+			select {
+			case reads <- decoded{req: req, err: err}:
+			case <-stop:
+				return
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	defer func() {
+		close(stop)
+		nc.Close()
+		<-readerDone
+	}()
 	for {
-		var req Request
-		if err := dec.Decode(&req); err != nil {
+		in := <-reads
+		req := in.req
+		if err := in.err; err != nil {
 			if errors.Is(err, io.EOF) || errors.Is(err, net.ErrClosed) {
 				return
 			}
@@ -380,11 +418,16 @@ type Notification struct {
 // Conn is a server-side connection, as a handler sees it. A handler that
 // keeps a connection to send notifications on it takes it with ConnFrom.
 type Conn struct {
-	conn net.Conn
-	mu   sync.Mutex // serializes writes
-	enc  *json.Encoder
-	done chan struct{}
+	conn     net.Conn
+	mu       sync.Mutex // serializes writes
+	enc      *json.Encoder
+	done     chan struct{}
+	doneOnce sync.Once
 }
+
+// markDone closes done, once: at the first of the client closing the
+// connection (or reading from it failing) and serveConn returning.
+func (c *Conn) markDone() { c.doneOnce.Do(func() { close(c.done) }) }
 
 type connKey struct{}
 
@@ -421,7 +464,8 @@ func (c *Conn) write(v any) error {
 	return nil
 }
 
-// Done is closed when the connection has ended.
+// Done is closed when the client has closed the connection or the connection
+// has ended, also while a handler still runs (S1261).
 func (c *Conn) Done() <-chan struct{} { return c.done }
 
 // inbound is any message a server sends: a reply, or a notification.

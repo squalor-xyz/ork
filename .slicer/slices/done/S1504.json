@@ -1,0 +1,39 @@
+{
+  "id": "S1504",
+  "title": "Release burndown on the relay report, counted back from slicer log",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Adj 1034 (`ui.dashboard-metrics`, decided: cap-burndown, landing-rate and spec-churn) adds a release burndown. The relay report shows the target release only as a ring and a count. On 2026-12-07 that read v1.4 at 104 done of 400 scope, with 296 open. It does not show how fast the count falls. The slicer roadmap has no burndown: slicer S33 lists \"burndown over time\" under \"Not in this slice\". `slicer find burndown` finds nothing open.\n\nSlicer's history has the events needed: `slicer log --action status --json --lean` gives each change to `done` with its time, and the `add` and `retire` actions give the slices added and retired. This slice draws the open slices of the target release at the end of each of the last 14 days as bars, with the slices done each day.\n\nThe open count at the end of day D is counted back from today:\n\n    open(D) = open now + done after D + retired after D - added after D\n\nIt counts only slices whose release target today is the target, so a slice moved between releases counts where it is now. The page says so.\n\nNot in this slice: the cap meter (S1503), and the page's time zone (S1203). Days follow the page's Runs per day days, which are UTC today."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/slicercli/types.go` (`LogEntry`: `To`)\n- `internal/slicercli/slicercli.go` (`StatusLog` (new))\n- `internal/slicercli/slicercli_test.go`\n- `internal/relayreport/burndown.go` (new: `AddBurndown`, `Target`)\n- `internal/relayreport/burndown_test.go` (new)\n- `internal/relayreport/report.go` (`renderPage`: the burndown chart)\n- `internal/relayreport/svgbars.go` (`barChart`: `Titles`, Implement step 5)\n- `internal/relayreport/report.html` (Progress: the chart under the ring)\n- `internal/relayreport/report_test.go`\n- `internal/cli/statsreport.go` (`buildReport`: read the log and call `AddBurndown`)\n- `internal/daemon/report.go` (the daemon report build: the same)\n- `internal/cli/statsreport_test.go`\n- `internal/daemon/statsreport_test.go` (`TestDaemonReportBurndown`)\n- `internal/daemon/runs_test.go` (the fake `slicer log` route of the daemon tests)\n- `docs/guide.md` (the relay report rows paragraph)\n- `landed-changed/S1504.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/slicercli/slicercli_test.go`, `TestStatusLog`: `StatusLog(ctx, root, since)` runs `slicer log --action status --action add --action retire --since SINCE --limit 100000 --json --lean --root ROOT` and decodes `to`.\n- `internal/relayreport/burndown_test.go`:\n  - `TestBurndownCountsBack`: now 2026-12-07T12:00Z, target v1.4, and five open v1.4 slices now. Log: S1 done on 12-06, S2 done on 12-07, S3 added on 12-05, S4 retired on 12-06, and S9 (target v1.3) done on 12-06. `AddBurndown` adds `burndown` rows for 12-04 to 12-07 among its 14 days. Rows read `open` 5 on 12-07, 6 on 12-06, 8 on 12-05 and 7 on 12-04, and `done` 1 on 12-07, 1 on 12-06 and 0 before. S9 counts nowhere.\n  - `TestBurndownNoTarget`: with no target release, no rows are added.\n  - `TestBurndownRowsAreFlat`: every row has only scalar values, and the key is `burndown:DAY`.\n- `internal/relayreport/report_test.go`, `TestReportBurndownChart`: with `burndown` rows, Progress shows `<svg role=\"img\" aria-label=\"Open slices of v1.4 at the end of each day\">` under the ring. It has one bar per day, a title `MM-DD: N open, M done`, and the note `Counted back from today: slices whose release target is v1.4 now.` With no rows there is no chart.\n- `internal/cli/statsreport_test.go`, `TestBuildReportBurndown`: `buildReport` with a recorded `slicer log` reply puts `burndown` rows in the report. When the log call fails, the report still builds, without the rows, and the error is named on stderr as `relay report burndown: ERR`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n\n2. `internal/slicercli/types.go`: add `To string `json:\"to,omitempty\"`` to `LogEntry`. `internal/slicercli/slicercli.go`: add `StatusLog(ctx context.Context, root string, since time.Time) ([]LogEntry, error)` with the arguments of the test. `since` is formatted as RFC 3339 in UTC.\n\n3. `internal/relayreport/burndown.go` (new, SPDX header): `AddBurndown(r *Report, items []slicercli.Item, target string, log []slicercli.LogEntry, now time.Time)`.\n   - Days are the 14 UTC days that end with today.\n   - For each day D, `open(D)` follows the formula of Why, over items whose `Fields.Target()` is the target. Done is a `status` entry with `to` `done`. Added is an `add` entry. Retired is a `retire` entry, or a `status` entry with `to` `retired`.\n   - `done(D)` counts done entries on D.\n   - Rows: `{\"kind\":\"burndown\",\"key\":\"burndown:DAY\",\"day\":DAY,\"release\":target,\"open\":N,\"done\":M}`.\n   - The target is the release row with `target` true.\n\n4. `internal/cli/statsreport.go`, `buildReport`: after `relayreport.Build`, call `client.StatusLog(ctx, root, now.AddDate(0,0,-14))` and then `relayreport.AddBurndown`. On error, write `relay report burndown: ERR` to `warnings` and go on. Do the same in `internal/daemon/report.go` after its `relayreport.Build` call, with the daemon's log on error.\n\n5. `internal/relayreport/report.go` and `report.html`: build `Burndown template.HTML` with S1497's `barChart`. Use one series, open (fill 0), over the 14 days, with titles `MM-DD: N open, M done` (extend `barChart` with a per-slot title override if S1497's helper has none). Draw it in the Progress section under the ring, with the note.\n\n6. `docs/guide.md`: in the paragraph that begins \"S915: the file also has\", change a line to add: *proposed* (S1504; adj 1034): `burndown` rows hold the target release's open slices at the end of each of the last 14 UTC days, counted back from today's open count with the done, added and retired events of `slicer log`, and the page draws them under the ring. Change existing lines only (`TestDocsInsertionsKeepParagraphsApart`).\n\n7. Changelog: `slicer changelog add S1504 --text 'The relay report draws a 14-day burndown of the target release (open slices at the end of each day), counted from slicer log (adj 1034).'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- relay-report.json gains burndown rows for the last 14 UTC days: open slices of the target release at each day's end, and slices done that day. They are counted back from today with done, added and retired events, for slices whose target is the target release today.\n- The relay report pages (refreshing, live, static) draw them as a bar chart under the ring, each bar titled with day, open and done, with a note that says how they are counted.\n- With no target release there are no rows and no chart. A failed slicer log call leaves the report without them and names the error on stderr.\n- docs/guide.md describes the rows and the chart as proposed with this slice and adj 1034.\n\nCommands:\n- `go test -count=1 -run TestStatusLog ./internal/slicercli` exits 0.\n- `go test -count=1 -run 'TestBurndown|TestReport' ./internal/relayreport` exits 0.\n- `go test -count=1 -run 'TestBuildReportBurndown|TestRenderCLIViews' ./internal/cli` exits 0.\n- `go test -count=1 ./internal/daemon` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

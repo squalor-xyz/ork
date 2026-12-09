@@ -1,0 +1,39 @@
+{
+  "id": "S794",
+  "title": "allow adj check and slicer show --json --lean in the spec-check sandbox without an approval prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S791, project ork, item S791:\n\nallow adj check and slicer show --json --lean in the spec-check sandbox without an approval prompt\n\nEvidence: plan mode marks slicer and adj unverified, and an approval prompt drops the report, so this check read the decided mark for adj 464 from internal/engine/hold.go:13 instead of running adj check"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

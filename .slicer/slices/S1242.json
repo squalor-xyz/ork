@@ -1,0 +1,39 @@
+{
+  "id": "S1242",
+  "title": "allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-011035-014ff3b4, project slicer-go, item S17:\n\nallow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist\n\nEvidence: `go build ./...` denied as requiring approval"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

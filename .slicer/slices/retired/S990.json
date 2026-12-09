@@ -1,0 +1,39 @@
+{
+  "id": "S990",
+  "title": "drop the \"Base bodies, this slice's API kept\" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-175837-15d38f38, project ork, item S933:\n\ndrop the \"Base bodies, this slice's API kept\" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use\n\nEvidence: brief listed a base-bodies overlay that fails with \"undefined: prefix\" at speccheck.go:113, while overlay-1.json built and gave red results"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S843",
+  "title": "give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261201-145517-667aba7a, project ork, item S809:\n\ngive the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand\n\nEvidence: internal/tui/render_views_test.go:50-118 has no settings fixture; S809 changes the settings pane and its 12 goldens"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/render_views_test.go:47-127`\n- `internal/tui/settings_test.go:57-72`\n- `docs/guide.md:1168-1190`\n- `docs/design.md:1084-1110`\n- `landed-changed/S843.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSettingsRenderFixtures`: `renderViewByName(t, \"settings\")` and `renderViewByName(t, \"settings-end\")` both exist and neither is `general`. `renderViewTexts` of `settings` gives a `settings-80x24` text that contains `Project settings: ork` and `wake_commit`. `renderViewTexts` of `settings-end` gives `settings-end-80x24` and `settings-end-120x40` texts that each contain `Project settings: ork`, the `adj` heading line and `Edit a field with: ork projects set NAME --FIELD VALUE`.\n- `TestRenderTUIViewsWritesFiles`: unchanged; it must still pass, since `allRenderFixtures()` now includes the two names."
+    },
+    {
+      "heading": "Implement",
+      "body": "The settings pane has twelve goldens from `TestSettingsPaneGoldens` (`internal/tui/settings_test.go:602-625`, files `testdata/golden/settings-*.txt`) but no entry in `renderViews()`, so a UI pass for a slice that adds a settings row cannot render it with the one render command (adj 644, S538). This slice adds two non-default fixtures built from the same `settingsHarness` the goldens use. It changes no product code and no golden.\n\n1. Add `TestSettingsRenderFixtures` to `internal/tui/render_views_test.go` as described in Failing tests. Use `plainView` text as `renderViewTexts` returns it. Run it red (the names are unknown).\n2. In `renderViews()` in `internal/tui/render_views_test.go`, after the `rebuild-draining` entry, add a comment `// S843: the settings pane, at its top and at its end (G), from the settingsHarness the goldens use.` and two entries:\n   - `{name: \"settings\", general: false, build: func(t *testing.T) *Model { h, _ := settingsHarness(t); return h.m }},`\n   - `{name: \"settings-end\", general: false, build: func(t *testing.T) *Model { h, _ := settingsHarness(t); h.m.Update(press(\"G\")); return h.m }},`\n   The pane clamps its offset when it draws (`internal/tui/settings.go:383-400`), so `G` shows the end at 80x24 and 120x40. The ascii render, drawn after 120x40, may not sit at the end; do not change the pane for that.\n3. Name both fixtures in the two doc lists, as `TestRenderTUIFixtureDocsListEveryFixture` requires. In `docs/guide.md:1180-1181`, after the `running-daemon-wait` entry and before the word `are`, add two entries in that list's style, each joined with `and`: `settings` with the note (S843, *proposed*; the project settings pane at its top), and `settings-end` with the note (S843, *proposed*; the same pane after G, at its end). Each fixture name is in backticks, as the other entries are. In `docs/design.md:1098-1099`, add the same two entries after `running-daemon-wait`, joined with `or`, before `to render a non-default fixture`. If another slice has already appended entries there, add these after the last one.\n4. Add the changelog entry with `slicer changelog add S843 --text 'TUI render fixtures settings and settings-end draw the project settings pane, so a UI pass can render a new settings row with the render command.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: go test ./internal/tui -run TestRenderTUIViews -renders DIR -render-fixture settings,settings-end writes settings-80x24.txt, settings-120x40.txt, settings-ascii.txt and the three settings-end-* files; the settings text shows the registry head with wake_commit, and the settings-end text shows the adj block and the Edit a field with hint. No golden or product file changes.\n- UI pass (AGENTS.md, rule u10): this slice changes internal/tui tests only; the UI pass renders the two new fixtures with the command above and confirms they match the settings goldens' top and end.\n\n- `go -C DIR test -run TestSettingsRenderFixtures ./internal/tui`\n- `go -C DIR test -run TestRenderTUIViewsWritesFiles ./internal/tui`\n- `go -C DIR test -run TestRenderTUIFixtureDocsListEveryFixture ./internal/tui`\n- `go -C DIR test -run TestSettingsPaneGoldens ./internal/tui`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

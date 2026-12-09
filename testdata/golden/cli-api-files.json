@@ -1,0 +1,20 @@
+{
+  "id": "S1",
+  "files": [
+    {
+      "path": "sample.go",
+      "lines": 6,
+      "anchors": [
+        {
+          "start": 6,
+          "end": 6,
+          "kind": "method",
+          "name": "(*Widget) Draw",
+          "symbol_start": 6,
+          "symbol_end": 6
+        }
+      ]
+    }
+  ],
+  "cut": 0
+}

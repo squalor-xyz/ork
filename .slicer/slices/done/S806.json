@@ -1,0 +1,39 @@
+{
+  "id": "S806",
+  "title": "Stray-tracking landing stops after S717: find the case it misses; evidence: 6 events, 163.6 minutes on 2026-11-30 in runs started 14:28 to 16:30 UTC, after S717 landed (ork stats --friction)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S717 (adj 746, adj 747) waits 5 seconds and re-reads, up to 3 times, before a landing pauses on another item's uncommitted slice file or render. It releases `ork-main.lock` for that wait and keeps the in-process landing slot, so no other landing of the project can start. On 2026-11-30, in runs started from 14:28 to 16:30 UTC, that wait still ended in 6 stray-tracking pauses totaling 9815 seconds (163.6 minutes): S761 at 15:09:08 (2401s), S760 at 15:12:55 (2173s), S737 at 16:31:30 (1766s), S738 at 16:35:54 (1501s), S746 at 16:41:38 (1157s) and S745 at 16:47:18 (817s). S745's pause is 15 seconds after its slice commit, with no merge write in between, which is the 3-read budget running out. S760's pause is recorded at 15:12:55.794, and 150 milliseconds later S770's own landing commits `.slicer/render/slices/S770.md` on main (adj 784's rationale names that render for S760 and S761). S770 could commit it only once S760 had paused and dropped the slot. A longer wait cannot see that commit while this landing still holds the slot."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/land.go:35-118`\n- `internal/engine/landdirty_test.go`\n- `docs/design.md:1337-1346`\n- `landed-changed/S806.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestLandSettleWaitReleasesTheLandingSlot: while a landing sleeps on another item's dirty render, Acquire of that project's landing slot returns within a short timeout; the test then releases the slot and cleans the file, the landing reaches the committed state, and it makes no tracking commit."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `land` (`internal/engine/land.go`), keep the slot release in a variable the defer calls, so a later acquire replaces it. In the stray-tracking wait inside `check`, after releasing `ork-main.lock` and before `sleep`, call that release and set it to a no-op. After the sleep returns, acquire the slot again with `AcquireWait` and the same `landWait` callback as the start of `land` (add 1 while blocked, subtract 1 once the slot is held, including when the wait ends on a canceled context). Then take `ork-main.lock` again and re-read, as the loop does now. A context error from the sleep or the re-acquire returns without a pause.\n2. Leave the rest of the wait as S717 decided it (adj 746, adj 747): 5 seconds, 3 re-reads, each of the two checks has its own budget. Still commit none of another item's slice file or render (adj 483, adj 792). A file that is still dirty after the budget pauses with the same reason as now.\n3. Add `TestLandSettleWaitReleasesTheLandingSlot` in `internal/engine/landdirty_test.go`, beside the other settle tests, using `otherItemEnv` and `wrapSleep`. During the sleep, `Acquire` on the run's `Landings` for the project must succeed within 300 milliseconds; release it, discard the other item's edit, and let the landing continue. Assert one wait, state committed, and no tracking commit.\n4. In `docs/design.md`, replace the S717 sentence that the landing keeps its in-process slot during the waits. Say that for those waits it releases the slot as well as `ork-main.lock`, so the other item's landing can commit its own tracking files, and that this landing takes the slot back before it reads again. Keep the rest of that paragraph, including that ork commits none of the other item's files.\n5. Add the changelog entry with `slicer changelog add S806 --text '...'` into `landed-changed/S806.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a landing that waits on another item's uncommitted tracking file frees the project landing slot for that wait and continues without pausing when the file is clean on the next read, and a file that stays dirty still pauses after three waits with none of that other item's files committed.\n\n- `go -C DIR test -run TestLandSettleWaitReleasesTheLandingSlot ./internal/engine`\n- `go -C DIR test -run TestLandSettleWaitReleasesTheMainLock ./internal/engine`\n- `go -C DIR test -run TestLandPausesWhenAnotherItemsTrackingFilesStayDirty ./internal/engine`\n- `go -C DIR test -run TestLandSettlesWhenAnotherItemsTrackingFileGetsClean ./internal/engine`\n- `go -C DIR test -run TestLandingsOfOneProjectGoOneAtATime ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

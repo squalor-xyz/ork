@@ -1,0 +1,39 @@
+{
+  "id": "S1032",
+  "title": "in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here \"tries again every 30 seconds.\") instead of the nearest paragraph",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-221721-243cd25d, project ork, item S892:\n\nin Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here \"tries again every 30 seconds.\") instead of the nearest paragraph\n\nEvidence: Files resolution gave docs/guide.md paragraph 1418-1425 for the --serve paragraph, but that paragraph is at 1427-1439"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

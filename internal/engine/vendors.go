@@ -33,7 +33,9 @@ func IsLocalVendor(vendor string) bool {
 	return vendor == "claude-local" || vendor == "codex-local" || vendor == "grok-local"
 }
 
-const LocalSlotCap = 4
+// LocalSlotCap is the size of the one local pool shared by the three local
+// launchers and every project (S1405, adj 1008; supersedes adj 187's four).
+const LocalSlotCap = 2
 const localPoolName = "\x00local"
 
 // IsLocalRun uses the admitted primary implementer, never the active fallback.
@@ -82,7 +84,7 @@ type vendorWaiter struct {
 
 // NewVendors returns a Vendors with the given cloud slot caps by vendor. A
 // cloud vendor with no cap is unlimited. The three local launchers always
-// share four slots (adj 187).
+// share LocalSlotCap slots (adj 187; S1405, adj 1008).
 func NewVendors(caps map[string]int) *Vendors {
 	return &Vendors{
 		caps:    maps.Clone(caps),
@@ -150,6 +152,16 @@ func (v *Vendors) TryAcquire(vendor string) (release func(), ok bool) {
 	v.held[pool]++
 	v.mu.Unlock()
 	return v.releaser(pool), true
+}
+
+// HeldLocal is how many slots of the local pool are held now (S1503; adj 1034).
+func (v *Vendors) HeldLocal() int {
+	if v == nil {
+		return 0
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return v.held[localPoolName]
 }
 
 // SlotChanges wakes the daemon when a shared local slot is released. It is
@@ -320,6 +332,19 @@ func (v *Vendors) IsOut(vendor string) bool {
 	v.expireLocked()
 	_, ok := v.out[vendor]
 	return ok
+}
+
+// Lookup returns the mark of the vendor when it is out now (S379, *proposed*):
+// the spec check names the vendors and their end times when it refuses.
+func (v *Vendors) Lookup(vendor string) (VendorOut, bool) {
+	if v == nil {
+		return VendorOut{}, false
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	v.expireLocked()
+	entry, ok := v.out[vendor]
+	return entry, ok
 }
 
 // Out lists the vendors that are out now, sorted by vendor.

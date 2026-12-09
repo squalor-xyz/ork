@@ -49,6 +49,20 @@ func TestAnExitNotClassifiedOkStopsTheSliceWithTheReason(t *testing.T) {
 	}
 }
 
+func TestUnclassifiedStopNamesTheCause(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer {
+			return Result{Exit: ExitUnclassified, Reason: "model missing\nsecond line", Session: "s", Report: cleanReview}, nil
+		}
+		return Result{}, nil
+	}
+	rec := requireState(t, h.start(), runrec.StateStopped)
+	if !strings.Contains(rec.Reason, "reviewer round 1 exited unclassified: model missing") || strings.Contains(rec.Reason, "second line") {
+		t.Errorf("reason %q", rec.Reason)
+	}
+}
+
 func TestAnUnsuccessfulPermissionDenialStopsTheSlice(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
@@ -87,16 +101,17 @@ func statusRoute(replies ...string) func(o *harnessOpts) {
 }
 
 func TestAReadOnlyRoleThatChangedTheTreeStopsTheSlice(t *testing.T) {
-	// git status is read before and after each read-only role: reviewer (calls
-	// 0 and 1), gate (2 and 3).
+	// git status is read once before the implementer's brief (S1031, call 0),
+	// then before and after each read-only role: reviewer (calls 1 and 2),
+	// gate (3 and 4).
 	for name, tc := range map[string]struct {
 		replies []string
 		role    string
 	}{
-		"reviewer edits a file": {[]string{"", " M internal/engine/engine.go\n"}, "reviewer"},
-		"reviewer adds a file":  {[]string{"", "?? notes.txt\n"}, "reviewer"},
-		"gate edits a file":     {[]string{"", "", "", " M a.go\n"}, "gate"},
-		"gate changes dirt":     {[]string{" M a.go\n", " M a.go\n", " M a.go\n", " M a.go\n M b.go\n"}, "gate"},
+		"reviewer edits a file": {[]string{"", "", " M internal/engine/engine.go\n"}, "reviewer"},
+		"reviewer adds a file":  {[]string{"", "", "?? notes.txt\n"}, "reviewer"},
+		"gate edits a file":     {[]string{"", "", "", "", " M a.go\n"}, "gate"},
+		"gate changes dirt":     {[]string{" M a.go\n", " M a.go\n", " M a.go\n", " M a.go\n", " M a.go\n M b.go\n"}, "gate"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			h := newHarness(t, statusRoute(tc.replies...))
@@ -118,12 +133,12 @@ func TestAReadOnlyRoleOnADirtyButUnchangedTreeIsFine(t *testing.T) {
 	requireState(t, e, runrec.StateAwaitingApproval)
 	var status int
 	for _, c := range h.fake.CallsTo("git") {
-		if len(c.Args) > 2 && c.Args[2] == "status" {
+		if len(c.Args) > 3 && c.Args[1] == h.W && c.Args[2] == "status" && c.Args[3] == "--porcelain" {
 			status++
 		}
 	}
-	if status != 4 {
-		t.Errorf("%d git status calls, want 2 per read-only role and none for the implementer", status)
+	if status != 5 {
+		t.Errorf("%d git status --porcelain calls, want 1 for the implementer's brief (S1031) and 2 per read-only role", status)
 	}
 }
 

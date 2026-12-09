@@ -1,0 +1,39 @@
+{
+  "id": "S828",
+  "title": "In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261201-100712-a4a0da9f, project ork, item S810:\n\nIn a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert.\n\nEvidence: S810 review did not re-run recommend or the base overlays, because an approval prompt drops the report. Row order for r38 and r23 is the implementer's report only."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

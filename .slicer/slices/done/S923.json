@@ -1,0 +1,39 @@
+{
+  "id": "S923",
+  "title": "in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-063044-2dd04f87, project ork, item S898:\n\nin Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved\n\nEvidence: brief printed \"82-92  moved  var  filesLine  89-89\" for the filesLine comment plus var block, which had not moved"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/codemap/codemap.go:82-99` (`filesLine` comment)\n- `internal/codemap/codemap.go:222-331` (`resolvePath`)\n- `internal/codemap/codemap.go:333-346` (`namedItem`)\n- `internal/codemap/codemap_test.go:493-546`\n- `docs/design.md:3262-3266` (S896 paragraph)\n- `docs/guide.md:1622-1626` (S896 paragraph)\n- `landed-changed/S923.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "Re-anchored reproduction: `internal/codemap/codemap.go:82-95` contains the `filesLine` declaration at line 92; the named declaration lies wholly inside the cited range.\n\n- `TestResolveFilesNamedSymbolInsideTheRange` (`internal/codemap/codemap_test.go`, new; uses `checkResolvedFiles` and `valueGoSrc`, where `var (` is line 5, `a` lines 6-7, `b` line 8 and `)` line 9). Subtests:\n  - \"var block\": `v.go:5-9` naming `a` prints holds var a 6-7 and records one holds anchor.\n  - \"comment and block\": `v.go:4-9` naming `b` prints holds var b 8-8 and records one holds anchor, with no overlaps lines.\n  - \"markdown child\": `doc.md:1-3` naming `Child`, in \"# Parent\\n## Child\\ntext\\n\", prints only h1 Parent 1-3 and records one containing anchor, with no moved line.\n- Existing tests stay green: `TestResolveFilesNamedSymbolWhenRangeDrifted`, `TestResolveFilesNamedSymbolBeatsOverlap`, `TestResolveFilesNamedSymbolMovedFromContainingItem`, `TestResolveFilesNamedVarMoved` and `TestResolveFilesNamedSymbolThatContainsTheRange`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestResolveFilesNamedSymbolInsideTheRange` first (see Failing tests) and see its three subtests fail.\n\n2. In `internal/codemap/codemap.go`, after `namedItem` (`codemap.go:307-320`), add `func within(it item, start, end int) bool { return it.Start >= start && it.End <= end }` with a comment: the named symbol lies wholly inside the cited range, so it has not moved (S923).\n\n3. In `resolvePath`, the containing-item branch (`codemap.go:271-276`): print and record the moved line only when the named item `m` is found and `!within(m, a.start, a.end)` and it does not contain the range (keep the existing `m.Start > a.start || m.End < a.end` test, and add `&& !within(m, a.start, a.end)`).\n\n4. In `resolvePath`, the no-containing-item branch (`codemap.go:279-285`): when `namedItem` finds `it` and `within(it, a.start, a.end)`, append `fmt.Sprintf(\"  %d-%d  holds  %s  %s  %d-%d\", a.start, a.end, it.Kind, it.Name, it.Start, it.End)` and `anchorDoc{Start: a.start, End: a.end, Note: \"holds\", Kind: it.Kind, Name: it.Name, SymbolStart: it.Start, SymbolEnd: it.End}`, then `continue` (no overlaps lines). Otherwise keep the moved line as today.\n\n5. Update the comment above `filesLine` (`codemap.go:82-89`): a named symbol that lies wholly inside the cited range is printed as holds, not moved (S923).\n\n6. `docs/design.md`, the S896 paragraph (`docs/design.md:3152-3156`), and `docs/guide.md`, the S896 paragraph (`docs/guide.md:1542-1546`): after \"current range (moved).\" add `*Proposed (S923):* a named symbol that lies wholly inside the cited range, such as a var block cited with its doc comment, is printed as holds with its range, not as moved.`\n\n7. Run `go test ./internal/codemap`, then the full checks.\n\n8. Write the changelog entry with `slicer changelog add S923 --text 'Files resolution prints holds, not moved, when the named symbol lies wholly inside the cited range, such as a var block cited with its doc comment.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a Files range that covers a doc comment and the declaration it names, or a whole var block, resolves as holds with the symbol's range instead of moved, while a symbol outside or only partly inside the range is still printed as moved.\n\n- `go test -run TestResolveFilesNamedSymbolInsideTheRange ./internal/codemap`\n- `go test -run TestResolveFiles ./internal/codemap`\n- `rg -n \"S923\" docs/design.md docs/guide.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

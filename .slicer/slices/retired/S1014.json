@@ -1,0 +1,39 @@
+{
+  "id": "S1014",
+  "title": "add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #909 was decided to file it:\n\nProposal: add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations\nRole: ui\nRun: ork-20261203-184114-e33a279e\nProject: ork\nItem: S938\nEvidence: S938 brief says no fixture prints the four new strings; the api fixture render (api.txt) shows only outline, sym, files and spec"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1320",
+  "title": "name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-125602-7370bfc7, project ork, item S1233:\n\nname hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render\n\nEvidence: TestRenderAPITestsFixture in internal/cli/render_test.go hardcodes the ork api tests bodies and failed on the new Skipped test lines, but the slice's Files did not list it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

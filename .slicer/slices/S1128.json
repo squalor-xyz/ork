@@ -1,0 +1,39 @@
+{
+  "id": "S1128",
+  "title": "allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-165751-e295a2fb, project slicer, item s528:\n\nallow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers\n\nEvidence: python3 -c probe of check._not_a_command on edge spans was denied, so a [later] finding stays PLAUSIBLE"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1608",
+  "title": "Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261208-143623-d1f63589 for S1587 (discovered from S1587):\n\nName the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture\nThe `--usage` help (`internal/cli/cli.go:227-231`) and the command listing (`docs/design.md:5007-5011`) do not mention the new blocks. The listing still says the numbers come \"from the run records\". `cli.go` is outside this slice's Files. The `stats-usage` fixture (`internal/cli/render_test.go:534`) shows only the two \"none\" lines, so later approval cards will not show the filled blocks.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

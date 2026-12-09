@@ -1,0 +1,39 @@
+{
+  "id": "S757",
+  "title": "Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261130-062412-e262a048, project ork, item S741:\n\nBefore sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round\n\nEvidence: S741 rounds 2, 3 and 4 quoted the same daemon failure output (61.033s); the diff touches only internal/cli and docs; the test passed on every local rerun."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

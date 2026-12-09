@@ -1,0 +1,39 @@
+{
+  "id": "S1345",
+  "title": "The Proposed-text-cites-decided detector should ignore a record that appears only inside quoted anchor text (a paragraph the step says to insert after), not in the text the step adds",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1106, project ork, item S1106:\n\nThe Proposed-text-cites-decided detector should ignore a record that appears only inside quoted anchor text (a paragraph the step says to insert after), not in the text the step adds\n\nEvidence: S1106 Implement step 4 quotes the S805 paragraph \"*Proposed (S805, adj 822, ...)\" as its anchor, and the new S1106 paragraph cites no record, yet the brief flagged it as citing decided adj 822"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

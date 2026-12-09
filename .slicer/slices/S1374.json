@@ -1,0 +1,39 @@
+{
+  "id": "S1374",
+  "title": "Flag a Base bodies or Unreached changes range that sits in a branch the slice's own tests never reach while the spec names that branch (here json.Compact) as the main path",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-174724-13157673, project ork, item S983:\n\nFlag a Base bodies or Unreached changes range that sits in a branch the slice's own tests never reach while the spec names that branch (here json.Compact) as the main path\n\nEvidence: The Unreached changes list showed api.go:367-373 (the json.Compact branch) unreached, which was the first sign that the spec's main path was dead code."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

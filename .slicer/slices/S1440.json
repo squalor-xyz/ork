@@ -1,0 +1,39 @@
+{
+  "id": "S1440",
+  "title": "allow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261206-144301-f9972b14, project slicer-go, item S34:\n\nallow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run\n\nEvidence: the Bash hook denied `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/feedback` as outside the worktree and permitted directories"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

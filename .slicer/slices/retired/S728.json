@@ -1,0 +1,39 @@
+{
+  "id": "S728",
+  "title": "allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261130-034543-44cd28b1, project ork, item S708:\n\nallow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works\n\nEvidence: cp of internal/daemon/speccheck.go into the temp dir was denied, so the mutation could not be run as a probe (same as S711/S712/S714)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

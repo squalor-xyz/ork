@@ -1,0 +1,39 @@
+{
+  "id": "S1413",
+  "title": "allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261206-023621-ad226f2a, project ork, item S1400:\n\nallow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied\n\nEvidence: go vet ./... && go test ./... && test -z \"$(gofmt -l .)\" denied with: Quoted text in this command can't be checked before it runs"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

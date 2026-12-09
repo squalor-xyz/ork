@@ -1,0 +1,449 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package cli
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/codemap"
+	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
+)
+
+// apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
+// briefs read this variable from the branch and its base to spot a new
+// subcommand, which the installed ork lacks until the slice lands (S852).
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests", "config"}
+
+// apiConfigKey matches a valid slicer config key: a letter or underscore
+// followed by any number of letters, digits, underscores, or dots.
+var apiConfigKey = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.]*$`)
+
+// apiBuildRevision is the vcs.revision build setting of the running ork, or ""
+// on any error or when the binary has none (S1045). Tests replace it.
+var apiBuildRevision = func() string {
+	path, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	info, err := readBuildInfo(strings.TrimSuffix(path, " (deleted)"))
+	if err != nil || info == nil {
+		return ""
+	}
+	for _, s := range info.Settings {
+		if s.Key == "vcs.revision" {
+			return s.Value
+		}
+	}
+	return ""
+}
+
+// matchFlags is the repeatable --match of `ork api outline`: each --match
+// appends its text (S1348).
+type matchFlags []string
+
+// String joins the texts with ", ".
+func (m *matchFlags) String() string { return strings.Join(*m, ", ") }
+
+// Set appends s.
+func (m *matchFlags) Set(s string) error {
+	*m = append(*m, s)
+	return nil
+}
+
+// api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
+// *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
+// *proposed*), `ork api changed` (S812, *proposed*), `ork api tests` (S851,
+// adj 867) and `ork api config`. `ork api config` (S983, adj 983) prints one
+// slicer config value of the current directory's project and is read-only.
+// None dials the daemon.
+// All but tests are read-only; tests runs `go test` and is the one subcommand
+// that is not read-only. Outline, sym, refs, files, changed and tests print at
+// most 150 lines. Spec prints the whole slice. Outline and refs accept --match
+// to filter item names and enclosing names, respectively (S1076). Outline takes
+// --match more than once and keeps the items whose name contains any of the
+// texts; refs takes it once (S1348, *proposed*). Outline, sym, refs and files
+// first print codemapStaleNote, if any, to stdout, or to stderr with --json; it
+// does not count against the 150-line cap (S1045, *proposed*).
+func (a *App) api(ctx context.Context, o *output, args []string) int {
+	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
+		return apiUsage(o, "api needs a subcommand")
+	}
+	sub, rest := args[0], args[1:]
+	if !slices.Contains(apiSubcommands, sub) {
+		return apiUsage(o, fmt.Sprintf("unknown api subcommand %q", sub))
+	}
+	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)
+	flags.BoolVar(&o.json, "json", o.json, "print JSON")
+	var match, testRun string
+	var outlineMatch matchFlags
+	var testCount int
+	var testCIPath bool
+	if sub == "outline" {
+		flags.Var(&outlineMatch, "match", "keep items whose name contains TEXT; repeat for more names")
+	}
+	if sub == "refs" {
+		flags.StringVar(&match, "match", "", "keep uses whose enclosing name contains TEXT")
+	}
+	if sub == "tests" {
+		flags.BoolVar(&testCIPath, "ci-path", false, "run go test with only Go, git and system basics on PATH")
+		flags.StringVar(&testRun, "run", "", "run only the tests that match RE")
+		flags.IntVar(&testCount, "count", 0, "run each test N times; 0 leaves -count out")
+	}
+	pos, err := parse(flags, rest)
+	if err != nil {
+		if sub == "tests" && !errors.Is(err, flag.ErrHelp) {
+			return apiUsage(o, "api tests: "+err.Error())
+		}
+		return o.usage("api "+sub+": %v", err)
+	}
+	if sub == "outline" && len(pos) != 1 {
+		return apiUsage(o, "api outline takes one PATH")
+	}
+	if sub == "sym" && len(pos) < 1 {
+		return apiUsage(o, "api sym needs a NAME")
+	}
+	if sub == "refs" && len(pos) < 1 {
+		return apiUsage(o, "api refs needs a NAME or PKG.NAME")
+	}
+	if sub == "files" && len(pos) != 1 {
+		if len(pos) == 0 {
+			return apiUsage(o, "api files needs an ID")
+		}
+		return apiUsage(o, "api files takes one ID")
+	}
+	if sub == "spec" && len(pos) != 1 {
+		return apiUsage(o, "api spec takes one ID")
+	}
+	if sub == "changed" && len(pos) != 0 {
+		return apiUsage(o, "api changed takes no arguments")
+	}
+	if sub == "config" {
+		if len(pos) != 1 {
+			return apiUsage(o, "api config takes one KEY")
+		}
+		if !apiConfigKey.MatchString(pos[0]) {
+			return apiUsage(o, fmt.Sprintf("api config: bad KEY %q", pos[0]))
+		}
+	}
+	root, err := a.getwd()
+	if err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if sub == "spec" {
+		return a.apiSpec(ctx, o, root, pos[0])
+	}
+	if sub == "changed" {
+		return a.apiChanged(ctx, o, root)
+	}
+	if sub == "config" {
+		return a.apiConfig(ctx, o, root, pos[0])
+	}
+	if sub == "tests" {
+		return a.apiTests(ctx, o, root, testRun, testCount, pos, testCIPath)
+	}
+	note := a.codemapStaleNote(ctx, root)
+	getenv := a.Getenv
+	if getenv == nil {
+		getenv = os.Getenv
+	}
+	refsDir := getenv(refsDirEnv)
+	var doc any
+	var text string
+	var code int
+	switch sub {
+	case "outline":
+		// With the refs dir as root, `shown` makes the printed path absolute
+		// (adj 1023); under the worktree it stays "" and the path stays relative.
+		base, shown := root, ""
+		if refsAPIRoot(refsDir, pos[:1]) {
+			base, shown = refsDir, refsDir
+		}
+		doc, text, code = codemap.OutlineValueShown(base, shown, pos[0], outlineMatch...)
+	case "sym":
+		base, shown := root, ""
+		if refsAPIRoot(refsDir, pos[1:]) {
+			base, shown = refsDir, refsDir
+		}
+		doc, text, code = codemap.SymValueShown(base, shown, pos[0], pos[1:])
+	case "refs":
+		base, shown := root, ""
+		if refsAPIRoot(refsDir, pos[1:]) {
+			base, shown = refsDir, refsDir
+		}
+		doc, text, code = codemap.RefsValueShown(base, shown, pos[0], pos[1:], match)
+	default:
+		raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, pos[0])
+		if err != nil {
+			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+		}
+		doc, text, code = codemap.ResolveFiles(root, pos[0], filesBody(raw))
+	}
+	if o.json {
+		fmt.Fprint(o.stderr, note)
+	} else {
+		fmt.Fprint(o.stdout, note)
+	}
+	if o.json && code == ExitOK && doc != nil {
+		if c := o.printJSON(doc); c != ExitOK {
+			return c
+		}
+		return ExitOK
+	}
+	fmt.Fprint(o.stdout, text)
+	return code
+}
+
+// refsDirEnv names the run's refs dir. ork sets it for a Claude round that has
+// one (S1111, adj 988); the daemon declares the same name.
+const refsDirEnv = "ORK_REFS_DIR"
+
+// refsAPIRoot reports whether `ork api outline`, `sym` or `refs` may read paths
+// with refsDir as the root instead of the current directory (S1111, adj 988).
+// It is true only when refsDir is an absolute, clean path to a directory, paths
+// is not empty and every path is absolute and, once refsDir has its symlinks
+// resolved and the path is cleaned, lies under refsDir. A symlink inside the
+// refs dir that leaves it is refused later, by codemap.
+func refsAPIRoot(refsDir string, paths []string) bool {
+	if refsDir == "" || !filepath.IsAbs(refsDir) || refsDir != filepath.Clean(refsDir) || len(paths) == 0 {
+		return false
+	}
+	if st, err := os.Stat(refsDir); err != nil || !st.IsDir() {
+		return false
+	}
+	resolved, err := filepath.EvalSymlinks(refsDir)
+	if err != nil {
+		return false
+	}
+	for _, p := range paths {
+		if !filepath.IsAbs(p) {
+			return false
+		}
+		if !refsUnder(refsDir, p) && !refsUnder(resolved, p) {
+			return false
+		}
+	}
+	return true
+}
+
+// refsUnder reports whether the cleaned path lies under root, as codemap's
+// inside does.
+func refsUnder(root, path string) bool {
+	rel, err := filepath.Rel(root, filepath.Clean(path))
+	if err != nil {
+		return false
+	}
+	return rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+}
+
+// codemapStaleNote is the note `ork api outline`, `sym`, `refs` and `files`
+// print first when root has internal/codemap and `git diff --quiet REV --
+// internal/codemap` exits 1 there, REV being the commit the running ork was
+// built at (S1045, *proposed*). Uncommitted changes count. No build commit, a
+// commit the checkout lacks, or any other git result gives "".
+func (a *App) codemapStaleNote(ctx context.Context, root string) string {
+	if st, err := os.Stat(filepath.Join(root, "internal", "codemap")); err != nil || !st.IsDir() {
+		return ""
+	}
+	rev := apiBuildRevision()
+	if rev == "" {
+		return ""
+	}
+	git := a.Tools.Git
+	if git == "" {
+		git = "git"
+	}
+	_, err := clirun.Run(ctx, clirun.Call{Bin: git, Args: []string{"diff", "--quiet", rev, "--", "internal/codemap"}, Dir: root, Timeout: versionTimeout})
+	var ee *clirun.ExitError
+	if !errors.As(err, &ee) || ee.Result.ExitCode != 1 {
+		return ""
+	}
+	short := rev
+	if len(short) > 12 {
+		short = short[:12]
+	}
+	return "Note: this ork was built at " + short + ", and internal/codemap here differs from that commit, so this output may not show this checkout's codemap changes; read the code for them.\n"
+}
+
+// filesBody is the Files section of `slicer show --json --lean`, matched
+// without regard to the heading's case, as sliceChecklistSections reads a
+// section.
+func filesBody(raw []byte) string {
+	var detail struct {
+		Slice struct {
+			Sections []struct{ Heading, Body string }
+		}
+	}
+	if json.Unmarshal(raw, &detail) != nil {
+		return ""
+	}
+	body := ""
+	for _, s := range detail.Slice.Sections {
+		if strings.EqualFold(s.Heading, "Files") {
+			body = s.Body
+		}
+	}
+	return body
+}
+
+// apiSpec is `ork api spec ID`. It reads the slice and the status of every
+// adj key it cites, and it does not dial the daemon (S805, adj 822).
+func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
+	raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, id)
+	if err != nil {
+		return o.failErr(err)
+	}
+	check := engine.SkipCodeNames(root, func(key string) (string, *adjcli.Record, error) {
+		return (adjcli.Client{Bin: a.Tools.Adj}).CheckRecord(ctx, runrec.Writer{}, root, key)
+	})
+	show := func(n int) (*adjcli.Record, error) {
+		return (adjcli.Client{Bin: a.Tools.Adj}).Show(ctx, root, n)
+	}
+	if o.json {
+		view, err := engine.SpecViewOf(raw, check, show)
+		if err != nil {
+			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+		}
+		return o.printJSON(view)
+	}
+	text, err := engine.SpecText(raw, check, show)
+	if err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	fmt.Fprint(o.stdout, text)
+	return ExitOK
+}
+
+// apiChanged is `ork api changed`. It reads the working tree with git and does
+// not dial the daemon (S812, adj 838, *proposed*).
+func (a *App) apiChanged(ctx context.Context, o *output, root string) int {
+	git := a.Tools.Git
+	if git == "" {
+		git = "git"
+	}
+	run := func(label string, args ...string) (string, int) {
+		res, err := clirun.Run(ctx, clirun.Call{Bin: git, Args: args, Dir: root, Timeout: versionTimeout})
+		if err != nil {
+			fmt.Fprintf(o.stdout, "git %s: %s\n", label, err)
+			return "", ExitFailure
+		}
+		return string(res.Stdout), ExitOK
+	}
+	wt, code := run("worktree list", "worktree", "list", "--porcelain")
+	if code != ExitOK {
+		return ExitFailure
+	}
+	base, ok := mainCheckoutBranch(wt)
+	if !ok {
+		fmt.Fprint(o.stdout, "the main checkout is not on a branch\n")
+		return ExitFailure
+	}
+	mb, code := run("merge-base", "merge-base", base, "HEAD")
+	if code != ExitOK {
+		return ExitFailure
+	}
+	sha := strings.TrimSpace(mb)
+	diff, code := run("diff", "diff", "-U0", "--no-renames", "--no-relative", sha)
+	if code != ExitOK {
+		return ExitFailure
+	}
+	ls, code := run("ls-files", "ls-files", "--others", "--exclude-standard", "-z", "--full-name")
+	if code != ExitOK {
+		return ExitFailure
+	}
+	doc, text, code := codemap.Changed(ctx, codemap.ChangedInput{
+		Root: root, Git: git, Timeout: versionTimeout,
+		Base: base, MergeBase: sha, Diff: diff, Untracked: splitNUL(ls),
+	})
+	if o.json && code == ExitOK {
+		return o.printJSON(doc)
+	}
+	fmt.Fprint(o.stdout, text)
+	return code
+}
+
+// mainCheckoutBranch is the branch of the first `git worktree list --porcelain`
+// record, which is the main checkout. detached, and any record with no
+// refs/heads line, is not a branch.
+func mainCheckoutBranch(porcelain string) (string, bool) {
+	rec := porcelain
+	if i := strings.Index(porcelain, "\n\n"); i >= 0 {
+		rec = porcelain[:i]
+	}
+	for _, line := range strings.Split(rec, "\n") {
+		rest, ok := strings.CutPrefix(line, "branch ")
+		if !ok {
+			continue
+		}
+		name, ok := strings.CutPrefix(rest, "refs/heads/")
+		if !ok || name == "" {
+			return "", false
+		}
+		return name, true
+	}
+	return "", false
+}
+
+func splitNUL(s string) []string {
+	if s == "" {
+		return nil
+	}
+	var out []string
+	for _, p := range strings.Split(s, "\x00") {
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// apiUsage reports an argument error. With --json it is the same error object
+// as every other command. Otherwise it is an ork: line, then the group usage.
+func apiUsage(o *output, msg string) int {
+	if o.json {
+		return o.usage("%s", msg)
+	}
+	text, ok := commandUsage([]string{"api"})
+	if !ok {
+		return o.usage("unknown command %q", "api")
+	}
+	fmt.Fprintf(o.stderr, "ork: %s\n%s", msg, text)
+	return ExitUsage
+}
+
+// apiConfig is `ork api config KEY [--json]`. It reads one slicer config value
+// and prints it (S983, adj 983).
+func (a *App) apiConfig(ctx context.Context, o *output, root, key string) int {
+	val, err := (slicercli.Client{Bin: a.Tools.Slicer}).ConfigValue(ctx, root, key)
+	if err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if o.json {
+		return o.printJSON(map[string]any{"key": key, "value": json.RawMessage(val)})
+	}
+	// Print a human-readable value: a JSON string unquoted, any other value
+	// (null included, which would decode to "") as compact JSON.
+	var s string
+	if t := bytes.TrimSpace(val); len(t) > 0 && t[0] == '"' && json.Unmarshal(t, &s) == nil {
+		fmt.Fprintln(o.stdout, s)
+	} else {
+		var buf bytes.Buffer
+		json.Compact(&buf, val)
+		fmt.Fprintln(o.stdout, buf.String())
+	}
+	return ExitOK
+}

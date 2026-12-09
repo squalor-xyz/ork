@@ -1,0 +1,39 @@
+{
+  "id": "S840",
+  "title": "When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261201-132449-acee467b, project ork, item S382:\n\nWhen an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout\n\nEvidence: S382 step 7 needs claude with the prompt Reply with one word: ok, then the same run with the user instruction file, the project instruction file, and MCP servers off one at a time. The role allowlist has no claude command, so the five counts were not recorded and no slicer note was added."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

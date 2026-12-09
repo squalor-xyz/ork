@@ -7,9 +7,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/agent/claude"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
@@ -30,6 +33,29 @@ func passRunner() roundRunner {
 }
 
 const twoHumanChecks = `{"slice":{"sections":[{"heading":"Check","body":"- go test ./...\n- [HUMAN CHECK] Read the card at 80x24.\n- [HUMAN CHECK] Press F and send a note."},{"heading":"Git","body":"One commit: \"S1: test\"."}]}}`
+
+func TestStatusKeepsHumanChecksAfterApproval(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	_, err := store.Create(runrec.Record{ID: "deferred", Project: p.Name, Item: "S1", State: runrec.StateCommitted, Card: &runrec.ApprovalCard{HumanChecks: []runrec.HumanCheck{{Text: "Already done", State: runrec.CheckTicked}, {Text: "Inspect screen", State: runrec.CheckLater}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := request(t, d, "status", `{"project":"p"}`)
+	var reply struct {
+		Projects []struct {
+			EngineRuns []struct {
+				HumanChecks []runrec.HumanCheck `json:"human_checks"`
+			} `json:"engine_runs"`
+		} `json:"projects"`
+	}
+	if err := json.Unmarshal(b, &reply); err != nil {
+		t.Fatal(err)
+	}
+	checks := reply.Projects[0].EngineRuns[0].HumanChecks
+	if len(checks) != 2 || checks[1].Text != "Inspect screen" || checks[1].State != runrec.CheckLater {
+		t.Fatalf("status lost deferred checks: %s", b)
+	}
+}
 
 func TestRunStatusCarriesTheApprovalCardAndItsActions(t *testing.T) {
 	d, store, p := runDaemon(t, passRunner(),
@@ -166,4 +192,92 @@ func TestFailedOwnerActionKeepsTheErrorMarker(t *testing.T) {
 	if got := wireRunError(t, d.engineRuns(p.Name)[0]); !strings.Contains(got, "slicer note") && !strings.Contains(got, "human checks") {
 		t.Errorf("the failure is not on the run row: %q", got)
 	}
+}
+
+// S371, *proposed*: the approval point records each allowed Read and Grep of a
+// local role in the role's read log, from the call alone.
+func TestApprovalRecordsLocalReads(t *testing.T) {
+	d, req := approvalRun(t)
+	req.ReadLog = filepath.Join(t.TempDir(), "readlog-implementer-1.txt")
+	token, finish := d.registerApproval(context.Background(), req, claude.ApprovalPolicy{Worktree: req.Worktree, Allowlist: []string{"Read", "Grep"}})
+	defer finish()
+	call := func(tool string, input map[string]any) claude.Approval {
+		t.Helper()
+		raw, _ := json.Marshal(input)
+		a, err := approvalRequest(d, context.Background(), ApprovalParams{Session: token, Call: claude.ToolCall{ToolName: tool, ToolInput: raw}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return a
+	}
+	abs := filepath.Join(req.Worktree, "internal", "a.go")
+	for _, c := range []struct {
+		tool  string
+		input map[string]any
+	}{
+		{"Read", map[string]any{"file_path": abs, "offset": 1, "limit": 500}},
+		{"Read", map[string]any{"file_path": "internal/a.go", "offset": 501, "limit": 100}},
+		{"Read", map[string]any{"file_path": "b.go", "limit": 20}},
+		{"Grep", map[string]any{"pattern": "func Foo", "path": "internal"}},
+	} {
+		if a := call(c.tool, c.input); a.Decision != "allow" {
+			t.Fatalf("%s %v: %+v", c.tool, c.input, a)
+		}
+	}
+	// A denied call read nothing, and only Read and Grep are recorded.
+	if a := call("Read", map[string]any{"file_path": "/etc/passwd"}); a.Decision != "deny" {
+		t.Fatalf("outside read: %+v", a)
+	}
+	if a := call("Read", map[string]any{"file_path": "c.go", "limit": 501}); a.Decision != "deny" {
+		t.Fatalf("over-limit read: %+v", a)
+	}
+	got, err := engine.ReadReadLog(req.ReadLog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"internal/a.go:1-500", "internal/a.go:501-600", "b.go:1-20", "func Foo in internal"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("read log = %q, want %q", got, want)
+	}
+}
+
+// S370: the owner judges an allow from every token of the command, so the
+// question keeps a short title and carries the whole command in Detail, on the
+// run row (status) and on run.show.
+func TestApprovalQuestionCarriesTheFullCommand(t *testing.T) {
+	d, req := approvalRun(t)
+	token, finish := d.registerApproval(context.Background(), req, claude.ApprovalPolicy{Worktree: req.Worktree, Allowlist: req.Allowlist})
+	defer finish()
+	command := "echo " + strings.Repeat("0123456789", 59) + "end00"
+	if len(command) != 600 {
+		t.Fatalf("test command is %d characters, want 600", len(command))
+	}
+	input, _ := json.Marshal(map[string]string{"command": command})
+	reply := make(chan claude.Approval, 1)
+	go func() {
+		a, _ := approvalRequest(d, context.Background(), ApprovalParams{Session: token, Call: claude.ToolCall{ToolName: "Bash", ToolInput: input}})
+		reply <- a
+	}()
+	row := waitPermission(t, d, req.RunID)
+	if n := len([]rune(row.Question.Title)); n > 120 {
+		t.Errorf("status title is %d characters, want at most 120: %q", n, row.Question.Title)
+	}
+	if !strings.HasPrefix(row.Question.Title, "Allow Bash: echo ") || !strings.Contains(row.Question.Title, "(call ") {
+		t.Errorf("status title lost its tool and call number: %q", row.Question.Title)
+	}
+	if row.Question.Detail != command {
+		t.Errorf("status detail is not the whole command: %q", row.Question.Detail)
+	}
+	show, err := d.runShow(RunAction{Run: req.RunID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if show.Pending == nil || show.Pending.Kind != "permission" || show.Pending.Ask == nil {
+		t.Fatalf("run.show has no live permission question: %+v", show.Pending)
+	}
+	if got := show.Pending.Ask; got.Detail != command || len([]rune(got.Title)) > 120 {
+		t.Errorf("run.show question: title %q, detail %q", got.Title, got.Detail)
+	}
+	finish() // the role ends: the waiting call is denied
+	<-reply
 }

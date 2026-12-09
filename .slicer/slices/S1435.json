@@ -1,0 +1,39 @@
+{
+  "id": "S1435",
+  "title": "Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261206-141944-5bb9ec62, project slicer-go, item S22:\n\nAdd the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief\n\nEvidence: the brief and environment list /home/jon/code/squalor-xyz/slicer as readable; Read, Grep, Glob and Bash on that path were all denied with \"is outside worktree ... and its permitted directories\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

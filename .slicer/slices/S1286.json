@@ -1,0 +1,39 @@
+{
+  "id": "S1286",
+  "title": "Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as \"No *Proposed* marker\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S949, project ork, item S949:\n\nDo not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as \"No *Proposed* marker\"\n\nEvidence: S949 Cited decisions flagged Implement 6, whose text is \"No *Proposed* marker: adj 904 is decided.\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

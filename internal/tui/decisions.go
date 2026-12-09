@@ -88,7 +88,11 @@ func (m *Model) decisionPage() (w, visible int) {
 func (m *Model) scrollDecision(delta int, page bool) {
 	w, visible := m.decisionPage()
 	if page {
-		delta *= visible
+		step := visible
+		if visible >= 3 {
+			step-- // the more-lines marker occupies the last row
+		}
+		delta *= step
 	}
 	detail := recordDetailLines(*m.decisionPane, w, m.cfg.Theme, m.decisionAnswerable())
 	last := max(len(detail)-visible, 0)
@@ -122,7 +126,7 @@ func (m *Model) decisions(w int) overviewView {
 	finish := func() overviewView { return out }
 
 	if !all && !m.projects[m.active].reg.Adj {
-		add("no adj in this project")
+		add("no adj in this project; press S, then i, to run adj init")
 		return finish()
 	}
 	nameW := 0

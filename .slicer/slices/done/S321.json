@@ -1,0 +1,39 @@
+{
+  "id": "S321",
+  "title": "TUI: a Waves item with no spec says waits on 0 spec questions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Found by the S283 UI pass 2026-11-09: after S283, an item with no spec shows 'waits on 0 spec questions' on the Waves screen (internal/tui/speccheck.go specNote and the held status). Adj 218 left the TUI out of S283; the owner chose a follow-up slice. Needed: a NoSpec branch in specNote and held status that says the item has no spec and shows the slicer promote hint, with a TUI test and golden update.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "After S283, the daemon's spec check answers an item that has no slice spec with a `no_spec` row (`SpecItemResult.NoSpec`, `internal/daemon/speccheck.go:44-53`). That row is not Ready and has no Findings, no WaitsOn and no Questions. `specNote` in `internal/tui/speccheck.go:553-572` does not look at `NoSpec`, so it falls through to its last line and prints `waits on 0 spec questions`. The same note feeds the ticked item's row on the Waves screen (`internal/tui/waves.go:638`) and, through `heldNote` (`speccheck.go:413-418`), the confirmation prompt, the all-held status, the post-launch status (`waves.go:406`) and the single-item launch status (`internal/tui/launch.go:378`). The owner cannot act on \"0 questions\", since no sitting opens and nothing answers it.\n\n`wave start` already handles the case: it prints `ID: no slice spec; run slicer promote ID` (`internal/cli/wave.go:626`, S283). Adj 218 (`ui.waves-no-spec`) left the TUI out of S283 and the owner chose a follow-up slice, which is this one. The TUI says the same thing as the CLI. The row says `no slice spec; run slicer promote ID`. Where a held status joins the item and its note, the colon form is used, as it is for Check findings: `ID: no slice spec; run slicer promote ID`. No new keys, no new state and no daemon change."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/speccheck.go:413-418` (`heldNote`: colon form for `NoSpec`) and `internal/tui/speccheck.go:553-575` (`specNote`: `NoSpec` before Findings)\n- `internal/tui/speccheck_test.go:21-139` (new tests beside `TestSpecNoteNamesACheckFinding`, `TestWavesOpenAdjHold` and `TestWavesOnlyAdjHold`)\n- `internal/tui/launch_test.go:1344-1368` (new test beside `TestLaunchCheckFindingNamesTheEditBeforeRetry`)\n- `testdata/golden/waves-open-no-spec.txt` (new)\n- `docs/dashboard.md:1737-1738` (Waves row notes), `docs/dashboard.md:1769-1778` (held items) and `docs/dashboard.md:2084-2093` (Roadmap launch status)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSpecNoteSaysAnItemHasNoSpec (`internal/tui/speccheck_test.go`): `specNote(daemon.SpecItemResult{Item: \"S2\", NoSpec: true})` returns `no slice spec; run slicer promote S2`. It must not contain `waits on`. Fails first: it returns `waits on 0 spec questions`.\n- TestHeldNoteForANoSpecItemUsesAColon (`internal/tui/speccheck_test.go`): `heldNote(\"S2\", SpecItemResult{Item: \"S2\", NoSpec: true})` returns `S2: no slice spec; run slicer promote S2`, the CLI's form. A Check finding still gives `ID: finding` and a question hold still gives `ID waits on N spec questions`.\n- TestWavesOpenNoSpecRowAndHeldPrompt (`internal/tui/speccheck_test.go`): Waves with A and B ticked, A Ready and B `NoSpec`.\n  - After `l`, the confirmation holds only A, `h.m.confirm.held` equals `[\"B: no slice spec; run slicer promote B\"]`, and no sitting opens.\n  - After `n`, the view shows B's row with `no slice spec; run slicer promote B` and does not contain `waits on 0` or `waits on`.\n  - The hint line keeps `l launch` (no `answer spec questions`).\n  - It also checks the view against the golden `waves-open-no-spec.txt`.\n- TestWavesOnlyNoSpecHoldStatus (`internal/tui/speccheck_test.go`): only B ticked and `NoSpec`. After `l`, `actionStatus` is `No item is ready: B: no slice spec; run slicer promote B`.\n- TestLaunchNoSpecStatusNamesPromote (`internal/tui/launch_test.go`): the launch spec check answers S90 with `NoSpec`. The launch closes with no confirmation and no start. The status reads `S90: no slice spec; run slicer promote S90; l starts the launch again`, and it does not contain `waits on 0`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `specNote` (`internal/tui/speccheck.go`), after the `Ready` check and before the Findings branch, add `if r.NoSpec { return \"no slice spec; run slicer promote \" + r.Item }`. The CLI wording of `internal/cli/wave.go:626` is the model.\n2. In `heldNote` (same file), change the condition to `len(r.Findings) > 0 || r.NoSpec` so a `NoSpec` hold joins with a colon. Leave `waves.go`, `launch.go`, `heldWithQuestions` and the sitting alone: they already read these two functions, and a `NoSpec` row has no questions, so no sitting opens and the `l launch` hint stays.\n3. Add the four tests in `internal/tui/speccheck_test.go` and the launch test in `internal/tui/launch_test.go`. The two waves tests follow the harness of `TestWavesOpenAdjHold` and `TestWavesOnlyAdjHold` (`wavesHarness`, `twoWaveItems`, `l.check`). The launch test follows `TestLaunchCheckFindingNamesTheEditBeforeRetry` (`launchHarness`, `launchPlanning`).\n4. Run `go -C /home/jon/code/squalor-xyz/ork test ./internal/tui -update -run TestWavesOpenNoSpecRowAndHeldPrompt` once, review `testdata/golden/waves-open-no-spec.txt` (B's row reads `no slice spec; run slicer promote B`), then run the tests without `-update`. No existing golden shows `waits on 0` (checked: none), so no other golden changes.\n5. Update `docs/dashboard.md`:\n   - next to the `waits on N spec questions` row note (line ~1738), say an item with no slice spec shows `no slice spec; run slicer promote ID`;\n   - in the held-items paragraph (~1769-1778), say the confirmation, launch status and all-held status repeat that note as `ID: no slice spec; run slicer promote ID`;\n   - in the Roadmap launch paragraph (~2084-2090), add the `ITEM: no slice spec; run slicer promote ITEM; l starts the launch again` status.\n   Mark each addition *proposed (S321)*.\n6. Add the changelog entry with `slicer changelog add S321 --text \"...\"`. Never edit `CHANGELOG.md`.\n7. Per rule u10 this slice touches `internal/tui` and `docs/dashboard.md`, so it gets a UI pass. Render with `go -C /home/jon/code/squalor-xyz/ork test ./internal/tui -run TestRenderTUIViews -renders DIR`. The slice adds a fixture to `internal/tui/render_views_test.go` only if the UI pass asks for one."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test -run TestSpecNoteSaysAnItemHasNoSpec ./internal/tui` passes (1 test).\n- `go test -run TestHeldNoteForANoSpecItemUsesAColon ./internal/tui` passes (1 test).\n- `go test -run TestWavesOpenNoSpecRowAndHeldPrompt ./internal/tui` passes (1 test, matches the new golden).\n- `go test -run TestWavesOnlyNoSpecHoldStatus ./internal/tui` passes (1 test).\n- `go test -run TestLaunchNoSpecStatusNamesPromote ./internal/tui` passes (1 test).\n- `go test ./...` passes with no existing test or golden changed.\n- `go vet ./...` prints nothing.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0.\n- [HUMAN CHECK] In the Waves screen with a project that has a slice item with no spec, tick it and an item with a spec, then press l. The no-spec item's row should read no slice spec; run slicer promote ID, never waits on 0 spec questions. The confirmation should end ID: no slice spec; run slicer promote ID."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

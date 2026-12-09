@@ -1,0 +1,39 @@
+{
+  "id": "S1393",
+  "title": "let `ork api outline` take a package directory and list its files with their symbols",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The architect reported this as tool feedback (friction) on ork in ork run ork-20261205-211007-177d9257, project slicer-go, item S29:\n\nlet `ork api outline` take a package directory and list its files with their symbols\n\nEvidence: `ork api outline …/internal/pytext` gave \"outline reads a .go, .py or .md file\" (exit 2)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1424",
+  "title": "when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-050418-60c75ded, project ork, item S1222:\n\nwhen a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones\n\nEvidence: rg-equivalent Grep count for 'no _, capitals or spaces' in internal/roles/prompts found 1 file, but 9 prompts carry the phrase wrapped"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

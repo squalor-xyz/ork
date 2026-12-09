@@ -1,0 +1,39 @@
+{
+  "id": "S1251",
+  "title": "For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Filed with ork feedback by orchestrator, and adj #956 was decided to file it:\n\nProposal: For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list\nFiled by: orchestrator\nSource: outside a run\nProject: slicer-go\nItem: \nEvidence: S09 qwen3.6-35b-a3b low wrote the port in round 1 but rounds 3 and 4 made no change after a 12-finding review (ork-20261204-232823-50699615); owner approved 2026-12-04"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S698",
+  "title": "Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S544 made a read's change notice go out before the read's waiters are released (`finishRead` calls `onChange` before `close(f.done)`, `internal/cache/cache.go:521-524`). That covers only a caller that waits on the read's `flight`. `finishRead` sets `e.done = true` and `e.flight = nil` under `c.mu` (`:479-480`), then unlocks and only afterwards calls `onChange` (`:517-523`). In that window a `Cache.Get` takes the `if e.done` fast path (`:542-546`) and returns the value at once, before the notice is sent. S544's fix does not cover this.\n\n`TestSubscriberGetsANoticeOnlyWhenAPartChanges` (`internal/daemon/daemon_test.go:1188`) can hit this window:\n- Its first `Snapshot` call runs `snapshotOf` (`internal/daemon/reads.go:23`). That runs six parallel `cache.Get` calls, and the first one starts first reads of every part via `ensureLocked`.\n- A `Get` that arrives after one part's read has finished, but before its `onChange` runs, returns early. `Snapshot` returns and `Subscribe` makes the connection a notice target. The pending `d.changed` then notifies it, and the test fails with \"a notice for a subscription with nothing changed\".\n- The failures filed on S698 name `Parts:[runs]`. S544's failure named `[items]`. A different part loses the race each time, as this mechanism predicts.\n\nThis is a reading of the code. I could not reproduce the failure. In this sandbox the daemon tests skip: `shortDir` finds no temp directory short enough for a socket (`daemon_test.go:1189`). So the cause is unverified at runtime. The new cache test below checks the mechanism directly and does not depend on timing. The fix extends S544's owner decision (2026-11-25): the notice is sent before a read's value is handed out. This slice makes that hold for the `Get` fast path too."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cache/cache.go`: `entry` struct (`:118-130`), `finishRead` (`:467-525`) and `Get` (`:534-563`)\n- `internal/cache/cache_test.go`: new test next to `TestChangeNoticeIsSentBeforeTheReadReturns` (`:276`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestGetDuringAChangeNoticeWaitsForTheNotice` (`internal/cache/cache_test.go`, new):\n  - `onChange` for `source.Items` signals that it was entered, then blocks on a release channel.\n  - A first `Get` of Items runs in a goroutine and ends up inside `onChange`.\n  - A second `Get` of Items runs in another goroutine while `onChange` is still blocked.\n  - The test asserts the second `Get` has not returned after `settle()`.\n  - After the release channel closes, both `Get` calls return and the notice has been sent.\n  - Today the second `Get` returns at once, because `e.done` is already true, so the test fails.\n- `TestChangeNoticeIsSentBeforeTheReadReturns` (`internal/cache/cache_test.go:276`): unchanged. It must keep passing.\n- `TestSubscriberGetsANoticeOnlyWhenAPartChanges` (`internal/daemon/daemon_test.go:1188`): unchanged. It asserts that a subscription made after a snapshot gets no notice until a part changes. It is the flaky test and the end-to-end check. A deterministic failing form of it is not possible without a hook in the daemon."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cache/cache.go`, add `noticing chan struct{}` to `entry`. Comment: closed once the change notice of the read that last finished has been sent; nil when none is being sent.\n2. In `finishRead`, compute `notify := changed && k.part != source.Head && c.onChange != nil` while still holding `c.mu`. When `notify` is true, set `e.noticing = n` with `n := make(chan struct{})` before `c.mu.Unlock()`. After the unlock, if `notify`:\n   - call `c.onChange(k.project, k.part)`;\n   - lock `c.mu`, set `e.noticing = nil` only if `e.noticing == n`, and unlock;\n   - `close(n)`.\n\n   Then `close(f.done)` as now. The early return for a forgotten entry (`:471-478`) is unchanged.\n3. In `Get`, when `e.done` is true and `e.noticing != nil`, take `n := e.noticing`, unlock, and wait on `n` or `ctx.Done()`. On `ctx.Done()` return `Value{Err: ctx.Err()}`. After `n` closes, lock again, return `Value{Err: ErrForgotten}` if `c.entries[key{p.Name, part}] != e`, and otherwise return `e.valueLocked()`. When `e.done` is true and `e.noticing == nil`, keep the fast path as it is. The branch that starts or joins a read is unchanged.\n4. Update the comment above the `onChange` call in `finishRead` (`:518-520`). It should say that a `Get` that finds a read finished but its notice still being sent waits for the notice, as well as one that waits on the read (S544, S698).\n5. Add `TestGetDuringAChangeNoticeWaitsForTheNotice` to `internal/cache/cache_test.go`, with the steps listed under Failing tests. Use `newCache`, `alpha`, `settle` and `waitFor`, and signal with channels, not sleeps, except `settle()` for the negative check.\n6. Run `go -C /home/jon/code/squalor-xyz/ork test -race ./internal/cache ./internal/daemon`. No `internal/daemon` file changes."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 731, cache): a Get that finds a finished read whose change notice is still being sent waits for that notice, so a client that reads a part and then subscribes never gets a stale notice; TestSubscriberGetsANoticeOnlyWhenAPartChanges passes under -race and -count=20.\n\n- `go test -race -count=20 -run TestSubscriberGetsANoticeOnlyWhenAPartChanges ./internal/daemon`\n\n- `go test -run TestGetDuringAChangeNoticeWaitsForTheNotice ./internal/cache`\n- `go test -run TestChangeNoticeIsSentBeforeTheReadReturns ./internal/cache`\n- `go test -run TestSubscriberGetsANoticeOnlyWhenAPartChanges ./internal/daemon`\n- `go test -race ./internal/cache ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

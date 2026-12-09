@@ -63,7 +63,7 @@ func TestArchitectRunsAfterTheFixRoundAndBeforeTheGate(t *testing.T) {
 		t.Fatalf("roles %v, want %v", got, want)
 	}
 	archReq := h.runner.requests()[3]
-	for _, text := range []string{h.W, "architect-2.md", "tmp/architect-2", implReport, "states.go:10 fix the reviewer finding", "For each reviewer finding under Earlier reports", "CONFIRMED-FIXED", "PARTIAL", "NOT-FIXED", "with evidence"} {
+	for _, text := range []string{h.W, "architect-2.md", archReq.TMPDir, implReport, "states.go:10 fix the reviewer finding", "For each reviewer finding under Earlier reports", "CONFIRMED-FIXED", "PARTIAL", "NOT-FIXED", "with evidence"} {
 		if !strings.Contains(archReq.Brief, text) {
 			t.Errorf("architect brief missing %q", text)
 		}
@@ -80,8 +80,9 @@ func TestArchitectIsReadOnlyAndFingerprinted(t *testing.T) {
 			if changed {
 				after += "?? architect.go\n"
 			}
-			// First two fingerprints belong to the reviewer; next two to the architect.
-			h := architectHarness(t, statusRoute("", "", " M existing.go\n", after))
+			// Call 0 is the implementer's brief (S1031); the next two fingerprints
+			// belong to the reviewer, the two after them to the architect.
+			h := architectHarness(t, statusRoute("", "", "", " M existing.go\n", after))
 			want := runrec.StateAwaitingApproval
 			if changed {
 				want = runrec.StateStopped
@@ -199,7 +200,7 @@ func TestArchitectFallbackUsesTheNextRow(t *testing.T) {
 			if req.Vendor != "claude" || req.Model != "opus" || req.Effort != "high" || req.Resume != "" || filepath.Base(req.ReportPath) != "architect-1-attempt-2.md" || rec.Roles[2].Exit != string(class) || rec.Roles[3].Report != "architect-1-attempt-2.md" {
 				t.Fatalf("fallback request/records: %+v / %+v", req, rec.Roles)
 			}
-			if currentEntry(rec, "architect") != 1 {
+			if currentEntry(rec, "architect", 1) != 1 {
 				t.Fatal("architect fallback selection was not sticky")
 			}
 		})
@@ -255,10 +256,10 @@ func TestArchitectWaitsForGreenChecksAndDoesNotRepeatAfterGateFail(t *testing.T)
 func TestArchitectOwnerQuestionResumesAfterReload(t *testing.T) {
 	h := architectHarness(t)
 	arch := h.runner.script
-	asked := false
+	asked := 0
 	h.runner.script = func(req Request, n int) (Result, error) {
-		if req.Role == "architect" && !asked {
-			asked = true
+		if req.Role == "architect" && asked < 2 {
+			asked++
 			return Result{Exit: ExitOK, Session: "architect-question", Report: "No blockers.\n\n## Owner needed\n" + question + "\n"}, nil
 		}
 		return arch(req, n)
@@ -276,7 +277,7 @@ func TestArchitectOwnerQuestionResumesAfterReload(t *testing.T) {
 		t.Fatal(err)
 	}
 	requireState(t, e, runrec.StateAwaitingApproval)
-	req := h.runner.requests()[3]
+	req := h.runner.requests()[4]
 	if req.Role != "architect" || req.Resume != "architect-question" || !req.ReadOnly || !strings.Contains(req.Brief, question) || !strings.Contains(req.Brief, "\n4\n") {
 		t.Fatal("architect retry lost its session, permission, question or answer")
 	}

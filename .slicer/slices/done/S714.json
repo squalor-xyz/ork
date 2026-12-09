@@ -1,0 +1,39 @@
+{
+  "id": "S714",
+  "title": "allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer of S697 (run ork-20261130-013815-ae1fdf7c) reported that `cp` of `mutationoverlay.go` into its temp dir was denied. It had to retype the 158-line file with Write to run a mutation probe. S711, S712 and S728 reported the same denial and were merged into this slice.\n\nS668 (adj 726, `roles.reviewer-temp-copy`, pinned glob) gives the reviewer one entry, `Bash(cp WORKTREE/* TMPDIR)`, built by `ReviewerTempCopies` in `internal/engine/perm.go:82`. The reviewer brief says it may `cp WORKTREE/PATH TMPDIR` (`internal/engine/brief.go:290`). The owner decided to read the evidence before choosing between a brief fix and a grant change (adj 766, `roles.reviewer-temp-copy-2`, evidence-first).\n\nWhat the code already shows:\n- The recorded denial was `cp SRC1 SRC2 DEST`, with two sources and a destination under `.../ork/t/81fc2b71cef...`.\n- The grant's `*` spans spaces, in both matchers: `wildcard` in `internal/agent/claude/pretool.go:427`, and `allowlistMatches` in `internal/engine/perm_test.go:19`. A two-source copy whose destination is exactly the role's TMPDIR therefore matches today. The comment on `ReviewerTempCopies` already names the second source as residual risk.\n- So the source count does not explain the denial. The remaining causes are the role (the grant is reviewer-only), a destination that is not the exact role TMPDIR, or a daemon that had not rebuilt. `runrec.RoleTMPDir` (`internal/runrec/store.go:60`) builds `state/t/<run hash>/<role-round hash>`, and the recorded destination is cut off after the run-hash level. I could not read the run record: every `ork` command was denied in the draft sandbox.\n\nThis slice reads the denied command and role from the run record, pins the forms the grant admits with tests, and makes the brief name the exact form so a reviewer's `cp` matches the grant."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:290`\n- `internal/engine/brief_test.go:770-804`\n- `internal/engine/perm_test.go:617-629`\n- `docs/design.md:3247-3250`\n- `landed-changed/S714.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestReviewerBriefNamesTheExactCopyForm (`internal/engine/brief_test.go`, new): for a claude or claude-local read-only reviewer with a process temp dir, the brief keeps the existing copy sentence. It also says that the destination is exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name, and that more than one source may come before it. The same sentence is absent for a codex or grok reviewer, a gate, an architect, and a reviewer with no process temp dir. Fails until the brief names the form.\n- TestReviewerTempCopiesAdmitSeveralSources (`internal/engine/perm_test.go`, new): `cp /w/a /w/b /t/run/reviewer-1` matches an entry of `ReviewerTempCopies(\"/w\", \"/t/run/reviewer-1\")`. `cp /w/a /t/run/reviewer-1/` (trailing slash) and `cp /w/a /t/run/reviewer-1/a` (a file under the temp dir) match no entry. This test passes today. It pins the admitted and refused forms, so the brief sentence cannot drift from the grant.\n- TestReviewerBriefSaysItMayCopyIntoItsTempDir (`internal/engine/brief_test.go:772`, unchanged): keeps passing, so the existing copy sentence is not removed."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Read the evidence first (adj 766). Run `ork show ork-20261130-013815-ae1fdf7c` and find the denied `cp`. Note the role and round that ran it. Compare the full destination with that role's TMPDIR (`runrec.RoleTMPDir`, `internal/runrec/store.go:60`). Record in `slicer note S714` whether the denial was a wrong role, a destination that was not the exact role TMPDIR, or a stale daemon build. If it was a stale build or a role other than the reviewer, report that to the owner and stop before step 3.\n2. In `internal/engine/perm_test.go`, add TestReviewerTempCopiesAdmitSeveralSources beside `TestReviewerTempCopiesPinWorktreeAndTempDir` (`:617`). Use `matchingEntries` as the neighbouring tests do. Leave the existing refusal cases in `TestReviewerTempCopiesRefuseOtherTargets` as they are.\n3. In `internal/engine/brief.go:290`, keep the existing copy sentence and append one sentence. It says the destination must be exactly the temp directory path above, with no trailing slash, sub-directory or file name, and that several worktree files may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`. Add TestReviewerBriefNamesTheExactCopyForm in `internal/engine/brief_test.go` with the same vendor and role table as `TestReviewerBriefSaysItMayCopyIntoItsTempDir`. Run it first and see it fail, then make it pass.\n4. Do not change `ReviewerTempCopies`, its glob or `internal/daemon/runner.go`. The pinned glob of adj 726 stays.\n5. In `docs/design.md:3247-3250`, add one sentence: the brief names the exact destination form and allows several sources, and the glob admits several sources as already noted.\n6. Write the changelog entry with `slicer changelog add S714 --text \"...\"`.\n7. Run the checks below."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a read-only reviewer's brief says to copy into exactly its temp directory path and that several sources may come first. The grant is unchanged: cp /w/a /w/b TMPDIR matches it, and a trailing-slash or file destination does not.\n\n- `go -C DIR test -run TestReviewerBriefNamesTheExactCopyForm ./internal/engine`\n- `go -C DIR test -run TestReviewerTempCopiesAdmitSeveralSources ./internal/engine`\n- `go -C DIR test -run TestReviewerBriefSaysItMayCopyIntoItsTempDir ./internal/engine`\n- `go -C DIR test -run TestReviewerTempCopiesRefuseOtherTargets ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S959",
+  "title": "Make the snapshot age tick while the live page is open",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-131531-719a691e for S915 (discovered from S915):\n\nMake the snapshot age tick while the live page is open\nThe age is set once, on load (`report.html:63`). Under `ork stats --serve` the page has no 30 s refresh; it reloads only on a run event. A live page left open keeps the age it showed at load, for example \"(0 min old)\", while the data behind it gets older. A `setInterval` that recomputes the age every minute in the same inline script would fix it.\nImportance: 1\nUrgency: 1\nEffort: 1\n\nChecked on main 2026-12-05: the relay report page sets the age once, in its `load` listener (`internal/relayreport/report.html`, the line that starts `addEventListener('load',function(){var age=`). The static file has a 30-second meta refresh, so it recounts on each reload; the live page that `ork dashboard --project NAME` serves (`internal/relayreport/report.go`, `LivePage`) has no meta refresh and reloads only on a `report` event, so an open page keeps the age it showed at load. slicer has no part in this page. No decided adj record covers the tick; the guide's snapshot-age sentence is unmarked S915 text, so the new clause is marked proposed."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/report.html` (the inline script: the `load` listener)\n- `internal/relayreport/report_test.go`\n- `docs/guide.md` (the S915 paragraph: \"The page shows the snapshot age, amber\")\n- `landed-changed/S959.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/relayreport/report_test.go`, reusing `runReport`, `reportItem`, `renderReportHTML`, `LivePage` and `liveFixture`:\n\n- `TestReportPageTicksSnapshotAge`: for the static page (`renderReportHTML(runReport([]slicercli.Item{reportItem(\"S1\", \"open\", \"v1.2\")}, nil))`) and the live page (`LivePage(liveFixture())`), the HTML holds `function showAge(`, `setInterval(showAge,60000)` and `showAge();`, and still holds `if(minutes>30)`, `min old)` and `Date.now()`. Fails now: the page has no `showAge` and no `setInterval`.\n\nExisting tests that must pass unchanged: `TestReportHTMLShowsRunSections`, `TestReportHTMLRefreshesItself`, `TestLivePageShowsLiveSections`, `TestReportHTMLIsSelfContained`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing test; see it fail.\n\n2. `internal/relayreport/report.html`, the inline script: move the age code out of the `load` listener into a named function `showAge` declared in the same script, before the listeners: `function showAge(){var age=document.getElementById('snapshot-age');var minutes=Math.max(0,Math.floor((Date.now()-Date.parse(age.dataset.generated))/60000));age.textContent=' ('+minutes+' min old)';if(minutes>30){age.style.color='#f5b14c'}}`. The `load` listener then calls `showAge();`, then `setInterval(showAge,60000);`, then keeps its `try{scrollTo(...)}catch(e){}` as today. Keep the script on the lines it uses now (no new script tag, no network resource), so `TestReportHTMLIsSelfContained` still passes. The static page and the live page share this template, so both tick; the static page's meta refresh stays.\n\n3. `docs/guide.md`, the S915 paragraph: change \"The page shows the snapshot age, amber when it exceeds 30 minutes.\" to \"The page shows the snapshot age, amber when it exceeds 30 minutes; *proposed (S959):* it counts the age again every minute while the page stays open.\" Rewrap only the lines of that paragraph; no bare inserted line (`TestDocsInsertionsKeepParagraphsApart`).\n\n4. Changelog: `slicer changelog add S959 --text 'The relay report page counts its snapshot age again every minute, so a live page left open no longer shows the age it had at load.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- The static and the live relay report page recompute the snapshot age every minute while open, with the same text and the same amber color above 30 minutes as today.\n- The page stays self-contained, and the static page keeps its 30-second refresh.\n- `docs/guide.md` says the age ticks, marked proposed with S959.\n\nCommands:\n- `go test -count=1 -run 'TestReportPageTicksSnapshotAge|TestReportHTML|TestLivePage' ./internal/relayreport` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `rg -n 'proposed \\(S959\\)' docs/guide.md` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S959: tick the relay report page's snapshot age every minute\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

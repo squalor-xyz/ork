@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"strings"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
@@ -57,6 +58,9 @@ func Run(ctx context.Context, s Spec) (Round, error) {
 	cmd.Env = s.Env
 	cmd.Stdout = out
 	cmd.Stderr = &stderr
+	if s.promptOnStdin() {
+		cmd.Stdin = strings.NewReader(s.Prompt)
+	}
 	cmd.WaitDelay = waitDelay
 	clirun.OwnProcessGroup(cmd)
 
@@ -99,7 +103,9 @@ func Run(ctx context.Context, s Spec) (Round, error) {
 		return round, fmt.Errorf("claude: %w", runErr)
 	}
 
-	round.Class, round.Reason = Classify(round.ExitCode, round.Result)
+	// The usage-limit sentence on stderr is the same signal. It never turns an
+	// ok or denied round into out of credits.
+	round.Class, round.Reason = ClassifyRound(round.ExitCode, round.Result, round.Stderr)
 	round.Report, round.ReportSource = ReadReport(s.ReportFile, round.Result)
 	if round.Class != ClassOK || len(round.Denials) > 0 {
 		round.Candidate, round.CandidateErr = saveCandidate(s.FixtureDir, round)

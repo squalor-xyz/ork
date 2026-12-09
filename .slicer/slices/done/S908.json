@@ -1,0 +1,39 @@
+{
+  "id": "S908",
+  "title": "do not flag a Go line comment as an absolute path outside the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S865, project ork, item S865:\n\ndo not flag a Go line comment as an absolute path outside the worktree\n\nEvidence: the S865 brief listed // SPDX-License-Identifier: GPL-3.0-or-later and // func TestA( as absolute paths outside the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/abspathcmds.go:12-46` (`absPathCommandFindings`)\n- `internal/engine/abspathcmds_test.go:33-86` (`TestAbsPathCommandFindings`)\n- `landed-changed/S908.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAbsPathCommandFindings` (`internal/engine/abspathcmds_test.go`, existing table): add these cases. Each raw text below is the section body; build it with `implementSliceJSON(t, \"S1\", BODY)` for Implement or `sectionsSliceJSON(t, \"S1\", [2]string{\"Failing tests\", BODY})` for Failing tests.\n  - spdx line (Implement): body is 1. Start the file with a backticked `// SPDX-License-Identifier: GPL-3.0-or-later`. Want nil.\n  - go comment (Failing tests): body is - the file holds a backticked `// func TestA(` after the edit. Want nil.\n  - trailing comment (Implement): body is 1. Add a backticked `x := 1 // see /etc/x`. Want nil.\n  - before comment (Implement): body is 1. Run a backticked `go test -renders /r/x ./... // why`. Want one finding for that span with the absolute path `/r/x`, in the existing finding format.\n  The first three fail now: the word `//` passes `filepath.IsAbs` and cleans to `/`, outside the root, so each gives a finding for the path `//`.\n- Existing cases of `TestAbsPathCommandFindings`, `TestAbsPathCommandsSection` and `TestSpecCheckBriefListsAbsolutePathCommands` stay green."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Add the cases named under Failing tests to `TestAbsPathCommandFindings` and see `spdx line`, `go comment` and `trailing comment` fail.\n\n2. In `absPathCommandFindings` (`internal/engine/abspathcmds.go:28-42`), at the top of the loop over `words`, before the quote trim: when the word starts with `//`, `break` out of the word loop. A Go line comment starts there, so it and every later word of the span are no command argument. Words before it are still checked, so `go test -renders /r/x ./... // why` keeps its finding.\n\n3. Add one sentence to the doc comment (`:12-16`): a word that starts with `//` begins a Go line comment, and the words from there on are not checked (S908).\n\n4. Run `go test ./internal/engine -run \"AbsPath\"`, then the full checks.\n\n5. Write the changelog entry with `slicer changelog add S908 --text 'The spec-check brief no longer lists a Go line comment such as // SPDX-License-Identifier as a command with an absolute path outside the worktree.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a backticked span that is a Go line comment, or the comment part after a command, gives no Absolute paths in commands finding, and an absolute path before the comment still does.\n- `go test -run \"TestAbsPathCommandFindings|TestAbsPathCommandsSection|TestSpecCheckBriefListsAbsolutePathCommands\" ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

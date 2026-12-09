@@ -62,7 +62,7 @@ var workflowChecks = []workflowCheck{
 	{"job_order", func(t reporter, s string) {
 		require(t, job(t, s, "build"), "needs: test")
 		require(t, job(t, s, "publish"), "needs: build")
-		require(t, job(t, s, "test"), "os: [ubuntu-latest, macos-latest]", "go test -race ./...", "go vet ./...", "gofmt -l .")
+		require(t, job(t, s, "test"), "os: [ubuntu-latest, macos-latest]", "go test -race -timeout 20m ./...", "go vet ./...", "gofmt -l .")
 	}},
 	{"cross_vet", func(t reporter, s string) {
 		// The test job type-checks one more unix target on Linux only.
@@ -176,6 +176,23 @@ var workflowChecks = []workflowCheck{
 			if strings.Contains(line, "%(contents)") && strings.Contains(line, "release-notes.md") {
 				t.Errorf("tag message must not go to the notes unfiltered: %s", strings.TrimSpace(line))
 			}
+		}
+	}},
+	{"release_notes", func(t reporter, s string) {
+		release := publishStep(t, s)
+		printf := `printf '%s\n\n' "${msg%"$sig"}" > release-notes.md`
+		cat := "cat changelog-section.md >> release-notes.md"
+		require(t, release, printf, "' CHANGELOG.md > changelog-section.md; then", cat, "--notes-file release-notes.md")
+		check := strings.Index(release, `git cat-file -t "refs/tags/$TAG"`)
+		write := strings.Index(release, printf)
+		add := strings.Index(release, cat)
+		create := strings.Index(release, "gh release create")
+		if check < 0 || write < 0 || add < 0 || create < 0 {
+			t.Errorf("missing a release notes part: cat-file %d printf %d cat %d create %d", check, write, add, create)
+			return
+		}
+		if !(check < write && write < add && add < create) {
+			t.Errorf("release notes steps out of order: cat-file %d printf %d cat %d create %d", check, write, add, create)
 		}
 	}},
 	{"secrets", func(t reporter, s string) {

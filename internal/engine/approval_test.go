@@ -33,6 +33,23 @@ func humanSlice(checks ...string) string {
 		`{"heading":"Git","body":"One commit: \"` + gitTitle + `\"."}]}}`
 }
 
+// withWorktreeShows answers the worktree's `slicer show` calls in order. seq
+// gets the reply holding checkOne. The main checkout's reads for the cited
+// paths (adj 1029) take no reply from the sequence.
+func withWorktreeShows(seq func(good clitest.Reply) []clitest.Reply) func(*harnessOpts) {
+	return func(o *harnessOpts) {
+		prev := o.routesFor
+		o.routesFor = func(P, W string) []clitest.Route {
+			var routes []clitest.Route
+			if prev != nil {
+				routes = prev(P, W)
+			}
+			return append(routes, clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W},
+				Seq: seq(clitest.Reply{Stdout: humanSlice(checkOne)})})
+		}
+	}
+}
+
 func withHumanChecks(checks ...string) func(*harnessOpts) {
 	return func(o *harnessOpts) {
 		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true, Stdout: humanSlice(checks...)})
@@ -143,10 +160,15 @@ func TestApprovalNoteNamesDeferredLines(t *testing.T) {
 		t.Fatalf("%d notes: %v", len(notes), notes)
 	}
 	for _, want := range []string{"- later: " + deferredOne, "- later: " + deferredTwo} {
-		if !strings.Contains(notes[0][3], want) {
-			t.Errorf("note text lacks %q:\n%s", want, notes[0][3])
+		if !strings.Contains(noteText(notes[0]), want) {
+			t.Errorf("note text lacks %q:\n%s", want, noteText(notes[0]))
 		}
 	}
+}
+
+// noteText is the text of a recorded `slicer note ITEM --text=TEXT` call.
+func noteText(call []string) string {
+	return strings.TrimPrefix(call[2], "--text=")
 }
 
 const stat = " internal/engine/engine.go | 12 ++++++++----\n internal/tui/pane.go       | 40 ++++++++++++++++++++++++++++++++++++++++\n 2 files changed, 48 insertions(+), 4 deletions(-)\n"
@@ -174,7 +196,7 @@ func TestGatePassBuildsTheApprovalCard(t *testing.T) {
 	if c == nil {
 		t.Fatal("no approval card")
 	}
-	if c.Verdict != "PASS" || c.Round != 1 || c.Passed != 12 || c.Failed != 0 {
+	if c.Verdict != "PASS" || c.Round != 1 || c.Passed != 12 || c.Failed != 0 || c.RelianceOnRound {
 		t.Errorf("verdict and counts: %+v", c)
 	}
 	if strings.TrimSpace(c.DiffStat) != strings.TrimSpace(stat) || !reflect.DeepEqual(c.Untracked, []string{"internal/tui/card.go"}) {
@@ -183,6 +205,20 @@ func TestGatePassBuildsTheApprovalCard(t *testing.T) {
 	want := []runrec.HumanCheck{{Text: checkOne}, {Text: checkTwo}}
 	if !reflect.DeepEqual(c.HumanChecks, want) {
 		t.Errorf("human checks %+v, want %+v", c.HumanChecks, want)
+	}
+}
+
+func TestGateRelianceLineBuildsTheApprovalCard(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleGate {
+			return Result{Exit: ExitOK, Report: "VERDICT: PASS\nTests: relied on ork round results\n" + ownerNone}, nil
+		}
+		return Result{}, nil
+	}
+	c := requireState(t, h.start(), runrec.StateAwaitingApproval).Card
+	if c == nil || c.Verdict != "PASS" || c.Passed != 0 || c.Failed != 0 || !c.RelianceOnRound {
+		t.Fatalf("reliance card: %+v", c)
 	}
 }
 
@@ -442,12 +478,13 @@ func TestApprovalRecordsHumanChecksAsSlicerNote(t *testing.T) {
 		t.Fatalf("%d notes: %v", len(notes), notes)
 	}
 	n := notes[0]
-	if n[1] != item || n[2] != "--text" || n[len(n)-2] != "--root" || n[len(n)-1] != h.W {
+	if n[1] != item || !strings.HasPrefix(n[2], "--text=") || n[len(n)-2] != "--root" || n[len(n)-1] != h.W {
 		t.Fatalf("note call: %v", n)
 	}
+	text := strings.TrimPrefix(n[2], "--text=")
 	for _, want := range []string{"Human checks at approval", "ticked: " + checkOne, "later: " + checkTwo} {
-		if !strings.Contains(n[3], want) {
-			t.Errorf("note text lacks %q:\n%s", want, n[3])
+		if !strings.Contains(text, want) {
+			t.Errorf("note text lacks %q:\n%s", want, text)
 		}
 	}
 	// The note comes before the finish step, which closes the slice.
@@ -456,7 +493,7 @@ func TestApprovalRecordsHumanChecksAsSlicerNote(t *testing.T) {
 		switch {
 		case c.Tool == "slicer" && len(c.Args) > 0 && c.Args[0] == "note":
 			order = append(order, "note")
-		case c.Tool == "slicer" && len(c.Args) > 0 && c.Args[0] == "config":
+		case c.Tool == "slicer" && len(c.Args) > 1 && c.Args[0] == "config" && c.Args[1] == "implement_finish":
 			order = append(order, "config")
 		}
 	}
@@ -514,11 +551,9 @@ func TestMarkCheckIsRefusedOutsideAwaitingApproval(t *testing.T) {
 // The slice cannot be read when the card is built: the card says so, and keeps
 // the verdict and the diff stat.
 func TestCardNamesHumanChecksItCouldNotRead(t *testing.T) {
-	h := newHarness(t, withDiff, func(o *harnessOpts) {
-		good := clitest.Reply{Stdout: humanSlice(checkOne)}
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true,
-			Seq: []clitest.Reply{good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}}})
-	})
+	h := newHarness(t, withDiff, withWorktreeShows(func(good clitest.Reply) []clitest.Reply {
+		return []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}}
+	}))
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	c := rec.Card
@@ -564,11 +599,9 @@ func TestApprovalRefusedWhenTheChecksNoteFails(t *testing.T) {
 // Human checks that cannot be read at approval do not stop the approval: ork
 // approves and writes a slicer note that says they could not be read (S141).
 func TestApprovalNotesWhenChecksCannotBeRead(t *testing.T) {
-	h := newHarness(t, withDiff, func(o *harnessOpts) {
-		good := clitest.Reply{Stdout: humanSlice(checkOne)}
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true,
-			Seq: []clitest.Reply{good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}})
-	})
+	h := newHarness(t, withDiff, withWorktreeShows(func(good clitest.Reply) []clitest.Reply {
+		return []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}
+	}))
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	if rec.Card == nil || rec.Card.ChecksError == "" || len(rec.Card.HumanChecks) != 0 {
@@ -582,7 +615,7 @@ func TestApprovalNotesWhenChecksCannotBeRead(t *testing.T) {
 	if len(notes) != 1 {
 		t.Fatalf("%d notes: %v", len(notes), notes)
 	}
-	text := notes[0][3]
+	text := noteText(notes[0])
 	for _, want := range []string{"Human checks at approval (" + item + ")", "could not be read", "ledger busy"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("note lacks %q:\n%s", want, text)
@@ -593,11 +626,10 @@ func TestApprovalNotesWhenChecksCannotBeRead(t *testing.T) {
 // The note about unreadable checks is the owner's record like the marks: a
 // note that cannot be written refuses the approval, as it does for the marks.
 func TestApprovalRefusedWhenTheUnreadableChecksNoteFails(t *testing.T) {
-	h := newHarness(t, func(o *harnessOpts) {
-		good := clitest.Reply{Stdout: humanSlice(checkOne)}
-		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true,
-			Seq: []clitest.Reply{good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}},
-			clitest.Route{Tool: "slicer", Args: []string{"note", item}, Prefix: true, Stderr: "slicer: cannot write the note\n", Exit: 1})
+	h := newHarness(t, withWorktreeShows(func(good clitest.Reply) []clitest.Reply {
+		return []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}
+	}), func(o *harnessOpts) {
+		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"note", item}, Prefix: true, Stderr: "slicer: cannot write the note\n", Exit: 1})
 	})
 	e := h.start()
 	requireState(t, e, runrec.StateAwaitingApproval)
@@ -847,7 +879,7 @@ func TestAutoLandLandsAPassingRunWithNoApproveCall(t *testing.T) {
 	}
 	// The slicer note that records the marks is written, as an approval does.
 	calls := strings.Join(env.log("slicer.log"), "\n")
-	if n := strings.Count(calls, "note "+item+" --text Human checks at approval (S04):"); n != 1 || !strings.Contains(calls, "- later: "+checkOne) {
+	if n := strings.Count(calls, "note "+item+" --text=Human checks at approval (S04):"); n != 1 || !strings.Contains(calls, "- later: "+checkOne) {
 		t.Errorf("%d approval notes in:\n%s", n, calls)
 	}
 }
@@ -1019,7 +1051,7 @@ func TestAutoLandAfterALandingFixRoundLandsAndAppendsOnce(t *testing.T) {
 	if n := strings.Count(readTodo(t, env.P), wantRunHeader); n != 1 {
 		t.Errorf("%d sections for the run:\n%s", n, readTodo(t, env.P))
 	}
-	if n := strings.Count(strings.Join(env.log("slicer.log"), "\n"), "note "+item+" --text Human checks at approval"); n != 1 {
+	if n := strings.Count(strings.Join(env.log("slicer.log"), "\n"), "note "+item+" --text=Human checks at approval"); n != 1 {
 		t.Errorf("%d approval notes, want the one the first approval wrote", n)
 	}
 }

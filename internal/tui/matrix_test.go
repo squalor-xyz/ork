@@ -46,7 +46,7 @@ func matrixFixture() *daemon.RolesMatrixResult {
 			{ID: "r3", Role: "implementer", Agent: "Claude Code", Use: "used as claude"},
 			{ID: "r21", Role: "implementer", Agent: "Acme Agent", Use: "skipped: no adapter for Acme Agent"},
 			{ID: "r14", Role: "reviewer", Agent: "Claude Code", Use: "UI pass row, used as claude"},
-			{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "not used: the gate runs the reviewer's lineup"},
+			{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "used as claude"},
 			{ID: "r10", Role: "orchestrator", Agent: "Claude Code", Use: "not run by ork"},
 		},
 	}
@@ -95,7 +95,7 @@ func TestRoadmapMKeyOpensTheMatrixPane(t *testing.T) {
 		"- r9 implementer: used as codex",
 		"- r21 implementer: skipped: no adapter for Acme Agent",
 		"- r14 reviewer: UI pass row, used as claude",
-		"- r6 gate: not used: the gate runs the reviewer's lineup",
+		"- r6 gate: used as claude",
 		"- r10 orchestrator: not run by ork",
 	} {
 		if !strings.Contains(v, want) {
@@ -198,8 +198,12 @@ func TestMatrixPaneScrollsLikeTheItemPane(t *testing.T) {
 	h.deliver(press("k"))
 	h.deliver(press("k"))
 	offset(0, "k at the top")
+	page := pane.page
+	if page != room-1 {
+		t.Fatalf("the page step is %d, want the room %d less the marker line", page, room)
+	}
 	h.deliver(press("pgdown"))
-	offset(room, "pgdown")
+	offset(page, "pgdown")
 	h.deliver(press("pgup"))
 	offset(0, "pgup")
 	h.deliver(press("ctrl+d"))

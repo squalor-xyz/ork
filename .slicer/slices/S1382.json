@@ -1,0 +1,39 @@
+{
+  "id": "S1382",
+  "title": "give the reviewer read access to the python-ref copy the slice note names, or copy it into the reviewer temp dir",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-193710-cd806fa4, project slicer-go, item S25:\n\ngive the reviewer read access to the python-ref copy the slice note names, or copy it into the reviewer temp dir\n\nEvidence: ls of .../77bdb253f5073eb1/python-ref/src/slicer was denied as outside the allowed working directories, so parity claims could not be checked against Python"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -40,6 +40,10 @@ func runPrompted(t *testing.T, input string, args ...string) promptRun {
 	var r promptRun
 	app := &App{Input: strings.NewReader(input), Call: func(_ context.Context, method string, params, result any) error {
 		switch method {
+		case daemon.MethodItemShow:
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		case daemon.MethodProjectsList:
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		case "run.plan":
 			raw, _ := json.Marshal(params)
 			r.plan = string(raw)
@@ -67,7 +71,7 @@ func TestRunUsageSaysYAndN(t *testing.T) {
 	if code := (&App{}).Run(context.Background(), []string{"help"}, &out, &errs); code != ExitOK {
 		t.Fatalf("help: code %d: %s", code, errs.String())
 	}
-	if !strings.Contains(out.String(), "ork run P ID [--yes] [--well-specified y/n] [--split y/n]") || strings.Contains(out.String(), "yes|no") {
+	if !strings.Contains(out.String(), "ork run P ID [--yes] [--well-specified y/n] [--split y/n] [--slivers]") || strings.Contains(out.String(), "yes|no") {
 		t.Fatalf("usage text: %s", out.String())
 	}
 }
@@ -162,6 +166,10 @@ func TestRunShowsPlanBeforeConfirmation(t *testing.T) {
 			app := &App{Input: strings.NewReader(answer + "\n")}
 			app.Call = func(_ context.Context, method string, params, result any) error {
 				switch method {
+				case daemon.MethodItemShow:
+					return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+				case daemon.MethodProjectsList:
+					return json.Unmarshal([]byte(`{"projects":[]}`), result)
 				case "run.plan":
 					raw, _ := json.Marshal(params)
 					if string(raw) != `{"project":"p","item":"S1","well_specified":true,"split":false}` {
@@ -199,6 +207,10 @@ func TestRunPlanTextShowsLatestResolution(t *testing.T) {
 	app := &App{Input: strings.NewReader("no\n")}
 	app.Call = func(_ context.Context, method string, params, result any) error {
 		switch method {
+		case daemon.MethodItemShow:
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		case daemon.MethodProjectsList:
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		case "run.plan":
 			b := []byte(`{"project":{"name":"p"},"item":"S1","check_command":"go test ./...","lineup":{"implementer":[{"vendor":"codex","model":"gpt-6.2-sol","effort":"medium","requested":"gpt-*-sol@latest"}],"reviewer":[{"vendor":"claude","model":"opus","effort":"high"}]}}`)
 			return json.Unmarshal(b, result)
@@ -234,6 +246,9 @@ func TestRunYesStartsAndOwnerCommands(t *testing.T) {
 			app := &App{Call: func(_ context.Context, method string, params, result any) error {
 				if method == "run.plan" {
 					return json.Unmarshal([]byte(`{"project":{"name":"p"},"item":"S1","check_command":"go test ./..."}`), result)
+				}
+				if method == daemon.MethodItemShow {
+					return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
 				}
 				if method == daemon.MethodSpecCheck {
 					return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true}]}`), result)
@@ -274,6 +289,20 @@ func TestStatusPrintsEngineStateAndWait(t *testing.T) {
 	code := app.Run(context.Background(), []string{"status"}, &out, &errs)
 	if code != 0 || !strings.Contains(out.String(), "r1 S1 paused (wait: Which library?) (denied: 2 commands, first: Write)\n    error: background broke\n") {
 		t.Fatalf("status code %d: %s %s", code, &out, &errs)
+	}
+}
+
+func TestStatusPrintsReleaseTargetAndPlannedWave(t *testing.T) {
+	for _, tc := range []struct{ fields, want string }{
+		{`,"release_target":"v1.2","planned_wave":2`, "    release target: v1.2, planned wave 2\n"},
+		{`,"release_target":"v1.1"`, "    release target: v1.1\n"},
+		{"", ""},
+	} {
+		app := workingApp(`{"projects":[{"name":"p","engine_runs":[{"id":"r1","item":"S1","state":"paused","wave":"wave-1"`+tc.fields+`}]}]}`, time.Now())
+		code, out, errs := runCLI(app, "status")
+		if code != ExitOK || !strings.Contains(out, "    wave: wave-1\n"+tc.want) || strings.Count(out, "release target:") != strings.Count(tc.want, "release target:") {
+			t.Errorf("%d %s %s", code, out, errs)
+		}
 	}
 }
 
@@ -377,11 +406,23 @@ func TestStatusFirstApprovalIsUnchanged(t *testing.T) {
 	}
 }
 
-func TestStatusSectionsAndNeedsRows(t *testing.T) {
-	const reply = `{"projects":[{"name":"p","needs_you":5,"open":[{"id":125,"key":"ui.status-list","title":"Status list"}],"held":[{"id":"S32","title":"Owner answer"}],"active_relays":[{"id":"ledger","items":["S1"],"state":"active"}],"engine_runs":[{"id":"old","item":"S1","state":"stopped","created_at":"2026-10-23T12:00:00Z"},{"id":"current","item":"S1","state":"implement","created_at":"2026-10-23T12:01:00Z"},{"id":"done","item":"S2","state":"committed"},{"id":"approval","item":"S3","state":"awaiting-approval"},{"id":"paused","item":"S4","state":"paused","wait":"Question?","denials":["Write"]},{"id":"stopped","item":"S5","state":"stopped","updated_at":"2026-10-23T12:00:00Z"}]}]}`
+// Open spec questions print one line per item, after the held items (S340).
+func TestStatusPrintsOpenSpecQuestions(t *testing.T) {
+	const reply = `{"projects":[{"name":"P","needs_you":3,"held":[{"id":"S32","title":"Owner answer"}],"spec_questions":[{"item":"S1","keys":["a.b","c.d"],"list":"ork wave start P S1 --questions"},{"item":"S2","keys":["e.f"],"list":"ork wave start P S2 --questions"}]}]}`
 	app := &App{Call: func(_ context.Context, _ string, _, result any) error { return json.Unmarshal([]byte(reply), result) }}
 	code, stdout, stderr := run(t, app, "status")
-	want := "p: needs you 5, active relays 1\n  #125 ui.status-list  Status list\n  S32  Owner answer  (needs-owner)\n  ledger S1 active (0 steps, 0 running)\n  approval S3 awaiting-approval\n  paused S4 paused (wait: Question?) (denied: 1 command, first: Write)\n  stopped S5 stopped\n  current S1 implement\n"
+	want := "P: needs you 3, in progress 0, active relays 0\n  S32  Owner answer  (needs-owner)\n  S1  2 open spec questions: a.b, c.d (answer: ork wave start P S1 --questions)\n  S2  1 open spec question: e.f (answer: ork wave start P S2 --questions)\n"
+	if code != 0 || stdout != want {
+		t.Fatalf("status exit %d: %s\ngot:\n%swant:\n%s", code, stderr, stdout, want)
+	}
+}
+
+func TestStatusSectionsAndNeedsRows(t *testing.T) {
+	const reply = `{"projects":[{"name":"p","needs_you":5,"open":[{"id":125,"key":"ui.status-list","title":"Status list"}],"held":[{"id":"S32","title":"Owner answer"}],"active_relays":[{"id":"ledger","items":["S1"],"state":"active"}],"engine_runs":[{"id":"old","item":"S1","state":"stopped","created_at":"2026-10-23T12:00:00Z"},{"id":"current","item":"S1","state":"implement","created_at":"2026-10-23T12:01:00Z"},{"id":"done","item":"S2","state":"committed"},{"id":"approval","item":"S3","state":"awaiting-approval"},{"id":"paused","item":"S4","state":"paused","wait":"Question?","denials":["Write"]},{"id":"stopped","item":"S5","state":"stopped","updated_at":"2026-10-23T12:00:00Z"}]}]}`
+	localZone(t)
+	app := &App{Now: func() time.Time { return time.Date(2026, 10, 23, 12, 30, 0, 0, time.UTC) }, Call: func(_ context.Context, _ string, _, result any) error { return json.Unmarshal([]byte(reply), result) }}
+	code, stdout, stderr := run(t, app, "status")
+	want := "p: needs you 5, in progress 1, active relays 1\n  #125 ui.status-list  Status list\n  S32  Owner answer  (needs-owner)\n  relay ledger S1 active (0 steps, 0 running)\n  approval S3 awaiting-approval\n  paused S4 paused (wait: Question?) (denied: 1 command, first: Write)\n  stopped S5 stopped, updated 14:00 (30m ago)\n  current S1 implement\n"
 	if code != 0 || stdout != want {
 		t.Fatalf("status exit %d: %s\ngot:\n%swant:\n%s", code, stderr, stdout, want)
 	}
@@ -434,7 +475,7 @@ func TestBehindNoticeOnlyWhenIdle(t *testing.T) {
 	for _, command := range []string{"status", "doctor"} {
 		for _, active := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/active=%v", command, active), func(t *testing.T) {
-				app, _, _ := doctorApp(t, "Contract: relay v10")
+				app, _, _ := doctorApp(t, "Contract: relay v12")
 				app.Call = func(_ context.Context, method string, params, result any) error {
 					if method == daemon.MethodStatus {
 						return json.Unmarshal([]byte(fmt.Sprintf(`{"build_id":"dev","roles_running":%v,"projects":[{"name":"ork","self_host":true,"behind_main":true}]}`, active)), result)
@@ -449,13 +490,17 @@ func TestBehindNoticeOnlyWhenIdle(t *testing.T) {
 					t.Fatalf("code %d: %s %s", code, out, errout)
 				}
 				notice := "daemon behind main: restart with ork daemon restart"
-				if strings.Contains(out+errout, notice) != !active {
+				wantNotice := !active || command == "doctor"
+				if strings.Contains(out+errout, notice) != wantNotice {
 					t.Fatalf("active=%v: %s %s", active, out, errout)
 				}
-				if !active {
+				if wantNotice {
 					want, stream := "ork: warning: "+notice, errout
 					if command == "doctor" {
 						want, stream = "[WARN] "+notice, out
+						if active {
+							want += "\n       roles are running; restart waits"
+						}
 					}
 					if !strings.Contains("\n"+stream, "\n"+want+"\n") {
 						t.Fatalf("missing exact prefixed notice %q: stdout=%q stderr=%q", want, out, errout)
@@ -476,7 +521,7 @@ func TestBehindNoticeOnlyWhenIdle(t *testing.T) {
 func TestBehindNoticeOverDaemonConnection(t *testing.T) {
 	for _, command := range []string{"status", "doctor"} {
 		t.Run(command, func(t *testing.T) {
-			app, _, _ := doctorApp(t, "Contract: relay v10")
+			app, _, _ := doctorApp(t, "Contract: relay v12")
 			predatingDaemon(t, app.Socket, func() (any, error) {
 				return daemon.StatusResult{BuildID: "dev", Projects: []daemon.ProjectStatus{{Name: "ork", SelfHost: true, BehindMain: true}}}, nil
 			})
@@ -545,6 +590,12 @@ func overrideRun(t *testing.T, flags ...string) ([]daemon.RunParams, string) {
 	t.Helper()
 	var calls []daemon.RunParams
 	app := &App{Call: func(_ context.Context, method string, params, result any) error {
+		if method == daemon.MethodItemShow {
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		}
+		if method == daemon.MethodProjectsList {
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
+		}
 		if method == daemon.MethodSpecCheck {
 			return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true}]}`), result)
 		}
@@ -580,6 +631,38 @@ func TestRunLineupFlagsSendLineupOnPlanAndStart(t *testing.T) {
 	}
 	if !reflect.DeepEqual(calls[1].Expected.Lineup, calls[0].Lineup) {
 		t.Fatal("Expected lost printed lineup")
+	}
+}
+
+// --review-each-sliver is only for a chain, and goes to the daemon on the plan
+// and on the start (adj 1066).
+func TestRunReviewEachSliverNeedsSlivers(t *testing.T) {
+	r := runPrompted(t, "", "--yes", "--review-each-sliver")
+	if r.code != ExitUsage || !strings.Contains(r.errs, "run: --review-each-sliver requires --slivers") || r.plan != "" || r.started {
+		t.Fatalf("without --slivers: code %d, plan %q, started %t: %s", r.code, r.plan, r.started, r.errs)
+	}
+	// The help names the flag and says what a chain reviews (S1590 step 8).
+	_, help, _ := run(t, &App{}, "help")
+	words := strings.Join(strings.Fields(help), " ")
+	for _, want := range []string{
+		"[--slivers] [--review-each-sliver]",
+		"Each runs the round check and its Check rows, and one review and one gate run after the last sliver; --review-each-sliver gives each its own.",
+	} {
+		if !strings.Contains(words, want) {
+			t.Errorf("help lacks %q", want)
+		}
+	}
+	for _, each := range []bool{true, false} {
+		flags := []string{"--slivers"}
+		if each {
+			flags = append(flags, "--review-each-sliver")
+		}
+		calls, _ := overrideRun(t, flags...)
+		for _, p := range calls {
+			if !p.Slivers || p.ReviewEachSliver != each {
+				t.Errorf("flags %v: params %+v", flags, p)
+			}
+		}
 	}
 }
 func TestRunArchitectOffSendsEmptyArchitect(t *testing.T) {
@@ -632,6 +715,12 @@ func TestLineupVendorIsCaseInsensitive(t *testing.T) {
 				t.Run(name, func(t *testing.T) {
 					var sent []daemon.RunParams
 					app := &App{Call: func(_ context.Context, method string, params, result any) error {
+						if method == daemon.MethodItemShow {
+							return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+						}
+						if method == daemon.MethodProjectsList {
+							return json.Unmarshal([]byte(`{"projects":[]}`), result)
+						}
 						switch method {
 						case daemon.MethodSpecCheck:
 							return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`), result)
@@ -641,6 +730,8 @@ func TestLineupVendorIsCaseInsensitive(t *testing.T) {
 							*result.(*daemon.RunPlan) = daemon.RunPlan{CheckCommand: "go test ./...", Item: p.Item, Lineup: p.Lineup}
 						case daemon.MethodRunStart:
 							sent = append(sent, params.(daemon.RunParams))
+						case daemon.MethodWaveOverlap:
+							return json.Unmarshal([]byte(`{"overlap":[]}`), result)
 						case daemon.MethodWaveStart:
 							sent = append(sent, params.(daemon.WaveStartParams).Items...)
 						default:
@@ -733,6 +824,12 @@ func TestRunAndWavePlanShowOnlyOverriddenBudgets(t *testing.T) {
 				}
 				var out, errs bytes.Buffer
 				app := &App{Input: strings.NewReader("n\n"), Call: func(_ context.Context, method string, params, result any) error {
+					if method == daemon.MethodItemShow {
+						return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+					}
+					if method == daemon.MethodProjectsList {
+						return json.Unmarshal([]byte(`{"projects":[]}`), result)
+					}
 					switch method {
 					case daemon.MethodRunPlan:
 						*result.(*daemon.RunPlan) = daemon.RunPlan{CheckCommand: "go test ./...", Item: "S1", Budgets: effective}
@@ -779,7 +876,7 @@ func singleSpecRun(t *testing.T, input, check string, checkErr error, extra ...s
 			if !strings.Contains(out.String()+errs.String(), "/p/S1") || strings.Contains(out.String()+errs.String(), "Start this slice?") {
 				t.Fatal("spec check must follow plan and precede confirmation")
 			}
-			if !strings.Contains(out.String()+errs.String(), "spec check: S1; wait for it to finish\n") {
+			if !strings.Contains(out.String()+errs.String(), "spec check: reading S1 (it runs even with --well-specified)\n") {
 				t.Error("the wait line must come before the spec.check call")
 			}
 			p := params.(daemon.SpecCheckParams)
@@ -815,6 +912,10 @@ func containsYes(args []string) bool {
 	return false
 }
 
+func TestRunSpecCheckOffSkipsTheCheck(t *testing.T) {
+	testSpecCheckOffLaunch(t, false)
+}
+
 func TestRunCallsTheSpecCheckAfterThePlanAndBeforeConfirmation(t *testing.T) {
 	for _, yes := range []bool{false, true} {
 		flags := []string{}
@@ -822,14 +923,14 @@ func TestRunCallsTheSpecCheckAfterThePlanAndBeforeConfirmation(t *testing.T) {
 			flags = append(flags, "--yes")
 		}
 		code, out, errs, stub := singleSpecRun(t, "y\n", `{"items":[{"item":"S1","ready":true}]}`, nil, flags...)
-		if code != ExitOK || !reflect.DeepEqual(stub.calls, []string{"run.plan", "spec.check", "run.start"}) {
+		if code != ExitOK || !reflect.DeepEqual(stub.calls, []string{"run.plan", "projects.list", "item.show", "spec.check", "run.start"}) {
 			t.Fatalf("exit %d calls %v: %s %s", code, stub.calls, out, errs)
 		}
 	}
 }
 
 func TestRunSaysToWaitForTheSpecCheck(t *testing.T) {
-	const line = "spec check: S1; wait for it to finish"
+	const line = "spec check: reading S1 (it runs even with --well-specified)"
 	code, out, errs, _ := singleSpecRun(t, "y\n", `{"items":[{"item":"S1","ready":true}]}`, nil)
 	if code != ExitOK || strings.Count(out, line+"\n") != 1 || strings.Index(out, line) > strings.Index(out, "Start this slice?") {
 		t.Fatalf("exit %d, wait line missing or after the confirmation: %s %s", code, out, errs)
@@ -846,12 +947,44 @@ func TestRunSaysToWaitForTheSpecCheck(t *testing.T) {
 
 func TestRunAsksSpecQuestionsOnStdinThenStarts(t *testing.T) {
 	code, out, errs, stub := singleSpecRun(t, "2\ncustom flag\ny\n", specCheckTwoQuestions, nil)
-	want := []string{"run.plan", "spec.check", "projects.list", "spec.answer", "run.start"}
+	want := []string{"run.plan", "projects.list", "item.show", "spec.check", "projects.list", "spec.answer", "run.start"}
 	if code != ExitOK || !reflect.DeepEqual(stub.calls, want) || len(stub.answers) != 1 || !reflect.DeepEqual(stub.answers[0].Answers, []string{"memory: rebuilt at each start", "custom flag"}) {
 		t.Fatalf("exit %d calls %v answers %+v: %s %s", code, stub.calls, stub.answers, out, errs)
 	}
 	if !strings.Contains(out, "[S1 1/2] Which store?") {
 		t.Fatal(out)
+	}
+}
+
+// S404: standard input that is not a terminal is never read for spec answers;
+// every open question is printed with its answer address and nothing starts.
+func TestRunRefusesPipedSpecAnswers(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	var out, errs bytes.Buffer
+	app := &App{Input: strings.NewReader("1\n1\ny\n"), Terminal: func() bool { return false }, Call: func(ctx context.Context, method string, params, result any) error {
+		if method == daemon.MethodRunStart {
+			stub.calls = append(stub.calls, method)
+			stub.started = append(stub.started, params.(daemon.RunParams).Item)
+			return json.Unmarshal([]byte(`{"id":"r1","state":"setup"}`), result)
+		}
+		return stub.call(ctx, method, params, result)
+	}}
+	code := app.Run(context.Background(), []string{"run", "p", "S1", "--well-specified", "y", "--split", "n"}, &out, &errs)
+	if code != ExitWaitQuestion || len(stub.answers) != 0 || len(stub.started) != 0 {
+		t.Fatalf("exit %d answers %+v started %v: %s %s", code, stub.answers, stub.started, out.String(), errs.String())
+	}
+	for _, c := range stub.calls {
+		if c == daemon.MethodSpecAnswer || c == daemon.MethodRunStart {
+			t.Errorf("%s was called: %v", c, stub.calls)
+		}
+	}
+	for _, want := range []string{"[S1 1/2] Which store?", "Decision key: cache.store", "[S1 2/2] What flag?", "Answer as: #2", "held: S1: input is not a terminal; answer with --answer KEY=LABEL\n"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("missing %q:\n%s", want, out.String())
+		}
+	}
+	if strings.Contains(out.String(), "needs 2 answers") || strings.Contains(out.String(), "Answer 1-") {
+		t.Errorf("the prompt must not be shown:\n%s", out.String())
 	}
 }
 
@@ -912,7 +1045,7 @@ func TestRunJSONKeepsTheSittingOffStdout(t *testing.T) {
 func TestRunLeavesOutAnItemWithNoSpec(t *testing.T) {
 	const check = `{"items":[{"item":"S1","ready":false,"no_spec":true}]}`
 	code, out, errs, stub := singleSpecRun(t, "", check, nil, "--yes")
-	if code != ExitFailure || len(stub.started) != 0 || !strings.Contains(out+errs, "S1: no slice spec; run slicer promote S1\n") {
+	if code != ExitFailure || len(stub.started) != 0 || !strings.Contains(out+errs, "S1: no slice spec; run `slicer promote S1`\n") {
 		t.Fatalf("text: exit %d: %s %s", code, out, errs)
 	}
 	code, out, errs, stub = singleSpecRun(t, "", check, nil, "--yes", "--json")
@@ -920,7 +1053,7 @@ func TestRunLeavesOutAnItemWithNoSpec(t *testing.T) {
 	if json.Unmarshal([]byte(out), &value) != nil || code != ExitFailure || len(stub.started) != 0 || value["started"] != false || !reflect.DeepEqual(value["held"], []any{}) {
 		t.Fatalf("json: exit %d: %s %s", code, out, errs)
 	}
-	if !strings.Contains(errs, "S1: no slice spec; run slicer promote S1") {
+	if !strings.Contains(errs, "S1: no slice spec; run `slicer promote S1`") {
 		t.Errorf("the hint goes to stderr with --json: %s", errs)
 	}
 }
@@ -938,6 +1071,10 @@ func TestRunRefusesBlockedItemBeforeConfirmation(t *testing.T) {
 			app := &App{Input: strings.NewReader("y\n"), Call: func(_ context.Context, method string, params, result any) error {
 				calls = append(calls, method)
 				switch method {
+				case daemon.MethodItemShow:
+					return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+				case daemon.MethodProjectsList:
+					return json.Unmarshal([]byte(`{"projects":[]}`), result)
 				case daemon.MethodRunPlan:
 					*result.(*daemon.RunPlan) = daemon.RunPlan{CheckCommand: "go test ./...", Item: "S2"}
 					return nil
@@ -957,7 +1094,11 @@ func TestRunRefusesBlockedItemBeforeConfirmation(t *testing.T) {
 				args = append(args, "--json")
 			}
 			code := app.Run(context.Background(), args, &out, &errs)
-			if code != ExitFailure || !reflect.DeepEqual(calls, []string{daemon.MethodRunPlan, daemon.MethodSpecCheck}) {
+			want := []string{daemon.MethodRunPlan, daemon.MethodProjectsList, daemon.MethodItemShow, daemon.MethodSpecCheck}
+			if jsonMode { // the plan on stderr is the daemon's; no settings are read
+				want = []string{daemon.MethodRunPlan, daemon.MethodItemShow, daemon.MethodSpecCheck}
+			}
+			if code != ExitFailure || !reflect.DeepEqual(calls, want) {
 				t.Fatalf("exit %d calls %v: %s %s", code, calls, &out, &errs)
 			}
 			if strings.Contains(out.String()+errs.String(), "Start this slice?") {
@@ -1030,6 +1171,86 @@ func TestRunHeldLineStartsOnItsOwnLineAtEOF(t *testing.T) {
 	}
 }
 
+// S61 (*proposed*): the plan of a split run shows the lead (the implementer's
+// slot) and the part rows; a plan with no split shows neither.
+func TestPrintRunPlanShowsTheLeadAndPartRowsOfASplit(t *testing.T) {
+	plan := daemon.RunPlan{Project: registry.Project{Name: "p"}, Item: "S1", Split: true,
+		Lineup: map[string][]runrec.LineupEntry{
+			"implementer": {{Vendor: "claude", Model: "sonnet", Effort: "high"}},
+			"part":        {{Vendor: "claude", Model: "haiku", Effort: "medium"}},
+		},
+		Permissions: map[string]engine.Permission{"implementer": {Allow: []string{"Read", "Bash(slicer *)"}}, "part": {Allow: []string{"Read", "Bash(slicer show*)"}}}}
+	var out bytes.Buffer
+	printRunPlan(&out, plan, false)
+	want := "lead: claude sonnet high\n  allowlist: Read, Bash(slicer *)\npart: claude haiku medium\n  allowlist: Read, Bash(slicer show*)\n"
+	if !strings.Contains(out.String(), want) {
+		t.Errorf("the plan lacks the lead and part rows:\n%s", out.String())
+	}
+	plan.Split = false
+	delete(plan.Lineup, "part")
+	out.Reset()
+	printRunPlan(&out, plan, false)
+	// The part's permission line must not print without its row either.
+	if got := out.String(); !strings.Contains(got, "implementer: claude sonnet high\n") || strings.Contains(got, "lead:") || strings.Contains(got, "part:") || strings.Contains(got, "slicer show*") {
+		t.Errorf("a plan with no split shows split rows:\n%s", got)
+	}
+}
+
+// S62 (*proposed*): the plan of a sliver chain shows each sliver's own rows, so
+// the owner confirms every model the chain will use.
+func TestPrintRunPlanShowsEachSliversRows(t *testing.T) {
+	haiku := map[string][]runrec.LineupEntry{"implementer": {{Vendor: "claude", Model: "haiku", Effort: "xhigh"}}}
+	sonnet := map[string][]runrec.LineupEntry{"implementer": {{Vendor: "claude", Model: "sonnet", Effort: "high"}}}
+	plan := daemon.RunPlan{Project: registry.Project{Name: "p"}, Item: "S1", Parent: "S1", Lineup: haiku,
+		Slivers:     []daemon.SliverPlan{{Item: "S1a", Parent: "S1", Index: 1, Count: 2, Lineup: haiku}, {Item: "S1b", Parent: "S1", Index: 2, Count: 2, Lineup: sonnet}},
+		Permissions: map[string]engine.Permission{"implementer": {Allow: []string{"Read"}}, "reviewer": {ReadOnly: true}, "gate": {ReadOnly: true}}}
+	var out bytes.Buffer
+	printRunPlan(&out, plan, false)
+	rest := "  allowlist: Read\n  permissions: read-only\n  permissions: read-only\n"
+	want := "sliver 1 of 2: S1a\nimplementer: claude haiku xhigh\n" + rest + "sliver 2 of 2: S1b\nimplementer: claude sonnet high\n" + rest
+	if !strings.Contains(out.String(), want) {
+		t.Errorf("the plan lacks each sliver's rows:\n%s", out.String())
+	}
+	if strings.Count(out.String(), "implementer:") != 2 {
+		t.Errorf("the plan shows the first sliver's rows twice:\n%s", out.String())
+	}
+}
+
+// adj 1064, 1066: the plan lists every role row, so it says which slivers are
+// reviewed.
+func TestPrintRunPlanSaysWhichSliversAreReviewed(t *testing.T) {
+	const once = "review: once, after the last sliver; earlier slivers run only implementer rows\n"
+	const each = "review: each sliver\n"
+	two := []daemon.SliverPlan{{Item: "S1a", Parent: "S1", Index: 1, Count: 2}, {Item: "S1b", Parent: "S1", Index: 2, Count: 2}}
+	for _, tc := range []struct {
+		name    string
+		slivers []daemon.SliverPlan
+		each    bool
+		want    string
+	}{
+		{"batched", two, false, once},
+		{"each sliver", two, true, each},
+		{"one sliver", two[:1], false, ""},
+		{"no slivers", nil, false, ""},
+	} {
+		var out bytes.Buffer
+		printRunPlan(&out, daemon.RunPlan{Project: registry.Project{Name: "p"}, Item: "S1", Parent: "S1", Slivers: tc.slivers, ReviewEachSliver: tc.each}, false)
+		got := out.String()
+		if tc.want == "" {
+			if strings.Contains(got, "review: ") {
+				t.Errorf("%s: the plan has a review line:\n%s", tc.name, got)
+			}
+			continue
+		}
+		if !strings.Contains(got, "one landing of S1\n"+tc.want) {
+			t.Errorf("%s: the plan lacks %q after the slivers line:\n%s", tc.name, tc.want, got)
+		}
+		if len(tc.want)-1 > 80 {
+			t.Errorf("%s: the review line is %d columns", tc.name, len(tc.want)-1)
+		}
+	}
+}
+
 func TestPrintRunPlanShowsWarnings(t *testing.T) {
 	plan := daemon.RunPlan{Project: registry.Project{Name: "p"}, Item: "S1", Lineup: map[string][]runrec.LineupEntry{"implementer": {{Vendor: "codex", Model: "sol", Effort: "high"}}},
 		Permissions: map[string]engine.Permission{"implementer": {Allow: []string{"Read"}}, "reviewer": {ReadOnly: true}, "gate": {ReadOnly: true}}, Note: "a note", Warnings: []string{"first warning", "second warning"}}
@@ -1058,8 +1279,12 @@ func noCheckRun(t *testing.T, args ...string) (code int, out, errs string, metho
 	app := &App{Input: strings.NewReader("yes\n"), Call: func(_ context.Context, method string, params, result any) error {
 		methods = append(methods, method)
 		switch method {
+		case daemon.MethodItemShow:
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		case daemon.MethodProjectsList:
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		case daemon.MethodRunPlan:
-			return json.Unmarshal([]byte(`{"project":{"name":"p"},"item":"S1","warnings":["no check command: ork refuses to start a run (fix: ork projects set p --check CMD, or start with --allow-no-check)"]}`), result)
+			return json.Unmarshal([]byte(`{"project":{"name":"p"},"item":"S1","warnings":["no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set p --check CMD, or start with --allow-no-check)"]}`), result)
 		case daemon.MethodSpecCheck:
 			return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true}]}`), result)
 		case daemon.MethodRunStart:
@@ -1091,6 +1316,22 @@ func TestPlanShowsTheRoundCheckCommand(t *testing.T) {
 	}
 }
 
+// The plan names where its check command came from (S246).
+func TestPlanNamesTheCheckCommandSource(t *testing.T) {
+	for _, tc := range []struct{ command, source, want string }{
+		{"make test", "slicer", "check: make test (from slicer)\n"},
+		{"make test", "registry", "check: make test (from registry)\n"},
+		{"", "none", "check: none\n"},
+		{"make test", "", "check: make test\n"},
+	} {
+		var b bytes.Buffer
+		printRunPlan(&b, daemon.RunPlan{Project: registry.Project{Name: "p"}, Item: "S1", CheckCommand: tc.command, CheckSource: tc.source}, false)
+		if !strings.Contains(b.String(), tc.want) {
+			t.Errorf("source %q: plan\n%s\nwant it to contain %q", tc.source, b.String(), tc.want)
+		}
+	}
+}
+
 func TestRunRefusesAPlanWithNoCheckCommand(t *testing.T) {
 	for name, args := range map[string][]string{
 		"run":  {"run", "p", "S1", "--yes", "--well-specified", "y", "--split", "n"},
@@ -1105,7 +1346,7 @@ func TestRunRefusesAPlanWithNoCheckCommand(t *testing.T) {
 			if !strings.Contains(out, "check: none\n") || strings.Contains(out, "no check command") {
 				t.Errorf("the plan must show check: none, and leave the refusal text to the error:\n%s", out)
 			}
-			if want := "ork: project p: no check command: ork refuses to start a run (fix: ork projects set p --check CMD, or start with --allow-no-check)\n"; errs != want {
+			if want := "ork: project p: no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set p --check CMD, or start with --allow-no-check)\n"; errs != want {
 				t.Errorf("stderr %q, want %q", errs, want)
 			}
 			if slices.Contains(methods, daemon.MethodSpecCheck) {

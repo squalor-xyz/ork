@@ -1,0 +1,39 @@
+{
+  "id": "S905",
+  "title": "list base-overlay revert probes for fixtures added in test-only files, e.g. drop the new renderViews entry in memory",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #876 was decided to file it:\n\nProposal: list base-overlay revert probes for fixtures added in test-only files, e.g. drop the new renderViews entry in memory\nRole: reviewer\nRun: ork-20261202-205637-a1cc56f2\nProject: ork\nItem: S832\nEvidence: TestRenderAPIFixture and TestRenderCLIViewsWritesFiles/api had no overlay command because the whole fixture lives in render_test.go"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

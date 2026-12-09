@@ -1,0 +1,39 @@
+{
+  "id": "S998",
+  "title": "stop flagging a lone `/` in quoted prose or in warning-text templates as an absolute path outside the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of s479, project slicer, item s479:\n\nstop flagging a lone `/` in quoted prose or in warning-text templates as an absolute path outside the worktree\n\nEvidence: the s479 brief listed `(root / path)`, the two warning templates and the quoted `slicer changelog add ... --text \"... -run / -k ...\"` as absolute paths, but none of them is a path or a Check command"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

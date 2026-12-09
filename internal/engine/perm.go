@@ -4,9 +4,12 @@ package engine
 
 import (
 	"fmt"
+	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // Permission is how a role may act: in the vendor's read-only mode, or with
@@ -14,6 +17,216 @@ import (
 type Permission struct {
 	ReadOnly bool
 	Allow    []string
+}
+
+// SpecCheckHelpAllowlist grants help for the owner's project CLI prefix.
+// Residual risk: * admits any arguments before a final --help. A CLI whose
+// help does not stop before running the subcommand would run it. The owner
+// sets this only for a CLI whose help exits first (argparse and Go flag do).
+func SpecCheckHelpAllowlist(cmd string) []string {
+	if cmd == "" {
+		return nil
+	}
+	return []string{"Bash(" + cmd + " --help)", "Bash(" + cmd + " * --help)"}
+}
+
+// LocalReadOnlyAllowlist is the fixed tool list shared by read-only cloud
+// Claude (adj 489) and local launchers (adj 307). The original name is kept
+// for callers. It avoids plan mode's model-backed classifier. Each call
+// returns its own slice. The git -C and go -C entries name the role's worktree, so no
+// write command that ends in a subcommand name matches (S586, adj 577,
+// launch.read-only-git-c-form); a worktree that cannot be pinned drops them
+// (PinGitC). It includes go doc and slicer relay-roles show (S527, adj 634).
+// It includes gofmt -d, which prints a diff and writes nothing; it comes from
+// S760 tool feedback, so a reviewer can see what gofmt -l lists.
+//
+// Residual risk: the trailing `*` of `gofmt -d*` and of `gofmt -l*` admits a
+// later `-w`, which formats the file in place (`gofmt -d -w /w/a.go`). The
+// pattern cannot refuse it. It also admits `-cpuprofile FILE`, which writes a
+// CPU profile to any path. The other gofmt flags (-e, -s, -l, -d, -r rule) only
+// change output unless -w is also given. The entry takes no -C pin, because
+// gofmt has no -C flag. `gofmt -w` on its own stays denied. The flags the `*`
+// admits that widen the grant are the gofmt entry of globFlagRisks in
+// globflags.go, and the reviewer brief lists them (S773, adj 744).
+//
+// `Bash(ork api *)` admits only `--json`, `--match`, `-h`, `--help` and the
+// positional arguments. None of those write a file, name a root or run a
+// program (S811, adj 816). `files` runs one `slicer show ID --json --lean
+// --root` on the working directory and reads only regular files inside it.
+// It adds no flag and no allowlist entry (adj 816). `changed` runs read-only
+// git in the working directory (worktree list, merge-base, diff, ls-files and
+// show), adds no flag, and leaves the allowlist entry as it is (adj 838).
+// ork api tests --ci-path runs the same go test with PATH set to a temporary
+// directory of links to a fixed tool list, which it removes; it adds no
+// allowlist entry (S976).
+func LocalReadOnlyAllowlist(worktree string) []string {
+	return PinGitC([]string{
+		"Read", "Grep", "Glob",
+		"Bash(slicer * --help)", "Bash(slicer ai relay)", "Bash(ls*)",
+		"Bash(git ls-files*)", "Bash(git -C * ls-files*)",
+		"Bash(git diff*)", "Bash(git log*)", "Bash(git status*)", "Bash(git show*)",
+		"Bash(git -C * diff*)", "Bash(git -C * log*)", "Bash(git -C * status*)", "Bash(git -C * show*)",
+		"Bash(git merge-base*)", "Bash(git -C * merge-base*)",
+		"Bash(slicer show*)", "Bash(slicer goals*)", "Bash(slicer list*)", "Bash(slicer deps*)", "Bash(slicer find*)", "Bash(slicer check*)",
+		"Bash(slicer relay-roles show*)",
+		"Bash(adj show*)", "Bash(adj check*)", "Bash(adj lint*)",
+		"Bash(go test*)", "Bash(go vet*)", "Bash(go -C * test*)", "Bash(go -C * vet*)",
+		"Bash(go doc*)", "Bash(go -C * doc*)",
+		"Bash(gofmt -l*)", "Bash(gofmt -d*)",
+		"Bash(ork api *)",
+	}, worktree)
+}
+
+// ReviewerGateReadOnlyAllowlist is LocalReadOnlyAllowlist plus read-only git
+// check-ignore, plain and in the worktree-pinned git -C form (S1041, adj 919,
+// launch.reviewer-git-check-ignore; adj 577 for the pin). Only a claude or
+// claude-local reviewer or gate gets it; the other read-only roles keep
+// LocalReadOnlyAllowlist. git check-ignore writes nothing: its flags
+// (--stdin, -v, -n, -z, --no-index) only change what it reads and prints.
+// S1098 (adj 917, roles.reviewer-gate-python-unittest) adds
+// `python3 -m unittest*`: like `go test*` it runs the project's test code, and
+// the trailing `*` admits any unittest flag, none of which writes outside the
+// test run. python3 with any other first argument stays denied.
+// Each call returns its own slice.
+func ReviewerGateReadOnlyAllowlist(worktree string) []string {
+	return append(LocalReadOnlyAllowlist(worktree), append(PinGitC([]string{"Bash(git check-ignore*)", "Bash(git -C * check-ignore*)"}, worktree), "Bash(python3 -m unittest*)")...)
+}
+
+// ReviewerTempSlicerWrites permits the fixed slicer writes only when --root
+// ends the command and names the reviewer's process temp dir (S527, adj 634
+// and 639). The runner uses S510's reviewer-only temp-dir write condition.
+// Unsafe paths grant nothing. Each call returns its own slice.
+func ReviewerTempSlicerWrites(tmpDir string) []string {
+	if !filepath.IsAbs(tmpDir) || filepath.Clean(tmpDir) != tmpDir || ShellWord(tmpDir) != tmpDir {
+		return nil
+	}
+	var out []string
+	for _, sub := range []string{"init", "add", "set", "note", "done", "relay-roles"} {
+		out = append(out, "Bash(slicer "+sub+"* --root "+tmpDir+")")
+	}
+	return out
+}
+
+// ReviewerTempCopies lets a reviewer, gate (S966, adj 982) or architect
+// (S1456, adj 1025) copy a file from its worktree into its process temp dir
+// with `cp WORKTREE/PATH TMPDIR`, the first step of a revert probe: copy,
+// change the copy with Edit, overlay it with `go test -overlay` (S668,
+// adj 726, roles.reviewer-temp-copy, pinned glob). It is one entry,
+// `Bash(cp WORKTREE/* TMPDIR)`: the command starts with the worktree and ends
+// with the temp dir, so a copy to any other target, a copy out of the temp dir
+// and a command that ends in anything else do not match. The runner grants it
+// under the temp-dir condition of S510 and S966. Unsafe paths grant nothing.
+// Each call returns its own slice.
+//
+// Residual risk, which applies to all three roles: the glob cannot refuse a
+// `-t DIR` flag after the first source (`cp /w/a -t /w/d TMPDIR` would copy
+// into /w/d; the long form is --target-directory), a second source (`cp /w/a
+// /etc/passwd TMPDIR` copies a file from outside the worktree into the temp
+// dir), or a `..` in the source.
+// The first can write under the tree. It cannot refuse -l (--link) or -s
+// (--symbolic-link) after the first source either: `cp /w/a -l TMPDIR` or `cp
+// /w/a -s TMPDIR` puts a hard link or a symbolic link to the worktree file
+// under the temp dir, so an Edit or Write of the "copy" changes the worktree
+// file. The flags the glob's `*` admits are the cp entry of globFlagRisks in
+// globflags.go, and the reviewer's brief lists them (S699, adj 744). The owner
+// accepted this when choosing the pinned glob (adj 726).
+func ReviewerTempCopies(worktree, tmpDir string) []string {
+	for _, p := range []string{worktree, tmpDir} {
+		if !filepath.IsAbs(p) || filepath.Clean(p) != p || ShellWord(p) != p {
+			return nil
+		}
+	}
+	return []string{"Bash(cp " + worktree + "/* " + tmpDir + ")"}
+}
+
+// ImplementerGoRun lets an implementer or a part of a go-preset project run its
+// worktree's CLI with `go run ./cmd/NAME ARGS` (S1417, adj 987, adj 1010,
+// launch.implementer-go-run, written for the owner's choice temp-home). It is
+// one entry. The command starts with HOME, XDG_CONFIG_HOME and XDG_STATE_HOME
+// set to the role's process temp dir, then `go -C WORKTREE run ./cmd/`, so a
+// run without the prefix, a run in another tree and a go build form do not
+// match.
+//
+// go run builds in Go's own temp dir and writes nothing itself. The env prefix
+// keeps the CLI's own state (a config or state file it keeps under HOME or the
+// XDG dirs) in the role temp dir, not in the owner's. The `*` admits only the
+// tail of the package path and the program's arguments, because go flags must
+// come before the package. go build stays out: every form of it writes a file
+// (`-o` names one, and `go build ./...` in a module whose only package is main
+// writes the binary into the module dir), and go vet already compiles every
+// package (adj 1010).
+//
+// Residual risk: a program argument with a relative path writes inside the
+// worktree, as an implementer's Edit may. Unsafe paths grant nothing. Each call
+// returns its own slice.
+func ImplementerGoRun(worktree, tmpDir string) []string {
+	for _, p := range []string{worktree, tmpDir} {
+		if !filepath.IsAbs(p) || filepath.Clean(p) != p || ShellWord(p) != p {
+			return nil
+		}
+	}
+	return []string{"Bash(HOME=" + tmpDir + " XDG_CONFIG_HOME=" + tmpDir + " XDG_STATE_HOME=" + tmpDir + " go -C " + worktree + " run ./cmd/*)"}
+}
+
+// withGoRun adds the ImplementerGoRun entry to the permission of an implementer
+// or a part whose allowlist holds the go preset's pinned test entry, the mark of
+// the go preset (S1417). Any other role, a read-only permission and a list
+// without that entry (a python preset or a custom list) come back as they were.
+// It never changes the list it is given.
+func withGoRun(perm Permission, role, worktree, tmpDir string) Permission {
+	if perm.ReadOnly || (role != RoleImplementer && role != RolePart) {
+		return perm
+	}
+	if !slices.Contains(perm.Allow, "Bash(go -C "+worktree+" test*)") {
+		return perm
+	}
+	perm.Allow = append(slices.Clone(perm.Allow), ImplementerGoRun(worktree, tmpDir)...)
+	return perm
+}
+
+// gitCTemplate and goCTemplate start entries whose `*` stands for the worktree
+// (S586, S595). The mid-pattern `*` also spans the subcommand: for example,
+// Bash(git -C * show*) matches `git -C /w commit -m show`, and
+// Bash(go -C * test*) matches `go -C /w get example.com/m test`.
+const gitCTemplate = "Bash(git -C * "
+const goCTemplate = "Bash(go -C * "
+
+// PinGitC returns a new list in which the `*` of each git -C or go -C template
+// is the worktree path, so `Bash(git -C * status*)` becomes
+// `Bash(git -C /w status*)` and no write command that ends in a subcommand name
+// can match (S586, adj 577, launch.read-only-git-c-form). Every other entry is
+// copied as it is. The worktree must be absolute and need no quoting, so it
+// holds no space, `*`, quote, parenthesis or `,` (a comma would split the
+// --allowedTools list); otherwise it cannot be pinned and every git -C or go -C
+// entry is dropped (adj 580).
+func PinGitC(list []string, worktree string) []string {
+	usable := filepath.IsAbs(worktree) && ShellWord(worktree) == worktree
+	out := make([]string, 0, len(list))
+	for _, entry := range list {
+		prefix := "Bash(git -C "
+		rest, template := strings.CutPrefix(entry, gitCTemplate)
+		if !template {
+			prefix = "Bash(go -C "
+			rest, template = strings.CutPrefix(entry, goCTemplate)
+		}
+		switch {
+		case !template:
+			out = append(out, entry)
+		case usable:
+			out = append(out, prefix+worktree+" "+rest)
+		}
+	}
+	return out
+}
+
+// CloudUIAllowlist is the tool list of a cloud Claude UI pass (S369, S416,
+// adj 372 and 374): the read-only list plus Skill. The runner sends it and the
+// brief's Allowed forms item names it, so there is one source. The Edit and
+// Write rules under the role's temp dir are added where the arguments are
+// built. Each call returns its own slice. Its git -C and go -C entries name the worktree
+// as LocalReadOnlyAllowlist's do (adj 577, launch.read-only-git-c-form).
+func CloudUIAllowlist(worktree string) []string {
+	return append(LocalReadOnlyAllowlist(worktree), "Skill")
 }
 
 // presetReadOnly is the one registry preset (docs/state.md).
@@ -25,20 +238,48 @@ func PresetNames() []string { return []string{"go", "python"} }
 // ImplementerPreset is the full implementer allowlist of a language (S265,
 // *proposed*): the base list, the language's entries, then the check
 // command's entry when the project has a check command. The go preset is the
-// built-in default (launch.default-allowlist). Each call returns its own slice.
+// built-in default (launch.default-allowlist). The go preset includes go doc and
+// the go -C doc template, which rolePermission pins to the worktree (S761, adj
+// 634). Both presets include the git -C grep template, which rolePermission
+// pins to the worktree like the other git -C entries (S779, adj 793).
+//
+// The grep entry's trailing `*` admits any flag after `grep`. That residual
+// risk is accepted (adj 793, launch.implementer-git-grep): -O and
+// --open-files-in-pager run a pager program, --textconv runs the textconv
+// programs set in git config, --no-index searches paths outside the worktree,
+// and -f reads patterns from a file. Compare adj 457, which
+// dropped rg because rg --pre runs a program, and the gofmt -d note in
+// LocalReadOnlyAllowlist.
+//
+// `Bash(ork api *)` admits only `--json`, `--match`, `-h`, `--help` and the
+// positional arguments. None of those write a file, name a root or run a
+// program (S811, adj 816). `files` runs one `slicer show ID --json --lean
+// --root` on the working directory and reads only regular files inside it.
+// It adds no flag and no allowlist entry (adj 816). `changed` runs read-only
+// git in the working directory (worktree list, merge-base, diff, ls-files and
+// show), adds no flag, and leaves the allowlist entry as it is (adj 838).
+// Each call returns its own slice.
+// ork api tests --ci-path runs the same go test with PATH set to a temporary
+// directory of links to a fixed tool list, which it removes; it adds no
+// allowlist entry (S976).
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",
 		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
+		"Bash(git ls-files*)", "Bash(git mv*)", "Bash(git rm *)", "Bash(rm *)",
 	}
 	tail := []string{
 		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
+		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
+		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
+		"Bash(ork show*)",
+		"Bash(ork api *)",
 	}
 	var list []string
 	switch name {
 	case "go":
-		list = append(head, "Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)", "Bash(gofmt *)")
+		list = append(head, "Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)", "Bash(go doc*)", "Bash(go -C * doc*)", "Bash(gofmt *)")
 		list = append(list, tail...)
 	case "python":
 		list = append(head, tail...)
@@ -61,21 +302,78 @@ func DefaultImplementerAllowlist(checkCommand string) []string {
 	return list
 }
 
+// partSlicerReads are the slicer commands that only read. A part keeps these
+// in place of the implementer's `Bash(slicer *)`: it runs no slicer command
+// that writes (slicer ai.py, Roles; S61, *proposed*).
+var partSlicerReads = []string{"Bash(slicer show*)", "Bash(slicer goals*)", "Bash(slicer list*)", "Bash(slicer deps*)", "Bash(slicer find*)"}
+
+// partAllowlist is the implementer's allowlist with the slicer entry that
+// writes replaced by the entries that only read. Any other slicer entry stays
+// only when it is one of those reads.
+func partAllowlist(implementer []string) []string {
+	var out []string
+	for _, entry := range implementer {
+		switch {
+		case entry == "Bash(slicer *)":
+			out = append(out, partSlicerReads...)
+		case strings.HasPrefix(entry, "Bash(slicer ") && !slices.Contains(partSlicerReads, entry):
+			// a slicer entry that may write
+		default:
+			out = append(out, entry)
+		}
+	}
+	return out
+}
+
+// rolePermission is ResolvePermission for a role of this run (S346,
+// *proposed*; adj 479): the implementer, and a lead or part that derives from
+// it, also get the patterns the owner granted the run with ork retry --allow.
+// A part keeps no slicer write entry, a grant included. A read-only role, and
+// an implementer the project made read-only, keep their permission. The
+// project in the registry is never changed. The implementer's and a part's
+// git -C and go -C entries are pinned to the run's worktree here, at launch, with or
+// without grants (S586, adj 579); a grant is added as written.
+func (e *Engine) rolePermission(rec runrec.Record, role string) (Permission, error) {
+	perm, err := ResolvePermission(e.proj, role)
+	if err != nil || perm.ReadOnly || (role != RoleImplementer && role != RolePart) {
+		return perm, err
+	}
+	perm.Allow = PinGitC(perm.Allow, rec.Worktree)
+	if len(rec.Grants) == 0 {
+		return perm, nil
+	}
+	grants := rec.Grants
+	if role == RolePart {
+		grants = partAllowlist(grants)
+	}
+	perm.Allow = mergeGrants(perm.Allow, grants)
+	return perm, nil
+}
+
 func readOnlyRole(role string) bool {
-	return role == RoleReviewer || role == RoleGate || role == RoleArchitect || role == RoleUI || role == RoleSpecCheck
+	return role == RoleReviewer || role == RoleGate || role == RoleArchitect || role == RoleUI || role == RoleSpecCheck || role == RoleSpecDraft
 }
 
 // ResolvePermission returns the permission of a role in a project. The
 // implementer gets the registry's permissions.implementer, else the built-in
 // default (an empty list counts as no entry). The reviewer, the gate, the
-// architect, the UI pass and the spec check are read-only; a registry entry that gives one of them an
+// architect, the UI pass, the spec check and the spec draft are read-only; a registry entry that gives one of them an
 // allowlist is an error.
 func ResolvePermission(p registry.Project, role string) (Permission, error) {
+	if role == RolePart {
+		// A part has the implementer's permission, less the slicer writes.
+		perm, err := ResolvePermission(p, RoleImplementer)
+		if err != nil {
+			return Permission{}, err
+		}
+		perm.Allow = partAllowlist(perm.Allow)
+		return perm, nil
+	}
 	entry, has := p.Permissions[role]
 	switch {
 	case readOnlyRole(role):
 		if has && len(entry.Allow) > 0 {
-			return Permission{}, fmt.Errorf("role %s is read-only, but the registry gives it an allowlist", role)
+			return Permission{}, fmt.Errorf("role %s is read-only, so it takes no allowlist", role)
 		}
 		if has && entry.Preset != "" && entry.Preset != presetReadOnly {
 			return Permission{}, fmt.Errorf("role %s: unknown permission preset %q", role, entry.Preset)
@@ -93,5 +391,13 @@ func ResolvePermission(p registry.Project, role string) (Permission, error) {
 		}
 		return Permission{Allow: DefaultImplementerAllowlist(p.CheckCommand)}, nil
 	}
-	return Permission{}, fmt.Errorf("unknown role %q", role)
+	return Permission{}, fmt.Errorf("unknown role %q (roles: %s)", role, strings.Join(PermissionRoles(), ", "))
+}
+
+// PermissionRoles returns the roles a registry permissions entry may name, in
+// sorted order: the implementer and the read-only roles (S192).
+func PermissionRoles() []string {
+	roles := []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck, RoleSpecDraft}
+	slices.Sort(roles)
+	return roles
 }

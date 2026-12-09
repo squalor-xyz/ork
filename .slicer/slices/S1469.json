@@ -1,0 +1,39 @@
+{
+  "id": "S1469",
+  "title": "Name `--notify` and `--auto-rebuild` wherever the docs and help list the flags allowed while runs are unfinished",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 2 of ork run ork-20261206-210312-66beb715 for S1432 (discovered from S1432):\n\nName `--notify` and `--auto-rebuild` wherever the docs and help list the flags allowed while runs are unfinished\n`fieldsReadByARun` (`internal/daemon/wire.go:530-548`) refuses neither `NotifyCommand` nor `AutoRebuild`, but `docs/state.md:342-343` lists neither. The help at `internal/cli/cli.go:348-351` lists `--notify` but omits `--auto-rebuild`, `--build` and `--wake-commit`. This slice's criterion is to match `docs/state.md`, and it excludes `docs/state.md` and the help text, so this belongs in a follow-up. First confirm that `--auto-rebuild` is meant to be allowed during a run.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

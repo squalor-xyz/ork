@@ -1,0 +1,39 @@
+{
+  "id": "S1560",
+  "title": "Before starting a reviewer, stop the round when the worktree has no diff against the base and the slice lists files to change",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261207-213612-dd02fef9, project ork, item S1506:\n\nBefore starting a reviewer, stop the round when the worktree has no diff against the base and the slice lists files to change\n\nEvidence: S1506 round 2 check exited 0 and two reviewer attempts started, but ork api changed prints \"no changes\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

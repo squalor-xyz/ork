@@ -1,0 +1,39 @@
+{
+  "id": "S1192",
+  "title": "copy the owner-granted python-ref files into the reviewer temp directory too, so the reviewer can check the same Python source the implementer was given",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-191150-7a79d701, project slicer-go, item S45:\n\ncopy the owner-granted python-ref files into the reviewer temp directory too, so the reviewer can check the same Python source the implementer was given\n\nEvidence: the owner's answer put python-ref/ only in the implementer TMPDIR; ls of the reviewer TMPDIR shows no python-ref, so the Python model.py claims stay PLAUSIBLE"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S819",
+  "title": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S811, project ork, item S811:\n\nwhen a spec check runs under plan mode, take the report as the final message and do not require a plan file\n\nEvidence: plan mode said to write plan.md and call exit_plan_mode; the brief said the report is the final message and the only writes are the spec-check temp dir. The brief won. No plan file was written."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1165",
+  "title": "name the Python reference paths (../slicer/src/slicer, ../slicer/docs) in the spec-check brief's read-only references when a slice says \"Port X.py\", so reading the reference does not conflict with the Workspace limit section",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S13, project slicer-go, item S13:\n\nname the Python reference paths (../slicer/src/slicer, ../slicer/docs) in the spec-check brief's read-only references when a slice says \"Port X.py\", so reading the reference does not conflict with the Workspace limit section\n\nEvidence: S13 Lead says \"Port `graph.py`\" and Why cites ../slicer/ARCHITECTURE.md and ../slicer/docs/how-it-works.md, but the brief's Workspace limit allows reading only the worktree, the temp directory and the report path"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

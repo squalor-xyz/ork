@@ -4,13 +4,13 @@
 [1;7m1>ork                      [m│tab next view; shift+tab previous view
 [2m2[m other                    │] next project or entry; [ previous project or entry
                            │1-9 jump to project; 0 Needs you
-                           │j/k down/up row; g/G home/end first/last
+                           │j/k down/up row or pane line; g/G home/end: first/last, pane top/bottom
                            │pgdown/pgup page rows or scroll a pane
                            │ctrl+d/u scroll a pane half a page; ctrl+u clears a field
                            │}/{ next/previous group, pass or wave
                            │enter open run, question, item or decision; other rows select project
                            │/ filter projects; esc clears; s hide/show sidebar
-                           │+ add project; - remove active project
+                           │+ add project; - remove active project; M mouse on/off
                            │e edit lineup (Waves, launch)
                            │l launch a ready slice (Roadmap); m matrix; N note; n new slice
                            │O slicer tui; P park/unpark; J/K move item down/up
@@ -21,7 +21,7 @@
                            │t (question) type a free answer
                            │ctrl+a (answer) toggle filing the answer in adj
                            │c remove merged worktree and branch (Ready)
-                           │r refresh now; q quit; ? show or hide this help
+                           │r refresh now; q quit; ? show or hide this help; S settings
                            │esc close run, question, item, decision, help or message
                            │
                            │Overview, Questions, Waves, Roadmap and Decisions are available.

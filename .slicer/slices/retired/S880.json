@@ -1,0 +1,39 @@
+{
+  "id": "S880",
+  "title": "give implementers an allowed way to get the pass and fail counts of go test ./... (for example go test -json summarised by an ork api command)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261202-200436-cdcdea26, project ork, item S838:\n\ngive implementers an allowed way to get the pass and fail counts of go test ./... (for example go test -json summarised by an ork api command)\n\nEvidence: pipes and redirects are denied, so the Tests line had to count top-level test functions with Grep instead of real run results"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

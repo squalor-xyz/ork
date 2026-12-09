@@ -1,0 +1,39 @@
+{
+  "id": "S1229",
+  "title": "flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S09, project slicer-go, item S09:\n\nflag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case\n\nEvidence: S09 Implement records \"Drop the commands and the parity Check line from S09\", but Check still lists TestParity/ids and parity/ has no ids case"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

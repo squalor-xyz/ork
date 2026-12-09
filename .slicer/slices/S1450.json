@@ -1,0 +1,39 @@
+{
+  "id": "S1450",
+  "title": "before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-153644-4104677d, project ork, item S1284:\n\nbefore starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty\n\nEvidence: run ork-20261206-153644-4104677d started ui-2 for S1284 with an empty git status, an empty git diff HEAD and an empty git diff main...HEAD"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

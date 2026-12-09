@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay runs across projects</title>
+<style>
+:root{--bg:#0f1419;--surface:#18242d;--surface2:#223542;--text:#ffffff;--muted:#b4c0c8;--teal:#6ee7d2;--gold:#f6c177;--ink:#000000;
+{{range $i, $c := .Series}}--p{{$i}}:{{$c}};{{end}}
+color-scheme:dark;background:var(--bg);color:var(--text);font-family:"Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,48px)}
+main{max-width:1200px;margin:auto;min-width:0}header{margin-bottom:24px}
+h1{font-size:clamp(24px,4vw,40px);margin:8px 0}h2{font-size:20px;margin-top:0;color:var(--teal)}
+p{line-height:1.6;color:var(--muted)}small{color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+section{background:var(--surface);border:1px solid var(--surface2);border-radius:16px;padding:22px;min-width:0;overflow-wrap:anywhere}
+.number{font-size:36px;color:var(--teal);font-variant-numeric:tabular-nums}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--surface2);overflow-wrap:anywhere}th{color:var(--teal)}
+.label{color:var(--teal);letter-spacing:.14em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}#trends .label{margin-top:16px}
+.warn{color:var(--gold);overflow-wrap:anywhere}
+.slot{display:inline-block;width:22px;height:14px;border:1px solid var(--teal);border-radius:3px;margin-right:4px}.slot.on{background:var(--teal)}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10px}.axis{stroke:var(--surface2)}.out{fill:var(--gold)}.out.credits{fill:url(#credits-hatch)}
+.brand{display:flex;align-items:center;gap:10px}.brand-logo{width:auto;height:28px;display:inline-block;flex:none}
+.p0{fill:var(--p0);background:var(--p0)}.p1{fill:var(--p1);background:var(--p1)}.p2{fill:var(--p2);background:var(--p2)}.p3{fill:var(--p3);background:var(--p3)}
+.p4{fill:var(--p4);background:var(--p4)}.p5{fill:var(--p5);background:var(--p5)}.p6{fill:var(--p6);background:var(--p6)}.p7{fill:var(--p7);background:var(--p7)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.h1{fill:#2b9a88}.h2{fill:#3fb8a5}.h3{fill:var(--teal)}.h4{fill:#a8f1e4}.h0{fill:var(--surface2)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 12px;vertical-align:-1px}
+@media (max-width:600px){body{padding:12px}section{padding:14px}.number{font-size:28px}.opt{display:none}.nw{white-space:nowrap}table:has(.nw) th:first-child{width:80px}table{font-size:13px}th,td{padding:8px 3px}svg text{font-size:22px}section svg{overflow:visible}}
+</style></head><body><main>
+{{with .Totals}}<header><div class="label brand">{{$.Logo}}<span>SQUALOR / Relay runs</span></div><h1>Relay runs across projects</h1>
+{{if .LiveError}}<p>Not known: runs in progress, items that need you and runs landed in the last 24 hours across {{count .Projects "project" "projects"}}.</p>
+<p class="warn">Live data incomplete: {{.LiveError}}</p>
+{{else}}<p>{{count .Running "run" "runs"}} in progress across {{count .Projects "project" "projects"}}; {{count .NeedsYou "item needs" "items need"}} you; {{count .Landed24h "run" "runs"}} landed in the last 24 hours.</p>
+{{end}}<p><small>Generated {{$.Generated}}. Static copy; it does not refresh.</small></p></header>
+<div class="grid">
+<section><div class="label">Running now</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number">{{.Running}}</div>{{end}}<small>Runs in progress, as ork status counts them.</small></section>
+<section><div class="label">Needs you</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number">{{.NeedsYou}}</div>{{end}}<small>Items the daemon counts as needing you.</small></section>
+<section><div class="label">Landed 24 h</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number">{{.Landed24h}}</div>{{end}}<small>Runs committed in the last 24 hours.</small></section>
+{{end}}
+{{if or .Totals.LiveError .SlotMeters}}<section class="wide" id="slots"><h2>Slots</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else}}{{range .SlotMeters}}<p>{{.Label}}: {{if .Over}}<span class="warn">{{.Used}} of {{.Cap}}, over cap</span>{{else}}{{.Used}} of {{.Cap}}{{end}}<br>{{range .Boxes}}<span class="slot{{if .}} on{{end}}"></span>{{end}}</p>
+{{end}}<p><small>Used boxes are filled.</small></p>{{end}}</section>
+{{end -}}
+<section class="wide"><h2>Projects</h2><table><thead><tr><th>Project</th><th>Running</th><th>Cap</th><th>Needs you</th><th>Landed 24 h</th></tr></thead><tbody>
+{{range .Projects}}<tr><td>{{.Project}}</td>{{if $.Totals.LiveError}}<td>Not known</td>{{else if .OverCap}}<td><span class="warn">{{.Running}} over cap</span></td>{{else}}<td>{{.Running}}</td>{{end}}<td>{{if .Cap}}{{.Cap}}{{else}}unset{{end}}</td>{{if $.Totals.LiveError}}<td>Not known</td>{{else}}<td>{{.NeedsYou}}</td>{{end}}<td>{{if $.Totals.LiveError}}Not known{{else}}{{.Landed24h}}{{end}}{{if .Unavailable}} (project unavailable){{end}}</td></tr>
+{{end}}</tbody></table>{{if .Idle}}<p>{{count .Idle "idle project" "idle projects"}} not shown.</p>{{end}}{{with .Totals.GlobalCap}}<p>Global cap: {{.}}.</p>{{end}}</section>
+<section class="wide"><h2>Runs in progress</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .Running}}<table><thead><tr><th>Project</th><th>Slice</th><th class="opt">Stage</th><th>Running role</th><th>Minutes since update</th><th class="opt">Run</th></tr></thead><tbody>
+{{range .Running}}<tr><td>{{.Project}}</td><td>{{.Item}}</td><td class="opt">{{.State}}</td><td>{{.Doing}}</td><td>{{if .Stale}}<span class="warn">{{.Minutes}} stale</span>{{else}}{{.Minutes}}{{end}}</td><td class="opt">{{.Run}}</td></tr>
+{{end}}</tbody></table>{{else}}<p>Nothing running.</p>{{end}}</section>
+<section class="wide"><h2>Needs you</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .Needs}}<table><thead><tr><th>Project</th><th>Kind</th><th>Item</th><th>What</th></tr></thead><tbody>
+{{range .Needs}}<tr><td>{{.Project}}</td><td>{{.Type}}</td><td>{{.ID}}</td><td>{{.Title}}</td></tr>
+{{end}}</tbody></table>{{else}}<p>Nothing needs you.</p>{{end}}</section>
+<section class="wide"><h2>Landings by hour</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .Bars}}<svg id="landings" viewBox="0 0 {{.ChartW}} {{.ChartH}}" role="img" aria-label="Landings per hour over the last 24 hours, stacked by project">
+<line class="axis" x1="0" y1="{{.Top}}" x2="{{.ChartW}}" y2="{{.Top}}"></line>
+{{range .Bars}}{{range .Rects}}<rect class="p{{.Fill}}" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}"><title>{{.Title}}</title></rect>{{end}}{{if .Total}}<text x="{{.X}}" y="{{.TopY}}" dy="-3">{{.Total}}</text>{{end}}{{if .Label}}<text x="{{.X}}" y="{{$.ChartH}}" dy="-4">{{.Label}}</text>{{end}}
+{{end}}</svg>
+<p>{{range .Legend}}<span><span class="swatch p{{.Fill}}"></span>{{.Name}} </span>{{end}}</p>
+{{with .Undrawn}}<p>{{count . "earlier landing" "earlier landings"}} (before {{$.FirstHour}}) not drawn; the Landed 24 h count includes them.</p>
+{{end}}<p><small>Times in {{.Totals.Zone}}. One bar per hour for the 24 hours that end at the current hour; the number above a bar is its landings.</small></p>{{else}}<p>No landings in the last 24 hours.</p>{{end}}</section>
+<section class="wide" id="week-hours"><h2>Landings by hour, last 7 days</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .WeekGrid}}<p>{{.WeekRate}}</p>
+{{.WeekGrid}}
+<p><small>Times in {{.Totals.Zone}}. A cell is one hour; its number is the landings in it.</small></p>{{else}}<p>No landings in the last 7 days.</p>{{end}}</section>
+<section class="wide"><h2>Roles and models</h2>{{if .Models}}<table><thead><tr><th>Role</th><th class="opt">Vendor</th><th>Model</th><th class="num">Steps</th><th class="num">OK share</th><th class="num">Landed runs</th><th class="num opt">Tokens</th><th class="num opt">Cost</th><th class="num opt">Hours</th></tr></thead><tbody>
+{{range .Models}}<tr><td class="nw">{{.Role}}</td><td class="opt">{{.Vendor}}</td><td>{{.Model}}</td><td class="num">{{.Steps}}</td><td class="num">{{.Share}}%</td>{{if $.Totals.LiveError}}<td class="num">Not known</td>{{else if eq .Role "implementer"}}<td class="num">{{.Landed}}</td>{{else}}<td class="num">-</td>{{end}}<td class="num opt">{{thousands .Tokens}}</td><td class="num opt">{{.Cost}}</td><td class="num opt">{{.Hours}}</td></tr>
+{{end}}</tbody></table><p><small>All projects, last 24 hours. Steps count when they end. OK share is steps that exited ok. Landed runs credit a committed run to its last OK implementer step.{{if .Totals.LiveError}} Landed runs are not known: the daemon status could not be read.{{end}}</small></p>{{else if .ModelRoles}}<p>No role steps in the last 24 hours.</p>{{else}}<p>No role steps recorded.</p>{{end}}</section>
+<section class="wide" id="trends"><h2>Trends</h2>{{if .Days}}<div class="label">Landings per day, by project</div>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else}}{{.LandedChart}}{{with .LandedLegend}}<p>{{.}}</p>{{end}}{{end}}
+<div class="label">Role steps per day, by vendor</div>{{.StepsChart}}{{with .StepsLegend}}<p>{{.}}</p>{{end}}
+<div class="label">Failed role steps per day</div>{{.FailedChart}}
+<p><small>Days in {{.Totals.Zone}}; the table is newest first. A step counts on the day it ends, a landing on the day its run was committed. Cost is cost where reported: a step that reports no cost adds nothing.</small></p>
+<table id="trend-days"><thead><tr><th>Day</th><th class="num">Landed</th><th class="num">Steps</th><th class="num">Failed</th><th class="num opt">Tokens</th><th class="num opt">Cost</th></tr></thead><tbody>
+{{range .Days}}<tr><td class="nw">{{.Day}}</td><td class="num">{{if $.Totals.LiveError}}Not known{{else}}{{.Landed}}{{end}}</td><td class="num">{{.Steps}}</td><td class="num">{{.Failed}}</td><td class="num opt">{{thousands .Tokens}}</td><td class="num opt">{{.Cost}}</td></tr>
+{{end}}</tbody></table>{{else}}<p>No run history yet.</p>{{end}}</section>
+<section class="wide"><h2>Runs</h2>{{if .Records}}<table><thead><tr><th>Project</th><th>Slice</th><th>State</th><th>Updated</th><th class="num">Fix rounds</th><th class="num opt">Gate runs</th><th class="num opt">Cost</th></tr></thead><tbody>
+{{range .Records}}<tr><td>{{.Project}}</td><td>{{.Item}}</td><td>{{.State}}</td><td>{{when .Updated}}</td><td class="num">{{.FixRounds}}</td><td class="num opt">{{.GateRuns}}</td><td class="num opt">{{.CostText}}</td></tr>
+{{end}}</tbody></table>{{if gt .RecordCount .RecordsShown}}<p>Newest {{.RecordsShown}} of {{.RecordCount}} runs.</p>{{end}}
+<p><small>Times in {{.Totals.Zone}}. Newest update first. Fix rounds count implementer rounds after the first; gate runs count gate steps.</small></p>{{else}}<p>No runs recorded.</p>{{end}}</section>
+<section class="wide"><h2>Vendor availability</h2>{{with .OutageStrip}}{{.}}<small>Gold bars are failure windows; hatched bars are out of credits.</small>{{end}}{{if .Vendors}}<table><thead><tr><th>Vendor</th><th>Now</th><th>Failure windows, last 24 hours</th></tr></thead><tbody>
+{{range .Vendors}}<tr><td>{{.Vendor}}</td><td>{{if $.Totals.LiveError}}Not known{{else if .Out}}<strong class="warn">out</strong>: {{.Sentence}}{{else}}available{{end}}</td><td>{{range $i, $w := .WindowText}}{{if $i}}; {{end}}{{$w}}{{else}}none{{end}}</td></tr>
+{{end}}</tbody></table>{{if .Totals.LiveError}}<p class="warn">Not known whether a vendor is out: the daemon status could not be read.</p>{{end}}{{else if .Totals.LiveError}}<p class="warn">Not known whether a vendor is out: the daemon status could not be read. No failures in the last 24 hours.</p>{{else}}<p>No vendor is out and no failures in the last 24 hours.</p>{{end}}<p><small>Times in {{.Totals.Zone}}. A failure window is a run of failed role exits of one vendor, across projects, with no clean exit between and no gap over 90 minutes.</small></p></section>
+<section class="wide"><h2>Usage by vendor and model, last 24 hours</h2>{{if .Usage}}<table><thead><tr><th>Vendor</th><th>Model</th><th class="opt">Running</th><th>Attempts</th><th class="opt">OK</th><th>Failed</th><th>Out of credits</th><th class="opt">Tokens</th><th class="opt">Cost</th><th class="opt">Role time</th></tr></thead><tbody>
+{{range .Usage}}<tr><td>{{.Vendor}}</td><td>{{.Model}}</td><td class="opt">{{if $.Totals.LiveError}}Not known{{else}}{{.Running}}{{end}}</td><td>{{count .Attempts "attempt" "attempts"}}</td><td class="opt">{{.OK}}</td><td>{{.Failed}}</td><td>{{.OutOfCredits}}</td><td class="opt">{{.Tokens}}</td><td class="opt">{{if .CostKnown}}{{usd .CostUSD}}{{else}}not reported{{end}}</td><td class="opt">{{.RoleMinutes}} min</td></tr>
+{{end}}</tbody></table>{{else}}<p>No role ran in the last 24 hours.</p>{{end}}<p><small>Counts cover the runs ork keeps (state.runs-retention).</small></p></section>
+</div>
+</main></body></html>

@@ -1,0 +1,39 @@
+{
+  "id": "S1394",
+  "title": "until S1390 lands, the spec check brief cannot show which option a decided record chose, so a slice whose readiness depends on that option (as S1390 depends on adj 1002) cannot be verified without breaking the no-adj-show rule; the brief could add the chosen option for any record a slice's own note names as its readiness gate",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1390, project ork, item S1390:\n\nuntil S1390 lands, the spec check brief cannot show which option a decided record chose, so a slice whose readiness depends on that option (as S1390 depends on adj 1002) cannot be verified without breaking the no-adj-show rule; the brief could add the chosen option for any record a slice's own note names as its readiness gate\n\nEvidence: S1390 brief Cited decisions line \"- adj 1002 (key roles.spec-cited-option, decided): S1390: what do the spec draft and spec check Cited decisions lines show of a decided record's chosen option?\" with no option; the slice's note says \"respec steps 2-4 and tests if decided brief-and-api or full-decision; retire if keep\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

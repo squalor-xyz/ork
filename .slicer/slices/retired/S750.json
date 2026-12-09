@@ -1,0 +1,39 @@
+{
+  "id": "S750",
+  "title": "When the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261130-062412-e262a048, project ork, item S741:\n\nWhen the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round\n\nEvidence: S741 rounds 2 and 3 were both sent for TestSubscriberGetsANoticeOnlyWhenAPartChanges (internal/daemon); the diff touches only internal/cli and docs; the test passed on every local rerun."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

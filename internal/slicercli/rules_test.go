@@ -4,6 +4,7 @@ package slicercli
 
 import (
 	"context"
+	"encoding/json"
 	"reflect"
 	"strings"
 	"testing"
@@ -40,7 +41,9 @@ func TestRelayMatrixReadsShowJSON(t *testing.T) {
 	want := &Matrix{
 		Markdown: "# Relay roles\n\n| ID | Role |\n",
 		Rows: []Row{
-			{ID: "r3", Role: "implementer", Agent: "Claude Code", Vendor: "Claude", Model: "sonnet", Reasoning: "high", Note: "stand-in"},
+			// The row's conditions are kept as slicer printed them (S261); a row
+			// with none has no When.
+			{ID: "r3", Role: "implementer", When: json.RawMessage(`{"size":[],"sliver":null}`), Agent: "Claude Code", Vendor: "Claude", Model: "sonnet", Reasoning: "high", Note: "stand-in"},
 			{ID: "r6", Role: "gate", Agent: "Codex", Vendor: "OpenAI", Model: "gpt", Reasoning: "medium"},
 		},
 		Rules: []Rule{{ID: "u1", Text: "A reviewer never wrote code."}},
@@ -119,5 +122,29 @@ func TestSpecCheckRowIDsListsEveryNamedRow(t *testing.T) {
 	}
 	if got := SpecCheckRowIDs([]Rule{{ID: "u1", Text: "The Spec check row runs."}}); len(got) != 0 {
 		t.Fatalf("SpecCheckRowIDs with no named row = %q", got)
+	}
+}
+
+func TestGateFixRowIDs(t *testing.T) {
+	rules := []Rule{
+		{ID: "u1", Text: "Fix-round gate row (r51): gates after a fix round (adj 1052)."},
+		{ID: "u2", Text: "Fix-round gate row (r52)"},
+		{ID: "u3", Text: "Fix-round gate row (r51) again."},
+	}
+	if got, want := GateFixRowIDs(rules), []string{"r51", "r52"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("GateFixRowIDs = %q, want %q", got, want)
+	}
+	if got := GateFixRowIDs([]Rule{{ID: "u10", Text: "A slice that touches the UI also runs the UI pass row (r14)."}}); len(got) != 0 {
+		t.Errorf("GateFixRowIDs of a UI rule = %q, want none", got)
+	}
+}
+
+func TestUIRowsSeparateDefaultsFromLocalClassification(t *testing.T) {
+	rules := []Rule{{Text: "Local UI pass row (r36)."}, {Text: "UI pass row (r14), UI pass row (r40)."}, {Text: "UI pass row (r14)."}}
+	if got, want := UIPassRowIDs(rules), []string{"r14", "r40"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("defaults %v, want %v", got, want)
+	}
+	if got, want := LocalUIPassRowIDs(rules), []string{"r36"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("local %v, want %v", got, want)
 	}
 }

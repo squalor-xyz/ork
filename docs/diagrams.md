@@ -43,7 +43,7 @@ What to take from it:
 
 One slice run, from launch to landed. Any state can go to `paused` (a
 question, a budget limit or an error) or to `stopped` (a stop rule or your
-stop). The names are the states in `internal/runrec/record.go:21-35`.
+stop). The names are the states in (`internal/runrec/record.go`, `StateSetup`).
 
 ```mermaid
 stateDiagram-v2
@@ -69,7 +69,7 @@ stateDiagram-v2
     committed --> [*]
     implement --> paused: question, budget, error
     paused --> implement: answer or retry
-    gate --> stopped: third FAIL
+    gate --> stopped: second FAIL on the last row
     land --> stopped: second red re-check
 ```
 
@@ -113,8 +113,9 @@ sequenceDiagram
 
 Notes:
 
-- A gate FAIL sends the engine back to the implementer for a fix round. A
-  third FAIL stops the run.
+- A gate FAIL sends the engine back to the implementer for a fix round. Two
+  FAILs on one implementer row move it to the next cloud row, and the second
+  FAIL on the last row stops the run (*proposed*, S1530; adj 1058, adj 1059).
 - If a role needs you (an `Owner needed` section), the run pauses and
   waits for your answer. See diagram 6.
 - Landing is: merge the base branch into the worktree if it moved, re-check,
@@ -145,8 +146,8 @@ Notes:
 - One wave holds one project. Several waves can run at once
   (`docs/design.md:231-233`).
 - The global cap is 2 busy runs unless the registry sets `global_cap`
-  (`internal/daemon/runs.go:47`). A project has no cap unless its `cap` is set
-  (`internal/daemon/runs.go:793-813`). An item over a cap waits as `queued`.
+  (`internal/daemon/runs.go`, `defaultGlobalCap`). A project has no cap unless its `cap` is set
+  (`internal/daemon/runs.go`, `hasRoomLocked`). An item over a cap waits as `queued`.
 - One failed or stopped item leaves the others running. `ork stop WAVE`
   stops every unfinished member.
 
@@ -169,8 +170,8 @@ flowchart TD
 Notes:
 
 - Step "Check the role matrix" uses `ork roles matrix PROJECT` or `m` on
-  the Roadmap (S168; `internal/cli/roles.go:69-89`,
-  `internal/tui/roadmap.go:67-85`). ork shows the chosen lineup in the plan
+  the Roadmap (S168; `internal/cli/roles.go`, `rolesMatrix`;
+  `internal/tui/roadmap.go`, `openMatrix`). ork shows the chosen lineup in the plan
   and lets you change it for one run
   (`e` in Waves or the Roadmap launch confirmation). It does not edit the
   matrix.
@@ -180,11 +181,12 @@ Notes:
 
 ## 6. Daily monitoring and answering
 
-What to do each time you open ork. Needs you is the first screen.
+What to do each time you open ork. ork opens on Running (S333, adj 282); Needs
+you is the next entry in the sidebar (`]`).
 
 ```mermaid
 flowchart TD
-    a["Open ork"] --> b["Overview: Needs you"]
+    a["Open ork: Running"] -->|"]"| b["Overview: Needs you"]
     b --> c{"What kind of row?"}
     c -->|"owner question"| d["Open it, pick an option or type"]
     c -->|"awaiting approval"| e["Open it, tick checks, approve"]

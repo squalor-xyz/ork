@@ -1,0 +1,39 @@
+{
+  "id": "S1037",
+  "title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #913 was decided to file it:\n\nProposal: add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file\nRole: ui\nRun: ork-20261203-221721-243cd25d\nProject: ork\nItem: S892\nEvidence: S892 UI pass could not produce any render of report.html; no test or flag writes LivePage output to a directory"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

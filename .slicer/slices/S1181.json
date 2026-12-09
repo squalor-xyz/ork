@@ -1,0 +1,39 @@
+{
+  "id": "S1181",
+  "title": "allow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-181131-2c0d7f01, project slicer, item s521:\n\nallow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK\n\nEvidence: python3 .../tests/affected.py --run --lines src/slicer/legacy.py:1-5 was auto-denied because there is no approval surface"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

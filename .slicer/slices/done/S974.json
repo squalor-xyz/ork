@@ -1,0 +1,39 @@
+{
+  "id": "S974",
+  "title": "make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** refusing a run or a spec check for a slice with an empty Check; S992 already refuses run.start for any unspecified item.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S956, project ork, item S956:\n\nmake ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check\n\nEvidence: `ork api spec S956` exited with no output; `slicer show S956` shows all six section headings with empty bodies\n\nSpec check 2026-12-04: `SpecText` (`internal/engine/citeddecisions.go`), the text view of `ork api spec ID`, leaves out every section with no body (S834). For a slice whose sections are all empty, such as S956 when its spec check ran, it prints nothing and exits 0, so the role cannot tell an empty slice from a failed read. The `--json` view already keeps empty sections (`TestAPISpecJSONKeepsEmptySectionAndBoundary`).\n\nThe second half of the title, refusing to start for a slice with an empty Check, is done: S992 refuses `run.start` for any item whose `slicer show` JSON lists required sections under `unspecified` (`internal/daemon/runs.go`, the refusal in `startRunReply`; S1059 refines its words). This slice covers only the text view.\n\nDesign choice (no adj record): option A (recommended): when no section has text, print one line first, `ID: no section of the slice has text (empty: H1, H2, ...)`, naming the headings in slicer's order, then the boundary and Cited decisions as now. Option B: always end with an `Empty sections:` line when any section is empty. A changes no existing output; B would change the exact output that `TestAPISpecOmitsLabelOnlyBoundary` and others pin."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/citeddecisions.go:192-240` (`SpecText`)\n- `internal/engine/citeddecisions.go:334-347` (`specOne`; read only)\n- `internal/cli/api_test.go:568-590` (`apiSpecRealSliceRaw`; pattern)\n- `internal/cli/api_test.go:592-610` (`apiSpecRealSliceApp`; reuse)\n- `internal/cli/api_test.go:646-666` (`TestAPISpecSkipsEmptySections`; must still pass)\n- `docs/guide.md:1653-1657` (the S805 and S834 paragraph)\n- `landed-changed/S974.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAPISpecSaysWhenEverySectionIsEmpty` (`internal/cli/api_test.go`, new), next to `TestAPISpecSkipsEmptySections`. Build a raw slice like `apiSpecRealSliceRaw` with id `S10`, boundary `**Not in this slice:**` and sections Why, Files and Check, all with empty or whitespace-only bodies; run `ork api spec S10` through `apiSpecRealSliceApp`. Exit 0, empty stderr, and stdout is exactly `S10: no section of the slice has text (empty: Why, Files, Check).` followed by a newline. Fails now: stdout is empty.\n- `TestAPISpecSkipsEmptySections`, `TestAPISpecOmitsLabelOnlyBoundary`, `TestAPISpecSeparatorIgnoresALeadingEmptySection` and `TestAPISpecJSONKeepsEmptySectionAndBoundary` (existing) pass unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why. `--json` output does not change.\n\n1. Write `TestAPISpecSaysWhenEverySectionIsEmpty` (Failing tests); see it fail.\n\n2. `internal/engine/citeddecisions.go`, `SpecText`: after the section loop, when no section was written (`b.Len() == 0`), write `ID: no section of the slice has text (empty: H1, H2).` and a newline, with ID the detail's id (`detail.ID`, else `detail.Slice.ID`) and the headings of every section in slicer's order joined by `, `. With no sections at all, write `ID: the slice has no sections.` instead. The boundary and Cited decisions parts follow as now, each after one blank line. Add a sentence naming S974 to its doc comment.\n\n3. `docs/guide.md`, the S805 and S834 paragraph: after the S834 sentence add `*Proposed (S974):* when no section has text, the text view prints one line that says so and names the empty headings.` Keep the paragraph wrapped at its width.\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S974 --text 'ork api spec now prints a line naming the empty headings when no section of the slice has text, instead of printing nothing.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the text view of ork api spec prints one line naming the slice and its empty headings when no section of the slice has text, and exits 0.\n- Acceptance: output for a slice with at least one section with text is unchanged, and the JSON view is unchanged; the guide says so.\n- Acceptance: the test uses the clitest fake slicer and adj only.\n\n- `go test -run \"TestAPISpec\" ./internal/cli`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

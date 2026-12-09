@@ -677,6 +677,46 @@ func TestSnapshotOverTheSocketKeepsValuesAndToolErrorCodes(t *testing.T) {
 	}
 }
 
+func TestSnapshotMasksVendorEnv(t *testing.T) {
+	e := newEnv(t)
+	secret := registry.Project{Name: "alpha", Path: "/p/alpha", VendorEnv: map[string]map[string]string{"codex": {"K": "s3cr3t"}}}
+	plain := registry.Project{Name: "beta", Path: "/p/beta"}
+	e.writeRegistry(t, 7, secret, plain)
+	e.start(t)
+	c := e.dial(t)
+	ctx := context.Background()
+
+	var raw json.RawMessage
+	if err := c.Call(ctx, MethodSnapshot, SnapshotParams{Project: "alpha"}, &raw); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "s3cr3t") {
+		t.Fatalf("snapshot holds the value:\n%s", raw)
+	}
+	var got SnapshotResult
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]map[string]string{"codex": {"K": registry.MaskedValue}}; !reflect.DeepEqual(got.Project.VendorEnv, want) {
+		t.Fatalf("snapshot vendor_env = %+v, want %v", got.Project.VendorEnv, want)
+	}
+	if got.Project.Name != "alpha" || got.Project.Path != "/p/alpha" {
+		t.Fatalf("project: %+v", got.Project)
+	}
+	file, err := os.ReadFile(e.regPath)
+	if err != nil || !strings.Contains(string(file), "s3cr3t") {
+		t.Fatalf("the registry file lost the value: %v\n%s", err, file)
+	}
+
+	var none SnapshotResult
+	if err := c.Call(ctx, MethodSnapshot, SnapshotParams{Project: "beta"}, &none); err != nil {
+		t.Fatal(err)
+	}
+	if none.Project.VendorEnv != nil || !reflect.DeepEqual(none.Project, plain) {
+		t.Fatalf("a project without vendor_env changed: %+v, want %+v", none.Project, plain)
+	}
+}
+
 func TestProjectsAddListRemoveSaveTheRegistry(t *testing.T) {
 	e := newEnv(t)
 	e.writeRegistry(t, 7, registry.Project{Name: "keep", Path: "/p/keep"})
@@ -703,7 +743,7 @@ func TestProjectsAddListRemoveSaveTheRegistry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if saved.Version != 2 || saved.DaemonIdleMinutes != 7 || len(saved.Projects) != 3 || saved.Projects[1].Name != "with-adj" || saved.Projects[2].Name != "named" {
+	if saved.Version != 3 || saved.DaemonIdleMinutes != 7 || len(saved.Projects) != 3 || saved.Projects[1].Name != "with-adj" || saved.Projects[2].Name != "named" {
 		t.Fatalf("saved registry: %+v", saved)
 	}
 	list, err := c.Projects(ctx)
@@ -945,7 +985,7 @@ func TestUnknownMethodAndBadParams(t *testing.T) {
 func TestMain(m *testing.M) {
 	blockedGitMain()
 	clitest.Main()
-	os.Exit(m.Run())
+	os.Exit(clitest.Run(m))
 }
 
 var epoch = time.Date(2026, 10, 19, 12, 0, 0, 0, time.UTC)
@@ -999,10 +1039,13 @@ func TestTwoClientsReadingAtOnceMakeOneCallPerPart(t *testing.T) {
 	e.writeRegistry(t, 0, registry.Project{Name: "alpha", Path: "/p/alpha", Adj: true})
 	const root = "/p/alpha"
 	fake := clitest.Install(t,
-		clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", root}, Stdout: "[]"},
+		// Items, goals and runs are read with one batched snapshot call (S335).
+		clitest.Route{Tool: "slicer", Args: []string{"snapshot", "--json", "--lean", "--parts", "items,goals,runs", "--root", root},
+			Stdout: `{"snapshot":2,"projects":[{"root":"/p/alpha","revision":"r","parts":{` +
+				`"items":{"revision":"i","fingerprint":null,"value":[]},` +
+				`"goals":{"revision":"g","fingerprint":null,"value":{}},` +
+				`"runs":{"revision":"u","fingerprint":null,"value":{"runs":[]}}},"error":null}]}`},
 		clitest.Route{Tool: "slicer", Args: []string{"deps", "--json", "--lean", "--root", root}, Stdout: "[]"},
-		clitest.Route{Tool: "slicer", Args: []string{"goals", "--json", "--root", root}, Stdout: "{}"},
-		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--active", "--root", root}, Stdout: `{"runs":[]}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--root", root}, Stdout: `{"runs":[]}`},
 		clitest.Route{Tool: "adj", Args: []string{"inbox", "--json", "--root", root}, Stdout: `{"records":[]}`},
 		clitest.Route{Tool: "adj", Args: []string{"list", "--json", "--status", "decided", "--root", root}, Stdout: `{"records":[]}`},
@@ -1025,10 +1068,14 @@ func TestTwoClientsReadingAtOnceMakeOneCallPerPart(t *testing.T) {
 	wg.Wait()
 	waitFor(t, "git HEAD read", func() bool { return len(fake.CallsTo("git")) == 1 })
 	settle()
-	// Cached parts still share one call. Board runs are read per snapshot.
-	active, board := 0, 0
+	// Cached parts still share one call, and the items, goals and runs parts
+	// share one batched snapshot call. Board runs are read per snapshot.
+	snap, active, board := 0, 0, 0
 	for _, call := range fake.CallsTo("slicer") {
-		if len(call.Args) > 0 && call.Args[0] == "relay-run" {
+		switch {
+		case len(call.Args) > 0 && call.Args[0] == "snapshot":
+			snap++
+		case len(call.Args) > 0 && call.Args[0] == "relay-run":
 			if slices.Contains(call.Args, "--active") {
 				active++
 			} else {
@@ -1036,13 +1083,13 @@ func TestTwoClientsReadingAtOnceMakeOneCallPerPart(t *testing.T) {
 			}
 		}
 	}
-	if active != 1 || board != 2 {
-		t.Fatalf("active %d, board %d", active, board)
+	if snap != 1 || active != 0 || board != 2 {
+		t.Fatalf("snapshot %d, active %d, board %d", snap, active, board)
 	}
 	for _, tc := range []struct {
 		tool  string
 		verbs int
-	}{{"slicer", 6}, {"adj", 2}, {"git", 1}} {
+	}{{"slicer", 4}, {"adj", 2}, {"git", 1}} { // slicer: one snapshot, deps, two board reads
 		if n := len(fake.CallsTo(tc.tool)); n != tc.verbs {
 			t.Errorf("%s calls for two snapshots: %d, want %d (one per part)", tc.tool, n, tc.verbs)
 		}
@@ -1081,31 +1128,78 @@ func TestVisibleProjectRefreshesEvery5sAndOthersEvery30s(t *testing.T) {
 	}
 	waitFor(t, "other project's items read twice by 30 s", func() bool { return e.src.count("items beta") == 2 })
 
-	// The subscriber leaves: alpha is no longer visible, so it goes to 30 s.
+	// The subscriber leaves: no TUI is attached, so nothing is read on a timer
+	// (S336, adj 301).
 	sub.Close()
 	waitFor(t, "the subscriber's projects dropped", func() bool {
 		r.d.subsMu.Lock()
 		defer r.d.subsMu.Unlock()
 		return len(r.d.focus) == 0
 	})
-	for step := 0; step < 5; step++ { // 35 s to 55 s: nothing is read
-		advanceFiveSeconds(e)
-	}
+	e.clock.Advance(10 * time.Minute)
+	settle()
 	if n := e.src.count("items alpha"); n != 7 {
-		t.Fatalf("items read 25 s after the subscriber left: %d reads, want 7", n)
+		t.Fatalf("items read in 10 minutes after the subscriber left: %d reads, want 7", n)
 	}
-	e.clock.Advance(5 * time.Second) // 60 s
-	waitFor(t, "items read 30 s after the subscriber left", func() bool {
-		return e.src.count("items alpha") == 8
-	})
+	if n := e.src.count("items beta"); n != 2 {
+		t.Fatalf("beta's items read in 10 minutes after the subscriber left: %d reads, want 2", n)
+	}
+}
+
+// With no TUI attached the daemon reads nothing on a timer. A TUI that
+// attaches gets one read of each part of the projects it shows (S336, adj 301).
+func TestDaemonReadsNothingOnATimerUntilATUIAttaches(t *testing.T) {
+	e := newEnv(t)
+	twoProjects(t, e)
+	e.src.put("alpha", alphaItems)
+	e.src.put("beta", alphaItems)
+	e.start(t)
+	c := e.dial(t)
+	ctx := context.Background()
+	c.Snapshot(ctx, registry.Project{Name: "alpha"})
+	c.Snapshot(ctx, registry.Project{Name: "beta"})
+
+	e.clock.Advance(10 * time.Minute)
+	settle()
+	for _, k := range []string{"items alpha", "items beta", "runs alpha", "goals alpha", "decided alpha"} {
+		if n := e.src.count(k); n != 1 {
+			t.Fatalf("%s read %d times in 10 minutes with no TUI attached, want 1", k, n)
+		}
+	}
+
+	sub := e.dial(t)
+	if err := sub.Subscribe(ctx, []string{"alpha"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"items alpha", "runs alpha", "goals alpha", "decided alpha"} {
+		waitFor(t, k+" read on attach", func() bool { return e.src.count(k) == 2 })
+	}
+	settle()
+	for _, k := range []string{"items alpha", "runs alpha", "goals alpha", "decided alpha"} {
+		if n := e.src.count(k); n != 2 {
+			t.Errorf("%s read %d times on attach, want 2", k, n)
+		}
+	}
+	if n := e.src.count("items beta"); n != 1 {
+		t.Errorf("beta's items read %d times on attach, want 1 (not shown)", n)
+	}
 }
 
 func TestSubscriberGetsANoticeOnlyWhenAPartChanges(t *testing.T) {
 	e := newEnv(t)
 	twoProjects(t, e)
 	e.src.put("alpha", alphaItems)
-	e.start(t)
+	r := e.start(t)
 	e.dial(t).Snapshot(context.Background(), registry.Project{Name: "alpha"})
+	// Snapshot does not wait for the Head read that the cache starts with the
+	// others. The first Head read ends in checkMerged, which sends a Runs notice
+	// (landed.go, S747). Wait for that read before subscribing so the notice
+	// cannot reach the new subscriber.
+	p, err := r.d.registered("alpha")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.d.cache.Get(context.Background(), p, source.Head)
 
 	sub := e.dial(t)
 	if err := sub.Subscribe(context.Background(), []string{"alpha"}); err != nil {
@@ -1137,6 +1231,58 @@ func TestSubscriberGetsANoticeOnlyWhenAPartChanges(t *testing.T) {
 	case n := <-ch:
 		t.Fatalf("a notice for unchanged items: %+v", n)
 	case <-time.After(100 * time.Millisecond):
+	}
+}
+
+// headGate blocks a Head read until the gate is opened and passes every other
+// call to the stub.
+type headGate struct {
+	*stubSource
+	gate chan struct{}
+}
+
+func (g headGate) Fetch(ctx context.Context, p registry.Project, part source.Part) (any, error) {
+	if part == source.Head {
+		select {
+		case <-g.gate:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	return g.stubSource.Fetch(ctx, p, part)
+}
+
+func TestFirstHeadReadSendsOneRunsNoticeToALateSubscriber(t *testing.T) {
+	e := newEnv(t)
+	twoProjects(t, e)
+	e.src.put("alpha", alphaItems)
+	g := headGate{stubSource: e.src, gate: make(chan struct{})}
+	e.fetch = g
+	var once sync.Once
+	open := func() { once.Do(func() { close(g.gate) }) }
+	t.Cleanup(open)
+	e.start(t)
+	e.dial(t).Snapshot(context.Background(), registry.Project{Name: "alpha"})
+
+	sub := e.dial(t)
+	if err := sub.Subscribe(context.Background(), []string{"alpha"}); err != nil {
+		t.Fatal(err)
+	}
+	ch := notices(t, sub)
+	open() // the first Head read ends now, after the subscription
+	select {
+	case n := <-ch:
+		if n.Project != "alpha" || !reflect.DeepEqual(n.Parts, []string{"runs"}) {
+			t.Fatalf("notice: %+v, want alpha's runs", n)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no notice from the first Head read")
+	}
+	settle()
+	select {
+	case n := <-ch:
+		t.Fatalf("a second notice: %+v", n)
+	default:
 	}
 }
 
@@ -1545,7 +1691,7 @@ func TestProjectsSetUpdatesOneField(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res, ok := got.(registry.Project); !ok || !res.Push || res.Name != "p" {
+	if res, ok := got.(SetProjectResult); !ok || !res.Project.Push || res.Project.Name != "p" {
 		t.Fatalf("result: %#v", got)
 	}
 	after, err := registry.Load(d.registryPath())
@@ -1557,6 +1703,86 @@ func TestProjectsSetUpdatesOneField(t *testing.T) {
 	want.Projects[0].Push = true
 	if !reflect.DeepEqual(*after, want) {
 		t.Fatalf("only push should change:\n got %+v\nwant %+v", *after, want)
+	}
+}
+
+// S248 (*proposed*): a dry run runs every check the real call runs and
+// returns the project as it would be saved, without saving.
+func TestProjectsSetDryRunSavesNothing(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	before, err := os.ReadFile(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true,"dry_run":true}`))
+	if err != nil {
+		t.Fatalf("dry run: %v", err)
+	}
+	res, ok := got.(SetProjectResult)
+	if !ok || !res.Project.Push {
+		t.Fatalf("result: %#v", got)
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a dry run changed the registry file:\n%s", after)
+	}
+}
+
+// S248 (*proposed*): a dry run is refused exactly as a real call is, and a
+// refusal saves nothing.
+func TestProjectsSetDryRunRefusesLikeTheRealCall(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(d.registryPath())
+	// A bad pattern is bad_params.
+	_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","branch_pattern":"{ID}","dry_run":true}`))
+	var re *ipc.Error
+	if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "branch_pattern") {
+		t.Fatalf("bad pattern: %v", err)
+	}
+	// An unknown project is not_found.
+	_, err = d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"nope","push":true,"dry_run":true}`))
+	if !errors.As(err, &re) || re.Code != CodeNotFound || !strings.Contains(re.Message, `"nope"`) {
+		t.Fatalf("unknown project: %v", err)
+	}
+	// An unfinished run is project_busy, with the same message as a real call.
+	_, err = d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true,"dry_run":true}`))
+	if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != wantBusy("--push", "it") {
+		t.Fatalf("unfinished run: %v", err)
+	}
+	// A dry run with no field sets nothing.
+	_, err = d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","dry_run":true}`))
+	if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "no field") {
+		t.Fatalf("no field: %v", err)
+	}
+	after, _ := os.ReadFile(d.registryPath())
+	if string(after) != string(before) {
+		t.Fatalf("a dry run refusal changed the registry:\n%s", after)
+	}
+}
+
+// S248 (*proposed*): idempotence. Two identical real calls give the same
+// project and leave the registry file byte-for-byte where the first one did.
+func TestProjectsSetTwiceIsTheSame(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	first, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true,"cap":2,"budget_tokens":5000}`))
+	if err != nil {
+		t.Fatalf("first: %v", err)
+	}
+	mid, err := os.ReadFile(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true,"cap":2,"budget_tokens":5000}`))
+	if err != nil {
+		t.Fatalf("second: %v", err)
+	}
+	if !reflect.DeepEqual(first, second) {
+		t.Fatalf("two identical calls gave different projects:\n%#v\n%#v", first, second)
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(mid) {
+		t.Fatalf("a second identical call rewrote the registry:\n%s", after)
 	}
 }
 
@@ -1603,7 +1829,7 @@ func TestProjectsSetRoundCheckNeedsACheckCommand(t *testing.T) {
 		if err != nil {
 			return registry.Project{}, err
 		}
-		return got.(registry.Project), nil
+		return got.(SetProjectResult).Project, nil
 	}
 	badParams := func(raw string) {
 		t.Helper()
@@ -1809,7 +2035,7 @@ func TestProjectsSetCheckRefusesAMissingFile(t *testing.T) {
 
 	// The same command with no_verify is stored.
 	got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","check_command":"`+cmd+`","no_verify":true}`))
-	if err != nil || got.(registry.Project).CheckCommand != cmd {
+	if err != nil || got.(SetProjectResult).Project.CheckCommand != cmd {
 		t.Fatalf("no_verify: %+v, %v", got, err)
 	}
 	if f, _ := registry.Load(d.registryPath()); f.Projects[0].CheckCommand != cmd {
@@ -1990,7 +2216,7 @@ func TestProjectsSetEnvironmentPermissionsAndVendorEnv(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", raw, err)
 		}
-		return got.(registry.Project)
+		return got.(SetProjectResult).Project
 	}
 
 	res := call(`{"name":"p","environment_lines":["zsh on darwin","Go 1.27.x"],"permissions":{"implementer":["Read","Grep"],"reviewer":"read-only"},"vendor_env":{"codex":{"A":"1","B":"two words"},"claude":{"X":"y"}}}`)
@@ -2001,7 +2227,8 @@ func TestProjectsSetEnvironmentPermissionsAndVendorEnv(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(*after, want) || !reflect.DeepEqual(res, want.Projects[0]) {
+	// The file keeps the real values; the result masks them (S192, adj 701).
+	if !reflect.DeepEqual(*after, want) || !reflect.DeepEqual(res, want.Projects[0].WithMaskedVendorEnv()) {
 		t.Fatalf("first call:\n got %+v\nwant %+v\n res %+v", *after, want, res)
 	}
 
@@ -2055,6 +2282,116 @@ func TestProjectsSetEnvironmentPermissionsAndVendorEnv(t *testing.T) {
 	after, _ = registry.Load(d.registryPath())
 	if !reflect.DeepEqual(*after, want) {
 		t.Fatalf("clear env lines:\n got %+v\nwant %+v", *after, want)
+	}
+}
+
+func TestProjectsListMasksVendorEnv(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	f, err := registry.Load(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Projects[0].VendorEnv = map[string]map[string]string{"codex": {"K": "s3cr3t"}}
+	if err := registry.Save(d.registryPath(), f); err != nil {
+		t.Fatal(err)
+	}
+	raw := request(t, d, MethodProjectsList, `{}`)
+	if strings.Contains(string(raw), "s3cr3t") {
+		t.Fatalf("projects.list holds the value:\n%s", raw)
+	}
+	var got ProjectsResult
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]map[string]string{"codex": {"K": registry.MaskedValue}}; len(got.Projects) != 1 || !reflect.DeepEqual(got.Projects[0].VendorEnv, want) {
+		t.Fatalf("projects.list vendor_env = %+v, want %v", got.Projects, want)
+	}
+	file, err := os.ReadFile(d.registryPath())
+	if err != nil || !strings.Contains(string(file), "s3cr3t") {
+		t.Fatalf("the registry file lost the value: %v\n%s", err, file)
+	}
+}
+
+func TestProjectsSetResultMasksVendorEnv(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	seedSetFixture(t, d)
+	for _, dry := range []bool{false, true} {
+		before, err := os.ReadFile(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		loaded, _ := registry.Load(d.registryPath())
+		wantProject := loaded.Projects[0]
+		call := `{"name":"p","vendor_env":{"codex":{"A":"s3cr3t"}}`
+		if dry {
+			call += `,"dry_run":true`
+		}
+		call += `}`
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, call))
+		if err != nil {
+			t.Fatalf("dry_run=%v: %v", dry, err)
+		}
+		raw, _ := json.Marshal(got)
+		if strings.Contains(string(raw), "s3cr3t") {
+			t.Errorf("dry_run=%v: the result holds the value:\n%s", dry, raw)
+		}
+		res := got.(SetProjectResult).Project
+		if res.VendorEnv["codex"]["A"] != registry.MaskedValue {
+			t.Errorf("dry_run=%v: A = %q, want %q", dry, res.VendorEnv["codex"]["A"], registry.MaskedValue)
+		}
+		// Only vendor_env differs from the project before the call.
+		wantProject.VendorEnv = map[string]map[string]string{"codex": {"A": registry.MaskedValue}}
+		if !reflect.DeepEqual(res, wantProject) {
+			t.Errorf("dry_run=%v: other fields changed:\n got %+v\nwant %+v", dry, res, wantProject)
+		}
+		after, err := os.ReadFile(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if dry {
+			if string(after) != string(before) {
+				t.Errorf("dry_run changed the registry:\n%s", after)
+			}
+		} else if !strings.Contains(string(after), "s3cr3t") {
+			t.Errorf("the saved registry lost the value:\n%s", after)
+		}
+	}
+}
+
+func TestProjectsSetPermissionErrorsNameTheRegistryKey(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	before, _ := os.ReadFile(d.registryPath())
+	roles := "roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui"
+	for raw, want := range map[string][]string{
+		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:   {"permissions.reviewer: ", "is read-only, so it takes no allowlist"},
+		`{"name":"p","permissions":{"reviewer":["Read"]}}`: {"permissions.reviewer: ", "is read-only, so it takes no allowlist"},
+		`{"name":"p","permissions":{"bogus":"read-only"}}`: {"permissions.bogus: ", `unknown role "bogus"`, roles},
+		`{"name":"p","allow_add":{"bogus":["Read"]}}`:      {"permissions.bogus: ", `unknown role "bogus"`, roles},
+	} {
+		_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams {
+			t.Errorf("%s: %v, want bad_params", raw, err)
+			continue
+		}
+		if !strings.HasPrefix(re.Message, want[0]) {
+			t.Errorf("%s: message %q does not start with %q", raw, re.Message, want[0])
+		}
+		for _, part := range want[1:] {
+			if !strings.Contains(re.Message, part) {
+				t.Errorf("%s: message %q lacks %q", raw, re.Message, part)
+			}
+		}
+		if strings.Contains(re.Message, "gives it") {
+			t.Errorf("%s: message %q still says \"gives it\"", raw, re.Message)
+		}
+		if strings.Count(re.Message, "permissions.") != 1 {
+			t.Errorf("%s: want the permissions.ROLE prefix once: %q", raw, re.Message)
+		}
+	}
+	after, _ := os.ReadFile(d.registryPath())
+	if string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
 	}
 }
 
@@ -2172,6 +2509,68 @@ func TestProjectsSetNewFieldsRefuseAnUnfinishedRun(t *testing.T) {
 	}
 }
 
+// S1420 (adj 1014, roles.reference-bundle): projects.set takes ref_bundle, the
+// whole list of absolute paths of regular files; [] clears it, and a started
+// run does not read it, so an unfinished run does not refuse the call.
+func TestProjectsSetRefBundle(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "cli_track.py"), filepath.Join(dir, "errors.py")
+	for _, path := range []string{a, b} {
+		if err := os.WriteFile(path, []byte("x = 1\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	var reply registry.Project
+	call := func(paths ...string) error {
+		paths = append([]string{}, paths...) // [] on the wire, never null
+		raw, _ := json.Marshal(map[string]any{"name": "p", "ref_bundle": paths})
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, string(raw)))
+		if err == nil {
+			reply = got.(SetProjectResult).Project
+		}
+		return err
+	}
+	saved := func() []string {
+		f, err := registry.Load(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.Projects[0].RefBundle
+	}
+	if err := call(a, b); err != nil {
+		t.Fatalf("set with an unfinished run: %v", err)
+	}
+	if got := saved(); !reflect.DeepEqual(got, []string{a, b}) {
+		t.Fatalf("saved %q, want [%s %s]", got, a, b)
+	}
+	before, _ := os.ReadFile(d.registryPath())
+	// "wire.go" is a regular file relative to this package and dir+"/./errors.py"
+	// exists, so only the shape check refuses them.
+	for _, path := range []string{filepath.Join(dir, "missing.py"), dir, "rel/x.py", "wire.go", dir + "/./errors.py"} {
+		err := call(path)
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, path) {
+			t.Errorf("%s: %v, want bad_params naming the path", path, err)
+		}
+	}
+	if got, _ := os.ReadFile(d.registryPath()); string(got) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", got)
+	}
+	if err := call(); err != nil {
+		t.Fatal(err)
+	}
+	if got := saved(); got != nil || reply.RefBundle != nil {
+		t.Fatalf("[] left %q and replied %q, want nil", got, reply.RefBundle)
+	}
+	if raw, _ := os.ReadFile(d.registryPath()); strings.Contains(string(raw), "ref_bundle") {
+		t.Fatalf("an empty list is written:\n%s", raw)
+	}
+}
+
 func TestProjectsSetOverTheSocket(t *testing.T) {
 	e := newEnv(t)
 	e.writeRegistry(t, 7, registry.Project{Name: "keep", Path: "/p/keep"})
@@ -2179,7 +2578,7 @@ func TestProjectsSetOverTheSocket(t *testing.T) {
 	c := e.dial(t)
 	push, doc := true, "docs/ui.md"
 	p, err := c.SetProject(context.Background(), SetProjectParams{Name: "keep", Push: &push, UIDoc: &doc})
-	if err != nil || !p.Push || p.UIDoc != doc {
+	if err != nil || !p.Project.Push || p.Project.UIDoc != doc {
 		t.Fatalf("set: %+v, %v", p, err)
 	}
 	saved, _ := registry.Load(e.regPath)
@@ -2296,6 +2695,20 @@ func TestSetsNothingCountsBell(t *testing.T) {
 	}
 }
 
+func TestSetsNothingCountsWakeCommit(t *testing.T) {
+	v := false
+	if (SetProjectParams{Name: "p", WakeCommit: &v}).SetsNothing() {
+		t.Fatal("wake_commit alone sets nothing")
+	}
+}
+
+func TestSetsNothingCountsFileLater(t *testing.T) {
+	v := false
+	if (SetProjectParams{Name: "p", FileLater: &v}).SetsNothing() {
+		t.Fatal("file_later alone sets nothing")
+	}
+}
+
 func TestProjectsSetUIPassSkills(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
 	for _, raw := range []string{`{"name":"p","ui_pass_skills":["tui-design","frontend-design"]}`, `{"name":"p","ui_pass_skills":[]}`} {
@@ -2304,7 +2717,9 @@ func TestProjectsSetUIPassSkills(t *testing.T) {
 			t.Fatal(err)
 		}
 		data, _ := json.Marshal(got)
-		var result map[string]json.RawMessage
+		var result struct {
+			Project map[string]json.RawMessage `json:"project"`
+		}
 		if err := json.Unmarshal(data, &result); err != nil {
 			t.Fatal(err)
 		}
@@ -2313,8 +2728,8 @@ func TestProjectsSetUIPassSkills(t *testing.T) {
 		}
 		json.Unmarshal([]byte(raw), &input)
 		var skills []string
-		if result["ui_pass_skills"] != nil {
-			json.Unmarshal(result["ui_pass_skills"], &skills)
+		if result.Project["ui_pass_skills"] != nil {
+			json.Unmarshal(result.Project["ui_pass_skills"], &skills)
 		}
 		if len(input.Skills) != len(skills) || (len(skills) > 0 && !reflect.DeepEqual(input.Skills, skills)) {
 			t.Fatalf("returned %s", data)
@@ -2373,6 +2788,36 @@ func TestProjectsSetUIPassSkillsStrictNames(t *testing.T) {
 	}
 }
 
+func TestProjectsSetUIPassRows(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	for _, rows := range [][]string{{"r36", "r14"}, {}} {
+		raw, _ := json.Marshal(map[string]any{"name": "p", "ui_pass_rows": rows})
+		got, err := d.handle(context.Background(), MethodProjectsSet, raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		proj := got.(SetProjectResult).Project
+		if !reflect.DeepEqual(proj.UIPassRows, append([]string(nil), rows...)) {
+			t.Errorf("returned rows %v, want %v", proj.UIPassRows, rows)
+		}
+		f, err := registry.Load(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(f.Projects[0].UIPassRows, append([]string(nil), rows...)) {
+			t.Errorf("saved rows %v, want %v", f.Projects[0].UIPassRows, rows)
+		}
+	}
+	for _, rows := range [][]string{{"r36", "r36"}, {""}, {"r1x"}, {"16"}, {" r36"}} {
+		raw, _ := json.Marshal(map[string]any{"name": "p", "ui_pass_rows": rows})
+		_, err := d.handle(context.Background(), MethodProjectsSet, raw)
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "ui_pass_rows") {
+			t.Errorf("%v: %v", rows, err)
+		}
+	}
+}
+
 func TestProjectsSetSpecCheckRows(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
 	for _, tc := range []struct {
@@ -2386,7 +2831,7 @@ func TestProjectsSetSpecCheckRows(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if proj, ok := got.(registry.Project); !ok || !reflect.DeepEqual(proj.SpecCheckRows, tc.want) {
+		if result, ok := got.(SetProjectResult); !ok || !reflect.DeepEqual(result.Project.SpecCheckRows, tc.want) {
 			t.Fatalf("returned %+v", got)
 		}
 		f, err := registry.Load(d.registryPath())
@@ -2417,7 +2862,7 @@ func TestProjectsSetAllowAddAppendsToTheList(t *testing.T) {
 		if err != nil {
 			return registry.Project{}, err
 		}
-		return got.(registry.Project), nil
+		return got.(SetProjectResult).Project, nil
 	}
 	list := func() []string {
 		t.Helper()
@@ -2460,7 +2905,7 @@ func TestProjectsSetAllowAddAppendsToTheList(t *testing.T) {
 
 	before, _ := os.ReadFile(d.registryPath())
 	for raw, want := range map[string]string{
-		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:                                           "role reviewer is read-only, but the registry gives it an allowlist",
+		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:                                           "role reviewer is read-only, so it takes no allowlist",
 		`{"name":"p","allow_add":{"implementer":["Read"]},"permissions":{"implementer":["Edit"]}}`: "permissions and allow_add both set implementer",
 		`{"name":"p","allow_add":{"implementer":[""]}}`:                                            "permissions.implementer has a blank pattern",
 		`{"name":"p","allow_add":{"implementer":[]}}`:                                              "permissions.implementer must be the preset read-only or a non-empty list of patterns",
@@ -2496,7 +2941,7 @@ func TestProjectsSetImplementerPreset(t *testing.T) {
 		if err != nil {
 			return registry.Project{}, err
 		}
-		return got.(registry.Project), nil
+		return got.(SetProjectResult).Project, nil
 	}
 	res, err := set(`{"name":"p","check_command":"` + check + `","implementer_preset":"python"}`)
 	if err != nil {
@@ -2623,6 +3068,7 @@ func TestProjectsSetRefusesEachFieldAStartedRunReads(t *testing.T) {
 		`{"name":"p","ui_doc":"d.md"}`:                      "--ui-doc",
 		`{"name":"p","ui_pass_skills":["a"]}`:               "--ui-pass-skills",
 		`{"name":"p","spec_check_rows":["r1"]}`:             "--spec-check-rows",
+		`{"name":"p","ui_pass_rows":["r36","r14"]}`:         "--ui-pass-rows",
 		`{"name":"p","check_command":"make"}`:               "--check",
 		`{"name":"p","round_check_command":"f"}`:            "--round-check",
 		`{"name":"p","check_minutes":3}`:                    "--check-minutes",

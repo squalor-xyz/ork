@@ -1,0 +1,39 @@
+{
+  "id": "S826",
+  "title": "ork api sym should accept --root or the brief should say the flag is outline-only",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "An implementer on S810 ran `ork api sym NAME --root DIR` and got `flag provided but not defined: -root`; `ork api sym NAME` and `ork api outline PATH --match TEXT` worked. The brief's Helpers paragraph (`internal/engine/brief.go:239`) names the api commands but does not say where they read from, and every `slicer` and `adj` line the role sees takes `--root`, so the role added it.\n\nadj 862 (`api.root-flag`, decided under the standing delegation) chose to keep the flags as they are and say so in the brief. adj 816 kept `Bash(ork api *)` safe because no admitted flag names a root (`internal/engine/perm.go:41-47`); a `--root` flag would let a read-only role read outside its worktree. The Helpers paragraph gains one sentence: the api commands read the current directory, which is the worktree, and take no `--root`; `--match` is for outline only."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:146-368` (BuildBrief)\n- `internal/engine/brief_test.go:623-660`\n- `internal/engine/brief_test.go:3310-3346`\n- `docs/design.md:2230-3228` (Roles)\n- `landed-changed/S826.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBriefHelpersSayNoRoot` (`internal/engine/brief_test.go`, new): for the roles of `TestBriefNamesTheHelpersForEveryRole` (cloud implementer, lead, part, reviewer, gate, architect, ui, claude-local implementer), plus `RoleSpecDraft` and `RoleSpecCheck`, the `## Helpers` section contains `The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline only.`\n- `TestCloudImplementerByteBaseline` (existing): its pinned hashes change because the Helpers paragraph changes; update every `want` hash and add the comment line `// S826 adds the no --root sentence to the Helpers section.` with the other S-number comments."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestBriefHelpersSayNoRoot` first and see it fail.\n\n2. In `internal/engine/brief.go`, append to the base `helpers` string (the one every role gets, at `brief.go:239`) the sentence ` The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline only.` Write `--root` and `--match` without backticks, as shown. Do not change the spec-draft, spec-check or reviewer additions after it.\n\n3. Run `go test ./internal/engine -run TestCloudImplementerByteBaseline` and set each changed `want` hash to the value the failure prints, with the comment line from Failing tests. Run the whole engine package and fix any other exact-text expectation of the Helpers paragraph the same way.\n\n4. Do not change `internal/cli/api.go` or `internal/engine/perm.go`. No flag is added.\n\n5. In `docs/design.md`, in the S811 paragraph on `ork api outline` and `ork api sym` (`docs/design.md:2970-2972`), add: *proposed* (S826, adj 862): the Helpers paragraph says the api commands read the current directory and take no `--root`, and that `--match` is for outline only.\n\n6. Write the changelog entry with `slicer changelog add S826 --text 'Role briefs say the ork api commands read the worktree they run in and take no --root flag.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "\n- Acceptance: every role brief's Helpers section says the ork api commands read the current directory and take no --root flag, and that --match is for outline only; ork api gains no flag.\n\n- `go -C DIR test -run TestBriefHelpersSayNoRoot ./internal/engine`\n- `go -C DIR test -run TestCloudImplementerByteBaseline ./internal/engine`\n- `go -C DIR test -run TestBriefNamesTheHelpersForEveryRole ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefNamesTheHelpers ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

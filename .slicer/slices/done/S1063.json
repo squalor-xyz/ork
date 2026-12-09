@@ -1,0 +1,39 @@
+{
+  "id": "S1063",
+  "title": "Name the path and subject of every commit in Files changed after the spec, including the last one",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1047, project ork, item S1047:\n\nName the path and subject of every commit in Files changed after the spec, including the last one\n\nEvidence: S1047 listed three docs/design.md commits and then \"1 more: e9994844\" with no subject or path\n\nSpec check 2026-12-04: the Files changed after the spec section (S894, `filesChangedFindings` in `internal/engine/specfilechanges.go`) names each path's first three commits with their subjects and every later one by its short hash only (S941). S973 asked for every commit to be named and was retired as done by S941 (75be4229), but S941 kept the hash-only tail, so S1047's spec check again saw \"and 1 more: e9994844\" with no subject and had to look the commit up. The subject is already in the git log output ork parses (`changedLogFormat` is `commit %h %s`), so naming it costs no new call.\n\nDesign choice (no adj record): option A (recommended): name every commit with its subject, in log order, joined by `; `, and drop the `and N more` tail. Option B: keep a cap but raise it. The section is advisory and lists only commits since the spec's last write, so a path rarely has more than a handful; A is the simplest rule and matches the finding. A label that has no subject (a hash alone) is printed as it is, as today."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/specfilechanges.go:47-69` (`filesChangedFindings`)\n- `internal/engine/specfilechanges_test.go:38-84` (`TestFilesChangedFindings`)\n- `internal/engine/specfilechanges_test.go:134-180` (`TestSpecCheckBriefListsFilesChangedAfterTheSpec`; must still pass)\n- `docs/design.md:3490-3495` (the S894 and S941 sentences)\n- `landed-changed/S1063.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestFilesChangedFindings` (existing, `internal/engine/specfilechanges_test.go:38-84`): change the wanted lines of three cases:\n  1. `five labels`: `- ` + backticked `a.go` + `: a1 S1: one; a2 S2: two; a3 S3: three; a4 S4: four; a5 S5: five`;\n  2. `four labels`: the same through `a4 S4: four`;\n  3. `label without subject`: the same as four labels but ending `; a4`.\n  Rename none of the cases; the `one label` and `no labels and order` cases stay as they are. Fails now: the three lines end with `and 2 more: a4, a5` or `and 1 more: a4`.\n- `TestSpecCheckBriefListsFilesChangedAfterTheSpec` (existing, `internal/engine/specfilechanges_test.go:134-180`) passes; if it pins an `and N more` tail, update it the same way and say so in the report."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Change the three wanted lines (Failing tests); see them fail.\n\n2. `internal/engine/specfilechanges.go`, `filesChangedFindings`: build the line from all of `labels` joined by `; ` and remove the `len(labels) > 3` branch. Update the doc comment to say every commit is named with its subject (S941, S1063).\n\n3. `docs/design.md`: in the sentence \"each path names its first three commits with their subjects and every later one by its short hash (S941, *proposed*)\", say instead that each path names every commit with its subject (S941, S1063, *proposed*). Keep the line as one line, as it is now.\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S1063 --text 'The Files changed after the spec section of the spec-check brief names every commit of a path with its subject, not only the first three.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the spec-check brief section Files changed after the spec names every commit that changed a path after the spec, each with its short hash and subject, in log order, with no and N more tail.\n- Acceptance: a label with no subject is printed as given; paths with no commits are still left out; the design doc sentence matches.\n\n- `go test -run \"TestFilesChangedFindings|TestSpecCheckBriefListsFilesChangedAfterTheSpec|TestParseChangedLog\" ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

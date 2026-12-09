@@ -1,0 +1,39 @@
+{
+  "id": "S1403",
+  "title": "List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Tool feedback adj 1004 (decided `file`), from the reviewer of S1364 in run ork-20261205-230604-68fc9658: the `sed -ni`, `>&` and `>|` gaps in S1364's shell-write deny rule showed up only through a hand-written probe test. adj 1005 (`brief.deny-probe-rows`) is decided `spec-list`: a new optional spec section `Not covered`, one bullet per write form with the expected decision; when a slice has it, the reviewer and gate checklists add one row per bullet, \"Probe: FORM is judged as the spec says (a test or a stated reason)\". Detection is the section's presence; there is no fixed list of write forms in ork.\n\nMechanism (code): `doneWhen` in `internal/engine/brief.go` builds the `## Done when` checklist. Its implementer case reads the slice's `Failing tests` and `Check` sections (`sliceChecklistSections`, `checklistEntries`); its `RoleReviewer, RoleGate` case adds only fixed rows. This slice adds the `Not covered` rows to that case.\n\nslicer needs no change: slicer owns the configured section list (`slicer sections`: Why, Files, Failing tests, Implement, Check, Git), but `slicer edit ID --section 'Not covered' --file F` adds an unconfigured section to a slice, `slicer show --json` returns it under `slice.sections`, and `slicer check` passes (tried on a scratch slicer project, 2026-12-05). The section is optional, so it stays out of the configured list (adding it there would give every promoted slice an empty `Not covered`). Role briefs are ork's own text (`roles.prompts`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go` (`doneWhen`, the `RoleReviewer, RoleGate` case)\n- `internal/engine/brief_test.go`\n- `docs/design.md` (the `## Done when` checklist item, line that ends \"findings feedback. Slice bullets retain indented continuations; unindented\")\n- `landed-changed/S1403.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/brief_test.go`, with `in := baseBrief()` and `in.SliceJSON` built with `json.Marshal` of `{\"slice\": {\"sections\": [{\"heading\": \"Not covered\", \"body\": NC}]}}`, where NC is \"- `sed -ni 's/a/b/' FILE`: deny\\n- `cmd >| FILE`: deny\", and the checklist read with the existing `checklist(t, in)` helper:\n\n- `TestReviewerAndGateChecklistProbeNotCoveredForms`: for `in.Role` each of `RoleReviewer` and `RoleGate`, the checklist has the rows \"- [ ] Probe: `sed -ni 's/a/b/' FILE`: deny; it is judged as the spec says (a test or a stated reason).\" and \"- [ ] Probe: `cmd >| FILE`: deny; it is judged as the spec says (a test or a stated reason).\" Fails now: no `Probe:` row.\n- `TestNotCoveredProbeRowsOnlyForReviewerAndGate` (guard, passes now): with the same SliceJSON, the checklists of `RoleImplementer` and `RoleArchitect` have no \"Probe:\" text; a reviewer whose slice has no `Not covered` section (the `baseBrief` SliceJSON) has no \"Probe:\" text; and a reviewer whose `Not covered` body is empty has no \"Probe:\" text."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see the first fail.\n\n2. `internal/engine/brief.go`, `doneWhen`, the `case RoleReviewer, RoleGate:` branch: right after the shared row that starts \"Each [fix] has file:line and a reproduction or a test\", add (commented with S1403 and adj 1005, `brief.deny-probe-rows` = spec-list): when `strings.TrimSpace(sections[\"Not covered\"])` is not empty, where `sections := sliceChecklistSections(in.SliceJSON)`, add one row per entry of `checklistEntries(sections[\"Not covered\"])`: `add(\"Probe: \" + entry + \"; it is judged as the spec says (a test or a stated reason).\")`. An empty or missing section adds nothing (do not use the \"the slice lists none\" row the implementer gets). No other role and no finish round changes.\n\n3. `docs/design.md`, the `## Done when` checklist item: change the line \"    findings feedback. Slice bullets retain indented continuations; unindented\" into lines of at most 80 columns that read \"    findings feedback. The reviewer and the gate get one row per bullet of the slice's optional `Not covered` section (S1403, adj 1005 `brief.deny-probe-rows`): \\\"Probe: BULLET; it is judged as the spec says (a test or a stated reason).\\\" A spec lists there one write form per bullet with its expected decision, for example a shell write form a deny rule must judge; a slice without the section gets no such row. Slice bullets retain indented continuations; unindented\". This replaces one line; do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n4. Changelog: `slicer changelog add S1403 --text 'A slice may list write forms with their expected decision in an optional Not covered section; the reviewer and gate checklists then get one Probe row per bullet (adj 1005).'`\n\nNot in this slice: a fixed list of shell write forms in ork, or a path-based trigger (adj 1005 options `fixed-list` and `both`, not chosen); adding `Not covered` to slicer's configured sections; teaching `ork spec draft` (`DraftSections`) or the spec check to write the section; backfilling the section into existing slices."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A reviewer or gate brief for a slice with a Not covered section has one Done when row per bullet: \"Probe: BULLET; it is judged as the spec says (a test or a stated reason).\" (adj 1005, spec-list).\n- A slice without the section, or with an empty one, gets no Probe row; the implementer and the architect never get one.\n- docs/design.md describes the section and the rows with S1403 and adj 1005, with no bare inserted line.\n\nCommands:\n- `go test -count=1 -run 'TestReviewerAndGateChecklistProbeNotCoveredForms|TestNotCoveredProbeRowsOnlyForReviewerAndGate|TestDoneWhen|TestGateBriefChecklist' ./internal/engine` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `rg -n 'S1403, adj 1005' docs/design.md` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1403: add reviewer and gate probe rows for a spec's Not covered section\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

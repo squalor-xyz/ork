@@ -1,0 +1,39 @@
+{
+  "id": "S1098",
+  "title": "let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** the slicer project's tests/affected.py and other Check forms; codex and grok sandboxes; other read-only roles.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner decision 2026-12-04 (adj 917, `roles.reviewer-gate-python-unittest`): claude and claude-local reviewer and gate roles may run `python3 -m unittest` Check commands. This is option B of S996.\n\nS996 marks an implementer-runnable Check command that the read-only sandbox denies (`checkCommandSections`, `internal/engine/brief.go`). In the slicer project (`check_command` `python3 -m unittest discover -s tests -t tests`, implementer entry `Bash(python3 -m unittest*)`, per `ork projects show slicer`) every unittest Check line gets that marker, so the reviewer and the gate cannot run the slice's own tests. A read-only role takes no per-project allowlist (`ResolvePermission`, `internal/engine/perm.go`), so `ork projects set slicer --allow reviewer=...` is refused; the grant is a code change to the reviewer and gate list that S1041 adds (`ReviewerGateReadOnlyAllowlist`). Like `go test*`, the entry runs the project's test code. Other read-only roles are unchanged."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go:33-78` (`LocalReadOnlyAllowlist`, read only; `ReviewerGateReadOnlyAllowlist`, added by S1041, after it)\n- `internal/engine/reviewerdenied_test.go:11-57` (`TestReviewerBriefMarksImplementerCommandsItsSandboxDenies`)\n- `internal/engine/checkignore_test.go` (S1041 test file; add one test)\n- `internal/daemon/checkignore_test.go` (S1041 test file; add one test)\n- `internal/daemon/runner_test.go` (`TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList`, `TestClaudeReadOnlyRoleArguments`: their reviewer and gate lists gain the new entry)\n- `docs/design.md:2454-2459` (the S996 and S1041 sentences)\n- `landed-changed/S1098.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestReviewerGateReadOnlyAllowlistAdmitsPythonUnittest` (`internal/engine/checkignore_test.go`): with `matchingEntries`, `ReviewerGateReadOnlyAllowlist(\"/w\")` matches `python3 -m unittest discover -s tests -t tests -k '*UnspecifiedWarning*'` and `python3 -m unittest tests.test_cli`; it matches neither `python3 tests/affected.py --run` nor `python3 -c 'print(1)'`; `LocalReadOnlyAllowlist(\"/w\")` matches none of the four. Fails now: the unittest commands match no entry.\n- `TestClaudeRunnerGivesReviewerAndGatePythonUnittest` (`internal/daemon/checkignore_test.go`): as S1041's `TestClaudeRunnerGivesReviewerAndGateCheckIgnore`, with the entry `Bash(python3 -m unittest*)`: the claude and claude-local reviewer and gate get it; the architect, the spec check and the UI pass do not. Fails now: no role gets it.\n- `TestReviewerBriefMarksImplementerCommandsItsSandboxDenies` (`internal/engine/reviewerdenied_test.go`, changed): the denied line becomes `python3 tests/affected.py --run` (implementer allowlist entry `Bash(python3 tests/affected.py*)`), still marked for the claude reviewer and the claude-local gate; a new case asserts `python3 -m unittest discover -s tests` is listed with no suffix for the claude reviewer. Fails now: the unittest line is marked."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write and change the tests (Failing tests); see them fail.\n\n2. `internal/engine/perm.go`, `ReviewerGateReadOnlyAllowlist` (S1041): add `\"Bash(python3 -m unittest*)\"` to the entries appended after `LocalReadOnlyAllowlist(worktree)`. Extend its comment: S1098 and adj 917 add it; like `go test*` it runs the project's test code; the trailing `*` admits any unittest flag, none of which writes outside the test run. `python3` with any other first argument stays denied.\n\n3. `internal/engine/reviewerdenied_test.go`: change the test as Failing tests says. `checkCommandSections` needs no change: since S1041 it judges the reviewer and the gate on `ReviewerGateReadOnlyAllowlist`.\n\n4. `docs/design.md`, the S1041 sentence after the S996 one: add \"and `python3 -m unittest` (S1098, adj 917)\". Keep the paragraph's width and indent, so `go test ./internal/docscheck` passes.\n\n5. Run the Check commands. Write the changelog entry with `slicer changelog add S1098 --text 'Claude reviewer and gate roles may run python3 -m unittest Check commands, so unittest Check lines in a Python project are no longer marked as denied.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a claude or claude-local reviewer or gate may run python3 -m unittest ...; any other python3 command stays denied; the spec check, the architect and the UI pass are unchanged.\n- Acceptance: the reviewer and gate briefs list a python3 -m unittest Check line with no denied marker; a line the list still denies keeps the marker.\n\n- `go test -run TestReviewerGateReadOnlyAllowlistAdmitsPythonUnittest ./internal/engine`\n- `go test -run TestClaudeRunnerGivesReviewerAndGatePythonUnittest ./internal/daemon`\n- `go test -run TestReviewerBriefMarksImplementerCommandsItsSandboxDenies ./internal/engine`\n- `go test ./internal/engine ./internal/daemon ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

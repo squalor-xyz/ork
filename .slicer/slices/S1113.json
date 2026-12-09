@@ -1,0 +1,39 @@
+{
+  "id": "S1113",
+  "title": "grant read access to the brief's named read-only reference (../slicer) when the slice cites it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-144839-8379d05a, project slicer-go, item S02:\n\ngrant read access to the brief's named read-only reference (../slicer) when the slice cites it\n\nEvidence: Grep on /home/jon/code/squalor-xyz/slicer/src/slicer was denied by the PreToolUse hook, although the slice's Why section cites ../slicer/AGENTS.md"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

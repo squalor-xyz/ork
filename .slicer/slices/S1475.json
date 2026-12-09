@@ -1,0 +1,39 @@
+{
+  "id": "S1475",
+  "title": "Bug: read the sliver's parent from fields.parent in 'slicer show --json' (slicer emits it there, not as a top-level parent key), so slivers are not blocked at launch.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "claude-orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project slicer-go, no item:\n\nBug: read the sliver's parent from fields.parent in 'slicer show --json' (slicer emits it there, not as a top-level parent key), so slivers are not blocked at launch.\n\nEvidence: S59, S60, S61 (slivers of S16 in slicer-go) could not be launched through ork run; slicer show S59 --json --lean carries the parent under fields, no top-level parent key."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

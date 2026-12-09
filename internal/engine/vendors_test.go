@@ -75,7 +75,34 @@ func TestReservedLocalRunSerializesItsLocalRoles(t *testing.T) {
 	}
 }
 
-func TestLocalVendorsShareFourSlots(t *testing.T) {
+// S1503 (adj 1034): HeldLocal counts the slots held in the local pool only.
+func TestVendorsHeldLocal(t *testing.T) {
+	v := NewVendors(map[string]int{"codex": 1})
+	if _, ok := v.TryAcquire("codex"); !ok {
+		t.Fatal("no codex slot")
+	}
+	release, ok := v.TryAcquire("claude-local")
+	if !ok {
+		t.Fatal("no first local slot")
+	}
+	if _, ok := v.TryAcquire("claude-local"); !ok {
+		t.Fatal("no second local slot")
+	}
+	if got := v.HeldLocal(); got != 2 {
+		t.Errorf("HeldLocal() = %d after two local acquires, want 2", got)
+	}
+	release()
+	if got := v.HeldLocal(); got != 1 {
+		t.Errorf("HeldLocal() = %d after one release, want 1", got)
+	}
+	var none *Vendors
+	if got := none.HeldLocal(); got != 0 {
+		t.Errorf("nil HeldLocal() = %d, want 0", got)
+	}
+}
+
+// S1405 (adj 1008): the three local launchers share two slots.
+func TestLocalVendorsShareTwoSlots(t *testing.T) {
 	v := NewVendors(map[string]int{"codex": 1})
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
@@ -85,10 +112,10 @@ func TestLocalVendorsShareFourSlots(t *testing.T) {
 			f()
 		}
 	}()
-	for _, vendor := range []string{"claude-local", "codex-local", "grok-local", "claude-local"} {
+	for _, vendor := range []string{"claude-local", "codex-local"} {
 		f, waited, err := v.Acquire(ctx, vendor)
 		if err != nil || waited {
-			t.Fatalf("first four local slots: %s waited=%v err=%v", vendor, waited, err)
+			t.Fatalf("first two local slots: %s waited=%v err=%v", vendor, waited, err)
 		}
 		release = append(release, f)
 	}
@@ -99,12 +126,12 @@ func TestLocalVendorsShareFourSlots(t *testing.T) {
 		}
 		f()
 	}
-	fifth := acquireAsync(ctx, v, "grok-local")
-	mustNotReturn(t, fifth, "fifth mixed local role")
+	third := acquireAsync(ctx, v, "grok-local")
+	mustNotReturn(t, third, "third mixed local role")
 	release[0]()
-	got := mustReturn(t, fifth, "fifth local role after release")
+	got := mustReturn(t, third, "third local role after release")
 	if got.err != nil || !got.waited {
-		t.Fatalf("fifth local slot: waited=%v err=%v", got.waited, got.err)
+		t.Fatalf("third local slot: waited=%v err=%v", got.waited, got.err)
 	}
 	got.release()
 }

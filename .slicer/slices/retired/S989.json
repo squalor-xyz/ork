@@ -1,0 +1,39 @@
+{
+  "id": "S989",
+  "title": "leave message-format strings out of the \"Absolute paths in commands\" list when they are not on a Check line, because a \" / \" separator inside a backticked warning template is not a path",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of s473, project slicer, item s473:\n\nleave message-format strings out of the \"Absolute paths in commands\" list when they are not on a Check line, because a \" / \" separator inside a backticked warning template is not a path\n\nEvidence: both flagged s473 lines are warning templates from Implement step 2 and check.py:159 (`{id} / Failing tests: ...`), not commands; neither appears in Check."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1124",
+  "title": "Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1090, project ork, item S1090:\n\nFlag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater.\n\nEvidence: S1090 Implement names `go test ./internal/cli -update` to rewrite goldens. The brief then listed overlayPassHarness, overlayImporterPassHarness and overlayDiskReadHarness (internal/engine/baseoverlay_test.go:852, :978, :3104). Those routes answer `go -C WORKTREE test` with Prefix during a reviewer overlay, and this slice adds no such call."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

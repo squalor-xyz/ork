@@ -5,6 +5,7 @@ package cli
 import (
 	"bufio"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -14,6 +15,8 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -22,11 +25,37 @@ func (a *App) call(ctx context.Context, o *output, method string, params, result
 }
 
 func (a *App) callWith(ctx context.Context, o *output, prefix, method string, params, result any) int {
+	return a.callRewriting(ctx, o, prefix, nil, method, params, result)
+}
+
+// callRunAction is a call that names one run. A not-found error for an id that
+// starts with run- says that the id is a slicer relay run, and which id the
+// command takes (S240, proposed; ui.status-text-layout). The error is the
+// same in text and in --json. No id is looked up or matched by prefix.
+func (a *App) callRunAction(ctx context.Context, o *output, run, method string, params, result any) int {
+	return a.callRewriting(ctx, o, "", func(err error) error {
+		e := ipc.ErrorOf(err)
+		if e.Code != daemon.CodeNotFound || !strings.HasPrefix(run, "run-") {
+			return err
+		}
+		return &ipc.Error{Code: e.Code, Message: fmt.Sprintf("%s (%s is a slicer relay run; use the ork- id that starts the run's row in ork status)", e.Message, run)}
+	}, method, params, result)
+}
+
+// callRewriting is callWith where rewrite, when it is not nil, may change a
+// call's error before it is printed.
+func (a *App) callRewriting(ctx context.Context, o *output, prefix string, rewrite func(error) error, method string, params, result any) int {
+	fail := func(err error) int {
+		if rewrite != nil {
+			err = rewrite(err)
+		}
+		return o.failErrWith(prefix, err)
+	}
 	finish := func() int {
 		if method == daemon.MethodStatus {
 			if status, ok := result.(*daemon.StatusResult); ok {
 				if a.Call != nil {
-					a.warnStale(o, status.BuildID)
+					a.warnStale(ctx, o, status.BuildID)
 				}
 				if notice := daemon.BehindWarning(status); notice != "" {
 					fmt.Fprintf(o.stderr, "ork: warning: %s\n", notice)
@@ -37,28 +66,48 @@ func (a *App) callWith(ctx context.Context, o *output, prefix, method string, pa
 	}
 	if a.Call != nil {
 		if err := a.Call(ctx, method, params, result); err != nil {
-			return o.failErrWith(prefix, err)
+			return fail(err)
 		}
 		return finish()
 	}
-	return a.withDaemon(ctx, o, func(c *daemon.Client) int {
-		if err := c.Call(ctx, method, params, result); err != nil {
-			return o.failErrWith(prefix, err)
-		}
-		return finish()
+	// A call that gets EOF is run again on the restarted daemon (S734,
+	// *proposed*). callErr is the error of the last call, so that an error of
+	// the connect or the build check is not printed with the call's prefix.
+	var callErr error
+	err := a.callDaemon(ctx, o, func(c *daemon.Client) error {
+		callErr = c.Call(ctx, method, params, result)
+		return callErr
 	})
+	var gone *unavailable
+	switch {
+	case err == nil:
+		return finish()
+	case errors.As(err, &gone):
+		return o.fail(ExitFailure, codeDaemon, err.Error())
+	case callErr != nil && errors.Is(err, callErr):
+		return fail(err)
+	}
+	return o.failErr(err)
 }
+
 func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("run", flag.ContinueOnError)
 	yes := fs.Bool("yes", false, "confirm the plan")
+	var spec specFlags
+	spec.register(fs)
 	well := fs.String("well-specified", "", "y/n")
 	split := fs.String("split", "", "y/n")
+	slivers := fs.Bool("slivers", false, "run the parent's slivers as one chain")
+	reviewEach := fs.Bool("review-each-sliver", false, "with --slivers, give each sliver its own review and gate (adj 1066)")
 	allowNoCheck := fs.Bool("allow-no-check", false, "start although the project has no check command")
 	var lineup lineupFlags
 	lineup.register(fs)
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	pos, err := parse(fs, args)
 	if err != nil {
+		return o.usage("run: %v", err)
+	}
+	if err := spec.validate(*yes); err != nil {
 		return o.usage("run: %v", err)
 	}
 	if len(pos) != 2 {
@@ -70,6 +119,12 @@ func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 	wellSpecified, splitItem, ok := lineupAnswers(*well, *split)
 	if !ok {
 		return o.usage("run: --well-specified y/n and --split y/n each take y or n")
+	}
+	if *slivers && splitItem {
+		return o.usage("run: --slivers cannot be combined with --split y")
+	}
+	if *reviewEach && !*slivers {
+		return o.usage("run: --review-each-sliver requires --slivers")
 	}
 	var overrides daemon.RunParams
 	if err := lineup.apply(&overrides); err != nil {
@@ -102,9 +157,14 @@ func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 		}
 		return answer, nil
 	}
-	params := daemon.RunParams{Project: pos[0], Item: pos[1], WellSpecified: wellSpecified, Split: splitItem}
+	params := daemon.RunParams{Project: pos[0], Item: pos[1], WellSpecified: wellSpecified, Split: splitItem, Slivers: *slivers, ReviewEachSliver: *reviewEach}
 	params.Lineup, params.Budgets, params.StopAfter = overrides.Lineup, overrides.Budgets, overrides.StopAfter
 	params.AllowNoCheck = *allowNoCheck
+	if spec.questions {
+		checked := daemon.WaveStartParams{Items: []daemon.RunParams{params}}
+		_, _, code := a.specCheck(ctx, o, reader, prompts, &checked, &spec)
+		return code
+	}
 	var plan daemon.RunPlan
 	if code := a.call(ctx, o, daemon.MethodRunPlan, params, &plan); code != 0 {
 		return code
@@ -116,15 +176,22 @@ func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 			return code
 		}
 	} else {
-		printRunPlan(o.stdout, noCheckPlanText(plan, params.AllowNoCheck), params.Budgets != nil)
+		show := a.planSettings(ctx, o, params.Project)
+		printRunPlan(o.stdout, noCheckPlanText(show(plan), params.AllowNoCheck), params.Budgets != nil)
 	}
+	a.launchDetail(ctx, o, params.Project, params.Item)
 	// The daemon refuses the start too (adj 191); refusing here spares the
 	// prompts and the spec check.
 	if plan.CheckCommand == "" && !params.AllowNoCheck {
 		return o.fail(ExitFailure, daemon.CodeRefused, daemon.NoCheckRefusalMessage(params.Project))
 	}
 	checked := daemon.WaveStartParams{Items: []daemon.RunParams{params}}
-	held, _, code := a.specCheck(ctx, o, reader, prompts, &checked)
+	held, code := []string{}, ExitOK
+	if spec.off {
+		fmt.Fprintln(prompts, "spec check: off (--spec-check off)")
+	} else {
+		held, _, code = a.specCheck(ctx, o, reader, prompts, &checked, &spec)
+	}
 	if code != ExitOK {
 		return code
 	}
@@ -139,6 +206,11 @@ func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 		}
 		return ExitFailure
 	}
+	// A carve in the spec check filed slivers: the plan it made again, which
+	// lists them, is the one the owner confirms below (S359, *proposed*).
+	if checked.Items[0].Expected != nil {
+		plan = *checked.Items[0].Expected
+	}
 	if !*yes {
 		confirm, err := ask("Start this slice?", "y/N", "no")
 		if err != nil {
@@ -146,6 +218,13 @@ func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 		}
 		if confirm != "yes" {
 			if o.json {
+				if spec.active() {
+					return o.printJSON(struct {
+						Started bool     `json:"started"`
+						Held    []string `json:"held"`
+						*specData
+					}{false, held, spec.data})
+				}
 				return o.printJSON(map[string]any{"started": false, "held": held})
 			}
 			fmt.Fprintln(o.stdout, "cancelled")
@@ -157,7 +236,17 @@ func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 	if code := a.call(ctx, o, daemon.MethodRunStart, params, &reply); code != 0 {
 		return code
 	}
-	return printRunReply(o, reply)
+	if o.json && spec.active() {
+		return o.printJSON(struct {
+			daemon.RunReply
+			*specData
+		}{reply, spec.data})
+	}
+	code = printRunReply(o, reply)
+	if !o.json {
+		printLaunch(o, params.Project, reply.Record.ID, false)
+	}
+	return code
 }
 
 // printRunReply prints the started run, and what the start did with a stopped
@@ -219,8 +308,24 @@ func printRunPlan(w io.Writer, p daemon.RunPlan, budgetsOverridden bool) {
 	check := p.CheckCommand
 	if check == "" {
 		check = "none"
+	} else if p.CheckSource == "slicer" || p.CheckSource == "registry" {
+		check += " (from " + p.CheckSource + ")" // S246
 	}
 	fmt.Fprintf(w, "%s %s\nworktree: %s\nbranch: %s\ncheck: %s\n", p.Project.Name, p.Item, p.Worktree, p.Branch, check)
+	if p.Parent != "" && p.Item != p.Parent {
+		fmt.Fprintf(w, "parent: %s\n", p.Parent)
+	}
+	if len(p.Slivers) > 0 {
+		fmt.Fprintf(w, "slivers: %d, one landing of %s\n", len(p.Slivers), p.Parent)
+	}
+	// The role rows below list reviewer and gate for every sliver, so say which
+	// slivers use them (adj 1064, 1066).
+	switch {
+	case p.ReviewEachSliver:
+		fmt.Fprintln(w, "review: each sliver")
+	case len(p.Slivers) > 1:
+		fmt.Fprintln(w, "review: once, after the last sliver; earlier slivers run only implementer rows")
+	}
 	if p.RoundCheckCommand != "" {
 		fmt.Fprintf(w, "round check: %s\n", p.RoundCheckCommand)
 	}
@@ -229,22 +334,22 @@ func printRunPlan(w io.Writer, p daemon.RunPlan, budgetsOverridden bool) {
 		stop = "after commit (you land it)"
 	}
 	fmt.Fprintf(w, "stop: %s\n", stop)
+	push := "off"
+	if p.Project.Push {
+		push = "on"
+	}
+	fmt.Fprintf(w, "push: %s\n", push)
 	if budgetsOverridden {
 		fmt.Fprintf(w, "budgets: %d min, %d tokens\n", p.Budgets.Minutes, p.Budgets.Tokens)
 	}
-	for _, role := range []string{"implementer", "reviewer", "ui", "architect", "gate"} {
-		if (role == "architect" || role == "ui") && len(p.Lineup[role]) == 0 {
-			continue
+	if len(p.Slivers) > 0 {
+		// Each sliver has its own rows (S62); the owner confirms all of them.
+		for _, sliver := range p.Slivers {
+			fmt.Fprintf(w, "sliver %d of %d: %s\n", sliver.Index, sliver.Count, sliver.Item)
+			printRoleRows(w, p, sliver.Lineup)
 		}
-		for _, entry := range p.Lineup[role] {
-			fmt.Fprintf(w, "%s: %s %s %s\n", role, entry.Vendor, runrec.ModelLabel(entry), entry.Effort)
-		}
-		perm := p.Permissions[role]
-		if perm.ReadOnly {
-			fmt.Fprintf(w, "  permissions: read-only\n")
-		} else {
-			fmt.Fprintf(w, "  allowlist: %s\n", strings.Join(perm.Allow, ", "))
-		}
+	} else {
+		printRoleRows(w, p, p.Lineup)
 	}
 	for _, warning := range p.Warnings {
 		fmt.Fprintf(w, "warning: %s\n", warning)
@@ -253,6 +358,38 @@ func printRunPlan(w io.Writer, p daemon.RunPlan, budgetsOverridden bool) {
 		fmt.Fprintf(w, "note: %s\n", p.Note)
 	}
 }
+
+// printRoleRows prints each role's rows from lineup, with the plan's
+// permissions.
+func printRoleRows(w io.Writer, p daemon.RunPlan, lineup map[string][]runrec.LineupEntry) {
+	for _, role := range []string{"implementer", "part", "reviewer", "ui", "architect", "gate"} {
+		if (role == "architect" || role == "ui" || role == "part") && len(lineup[role]) == 0 {
+			continue
+		}
+		// In a split run (S61, *proposed*) the implementer's slot is the lead.
+		label := role
+		if role == "implementer" && p.Split {
+			label = "lead"
+		}
+		for i, entry := range lineup[role] {
+			fallback := ""
+			if i > 0 {
+				fallback = " (fallback)"
+			}
+			fmt.Fprintf(w, "%s: %s %s %s%s\n", label, entry.Vendor, runrec.ModelLabel(entry), entry.Effort, fallback)
+		}
+		perm := p.Permissions[role]
+		if perm.ReadOnly {
+			fmt.Fprintf(w, "  permissions: read-only\n")
+		} else {
+			fmt.Fprintf(w, "  allowlist: %s\n", strings.Join(perm.Allow, ", "))
+		}
+		if role == "ui" && len(p.Project.UIPassSkills) > 0 {
+			fmt.Fprintf(w, "  skills: %s\n", strings.Join(p.Project.UIPassSkills, ", "))
+		}
+	}
+}
+
 func printRun(o *output, r runrec.Record) int {
 	if o.json {
 		return o.printJSON(r)
@@ -269,12 +406,21 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	// answer and retry return once the run has resumed; --wait waits until it
 	// rests again, as the TUI's calls do (S237, *proposed*).
-	var wait, acceptShape, again bool
+	var wait, acceptShape, again, laterChecks, restartChain, mergeMain bool
 	var rounds int
+	var allows stringList
+	// approve --later-checks marks every open human check later, then approves
+	// (S316, *proposed*; adj 233). The owner chooses it; it is never the default.
+	if command == "approve" {
+		fs.BoolVar(&laterChecks, "later-checks", false, "mark every open human check later, then approve")
+	}
 	if command == "retry" {
 		fs.IntVar(&rounds, "rounds", 0, "grant additional implementer rounds (default 2 at a rounds pause or a resume)")
 		fs.BoolVar(&acceptShape, "accept-shape", false, "keep a refused report's owner findings that have no options (S298, proposed)")
 		fs.BoolVar(&again, "again", false, "run the role once more after a repeated shape pause (S298, proposed)")
+		fs.BoolVar(&restartChain, "restart-chain", false, "restart the role's vendor chain at its first row (adj 706)")
+		fs.BoolVar(&mergeMain, "merge-main", false, "merge main into the run's branch before the checks run again (adj 738)")
+		fs.Var(&allows, "allow", "PATTERN grants a tool pattern to this run's implementer; repeat to grant several (S346, proposed)")
 	}
 	if command == "answer" || command == "retry" {
 		fs.BoolVar(&wait, "wait", false, "wait until the run rests")
@@ -294,6 +440,9 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 	}
 	if acceptShape && again {
 		return o.usage("retry: --accept-shape and --again cannot be used together")
+	}
+	if err := registry.ValidatePatterns("retry --allow", allows); err != nil {
+		return o.usage("%v", err)
 	}
 	want := 1
 	if command == "answer" || command == "file" {
@@ -319,7 +468,20 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 		}
 		return printWave(o, result)
 	}
-	p := daemon.RunAction{Run: pos[0], Rounds: rounds, AcceptShape: acceptShape, Again: again, NoWait: (command == "answer" || command == "retry") && !wait}
+	// ork approve WAVE-ID (S222, *proposed*) approves each waiting run of the
+	// wave in order and stops at the first that does not land. It never marks a
+	// human check, so --later-checks stays with a single run.
+	if command == "approve" && strings.HasPrefix(pos[0], "wave-") {
+		if laterChecks {
+			return o.usage("approve: --later-checks is for one run; tick or mark each check of the wave's runs first")
+		}
+		var result daemon.WaveApproveResult
+		if code := a.call(ctx, o, daemon.MethodWaveApprove, daemon.WaveAction{Wave: pos[0]}, &result); code != ExitOK {
+			return code
+		}
+		return printWaveApprove(o, result)
+	}
+	p := daemon.RunAction{Run: pos[0], Rounds: rounds, AcceptShape: acceptShape, Again: again, Allow: allows, NoWait: (command == "answer" || command == "retry") && !wait, WaitQueued: (command == "answer" || command == "retry") && wait, RestartChain: restartChain, MergeMain: mergeMain}
 	if command == "file" {
 		n, err := strconv.Atoi(pos[1])
 		if err != nil || n < 1 {
@@ -327,7 +489,7 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 		}
 		p.Finding = n
 		var reply daemon.RunReply
-		if code := a.call(ctx, o, daemon.MethodRunFile, p, &reply); code != 0 {
+		if code := a.callRunAction(ctx, o, p.Run, daemon.MethodRunFile, p, &reply); code != 0 {
 			return code
 		}
 		if o.json {
@@ -342,18 +504,41 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 			return o.usage("%s TEXT is empty", command)
 		}
 	}
+	if command == "approve" {
+		p.LaterChecks = laterChecks
+		var reply daemon.RunReply
+		if code := a.callRunAction(ctx, o, p.Run, "run."+command, p, &reply); code != ExitOK {
+			return code
+		}
+		return printDeferred(o, reply)
+	}
 	var rec runrec.Record
-	if code := a.call(ctx, o, "run."+command, p, &rec); code != 0 {
+	if code := a.callRunAction(ctx, o, p.Run, "run."+command, p, &rec); code != 0 {
 		return code
 	}
 	return printRun(o, rec)
 }
 
+// printDeferred prints one line for each human check the call marked later, so
+// the owner sees what was pushed out, then the run (S316, *proposed*). In JSON
+// the reply carries them as "deferred".
+func printDeferred(o *output, reply daemon.RunReply) int {
+	if o.json {
+		return o.printJSON(reply)
+	}
+	for _, line := range reply.Deferred {
+		fmt.Fprintf(o.stdout, "deferred: %s\n", line)
+	}
+	return printRun(o, reply.Record)
+}
+
 // cardCommand is ork check and ork fix: the shell's side of the approval card,
 // so that ork approve works on a slice with human checks (S141, *proposed*).
 // ork check RUN N [ticked|later|open] marks the one-based check, ticked unless
-// told; ork fix RUN TEXT sends the note to a fix round and returns when the run
-// rests again. Both print the run record like the other owner commands.
+// told; ork check RUN all later marks every open check later and approves
+// nothing (S316, *proposed*; adj 233); ork fix RUN TEXT sends the note to a fix
+// round and returns when the run rests again. Both print the run record like
+// the other owner commands.
 func (a *App) cardCommand(ctx context.Context, o *output, command string, args []string) int {
 	fs := flag.NewFlagSet(command, flag.ContinueOnError)
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
@@ -368,6 +553,19 @@ func (a *App) cardCommand(ctx context.Context, o *output, command string, args [
 		}
 		p.Run, p.Text = pos[0], pos[1]
 	} else {
+		// all is for later only: ticking says the owner looked, so it stays per
+		// check (adj 234).
+		if len(pos) >= 2 && pos[1] == "all" {
+			if len(pos) != 3 || pos[2] != runrec.CheckLater {
+				return o.usage("check RUN all later is the only form of all: ticking stays per check")
+			}
+			p.Run, p.State, p.All = pos[0], runrec.CheckLater, true
+			var reply daemon.RunReply
+			if code := a.callRunAction(ctx, o, p.Run, "run.check", p, &reply); code != ExitOK {
+				return code
+			}
+			return printDeferred(o, reply)
+		}
 		if len(pos) < 2 || len(pos) > 3 {
 			return o.usage("check takes RUN N [ticked|later|open]")
 		}
@@ -388,7 +586,7 @@ func (a *App) cardCommand(ctx context.Context, o *output, command string, args [
 		}
 	}
 	var rec runrec.Record
-	if code := a.call(ctx, o, "run."+command, p, &rec); code != ExitOK {
+	if code := a.callRunAction(ctx, o, p.Run, "run."+command, p, &rec); code != ExitOK {
 		return code
 	}
 	return printRun(o, rec)

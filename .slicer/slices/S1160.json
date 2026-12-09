@@ -1,0 +1,39 @@
+{
+  "id": "S1160",
+  "title": "For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #935 was decided to file it:\n\nProposal: For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches\nRole: reviewer\nRun: ork-20261204-171157-1cbcfb26\nProject: slicer-go\nItem: S06\nEvidence: roundTripState globs slices/*.json (20 files) while the checkout holds 510 slice files under slices/, slices/done and slices/retired"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

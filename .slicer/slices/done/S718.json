@@ -1,0 +1,39 @@
+{
+  "id": "S718",
+  "title": "Spec draft: write Check sections in the runnable shape the slice checks need",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Every spec draft this session needed a hand pass on its **Check** section before it passed ork's Check lint (`CheckDraftCheck` and `checkCommandWarnings` in `internal/engine/brief.go`). The usual faults were:\n- backticked prose that is not a command, flagged as `first word ... is not a runnable command`;\n- two commands joined in one entry, flagged as a second command;\n- absolute paths such as `go -C /home/.../ork`, which point at the main checkout when the implementer works in `.worktrees/NAME`;\n- missing closing commands.\n\nThe spec-draft prompt (`internal/roles/prompts/spec-draft.md`, item 4) says only \"one command per entry\" and `go -C DIR test -run NAME PKG`. It does not say how to write acceptance prose, to keep non-commands out of backticks, to use relative paths or `DIR`, or to end with the project's closing commands.\n\nThis slice makes the prompt state those rules, so the draft passes the lint as written. Residual problems still reach the owner through the existing `SpecDraftProblem` list."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/roles/prompts/spec-draft.md:55-61`\n- `internal/roles/prompts/spec-draft.md:93-95`\n- `internal/roles/roles_test.go:1119-1135`\n- `docs/design.md:2136-2139`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSpecDraftPromptSaysHowToWriteCheck (new, in `internal/roles/roles_test.go`, after `TestSpecDraftPromptSaysOneTestPerCommand`): `prompts(t)[\"spec-draft\"]` must contain each of these sentences, matched with `has` so line wraps do not matter:\n  - \"Open **Check** with one plain-prose acceptance line that has no backticks\"\n  - \"Put each command in backticks as its own list item\"\n  - \"Join no two commands in one entry\"\n  - \"Put nothing in backticks that is not a runnable command\"\n  - \"Write a path relative to the worktree, or `DIR` for the worktree itself; never an absolute path\"\n  - \"End **Check** with the project's own closing commands from its `AGENTS.md`, one entry each\"\n  - The report example's **Check** block must also hold the entries \"- `go vet ./...`\", \"- `gofmt -l .` prints nothing\", \"- `slicer check`\" and \"- `adj lint`\".\n\n  The test also asserts that `runLinesHoldNoPipe` passes and that the prompt is ASCII. It fails today because none of these sentences or example entries exist."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestSpecDraftPromptSaysHowToWriteCheck` in `internal/roles/roles_test.go` as under Failing tests. Run it first and see it fail.\n2. In `internal/roles/prompts/spec-draft.md`, extend item 4. Keep the existing sentences that `TestSpecDraftPromptSaysOneTestPerCommand` checks (\"Write each focused test command in **Check** as `go -C DIR test -run NAME PKG`, one command for each test\" and \"Never write a `-run` pattern that joins names\"). Add the sentences listed under Failing tests, in this order:\n   - the acceptance line;\n   - one backticked command per list item;\n   - no two commands joined, whether by \"and\", \"then\", a comma or `&&`;\n   - nothing in backticks that is not a runnable command (file names, test names and expected output go in plain prose);\n   - the path rule, with the reason that the draft reads the main checkout while the implementer works in a worktree;\n   - the closing commands, each as its own entry. Name the ones in `AGENTS.md` \"Project Commands\": `go test ./...`, `go vet ./...`, `gofmt -l .` (worded \"prints nothing\"), `slicer check` and `adj lint`, or the project's own equivalents.\n3. In the same file, change the example **Check** block (lines 93-95) to an acceptance line without backticks, then `go test ./...`, `go vet ./...`, `gofmt -l .` worded \"prints nothing\", `slicer check` and `adj lint`, each as its own list item.\n4. In `docs/design.md`, extend the paragraph at lines 2136-2139 with one sentence marked *Proposed (S718)*: the spec-draft prompt also tells the role to write each **Check** entry in the shape the Check lint accepts. Do not change the classifier text.\n5. Add a changelog entry with `slicer changelog add S718 --text \"...\"`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 750, prompt only): a spec-draft **Check** section written from the prompt has an acceptance line with no backticks. It has one command per backticked entry, with only runnable commands in backticks and no absolute paths. It ends with the project's closing commands, so it needs no manual normalizing pass.\n\n- `go -C DIR test -run TestSpecDraftPromptSaysHowToWriteCheck ./internal/roles`\n- `go -C DIR test -run TestSpecDraftPrompt ./internal/roles`\n- `go -C DIR test -run TestSpecDraftPromptSaysOneTestPerCommand ./internal/roles`\n- `go -C DIR test -run TestPromptsFirstLineNamesTheirContract ./internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

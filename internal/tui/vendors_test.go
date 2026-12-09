@@ -4,11 +4,13 @@ package tui
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 
 	"github.com/squalor-xyz/ork/internal/source"
 )
@@ -100,7 +102,7 @@ func TestVendorFieldsOnlyWhenAVendorIsOutAndTheTailOtherwise(t *testing.T) {
 	}
 	// The daemon notice stays in front of the vendor fields.
 	m.cfg.BuildID, m.cfg.DaemonBuild = "new", "old"
-	if line := stripANSI(m.statusLine(200)); !strings.HasPrefix(line, " daemon build differs: ork daemon restart | claude out until back") {
+	if line := stripANSI(m.statusLine(200)); !strings.HasPrefix(line, " restart daemon | claude out until back") {
 		t.Fatalf("the daemon notice must lead the line: %q", line)
 	}
 	m.cfg.BuildID, m.cfg.DaemonBuild = "", ""
@@ -111,6 +113,93 @@ func TestVendorFieldsOnlyWhenAVendorIsOutAndTheTailOtherwise(t *testing.T) {
 	m.Update(snapshotMsg{name: other.Project.Name, snap: other})
 	if line := stripANSI(m.statusLine(200)); strings.Count(line, "claude out until back") != 1 {
 		t.Fatalf("the vendor field repeats per project: %q", line)
+	}
+}
+
+// The stale-build notice is short, so both vendor fields stay on an 80-column
+// status line (S394, adj 429).
+func TestStaleNoticeLeavesRoomForTwoVendorsAt80(t *testing.T) {
+	both := []source.VendorOut{
+		{Vendor: "codex", Since: vendorOutAt, Until: vendorOutAt.Add(time.Hour)},
+		{Vendor: "claude", Since: vendorOutAt.Add(5 * time.Minute)}, // an owner mark
+	}
+	m := vendorModel(plainTheme(), 100, 30, both, "")
+	m.cfg.BuildID, m.cfg.DaemonBuild = "new", "old"
+	const want = " restart daemon | claude out until back | codex out until 17:02"
+	if line := stripANSI(m.statusLine(80)); !strings.HasPrefix(line, want) {
+		t.Fatalf("status line at 80 = %q, want it to start %q", line, want)
+	}
+}
+
+// ownerMarks is one owner mark (no end) per named vendor, in the order given.
+func ownerMarks(names ...string) []source.VendorOut {
+	var out []source.VendorOut
+	for _, n := range names {
+		out = append(out, source.VendorOut{Vendor: n, Since: vendorOutAt})
+	}
+	return out
+}
+
+// When the drop removes a vendor field, one warning field "+N out" says how
+// many vendors are hidden (S322, adj 690).
+func TestStatusLineShowsPlusNWhenVendorFieldsDropAt80(t *testing.T) {
+	m := vendorModel(plainTheme(), 100, 30, ownerMarks("claude-local", "codex-local", "grok-local"), "")
+	line := stripANSI(m.statusLine(80))
+	const want = " claude-local out until back | codex-local out until back | +1 out"
+	if line != want {
+		t.Fatalf("status line at 80 = %q, want %q", line, want)
+	}
+	if w := lipgloss.Width(line); w > 80 {
+		t.Fatalf("status line is %d columns wide, want at most 80: %q", w, line)
+	}
+}
+
+// The cue fits the line and N counts every vendor that is not shown.
+func TestStatusLinePlusNFitsAndCountsEveryHiddenVendor(t *testing.T) {
+	m := vendorModel(plainTheme(), 100, 30, ownerMarks("claude", "claude-local", "codex", "codex-local", "grok", "grok-local"), "")
+	line := stripANSI(m.statusLine(80))
+	const want = " claude out until back | claude-local out until back | +4 out"
+	if line != want {
+		t.Fatalf("status line at 80 = %q, want %q", line, want)
+	}
+	if w := lipgloss.Width(line); w > 80 {
+		t.Fatalf("status line is %d columns wide, want at most 80: %q", w, line)
+	}
+	if shown := strings.Count(line, " out until "); shown+4 != 6 {
+		t.Fatalf("%d fields shown plus 4 hidden, want 6 vendors: %q", shown, line)
+	}
+}
+
+var plusNCue = regexp.MustCompile(`\+\d+ out`)
+
+// A line that shows every vendor field has no cue, and dropping a field that
+// is not a vendor field adds none.
+func TestStatusLineShowsNoPlusNCueWhenEveryVendorFieldFits(t *testing.T) {
+	two := ownerMarks("claude-local", "codex-local")
+	three := ownerMarks("claude-local", "codex-local", "grok-local")
+	for _, tc := range []struct {
+		name string
+		out  []source.VendorOut
+		w    int
+	}{
+		{"two-80", two, 80},
+		{"two-200", two, 200},
+		{"three-200", three, 200},
+		{"one-50", ownerMarks("claude"), 50},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			line := stripANSI(vendorModel(plainTheme(), 100, 30, tc.out, "").statusLine(tc.w))
+			if plusNCue.MatchString(line) {
+				t.Fatalf("status line shows a +N out cue with no vendor field hidden: %q", line)
+			}
+			if got := strings.Count(line, " out until "); got != len(tc.out) {
+				t.Fatalf("status line shows %d vendor fields, want %d: %q", got, len(tc.out), line)
+			}
+		})
+	}
+	narrow := stripANSI(vendorModel(plainTheme(), 100, 30, ownerMarks("claude"), "").statusLine(50))
+	if strings.Contains(narrow, "refreshed") {
+		t.Fatalf("width 50 keeps the refresh time: %q", narrow)
 	}
 }
 

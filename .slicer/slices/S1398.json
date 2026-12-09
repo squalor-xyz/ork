@@ -1,0 +1,39 @@
+{
+  "id": "S1398",
+  "title": "When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261205-230708-1c781870, project ork, item S1365:\n\nWhen a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state\n\nEvidence: S1365 adds a rebuild state (released) but render_views_test.go has fixtures only for building and draining, so the new status-line text could not be rendered without changing the tree."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1375",
+  "title": "Add an `ork api config` case to the `api` CLI render fixture",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the UI pass in round 1 of ork run ork-20261205-174724-13157673 for S983 (discovered from S983). S983 added `ork api config KEY [--json]` (`internal/cli/api.go`, `apiConfig`; adj 983, `launch.spec-check-slicer-config`), but the `api` CLI render fixture (`internal/cli/render_test.go`, `renderAPI`) still shows only `outline`, `sym`, `files` and `spec`. The UI pass and the approval card therefore cannot show the new command's text, `--json` or refusal output.\n\nThe fix adds `ork api config` steps to the same fixture, reusing the fake slicer routes the unit tests use (`internal/cli/api_test.go`, `TestAPIConfigText`, `TestAPIConfigSlicerFails`). It changes no product code. The fixture list docs gain the new steps; that text is ork's own and is *proposed*. slicer has no ork render fixtures (`slicer --root ../slicer find \"render fixture\"`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/render_test.go` (`renderAPI`, `TestRenderAPIFixture`)\n- `docs/design.md` (the line \"builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one\")\n- `docs/guide.md` (the line \"`ork status` while the daemon builds), `api` (`ork api outline`, `sym`,\")\n- `landed-changed/S1375.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "`TestRenderAPIFixture` (changed, `internal/cli/render_test.go`): `renderStepTexts(t, \"api\", 8)`, and the headers list gains, after the four that exist, `api config done_dir`, `api config changelog_categories`, `api config changelog_categories --json` and `api config nosuch (exit 1)`. The bodies are: step 5 `\"landed\\n\"`; step 6 `\"[\\\"Added\\\",\\\"Fixed\\\"]\\n\"`; step 7 holds `\"key\": \"changelog_categories\"` and `\"Added\"`; step 8 starts with `ork:` and holds `is not a config key`. Fails now: the fixture has 4 steps.\n\nThe first four steps and their goldens are unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the changed test; see it fail.\n\n2. `internal/cli/render_test.go`, `renderAPI`: add three routes to its `clitest.Install` call, copied from the unit tests: `slicer config done_dir --json --root DIR` with stdout `{\"key\": \"done_dir\", \"value\": \"landed\"}`; `slicer config changelog_categories --json --root DIR` with stdout `{\"key\": \"changelog_categories\", \"value\": [\"Added\", \"Fixed\"]}`; and `slicer config nosuch --json --root DIR` with stdout `{\"error\": {\"code\": \"usage\", \"message\": \"'nosuch' is not a config key\"}}` and exit 2. Append four steps to its `renderSteps` call: `api config done_dir`, `api config changelog_categories`, `api config changelog_categories --json`, `api config nosuch`. Extend the comment above `renderAPI` to name `config` (S983, adj 983; S1375). If the `nosuch` step's stderr does not hold \"is not a config key\", record the text it prints in the test instead and say so in the report.\n\n3. Docs, each line changed in place (no bare inserted line, `TestDocsInsertionsKeepParagraphsApart`): in `docs/design.md` and `docs/guide.md`, \"`api` (`ork api outline`, `sym`, `files` and `spec` on one sample file and slice)\" becomes \"`api` (`ork api outline`, `sym`, `files` and `spec` on one sample file and slice, then *proposed (S1375)* `ork api config` printing a string, a list, `--json` and a refused key)\". Rewrap the paragraph where a line gets too long.\n\n4. Changelog: `slicer changelog add S1375 --text 'The api CLI render fixture now shows ork api config: a string, a list, the --json form and a refused key.'`\n\n5. UI pass input: `go test ./internal/cli -run TestRenderCLIViews -renders DIR -render-fixture api` writes `api.txt`.\n\nNot in this slice: usage-error steps (they print the whole api usage text); changes to `ork api config` itself."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- The api CLI render fixture shows ork api config for a string value, a list value, the --json form and a key slicer refuses (exit 1, ork: message), after the four steps it already has.\n- The first four steps and their goldens do not change, and no product code changes.\n- docs/design.md and docs/guide.md list the new steps as *proposed (S1375)*.\n\nCommands:\n- `go test -count=1 -run 'TestRenderAPIFixture|TestRenderCLIViews|TestRenderFixtureDocsListEveryFixture' ./internal/cli` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `rg -n 'S1375' docs/design.md docs/guide.md` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1375: show ork api config in the api CLI render fixture\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

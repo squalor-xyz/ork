@@ -1,0 +1,39 @@
+{
+  "id": "S777",
+  "title": "Shorten the wait for a daemon rebuild, or let held roles run on while it builds",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The daemon's auto-rebuild (S431; adj 464 `selfhost.auto-rebuild`, adj 465 `selfhost.auto-rebuild-restart`, adj 467 `selfhost.auto-rebuild-resume`) sets the hold first and waits for every running role to end. Only then does it build, so a role start held at `Hold.wait` also waits through the whole build (`Daemon.drain` in `internal/daemon/build.go:464`). The held start's `rebuild-wait` friction event (S727) runs from the moment the start first waits until the successor resumes the run (`internal/engine/hold.go:143`, `internal/daemon/runs.go:440`).\n\nA role proposed this as tool feedback, and adj #788 (`tool-feedback.ork-ccb736cc`) was decided to file it. The evidence: 2 `rebuild-wait` events in runs ork-20261130-160640-40b60ed7 and ork-20261130-160600-360ab278, costing 0.0 minutes in ork run records. That figure is small, and the slice's change is bounded by it. The build time is the only part of the wait that the build step itself can remove: the wait for running roles is the drain adj 464 chose, and roles that already run are never cut short.\n\nThis slice moves the build ahead of the hold, so held role starts no longer wait through it. Nothing in the drain, the successor or the auto-resume changes.\n\nDecided: build first (adj 797 `selfhost.rebuild-hold-timing`, adj 798 `selfhost.rebuild-hold-after-build`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/build.go:401-560`\n- `internal/daemon/build_test.go:601-650`\n- `internal/daemon/runs.go:246-250`\n- `internal/engine/hold.go`\n- `docs/design.md:5433-5452`\n- `docs/dashboard.md:2802-2806`\n- `docs/state.md:566-570`\n- `docs/guide.md:1332-1336`\n- `landed-changed/S777.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestAutoRebuildBuildsBeforeItHoldsRoleStarts (new, `internal/daemon/build_test.go`): with one role running and the daemon behind main, `checkRebuild` runs the build once while the role still runs. `Hold.Held()` is false while the build runs, and a run retried then starts its role.\n- TestAutoRebuildHoldsRoleStartsAfterTheBuild (new, `internal/daemon/build_test.go`): once the build has succeeded and the executable is validated, the hold is set. A run retried then waits with `engine.HoldReason`, and the status message reads `rebuild pending: waiting for 1 role`.\n- TestAutoRebuildFailedBuildNeverHoldsRoles (new, `internal/daemon/build_test.go`): a failed build leaves the hold unset throughout. No run's role start waits, `rebuildOf` reports `daemon not rebuilt: build failed (exit 1)`, and `rebuild.failures` keeps the head so it is not retried until main moves.\n- TestAutoRebuildDrainsThenRestarts (existing, `internal/daemon/build_test.go:544`): changed to expect `builds == 1` while a role runs and the hold is not yet set. It then asserts that after the build the hold is set, r2's start is held, no role is cut short, and the daemon ends with one successor start.\n- TestAutoRebuildNeverKillsARole, TestAutoRebuildHoldsAStartQueuedForASlot, TestAutoRebuildUnchangedBuildKeepsTheDaemon (existing, `internal/daemon/build_test.go`): still pass, with the build running before the hold. Adjust each only where it asserts that no build runs while a role runs."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `Daemon.drain` (`internal/daemon/build.go:464`), do not call `hold.Set(true)` at the start. Set the state to `RebuildBuilding` and run `build`, `prepare` and `revision` first, with no hold set and roles free to start and run. Keep the existing failure paths (`rebuildFail`), but drop the `Hold.Set(false)` that releases a hold which was never set, or leave it as a harmless no-op.\n2. After the build, `prepare` and the revision check succeed, call `hold.Set(true)` and `d.changed(p.Name, source.Runs)`. Set the state to `RebuildDraining`, and keep the existing loop that waits until `drainStateLocked` reports idle and then calls `exitForRebuild(start)`. Remove the in-loop `start == nil` build branch, since the build has already run.\n3. Keep `rebuildStatus` (`internal/daemon/build.go:682`) unchanged. While the build runs it reports `rebuild pending: building`, and once the hold is set it reports `rebuild pending: waiting for N roles`.\n4. Do not change `internal/engine/hold.go` unless a test needs a new accessor. Its comments on `HoldReason` and `waitForHold` should be checked so they no longer imply the hold covers the build.\n5. Update `TestAutoRebuildDrainsThenRestarts` and add the three new tests listed under Failing tests, using the `rebuildDaemon` fake builder and `blockingFirstRunner` helpers.\n6. Update the docs. In `docs/design.md` rewrite the Drain and Build bullets (`docs/design.md:5425-5439`): the build runs first while roles run, then the hold and drain start, then the daemon ends. In `docs/dashboard.md:2803` correct the order of the two status messages. In `docs/state.md:566-568` and `docs/guide.md:1329-1330` say that the rebuild wait no longer includes the build time.\n\nOwner decisions (2026-11-30):\nHow should landings behave while the build runs before the hold? -> gate: the drain takes the project's landing slot (`Landings.Acquire`, `internal/engine/landlock.go`) around the build. A landing in progress finishes first, and a landing that wants to start waits for the build to end.."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when a landing leaves the daemon behind main under --auto-rebuild on, the build runs while roles still run. Role starts are held only after the build, until the daemon ends. A failed build never holds a role start.\n\n- `go -C DIR test -run TestAutoRebuildBuildsBeforeItHoldsRoleStarts ./internal/daemon`\n- `go -C DIR test -run TestAutoRebuildHoldsRoleStartsAfterTheBuild ./internal/daemon`\n- `go -C DIR test -run TestAutoRebuildFailedBuildNeverHoldsRoles ./internal/daemon`\n- `go -C DIR test -run TestAutoRebuildDrainsThenRestarts ./internal/daemon`\n- `go -C DIR test -run TestAutoRebuildNeverKillsARole ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

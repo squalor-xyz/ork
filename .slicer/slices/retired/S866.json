@@ -1,0 +1,39 @@
+{
+  "id": "S866",
+  "title": "make TestFixBriefKeepsTheAssertionWhenTheOutputIsLong environment-stable, e.g. budget the size on the path-normalized brief or compute the budget from the harness path lengths, since a long TMPDIR adds about 1KB of embedded paths",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261202-133624-dad4e602, project ork, item S830:\n\nmake TestFixBriefKeepsTheAssertionWhenTheOutputIsLong environment-stable, e.g. budget the size on the path-normalized brief or compute the budget from the harness path lengths, since a long TMPDIR adds about 1KB of embedded paths\n\nEvidence: engine_test.go:2219 budget 49200 vs 49762 bytes under TMPDIR /home/jon/.local/state/ork/t/1c3684dcaa5c91f4/1e47cdaaaf5efcd7 with 14 worktree-path occurrences, 49262 bytes in a shorter-path diagnostic run"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

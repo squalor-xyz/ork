@@ -1,0 +1,39 @@
+{
+  "id": "S793",
+  "title": "In a Grok plan-mode review, allow the Base overlays go test -overlay -run commands without an approval prompt so the reviewer can confirm a new test fails with the product file reverted.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261201-003951-f3a7f2e7, project ork, item S786:\n\nIn a Grok plan-mode review, allow the Base overlays go test -overlay -run commands without an approval prompt so the reviewer can confirm a new test fails with the product file reverted.\n\nEvidence: Done when says test commands remain unverified and a command that needs approval ends the run, so overlay-1.json was not used for TestSliceCheckCommandWarningsAllowsAMissingRendersPath."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

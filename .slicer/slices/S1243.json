@@ -1,0 +1,39 @@
+{
+  "id": "S1243",
+  "title": "allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-011035-014ff3b4, project slicer-go, item S17:\n\nallow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte\n\nEvidence: cmp of the python-ref workflow file against internal/prose/generic-recommended-project-workflow.md was denied because python-ref is outside the allowed directories, although the slice note names it as the reference"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

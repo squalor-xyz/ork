@@ -1,0 +1,39 @@
+{
+  "id": "S1404",
+  "title": "list the spec's \"Not covered\" write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1004 was decided to file it:\n\nProposal: list the spec's \"Not covered\" write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them\nRole: reviewer\nRun: ork-20261205-230604-68fc9658\nProject: ork\nItem: S1364\nEvidence: the sed -ni, >& and >| gaps showed up only through a hand-written probe test"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

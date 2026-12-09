@@ -1,0 +1,39 @@
+{
+  "id": "S973",
+  "title": "name every post-spec commit in the Files changed list instead of \"and N more\", so each diff can be read",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S932, project ork, item S932:\n\nname every post-spec commit in the Files changed list instead of \"and N more\", so each diff can be read\n\nEvidence: S932 docs/design.md listed be0c38cc, fb4546e0, d31f6dfb and 5 more"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

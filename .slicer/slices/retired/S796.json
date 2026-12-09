@@ -1,0 +1,39 @@
+{
+  "id": "S796",
+  "title": "treat adj check and slicer show as verified foreground commands in the Grok plan-mode spec-check fixture",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S715, project ork, item S715:\n\ntreat adj check and slicer show as verified foreground commands in the Grok plan-mode spec-check fixture\n\nEvidence: Done when says rg, slicer and test commands remain unverified and a command that needs approval ends the run, so this check read decisions/0618-how-does-ork-say-a-base-overlay-passes-the-whole-package-and.md and decisions/0677-how-should-a-check-line-like-ls-dir-rg-pattern-stop-being-le.md instead of adj check"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

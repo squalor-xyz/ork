@@ -1,0 +1,39 @@
+{
+  "id": "S1449",
+  "title": "fail a Check line whose go test -run pattern names a test the slice requires but that matches no test",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-141556-a2e7c84b, project ork, item S1275:\n\nfail a Check line whose go test -run pattern names a test the slice requires but that matches no test\n\nEvidence: go test -run TestUnreadableHandoffStatusPauses ./internal/engine printed \"no tests to run\" and exited 0"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

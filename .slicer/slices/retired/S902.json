@@ -1,0 +1,39 @@
+{
+  "id": "S902",
+  "title": "add a stats-usage CLI render fixture so the UI pass need not render the view through a go test -overlay scratch test",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #872 was decided to file it:\n\nProposal: add a stats-usage CLI render fixture so the UI pass need not render the view through a go test -overlay scratch test\nRole: ui\nRun: ork-20261202-040130-03946382\nProject: ork\nItem: S386\nEvidence: the brief says no render fixture prints the new strings in internal/cli/stats.go; I used `go test -overlay` with a scratch test that calls usageApp"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

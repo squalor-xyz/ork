@@ -1,0 +1,39 @@
+{
+  "id": "S1026",
+  "title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** the Jaccard rule of tool-feedback near-duplicate notes (NearDuplicateTitles) and later findings; the group heading text.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-203944-8a5b8042, project ork, item S941:\n\nin \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)\n\nEvidence: S973 \"name every post-spec commit in the Files changed list instead of \"and N more\"\" is listed under Other open items, while only S1024 appears under Likely duplicates\n\nOwner decision 2026-12-04 (adj 920, `brief.title-duplicate-threshold`, which supersedes adj 653): keep the Why containment (adj 562) and the title Jaccard 0.5 (adj 653), and also list under Likely duplicates an open item whose title matches the slice's title exactly or nearly: at least 80% of the content words of the shorter title appear in the other, and at least 3 words are shared.\n\nSpec check 2026-12-04: the Likely duplicates group is part of the Direction section of the reviewer's and the architect's brief (`directionDigest`, `internal/engine/brief.go`). S941's title has 7 content words (`titleWords`, `internal/engine/neardup.go`); S973's has 13; they share 6 (name, every, commit, files, changed, spec). The Jaccard index is 6/14, about 0.43, below `briefTitleDuplicateMin` (0.5), so S973 fell to Other open items. The new rule gives 6/7, about 0.86."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/neardup.go:57-84` (`similarTitles`, `titleWords`; add `titleNearlyMatches` after `similarTitles`)\n- `internal/engine/brief.go:728-734` (the direction constants)\n- `internal/engine/brief.go:813-824` (`directionDigest`, the duplicate test)\n- `internal/engine/brief_test.go:3364-3400` (`directionFixture`; reuse, unchanged)\n- `internal/engine/brief_test.go:3495-3523` (`TestDirectionDigestLikelyDuplicatesMatchByTitle`; the pattern to copy)\n- `internal/engine/neartitle_test.go` (new)\n- `docs/design.md:2655-2658` (the adj 653 sentence of the S383 Direction item)\n- `landed-changed/S1026.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestTitleNearlyMatches` (`internal/engine/neartitle_test.go`, new), table cases for `titleNearlyMatches(a, b)`:\n  1. \"name every commit in Files changed after the spec\" against \"name every post-spec commit in the Files changed list instead of \\\"and N more\\\", so each diff can be read\" is true (6 of 7 words of the shorter title).\n  2. the same in the other order is true.\n  3. two equal titles of 3 content words are true; two equal titles of 2 content words are false (fewer than 3 shared).\n  4. \"alpha beta gamma delta epsilon\" against \"alpha beta gamma zeta eta\" is false (3 of 5, 60%).\n  5. a title with no content words (\"the and a\") against any title is false.\n  Fails now: `titleNearlyMatches` does not exist (build failure).\n- `TestDirectionDigestListsANearTitleAsDuplicate` (`internal/engine/neartitle_test.go`, new): `directionFixture` with items S383 (the slice, status started, title \"name every commit in Files changed after the spec\"), S973 (open, noSpec, the S973 title of case 1) and S561 (open, noSpec, \"unrelated storage policy work\"), Why \"unrelated prose\". In `directionSection(...).Body`, S973 is listed once, between \"Likely duplicates\" and \"Open items that touch\", and S561 is under Other open items. Fails now: S973 is under Other open items.\n- Existing `TestDirectionDigestLikelyDuplicates` and `TestDirectionDigestLikelyDuplicatesMatchByTitle` pass unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests (Failing tests); see them fail.\n\n2. `internal/engine/neardup.go`: add the constants `nearTitleMinShare = 0.8` and `nearTitleMinWords = 3`, and `titleNearlyMatches(a, b string) bool`. It takes `titleWords` of both, counts the shared words, and returns true when the shared count is at least `nearTitleMinWords` and at least `nearTitleMinShare` of the smaller word set's size. Its comment names S1026 and adj 920.\n\n3. `internal/engine/brief.go`, `directionDigest`: the duplicate test becomes `whyContainsTitle(why, entry.item.Title) || similarTitles(selfTitle, entry.item.Title, briefTitleDuplicateMin) || titleNearlyMatches(selfTitle, entry.item.Title)`. An item is still listed once. The group heading in `formatDirection` is unchanged (\"or a title like this slice's\" covers both title rules). `NearDuplicateTitles`, `NearDoneTitles` and later.go keep the Jaccard rule.\n\n4. `docs/design.md`, the S383 Direction item: after \"... using the same normalization (adj 653).\" add \"*Proposed (S1026, adj 920, which supersedes adj 653):* an open item is also a likely duplicate when at least 80% of the content words of the shorter of the two titles appear in the other and at least 3 are shared.\" Rewrap only inside that item, at its width and indent, so `go test ./internal/docscheck` passes.\n\n5. Run the Check commands. Write the changelog entry with `slicer changelog add S1026 --text 'The Direction section lists an open item as a likely duplicate when its title nearly matches the slice title: 80% of the shorter title words, at least 3.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the Direction section's Likely duplicates group lists an open item whose title shares at least 3 content words with the slice's title and holds at least 80% of the shorter title's content words; S973's title is listed for S941's.\n- Acceptance: the Why containment (adj 562) and title Jaccard (adj 653) matches still list their items; an item is listed once; done, retired and self items stay out; tool-feedback near-duplicate notes are unchanged.\n\n- `go test -run TestTitleNearlyMatches ./internal/engine`\n- `go test -run TestDirectionDigestListsANearTitleAsDuplicate ./internal/engine`\n- `go test -run TestDirectionDigestLikelyDuplicates ./internal/engine`\n- `go test ./internal/engine ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S763",
+  "title": "Tell the implementer which tests belong to a slice that has no failing test names for its recording sites",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in run ork-20261130-075016-95be2d3a, project ork, item S727. S727's Failing tests list covered the fold, the daemon read and the CLI. The five recording sites and the ask had no named tests, so the implementer added eight tests with no spec line to cite.\n\nThe implementer prompt tells the role to \"Write the tests the slice lists\" (`internal/roles/prompts/implementer.md:50`), and it names no rule for a behaviour the Implement section changes that no listed test covers. The lead prompt has the same gap at `internal/roles/prompts/lead.md:54-55`. The brief's Done-when list is built from the Failing tests entries alone (`internal/engine/brief.go:468-491`). So an unlisted test is neither required nor explained, and the reviewer has nothing to check it against. This slice adds one rule to the implementer and lead prompts. Each behaviour an Implement step changes gets a test even when Failing tests lists none for it. The report names each such test with the Implement step it covers, so the reviewer can check the test against that step.\n\nDecided: the implementer reports the unlisted tests in report item 3 only; the spec is not edited (adj 799, `roles.unlisted-tests`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/roles/prompts/implementer.md:50-53`\n- `internal/roles/prompts/lead.md:54-55`\n- `internal/roles/roles_test.go`\n- `internal/engine/brief_test.go` (TestCloudImplementerByteBaseline hashes)\n- `internal/engine/engine_test.go` (TestFixBriefKeepsTheAssertionWhenTheOutputIsLong size cap)\n- `landed-changed/S763.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/roles/roles_test.go`:\n- TestImplementerPromptTestsEveryImplementStep: the implementer prompt says that a behaviour an Implement step changes needs a test even when Failing tests lists none for it. It says the test is written test-first like the listed ones. It says item 3 of the report names each such test with the Implement step number it covers. It says a step with no behaviour (docs, changelog) needs none. The test fails now because the prompt has none of these phrases.\n- TestLeadPromptTestsEveryImplementStep: the lead prompt carries the same rule, the same report wording and the same exemption. The test fails now for the same reason."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/roles/prompts/implementer.md`, after Work step 4 (Test-first), add a step. Renumber the later steps, and check that no other text of the prompt cites a step number. The new step reads: \"Every behaviour an Implement step changes needs a test, even when Failing tests lists none for it (for example each place the slice records an event). Write each such test test-first, like the listed ones. In report item 3, name each test that Failing tests does not list, followed by the number of the Implement step it covers, so the reviewer can check it against that step. A step with no behaviour of its own (docs, the changelog entry) needs no test.\" Keep the prompt ASCII and add no placeholder.\n2. In `internal/roles/prompts/lead.md`, put the same text after step 5 (\"Test-first applies to you as to any implementer\"), as a sentence of step 5 or as a new step with the later steps renumbered. It applies to the lead's own tests and to the tests of the parts it names. The `## Parts` section already lists each part's tests by name, so the lead's item 3 names the unlisted ones with their Implement step.\n3. In `internal/roles/roles_test.go`, add TestImplementerPromptTestsEveryImplementStep and TestLeadPromptTestsEveryImplementStep. Use `prompts(t)` and `has`, which ignores line wrapping. Each asserts the phrases that Failing tests names: the rule for an unlisted Implement step, test-first, the Implement step number in report item 3, and the no-test exemption. Run both red first, then green.\n4. Mutation-check each new assertion. Remove one phrase from the prompt, see the test fail, restore it, and confirm the file is back as it was.\n5. Run `slicer changelog add S763 --text 'The implementer and lead prompts now ask for a test for each Implement step that no listed failing test covers, named in the report with the step it covers.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the implementer and lead prompts tell the role to write a test for each behaviour an Implement step changes when Failing tests lists none. They also tell it to name each such test in report item 3 with the Implement step it covers.\n\n- `go -C DIR test -run TestImplementerPromptTestsEveryImplementStep ./internal/roles`\n- `go -C DIR test -run TestLeadPromptTestsEveryImplementStep ./internal/roles`\n- `go -C DIR test -run TestImplementerPromptSpecEdits ./internal/roles`\n- `go -C DIR test -run TestImplementerPromptReanchorsFirst ./internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

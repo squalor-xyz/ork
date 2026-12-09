@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -109,7 +110,7 @@ func pauseOnConflict(t *testing.T, env *landEnv, files string, markers bool) str
 }
 
 func TestLandChangelogResolverIgnoresOtherChangelogNames(t *testing.T) {
-	env := changelogConflict(t, "docs/CHANGELOG.md", true)
+	env := insertionConflict(t, "docs/CHANGELOG.md", "a\nbranch\nc\n", "a\nbase\nc\n")
 	pauseOnConflict(t, env, "docs/CHANGELOG.md", false)
 	if indexOf(env.gitCalls(), "W: add -- CHANGELOG.md") >= 0 {
 		t.Error("attempted resolution of nested changelog")
@@ -184,6 +185,53 @@ func TestMergeChangelogEntries(t *testing.T) {
 			got, ok := mergeChangelogEntries(tt.base, tt.ours, tt.theirs)
 			if ok != tt.ok || got != tt.want {
 				t.Fatalf("got (%q, %v), want (%q, %v)", got, ok, tt.want, tt.ok)
+			}
+		})
+	}
+}
+
+// S398: an Unreleased section that is the last section of the file.
+func TestMergeChangelogEntriesUnreleasedLast(t *testing.T) {
+	const p = "# Changelog\n\n## Unreleased\n\n"
+	tests := []struct {
+		name, base, ours, theirs, want string
+	}{
+		{"with an old entry", p + "- old\n", p + "- S1\n\n- old\n", p + "- S2\n\n- old\n", p + "- S1\n\n- S2\n\n- old\n"},
+		{"empty section", p, p + "- S1\n", p + "- S2\n", p + "- S1\n\n- S2\n"},
+		{"no final newline", p + "- old", p + "- S1\n\n- old", p + "- S2\n\n- old", p + "- S1\n\n- S2\n\n- old"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := mergeChangelogEntries(tt.base, tt.ours, tt.theirs)
+			if !ok || got != tt.want {
+				t.Fatalf("got (%q, %v), want (%q, true)", got, ok, tt.want)
+			}
+		})
+	}
+}
+
+// S398: a CRLF file is not rewritten; the conflict goes to the owner.
+func TestMergeChangelogEntriesRefusesCRLF(t *testing.T) {
+	const p = "# Changelog\n\n## Unreleased\n\n"
+	const suffix = "## v1.0.0\n\n- released\n"
+	const branch = "- S1: branch thing.\n  Docs updated: `docs/design.md`."
+	const main = "- S2: base thing.\n  Docs updated: `docs/design.md`."
+	text := func(entries ...string) string {
+		if len(entries) == 0 {
+			return p + suffix
+		}
+		return p + strings.Join(entries, "\n\n") + "\n\n" + suffix
+	}
+	crlf := func(s string) string { return strings.ReplaceAll(s, "\n", "\r\n") }
+	tests := []struct{ name, base, ours, theirs string }{
+		{"unreleased last", p + "- old\n", p + "- S1\n\n- old\n", p + "- S2\n\n- old\n"},
+		{"reviewer example", text(), text(branch), text(main)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, ok := mergeChangelogEntries(crlf(tt.base), crlf(tt.ours), crlf(tt.theirs))
+			if ok || got != "" {
+				t.Fatalf("got (%q, %v), want (\"\", false)", got, ok)
 			}
 		})
 	}
@@ -351,5 +399,238 @@ func TestChangelogWriteErrorRestoresMarkers(t *testing.T) {
 	}
 	if indexOf(env.gitCalls(), "W: checkout --merge -- CHANGELOG.md") < 0 {
 		t.Error("no marker restoration")
+	}
+}
+
+// S332 (adj 404): the gate fails a slice with no landed-changed/ITEM.md when the
+// project uses the folder. ork checks it in Go, before the gate role runs.
+
+const entryFolderOn = `{"changelog_path":"CHANGELOG.md","changelog_entries_dir":"landed-changed"}`
+
+// existingWorktreeRoutes answer the checks setup makes on a worktree folder that
+// a test created before the run started (here, to hold an entry file).
+func existingWorktreeRoutes(P, W string) []clitest.Route {
+	return []clitest.Route{
+		{Tool: "git", Args: []string{"-C", W, "rev-parse", "--show-toplevel"}, Stdout: W + "\n"},
+		{Tool: "git", Args: []string{"-C", W, "symbolic-ref", "--short", "HEAD"}, Stdout: item + "\n"},
+		{Tool: "git", Args: []string{"-C", W, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git") + "\n"},
+		{Tool: "git", Args: []string{"-C", P, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git") + "\n"},
+	}
+}
+
+// entryHarness is the engine harness with a `slicer config --json` route that
+// answers before the default one, with the reply's stdout, stderr and exit.
+func entryHarness(t *testing.T, reply clitest.Reply) *harness {
+	t.Helper()
+	return newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return append(existingWorktreeRoutes(P, W), clitest.Route{Tool: "slicer", Args: []string{"config", "--json", "--root", W}, Stdout: reply.Stdout, Stderr: reply.Stderr, Exit: reply.Exit})
+		}
+	})
+}
+
+func changelogEntryFiles(t *testing.T, h *harness, rec runrec.Record) []string {
+	t.Helper()
+	names, err := filepath.Glob(filepath.Join(h.store.RunDir(rec.ID), "changelog-entry-*.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return names
+}
+
+func hasGate(roles []string) bool {
+	for _, r := range roles {
+		if strings.HasPrefix(r, "gate-") {
+			return true
+		}
+	}
+	return false
+}
+
+func TestGateFailsWithoutTheChangelogEntryWhenTheProjectUsesTheFolder(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: entryFolderOn})
+	e := h.start()
+	rec := e.run.Snapshot()
+	if hasGate(h.runner.roles()) {
+		t.Fatalf("the gate role ran: %v", h.runner.roles())
+	}
+	want := "VERDICT: FAIL\n\nThe changelog entry landed-changed/S04.md is missing. This project keeps one changelog entry per slice in landed-changed/ (adj 404). " +
+		"Write it with `slicer changelog add S04 --text '...'`. Quote the text with single quotes and never double quotes: the shell reads a backtick inside double quotes as command substitution and the command is denied. Put no apostrophe in the text; reword it if it needs one. " +
+		"Add `--category NAME` when `slicer config changelog_categories` lists any. Do not edit CHANGELOG.md.\n"
+	if got := h.readReport(rec, "changelog-entry-1.md"); got != want {
+		t.Errorf("changelog-entry-1.md:\n%q\nwant\n%q", got, want)
+	}
+	var fix string
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleImplementer && req.Round == 2 {
+			fix = req.Brief
+		}
+	}
+	_, section, ok := strings.Cut(fix, "## Gate FAIL")
+	if !ok || !strings.Contains(section, "landed-changed/S04.md") {
+		t.Errorf("round-2 implementer brief lacks a Gate FAIL section naming the file:\n%s", fix)
+	}
+	if rec.Fails != 0 || len(h.calls("slicer", "note")) != 0 {
+		t.Errorf("ork found it, not the gate: fails %d, notes %v", rec.Fails, h.calls("slicer", "note"))
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingRounds || !strings.Contains(rec.Pending.Reason, "gate failed (changelog entry landed-changed/S04.md is missing)") {
+		t.Errorf("pending %+v", rec.Pending)
+	}
+}
+
+func TestGateRunsWhenTheChangelogEntryExists(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: entryFolderOn})
+	writeFile(t, filepath.Join(h.W, "landed-changed", "S04.md"), "entry text\n")
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if !hasGate(h.runner.roles()) {
+		t.Errorf("the gate role did not run: %v", h.runner.roles())
+	}
+	if got := changelogEntryFiles(t, h, rec); len(got) != 0 {
+		t.Errorf("feedback files %v", got)
+	}
+	path, on, err := e.changelogEntry(context.Background(), rec)
+	if err != nil || !on || path != "landed-changed/S04.md" {
+		t.Errorf("changelogEntry = %q, %v, %v", path, on, err)
+	}
+}
+
+func TestGateSkipsTheChangelogCheckWhenTheFolderIsOff(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: `{"changelog_path":"","changelog_entries_dir":"landed-changed"}`})
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if !hasGate(h.runner.roles()) {
+		t.Errorf("the gate role did not run: %v", h.runner.roles())
+	}
+	if got := changelogEntryFiles(t, h, rec); len(got) != 0 {
+		t.Errorf("feedback files %v", got)
+	}
+	if _, on, err := e.changelogEntry(context.Background(), rec); err != nil || on {
+		t.Errorf("changelogEntry on = %v, err = %v", on, err)
+	}
+}
+
+func TestChangelogEntryReadsTheConfig(t *testing.T) {
+	for _, tc := range []struct {
+		name, config, path string
+		on                 bool
+	}{
+		{"default dir", `{"changelog_path":"CHANGELOG.md"}`, "landed-changed/S04.md", true},
+		{"own dir", `{"changelog_path":"CHANGELOG.md","changelog_entries_dir":"notes/entries"}`, "notes/entries/S04.md", true},
+		{"older slicer", `{}`, "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := entryHarness(t, clitest.Reply{Stdout: tc.config})
+			e := h.start()
+			path, on, err := e.changelogEntry(context.Background(), e.run.Snapshot())
+			if err != nil || on != tc.on || (on && path != tc.path) {
+				t.Errorf("changelogEntry = %q, %v, %v; want %q, %v", path, on, err, tc.path, tc.on)
+			}
+		})
+	}
+}
+
+func TestGateChangelogConfigReadFailurePauses(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Exit: 1, Stderr: "config unavailable"})
+	e := h.start()
+	rec := e.run.Snapshot()
+	if hasGate(h.runner.roles()) {
+		t.Errorf("the gate role ran: %v", h.runner.roles())
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateGate || !strings.HasPrefix(rec.Pending.Reason, "changelog entry check: ") {
+		t.Errorf("state %s, pending %+v", rec.State, rec.Pending)
+	}
+}
+
+// S1553: the implementer brief names a missing changelog entry, so the round
+// writes it before the gate's check (S332) would fail the slice for it.
+
+func TestImplementerBriefNamesTheMissingChangelogEntry(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: entryFolderOn})
+	h.start()
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) == 0 {
+		t.Fatal("no implementer round ran")
+	}
+	body, ok := briefSection(reqs[0].Brief, "Changelog entry")
+	if !ok {
+		t.Fatalf("round-1 implementer brief has no Changelog entry section:\n%s", reqs[0].Brief)
+	}
+	for _, want := range []string{"landed-changed/S04.md", "slicer changelog add S04 --text '...'", "Before you hand off", "a missing entry costs a whole fix round"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("Changelog entry section lacks %q:\n%s", want, body)
+		}
+	}
+}
+
+// requireNoChangelogSection fails when an implementer brief has the Changelog
+// entry section.
+func requireNoChangelogSection(t *testing.T, h *harness) {
+	t.Helper()
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) == 0 {
+		t.Fatal("no implementer round ran")
+	}
+	for _, req := range reqs {
+		if body, ok := briefSection(req.Brief, "Changelog entry"); ok {
+			t.Errorf("round %d implementer brief has a Changelog entry section:\n%s", req.Round, body)
+		}
+	}
+}
+
+// TestImplementerBriefOmitsTheChangelogEntryWhenItExists: with the entry file
+// present, no implementer brief has the section.
+//
+// ork:passes-on-base
+func TestImplementerBriefOmitsTheChangelogEntryWhenItExists(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: entryFolderOn})
+	writeFile(t, filepath.Join(h.W, "landed-changed", "S04.md"), "entry text\n")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	requireNoChangelogSection(t, h)
+}
+
+// TestImplementerBriefOmitsTheChangelogEntryWhenTheFolderIsOff: with
+// changelog_path empty, no brief has the section.
+//
+// ork:passes-on-base
+func TestImplementerBriefOmitsTheChangelogEntryWhenTheFolderIsOff(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: `{"changelog_path":"","changelog_entries_dir":"landed-changed"}`})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	requireNoChangelogSection(t, h)
+}
+
+// TestImplementerBriefChangelogConfigReadFailureIsSilent: a failed slicer config
+// read leaves the brief without the section and does not pause in implement;
+// the gate check still pauses.
+//
+// ork:passes-on-base
+func TestImplementerBriefChangelogConfigReadFailureIsSilent(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Exit: 1, Stderr: "config unavailable"})
+	e := h.start()
+	requireNoChangelogSection(t, h)
+	rec := e.run.Snapshot()
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateGate || !strings.HasPrefix(rec.Pending.Reason, "changelog entry check: ") {
+		t.Errorf("state %s, pending %+v; want the gate's changelog pause", rec.State, rec.Pending)
+	}
+}
+
+func TestFixRoundBriefNamesTheMissingChangelogEntry(t *testing.T) {
+	h := entryHarness(t, clitest.Reply{Stdout: entryFolderOn})
+	reviewed := false
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer && !reviewed {
+			reviewed = true
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview("1. engine.go:42 drops the error.")}, nil
+		}
+		return Result{}, nil
+	}
+	h.start()
+	fix := secondImplementerRequest(t, h)
+	body, ok := briefSection(fix.Brief, "Changelog entry")
+	if !ok {
+		t.Fatalf("fix-round implementer brief has no Changelog entry section:\n%s", fix.Brief)
+	}
+	if !strings.Contains(body, "landed-changed/S04.md") || !strings.Contains(body, "slicer changelog add S04 --text '...'") {
+		t.Errorf("fix-round Changelog entry section lacks the path or command:\n%s", body)
 	}
 }

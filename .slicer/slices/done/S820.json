@@ -1,0 +1,39 @@
+{
+  "id": "S820",
+  "title": "Drop the doubled `git push:` prefix on a push error.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "When `ork wait --wake` (S803) fails to push, its line reads `push: git push: git push: exit 128: ...`. Three prefixes stack: the CLI label `push: ` (`internal/cli/wait.go:787`), the daemon's `git push: ` (`internal/daemon/wake.go:74`), and the `clirun.ExitError` text, which starts with the whole call, `GITBIN -C PROJECTPATH push` (`internal/clirun/clirun.go:80-89`, `Call.String` at `:44-46`). That spends about 30 of the 80 columns before git's own message, and `fitEighty` then cuts the message. The UI pass on S803 raised it.\n\nadj 864 (`cli.wake-push-error-text`, decided under the standing delegation) chose: the daemon's push error is `git push: exit N: STDERR`, with no call text, so it still starts with `git push:` as S803 requires; the CLI line drops a leading `git push: ` so it reads `push: exit N: STDERR`. `--json` keeps the daemon's text."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/wake.go:18-79` ((*Daemon).projectWake)\n- `internal/daemon/wake_test.go:182-194` (TestProjectWakePushFailureIsAResult)\n- `internal/cli/wait.go:780-789` (pushText)\n- `internal/cli/wait_test.go:1312-1326` (TestWaitWakeSkipsTheWaitWhenTheFirstTickFails)\n- `internal/cli/wait_test.go:1708-1752` (TestWaitWakeErrorsPrintOnOneLine)\n- `landed-changed/S820.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestProjectWakePushErrorHasNoCallText` (`internal/daemon/wake_test.go`, new): with the setup of `TestProjectWakePushFailureIsAResult` (`internal/daemon/wake_test.go:182-194`), push on with no remote, assert the error starts with `git push: exit `, contains neither ` -C ` nor the project path, and has nonempty stderr after the second `: `.\n- `TestPushErrorText` (`internal/daemon/wake_test.go`, new): exit 128 with stderr `fatal: no remote\\n` gives `git push: exit 128: fatal: no remote`; empty stderr gives `git push: exit 128`; plain boom gives `git push: boom`. Also check a wrapped exit error.\n- `TestWaitWakePushErrorDropsTheRepeatedPrefix` (`internal/cli/wait_test.go`, new): a push error `git push: exit 128: fatal: no remote` prints `push: exit 128: fatal: no remote`; unprefixed `no remote` prints `push: no remote`; JSON preserves the daemon error.\n- `TestWaitWakeSkipsTheWaitWhenTheFirstTickFails` (`internal/cli/wait_test.go:1312-1326`): expect `push: no remote` instead of `push: git push: no remote`.\n- Keep the 80-column check in `TestWaitWakeErrorsPrintOnOneLine` (`internal/cli/wait_test.go:1708-1752`)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests under Failing tests first and see them fail.\n\n2. In `internal/daemon/wake.go`, add `func pushErrorText(err error) string`. When `errors.As(err, &exitErr)` finds a `*clirun.ExitError`, it returns `git push: exit N`, plus `: ` and the trimmed stderr when stderr is not empty (N is `exitErr.Result.ExitCode`). Any other error returns `git push: ` + `err.Error()`. Use it at `wake.go:74` in place of `\"git push: \" + err.Error()`. The tracking-error branch above it (`res.Push = WakeStep{State: \"error\", Error: res.Tracking.Error}`) is unchanged.\n\n3. In `pushText` (`internal/cli/wait.go`), the error case becomes `\"push: \" + plainLine(strings.TrimPrefix(s.Error, \"git push: \"))`. `wakeErrText` and the `--json` tick keep the daemon text unchanged.\n\n4. Update `TestWaitWakeSkipsTheWaitWhenTheFirstTickFails` as listed. In the `push and tracking` subtest at `wait_test.go:1725-1740`, keep the 80-column check; it still passes.\n\n5. Write the changelog entry with `slicer changelog add S820 --text 'ork wait --wake prints a push failure as push: exit N: and git message, without the repeated git push: prefix and the git call.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "\n- Acceptance: a failed push on ork wait --wake prints push: exit N: GIT MESSAGE, the daemon's push error starts with git push: exit N and holds no git path or project path, and --json keeps the daemon's text.\n\n- `go -C DIR test -run TestProjectWakePushErrorHasNoCallText ./internal/daemon`\n- `go -C DIR test -run TestPushErrorText ./internal/daemon`\n- `go -C DIR test -run TestProjectWakePushFailureIsAResult ./internal/daemon`\n- `go -C DIR test -run TestWaitWakePushErrorDropsTheRepeatedPrefix ./internal/cli`\n- `go -C DIR test -run TestWaitWakeSkipsTheWaitWhenTheFirstTickFails ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- UI pass (AGENTS.md, rule u10): this slice changes internal/cli/wait.go output; the UI pass renders the wait-wake CLI fixture (both settings are off there, so it shows no push error; the pass reads the new test's expected line)."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

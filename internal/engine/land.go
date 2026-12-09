@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/roles"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -34,16 +36,37 @@ import (
 func (e *Engine) land(ctx context.Context) error {
 	// One landing per project at a time: the next waits, then reads the base
 	// branch the first one moved.
-	release, err := e.d.landings().Acquire(ctx, e.proj.Path)
+	// A wait is memory-only and counted only while it lasts (S784).
+	// releaseSlot is what the defer calls, so a settle wait can drop the slot
+	// and a later acquire can put the new release in its place (S806).
+	onLandWait := func() { e.landWait.add(1) }
+	releaseSlot, waited, err := e.d.landings().AcquireWait(ctx, e.proj.Path, onLandWait)
+	if waited {
+		e.landWait.add(-1)
+	}
 	if err != nil {
 		return err
 	}
-	defer release()
+	defer func() { releaseSlot() }()
 	rec := e.run.Snapshot()
 	P, W, B := e.proj.Path, rec.Worktree, rec.Branch
 	pauseWith := func(reason string) error {
-		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: reason})
+		// A stop on uncommitted files in the main checkout is stray-tracking
+		// friction (S727); every other landing pause records none.
+		friction := ""
+		if strings.HasPrefix(reason, landingStoppedPrefix) {
+			friction = FrictionStrayTracking
+		}
+		return e.pauseFriction(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: reason}, friction)
 	}
+	releaseMain, err := e.lockMain(ctx)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return pauseWith(oneLine("git rev-parse --git-common-dir: " + err.Error()))
+	}
+	defer func() { releaseMain() }()
 	if B == "" || W == "" || strings.HasPrefix(B, "-") || strings.HasPrefix(W, "-") {
 		return pauseWith("the run has no usable branch and worktree to land")
 	}
@@ -55,6 +78,45 @@ func (e *Engine) land(ctx context.Context) error {
 	if base == B {
 		return pauseWith("the main checkout is on the slice branch " + B)
 	}
+	// check reads the main checkout (S254). When only another item's tracking
+	// files block the landing, it releases the main lock and the landing slot,
+	// waits and reads again, up to otherItemSettleReads times, so a file that
+	// was just committed or discarded no longer stops the landing (S717, adj
+	// 746, adj 747; S806). It commits none of them (adj 483). After the wait
+	// it takes the slot back, then the file lock, before it reads again. A
+	// context error from the wait or the re-acquire is returned and does not
+	// pause.
+	check := func(commit bool) (committed bool, reason string, err error) {
+		for waits := 0; ; waits++ {
+			committed, reason, stray := e.checkMainState(ctx, P, base, B, rec.Item, commit)
+			if !stray || waits >= otherItemSettleReads {
+				return committed, reason, nil
+			}
+			releaseMain()
+			releaseMain = func() {}
+			releaseSlot()
+			releaseSlot = func() {}
+			if err := e.sleep(ctx, otherItemSettleDelay); err != nil {
+				return false, "", err
+			}
+			againSlot, waited, err := e.d.landings().AcquireWait(ctx, e.proj.Path, onLandWait)
+			if waited {
+				e.landWait.add(-1)
+			}
+			if err != nil {
+				return false, "", err
+			}
+			releaseSlot = againSlot
+			again, err := e.lockMain(ctx)
+			if err != nil {
+				if ctx.Err() != nil {
+					return false, "", ctx.Err()
+				}
+				return false, oneLine("git rev-parse --git-common-dir: " + err.Error()), nil
+			}
+			releaseMain = again
+		}
+	}
 	merged, err := e.isAncestor(ctx, P, B, base)
 	if err != nil {
 		return pauseWith("git merge-base: " + err.Error())
@@ -62,30 +124,61 @@ func (e *Engine) land(ctx context.Context) error {
 	if !merged {
 		// Before anything is merged or re-checked: a dirty main stops the
 		// landing in one line, or ork commits its tracking edits (S254).
-		if _, reason := e.checkMain(ctx, P, base, B, rec.Item, true); reason != "" {
+		if _, reason, err := check(true); err != nil {
+			return err
+		} else if reason != "" {
 			return pauseWith(reason)
 		}
-		// The same check right before the fast-forward, for an edit made during
-		// the merge-in or the re-check. A tracking edit there is committed and the
-		// landing goes back to the merge-in once; a further overlap pauses.
-		for first := true; ; first = false {
-			proceed, err := e.mergeBaseIn(ctx, e.run.Snapshot(), base)
-			if !proceed {
-				return err
+		// Before the fast-forward, commit a tracking edit made during the
+		// merge-in or the re-check and merge the base in again. A commit that
+		// landed on the base in that gap (another writer, or this landing's
+		// own tracking commit while an older merge was still open) is the
+		// same kind of move: merge it in once more. One retry. A further
+		// overlap pauses as above (S377). If an outside commit defeats the
+		// fast-forward, repeat the merge-in passes once (S614, adj 601).
+		for attempt := 0; ; attempt++ {
+			for first := true; ; first = false {
+				proceed, err := e.mergeBaseIn(ctx, e.run.Snapshot(), base)
+				if !proceed {
+					return err
+				}
+				committed, reason, err := check(first)
+				if err != nil {
+					return err
+				}
+				if reason != "" {
+					return pauseWith(reason)
+				}
+				if committed {
+					continue
+				}
+				has, err := e.isAncestor(ctx, W, base, "HEAD")
+				if err != nil {
+					return pauseWith("git merge-base: " + err.Error())
+				}
+				if has || !first {
+					break
+				}
 			}
-			committed, reason := e.checkMain(ctx, P, base, B, rec.Item, first)
-			if reason != "" {
+			if reason := e.probeContract(ctx, W); reason != "" {
 				return pauseWith(reason)
 			}
-			if !committed {
-				break
+			if _, err := e.gitWrite(ctx, P, "merge", "--ff-only", B); err != nil {
+				if has, ancestorErr := e.isAncestor(ctx, W, base, "HEAD"); ancestorErr == nil && !has && attempt == 0 {
+					continue
+				}
+				return pauseWith(oneLine("git merge --ff-only " + B + ": " + errText(err)))
 			}
-		}
-		if _, err := e.gitWrite(ctx, P, "merge", "--ff-only", B); err != nil {
-			return pauseWith(oneLine("git merge --ff-only " + B + ": " + errText(err)))
+			break
 		}
 	}
-	if err := e.d.Slicer.Land(ctx, e.wr, P, rec.Item, B, "Landed "+B); err != nil {
+	// The last sliver of a chain lands the parent once (S62). A lone sliver, and
+	// a run with no parent, land their own item.
+	landItem := rec.Item
+	if rec.Parent != "" && rec.Chain != "" && rec.SliverIndex == rec.SliverCount {
+		landItem = rec.Parent
+	}
+	if err := e.d.Slicer.Land(ctx, e.wr, P, landItem, B, "Landed "+B); err != nil {
 		return pauseWith("slicer land: " + err.Error())
 	}
 	// In handoff mode slicer land marked the item done in the main checkout.
@@ -94,7 +187,7 @@ func (e *Engine) land(ctx context.Context) error {
 	if err != nil {
 		return pauseWith("git status: " + err.Error())
 	}
-	commitPaths, message := []string(nil), rec.Item+" done"
+	commitPaths, message := []string(nil), landItem+" done"
 	if strings.TrimSpace(status) != "" {
 		if _, err := e.gitWrite(ctx, P, "add", "-A", "--", ".slicer"); err != nil {
 			return pauseWith("git add .slicer: " + err.Error())
@@ -150,6 +243,43 @@ func (e *Engine) land(ctx context.Context) error {
 		}
 		r.State = runrec.StateCommitted
 	})
+}
+
+// probeContract is a read-only landing guard (adj 484). It never spends a
+// fix round; retry runs it again before the fast-forward.
+func (e *Engine) probeContract(ctx context.Context, worktree string) string {
+	if e.proj.ContractProbe == "" {
+		return ""
+	}
+	defer e.beginWork("contract-probe", nil)()
+	check := e.d.Check
+	if check == nil {
+		check = RunCheck
+	}
+	timeout := time.Duration(e.proj.CheckMinutes) * time.Minute
+	if timeout <= 0 {
+		timeout = 10 * time.Minute
+	}
+	out, err := check(ctx, worktree, e.proj.ContractProbe, timeout)
+	if err != nil {
+		return "contract probe: " + oneLine(err.Error())
+	}
+	if out.TimedOut {
+		return "contract probe timed out: " + oneLine(out.Output)
+	}
+	if !out.OK {
+		return "contract probe failed: " + oneLine(out.Output)
+	}
+	line, _, _ := strings.Cut(out.Output, "\n")
+	v, err := roles.CheckContractLine(line)
+	if err == nil {
+		return ""
+	}
+	reason := "contract probe: " + err.Error()
+	if v != 0 {
+		return fmt.Sprintf("%s; land it after an ork that accepts relay v%d", reason, v)
+	}
+	return reason + "; ork accepts relay " + roles.AcceptedContractsPhrase()
 }
 
 // mergeBaseIn merges the base branch into the slice branch in the worktree
@@ -220,9 +350,75 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 		return false, err
 	}
 	if !run.ok {
+		note := ""
+		if len(run.problems) > 0 {
+			commit, baseProblems, berr := e.baseSlicerProblems(ctx, e.run.Snapshot(), base)
+			var extra strings.Builder
+			var baseRed, own []string
+			if berr != nil {
+				fmt.Fprintf(&extra, "\nbase check failed: %v\n", berr)
+			} else {
+				baseRed, own = splitBaseRed(run.problems, baseProblems)
+				for _, p := range baseRed {
+					fmt.Fprintf(&extra, "base-red (also on %s at %.8s): %s\n", base, commit, p)
+				}
+			}
+			if extra.Len() > 0 {
+				path := filepath.Join(e.run.Dir(), run.log)
+				f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+				if err != nil {
+					return pauseWith("check log: " + err.Error())
+				}
+				_, werr := f.WriteString(extra.String())
+				cerr := f.Close()
+				if werr != nil {
+					return pauseWith("check log: " + werr.Error())
+				}
+				if cerr != nil {
+					return pauseWith("check log: " + cerr.Error())
+				}
+				text, err := os.ReadFile(path)
+				if err != nil {
+					return pauseWith("check log: " + err.Error())
+				}
+				if err := e.run.Update(func(r *runrec.Record) {
+					row := &r.Checks[len(r.Checks)-1]
+					row.LogSHA256 = fmt.Sprintf("%x", sha256.Sum256(text))
+					if len(baseRed) > 0 {
+						row.BaseRedProblems = baseRed
+						row.BaseRedCommit = commit
+					}
+				}); err != nil {
+					return false, err
+				}
+			}
+			if len(baseRed) > 0 {
+				if len(own) == 0 && run.cmdOK {
+					return pauseWith(baseRedReason(base, commit, baseRed, rec.ID))
+				}
+				note = baseRedNote(base, commit, baseRed)
+			}
+		}
 		b, _ := os.ReadFile(filepath.Join(e.run.Dir(), run.log))
 		detail := fmt.Sprintf("The checks are red after `git merge %s` and `slicer render`:\n\n%s", base, checkFailureBody(string(b), e.proj.CheckCommand, run.attempts))
+		// An unreadable diff leaves the detail as it was: no note, no pause (S778).
+		if paths, perr := e.branchPaths(ctx, e.run.Snapshot()); perr == nil {
+			if note := changedFilesNote(paths); note != "" {
+				detail = note + "\n\n" + detail
+			}
+		}
+		if note != "" {
+			detail = note + "\n\n" + detail
+		}
 		return false, e.landBlocked(ctx, "checks red after merging "+base, detail)
+	}
+	run, paused, err = e.runSliceChecks(ctx, e.run.Snapshot(), runrec.StateLand, "land-slice-checks", true)
+	if paused || err != nil {
+		return false, err
+	}
+	if !run.ok {
+		b, _ := os.ReadFile(filepath.Join(e.run.Dir(), run.log))
+		return false, e.landBlocked(ctx, "slice checks red after merging "+base, string(b))
 	}
 	if err := e.run.Update(func(r *runrec.Record) { r.LandRecheck = false }); err != nil {
 		return false, err
@@ -230,14 +426,47 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 	return true, nil
 }
 
+// changedFilesNoteMax is how many changed paths changedFilesNote names.
+const changedFilesNoteMax = 30
+
+// changedFilesNote is the paragraph a red landing re-check adds to the fix
+// brief (S778): the files the slice changes, and what to do with a failing
+// test in a package they do not reach. It is advice only; ork does not judge
+// package reach here (rerunAlone does, with go list). No paths give "".
+func changedFilesNote(paths []string) string {
+	if len(paths) == 0 {
+		return ""
+	}
+	noun := "files"
+	if len(paths) == 1 {
+		noun = "file"
+	}
+	named := paths
+	if len(named) > changedFilesNoteMax {
+		named = named[:changedFilesNoteMax]
+	}
+	list := make([]string, 0, len(named)+1)
+	for _, p := range named {
+		list = append(list, "`"+p+"`")
+	}
+	if rest := len(paths) - len(named); rest > 0 {
+		list = append(list, fmt.Sprintf("and %d more", rest))
+	}
+	return fmt.Sprintf("The slice changes %d %s (git diff against the merge base): %s.", len(paths), noun, strings.Join(list, ", ")) +
+		" A failing test in a package none of these files reach, directly or by import, is outside the diff." +
+		" If such a test passes when you run it alone, change nothing for it and say in your report what you saw." +
+		" Otherwise fix it as the rest of this brief says."
+}
+
 // landBlocked sends a landing whose re-check is red to its one implementer
-// fix round, or stops the slice when it already had one. A merge conflict does
-// not come here: it pauses for the owner (settleMerge). The worktree and the
-// branch stay.
+// fix round, or stops the slice when it already had one. The stop names
+// ork retry, which re-lands the run and resets that one fix round (adj 458).
+// A merge conflict does not come here: it pauses for the owner (settleMerge).
+// The worktree and the branch stay.
 func (e *Engine) landBlocked(ctx context.Context, what, detail string) error {
 	rec := e.run.Snapshot()
 	if rec.LandFixes >= 1 {
-		return e.stop(ctx, "land blocked: "+what)
+		return e.stop(ctx, fmt.Sprintf("land blocked: %s; ork retry %s re-lands with one more fix round", what, rec.ID))
 	}
 	name := fmt.Sprintf("land-%d.md", rec.Round)
 	text := "Landing blocked: " + what + "\n\n" + detail + "\n"

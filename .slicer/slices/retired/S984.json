@@ -1,0 +1,39 @@
+{
+  "id": "S984",
+  "title": "make `ork api sym` find Python module-level functions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of s464, project slicer, item s464:\n\nmake `ork api sym` find Python module-level functions\n\nEvidence: `ork api sym promote` printed \"no definition of promote\" although `def promote(` is at src/slicer/ops.py:687"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1386",
+  "title": "before starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-210232-d0dd0344, project ork, item S983:\n\nbefore starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists\n\nEvidence: commit 3c417122 \"Merge main into S983\" (one parent) already held the full S983 diff, while the brief said \"This is the first round. The slice is not started\"."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

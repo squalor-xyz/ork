@@ -1,0 +1,39 @@
+{
+  "id": "S1074",
+  "title": "spec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-090205-3a4bd077, project ork, item S1054:\n\nspec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead\n\nEvidence: S1054 Implement step 2 said TEMPDIR is in.TempDir while round.go always sets TMPDir and \"Your temp directory\" prints processTemp\n\nSpec check 2026-12-04: `runRound` (`internal/engine/round.go`) sets two directories for every role round. `TempDir` is the run's asset directory, `runs/RUN/tmp/LABEL-N`; the UI renders directory lives under it. `TMPDir` is the process temp directory from `runrec.RoleTMPDir` (adj 491): it is what `BuildBrief` prints as \"Your temp directory\", what the role prompts' `{{temp_dir}}` becomes, and what the sandbox grants. The field comments do not say this: `BriefInput.TempDir` (`internal/engine/brief.go`) has no comment, and `Request.TempDir` (`internal/engine/runner.go`) says \"the role's own temp directory\", which is the wrong one for a path the role sees. A spec writer reading those fields picks `in.TempDir`, as S1054 did; the implementer then had to correct the spec.\n\nDesign choice (no adj record): A (recommended, specced here): fix the two field comments so the struct says which directory a role sees. B: a spec-check finding for each `in.TempDir` in a slice's Implement text; it would flag correct uses too (the renders directory is under `TempDir`), and the cause is the comment. A is two comment lines."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:98-99` (`BriefInput.TempDir` and `TMPDir`; `BriefInput` at 76-110)\n- `internal/engine/brief.go:202-212` (`processTemp` and the `{{temp_dir}}` and `{{renders_dir}}` placeholders in `BuildBrief` at 160-458; read only)\n- `internal/engine/runner.go:70-71` (`Request.TempDir` and `TMPDir`; `Request` at 52-85)\n- `internal/engine/round.go:654-661` (where both directories are made in `(*Engine) runRound` at 532-1282; read only)\n- `landed-changed/S1074.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None: this slice changes two field comments and no behavior. Existing `TestCloudImplementerByteBaseline` keeps its hashes, and `go vet ./...` and `gofmt -l .` check the edit."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why. Comments only; no code, brief text or docs change.\n\n1. `internal/engine/brief.go`, `BriefInput`: give `TempDir` the comment `// the run's asset directory for this round (runs/RUN/tmp/LABEL-N); the UI renders directory is under it. A path the role sees is TMPDir, not this (S1074)`, and change the `TMPDir` comment to `// process temp directory: \"Your temp directory\", {{temp_dir}} and the sandbox grant use it; empty uses TempDir`. Keep the struct's alignment as gofmt sets it.\n\n2. `internal/engine/runner.go`, `Request`: change the `TempDir` comment from `the role's own temp directory` to `the run's asset directory for this round; the UI renders directory is under it (S1074)`, and the `TMPDir` comment to `the role's process temp directory, the one its brief names; empty keeps TempDir for callers without a run`.\n\n3. Run the Check commands. Write the changelog entry with `slicer changelog add S1074 --text 'The brief and runner field comments say which temp directory a role sees, so specs name the process temp directory for role-visible paths.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the TempDir and TMPDir comments of BriefInput and Request say that a role sees the process temp directory (TMPDir) and that TempDir is the run's asset directory holding the renders directory.\n- Acceptance: no code, brief text or docs change; the cloud brief byte baseline is unchanged.\n\n- `go test -run TestCloudImplementerByteBaseline ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

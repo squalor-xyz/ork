@@ -1,0 +1,39 @@
+{
+  "id": "S934",
+  "title": "time out a spec-check role that produces no output and fall back to the next vendor",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\ntime out a spec-check role that produces no output and fall back to the next vendor\n\nEvidence: 2026-12-02: grok spec-check for S799, S766 and S839 ran 20 to 40 minutes with no result; relay shown as stale"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/speccheck.go:766-796` (`runSpecRole`)\n- `internal/engine/speccheck.go:407-717` (the round class from `runSpecRole`, in `runSpecCheckOnce`)\n- `internal/engine/speccheck.go:407-717` (the next row and `fallbackExit`, in `runSpecCheckOnce`)\n- `internal/engine/watchdog.go:21-24` (`DefaultHungAfter`; `hungLimit` follows it)\n- `internal/engine/watchdog.go:102-162` (`watchRole`)\n- `internal/engine/watchdog_test.go:157-165` (`hangRunner`)\n- `internal/engine/speccheck_test.go:812-830` (`TestSpecCheckFallsBackOnRateLimit`)\n- `docs/design.md:3285-3514`\n- `landed-changed/S934.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSpecCheckSilentCloudRoleFallsBack` (`internal/engine/speccheck_test.go`, new). `specHarness` with `HungAfter = 250ms`, lineup grok then claude; a `hangRunner`-style runner whose grok round sends no event and blocks until its context ends (with the 3s safety stop of `watchdog_test.go`), and whose claude round returns `ExitOK` with `specReport`. `RunSpecCheck` returns two verdicts and no error within 3s; the second request is claude. When the ledger is on, the grok step ends `fail` with a reason that holds `spec-check hung: no output for 250ms`. Fails now: the grok round is never ended, so the safety stop returns `ExitError` \"watchdog missing\" only after 3s, or the test times out.\n- `TestSpecCheckLivelyCloudRoleIsNotKilled` (same file, new): a grok round that emits an event every 20ms for 600ms, then returns `ExitOK` with `specReport`: one request, the check passes.\n- `TestSpecCheckSilentLastRowFails` (same file, new): a lineup of grok alone, silent: `RunSpecCheck` returns an error that holds `spec-check (grok` and `hung: no output for 250ms`, and marks no vendor out (`d.Vendors.IsOut(\"grok\")` is false).\n- Existing `TestSpecCheckFallsBackOnRateLimit`, `TestSpecCheckRetryKeepsTheFallbackRow` and the watchdog tests stay green."
+    },
+    {
+      "heading": "Implement",
+      "body": "Held: this slice waits on the adj question filed for it (`specs.hung-spec-check`). It is written on the recommendation (option `watch-30-fallback`); if the owner picks another option, rewrite steps 2 to 4 to match before it runs.\n\nWhy: on 2026-12-02 the grok spec check of S799, S766 and S839 ran 20 to 40 minutes with no result, and the relay showed as stale. A cloud spec check has no watchdog at all: `runSpecRole` (`internal/engine/speccheck.go:693-723`) calls `d.Runner.Run` straight for a cloud vendor (\"Cloud spec checks retain their existing behavior\"), and only a local launcher gets `watchRole`. An engine run's cloud role is killed after 30 minutes of silence (S182) but pauses for the owner instead of falling back; a spec check has no pause state, so a silent row should end and let the next lineup row answer.\n\n1. Write the three tests named under Failing tests first and see `TestSpecCheckSilentCloudRoleFallsBack` fail.\n\n2. In `runSpecRole`, run the cloud branch under the watchdog too: after `d.Hold.WaitSpec`, for a cloud vendor make `runCtx, cancel := context.WithCancel(ctx)`, call `e.watchRole(runCtx, cancel, req.Vendor)` (it uses `d.hungLimit()`, so `DefaultHungAfter` and a negative `HungAfter` turning it off apply), set `req.OnEvent` and `req.OnLive` to `watch.touch` (keep any the caller set by calling both), run, `stop()`. A nil watch (watchdog off) runs as today. Keep the local branch's slot and 90-minute rule as they are.\n\n3. When the outer `ctx` is not done and `expired()` is true for a cloud vendor, set `res.Exit = ExitError`, `res.Reason = \"spec-check hung: no output for \" + formatLimit(limit)` and wrap `runErr` with that reason, so the round's `class` is `ExitError` and the existing `fallbackExit` rule tries the next row (`internal/engine/speccheck.go:583-603`). Mark no vendor out: `ExitError` does not reach `MarkOut`.\n\n4. With no row left, the existing error `spec-check (VENDOR MODEL EFFORT) exited error: ...` carries the hung reason; keep it.\n\n5. `docs/design.md:3437-3445`: extend the line \"retain the 30-minute silence limit and the `hung` owner-retry path.\" (line 3445) with ` *Proposed (S934):* a cloud spec-check round has the same 30-minute silence limit; when it fires, the round ends as an `error` exit with the reason `spec-check hung: no output for 30m`, the next lineup row runs, and no vendor is marked out, because a spec check has no pause to retry from.`\n\n6. Run `go test ./internal/engine -run \"TestSpecCheck|Hung|Watchdog\"`, then the full checks.\n\n7. Write the changelog entry with `slicer changelog add S934 --text 'A cloud spec-check role that stays silent for 30 minutes is ended and the next lineup row runs the check.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a cloud spec-check round that sends no output for the hung limit is ended and the next lineup row runs the check, a round that keeps sending output is not ended, and a silent last row fails the check with the hung reason and marks no vendor out.\n\n- `go test -run \"TestSpecCheckSilentCloudRoleFallsBack|TestSpecCheckLivelyCloudRoleIsNotKilled|TestSpecCheckSilentLastRowFails\" ./internal/engine`\n- `go test -run \"TestSpecCheck|TestFreshSessionsShareTheNinetyMinuteWatchdog\" ./internal/engine`\n- `rg -n \"S934\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

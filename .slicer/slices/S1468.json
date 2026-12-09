@@ -1,0 +1,39 @@
+{
+  "id": "S1468",
+  "title": "Before starting the reviewer and UI pass, check that the worktree has a change outside tracking files, and return to the implementer when it has none",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-210415-5f645094, project ork, item S1457:\n\nBefore starting the reviewer and UI pass, check that the worktree has a change outside tracking files, and return to the implementer when it has none\n\nEvidence: S1457 ui-2 started with only four .slicer files modified and an empty main...HEAD diff"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

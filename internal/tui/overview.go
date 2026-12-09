@@ -14,6 +14,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
@@ -73,9 +74,11 @@ type ovRow struct {
 	worktreeGone      bool // the worktree path no longer exists (S153)
 	branch, worktree  string
 	live              *liveRun   // a live run's board cells, for the Running entry
-	detailCells       []string   // a live run's detail line, wrapped between cells
+	detailCells       []string   // detail line cells, wrapped between cells
+	engineDetail      bool       // full engine detail, balanced to avoid a lone last cell
 	run               *runRow    // a Running run's two-line form (S145)
 	layout            *runLayout // the Running section's shared line-1 layout (S145)
+	staleN            int        // the Running list's trailing `stale: N` line: the number of stale relay ledgers behind it (S333)
 }
 
 // runRow is a Running run drawn on two lines (S145). Line 1 holds the slice id,
@@ -303,6 +306,7 @@ func runCells(r ovRow, room int) []runCell {
 // the stage bar, pipeline, round, last heard and activity (S110).
 type liveRun struct {
 	item     string
+	sliver   string // `parent S1 2 of 4` for a sliver run, else "" (S62)
 	ledger   slicercli.RelayRun
 	steps    []runTreeStep
 	activity []int
@@ -310,6 +314,14 @@ type liveRun struct {
 	// vendorWait is the vendor an engine run waits for a slot of (S169); its
 	// heard cell is dim and carries no cue.
 	vendorWait string
+	// quietWait is set when the run waits for the daemon build or the rebuild
+	// hold (S791). Those waits have not gone quiet, so the heard cell is dim
+	// and carries no cue, as a vendor wait is.
+	quietWait bool
+	// roles are the roles working now, for an open row (S333).
+	roles []roleFact
+	// tokens is an engine run's "tokens N" cell, "" when it reported none.
+	tokens string
 }
 
 // relayRowPart keeps a role's label and identity whole when its task is cut.
@@ -429,7 +441,13 @@ func (m *Model) rowsIn(active int) (needs, running []ovRow) {
 				}
 			}
 			rest := strings.Join(parts, "  ")
-			row := ovRow{unavailable: r.Unavailable, failure: r.Error, engineID: r.ID, state: r.State, pending: r.Pending, resumeWaiting: r.ResumeWaiting, kind: "", style: th.Title, project: i, name: name, id: r.ID, rest: r.Item + "  " + rest, text: r.ID + "  " + r.Item + "  " + rest, runID: true}
+			item := r.Item
+			if label := sliverLabel(r); label != "" {
+				item += "  " + label
+			}
+			row := ovRow{unavailable: r.Unavailable, failure: r.Error, engineID: r.ID, state: r.State, pending: r.Pending, resumeWaiting: r.ResumeWaiting, kind: "", style: th.Title, project: i, name: name, id: r.ID, rest: item + "  " + rest, text: r.ID + "  " + item + "  " + rest, runID: true}
+			row.detailCells = append([]string{r.ID, item}, parts...)
+			row.engineDetail = true
 			ledger, steps := engineBoard(r)
 			for _, linked := range boardLedgers(s) {
 				if r.RelayRun != "" && linked.ID == r.RelayRun {
@@ -443,7 +461,10 @@ func (m *Model) rowsIn(active int) (needs, running []ovRow) {
 			// The engine's state tells a fix round from the finish step (S145).
 			steps = withEngineState(steps, r.State)
 			if !r.Unavailable {
-				row.live = &liveRun{item: r.Item, ledger: ledger, steps: steps, activity: r.Activity, vendorWait: r.VendorWait}
+				row.live = &liveRun{item: r.Item, sliver: sliverLabel(r), ledger: ledger, steps: steps, activity: r.Activity, vendorWait: r.VendorWait, quietWait: r.Wait == engine.HoldReason || r.Wait == engine.LandBuildReason, roles: engineRoleFacts(r)}
+				if r.UsageKnown || r.Tokens != 0 {
+					row.live.tokens = "tokens " + compactTokens(r.Tokens)
+				}
 			}
 			if r.Section(s.EngineRuns) == source.SectionRunning {
 				row.noLabel = r.Error == ""
@@ -463,6 +484,7 @@ func (m *Model) rowsIn(active int) (needs, running []ovRow) {
 				}
 				for _, part := range row.stepParts {
 					row.text += "  " + part.text
+					row.detailCells = append(row.detailCells, part.text)
 				}
 			}
 			if r.Section(s.EngineRuns) == source.SectionNeeds {
@@ -472,7 +494,7 @@ func (m *Model) rowsIn(active int) (needs, running []ovRow) {
 					row.kind, row.style = "! removed", th.Error
 				case r.State == "stopped":
 					row.kind, row.style = "x stopped", th.Error
-				case r.State == "paused" && r.Pending == "question":
+				case r.State == "paused" && r.Pending == "question" || r.Pending == "permission":
 					row.kind, row.style = "? question", th.Warn.Bold(th.Mono)
 				case r.State == "paused":
 					row.kind, row.style = "= paused", th.Held
@@ -514,7 +536,7 @@ func (m *Model) rowsIn(active int) (needs, running []ovRow) {
 			row := ovRow{ledgerID: r.ID, state: r.State, style: style, noLabel: true, project: i, name: name,
 				text: text, id: id, rest: rest, stepParts: steps, dim: r.State == "stale", runID: true,
 				run:  m.ledgerRunRow(s, r),
-				live: &liveRun{item: strings.Join(r.Items, ","), ledger: r, steps: ledgerTreeSteps(r.Steps)}}
+				live: &liveRun{item: strings.Join(r.Items, ","), ledger: r, steps: ledgerTreeSteps(r.Steps), roles: ledgerRoleFacts(r)}}
 			if ledgerOwnerQuestion(r) != nil {
 				row.kind, row.pending, row.kindW, row.noLabel, row.style = "? question", "question", kindWidth, false, th.Warn.Bold(th.Mono)
 				row.live.alert = "? question"
@@ -615,6 +637,11 @@ type overviewView struct {
 	body   []string
 	sel    int
 	detail []string
+	// scrolls is set by a body the owner scrolls a line at a time with up and
+	// down, as the launch confirm (S449): scrollTop is the body line its window
+	// starts at, and the screen clamps it to the last full window.
+	scrolls   bool
+	scrollTop int
 	// selEnd is the last body line of the selected row: its second line,
 	// commands, note or opened detail. The Overview and the Running entry set
 	// it; the open pane of a run that left the snapshot goes under it (S146).
@@ -628,6 +655,10 @@ type overviewView struct {
 	// rows is the body line each cursor row starts on, in cursor order. The
 	// page keys read it to find the first row below or above the window (S151).
 	rows []int
+	// ends is the last body line of each of those rows: its second line,
+	// commands, note or opened detail. A click anywhere on the row selects it
+	// (S66). A row with no entry is one line.
+	ends []int
 }
 
 // isPaneRow reports whether r is the row of the open run pane.
@@ -694,7 +725,7 @@ func (m *Model) overview(w int) overviewView {
 
 	var lines []string
 	sel, selEnd, paneAt, paneExtra, selExtra := -1, -1, -1, 0, 0
-	var rowAt []int
+	var rowAt, rowEnd []int
 	section := func(rows []ovRow, first int, empty string) {
 		if len(rows) == 0 {
 			lines = append(lines, indent+th.Dim.Render(empty))
@@ -729,6 +760,7 @@ func (m *Model) overview(w int) overviewView {
 			if r.note != "" {
 				lines = append(lines, hang+th.Dim.Render(clip(r.note, max(w-len(hang), 1))))
 			}
+			rowEnd = append(rowEnd, len(lines)-1)
 			if selected {
 				selEnd = len(lines) - 1
 			}
@@ -771,7 +803,7 @@ func (m *Model) overview(w int) overviewView {
 	summary := th.Heading.Render(fmt.Sprintf("Running %d", live))
 	questions := 0
 	for _, r := range needs {
-		if r.pending == "question" {
+		if r.pending == "question" || r.pending == "permission" {
 			questions++
 		}
 	}
@@ -787,7 +819,7 @@ func (m *Model) overview(w int) overviewView {
 	ready := m.readyRows()
 	section(ready, len(needs)+len(running)+len(recent), "none")
 
-	ov := overviewView{body: lines, sel: sel, selEnd: selEnd, paneAt: paneAt, paneExtra: paneExtra, selExtra: selExtra, rows: rowAt}
+	ov := overviewView{body: lines, sel: sel, selEnd: selEnd, paneAt: paneAt, paneExtra: paneExtra, selExtra: selExtra, rows: rowAt, ends: rowEnd}
 	switch {
 	case m.active >= 0 && m.projects[m.active].setup():
 		// The hint is the detail line of a selected project with no rows.
@@ -932,10 +964,11 @@ func (m *Model) rowLine(r ovRow, selected bool, nameW, w int) string {
 	if len(r.cells) > 0 {
 		outcome := r.cells[0]
 		style := th.Dim
-		if strings.HasPrefix(outcome, "✓") {
+		pass, fail := outcomeGlyphs(m.cfg.ASCII)
+		if strings.HasPrefix(outcome, pass+" ") {
 			style = th.Passed
 		}
-		if strings.HasPrefix(outcome, "✗") {
+		if strings.HasPrefix(outcome, fail+" ") {
 			style = th.Error
 		}
 		text = style.Render(outcome) + th.Dim.Render(strings.TrimPrefix(text, outcome))
@@ -965,12 +998,28 @@ func (m *Model) newRunRow(id, title string, ledger slicercli.RelayRun, steps []r
 	return rr
 }
 
+// sliverLabel names the parent, and the position in a chain (`2 of 4`).
+func sliverLabel(r source.EngineRun) string {
+	if r.Parent == "" {
+		return ""
+	}
+	label := "parent " + r.Parent
+	if r.SliverCount > 0 {
+		label += fmt.Sprintf(" %d of %d", r.SliverIndex, r.SliverCount)
+	}
+	return label
+}
+
 // engineRunRow is the two-line form of an engine run. The role working now is
 // the engine's own, with its model; between roles the engine's state stands in.
 // Line 2 is a denial when there is one, otherwise the newest line of the S99
 // output tail.
 func (m *Model) engineRunRow(s source.Snapshot, r source.EngineRun, ledger slicercli.RelayRun, steps []runTreeStep) *runRow {
-	rr := m.newRunRow(r.Item, sliceTitle(s.Items.Value, r.Item), ledger, steps)
+	id := r.Item
+	if label := sliverLabel(r); label != "" {
+		id += " " + label
+	}
+	rr := m.newRunRow(id, sliceTitle(s.Items.Value, r.Item), ledger, steps)
 	if r.UsageKnown || r.Tokens != 0 {
 		rr.tokens = "tokens " + compactTokens(r.Tokens)
 	}
@@ -986,10 +1035,15 @@ func (m *Model) engineRunRow(s source.Snapshot, r source.EngineRun, ledger slice
 	if r.ShapeRetry {
 		rr.role += " shape retry"
 	}
-	if r.VendorWait != "" {
-		// The run has not gone quiet: it waits for a vendor slot. The heard cell
-		// is dim and carries no cue (S169). A ledger heartbeat during the wait is
-		// a later slice.
+	if r.ResumeWaiting {
+		// The cue takes the place of the "paused" it explains, beside the wait
+		// cell and not in it: the heard column is as wide as its widest cell (S449).
+		rr.role = "resume queued"
+	}
+	if r.VendorWait != "" || r.Wait == engine.HoldReason || r.Wait == engine.LandBuildReason {
+		// The run has not gone quiet: it waits for a vendor slot (S169), or for
+		// the daemon build or the rebuild hold (S791). The heard cell is dim and
+		// carries no cue. A ledger heartbeat during the wait is a later slice.
 		rr.heard = strings.TrimPrefix(strings.TrimPrefix(rr.heard, "!! "), "! ")
 		rr.heardStyle = m.cfg.Theme.Dim
 	}
@@ -1005,6 +1059,14 @@ func (m *Model) engineRunRow(s source.Snapshot, r source.EngineRun, ledger slice
 		// 2 leaves the closing "; next: ork stop RUN" to the detail line, so a cut
 		// line keeps the cap.
 		rr.second = dropNextCommand(r.Wait)
+	case r.Wait == engine.HoldReason:
+		// The next role start waits while the daemon drains for its own rebuild
+		// (S431, *proposed*; adj 464): line 2 says why the run is quiet.
+		rr.second = r.Wait
+	case r.Wait == engine.LandBuildReason:
+		// The landing waits for the project's slot while the daemon's build holds
+		// it (S784): line 2 says why the run is quiet.
+		rr.second = r.Wait
 	case r.State == "queued" && plannedFirst(r.Lineup) != "":
 		// Nothing has started: line 2 says what will run first (S267).
 		rr.second = "plan: " + plannedFirst(r.Lineup)
@@ -1065,7 +1127,7 @@ func (rr *runRow) finishRow(ledger slicercli.RelayRun) {
 }
 
 // markStale puts the word stale before the role of a stale run: it stays under
-// Running, dimmed and labelled stale (docs/dashboard.md).
+// Running, dimmed and labelled stale (docs/tui.md).
 func (rr *runRow) markStale(ledger slicercli.RelayRun) {
 	if ledger.State == "stale" && !strings.HasPrefix(rr.role, "stale") {
 		rr.role = "stale " + rr.role
@@ -1123,7 +1185,9 @@ func (m *Model) runLine(r ovRow, room int) string {
 
 // Line 2 clipping (S150): when the title and the output do not fit side by
 // side, the title is cut to the room that leaves the output outputRoom columns,
-// and never under titleMin. A title that fits beside its output stays whole.
+// and never under titleMin. A daemon wait reserves its own width instead, and
+// the title still stays at least titleMin (*proposed*, S792). A title that fits
+// beside its output stays whole. Below that floor the output is what clips.
 const (
 	outputRoom = 20
 	lineGap    = "  "
@@ -1140,8 +1204,12 @@ func (m *Model) runSecondLine(r ovRow, title, output, hang string, w int, select
 	prefix := hang + indent
 	avail := max(w-lipgloss.Width(prefix), 1)
 	if title != "" && output != "" {
+		reserved := outputRoom
+		if output == engine.HoldReason || output == engine.LandBuildReason {
+			reserved = lipgloss.Width(output)
+		}
 		if lipgloss.Width(title)+len(lineGap)+lipgloss.Width(output) > avail {
-			if cut := max(avail-len(lineGap)-outputRoom, titleMin); lipgloss.Width(title) > cut {
+			if cut := max(avail-len(lineGap)-reserved, titleMin); lipgloss.Width(title) > cut {
 				title = clip(title, cut)
 			}
 		}
@@ -1267,6 +1335,9 @@ func detailLines(r ovRow, w int, separator string) []string {
 	}
 	if len(cells) > 0 {
 		lines := packCells(cells, max(w-len(indent), 1))
+		if r.engineDetail {
+			lines = packEngineCells(cells, max(w-len(indent), 1))
+		}
 		for i := range lines {
 			lines[i] = indent + lines[i]
 		}
@@ -1474,11 +1545,12 @@ func wrapText(s string, n int) []string {
 }
 
 // breakAt is the index of the space to break s at: the last single space that
-// leaves at most n columns before it, or -1 when there is none.
+// leaves at most n columns before it, or -1 when there is none. It skips the
+// space inside a "+N more" count (S707).
 func breakAt(s string, n int) int {
 	best := -1
 	for i := 1; i < len(s)-1; i++ {
-		if s[i] != ' ' || s[i-1] == ' ' {
+		if s[i] != ' ' || s[i-1] == ' ' || plusCountBreak(s, i) {
 			continue
 		}
 		if lipgloss.Width(s[:i]) > n {
@@ -1487,6 +1559,24 @@ func breakAt(s string, n int) int {
 		best = i
 	}
 	return best
+}
+
+// plusCountBreak reports whether the space at s[i] sits between a "+N" token
+// (a plus sign and one or more digits) and a word that starts with "more".
+func plusCountBreak(s string, i int) bool {
+	if !strings.HasPrefix(s[i+1:], "more") {
+		return false
+	}
+	tok := s[strings.LastIndexByte(s[:i], ' ')+1 : i]
+	if len(tok) < 2 || tok[0] != '+' {
+		return false
+	}
+	for _, c := range tok[1:] {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // splitAt cuts s after the longest prefix that is at most n columns wide.
@@ -1510,6 +1600,14 @@ func (m *Model) readyRows() []ovRow {
 			if run.State != "committed" || run.Cleaned || (run.Landed && run.CleanupFailed == "") {
 				continue // ork landed it (S119) or the cleanup removed it (S95): nothing is left to do
 			}
+			if run.Chain != "" && run.SliverIndex < run.SliverCount {
+				continue // a mid sliver of a chain does not land; the last one lands the parent (S62)
+			}
+			// The last sliver of a chain lands the parent, as the engine does (S62).
+			landItem := run.Item
+			if run.Chain != "" && run.Parent != "" {
+				landItem = run.Parent
+			}
 			rest := run.Branch
 			var commands []string
 			var note, detail string
@@ -1529,14 +1627,14 @@ func (m *Model) readyRows() []ovRow {
 				rest = "branch unknown"
 			case run.Merged != nil && !*run.Merged:
 				rest += "  merge first"
-			case slicerLanded(p.snap, run.Item):
+			case slicerLanded(p.snap, landItem):
 				// Slicer no longer lists the item: `slicer land` ran outside ork, or
 				// the item was retired (the default list hides both). The landing
 				// and render lines have nothing left to do; c still removes the
 				// branch and worktree (S153).
 				rest += "  not listed"
 			default:
-				commands = append(commands, fmt.Sprintf("slicer land %s --branch %s --note %s", shellQuote(run.Item), shellQuote(run.Branch), shellQuote("Landed "+run.Branch)))
+				commands = append(commands, fmt.Sprintf("slicer land %s --branch %s --note %s", shellQuote(landItem), shellQuote(run.Branch), shellQuote("Landed "+run.Branch)))
 				if run.Merged == nil {
 					rest += "  merge state unknown"
 				} else {
@@ -1569,7 +1667,7 @@ func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'"'"
 // project help always applies. Wait text that only says the state again
 // ("awaiting approval  owner approval") is left out (S154).
 func showsWait(r source.EngineRun) bool {
-	if r.Unavailable {
+	if r.Unavailable || r.Wait == engine.HoldReason || r.Wait == engine.LandBuildReason {
 		return true
 	}
 	return (r.State == "paused" || r.State == "stopped" || r.State == "awaiting-approval") && !restatesState(r)
@@ -1599,11 +1697,42 @@ func (m *Model) runningRowsIn(active int) []ovRow {
 	slices.SortStableFunc(rows, func(a, b ovRow) int { return a.project - b.project })
 	for i := range rows {
 		if rows[i].live != nil {
-			rows[i].detailCells = m.liveDetail(rows[i])
-			rows[i].text = strings.Join(rows[i].detailCells, "  ")
+			rows[i].text = strings.Join(m.liveDetail(rows[i]), "  ")
+			rows[i].detailCells = liveFacts(rows[i])
+			rows[i].engineDetail = false
 		}
 	}
+	if active == runningEntry {
+		rows = m.foldStale(rows)
+	}
 	return rows
+}
+
+// isStaleLedger reports a relay ledger started elsewhere that has gone stale.
+func isStaleLedger(r ovRow) bool { return r.live != nil && r.ledgerID != "" && r.state == "stale" }
+
+// foldStale moves the stale relay ledgers out of the Running entry's rows (S333,
+// adj 284). One trailing line, `stale: N`, is a cursor row in their place;
+// Enter or space on it shows the N rows below it, each of which opens its pane
+// as any ledger row does, so `x end run` stays reachable (owner 2026-11-11,
+// ui.stale-ledger-access). The count of live runs ignores them either way.
+func (m *Model) foldStale(rows []ovRow) []ovRow {
+	var kept, stale []ovRow
+	for _, r := range rows {
+		if isStaleLedger(r) {
+			stale = append(stale, r)
+		} else {
+			kept = append(kept, r)
+		}
+	}
+	if len(stale) == 0 {
+		return rows
+	}
+	kept = append(kept, ovRow{staleN: len(stale), project: stale[0].project, dim: true, text: fmt.Sprintf("stale: %d", len(stale))})
+	if m.staleOpen {
+		kept = append(kept, stale...)
+	}
+	return kept
 }
 
 // expandKey names a Running run for the set of runs the owner opened: the
@@ -1645,6 +1774,10 @@ func (m *Model) allExpanded() bool {
 func (m *Model) toggleExpanded() {
 	r, ok := m.selectedRow()
 	if !ok {
+		return
+	}
+	if r.staleN > 0 {
+		m.staleOpen = !m.staleOpen // space on the `stale: N` line shows or hides the stale rows (S333)
 		return
 	}
 	k := expandKey(r)
@@ -1693,16 +1826,6 @@ func (m *Model) pruneExpanded() {
 	m.expanded = kept
 }
 
-// expandedLines is the detail of an open run, set in under its row.
-func (m *Model) expandedLines(r ovRow, w int) []string {
-	vertical, _ := m.cfg.Theme.rules(m.cfg.ASCII)
-	lines := detailLines(r, max(w-len(indent), 1), vertical)
-	for i := range lines {
-		lines[i] = m.cfg.Theme.Dim.Render(indent + lines[i])
-	}
-	return lines
-}
-
 // liveRunCount is the number of runs the Running entry counts. An error or a
 // pending project is a row there too, but it is not a run, and neither is a
 // stale relay (S140).
@@ -1721,12 +1844,29 @@ func (m *Model) liveRunCount() int {
 // engine run is live while its engine says so, whatever its linked ledger
 // reads (S138).
 func countsAsLive(r ovRow) bool {
-	return r.live != nil && !(r.ledgerID != "" && r.state == "stale")
+	return r.live != nil && !isStaleLedger(r)
 }
 
-// liveDetail is the whole text of a Running row, for the detail line, as the
-// cells it is wrapped between: the Overview text, the board cells the row
-// lacks and the activity.
+// liveFacts are the cells of the detail strip under the Running rows: what the
+// selected run's row lacks, which is its state, what it waits on or failed with,
+// its step count and age, and its tokens. The run id, the item, the stage bar,
+// last heard, the pipeline and the activity are in the row already (S333, adj 283).
+func liveFacts(r ovRow) []string {
+	var cells []string
+	for _, c := range strings.Split(strings.TrimPrefix(r.rest, r.live.item+"  "), "  ") {
+		// The sliver label is in the row's item cell (S62).
+		if c != "" && c != r.live.item && (r.live.sliver == "" || c != r.live.sliver) {
+			cells = append(cells, c)
+		}
+	}
+	if r.live.tokens != "" {
+		cells = append(cells, r.live.tokens)
+	}
+	return cells
+}
+
+// liveDetail is the whole text of a Running row: the Overview text, the board
+// cells the row lacks and the activity.
 func (m *Model) liveDetail(r ovRow) []string {
 	cells := strings.Split(r.text, "  ")
 	if r.live.alert != "" {
@@ -1768,6 +1908,45 @@ func packCells(cells []string, n int) []string {
 	}
 	if line != "" {
 		lines = append(lines, wrapText(line, n)...)
+	}
+	return lines
+}
+
+// packEngineCells keeps the last two cells together when they fit, moving the
+// preceding cell down only if doing so does not empty its original line.
+func packEngineCells(cells []string, n int) []string {
+	var groups [][]string
+	var line []string
+	width := 0
+	for _, cell := range cells {
+		if cell == "" {
+			continue
+		}
+		cw := lipgloss.Width(cell)
+		if len(line) > 0 && width+2+cw > n {
+			groups = append(groups, line)
+			line, width = nil, 0
+		}
+		if len(line) > 0 {
+			width += 2
+		}
+		line = append(line, cell)
+		width += cw
+	}
+	if len(line) > 0 {
+		groups = append(groups, line)
+	}
+	if last := len(groups) - 1; last > 0 && len(groups[last]) == 1 && len(groups[last-1]) > 1 {
+		prev := groups[last-1]
+		cell := prev[len(prev)-1]
+		if lipgloss.Width(cell)+2+lipgloss.Width(groups[last][0]) <= n {
+			groups[last-1] = prev[:len(prev)-1]
+			groups[last] = append([]string{cell}, groups[last]...)
+		}
+	}
+	var lines []string
+	for _, group := range groups {
+		lines = append(lines, packCells(group, n)...)
 	}
 	return lines
 }
@@ -1839,7 +2018,7 @@ func (m *Model) runningOverview(w int) overviewView {
 	}
 	lines := []string{heading}
 	sel, selEnd, paneAt, selExtra := -1, -1, -1, 0
-	var rowAt []int
+	var rowAt, rowEnd []int
 	if len(running) == 0 {
 		lines = append(lines, indent+th.Dim.Render("nothing running"))
 	}
@@ -1848,9 +2027,12 @@ func (m *Model) runningOverview(w int) overviewView {
 		if i == cursor {
 			sel = len(lines)
 		}
-		if r.live != nil {
+		switch {
+		case r.staleN > 0:
+			lines = append(lines, m.staleLine(r, i == cursor, w))
+		case r.live != nil:
 			lines = append(lines, m.runningLine(r, i == cursor, nameW, w, layout))
-		} else {
+		default:
 			lines = append(lines, m.rowLine(r, i == cursor, nameW, w))
 		}
 		if m.isPaneRow(r) {
@@ -1865,6 +2047,7 @@ func (m *Model) runningOverview(w int) overviewView {
 				selExtra = len(open)
 			}
 		}
+		rowEnd = append(rowEnd, len(lines)-1)
 		if i == cursor {
 			selEnd = len(lines) - 1
 		}
@@ -1879,6 +2062,7 @@ func (m *Model) runningOverview(w int) overviewView {
 			sel = len(lines)
 		}
 		lines = append(lines, m.rowLine(r, len(running)+i == cursor, nameW, w))
+		rowEnd = append(rowEnd, len(lines)-1)
 		if len(running)+i == cursor {
 			selEnd = sel
 		}
@@ -1886,9 +2070,12 @@ func (m *Model) runningOverview(w int) overviewView {
 			paneAt = len(lines) - 1
 		}
 	}
-	ov := overviewView{body: lines, sel: sel, selEnd: selEnd, paneAt: paneAt, selExtra: selExtra, rows: rowAt}
-	// The selected run's detail is below the rows, unless it is open under its row.
-	if cursor >= 0 && selExtra == 0 {
+	ov := overviewView{body: lines, sel: sel, selEnd: selEnd, paneAt: paneAt, selExtra: selExtra, rows: rowAt, ends: rowEnd}
+	// The selected row's full text is below the rows, unless it is open under its
+	// row. A live run's strip holds only the facts its row lacks, so no cell says
+	// the row again, and none when there are none (S333, adj 283). The `stale: N`
+	// line is whole in its row.
+	if cursor >= 0 && selExtra == 0 && all[cursor].staleN == 0 && (all[cursor].live == nil || len(all[cursor].detailCells) > 0) {
 		vertical, _ := th.rules(m.cfg.ASCII)
 		ov.detail = detailLines(all[cursor], w, vertical)
 	}
@@ -1908,13 +2095,17 @@ func (m *Model) liveText(r ovRow) liveText {
 	// row names it (the bar keeps the steps as they are).
 	shown := stoppedOn(lv.steps, lv.ledger.State)
 	t := liveText{item: lv.item, pipeline: m.pipeline(shown, stale, true)}
+	if lv.sliver != "" {
+		t.item += " " + lv.sliver
+	}
 	t.bar = stageBar(lv.steps, m.treeFrame, !stale && boardLive(lv.ledger.State))
 	if !stale {
 		t.role = runningRole(shown)
 	}
 	t.heard, t.heardStyle = m.heardCell(lv.ledger)
-	if lv.vendorWait != "" {
-		// The run has not gone quiet: it waits for a vendor slot (S169).
+	if lv.vendorWait != "" || lv.quietWait {
+		// The run has not gone quiet: it waits for a vendor slot (S169), or for
+		// the daemon build or the rebuild hold (S791).
 		t.heard = strings.TrimPrefix(strings.TrimPrefix(t.heard, "!! "), "! ")
 		t.heardStyle = m.cfg.Theme.Dim
 	}

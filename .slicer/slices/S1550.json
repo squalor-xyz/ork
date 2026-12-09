@@ -1,0 +1,39 @@
+{
+  "id": "S1550",
+  "title": "list every cited adj number in Cited decisions, including later numbers in a list such as \"adj 926, 946, 947\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1502, project ork, item S1502:\n\nlist every cited adj number in Cited decisions, including later numbers in a list such as \"adj 926, 946, 947\"\n\nEvidence: S1502 Why and Implement cite adj 947, but the brief's Cited decisions lists only 926, 945 and 946, so it took a separate adj show 947 (decided, ui.dashboard-interactivity)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

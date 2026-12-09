@@ -1,0 +1,39 @@
+{
+  "id": "S1194",
+  "title": "allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of s514, project slicer, item s514:\n\nallow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses\n\nEvidence: a python3 -I -c call to paths.extract was denied as \"multiple operations\" because of backticks inside the quoted string"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

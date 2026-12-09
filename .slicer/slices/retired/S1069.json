@@ -1,0 +1,39 @@
+{
+  "id": "S1069",
+  "title": "in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-045830-0954704a, project ork, item S977:\n\nin Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster\n\nEvidence: three overlay-2 runs each printed every assertion's failure, which I then had to match by hand to the reasons in Failing tests"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

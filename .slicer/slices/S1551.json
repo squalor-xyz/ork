@@ -1,0 +1,39 @@
+{
+  "id": "S1551",
+  "title": "let ork show accept a report name without its .md suffix",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-202220-3d902c5c, project ork, item S1501:\n\nlet ork show accept a report name without its .md suffix\n\nEvidence: ork show ork-20261207-202220-3d902c5c implementer-1 exited 1 and listed implementer-1.md as a valid name"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

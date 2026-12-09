@@ -1,0 +1,39 @@
+{
+  "id": "S1300",
+  "title": "For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261205-103636-9dc46f54, project ork, item S1280:\n\nFor a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command\n\nEvidence: the S1280 brief lists TUI renders although the diff only touches internal/relayreport and docs/dashboard.md"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

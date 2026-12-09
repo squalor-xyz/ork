@@ -1,0 +1,39 @@
+{
+  "id": "S964",
+  "title": "when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261203-150753-c561dcc0, project ork, item S670:\n\nwhen a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree\n\nEvidence: brief.go:249 says the current directory is the worktree, but runner.go:250 now starts the codex UI pass in TempDir/renders\n\nSpec check 2026-12-04: still true on main. `codexRunner.Run` (`internal/daemon/runner.go`) starts a read-only UI round with a non-empty `TempDir` in `TempDir/renders` (S670; adj 685, 851, 852). The Helpers section of `BuildBrief` (`internal/engine/brief.go`) tells every role \"The ork api commands read the current directory, which is the worktree, and take no --root flag\". For a codex or codex-local UI pass that is false: an `ork api` command there reads the renders directory, so the helpers cannot read the worktree. No other runner moves a role's directory today: claude and grok start in `req.Worktree`.\n\nDesign choice (no adj record): A (recommended, specced here): for that one case, the brief's Helpers text says where the run starts and that the ork api commands cannot read the worktree there, and to read worktree files by absolute path. B: a general check that compares each runner's start directory with brief sentences; there is one such runner case, so A is enough and B is not specced."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:257-277` (the Helpers section of `BuildBrief`)\n- `internal/engine/brief.go:332-338` (the UI renders exception, `codexRenders`; the condition to copy)\n- `internal/daemon/runner.go:243-255` (`codexRunner.Run`, the renders start directory; read only)\n- `internal/engine/brief_test.go:559-566` (`baseBrief`; reuse)\n- `internal/engine/uihelpers_test.go` (new)\n- `docs/design.md:1185-1196` (the codex UI pass sentences)\n- `landed-changed/S964.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCodexUIBriefSaysHelpersCannotReadTheWorktree` (`internal/engine/uihelpers_test.go`, new): from `baseBrief()`, set `Role` to `RoleUI` and `ReadOnly` true.\n  1. With `Vendor` `codex` and with `codex-local`: the `## Helpers` section contains \"This run starts in your renders directory `/state/runs/r1/tmp/implementer-1/renders`, not the worktree\" and \"/p/.worktrees/S04\", and does not contain \"which is the worktree\".\n  2. With `Vendor` `claude`: the Helpers section still contains \"which is the worktree\" and does not contain \"renders directory\".\n  3. With `Role` `RoleReviewer` and `Vendor` `codex`: the Helpers section still contains \"which is the worktree\".\n  Fails now: the codex UI brief says \"which is the worktree\".\n- Existing `TestCloudImplementerByteBaseline` keeps its hashes: an implementer brief is unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the test (Failing tests); see it fail.\n\n2. `internal/engine/brief.go`, the Helpers section of `BuildBrief`: after the S994 block and before the section is written, when `in.Role == RoleUI`, `in.Vendor` is `codex` or `codex-local` and `in.TempDir` is not empty (the condition under which `codexRunner.Run` starts the round in the renders directory), set `helpers` to:\n   \"This run starts in your renders directory `RENDERS`, not the worktree. The ork api commands read the current directory and take no --root flag, so they cannot read the worktree in this run. Read worktree files by absolute path under `WORKTREE` instead.\"\n   with RENDERS `filepath.Join(in.TempDir, \"renders\")` and WORKTREE `in.Worktree`. Add a comment naming S964 and `codexRunner.Run`.\n\n3. `docs/design.md:1194-1196`, the end of the UI pass paragraph: change the line `the same fields for writable roots; that shape is *unverified* (no probe).` so it continues with ` *Proposed (S964):* its Helpers text says the run starts in the renders directory, so the ork api commands cannot read the worktree there.`, and rewrap that sentence and the two `grok` lines after it at the paragraph's width and indent. Change existing lines and add lines only inside the paragraph, so `TestDocsInsertionsKeepParagraphsApart` passes.\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S964 --text 'A Codex UI pass is told it starts in its renders directory, where the ork api helpers cannot read the worktree.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a codex or codex-local UI pass brief's Helpers text says the run starts in the renders directory, that the ork api commands cannot read the worktree there, and names the worktree path to read by.\n- Acceptance: every other role and vendor keeps the Helpers text that says the current directory is the worktree; the cloud implementer byte baseline is unchanged.\n\n- `go test -run TestCodexUIBriefSaysHelpersCannotReadTheWorktree ./internal/engine`\n- `go test -run TestCloudImplementerByteBaseline ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

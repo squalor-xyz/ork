@@ -1,0 +1,39 @@
+{
+  "id": "S1305",
+  "title": "Do not raise the \"Proposed text cites decided\" line when the word Proposed comes right after a negation such as \"No *Proposed* marker\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S993, project ork, item S993:\n\nDo not raise the \"Proposed text cites decided\" line when the word Proposed comes right after a negation such as \"No *Proposed* marker\"\n\nEvidence: The S993 brief flags Implement step 5, but that step says \"No *Proposed* marker: adj 861 decides this rule\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

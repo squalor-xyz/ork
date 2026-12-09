@@ -17,6 +17,28 @@ import (
 
 var showLongReason = "report shape: " + strings.Repeat("the finding has no Options line; ", 20) + "end"
 
+func TestShowPrintsTheCauseOfAFailedAttempt(t *testing.T) {
+	for _, cause := range []string{"local role exceeded 90m: context canceled", "local role exceeded 90m: context\x1b[31m canceled"} {
+		t.Run(cause, func(t *testing.T) {
+			show := daemon.ShowReply{ID: "r1", Roles: []daemon.ShowRole{
+				{Role: "implementer", Round: 1, Attempt: 1, Exit: "error", Reason: cause},
+				{Role: "implementer", Round: 1, Attempt: 2, Exit: "ok", Report: "implementer-1-attempt-2.md"},
+			}}
+			code, out, errs := runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1")
+			if code != ExitOK || errs != "" {
+				t.Fatalf("code %d, stderr %q", code, errs)
+			}
+			want := "  implementer round 1 attempt 1  exit error\n    cause: local role exceeded 90m: context canceled\n  implementer round 1 attempt 2  exit ok  report implementer-1-attempt-2.md\n"
+			if !strings.Contains(out, want) {
+				t.Errorf("missing role causes: %q", out)
+			}
+			if strings.Count(out, "cause:") != 1 {
+				t.Errorf("unexpected cause lines: %q", out)
+			}
+		})
+	}
+}
+
 // showDouble answers run.show with show and run.report from texts, by name.
 func showDouble(show daemon.ShowReply, texts map[string]string) *callLog {
 	return &callLog{reply: func(method string, params any) (string, error) {
@@ -70,7 +92,7 @@ func TestShowPrintsTheSummaryAndThePendingReport(t *testing.T) {
 	for _, want := range []string{
 		"shape pause, reviewer round 3",
 		"  " + showLongReason, // the whole reason on its own line, no "; next:" glued on
-		"next: ork retry r1",
+		"next: `ork retry r1`",
 		"\n  implementer round 1 attempt 1  exit ok  report implementer-1.md\n    denied 5: Bash: a, Bash: b, Edit: c\n",
 		"reviewer round 3 attempt 3  exit ok  report reviewer-3-attempt-3.md",
 		"round 2  red  7s  go test ./...  log checks-2.log",
@@ -79,7 +101,7 @@ func TestShowPrintsTheSummaryAndThePendingReport(t *testing.T) {
 		"answer: yes",
 		"2 later  Later work",
 		"filed as S99",
-		"read a report or log: ork show r1 NAME",
+		"read a report or log: `ork show r1 NAME`",
 		"-- reviewer-3-attempt-3.md --\nPENDING REPORT BODY\nline two",
 	} {
 		if !strings.Contains(out, want) {
@@ -90,7 +112,7 @@ func TestShowPrintsTheSummaryAndThePendingReport(t *testing.T) {
 		t.Errorf("output has a status-style suffix or a fourth denial:\n%s", out)
 	}
 	// The next command comes again after the report, so a long report does not scroll it away.
-	if !strings.HasSuffix(out, "-- reviewer-3-attempt-3.md --\nPENDING REPORT BODY\nline two\nnext: ork retry r1\n") || strings.Count(out, "next: ork retry r1") != 2 {
+	if !strings.HasSuffix(out, "-- reviewer-3-attempt-3.md --\nPENDING REPORT BODY\nline two\nnext: `ork retry r1`\n") || strings.Count(out, "next: `ork retry r1`") != 2 {
 		t.Errorf("the next command does not follow the pending report:\n%s", out)
 	}
 	for _, line := range lines {
@@ -109,11 +131,57 @@ func TestShowPrintsTheSummaryAndThePendingReport(t *testing.T) {
 	}
 }
 
+// S346 (*proposed*; adj 479): ork show names the patterns granted to the run
+// with ork retry --allow, on one line.
+func TestShowNamesTheGrantsOnOneLine(t *testing.T) {
+	show := pausedShow()
+	show.Grants = []string{"Bash(git mv*)", "Bash(make test*)", "Bash(evil\x1b[31m*)"}
+	log := showDouble(show, nil)
+	code, out, errs := runCLI(&App{Call: log.call}, "show", "r1")
+	if code != ExitOK || errs != "" {
+		t.Fatalf("code %d, stderr %q", code, errs)
+	}
+	const want = "granted: Bash(git mv*), Bash(make test*), Bash(evil*)\n"
+	if strings.Count(out, "\ngranted: ") != 1 || !strings.Contains(out, "\n"+want) {
+		t.Errorf("output lacks one %q line:\n%q", want, out)
+	}
+	if strings.Contains(out, "\x1b") {
+		t.Errorf("a control character reached the terminal: %q", out)
+	}
+	// A run with no grants prints no line.
+	log = showDouble(pausedShow(), nil)
+	if _, out, _ = runCLI(&App{Call: log.call}, "show", "r1"); strings.Contains(out, "granted:") {
+		t.Errorf("a run with no grants prints a granted line:\n%s", out)
+	}
+}
+
 func TestShowSaysWhenThePendingReportCannotBeRead(t *testing.T) {
 	log := showDouble(pausedShow(), nil)
 	code, out, _ := runCLI(&App{Call: log.call}, "show", "r1")
-	if code != ExitOK || !strings.Contains(out, "-- reviewer-3-attempt-3.md -- (cannot be read: no report reviewer-3-attempt-3.md for run r1)") || !strings.Contains(out, showLongReason) || !strings.HasSuffix(out, "cannot be read: no report reviewer-3-attempt-3.md for run r1)\nnext: ork retry r1\n") {
+	if code != ExitOK || !strings.Contains(out, "-- reviewer-3-attempt-3.md -- (cannot be read: no report reviewer-3-attempt-3.md for run r1)") || !strings.Contains(out, showLongReason) || !strings.HasSuffix(out, "cannot be read: no report reviewer-3-attempt-3.md for run r1)\nnext: `ork retry r1`\n") {
 		t.Fatalf("code %d:\n%s", code, out)
+	}
+}
+
+// S1218: ork show names a role's exit log on its line, after the report, and
+// an unknown name lists it among the names.
+func TestShowNamesTheExitLog(t *testing.T) {
+	show := daemon.ShowReply{ID: "r1", State: "stopped", Roles: []daemon.ShowRole{
+		{Role: "implementer", Round: 3, Attempt: 1, Exit: "error", ExitLog: "implementer-3-exit.txt"},
+	}}
+	code, out, errs := runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1")
+	if code != ExitOK || errs != "" {
+		t.Fatalf("code %d, stderr %q", code, errs)
+	}
+	if !strings.Contains(out, "  implementer round 3 attempt 1  exit error  exit log implementer-3-exit.txt\n") {
+		t.Errorf("output lacks the exit log on the role line:\n%s", out)
+	}
+	if !strings.Contains(out, "read a report or log: `ork show r1 NAME`") {
+		t.Errorf("output lacks the read hint:\n%s", out)
+	}
+	code, _, errs = runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1", "nope.md")
+	if code != ExitFailure || errs != "ork: no report or log nope.md for run r1; names: implementer-3-exit.txt\n" {
+		t.Fatalf("unknown name: code %d, stderr %q", code, errs)
 	}
 }
 
@@ -166,6 +234,47 @@ func TestShowJSON(t *testing.T) {
 	}
 }
 
+// The tool feedback section lists each kept entry, then what came of filing it:
+// the item, the adj question or the reason nothing was filed (S389, *proposed*;
+// adj 417).
+func TestShowListsToolFeedbackWithFiledAndAsked(t *testing.T) {
+	show := daemon.ShowReply{ID: "r1", Item: "S9", State: "awaiting-approval", ToolFeedback: []daemon.ShowToolFeedback{
+		{N: 1, Role: "reviewer", Tool: "slicer", Kind: "friction", Proposal: "Print the run id on start", Filed: "S500"},
+		{N: 2, Role: "implementer", Tool: "adj", Kind: "feature", Proposal: "Add a --json flag", Asked: 21},
+		{N: 3, Role: "gate", Tool: "ork", Kind: "deterministic-check", Proposal: "Check the flag order", Error: "slicer add: exit 3"},
+	}}
+	log := showDouble(show, nil)
+	code, out, errs := runCLI(&App{Call: log.call}, "show", "r1")
+	if code != ExitOK || errs != "" {
+		t.Fatalf("code %d, stderr %q", code, errs)
+	}
+	want := "tool feedback:\n" +
+		"  1 reviewer friction slicer  Print the run id on start\n" +
+		"    filed as S500\n" +
+		"  2 implementer feature adj  Add a --json flag\n" +
+		"    asked as adj #21\n" +
+		"  3 gate deterministic-check ork  Check the flag order\n" +
+		"    not filed: slicer add: exit 3\n"
+	if !strings.Contains(out, want) {
+		t.Errorf("output lacks\n%s\nin:\n%s", want, out)
+	}
+}
+
+// A run with no entries has no tool feedback section, and an entry that was not
+// filed yet is listed with no outcome line.
+func TestShowWithoutToolFeedbackPrintsNoSection(t *testing.T) {
+	log := showDouble(daemon.ShowReply{ID: "r1", Item: "S9", State: "awaiting-approval"}, nil)
+	code, out, _ := runCLI(&App{Call: log.call}, "show", "r1")
+	if code != ExitOK || strings.Contains(out, "tool feedback") {
+		t.Errorf("code %d, output:\n%s", code, out)
+	}
+	show := daemon.ShowReply{ID: "r1", Item: "S9", State: "implement", ToolFeedback: []daemon.ShowToolFeedback{{N: 1, Role: "reviewer", Tool: "slicer", Kind: "friction", Proposal: "P"}}}
+	_, out, _ = runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1")
+	if !strings.Contains(out, "tool feedback:\n  1 reviewer friction slicer  P\n") || strings.Contains(out, "filed") || strings.Contains(out, "asked") {
+		t.Errorf("output:\n%s", out)
+	}
+}
+
 func TestShowQuestionPausePrintsTheOptions(t *testing.T) {
 	ask := &runrec.OwnerQuestion{Title: "Which store?", Options: []runrec.Option{{Label: "sqlite", Summary: "one file"}, {Label: "json", Summary: "plain"}}, Recommend: 2, Reason: "no dependency"}
 	show := daemon.ShowReply{
@@ -183,7 +292,7 @@ func TestShowQuestionPausePrintsTheOptions(t *testing.T) {
 		"2. json: plain",
 		"Recommend: 2 - no dependency",
 		"decision key: storage.engine",
-		"next: ork answer r1 TEXT",
+		"next: `ork answer r1 TEXT`",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
@@ -199,6 +308,41 @@ func TestShowQuestionPausePrintsTheOptions(t *testing.T) {
 	_, out, _ = runCLI(&App{Call: log.call}, "show", "r1")
 	if strings.Count(out, "Question: Which store?") != 1 || strings.Count(out, "1. sqlite: one file") != 1 {
 		t.Errorf("the question block is printed twice:\n%s", out)
+	}
+}
+
+// S370: a live permission question prints the whole tool input, not the cut
+// title, so the owner can judge every path of the command.
+func TestShowPrintsTheFullApprovalCommand(t *testing.T) {
+	command := "wc -l " + strings.Repeat("/work/.worktrees/S2/internal/file.go ", 12) + "/work/.worktrees/S2/LAST.go"
+	ask := &runrec.OwnerQuestion{Title: "Allow Bash: wc -l /work/.worktrees/S2... (call 3)", Detail: command, Options: []runrec.Option{{Label: "Allow", Summary: "Allow this call once"}, {Label: "Deny", Summary: "Deny this call"}}, Recommend: 2, Reason: "call is not covered by the role allowlist"}
+	show := daemon.ShowReply{
+		ID: "r1", Item: "S9", State: "implement",
+		Pending: &daemon.ShowPending{Kind: "permission", State: "implement", Role: "implementer", Round: 1, Ask: ask},
+	}
+	log := showDouble(show, nil)
+	code, out, _ := runCLI(&App{Call: log.call}, "show", "r1")
+	if code != ExitOK {
+		t.Fatalf("code %d:\n%s", code, out)
+	}
+	if !strings.Contains(out, command) || !strings.Contains(out, "LAST.go") {
+		t.Errorf("show does not print the whole command:\n%s", out)
+	}
+	if !strings.Contains(out, "Allow Bash: wc -l /work/.worktrees/S2... (call 3)") {
+		t.Errorf("show lost the question title:\n%s", out)
+	}
+	// The run keeps running while the call waits: it is a question, not a pause.
+	if !strings.Contains(out, "permission question, implementer round 1\n") || strings.Contains(out, "pause") {
+		t.Errorf("show calls a permission wait a pause:\n%s", out)
+	}
+
+	// A tab and trailing spaces are part of the command and are printed as sent;
+	// only the indent is added to each line.
+	ask.Detail = "printf 'a\tb' \nrm x  \necho end"
+	log = showDouble(show, nil)
+	_, out, _ = runCLI(&App{Call: log.call}, "show", "r1")
+	if want := "  Input:\n    printf 'a\tb' \n    rm x  \n    echo end\n"; !strings.Contains(out, want) {
+		t.Errorf("show rewrote the command, want %q in:\n%q", want, out)
 	}
 }
 
@@ -242,7 +386,7 @@ func TestShowOverTheDaemonSocket(t *testing.T) {
 		}
 	}
 	code, out, stderr := run(t, w.app, "show", "r1")
-	if code != 0 || !strings.Contains(out, showLongReason) || !strings.HasSuffix(out, "-- reviewer-1.md --\nTHE REFUSED REPORT\nnext: ork retry r1\n") || !strings.Contains(out, "log checks-1.log") {
+	if code != 0 || !strings.Contains(out, showLongReason) || !strings.HasSuffix(out, "-- reviewer-1.md --\nTHE REFUSED REPORT\nnext: `ork retry r1`\n") || !strings.Contains(out, "log checks-1.log") {
 		t.Fatalf("exit %d, stderr %q:\n%s", code, stderr, out)
 	}
 	if code, out, _ := run(t, w.app, "show", "r1", "checks-1.log"); code != 0 || out != "THE CHECK LOG\n" {

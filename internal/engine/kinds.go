@@ -33,10 +33,11 @@ type Finding struct {
 
 // Triaged is a report's findings sorted by kind.
 type Triaged struct {
-	Fix    string // the fix findings, empty when there are none
-	Owner  []Finding
-	Later  []Finding
-	Tagged bool // the report carries at least one kind tag
+	Fix      string // the fix findings, empty when there are none
+	FixCount int    // individual tagged findings and untagged list items or paragraphs (adj 855)
+	Owner    []Finding
+	Later    []Finding
+	Tagged   bool // the report carries at least one kind tag
 }
 
 // Blocker returns the first owner finding marked as a blocker.
@@ -52,6 +53,64 @@ func (t *Triaged) Blocker() *Finding {
 // kindTag matches the line that opens a tagged finding: an optional list
 // marker or bold, then [fix], [owner], [owner blocker] or [later].
 var kindTag = regexp.MustCompile(`(?i)^(\s*)([-*+]\s+|\d+[.)]\s+)?(?:\*\*|__)?\[(fix|later|owner(?:[ ,]+blocker)?)\](?:\*\*|__)?[:\s]*(.*)$`)
+
+var fixListItem = regexp.MustCompile(`^[\t ]*(?:[-*+]|[0-9]+[.)])[\t ]+`)
+var fixHeading = regexp.MustCompile(`^#{1,6}(?:[\t ]|$)`)
+
+// countUntaggedFixes counts list items and paragraphs in legacy fix prose
+// (adj 855). Wrapped lines and indented list evidence belong to their item.
+// Headings and fenced examples are not findings. Call this before triage
+// joins segments, so blank lines between paragraphs are still available.
+func countUntaggedFixes(lines []string) int {
+	count, listIndent := 0, -1
+	paragraph, blank := false, false
+	fence := ""
+	for _, line := range lines {
+		text := strings.TrimSpace(line)
+		if fence != "" {
+			if strings.HasPrefix(text, fence) && strings.TrimSpace(text[len(fence):]) == "" {
+				fence = ""
+			}
+			continue
+		}
+		if strings.HasPrefix(text, "```") || strings.HasPrefix(text, "~~~") {
+			width := len(text) - len(strings.TrimLeft(text, text[:1]))
+			fence = text[:width]
+			paragraph, blank = false, true
+			continue
+		}
+		if text == "" {
+			blank = true
+			continue
+		}
+		indent := indentOf(line)
+		if fixListItem.MatchString(line) {
+			count++
+			if listIndent < 0 || indent < listIndent {
+				listIndent = indent
+			}
+			paragraph, blank = false, false
+			continue
+		}
+		if listIndent >= 0 && indent > listIndent {
+			blank = false
+			continue
+		}
+		if fixHeading.MatchString(text) {
+			paragraph, blank, listIndent = false, false, -1
+			continue
+		}
+		if listIndent >= 0 && !blank {
+			continue
+		}
+		listIndent = -1
+		if !paragraph || blank {
+			count++
+		}
+		paragraph, blank = true, false
+	}
+	return count
+}
 
 // segment is a run of report lines: one tagged finding, or untagged text
 // when kind is empty.
@@ -176,7 +235,11 @@ func (g segment) finding(lenient bool) (Finding, string) {
 		if strings.HasPrefix(line, "Decision key:") {
 			key := strings.TrimSpace(strings.TrimPrefix(line, "Decision key:"))
 			if f.Key != "" || !decisionKey.MatchString(key) {
-				return f, fmt.Sprintf("owner finding %q must have at most one Decision key: area.topic line with a lowercase dotted key", f.Title)
+				msg := fmt.Sprintf("owner finding %q must have at most one Decision key: area.topic line with a lowercase dotted key", f.Title)
+				if !decisionKey.MatchString(key) {
+					msg += "; " + badDecisionKey(key)
+				}
+				return f, msg
 			}
 			f.Key = key
 			continue

@@ -1,0 +1,39 @@
+{
+  "id": "S1267",
+  "title": "Hide the empty Roles and models table header when no row matches the filters",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-015036-2d5d1827 for S1209 (discovered from S1209):\n\nHide the empty Roles and models table header when no row matches the filters\nWhen the filters match nothing, \"No role steps match these filters.\" shows but the table header row stays drawn with an empty body (`dashboard.js:382`). The other sections hide their empty table when a filter empties it (`renderEmpty`, `dashboard.js:285`). PLAUSIBLE: from the code, not seen drawn.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1529",
+  "title": "allow `-count=1` on the parity command form, or have the harness defeat the Go test cache",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-182632-0acce8d5, project slicer-go, item S54:\n\nallow `-count=1` on the parity command form, or have the harness defeat the Go test cache\n\nEvidence: `ok .../parity (cached)` while internal/cli/track.go was mutated"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1034",
+  "title": "The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-221721-243cd25d for S892 (discovered from S892):\n\nThe Stuck table on the served relay report page has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall. All tables use `table-layout:fixed` (`internal/relayreport/report.html:17`), and the Stuck table has four columns (`report.html:26-27`), so at a 390 px viewport (about 313 px of table) each column gets about 78 px. \"orchestrator\" breaks mid-word, and a 140-rune reason wraps to about 15 lines. Nothing scrolls sideways.\n\nDesign choice (the finding suggests a fix, no adj record settles it):\n\n- A: a `<colgroup>` with fixed shares (Slice 18%, Waits on 22%, Reason 46%, Minutes 14%), as the finding suggests. At 313 px the Waits on column is about 69 px, so \"orchestrator\" (about 85 px at 14 px) still breaks mid-word.\n- B (recommended): the Stuck table alone uses `table-layout:auto`; the Slice, Waits on and Minutes cells do not wrap, and the Reason header takes `width:100%`. Each short column then takes exactly its content width (a slice id, one of owner, daemon or orchestrator, a number) and Reason takes the rest, about 110 px at 390 px instead of 78, with no word broken in the short columns. Reason keeps `overflow-wrap:anywhere`.\n\nThis slice specs B. The Vendor availability table (`report.html:55`) has six columns with timestamps and is not in this slice."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/report.html:17-18` (the table and cell CSS)\n- `internal/relayreport/report.html:26-27` (the Stuck table)\n- `internal/relayreport/live_test.go:204-217` (`liveFixture`; reuse, no change)\n- `internal/relayreport/live_test.go` (new test)\n- `internal/cli/render_test.go` (the `report-live` render fixture of S1033; render only, no change)\n- `landed-changed/S1034.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestLivePageStuckTableFitsShortColumns` (`internal/relayreport/live_test.go`, new): `page, err := LivePage(liveFixture())`. The page holds:\n  - in the style block: `table.stuck{table-layout:auto}`, `.stuck .fit{white-space:nowrap;overflow-wrap:normal}` and `.stuck .grow{width:100%}`;\n  - `<table class=\"stuck\"><thead><tr><th class=\"fit\">Slice</th><th class=\"fit\">Waits on</th><th class=\"grow\">Reason</th><th class=\"fit\">Minutes</th></tr></thead>`;\n  - the stuck row of `r2`: `<tr><td class=\"fit\">S2</td><td class=\"fit\">owner</td><td>Which option?</td><td class=\"fit\">15</td></tr>`.\n\n  It also checks that no other `<table` of the page has `class=\"stuck\"` (`strings.Count(page, \"class=\\\"stuck\\\"\") == 1`). Fails now: the Stuck table has no class and its cells have none.\n\n- `TestRenderReportFixtures` (`internal/cli/render_test.go`, added by S1033, which this slice depends on) still passes with the change."
+    },
+    {
+      "heading": "Implement",
+      "body": "Template and CSS only. No Go product code changes.\n\n1. Write `TestLivePageStuckTableFitsShortColumns` (Failing tests) and see it fail.\n\n2. `internal/relayreport/report.html`, style block: after the `th,td{...}` rule (line 18) add `table.stuck{table-layout:auto}.stuck .fit{white-space:nowrap;overflow-wrap:normal}.stuck .grow{width:100%}`. The global `table{...table-layout:fixed...}` rule stays for every other table.\n\n3. `internal/relayreport/report.html`, the Stuck table (lines 26-27): give the table `class=\"stuck\"`; give the Slice, Waits on and Minutes header and body cells `class=\"fit\"`, and the Reason header `class=\"grow\"`. The Reason body cell keeps no class, so it keeps `overflow-wrap:anywhere` and wraps. Keep the column order and every text as it is.\n\n4. Write the render: `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S1034 -render-fixture report-live` and read `report-live.txt` (needs S1033).\n\n5. Run the Check commands. Write the changelog entry with `slicer changelog add S1034 --text 'On the served relay report page, the Stuck table fits the Slice, Waits on and Minutes columns to their content, so the Reason column gets the rest of a phone screen.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: on the served page, the Stuck table's Slice, Waits on and Minutes columns take their content width without wrapping, and the Reason column takes the rest of the table and still wraps long reasons.\n- Acceptance: every other table of the page keeps its fixed layout, and no column text or order changes.\n\n- `go test -run TestLivePageStuckTableFitsShortColumns ./internal/relayreport`\n- `go test ./internal/relayreport`\n- `go test -run TestRenderReportFixtures ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

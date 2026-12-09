@@ -1,0 +1,39 @@
+{
+  "id": "S1514",
+  "title": "before starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261207-171801-3878a77b, project ork, item S1498:\n\nbefore starting a slice, flag a spec that builds on a flag or symbol of another slice that has not landed\n\nEvidence: S1498 assumes S1496's --static flag; S1496 was still in progress in its own worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

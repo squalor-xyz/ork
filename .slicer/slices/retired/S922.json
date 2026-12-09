@@ -1,0 +1,39 @@
+{
+  "id": "S922",
+  "title": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-062716-1bc92dd7, project ork, item S893:\n\nin Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range\n\nEvidence: docs/design.md 3233-3240 resolved to h2 Roles 2281-3408; the cited paragraph moved to 3275-3284"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

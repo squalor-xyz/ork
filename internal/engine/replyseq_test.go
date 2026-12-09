@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/squalor-xyz/ork/internal/clitest"
+)
+
+const replySequenceFixture = `package p
+func seqRoute() clitest.Route {
+ return clitest.Route{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"}, Seq: []clitest.Reply{{}, {}}}
+}
+func prefixRoute() clitest.Route {
+ return clitest.Route{Tool: "git", Args: []string{"-C", W, "status"}, Prefix: true, Seq: []clitest.Reply{{}}}
+}
+func plainRoute() clitest.Route {
+ return clitest.Route{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"}}
+}
+func otherRoute() clitest.Route {
+ return clitest.Route{Tool: "git", Args: []string{"-C", W, "diff"}, Seq: []clitest.Reply{{}}}
+}
+`
+
+func writeReplySequenceFixture(t *testing.T, root string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(root, "p"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for path, body := range map[string]string{"a.go": "package p\n", "a_test.go": replySequenceFixture} {
+		if err := os.WriteFile(filepath.Join(root, "p", path), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestReplySequenceFindings(t *testing.T) {
+	root := t.TempDir()
+	writeReplySequenceFixture(t, root)
+	want := []string{}
+	for i, name := range []string{"seqRoute", "prefixRoute"} {
+		want = append(want, fmt.Sprintf("- `p/a_test.go:%d` (`%s`) gives `git status --porcelain` a fixed sequence of replies (Seq), so one more call to that command shifts the reply each later call gets.", 3+i*3, name))
+	}
+	cases := []struct {
+		name, files, implement string
+		want                   []string
+	}{
+		{"matches", "- `p/a.go:1`", "4. Call `git -C W status --porcelain` once more.", want},
+		{"listed", "- `p/a.go`\n- `p/a_test.go:3-12`", "Call `git -C W status --porcelain`.", nil},
+		{"other command", "- `p/a.go`", "Run `git -C W log` first.", nil},
+		{"no backticks", "- `p/a.go`", "Run git status.", nil},
+		{"duplicate Files", "- `p/a.go:1`\n- `p/a.go:1`", "4. Call `git -C W status --porcelain` once more.", want},
+		{"duplicate commands", "- `p/a.go:1`", "4. Call `git -C W status --porcelain` and `git status --porcelain` once more.", want},
+		{"invalid commands", "- `p/a.go`", "`Git status` `git` `git PATH` `git -C W`", nil},
+		{"nonlocal or non-Go", "- `../p/a.go`\n- `/p/a.go`\n- `p/a.txt`", "Call `git status --porcelain`.", nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			raw := sectionsSliceJSON(t, "S1", [2]string{"Files", c.files}, [2]string{"Implement", c.implement})
+			if got := replySequenceFindings(root, raw); !reflect.DeepEqual(got, c.want) {
+				t.Fatalf("got %q\nwant %q", got, c.want)
+			}
+		})
+	}
+	if err := os.WriteFile(filepath.Join(root, "p/a_test.go"), []byte("not Go"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	raw := sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/a.go`"}, [2]string{"Implement", "Call `git status --porcelain`."})
+	if got := replySequenceFindings(root, raw); got != nil {
+		t.Fatalf("unparsable file: %q", got)
+	}
+}
+
+const replySequenceAdvice = "These test routes answer a command that the slice's Implement names with a fixed sequence of replies, so a slice that adds a call to that command shifts the replies and can turn the tests red. For each line above where the slice adds such a call, write a Finding: line after the slice's Ready: add the test file to Files and say in Implement how its replies change. This list is advisory."
+
+func TestReplySequenceSection(t *testing.T) {
+	for _, findings := range []map[string][]string{nil, {"S1": nil}} {
+		if got := replySequenceSection(findings); got != nil {
+			t.Fatalf("empty: %+v", got)
+		}
+	}
+	want := &BriefSection{Title: "Command reply sequences", Body: "- S1: a\n- S1: b\n- S2: c\n\n" + replySequenceAdvice}
+	if got := replySequenceSection(map[string][]string{"S2": {"- c"}, "S1": {"- a", "- b"}}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v\nwant %+v", got, want)
+	}
+}
+
+func TestSpecCheckBriefListsCommandReplySequences(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			writeReplySequenceFixture(t, P)
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc"},
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
+				{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
+				{Tool: "slicer", Args: []string{"log"}, Prefix: true, Stdout: `[]`},
+				{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: sectionsSliceJSON(t, "S10", [2]string{"Files", "- `p/a.go`"}, [2]string{"Implement", "4. Call `git -C W status --porcelain` once more."})},
+				{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: specSliceJSON("S11", "eleven")},
+			}
+		}
+	})
+	var brief string
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		brief = req.Brief
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(brief, "\n## Command reply sequences\n"); n != 1 {
+		t.Fatalf("%d Command reply sequences sections, want 1", n)
+	}
+	_, body, _ := strings.Cut(brief, "\n## Command reply sequences\n")
+	body, _, _ = strings.Cut(body, "\n## ")
+	if !strings.Contains(body, "- S10: `p/a_test.go:3` (`seqRoute`) gives `git status --porcelain`") {
+		t.Fatalf("missing finding: %s", body)
+	}
+}

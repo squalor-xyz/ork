@@ -1,0 +1,39 @@
+{
+  "id": "S1565",
+  "title": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, or tell the UI brief to use dashboard-static and dashboard-text",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261207-230544-a8088585, project ork, item S1505:\n\nmake the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, or tell the UI brief to use dashboard-static and dashboard-text\n\nEvidence: dashboard-html.txt is 107490 bytes and dashboard-live.txt is 107482 bytes in the renders directory"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

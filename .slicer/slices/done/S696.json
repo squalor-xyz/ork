@@ -1,0 +1,39 @@
+{
+  "id": "S696",
+  "title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261129-213619-0165c795, project ork, item S657. Staged `decisions/` files were listed under `## Out of scope files` in the gate brief. `git diff --cached 52316a17 -- decisions` was empty, so the files already match a main commit byte for byte. The section only warns and gives the gate no sign that those files add nothing to the diff, so the gate has to run its own git commands to find out.\n\n`scopeSection` (`internal/engine/filescope.go:45`) lists every path from `git status` that falls outside the Files list. It never compares a listed file with the main checkout's branch. The fix keeps each file in the list and marks the ones whose content equals the same path at the tip of the main checkout's branch. The section stays advisory (adj 119, `warn`). The marking is also advisory: any unreadable comparison leaves that line plain."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/filescope.go:44-70`\n- `internal/engine/filescope_test.go:68-98` (harness helper)\n- `internal/engine/filescope_test.go` (new tests, appended)\n- `docs/design.md:1104-1113`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All tests are in `internal/engine/filescope_test.go`.\n- TestGateBriefNotesFilesIdenticalToMain: the Files list is `internal/engine`. Status lists `A  decisions/0406-a.md`, `A  decisions/0407-b.md` and ` M CHANGELOG.md`. Routes:\n  - `git -C P symbolic-ref --short HEAD` returns `main`.\n  - For 0406, `git -C W rev-parse --verify -q main:decisions/0406-a.md` and `git -C W hash-object -- decisions/0406-a.md` both return `aaa`.\n  - For 0407, `rev-parse` returns `bbb` and `hash-object` returns `ccc`.\n  - For CHANGELOG.md, `rev-parse` exits 1.\n\n  The gate brief's `## Out of scope files` section keeps all three paths. Only the 0406 line carries `(identical to main)`. The text that says the section is a warning and does not fail the gate is still there.\n- TestGateBriefScopeListStaysPlainWhenMainReadFails: the same status, with `rev-parse` and `hash-object` exiting 1 for every path. A second case has the `symbolic-ref` read on the main checkout fail. All three paths are listed with no `identical` text. The run still reaches `awaiting-approval` with the same pending as before.\n- TestGateBriefDoesNotMarkADeletedFileIdentical: status ` D decisions/0406-a.md` where `hash-object` exits 128 because the file is gone. The path is listed and not marked."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/filescope_test.go`, split `filesScopeHarness` into `filesScopeHarness` and a new `filesScopeHarnessWith(t, paths, status, failure, extra []clitest.Route, config ...string)`. The old function calls the new one with nil `extra`, and `routesFor` appends `extra` to its routes. Then write the three tests above. Run them first and see them fail.\n2. In `internal/engine/filescope.go`, add `(e *Engine) identicalToBase(ctx, worktree string, paths []string) (base string, same map[string]bool)`.\n   - It reads the base branch name with `e.gitRead(ctx, e.proj.Path, \"symbolic-ref\", \"--short\", \"HEAD\")` and trims it. That is the call `branchChange` in `internal/engine/brief.go:673` makes.\n   - For each path it runs `e.gitRead(ctx, worktree, \"rev-parse\", \"--verify\", \"-q\", base+\":\"+path)` for the blob at the tip of base.\n   - It then runs `e.gitRead(ctx, worktree, \"hash-object\", \"--\", path)` for the worktree file's blob. This covers staged, unstaged and untracked content alike.\n   - A path counts as identical only when both reads succeed and the trimmed ids are equal.\n   - Any error (empty base, detached HEAD, path missing on base, file deleted in the worktree) means that path is not identical. No error is returned and nothing is recorded.\n3. In `scopeSection`, after `ScopeWarnings` returns the warnings, call `identicalToBase` on them. Append ` (identical to BASE)` to each matching line, with BASE the branch name read in step 2. Add one sentence to the closing text only when at least one line is marked: `A path marked identical has the same content as the tip of BASE.` Keep the existing warning sentence unchanged. Keep the early `nil` returns for an empty Files list, a failed read and no warnings. The marking never removes a path and never changes the gate state.\n4. In `docs/design.md`, add a *Proposed* (S696) sentence after the files-scope paragraph at line 1109. A listed path whose content equals the same path at the tip of the main checkout's branch is marked `(identical to BASE)`. It stays listed, and an unreadable comparison leaves it plain.\n5. Run the checks below. Run `go test ./internal/engine -update` only if a golden changed; none is expected."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a staged file with the same bytes as the main tip is listed under ## Out of scope files with (identical to main). A differing file, or one absent from main, is listed without it. Every unreadable case leaves the plain list.\n\n- `go test -run TestGateBriefNotesFilesIdenticalToMain ./internal/engine`\n- `go test -run TestGateBriefScopeListStaysPlainWhenMainReadFails ./internal/engine`\n- `go test -run TestGateBriefDoesNotMarkADeletedFileIdentical ./internal/engine`\n- `go test -run TestGateBriefListsTheOutOfScopeFiles ./internal/engine`\n- `go test -run TestFilesScopeNeverStopsOrPausesARun ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -27,6 +28,34 @@ func showShow(t *testing.T, d *Daemon, run string) ShowReply {
 		t.Fatal(err)
 	}
 	return got
+}
+
+func TestShowCarriesTheRoleCause(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	const cause = "local role exceeded 90m: context canceled"
+	_, err := store.Create(runrec.Record{
+		ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateStopped,
+		Roles: []runrec.RoleRecord{
+			{Role: "implementer", Round: 1, Exit: "error", Reason: cause},
+			{Role: "implementer", Round: 1, Exit: "ok", Report: "implementer-1-attempt-2.md"},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := showShow(t, d, "r1")
+	if len(got.Roles) != 2 {
+		t.Fatalf("roles = %+v", got.Roles)
+	}
+	if got.Roles[0].Reason != cause {
+		t.Errorf("first cause = %q", got.Roles[0].Reason)
+	}
+	if got.Roles[0].Attempt != 1 {
+		t.Errorf("first attempt = %d", got.Roles[0].Attempt)
+	}
+	if got.Roles[1].Reason != "" {
+		t.Errorf("second cause = %q", got.Roles[1].Reason)
+	}
 }
 
 func TestRunShowReturnsThePauseInFull(t *testing.T) {
@@ -85,6 +114,45 @@ func TestRunShowReturnsThePauseInFull(t *testing.T) {
 	}
 }
 
+// run.show carries each kept tool feedback entry with its filed item, its adj
+// question or its filing error (S389, *proposed*; adj 417). A run with none
+// has no field.
+func TestShowJSONCarriesToolFeedback(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	_, err := store.Create(runrec.Record{
+		ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateAwaitingApproval,
+		ToolFeedback: []runrec.ToolFeedback{
+			{Role: "reviewer", Tool: "slicer", Kind: "friction", Proposal: "Print the id", Evidence: "E", Key: "tool-feedback-slicer-1", Filed: "S500"},
+			{Role: "implementer", Tool: "adj", Kind: "feature", Proposal: "Add a flag", Evidence: "E", Key: "tool-feedback-adj-2", Asked: 21},
+			{Role: "gate", Tool: "ork", Kind: "deterministic-check", Proposal: "Check it", Evidence: "E", Key: "tool-feedback-ork-3", FileError: "slicer add: exit 3"},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Create(runrec.Record{ID: "r2", Project: p.Name, Item: "S2", State: runrec.StateAwaitingApproval}); err != nil {
+		t.Fatal(err)
+	}
+	got := showShow(t, d, "r1")
+	want := []ShowToolFeedback{
+		{N: 1, Role: "reviewer", Tool: "slicer", Kind: "friction", Proposal: "Print the id", Filed: "S500"},
+		{N: 2, Role: "implementer", Tool: "adj", Kind: "feature", Proposal: "Add a flag", Asked: 21},
+		{N: 3, Role: "gate", Tool: "ork", Kind: "deterministic-check", Proposal: "Check it", Error: "slicer add: exit 3"},
+	}
+	if !reflect.DeepEqual(got.ToolFeedback, want) {
+		t.Fatalf("tool feedback %+v, want %+v", got.ToolFeedback, want)
+	}
+	raw := string(request(t, d, MethodRunShow, `{"run":"r1"}`))
+	for _, w := range []string{`"tool_feedback":[{"n":1,"role":"reviewer","tool":"slicer","kind":"friction","proposal":"Print the id","filed":"S500"}`, `"asked":21`, `"error":"slicer add: exit 3"`} {
+		if !strings.Contains(raw, w) {
+			t.Errorf("reply lacks %s: %s", w, raw)
+		}
+	}
+	if raw := string(request(t, d, MethodRunShow, `{"run":"r2"}`)); strings.Contains(raw, "tool_feedback") {
+		t.Errorf("a run with no entries carries the field: %s", raw)
+	}
+}
+
 // ork wait tells a landed run from a committed one by this field (S257).
 func TestRunShowSaysWhenARunLanded(t *testing.T) {
 	d, store, p := runDaemon(t, nil)
@@ -106,6 +174,26 @@ func TestRunShowSaysWhenARunLanded(t *testing.T) {
 	}
 	if raw := string(request(t, d, MethodRunShow, `{"run":"committed"}`)); strings.Contains(raw, `"landed"`) {
 		t.Errorf("a run that did not land carries a landed field: %s", raw)
+	}
+}
+
+// ork wait --stage counts the role rounds that have an end by this field (S403).
+func TestRunShowSaysWhenARoleRoundEnded(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	end := time.Date(2026, 11, 18, 12, 0, 0, 0, time.UTC)
+	_, err := store.Create(runrec.Record{ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateImplement, Roles: []runrec.RoleRecord{
+		{Role: "implementer", Round: 1, StartedAt: end.Add(-time.Minute), EndedAt: end, Exit: "clean"},
+		{Role: "reviewer", Round: 1, StartedAt: end},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := showShow(t, d, "r1")
+	if len(got.Roles) != 2 || !got.Roles[0].EndedAt.Equal(end) || !got.Roles[1].EndedAt.IsZero() {
+		t.Fatalf("roles %+v, want the first ended at %v and the second running", got.Roles, end)
+	}
+	if raw := string(request(t, d, MethodRunShow, `{"run":"r1"}`)); strings.Count(raw, `"ended_at"`) != 1 {
+		t.Errorf("a running round carries an ended_at field: %s", raw)
 	}
 }
 
@@ -228,6 +316,31 @@ func TestRunShowDoesNotWaitForTheRun(t *testing.T) {
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("run.show waited for the busy run's record lock")
+	}
+}
+
+// S1218: run.report serves a role's exit log, and run.show names it on the
+// role row as exit_log.
+func TestRunReportServesTheExitLog(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	_, err := store.Create(runrec.Record{ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateStopped,
+		Roles: []runrec.RoleRecord{{Role: "implementer", Round: 3, Exit: "error", ExitLog: "implementer-3-exit.txt"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(store.RunDir("r1"), "implementer-3-exit.txt"), []byte("stderr:\nboom\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var rep ReportReply
+	if err := json.Unmarshal(request(t, d, MethodRunReport, `{"run":"r1","name":"implementer-3-exit.txt"}`), &rep); err != nil {
+		t.Fatal(err)
+	}
+	if rep.Name != "implementer-3-exit.txt" || !strings.Contains(rep.Text, "boom") {
+		t.Fatalf("report reply %+v, want the exit log", rep)
+	}
+	raw := string(request(t, d, MethodRunShow, `{"run":"r1"}`))
+	if !strings.Contains(raw, `"exit_log":"implementer-3-exit.txt"`) {
+		t.Fatalf("run.show %s, want the role's exit_log", raw)
 	}
 }
 

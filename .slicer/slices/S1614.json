@@ -1,0 +1,39 @@
+{
+  "id": "S1614",
+  "title": "have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-170108-75af6e87, project ork, item S1610:\n\nhave the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache\n\nEvidence: the run downloaded go1.27.2 and all modules into the temp directory, and rm -rf on it was denied with \"a recursive rm is not allowed\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

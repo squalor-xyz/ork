@@ -1,0 +1,39 @@
+{
+  "id": "S1515",
+  "title": "let the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1497, project ork, item S1497:\n\nlet the spec-check role write scratch files in its own temp directory, or drop that permission from the prompt\n\nEvidence: the prompt allows scratch files there, but Write of tmp/zz_size_test.go and tmp/overlay.json was denied with \"Path is outside allowed working directories\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

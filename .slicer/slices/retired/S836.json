@@ -1,0 +1,39 @@
+{
+  "id": "S836",
+  "title": "Skip empty section bodies in ork api spec text",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 1 of ork run ork-20261201-114126-f8f0c2c4 for S805 (discovered from S805):\n\nSkip empty section bodies in ork api spec text\n`SpecText` prints every heading and any non-empty boundary (`internal/engine/citeddecisions.go:184-196`). A real boundary that is only the Not in this slice label, and a Git section with an empty body, still print. This slice says to print both.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

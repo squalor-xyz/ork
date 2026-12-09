@@ -42,6 +42,41 @@ type Fetcher interface {
 	Fetch(ctx context.Context, p registry.Project, part Part) (any, error)
 }
 
+// BatchRequest asks for some parts of one project in a batched read. Have holds
+// the revision of the caller's last good value of a part, if it has one.
+type BatchRequest struct {
+	Project registry.Project
+	Parts   []Part
+	Have    map[Part]string
+}
+
+// BatchPart is one part of one project from a batched read. Revision is the
+// part's content revision. Unchanged means Revision equals the one in Have: Value
+// is nil and was not decoded. Value is typed as Fetch types it.
+type BatchPart struct {
+	Value     any
+	Err       error
+	Revision  string
+	Unchanged bool
+}
+
+// BatchResult is one project's answer. A non-nil Err fails every part of the
+// project, and Parts is then empty.
+type BatchResult struct {
+	Err   error
+	Parts map[Part]BatchPart
+}
+
+// Batcher is an optional interface of a Fetcher: it reads several parts of
+// several projects with one call (poll.batch-shape, adj 306). The cache finds
+// it by type assertion, and a Fetcher without it is read part by part. Only
+// Items, Goals and Runs can be batched (poll.snapshot-parts, adj 299). The
+// results are in the order of reqs. An error means the whole call failed, and the
+// caller reads each part on its own (poll.snapshot-errors, adj 300).
+type Batcher interface {
+	FetchBatch(ctx context.Context, reqs []BatchRequest) ([]BatchResult, error)
+}
+
 // Result is one call's value and its own error. A failed call leaves Value at
 // its zero value. ReadAt is when Value was read: a failed call after a good
 // read keeps that value and its ReadAt, which makes the result stale.
@@ -62,6 +97,16 @@ func result[T any](v T, err error) Result[T] {
 	return Result[T]{Value: v}
 }
 
+// Rebuild is the daemon's own rebuild of a self-host project that opted in
+// (S431, *proposed*; adj 464): State is "draining", "released" (S1365), "building" or "failed".
+type Rebuild struct {
+	State   string   `json:"state"`
+	Waiting int      `json:"waiting,omitempty"` // roles and checks that still run
+	Held    int      `json:"held,omitempty"`    // runs and spec checks whose next role start is held
+	Message string   `json:"message"`           // "rebuild pending: waiting for N roles", or "daemon not rebuilt: ..."
+	Output  []string `json:"output,omitempty"`  // a failed build's last lines
+}
+
 // Snapshot is what ork shows for one project. Each part has its own error, so
 // one failed call does not blank the others. Open and Decided stay empty, with
 // no error, for a project whose registry entry has adj false.
@@ -69,18 +114,23 @@ type Snapshot struct {
 	DaemonBuild  string      // proposed: daemon build from the latest refresh
 	SelfHost     bool        // proposed: running build revision exists in the project
 	BehindMain   bool        // proposed: local main descends from the running build
+	Rebuild      *Rebuild    // S431, *proposed*: the daemon's rebuild of this project while it drains, or after it failed
 	RolesRunning bool        // global daemon activity, for the idle restart notice
 	VendorsOut   []VendorOut // proposed: vendors the daemon remembers as out (S169); global, not per project
 	Unavailable  bool        // proposed: display group for runs without a registered project
 	EngineRuns   []EngineRun
-	Project      registry.Project
-	Items        Result[[]slicercli.Item]
-	Deps         Result[[]slicercli.Item]
-	Goals        Result[*slicercli.Goals]
-	Runs         Result[[]slicercli.RelayRun] // active runs only
-	BoardRuns    Result[[]slicercli.RelayRun] // proposed: stale and recently ended runs
-	Open         Result[[]adjcli.Record]
-	Decided      Result[[]adjcli.Record]
+	// EngineRunsError is the text of a failed run-store read (adj 703, S234,
+	// *proposed*). It is empty when the read worked. EngineRuns then holds what
+	// the daemon could list, and a reader does not treat it as a full list.
+	EngineRunsError string
+	Project         registry.Project
+	Items           Result[[]slicercli.Item]
+	Deps            Result[[]slicercli.Item]
+	Goals           Result[*slicercli.Goals]
+	Runs            Result[[]slicercli.RelayRun] // active runs only
+	BoardRuns       Result[[]slicercli.RelayRun] // proposed: stale and recently ended runs
+	Open            Result[[]adjcli.Record]
+	Decided         Result[[]adjcli.Record]
 }
 
 // Source reads the state of registered projects.
@@ -119,6 +169,92 @@ func (d *Direct) Fetch(ctx context.Context, p registry.Project, part Part) (any,
 		return d.head(ctx, p.Path)
 	}
 	return nil, fmt.Errorf("unknown part %q", part)
+}
+
+// batchParts are the parts one `slicer snapshot` call reads, with the name
+// slicer gives each, in the order the call names them.
+var batchParts = []struct {
+	part Part
+	name string
+}{{Items, "items"}, {Goals, "goals"}, {Runs, "runs"}}
+
+// FetchBatch reads the requested parts of every project with one `slicer
+// snapshot` call. A part whose revision equals the request's Have is not decoded.
+func (d *Direct) FetchBatch(ctx context.Context, reqs []BatchRequest) ([]BatchResult, error) {
+	asked := map[Part]bool{}
+	roots := make([]string, len(reqs))
+	for i, r := range reqs {
+		roots[i] = r.Project.Path
+		for _, part := range r.Parts {
+			if snapshotName(part) == "" {
+				return nil, fmt.Errorf("part %q cannot be read in a batch", part)
+			}
+			asked[part] = true
+		}
+	}
+	var names []string
+	for _, bp := range batchParts {
+		if asked[bp.part] {
+			names = append(names, bp.name)
+		}
+	}
+	if len(names) == 0 {
+		return make([]BatchResult, len(reqs)), nil
+	}
+	reply, err := d.Slicer.Snapshot(ctx, roots, names)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]BatchResult, len(reqs))
+	for i, r := range reqs {
+		proj := reply.Projects[i]
+		if proj.Error != nil {
+			out[i] = BatchResult{Err: proj.Error}
+			continue
+		}
+		res := BatchResult{Parts: make(map[Part]BatchPart, len(r.Parts))}
+		for _, part := range r.Parts {
+			res.Parts[part] = batchPart(proj, part, r.Have[part])
+		}
+		out[i] = res
+	}
+	return out, nil
+}
+
+func snapshotName(part Part) string {
+	for _, bp := range batchParts {
+		if bp.part == part {
+			return bp.name
+		}
+	}
+	return ""
+}
+
+// batchPart reads one part of a project's snapshot. It decodes the value only
+// when its revision differs from have.
+func batchPart(proj slicercli.SnapshotProject, part Part, have string) BatchPart {
+	name := snapshotName(part)
+	sp, ok := proj.Parts[name]
+	if !ok {
+		return BatchPart{Err: fmt.Errorf("slicer snapshot of %s has no %s part", proj.Root, name)}
+	}
+	if have != "" && sp.Revision == have {
+		return BatchPart{Revision: sp.Revision, Unchanged: true}
+	}
+	var v any
+	var err error
+	switch part {
+	case Items:
+		v, err = sp.Items()
+	case Goals:
+		v, err = sp.Goals()
+	case Runs:
+		v, err = sp.RelayRuns()
+	}
+	if err != nil {
+		return BatchPart{Err: err}
+	}
+	return BatchPart{Value: v, Revision: sp.Revision}
 }
 
 // head returns the commit HEAD points at (boundary.git-head). The daemon
@@ -170,6 +306,7 @@ type EngineRole struct {
 	Tokens    int       `json:"tokens,omitempty"`   // proposed
 	CostUSD   float64   `json:"cost_usd,omitempty"` // proposed
 	Role      string    `json:"role"`
+	Part      string    `json:"part,omitempty"` // proposed (S61): the split part's id, for a part's round
 	Round     int       `json:"round"`
 	Vendor    string    `json:"vendor"`
 	Model     string    `json:"model,omitempty"`
@@ -269,15 +406,38 @@ type EngineCheck struct {
 	Log     string `json:"log,omitempty"`
 }
 
+// Text is the line `ork status` and the TUI run pane show for the check
+// (S325, proposed): the command, its result and the round. Terminal controls in
+// the command are taken out.
+func (c EngineCheck) Text() string {
+	prefix, command, suffix := c.Parts()
+	return prefix + command + suffix
+}
+
+// Parts splits Text into the label before the command, the command with its
+// terminal controls taken out, and the result and round after it, so a narrow
+// view can cut the command and keep the result (S325, proposed).
+func (c EngineCheck) Parts() (prefix, command, suffix string) {
+	result := "red"
+	if c.OK {
+		result = "ok"
+	}
+	return "last check: ", runrec.PlainText(c.Command), fmt.Sprintf(" (%s, round %d)", result, c.Round)
+}
+
 // EngineRun is the daemon's display of one engine run. Wire fields are proposed.
 type EngineRun struct {
-	LastCheck      *EngineCheck          `json:"last_check,omitempty"`     // proposed (S285): the newest check row, so a status names the command that ran
-	ShapeRetry     bool                  `json:"shape_retry,omitempty"`    // proposed (S275): automatic retry active
-	ResumeWaiting  bool                  `json:"resume_waiting,omitempty"` // proposed (S274, adj 177): a paused run whose answer or retry waits for a slot
-	StopAfter      string                `json:"stop_after,omitempty"`     // proposed: per-run stop point (S177)
-	Dismissed      bool                  `json:"dismissed,omitempty"`      // retained for an open run pane; hidden from lists
-	Findings       []EngineFinding       `json:"findings,omitempty"`       // proposed: owner and later findings (adj 163)
-	Card           *runrec.ApprovalCard  `json:"card,omitempty"`           // proposed: the approval card of an awaiting-approval run (S118)
+	ReleaseTarget  string                `json:"release_target,omitempty"`
+	PlannedWave    int                   `json:"planned_wave,omitempty"`
+	HumanChecks    []runrec.HumanCheck   `json:"human_checks,omitempty"`    // proposed (S318): marks retained after approval, with original check indexes
+	LastCheck      *EngineCheck          `json:"last_check,omitempty"`      // proposed (S285): the newest check row, so a status names the command that ran
+	ShapeRetry     bool                  `json:"shape_retry,omitempty"`     // proposed (S275): automatic retry active
+	ResumeWaiting  bool                  `json:"resume_waiting,omitempty"`  // proposed (S274, adj 177): a paused run whose answer or retry waits for a slot
+	ResumeQueuedAt time.Time             `json:"resume_queued_at,omitzero"` // queue time of the stored resume (S449)
+	StopAfter      string                `json:"stop_after,omitempty"`      // proposed: per-run stop point (S177)
+	Dismissed      bool                  `json:"dismissed,omitempty"`       // retained for an open run pane; hidden from lists
+	Findings       []EngineFinding       `json:"findings,omitempty"`        // proposed: owner and later findings (adj 163)
+	Card           *runrec.ApprovalCard  `json:"card,omitempty"`            // proposed: the approval card of an awaiting-approval run (S118)
 	Question       *runrec.OwnerQuestion `json:"question,omitempty"`
 	LiveUsageKnown bool                  `json:"live_usage_known,omitempty"` // proposed: current attempt reported usage
 	UsageKnown     bool                  `json:"usage_known,omitempty"`      // proposed: includes reported zero usage
@@ -300,6 +460,10 @@ type EngineRun struct {
 	Roles          []EngineRole          `json:"roles,omitempty"`
 	ID             string                `json:"id"`
 	Item           string                `json:"item"`
+	Parent         string                `json:"parent,omitempty"`
+	Chain          string                `json:"chain,omitempty"`
+	SliverIndex    int                   `json:"sliver_index,omitempty"`
+	SliverCount    int                   `json:"sliver_count,omitempty"`
 	State          string                `json:"state"`
 	Wait           string                `json:"wait,omitempty"`
 	VendorWait     string                `json:"vendor_wait,omitempty"` // proposed: the vendor whose slot a round of this run waits for (S169); daemon memory only
@@ -307,6 +471,8 @@ type EngineRun struct {
 	Pending        string                `json:"pending,omitempty"`     // paused runrec pending kind (ui.pending-kind)
 	Denials        []string              `json:"denials,omitempty"`     // distinct denial texts in first-seen order, with " xN" for repeats
 	RelayRun       string                `json:"relay_run,omitempty"`
+	Wave           string                `json:"wave,omitempty"`      // proposed (S222): the wave the run was started in, so the TUI can tell which runs share one
+	WaveName       string                `json:"wave_name,omitempty"` // proposed (S326): the saved wave's name, a label and not an id
 	CreatedAt      time.Time             `json:"created_at"`
 	WaitStartedAt  time.Time             `json:"wait_started_at,omitzero"` // entry into awaiting-approval or paused (S138)
 	UpdatedAt      time.Time             `json:"updated_at,omitzero"`
@@ -364,6 +530,9 @@ func (r EngineRun) Section(runs []EngineRun) Section {
 		// the owner (S274, adj 177).
 		return SectionRunning
 	}
+	if r.Pending == "permission" {
+		return SectionNeeds
+	}
 	switch r.State {
 	case runrec.StateAwaitingApproval, runrec.StatePaused, runrec.StateStopped:
 		return SectionNeeds
@@ -406,16 +575,24 @@ func RemovedProjectHelp(name string) string {
 	return fmt.Sprintf("No actions: project %q is not registered. Re-add it with ork projects add PATH --name %s, then run ork daemon restart.", name, name)
 }
 
-// FindingNeeds counts unresolved findings that the owner can act on.
-func (r EngineRun) FindingNeeds(runs ...EngineRun) int {
+// OpenFindings lists the unresolved findings that the owner can act on: an
+// unfiled later finding and an unanswered owner finding of a run that is not
+// unavailable, landed, dismissed or superseded. ork status prints each one, so
+// the list matches the count (S240, proposed).
+func (r EngineRun) OpenFindings(runs ...EngineRun) []EngineFinding {
 	if r.Unavailable || r.Landed || r.Dismissed || r.Superseded(runs) {
-		return 0
+		return nil
 	}
-	n := 0
+	var open []EngineFinding
 	for _, f := range r.Findings {
 		if (f.Kind == runrec.FindingLater && f.Filed == "") || (f.Kind == runrec.FindingOwner && f.Answer == "") {
-			n++
+			open = append(open, f)
 		}
 	}
-	return n
+	return open
+}
+
+// FindingNeeds counts unresolved findings that the owner can act on.
+func (r EngineRun) FindingNeeds(runs ...EngineRun) int {
+	return len(r.OpenFindings(runs...))
 }

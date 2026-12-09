@@ -1,0 +1,39 @@
+{
+  "id": "S986",
+  "title": "tell the implementer prompt to pass slicer edit bodies that hold backticks in single quotes, as it already does for changelog add",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-175657-615be9df, project ork, item S936:\n\ntell the implementer prompt to pass slicer edit bodies that hold backticks in single quotes, as it already does for changelog add\n\nEvidence: slicer edit S936 --section Files --text \"...`path`...\" was denied with backtick_body_overrun; the prompt shows the double-quoted form for slicer edit"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

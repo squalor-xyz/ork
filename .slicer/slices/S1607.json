@@ -1,0 +1,39 @@
+{
+  "id": "S1607",
+  "title": "ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261208-143623-d1f63589 for S1587 (discovered from S1587):\n\nork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost\nCONFIRMED in `stats-usage-ledger-error.txt`. `internal/cli/stats.go:319-322` adds `~` to the unknown-cost dash. It follows Implement step 5 literally, so it is not a fix here. The main table shows `-` for the same state. Add the `~` only when `MidCostUSD` is set.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

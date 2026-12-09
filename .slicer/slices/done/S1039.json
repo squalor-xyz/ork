@@ -1,0 +1,39 @@
+{
+  "id": "S1039",
+  "title": "Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261203-230410-b6df3a09 for S917 (discovered from S917); also reported by the gate in round 1.\n\nS917 widened implementer item 4 to name three kinds of test that pass on the base by design: a guard against over-skipping, a test that asserts that something does not happen, and a guard against a bug that only the slice's own new code could add (adj 911; `internal/roles/prompts/implementer.md`, item 4). The guard note the reviewer sees on a marked `Test` line names only the first two: \"Passes on the base by design: it guards against over-skipping or asserts that something does not happen, so green with the file reverted is expected.\" (`internal/engine/baseoverlay.go`, `baseOverlayGuardNote`). A test marked for the third kind gets a note that describes it wrongly. S917 left `baseoverlay.go` alone, as its spec said.\n\nThis slice widens the note to name the third kind, as S775 (adj 801, decided: broaden) widened it for negative-only tests. The marker, where ork reads it, and the intro sentence do not change."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go:37-44` (doc comment and guard constants; `baseOverlayGuardMarker` is at 37-43, `baseOverlayGuardNote` at 44; quoted doc-comment text is at 39)\n- `internal/engine/baseoverlay_test.go:2590-2621` (`overlayGuardNote` at 2594 and `TestBaseOverlayGuardNoteNamesANegativeOnlyTest`)\n- `internal/engine/baseoverlay_test.go` (new test)\n- `internal/roles/prompts/implementer.md:53-61` (item 4 within Work, 39-91; read only)\n- `docs/design.md:2836-2845` (guard-marker paragraph within Roles, 2336-3555; containing paragraph 2788-2931)\n- `landed-changed/S1039.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBaseOverlayGuardNoteNamesASliceOwnBugGuard` (`internal/engine/baseoverlay_test.go`, new), next to `TestBaseOverlayGuardNoteNamesANegativeOnlyTest` (2608-2621), built the same way (`overlaySourceHarness` with one marked `TestOwnBug`, then `overlayVetResult`): the one per-test line holds `guards against a bug only this slice's own new code could add`, and still holds `guards against over-skipping` and `asserts that something does not happen`. Fails now: the note names only the first two kinds.\n- The test constant `overlayGuardNote` (`internal/engine/baseoverlay_test.go:2594`) changes to the new note text (Implement step 2), so every existing test that compares a full `Test` line (`TestBaseOverlayMarksATestThatPassesOnBaseByDesign` and the others that use it) checks the new text."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestBaseOverlayGuardNoteNamesASliceOwnBugGuard` (Failing tests) and see it fail.\n\n2. `internal/engine/baseoverlay.go`: set `baseOverlayGuardNote` (original line 44) to `\"Passes on the base by design: it guards against over-skipping, asserts that something does not happen, or guards against a bug only this slice's own new code could add, so green with the file reverted is expected.\"` In the `baseOverlayGuardMarker` doc comment (original lines 37-42), after \"as a test that asserts that something does not happen\" (original line 39), add \"or as a guard against a bug only the slice's own new code could add\", and cite \"(S682, adj 732; S775, adj 801; S1039, adj 911)\". `baseOverlayGuardMarker` and `baseOverlayGuardIntro` do not change.\n\n3. `internal/engine/baseoverlay_test.go:2594`: set `overlayGuardNote` to the same text, and add S1039 to the comment above the constants.\n\n4. `docs/design.md:2836-2845`: add the third kind, a guard against a bug only the slice's own new code could add (S1039, adj 911), and replace the quoted note with the new text. Keep the line widths of the paragraph. The brief identifies adj 911 as decided; do not mark it proposed.\n\n5. Run `go test ./internal/engine`, then the Check commands. Write the changelog entry with `slicer changelog add S1039 --text 'The Base overlays guard note now also names a guard against a bug that only the new code of the slice could add, as the implementer prompt does.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a test marked with the passes-on-base marker gets a guard note on its Test line in the reviewer's Base overlays section that names all three kinds the implementer prompt names: a guard against over-skipping, a test that asserts that something does not happen, and a guard against a bug only the slice's own new code could add.\n- Acceptance: the marker, where ork reads it, the intro sentence and the test commands do not change, and design.md quotes the new note.\n\n- `go test -run \"TestBaseOverlayGuardNoteNamesASliceOwnBugGuard|TestBaseOverlayGuardNoteNamesANegativeOnlyTest|TestBaseOverlayMarksATestThatPassesOnBaseByDesign|TestBaseOverlayGuardMarkOnlyCountsOnATestFunction\" ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

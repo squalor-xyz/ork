@@ -1,0 +1,39 @@
+{
+  "id": "S1169",
+  "title": "When a slice cites the Python reference repo, list it as a read-only reference in the brief so the hook allows reads",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-191150-7a79d701, project slicer-go, item S45:\n\nWhen a slice cites the Python reference repo, list it as a read-only reference in the brief so the hook allows reads\n\nEvidence: Spec cites src/slicer/jsonio.py:91-131 and model.py, but Read/Grep on ../slicer were denied by the PreToolUse hook"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

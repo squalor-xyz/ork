@@ -1,0 +1,39 @@
+{
+  "id": "S1195",
+  "title": "Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-230642-93207765, project slicer-go, item S08:\n\nDo not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories\n\nEvidence: S08 round 1 denied Read/Grep/ork api on /home/jon/code/squalor-xyz/slicer/src/slicer/store.py; same denial as S06 (S1138, S1140)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

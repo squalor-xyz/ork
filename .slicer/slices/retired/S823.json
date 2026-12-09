@@ -1,0 +1,39 @@
+{
+  "id": "S823",
+  "title": "add a CLI render fixture for each new command group (here ork api outline and ork api sym) so the UI pass can render it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261201-070729-41d5a4fa, project ork, item S811:\n\nadd a CLI render fixture for each new command group (here ork api outline and ork api sym) so the UI pass can render it\n\nEvidence: the brief says \"internal/cli/api.go: none. No fixture prints this file's output\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

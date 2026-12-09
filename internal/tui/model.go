@@ -72,15 +72,16 @@ type snapshotMsg struct {
 
 // projectState is what the Model knows about one project.
 type projectState struct {
-	reg     registry.Project
-	loaded  bool
-	snap    source.Snapshot
-	open    int  // open adj records, from the last Open call that worked
-	held    int  // items held needs-owner, from the last Items call that worked
-	hasOpen bool // Open has had a good reading
-	hasHeld bool // Items has had a good reading
-	running bool
-	dirty   bool
+	reg          registry.Project
+	loaded       bool
+	snap         source.Snapshot
+	open         int  // open adj records, from the last Open call that worked
+	held         int  // items held needs-owner, from the last Items call that worked
+	hasOpen      bool // Open has had a good reading
+	hasHeld      bool // Items has had a good reading
+	running      bool
+	dirty        bool
+	dirtyRefresh bool // the coalesced follow-up must ask the daemon to refresh
 
 	ended         map[string]bool // final run ids seen in earlier good readings
 	hasEngineEnds bool
@@ -136,14 +137,17 @@ type Model struct {
 	daemonBuild string
 	removing    projectRemoval
 	welcome     welcomeState
-	cfg         Config
-	keys        keyMap
-	help        help.Model
-	projects    []*projectState
-	byName      map[string]*projectState
-	poller      *poll.Poller
-	active      int // runningEntry, needsEntry, or a registry index
-	view        int // the view in the bar: an index into views; 0 is the Overview
+
+	settings        *settingsState // the project settings pane (S251)
+	settingsRequest uint64
+	cfg             Config
+	keys            keyMap
+	help            help.Model
+	projects        []*projectState
+	byName          map[string]*projectState
+	poller          *poll.Poller
+	active          int // runningEntry, needsEntry, or a registry index
+	view            int // the view in the bar: an index into views; 0 is the Overview
 
 	questionsCursor int
 	allProjects     bool
@@ -155,17 +159,21 @@ type Model struct {
 	decisionScroll  int
 
 	roadmapCursor    int
+	roadmapLift      struct{ cursor, lines int }
 	slicerTuiRestore *slicerTuiSelection
 	itemPane         *itemPane
 	itemRequest      uint64
 	cursor           int // the Overview row under the cursor; drawn clamped to the rows there are
 	sidebarHidden    bool
+	mouse            bool // the mouse is captured: `M` toggles it, off at every launch (S66, adj 129)
 	filtering        bool
 	filter           string
 	focusing         bool
 	showHelp         bool
+	helpOffset       int
 	pageTop          pagerTop
 	expanded         map[string]bool // the Running runs the owner opened, by project and run id (S164)
+	staleOpen        bool            // the Running list shows the stale relay ledgers behind its `stale: N` line (S333)
 	width            int
 	height           int
 	treeFrame        int
@@ -185,6 +193,7 @@ type Model struct {
 	actionStatus     string
 	lastRefresh      time.Time
 	drawn            drawnRows // the body window of the last screen, for the page keys
+	hits             mouseHits // what the last screen drew for a left click to pick (S66)
 	listening        bool      // the daemon's notice feed is being listened to (S13)
 
 	roadmapFollow     *runAction
@@ -196,6 +205,9 @@ type Model struct {
 	matrixEdit        *matrixEditState // the form of the role matrix editor (S226)
 	matrixEditRequest uint64
 	closedRuns        map[uint64]closedMatrixRun // runs whose form esc closed while the run was out, by request
+
+	specDraft        *specDraftState // the draft view of the Roadmap item pane (S179)
+	specDraftRequest uint64
 
 	projectsReading  bool
 	projectsRevision uint64
@@ -235,7 +247,9 @@ func New(cfg Config) *Model {
 	if cfg.Bell == nil {
 		cfg.Bell = func() { fmt.Fprint(os.Stderr, "\a") }
 	}
-	m := &Model{active: needsEntry, cfg: cfg, keys: newKeyMap(), byName: map[string]*projectState{}}
+	// The TUI opens on Running (S333, adj 282, ui.start-screen). The sidebar order
+	// stays: Running, Needs you, then the projects.
+	m := &Model{active: runningEntry, cfg: cfg, keys: newKeyMap(), byName: map[string]*projectState{}}
 	m.help = help.Model{
 		ShortSeparator: "  ",
 		FullSeparator:  "    ",
@@ -326,6 +340,7 @@ func (m *Model) tick(now time.Time) tea.Cmd {
 		}
 	}
 	cmds = append(cmds, m.cfg.After(m.cfg.TickEvery))
+	cmds = append(cmds, m.pollSpecPermission())
 	return tea.Batch(cmds...)
 }
 
@@ -372,6 +387,7 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		return m, nil
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+		m.clampPaneOffset()
 	case frameMsg:
 		m.frameArmed = false
 		m.treeFrame = (m.treeFrame + 1) % 4
@@ -396,6 +412,14 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		return m, m.applyScanAdded(msg)
 	case slicerTuiDoneMsg:
 		m.slicerTuiRestore = msg.selection
+		if msg.selection != nil {
+			msg.selection.atReturn = m.roadmapCursor
+			msg.selection.skipOne = m.poller.InFlight(msg.project)
+		}
+		if ps := m.byName[msg.project]; ps != nil && m.poller.InFlight(msg.project) {
+			ps.dirty = true
+			ps.dirtyRefresh = true
+		}
 		m.actionStatus = ""
 		if msg.err != nil {
 			m.actionStatus = "slicer tui: " + msg.err.Error()
@@ -413,6 +437,7 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 			m.projects[m.active].reg.Name == msg.project {
 			pane.pending = false
 			pane.detail, pane.err = msg.detail, msg.err
+			m.clampPaneOffset()
 		}
 	case matrixMsg:
 		if pane := m.itemPane; pane != nil && m.matrixPaneOpen() && m.active >= 0 &&
@@ -420,9 +445,18 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 			m.projects[m.active].reg.Name == msg.project {
 			pane.pending, pane.reloading = false, false
 			pane.matrix, pane.err = msg.result, msg.err
+			m.clampPaneOffset()
 		}
 	case matrixEditMsg:
 		return m, m.applyMatrixEdit(msg)
+	case settingsMsg:
+		m.applySettings(msg)
+	case settingsSetupMsg:
+		return m, m.applySettingsSetup(msg)
+	case specDraftMsg:
+		m.applySpecDraft(msg)
+	case specApplyMsg:
+		return m, m.applySpecApply(msg)
 	case wavesMsg:
 		return m, m.applyWaves(msg)
 	case launchSpecMsg:
@@ -436,6 +470,8 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 			m.actionStatus = msg.item + ": " + actionError(msg.err)
 		}
 		return m, nil
+	case specPermissionMsg:
+		return m, m.applySpecPermission(msg)
 	case launchMsg:
 		return m, m.applyLaunch(msg)
 	case reportMsg:
@@ -476,7 +512,10 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 				}
 			}
 		}
-		if r, ok := m.actionRow(); ok && msg.action.run != "" && (r.engineID == msg.action.run || (msg.action.verb == "end" && r.ledgerID == msg.action.run)) && r.name == msg.action.project {
+		if msg.action.verb == "approve-wave" {
+			// The status names every run of the wave, not the selected row's.
+			m.actionStatus = msg.action.waveDoneText(msg.err)
+		} else if r, ok := m.actionRow(); ok && msg.action.run != "" && (r.engineID == msg.action.run || (msg.action.verb == "end" && r.ledgerID == msg.action.run)) && r.name == msg.action.project {
 			switch {
 			case msg.err != nil && msg.action.verb == "end" && isRefused(msg.err):
 				m.actionStatus = actionError(msg.err) // the refusal names the run and its state
@@ -546,6 +585,21 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		return m, tea.Batch(m.fetch(msg.project, false), m.listen())
 	case tea.KeyPressMsg:
 		return m, m.key(msg)
+	case tea.MouseClickMsg:
+		// Only the left button acts; the wheel and the other buttons do nothing (S66).
+		if mouse := msg.Mouse(); mouse.Button == tea.MouseLeft {
+			return m, m.click(mouse.X, mouse.Y)
+		}
+		return m, nil
+	case tea.MouseWheelMsg:
+		// The wheel scrolls only the help, one line a notch (S535).
+		switch msg.Mouse().Button {
+		case tea.MouseWheelDown:
+			m.wheelHelp(1)
+		case tea.MouseWheelUp:
+			m.wheelHelp(-1)
+		}
+		return m, nil
 	case tea.PasteMsg:
 		if m.removing.name != "" {
 			return m, nil
@@ -566,8 +620,8 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		if e := m.activeLineup(); e != nil {
 			if e.custom {
 				e.fields[e.focus].update(msg)
-			} else if e.row > len(lineupRoles) && e.row <= len(lineupRoles)+len(e.budgets) {
-				e.budgets[e.row-len(lineupRoles)-1].update(msg)
+			} else if e.row > len(e.roles) && e.row <= len(e.roles)+len(e.budgets) {
+				e.budgets[e.row-len(e.roles)-1].update(msg)
 			}
 			m.actionStatus = ""
 			return m, nil
@@ -606,7 +660,56 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 	return m, nil
 }
 
+// helpWindow is the help body's line count, its window height and the last
+// offset a window can start at, with helpOffset held inside that range.
+func (m *Model) helpWindow() (total, bodyH, last int) {
+	w, h, sideW := m.layoutSize()
+	bodyH = max(h-4, 1)
+	total = len(m.helpLines(max(w-sideW, 1), bodyH))
+	last = windowStart(total-1, total, bodyH)
+	m.helpOffset = min(max(m.helpOffset, 0), last)
+	return total, bodyH, last
+}
+
+// wheelHelp is one mouse-wheel notch over the help: one line, like up and down
+// (S535; owner 2026-11-25, ui.help-wheel-step). It acts only with mouse mode on
+// (adj 129).
+func (m *Model) wheelHelp(step int) {
+	if !m.mouse || !m.showHelp {
+		return
+	}
+	_, _, last := m.helpWindow()
+	m.helpOffset = min(max(m.helpOffset+step, 0), last)
+}
+
+func (m *Model) scrollHelp(msg tea.KeyPressMsg) {
+	total, bodyH, last := m.helpWindow()
+	hi, _, _ := span(total, m.helpOffset, bodyH)
+	step := 1
+	if key.Matches(msg, m.keys.PageDown) {
+		step = max(hi-m.helpOffset, 1)
+	}
+	if key.Matches(msg, m.keys.PageUp) {
+		// Size the preceding window, whose markers can differ from this one.
+		for from := 0; from < m.helpOffset; from++ {
+			if end, _, _ := span(total, from, bodyH); end >= m.helpOffset {
+				m.helpOffset = from
+				return
+			}
+		}
+		return
+	}
+	if key.Matches(msg, m.keys.RowPrev) {
+		step = -step
+	}
+	m.helpOffset = min(max(m.helpOffset+step, 0), last)
+}
+
 func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
+	if m.showHelp && key.Matches(msg, m.keys.RowNext, m.keys.RowPrev, m.keys.PageDown, m.keys.PageUp) {
+		m.scrollHelp(msg)
+		return nil
+	}
 	if m.reportOn() > 0 {
 		return m.paneKey(msg)
 	}
@@ -616,12 +719,21 @@ func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
 	if m.removing.name != "" {
 		return m.removeProjectKey(msg)
 	}
+	if m.settings != nil {
+		return m.settingsKey(msg)
+	}
 	if !m.projectTextEntry() && m.confirm == nil {
 		switch msg.String() {
 		case "+":
 			return m.welcomeKey(msg)
 		case "-":
 			return m.requestProjectRemoval()
+		}
+		// M turns mouse capture on and off wherever no text field or confirm bar
+		// owns the keys; it stays text in a field (S66, adj 129).
+		if key.Matches(msg, m.keys.Mouse) {
+			m.mouse = !m.mouse
+			return nil
 		}
 	}
 	if key.Matches(msg, m.keys.RowNext, m.keys.RowPrev, m.keys.Next, m.keys.Prev, m.keys.NextView, m.keys.PrevView, m.keys.Jump, m.keys.First, m.keys.Last, m.keys.PageDown, m.keys.PageUp, m.keys.NextGroup, m.keys.PrevGroup, m.keys.Filter, m.keys.Select, m.keys.Close) {
@@ -638,15 +750,30 @@ func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
 	}
 	if m.confirm != nil {
 		switch msg.String() {
+		case "up", "down":
+			if m.confirm.verb == "launch" && m.launch != nil {
+				// confirmLine is the window's top line: a screen sets how far
+				// it can go, so each press moves the view by one line (S449).
+				m.screen()
+				delta := 1
+				if msg.String() == "up" {
+					delta = -1
+				}
+				m.launch.confirmLine = max(0, min(m.launch.confirmLine+delta, m.launch.confirmMax))
+			}
 		case "e":
 			if m.confirm.verb == "launch" {
 				return m.openLaunchLineup()
+			}
+		case "s":
+			if m.confirm.verb == "launch" {
+				return m.toggleLaunchSplit()
 			}
 		case "ctrl+c":
 			return tea.Quit
 		case "y", "Y":
 			a := *m.confirm
-			if a.verb == "launch" && a.plan != nil && a.plan.CheckCommand == "" {
+			if a.noCheck() {
 				// The daemon would refuse (adj 191); the confirm shows the fix.
 				m.actionStatus = "Not started: no check command (see the fix above)"
 				return nil
@@ -700,6 +827,9 @@ func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
 	}
 	if m.matrixEdit != nil {
 		return m.matrixEditKey(msg)
+	}
+	if m.specDraft != nil {
+		return m.specDraftKey(msg)
 	}
 	if m.compose != nil {
 		return m.composeKey(msg)
@@ -777,9 +907,6 @@ func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
 		// the lineup and the text fields. The status says what switches projects.
 		m.actionStatus = "[ and ] switch projects"
 		return nil
-	case m.showHelp && key.Matches(msg, m.keys.RowNext, m.keys.RowPrev):
-		// The cursor is hidden under the help: the line keys leave it where it is.
-		return nil
 	case m.roadmapPaneOpen() && !m.showHelp && key.Matches(msg, m.keys.RowNext, m.keys.RowPrev, m.keys.PageDown, m.keys.PageUp, m.keys.First, m.keys.Last):
 		m.scrollRoadmapPane(msg)
 	case key.Matches(msg, m.keys.ScrollDown, m.keys.ScrollUp):
@@ -851,10 +978,16 @@ func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
 		return m.openLaunch()
 	case key.Matches(msg, m.keys.Matrix):
 		return m.openMatrix()
+	case key.Matches(msg, m.keys.Settings):
+		return m.openSettings()
+	case key.Matches(msg, m.keys.SpecDraft):
+		return m.openSpecDraft()
 	case key.Matches(msg, m.keys.Cleanup):
 		return m.requestAction("cleanup")
 	case key.Matches(msg, m.keys.Approve):
 		return m.requestAction("approve")
+	case key.Matches(msg, m.keys.ApproveWave):
+		return m.requestAction("approve-wave")
 	case key.Matches(msg, m.keys.Stop):
 		return m.requestAction("stop")
 	case key.Matches(msg, m.keys.Retry):
@@ -867,6 +1000,9 @@ func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
 		return tea.Quit
 	case key.Matches(msg, m.keys.Help):
 		m.showHelp = !m.showHelp
+		if m.showHelp {
+			m.helpOffset = 0
+		}
 	case key.Matches(msg, m.keys.Close):
 		m.actionStatus = ""
 		m.itemPane = nil
@@ -906,6 +1042,10 @@ func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
 		if m.view == roadmapView {
 			if m.itemPane == nil {
 				n := len(m.roadmapItems())
+				if m.launch == nil && n > 0 && clampCursor(m.roadmapCursor, n) == 0 {
+					m.liftRoadmap(1)
+					return nil
+				}
 				m.roadmapCursor = clampCursor(clampCursor(m.roadmapCursor, n)-1, n)
 			}
 		} else {
@@ -919,6 +1059,10 @@ func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
 			return m.openItem()
 		}
 		if r, ok := m.selectedRow(); ok {
+			if r.staleN > 0 && !m.showHelp {
+				m.staleOpen = !m.staleOpen // the `stale: N` line of the Running entry (S333)
+				return nil
+			}
 			if (r.engineID != "" || r.ledgerID != "") && !m.showHelp {
 				return m.openPane(r)
 			}
@@ -1032,7 +1176,8 @@ func (m *Model) scrollHalf(back bool) {
 }
 
 // moveRows handles the first, last, page and group keys. They move the row
-// cursor of the view. With a decision open on Questions or Decisions the page
+// cursor of the view. On the first Roadmap row, first and page-up reveal the
+// Goals above it. With a decision open on Questions or Decisions the page
 // keys scroll it, and the others do nothing. With the help open they do
 // nothing: the cursor is hidden under it.
 func (m *Model) moveRows(msg tea.KeyPressMsg) {
@@ -1056,6 +1201,25 @@ func (m *Model) moveRows(msg tea.KeyPressMsg) {
 	if at < 0 {
 		return
 	}
+	if m.view == roadmapView && m.itemPane == nil && m.launch == nil && at == 0 {
+		m.screen()
+		d := m.drawn
+		switch {
+		case key.Matches(msg, m.keys.PageUp):
+			// Size the preceding window with its own scroll markers.
+			for from := 0; from < d.lo; from++ {
+				if end, _, _ := span(d.total, from, d.n); end >= d.lo {
+					m.liftRoadmap(d.lo - from)
+					break
+				}
+			}
+			return
+		case key.Matches(msg, m.keys.First):
+			m.liftRoadmap(d.lo)
+			return
+		}
+	}
+	m.roadmapLift = struct{ cursor, lines int }{}
 	next := at
 	switch {
 	case key.Matches(msg, m.keys.First):
@@ -1084,6 +1248,13 @@ func (m *Model) moveRows(msg tea.KeyPressMsg) {
 		m.actionStatus = ""
 	}
 	*cur = next
+}
+
+// liftRoadmap reveals body lines above the first row without moving its cursor.
+func (m *Model) liftRoadmap(step int) {
+	m.screen()
+	m.roadmapLift.cursor = 0
+	m.roadmapLift.lines += min(step, m.drawn.lo)
 }
 
 // pagerTop holds the window of a page down: the body line it starts at, kept
@@ -1142,12 +1313,14 @@ func (m *Model) switchTo(i int) tea.Cmd {
 	m.dropLaunch()
 	m.compose = nil
 	m.matrixEdit = nil
+	m.specDraft = nil
 	m.pane = nil
 	m.active = i
 	if !m.viewShown(m.view) {
 		m.view = 0 // the Running entry has no Waves, Roadmap or Decisions (S262)
 	}
 	m.roadmapCursor = 0
+	m.roadmapLift = struct{ cursor, lines int }{}
 	m.decisionsCursor = 0
 	m.questionsCursor = 0
 	m.decisionPane = nil
@@ -1203,11 +1376,14 @@ func (m *Model) apply(msg snapshotMsg) tea.Cmd {
 		}
 		linked := map[string]bool{}
 		engineActive := false
+		// A failed run-store read lists what it could, and that is not the whole
+		// list: it rings nothing, records no id and takes no baseline (adj 703).
+		engineRead := msg.snap.EngineRunsError == ""
 		for _, r := range msg.snap.EngineRuns {
 			if r.RelayRun != "" {
 				linked[r.RelayRun] = true
 			}
-			if !r.Unavailable && runrec.IsFinal(r.State) {
+			if engineRead && !r.Unavailable && runrec.IsFinal(r.State) {
 				id := "engine:" + r.ID
 				endedRose = endedRose || (ps.hasEngineEnds && !ps.ended[id])
 				ps.ended[id] = true
@@ -1216,7 +1392,7 @@ func (m *Model) apply(msg snapshotMsg) tea.Cmd {
 				engineActive = true
 			}
 		}
-		ps.hasEngineEnds = true
+		ps.hasEngineEnds = ps.hasEngineEnds || engineRead
 		if msg.snap.BoardRuns.Err == nil {
 			for _, r := range msg.snap.BoardRuns.Value {
 				if r.State == "ended" && !linked[r.ID] {
@@ -1265,7 +1441,9 @@ func (m *Model) apply(msg snapshotMsg) tea.Cmd {
 	}
 	if ps.dirty {
 		ps.dirty = false
-		cmds = append(cmds, m.fetch(msg.name, false))
+		refresh := ps.dirtyRefresh
+		ps.dirtyRefresh = false
+		cmds = append(cmds, m.fetch(msg.name, refresh))
 	}
 	if (rose || endedRose) && ps.reg.BellOn() {
 		bell := m.cfg.Bell
@@ -1357,20 +1535,102 @@ func (m *Model) moveView(delta int) tea.Cmd {
 	for step := 1; step < n; step++ {
 		i := ((m.view+delta*step)%n + n) % n
 		if m.viewShown(i) {
-			if m.launch != nil && m.launch.stage != launchStarting {
-				m.actionStatus = ""
+			return m.showView(i)
+		}
+	}
+	return nil
+}
+
+// showView selects view i, which the entry shows: what tab does, and what a
+// click on the view's tab does (S66).
+func (m *Model) showView(i int) tea.Cmd {
+	if m.launch != nil && m.launch.stage != launchStarting {
+		m.actionStatus = ""
+	}
+	m.dropLaunch()
+	m.compose = nil
+	m.matrixEdit = nil
+	m.specDraft = nil
+	m.view = i
+	m.roadmapCursor = 0
+	m.roadmapLift = struct{ cursor, lines int }{}
+	m.decisionsCursor = 0
+	m.questionsCursor = 0
+	m.pane = nil
+	m.decisionPane = nil
+	m.itemPane = nil
+	return m.openWaves()
+}
+
+// mouseReady reports whether a click may act: the keys of the main screen are
+// in charge, as they are not while a confirm bar, the help, a pane, a text field
+// or a sitting holds them (ui.confirm, adj 98). The key switch reads the same
+// states in the same order.
+func (m *Model) mouseReady() bool {
+	if !m.mouse || m.showHelp || m.confirm != nil || m.removing.name != "" || m.settings != nil || m.reportOn() > 0 || m.pane != nil {
+		return false
+	}
+	if m.welcome.editing || m.welcome.pending || m.welcome.confirm != "" || m.registeredProjectCount() == 0 {
+		return false
+	}
+	if m.projectTextEntry() || m.specDraft != nil {
+		return false
+	}
+	if w := m.waves; w != nil {
+		if w.lineup != nil || w.sitting != nil || (m.view == wavesView && (w.pane != nil || w.naming != nil || w.list != nil)) {
+			return false
+		}
+	}
+	return true
+}
+
+// click is a left click at screen cell (x, y), with the effect of the key that
+// does the same (S66): a view tab is tab, a sidebar entry its number key or ],
+// and a row of the Overview, the Running entry or the Roadmap is the cursor
+// moved to it. A click on anything else does nothing.
+func (m *Model) click(x, y int) tea.Cmd {
+	if !m.mouseReady() {
+		return nil
+	}
+	m.screen() // the cells of the screen as it is now
+	h := m.hits
+	navigate := func() {
+		m.jumpRun = ""
+		m.roadmapFollow = nil
+		m.roadmapNavigation++
+	}
+	switch {
+	case y == 0:
+		for _, t := range h.tabs {
+			if x >= t.x0 && x < t.x1 && t.view != m.view {
+				navigate()
+				return m.showView(t.view)
 			}
-			m.dropLaunch()
-			m.compose = nil
-			m.matrixEdit = nil
-			m.view = i
-			m.roadmapCursor = 0
-			m.decisionsCursor = 0
-			m.questionsCursor = 0
-			m.pane = nil
-			m.decisionPane = nil
-			m.itemPane = nil
-			return m.openWaves()
+		}
+	case x < h.sideW:
+		for _, s := range h.side {
+			if s.y == y {
+				navigate()
+				return m.switchTo(s.entry)
+			}
+		}
+	default:
+		if w, _, _ := m.termSize(); x >= w || (m.view != 0 && m.view != roadmapView) {
+			return nil
+		}
+		cur, n := m.rowCursor()
+		if cur == nil || n != h.rowCount {
+			return nil
+		}
+		for _, r := range h.rows {
+			if y >= r.y0 && y <= r.y1 {
+				navigate()
+				if cur == &m.cursor && r.row != clampCursor(*cur, n) {
+					m.actionStatus = ""
+				}
+				*cur = r.row
+				return nil
+			}
 		}
 	}
 	return nil
@@ -1392,17 +1652,23 @@ type runAction struct {
 	check                    int    // check: the one-based human check
 	state                    string // check: ticked, later or "" for open
 	adj                      bool
+	noAdj                    bool // answer: ctrl+a turned adj filing off for this pane (S355)
 	by                       string
 	cleanupCommand           string
 	worktreeGone             bool // cleanup: the daemon skips git worktree remove, so the confirm omits it (S153)
 	items                    []daemon.RunParams
-	held                     []string // wave: ticked items left out because they wait on spec questions
+	held                     []string // wave: notes for ticked items left out of the launch
 	lineup                   map[string][]runrec.LineupEntry
 	budgets                  *registry.Budgets
 	plan                     *daemon.RunPlan
 	wellSpecified, split     bool
-	push                     bool   // approve: the project's push setting is on
-	outcome                  string // approve: "committed", "landed", "fix round", or ""
+	push                     bool                      // approve: the project's push setting is on
+	outcome                  string                    // approve: "committed", "landed", "fix round", or ""
+	rebuild                  bool                      // landed self-host run: the refreshed build is behind main
+	wave                     string                    // approve-wave: the wave id (S222, *proposed*)
+	waveItems                []string                  // approve-wave: the waiting runs' items in start order
+	waveCommit               []bool                    // approve-wave: for each waiting run, whether it stops after its commit (committed, not landed)
+	waveResult               *daemon.WaveApproveResult // approve-wave: what the call did
 }
 
 // cleanupCommand is the git commands of the cleanup key that will run, one per
@@ -1464,6 +1730,9 @@ func (a runAction) command() string {
 	if a.verb == "cleanup" {
 		return a.cleanupCommand
 	}
+	if a.verb == "approve-wave" {
+		return "ork approve " + a.wave
+	}
 	if a.verb == "wave" {
 		cmd := "ork wave start " + a.project
 		for _, p := range a.items {
@@ -1498,26 +1767,29 @@ func (a runAction) command() string {
 	return cmd
 }
 
+func (a runAction) noCheck() bool {
+	return (a.verb == "launch" || a.verb == "wave") && a.plan != nil && a.plan.CheckCommand == ""
+}
+
 // prompt keeps the cleanup and approve questions separate from the command.
 func (a runAction) prompt() string {
 	if a.verb == "cleanup" {
 		return a.command() + "\n" + a.cleanupQuestion()
 	}
-	if a.verb == "approve" || a.verb == "file" || a.verb == "end" || a.verb == "decide" || a.verb == "relay-answer" {
+	if a.verb == "approve" || a.verb == "approve-wave" || a.verb == "file" || a.verb == "end" || a.verb == "decide" || a.verb == "relay-answer" {
 		return a.promptWidth(0)
 	}
-	if a.verb == "launch" && a.plan != nil && a.plan.CheckCommand == "" {
+	if a.noCheck() {
 		// The daemon would refuse the start (adj 191): offer no y.
+		if a.verb == "wave" {
+			return "ork wave start: refused (n or esc closes)"
+		}
 		return a.command() + ": refused (n or esc closes)"
 	}
 	prompt := a.command() + "? [y/N] (Enter is No)"
 	if len(a.held) > 0 {
-		verb := "waits"
-		if len(a.held) > 1 {
-			verb = "wait"
-		}
 		// Outside the command: ork does not run it with these items.
-		prompt += "  " + strings.Join(a.held, ", ") + " " + verb + " on spec questions"
+		prompt += "  " + strings.Join(a.held, "; ")
 	}
 	return prompt
 }
@@ -1571,6 +1843,23 @@ func (a runAction) promptWidth(w int) string {
 			return a.command() + "\n" + question + "\n" + keys
 		}
 		return a.command() + "\n" + question + " " + keys
+	}
+	if a.verb == "approve-wave" {
+		// The command, what each approval does (S119, adj 162, adj 152) and where
+		// the call stops, then the question naming the runs in start order. The
+		// keys stay whole, as for one run.
+		note, question := a.waveQuestion()
+		const keys = "[y/N] (Enter is No)"
+		lines := []string{a.command()}
+		if w > 0 {
+			lines = append(lines, wrapText(note, w)...)
+		} else {
+			lines = append(lines, note)
+		}
+		if w > 0 && lipgloss.Width(question+" "+keys) > w {
+			return strings.Join(append(append(lines, wrapText(question, w)...), keys), "\n")
+		}
+		return strings.Join(append(lines, question+" "+keys), "\n")
 	}
 	if a.verb != "approve" {
 		return a.prompt()
@@ -1661,6 +1950,15 @@ func (m *Model) actionRefusal(verb string, r ovRow, ok bool) (status string, ref
 	if verb == "stop" && r.state == "stopped" {
 		return "run is already stopped; clear with: ork dismiss " + r.engineID, true
 	}
+	if verb == "approve" {
+		// A wave approval in flight is about to approve this run too (S222).
+		if why := m.waveCallPending(r); why != "" {
+			return why, true
+		}
+	}
+	if verb == "approve-wave" {
+		return m.waveApproveRefusal(r)
+	}
 	if verb == "approve" && r.state != "awaiting-approval" {
 		return "approve needs " + stateWord("awaiting-approval") + "; run is " + stateWord(r.state), true
 	}
@@ -1670,8 +1968,10 @@ func (m *Model) actionRefusal(verb string, r ovRow, ok bool) (status string, ref
 		}
 	}
 	if r.resumeWaiting && (verb == "retry" || verb == "answer") {
-		// The owner has acted; the run starts when a slot frees (S274).
-		return "resume already waits for a slot; ork stop " + r.engineID + " cancels it", true
+		// The owner has acted; the run starts when a slot frees (S274). The text
+		// names the key and not "ork stop RUN", so it fits one line at 80 columns
+		// whatever the run id (S449; owner, 2026-11-20).
+		return "resume queued; x stops it", true
 	}
 	if verb == "retry" {
 		if r.state != "paused" {
@@ -1681,7 +1981,7 @@ func (m *Model) actionRefusal(verb string, r ovRow, ok bool) (status string, ref
 			return "answer with: ork answer " + r.engineID + " TEXT", true
 		}
 	}
-	if verb == "answer" && (m.pane == nil || m.pane.finding == 0) && (r.state != "paused" || r.pending != "question") {
+	if verb == "answer" && (m.pane == nil || m.pane.finding == 0) && r.pending != "permission" && (r.state != "paused" || r.pending != "question") {
 		return "", true
 	}
 	return "", false
@@ -1719,10 +2019,15 @@ func (m *Model) requestAction(verb string) tea.Cmd {
 			a.findingTitle = f.Title
 		}
 		_, reason := m.paneAdjKey()
-		a.adj = m.pane.adj && reason == ""
-		if a.adj || a.finding > 0 {
-			a.by = os.Getenv("ADJ_DECIDED_BY")
+		// A run question asks the daemon for no filing flag: it files by default
+		// when an owner is known, and ctrl+a sends no_adj (S355, adj 524, adj 525).
+		// A finding answer still asks for its filing.
+		if a.finding > 0 {
+			a.adj = m.pane.findingAdj && reason == ""
+		} else {
+			a.noAdj = !m.pane.adj && reason == ""
 		}
+		a.by = os.Getenv("ADJ_DECIDED_BY")
 	}
 	if verb == "approve" {
 		// The prompt and the status line name the slice the approval lands.
@@ -1732,6 +2037,11 @@ func (m *Model) requestAction(verb string) tea.Cmd {
 				a.item, a.stopAfter = run.Item, run.StopAfter
 			}
 		}
+	}
+	if verb == "approve-wave" {
+		// The call approves and lands several runs: it always asks first, in the
+		// pane as on a row, and names the runs in start order (S222).
+		m.fillWave(&a, r)
 	}
 	if verb == "approve" && m.pane == nil {
 		// On an Overview row approval asks first: it lands the slice and
@@ -1759,6 +2069,11 @@ func (m *Model) callAction(a runAction) tea.Cmd {
 		return m.startLaunch(a)
 	}
 	live := m.cfg.Live
+	src := m.cfg.Source
+	project := registry.Project{Name: a.project}
+	if p := m.byName[a.project]; p != nil {
+		project = p.reg
+	}
 	if m.actionFlights == nil {
 		m.actionFlights = make(map[string][]runAction)
 	}
@@ -1773,6 +2088,7 @@ func (m *Model) callAction(a runAction) tea.Cmd {
 		m.pane.answerState, m.pane.answerNotice = "", ""
 		m.pane.answerStatus = m.actionStatus
 		m.pane.answerWait, m.pane.answerKey = m.paneRunQuestion()
+		m.pane.answerPermission = m.panePermission()
 		m.refreshAnswerStatus()
 	}
 	return func() tea.Msg {
@@ -1798,8 +2114,24 @@ func (m *Model) callAction(a runAction) tea.Cmd {
 				var rec runrec.Record
 				rec, err = ap.ApproveRecord(context.Background(), a.run)
 				a.outcome = approveOutcome(rec)
+				if err == nil && a.outcome == "landed" && src != nil {
+					// Landing moved main. The pre-approval snapshot may still
+					// say the daemon is current, so read the post-landing build.
+					snap := src.Snapshot(context.Background(), project)
+					// A project that rebuilds its own daemon (adj 464, adj 469) needs no
+					// manual restart hint.
+					a.rebuild = snap.SelfHost && snap.BehindMain && snap.Project.BuildCommand != "" && !snap.Project.AutoRebuild
+				}
 			} else {
 				err = live.Approve(context.Background(), a.run)
+			}
+		case "approve-wave":
+			if wa, ok := live.(waveApprover); ok {
+				var result daemon.WaveApproveResult
+				result, err = wa.WaveApprove(context.Background(), a.wave)
+				a.waveResult = &result
+			} else {
+				err = errors.New("this daemon connection cannot approve a wave")
 			}
 		case "end":
 			err = endLedger(live, a)
@@ -1828,7 +2160,7 @@ func (m *Model) callAction(a runAction) tea.Cmd {
 				err = errors.New("this daemon connection cannot file slices")
 			}
 		case "answer":
-			message, err = live.AnswerAction(context.Background(), daemon.RunAction{Run: a.run, Text: a.text, Adj: a.adj, By: a.by, Finding: a.finding})
+			message, err = live.AnswerAction(context.Background(), daemon.RunAction{Run: a.run, Text: a.text, Adj: a.adj, NoAdj: a.noAdj, By: a.by, Finding: a.finding})
 		}
 		return actionMsg{action: a, err: err, message: message}
 	}
@@ -1838,6 +2170,14 @@ func (m *Model) callAction(a runAction) tea.Cmd {
 func isRefused(err error) bool {
 	var wire *ipc.Error
 	return errors.As(err, &wire) && wire.Code == daemon.CodeRefused
+}
+
+func viewerError(err error) string {
+	var wire *ipc.Error
+	if errors.As(err, &wire) && wire.Code == daemon.CodeNotFound {
+		return wire.Message
+	}
+	return actionError(err)
 }
 
 func actionError(err error) string {

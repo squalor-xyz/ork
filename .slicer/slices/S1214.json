@@ -1,0 +1,39 @@
+{
+  "id": "S1214",
+  "title": "when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261204-232823-50699615, project slicer-go, item S09:\n\nwhen a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up\n\nEvidence: ids.py starting_number and high_water have no Go counterpart, and the explicit-id path of allocate behaves differently"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

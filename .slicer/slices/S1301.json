@@ -1,0 +1,39 @@
+{
+  "id": "S1301",
+  "title": "add the gate's temp directory to the session's working directories so overlay probes can be written there",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261205-102100-a4b8e2dd, project ork, item S965:\n\nadd the gate's temp directory to the session's working directories so overlay probes can be written there\n\nEvidence: cp and Write into /home/jon/.local/state/ork/t/8811d297d62af830/1fd4844bd6cc1a2e were both denied as outside the working directories (S966 tracks this)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

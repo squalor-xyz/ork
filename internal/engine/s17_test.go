@@ -59,7 +59,7 @@ func TestS17AwaitingApprovalIgnoresStaleRole(t *testing.T) {
 func TestS17AnswerSurvivesCrashDuringResumedRound(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
-		if n == 0 {
+		if n < 2 {
 			return Result{Exit: ExitOK, Session: "s", Report: withQuestion(implReport)}, nil
 		}
 		return Result{}, nil
@@ -108,7 +108,7 @@ func TestS17SetupRetryReusesMatchingWorktree(t *testing.T) {
 func TestS17EachAttemptKeepsItsOwnReport(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
-		if n == 0 {
+		if n < 2 {
 			return Result{Exit: ExitOK, Report: withQuestion(implReport)}, nil
 		}
 		return Result{}, nil
@@ -118,7 +118,7 @@ func TestS17EachAttemptKeepsItsOwnReport(t *testing.T) {
 	if err := e.Answer(context.Background(), "8"); err != nil {
 		t.Fatal(err)
 	}
-	second := h.runner.requests()[1].ReportPath
+	second := h.runner.requests()[2].ReportPath
 	if first == second {
 		t.Fatal("resumed attempt reused report path")
 	}

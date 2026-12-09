@@ -1,0 +1,39 @@
+{
+  "id": "S961",
+  "title": "Decode only the run-derived rows into `reportRunRow`, not every report row",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261203-131531-719a691e for S915 (discovered from S915):\n\nDecode only the run-derived rows into `reportRunRow`, not every report row\n`renderPage` (`internal/relayreport/report.go:273-276`) decodes every row into `reportRunRow` by case-insensitive field name. A future row kind with a key such as `runs`, `rounds` or `state` of a different JSON type, for example S916's model rows, would make `json.Unmarshal` fail and break the whole page. A fix is to filter on `kind` before decoding.\nImportance: 2\nUrgency: 1\nEffort: 1\n\nAlso reported by the gate in round 2.\n\nSpec check 2026-12-04: `renderPage` (`internal/relayreport/report.go`) marshals the whole report and unmarshals every row into `reportRunRow`. Its fields are typed (`Runs`, `Rounds` and `Exits` are int; `State`, `Paths` and `Vendors` are string), so any row of another kind whose same-named key has another JSON type makes `json.Unmarshal` fail and the page does not render. `liveView` in the same file already picks its rows by `kind` before it decodes them; this slice gives the run-derived rows the same filter. No row today has a clashing key, so the fix guards S916's model rows and any later row kind.\n\nDesign choice (no adj record): A (recommended, specced here): decode only rows whose `kind` is `left`, `outage`, `trial`, `outage_axis` or `fallback`, the five kinds the switch reads. B: decode each row on its own and skip a row that fails; that hides a real decode bug in a run row. A matches `liveView`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/report.go:215-233` (`reportRunRow`; read only)\n- `internal/relayreport/report.go:263-283` (`liveView`, the kind filter to copy)\n- `internal/relayreport/report.go:339-390` (`renderPage`, the `typed` decode and the switch on `row.Kind`)\n- `internal/relayreport/runrows_test.go:26-28` (`runReport`; reuse)\n- `internal/relayreport/report_test.go:55-76` (`TestReportHTMLShowsRunSections`; must still pass)\n- `internal/relayreport/rowkinds_test.go` (new)\n- `landed-changed/S961.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestReportHTMLSkipsOtherRowKinds` (`internal/relayreport/rowkinds_test.go`, new): build `r := runReport([]slicercli.Item{reportItem(\"S1\", \"open\", \"v1.2\")}, nil)`, append the row `map[string]any{\"kind\": \"model\", \"key\": \"model:x\", \"runs\": \"three\", \"rounds\": \"two\", \"state\": 7, \"paths\": 1}` to `r.Rows`, and call `renderReportHTML(r)`. It returns no error, and the page still holds `Title S1` (the left row).\n  Fails now: `json.Unmarshal` rejects the string `runs` for the int field, so `renderReportHTML` returns an error.\n- Existing `TestReportHTMLShowsRunSections` and the other tests in `internal/relayreport` keep passing unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the test (Failing tests); see it fail.\n\n2. `internal/relayreport/report.go`, `renderPage`: before the `typed` decode, collect into `picked []map[string]any` only the rows of `r.Rows` whose `row[\"kind\"]` is `left`, `outage`, `trial`, `outage_axis` or `fallback`, the way `liveView` does. Marshal `picked` (not the whole report) and unmarshal it into `[]reportRunRow`; range over that slice in the existing switch. Keep the `data` marshal of the whole report: the page still embeds it as JSON. Add a comment naming S961. No other change.\n\n3. Run the Check commands. Write the changelog entry with `slicer changelog add S961 --text 'The report page decodes only the run rows it shows, so a new row kind with a different field type cannot break the page.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a report row of an unknown kind whose runs, rounds, state or paths value has another JSON type no longer stops the page from rendering.\n- Acceptance: the left, outage, trial, outage_axis and fallback rows render as before; the embedded report JSON still holds every row.\n\n- `go test -run TestReportHTMLSkipsOtherRowKinds ./internal/relayreport`\n- `go test ./internal/relayreport`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S771",
+  "title": "resolve a relative -renders path in a Check line against the worktree root, or skip render output when scanning for out-of-scope files and adj keys",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261130-135710-7e83a633, project ork, item S756:\n\nresolve a relative -renders path in a Check line against the worktree root, or skip render output when scanning for out-of-scope files and adj keys\n\nEvidence: Check row 6 wrote internal/cli/.scratch/s756-renders/spec-draft.txt, which then showed up under Out of scope files and Decision keys not found"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

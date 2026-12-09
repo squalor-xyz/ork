@@ -1,0 +1,39 @@
+{
+  "id": "S997",
+  "title": "run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261203-181030-018c124d, project slicer, item s473:\n\nrun the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised\n\nEvidence: the round check printed \"warnings\": [] while slice s473 step 7 expects a new warning for each open stub"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

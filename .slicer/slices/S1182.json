@@ -1,0 +1,39 @@
+{
+  "id": "S1182",
+  "title": "when the brief lists \"Files changed after the spec\", also flag Files line anchors whose cited symbol moved in those commits, so stale ranges show up without a manual read",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of s476, project slicer, item s476:\n\nwhen the brief lists \"Files changed after the spec\", also flag Files line anchors whose cited symbol moved in those commits, so stale ranges show up without a manual read\n\nEvidence: fcec979b shifted the `add` subparser from cli_parser.py:534-554 to 544-564; s476's Files still cites 534-554"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

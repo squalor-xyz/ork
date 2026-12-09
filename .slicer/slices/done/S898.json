@@ -1,0 +1,39 @@
+{
+  "id": "S898",
+  "title": "in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261203-031831-4aad6f85, project ork, item S891:\n\nin Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen\n\nEvidence: Files resolution for S891 gave docs/design.md 2589-2594 as \"h2 Roles 2265-3353\", but the S867 paragraph named by Implement step 4 was at 2596-2601 and 2589-2594 is the S850 paragraph"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/codemap/codemap.go:82-93` (`filesLine` comment)\n- `internal/codemap/codemap.go:216-297` (`resolvePath`)\n- `internal/codemap/codemap.go:1031-1079` (`mdItems`)\n- `internal/codemap/codemap.go:1081-1106` (`fenceMark`)\n- `internal/codemap/codemap.go:1108-1135` (`atx`)\n- `internal/codemap/codemap_test.go:442-456` (`checkResolvedFiles`)\n- `internal/codemap/codemap_test.go:617-637` (`TestResolveFilesTightestHeading`)\n- `docs/design.md:3133-3142`\n- `docs/guide.md:1499-1508`\n- `landed-changed/S898.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All new tests go in `internal/codemap/codemap_test.go`. They share a Markdown fixture built in the test: line 1 `# Big`, line 2 blank, then 12 paragraphs of 3 lines each separated by one blank line (paragraph k starts on line 3 + 4*(k-1) and its first line is `Para K first line.`), so the h1 `Big` section is 1-49 lines long (49 lines in all).\n\n- `TestResolveFilesMarkdownParagraph`: the bullet `big.md:23-25` (paragraph 6 is 23-25) gives `\"S1\\nbig.md  49 lines\\n  23-25  h1  Big  1-49\\n  23-25  paragraph  23-25  Para 6 first line.\\n\"`. The second anchor is `{Start: 23, End: 25, Note: \"paragraph\", Name: \"Para 6 first line.\", SymbolStart: 23, SymbolEnd: 25}`. Fails now: only the h1 line.\n- `TestResolveFilesMarkdownParagraphNearestStart`: `big.md:22-25` (starts on the blank line 22 before paragraph 6) gives the paragraph line `  22-25  paragraph  23-25  Para 6 first line.`. `big.md:20` gives `  20-20  paragraph  19-21  Para 5 first line.`. `big.md:21-22` is a tie (paragraph 5 starts on 19 and paragraph 6 on 23, both 2 lines from 21): the start at or after the anchor wins, so it gives `  21-22  paragraph  23-25  Para 6 first line.`.\n- `TestResolveFilesMarkdownParagraphLongFirstLine`: a paragraph whose first line is 100 characters prints its first 60 characters followed by `...`; leading spaces of an indented list paragraph are trimmed.\n- `TestResolveFilesMarkdownParagraphSkipsFences`: a fenced block with a blank line inside counts as one paragraph that starts on its opening fence line; a heading line is a paragraph of its own.\n- `TestResolveFilesMarkdownSmallSectionNoParagraph`: when the containing section is under 30 lines, or not more than 3 times the cited range, no paragraph line is printed. Existing `TestResolveFilesTightestHeading` (sections of 4 and 6 lines) stays green unchanged, as do the Go tests (Go files never get a paragraph line)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests named under Failing tests first and see the new ones fail.\n\n2. In `internal/codemap/codemap.go`, add near `mdItems` (`internal/codemap/codemap.go:962-1010`):\n   - `const paragraphSectionMin = 30` and `const paragraphSectionRatio = 3`, commented with S898.\n   - `type mdBlock struct{ start, end int; first string }` and `func mdBlocks(lines []string, from, to int) []mdBlock`: scans lines `from` to `to` (1-based, inclusive). A blank line (only spaces or tabs) ends a block. A line that `atx` accepts is a block of its own. A fence opened by `fenceMark` runs to its closing fence (same rules as `mdItems`), blank lines included, and is part of the block it starts or continues. `first` is the block's first line with leading spaces and tabs trimmed.\n   - `func nearestBlock(blocks []mdBlock, start int) (mdBlock, bool)`: the block whose start is closest to `start`; on a tie the block whose start is at or after `start`.\n   - `func blockText(s string) string`: `s` cut to its first 60 runes plus `...` when it is longer.\n\n3. In `resolvePath` (`internal/codemap/codemap.go:253-259`), after the containing item's line and anchorDoc, when the file is `.md` and the item's line count `it.End-it.Start+1` is at least `paragraphSectionMin` and greater than `paragraphSectionRatio` times the range's line count `a.end-a.start+1`, take `nearestBlock(mdBlocks(splitLines(string(src)), it.Start, it.End), a.start)`. When found, append `fmt.Sprintf(\"  %d-%d  paragraph  %d-%d  %s\", a.start, a.end, b.start, b.end, blockText(b.first))` and `anchorDoc{Start: a.start, End: a.end, Note: \"paragraph\", Name: blockText(b.first), SymbolStart: b.start, SymbolEnd: b.end}`. The moved and overlaps branches are unchanged. The 150-line cap in `capFiles` stays as is.\n\n4. Update the comment above `filesLine` (`internal/codemap/codemap.go:82-86`) to say a Markdown range inside a much larger section also gets the paragraph that starts nearest it (S898).\n\n5. `docs/design.md` (after the S885 paragraph, 3097-3100) and `docs/guide.md` (after the S885 paragraph, 1494-1497): add one paragraph each, starting `*Proposed (S898):*`, that says: when a Markdown range sits in a heading section at least 30 lines long and more than three times the range, Files resolution also prints the paragraph (a blank-line separated block) that starts nearest the range's first line, with its range and its first line cut to 60 characters, so a stale paragraph anchor shows.\n\n6. Run `go test ./internal/codemap`.\n\n7. Write the changelog entry with `slicer changelog add S898 --text 'Files resolution prints the paragraph nearest a Markdown range that sits in a much larger section, so a stale paragraph anchor shows.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a Markdown Files range inside a heading section at least 30 lines long and more than three times the range also prints the paragraph that starts nearest the range, with its range and first line; smaller sections and Go files print exactly as before.\n\n- `go test ./internal/codemap -run \"TestResolveFilesMarkdownParagraph|TestResolveFilesMarkdownParagraphNearestStart|TestResolveFilesMarkdownParagraphLongFirstLine\"`\n- `go test ./internal/codemap -run \"TestResolveFilesMarkdownParagraphSkipsFences|TestResolveFilesMarkdownSmallSectionNoParagraph|TestResolveFilesTightestHeading\"`\n- `go test ./internal/codemap`\n- `rg -n \"S898\" docs/design.md docs/guide.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

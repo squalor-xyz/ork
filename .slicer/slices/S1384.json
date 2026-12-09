@@ -1,0 +1,39 @@
+{
+  "id": "S1384",
+  "title": "Before spawning the implementer, check that each read-only reference path the slice cites (Why or Check) is inside the role sandbox, and refuse to start otherwise",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-211007-177d9257, project slicer-go, item S29:\n\nBefore spawning the implementer, check that each read-only reference path the slice cites (Why or Check) is inside the role sandbox, and refuse to start otherwise\n\nEvidence: S29 Why cites ../slicer/docs/commands.md and Check uses SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src, but every Read, Glob and Bash path under /home/jon/code/squalor-xyz/slicer was denied by the PreToolUse hook"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

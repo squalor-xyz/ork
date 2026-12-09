@@ -1,0 +1,39 @@
+{
+  "id": "S766",
+  "title": "Wording of entries filed from outside a run that assumes a role",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 3 of ork run ork-20261130-075017-5cc0cc98 for S723 (discovered from S723). An entry filed with `ork feedback --by NAME` sets the entry's Role to NAME (`internal/daemon/toolfeedback.go:73`), so its Why reads \"The Jon Robbins reported this as tool feedback\" (`internal/engine/toolfeedback.go:392`). Its adj question's Reasoning still says \"A role proposed it\" (`:166`), and the slice filed when that question is decided `file` says \"A role proposed this\" (`:373`). The slicer feedback log path (S726) has the same decided-file sentence although no role proposed it.\n\nThe fix gives the source a `By` field that only `ork feedback` sets, and picks wording that names the person or orchestrator who filed it. Keys, dedupe and routing do not change, so an entry filed before this slice still dedupes to the same item."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/toolfeedback.go:147-175` (toolFeedbackAskSpec)\n- `internal/engine/toolfeedback.go:177-220` (ToolFeedbackSource and source methods)\n- `internal/engine/toolfeedback.go:344-394` (FileDecidedToolFeedback and toolFeedbackWhy)\n- `internal/engine/toolfeedback_test.go:1082-1111` (TestToolFeedbackSourceWithoutARunOrSpecCheckNamesNoRun)\n- `internal/daemon/toolfeedback.go:67-106` (feedbackFile)\n- `internal/daemon/toolfeedback_test.go:199-229` (TestFeedbackFileFilesFrictionInTheOwnProject; new decided-source test beside TestDecidedToolFeedbackFileIsFiledOnce)\n- `docs/design.md:1568-2211` (Engine (S04), containing the S723 paragraph)\n- `landed-changed/S766.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestToolFeedbackWhyFiledByAPerson` in `internal/engine/toolfeedback_test.go`: person outside a run and in run-7/item S5 names Jon Robbins as filer, never The Jon Robbins; reviewer keeps its role wording.\n- `TestToolFeedbackAskSpecFiledByAPerson` in `internal/engine/toolfeedback_test.go`: person context uses Filed by: Jon Robbins without Role:, and reasoning names the filer; reviewer retains role context and reasoning; Log reasoning wins over By.\n- `TestDecidedToolFeedbackWhyNamesItsSource` in `internal/daemon/toolfeedback_test.go` beside TestDecidedToolFeedbackFileIsFiledOnce: the promoted outline body names the trimmed Filed by person, otherwise the Log source, otherwise a role; Filed by wins over Log.\n- `TestFeedbackFileFilesFrictionInTheOwnProject` in `internal/daemon/toolfeedback_test.go:199-229`: outline contains owner filed this with ork feedback and excludes The owner reported this.\n- Update `TestFeedbackFileFeatureIsAskedInAdj` in `internal/daemon/toolfeedback_test.go`: actual adj context names Filed by: owner without Role:, and reasoning names owner (Implement steps 4 and 6)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the three new tests and the update to `TestFeedbackFileFilesFrictionInTheOwnProject` first and see them fail.\n2. In `internal/engine/toolfeedback.go`, add a field `By string` to `ToolFeedbackSource`, with a comment: the name given to `ork feedback --by`; when set, a person or an orchestrator filed the entry with `ork feedback`, not a role in a run (S766). `outsideRun` keeps its meaning (no run and no spec check).\n3. Change `toolFeedbackWhy`: when `src.By != \"\"`, the sentence is `%s filed this with ork feedback as tool feedback (%s) on %s in %s, project %s, %s:` with `src.By`, `f.Kind`, `f.Tool`, `src.where()`, `own.Name` and the item text. Otherwise the sentence stays `The %s reported this as tool feedback ...` with `f.Role`. The rest of the outline (title, Proposal, `Evidence:` line) does not change.\n4. Change `toolFeedbackAskSpec`: when `src.By != \"\"`, the Context's second line is `Filed by: ` plus `src.By` in place of `Role: ` plus `f.Role`, and Reasoning is `Filed with ork feedback by ` plus `src.By` plus `; code cannot judge its cost.`. The Log case keeps its own Reasoning and wins when Log is set. The run and spec-check cases do not change.\n5. Add a const `toolFeedbackFiledByPrefix = \"Filed by: \"` and use it in step 4. In `FileDecidedToolFeedback`, pick the Why sentence from `rec.Context`: a line that, trimmed, starts with `Filed by: ` gives `Filed with ork feedback by NAME, and adj #%d was decided to file it:` (NAME is the rest of that line, trimmed); otherwise a line that starts with `Log: ` gives `Taken from the slicer feedback log, and adj #%d was decided to file it:`; otherwise keep `A role proposed this as tool feedback, and adj #%d was decided to file it:`. The context follows as today.\n6. In `internal/daemon/toolfeedback.go` `feedbackFile`, pass `engine.ToolFeedbackSource{RunID: p.Run, By: p.By}` (line 98). The `runrec.ToolFeedback` Role stays `p.By`, so the key and the dedupe do not change.\n7. In `docs/design.md` at the S723 paragraph (`docs/design.md:1888-1897`), add a *proposed* (S766) sentence: an entry filed with `ork feedback` says `NAME filed this with ork feedback` in its Why, and its adj question says `Filed by: NAME` and `Filed with ork feedback by NAME; code cannot judge its cost.`; a slice filed on that record's decision says the same.\n8. Add the changelog entry with `slicer changelog add S766 --text 'Feedback filed with ork feedback now says who filed it, not \"The NAME reported this\" or \"A role proposed it\".'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: an entry filed with ork feedback --by NAME reads NAME filed this with ork feedback in its slice Why, its adj question says Filed by: NAME and Filed with ork feedback by NAME, a slice filed on that question's file decision says the same, and every role's entry in a run keeps today's wording.\n\n- `go -C DIR test -run TestToolFeedbackWhyFiledByAPerson ./internal/engine`\n- `go -C DIR test -run TestToolFeedbackAskSpecFiledByAPerson ./internal/engine`\n- `go -C DIR test -run TestDecidedToolFeedbackWhyNamesItsSource ./internal/...`\n- `go -C DIR test -run TestFeedbackFileFilesFrictionInTheOwnProject ./internal/daemon`\n- `go -C DIR test -run TestToolFeedbackSourceWithoutARunOrSpecCheckNamesNoRun ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

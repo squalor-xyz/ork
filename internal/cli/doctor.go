@@ -3,23 +3,27 @@
 package cli
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/brand"
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/roles"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
@@ -61,20 +65,32 @@ type projectContract struct {
 	OK      bool   `json:"ok"`
 	Error   string `json:"error,omitempty"`
 
+	// AdjPinned, AdjFound and AdjError are the project's adj contract
+	// (*proposed*). AdjPinned is null when adj is off, unpinned, or the read
+	// failed. adjOn distinguishes off from unpinned in the text list.
+	AdjPinned *int   `json:"adj_pinned"`
+	AdjFound  string `json:"adj_found,omitempty"`
+	AdjError  string `json:"adj_error,omitempty"`
+
 	// next is ork's own next step for a pin problem, printed in the text
 	// output only.
-	next string
+	next  string
+	adjOn bool
 }
 
 type projectCheck struct {
-	Name     string   `json:"name"`
-	Path     string   `json:"path"`
-	Findings []string `json:"findings"`
+	Name                string   `json:"name"`
+	NotifyCommand       string   `json:"notify_command,omitempty"`
+	Path                string   `json:"path"`
+	Findings            []string `json:"findings"`
+	MergeDriverCommands []string `json:"merge_driver_commands,omitempty"`
+	missingDrivers      []string
 }
 
 // DoctorReport is what `ork doctor --json` prints. OK is false when slicer,
 // adj or the contract check (global or any registered project) fails; a vendor CLI that is missing or broken is
-// reported but does not fail the check. Project findings are also advisory.
+// reported but does not fail the check. Project findings are advisory except
+// failures while applying an explicitly requested --fix.
 // Binary is the resolved path of the running ork binary, empty when that
 // path cannot be read.
 type DoctorReport struct {
@@ -85,9 +101,19 @@ type DoctorReport struct {
 	Projects      []projectCheck `json:"projects"`
 	RegistryError string         `json:"registry_error,omitempty"`
 	DaemonBuildID string         `json:"daemon_build_id,omitempty"`
+	DaemonRunning bool           `json:"daemon_running"`
+	DaemonPID     int            `json:"daemon_pid,omitempty"`
 	BehindNotice  string         `json:"behind_notice,omitempty"`
 	Warning       string         `json:"warning,omitempty"`
 	Upgrade       []upgradeHint  `json:"upgrade"`
+
+	// Owner is the name ork files spec-question answers under in adj (S314,
+	// *proposed*): ADJ_DECIDED_BY, else the registry's owner. OwnerSource is
+	// "environment", "setting" or empty. FileAnswers is the registry's
+	// file_answers; it is false when the registry could not be read.
+	Owner       string `json:"owner"`
+	OwnerSource string `json:"owner_source"`
+	FileAnswers bool   `json:"file_answers"`
 }
 
 // addFinding keeps every stored finding on a single text line.
@@ -95,8 +121,36 @@ func (p *projectCheck) addFinding(format string, args ...any) {
 	p.Findings = append(p.Findings, strings.Join(strings.Fields(fmt.Sprintf(format, args...)), " "))
 }
 
-func checkProject(ctx context.Context, p registry.Project) projectCheck {
-	check := projectCheck{Name: p.Name, Path: p.Path, Findings: []string{}}
+// effectiveCheckCommand is p with the check command a run of it uses, and where
+// the command came from (S246; adj 32): slicer's `check_command` when it is
+// set, else the registry's. The read is `slicer config check_command --json
+// --root PATH`; a project folder that is gone, or a read that fails, keeps the
+// registry's command, and the contract check already reports a slicer that does
+// not answer for the project.
+func effectiveCheckCommand(ctx context.Context, client slicercli.Client, p registry.Project) (registry.Project, string) {
+	source := "registry"
+	if info, err := os.Stat(p.Path); err == nil && info.IsDir() {
+		if value, err := client.Config(ctx, p.Path, "check_command"); err == nil && strings.TrimSpace(value) != "" {
+			p.CheckCommand = strings.TrimSpace(value)
+			return p, "slicer"
+		}
+	}
+	return p, source
+}
+
+// checkProject checks p, whose CheckCommand is the effective one that source
+// names, "slicer" or "registry" (S246).
+func checkProject(ctx context.Context, p registry.Project, source string) projectCheck {
+	check := projectCheck{Name: p.Name, Path: p.Path, NotifyCommand: p.NotifyCommand, Findings: []string{}}
+	if p.NotifyCommand != "" {
+		command := p.NotifyCommand
+		if strings.ContainsRune(command, os.PathSeparator) && !filepath.IsAbs(command) {
+			command = filepath.Join(p.Path, command)
+		}
+		if _, err := exec.LookPath(command); err != nil {
+			check.addFinding("notify_command: executable not found: %s", runrec.PlainText(command))
+		}
+	}
 	info, err := os.Stat(p.Path)
 	if os.IsNotExist(err) {
 		check.addFinding("path: does not exist")
@@ -109,21 +163,37 @@ func checkProject(ctx context.Context, p registry.Project) projectCheck {
 		// The shared static check (S295): `sh -n` parses only, even substitutions
 		// and redirects must never execute; the first word of each command
 		// resolves; the files the command names exist in the project directory.
+		label := "check_command"
+		if source == "slicer" {
+			label += " (slicer)"
+		}
 		for _, fault := range engine.CheckFaults(ctx, p.Path, p.CheckCommand, "project directory") {
-			check.addFinding("check_command: %s", fault.Text())
+			check.addFinding("%s: %s", label, fault.Text())
+		}
+	}
+	if p.BuildCommand != "" {
+		for _, fault := range engine.CheckFaults(ctx, p.Path, p.BuildCommand, "project directory") {
+			check.addFinding("build_command: %s", fault.Text())
 		}
 	}
 	for _, pattern := range []struct{ name, value string }{
 		{"worktree_pattern", p.WorktreePattern}, {"branch_pattern", p.BranchPattern},
 	} {
 		if pattern.value != "" && !strings.Contains(pattern.value, "{id}") && !strings.Contains(pattern.value, "{id_lower}") {
-			check.addFinding("%s %q has no {id} or {id_lower} (fix: ork projects set %s --%s PATTERN)",
+			check.addFinding("%s %q has no {id} or {id_lower} (fix: `ork projects set %s --%s PATTERN`)",
 				pattern.name, pattern.value, engine.ShellWord(p.Name), strings.ReplaceAll(pattern.name, "_", "-"))
 		}
 	}
 	// A path that is not a directory has no go.mod to look for; its own
 	// finding says what is wrong.
 	if info, err := os.Stat(p.Path); err == nil && info.IsDir() {
+		missing, err := engine.MissingMergeDrivers(ctx, p.Path, "git")
+		if err != nil {
+			check.addFinding("merge drivers: %v", err)
+		} else if len(missing) > 0 {
+			check.missingDrivers = missing
+			check.addFinding("%s", engine.MissingDriversWarning(missing))
+		}
 		for _, warning := range engine.SetupWarnings(p, func(name string) bool {
 			_, err := os.Stat(filepath.Join(p.Path, name))
 			return err == nil
@@ -206,15 +276,16 @@ func checkContract(ctx context.Context, slicer toolCheck, root string) contractC
 // checkProjectContract asks the project's own slicer, with the project as
 // --root, for its contract and pin (adj 97). It fails when slicer refuses
 // with contract_mismatch, when the pin is outside the accepted set, or when
-// the contract is not one ork accepts.
-func checkProjectContract(ctx context.Context, client slicercli.Client, p registry.Project) projectContract {
+// the contract is not one ork accepts. For a project with adj on it also
+// reads `adj contract --json` and fails on the same kinds of adj problem.
+func checkProjectContract(ctx context.Context, client slicercli.Client, adj adjcli.Client, p registry.Project) projectContract {
 	pc := projectContract{Project: p.Name}
 	contract, err := client.ReadContract(ctx, p.Path)
 	if err != nil {
 		pc.Error = contractError(err)
 		var tool *clirun.ToolError
 		if errors.As(err, &tool) && tool.Code == "contract_mismatch" {
-			pc.next = fmt.Sprintf("run `ork projects pin %s --relay N` with the version slicer serves, or `ork projects unpin %s`", p.Name, p.Name)
+			pc.next = fmt.Sprintf("run `ork projects pin %s --relay N` with the version slicer serves, or %s", p.Name, slicerUnpinStep(p))
 		}
 		return pc
 	}
@@ -222,7 +293,7 @@ func checkProjectContract(ctx context.Context, client slicercli.Client, p regist
 	pc.Found = contract.Contract
 	if contract.Pinned != nil && !roles.ContractAccepted(*contract.Pinned) {
 		pc.Error = fmt.Sprintf("pin v%d is outside what ork accepts (%s)", *contract.Pinned, acceptedList())
-		pc.next = fmt.Sprintf("run `ork projects pin %s --relay N` with %s, or `ork projects unpin %s`", p.Name, acceptedList(), p.Name)
+		pc.next = "run " + relayPinOrUnpin(p)
 		return pc
 	}
 	if _, err := roles.CheckContractLine("Contract: " + contract.Contract); err != nil {
@@ -233,8 +304,47 @@ func checkProjectContract(ctx context.Context, client slicercli.Client, p regist
 		pc.Error = contractError(err)
 		return pc
 	}
+	if !p.Adj {
+		pc.OK = true
+		return pc
+	}
+	pc.adjOn = true
+	got, err := adj.Contract(ctx, p.Path)
+	if err != nil {
+		pc.AdjError = contractError(err)
+		pc.Error = pc.AdjError
+		var tool *clirun.ToolError
+		if errors.As(err, &tool) && tool.Code == "contract_mismatch" {
+			pc.next = "run " + adjPinOrUnpin(p.Name)
+		}
+		return pc
+	}
+	pc.AdjPinned = got.Pinned
+	pc.AdjFound = got.Contract
+	if err := roles.CheckAdjContract(got.Contract, got.Version, got.Pinned); err != nil {
+		pc.AdjError = err.Error()
+		pc.Error = pc.AdjError
+		pc.next = "run " + adjPinOrUnpin(p.Name)
+		return pc
+	}
 	pc.OK = true
 	return pc
+}
+
+func (pc projectContract) adjText() string {
+	if !pc.adjOn {
+		return "adj -"
+	}
+	// A pin that passed the check equals the version adj speaks, so the
+	// column names that contract once.
+	label := pc.AdjFound
+	if label == "" {
+		label = roles.AcceptedAdjContractsPhrase()
+	}
+	if pc.AdjPinned != nil {
+		return label + " pinned"
+	}
+	return label + " unpinned"
 }
 
 // doctor checks the tools ork calls. It runs `--version` on each and
@@ -243,6 +353,7 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("doctor", flag.ContinueOnError)
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	all := fs.Bool("upgrade", false, "print upgrade commands for slicer, adj and ork even when none is behind")
+	fix := fs.Bool("fix", false, "offer to configure missing slicer merge drivers")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return o.usage("doctor: %v", err)
@@ -252,6 +363,10 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 	}
 
 	t := a.Tools
+	getenv := a.Getenv
+	if getenv == nil {
+		getenv = os.Getenv
+	}
 	rep := DoctorReport{OK: true, Projects: []projectCheck{}, Upgrade: []upgradeHint{}}
 	var registered []registry.Project
 	registryPath, registryErr := registry.DefaultPath()
@@ -260,8 +375,21 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 		file, registryErr = registry.Load(registryPath)
 		if registryErr == nil {
 			registered = file.Projects
+			// The owner ork files answers under: ADJ_DECIDED_BY, else the
+			// registry's owner (S314, *proposed*).
+			env := strings.TrimSpace(getenv("ADJ_DECIDED_BY"))
+			rep.Owner = engine.ResolveOwner(env, file.Owner)
+			switch {
+			case env != "":
+				rep.OwnerSource = "environment"
+			case rep.Owner != "":
+				rep.OwnerSource = "setting"
+			}
+			rep.FileAnswers = file.FileAnswersOn()
+			slicer := slicercli.Client{Bin: t.Slicer, Timeout: versionTimeout}
 			for _, p := range file.Projects {
-				rep.Projects = append(rep.Projects, checkProject(ctx, p))
+				effective, source := effectiveCheckCommand(ctx, slicer, p)
+				rep.Projects = append(rep.Projects, checkProject(ctx, effective, source))
 			}
 		}
 	}
@@ -273,7 +401,7 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 	probeStatus := func(call func(context.Context, string, any, any) error) {
 		var status daemon.StatusResult
 		if err := call(probeCtx, daemon.MethodStatus, daemon.StatusParams{}, &status); err == nil {
-			rep.BehindNotice = daemon.BehindWarning(&status)
+			rep.BehindNotice = doctorBehindNotice(status)
 		}
 	}
 	if a.Call != nil {
@@ -293,8 +421,10 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 		}
 	}
 	if probeErr == nil {
+		rep.DaemonRunning = true
+		rep.DaemonPID = a.daemonPID()
 		rep.DaemonBuildID = build
-		rep.Warning = a.staleWarning(build)
+		rep.Warning = a.staleWarning(ctx, build)
 	}
 	self, selfErr := ownBinary()
 	rep.Binary = self
@@ -325,11 +455,12 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 	// path is gone is skipped: its project finding says so.
 	if registryErr == nil && rep.Tools[0].Present {
 		client := slicercli.Client{Bin: rep.Tools[0].Path, Timeout: versionTimeout}
+		adjClient := adjcli.Client{Bin: toolPath(rep.Tools, "adj"), Timeout: versionTimeout}
 		for _, p := range registered {
 			if info, err := os.Stat(p.Path); err != nil || !info.IsDir() {
 				continue
 			}
-			pc := checkProjectContract(ctx, client, p)
+			pc := checkProjectContract(ctx, client, adjClient, p)
 			rep.Contract.Projects = append(rep.Contract.Projects, pc)
 			if !pc.OK {
 				rep.Contract.OK = false
@@ -349,13 +480,64 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 	if !rep.OK {
 		code = ExitFailure
 	}
+	input := a.Input
+	if input == nil {
+		input = os.Stdin
+	}
+	reader := bufio.NewReader(input)
+	for i := range rep.Projects {
+		p := &rep.Projects[i]
+		if len(p.missingDrivers) == 0 {
+			continue
+		}
+		bin := t.Slicer
+		if bin == "" {
+			bin = "slicer"
+		}
+		res, err := clirun.Run(ctx, clirun.Call{Bin: bin, Args: []string{"setup-git", "--root", p.Path}, Timeout: versionTimeout})
+		if err != nil {
+			p.addFinding("slicer setup-git: %v", err)
+			if *fix {
+				code = ExitFailure
+				rep.OK = false
+			}
+			continue
+		}
+		commands := strings.TrimSpace(string(res.Stdout))
+		p.MergeDriverCommands = strings.Split(commands, "\n")
+		if !*fix {
+			continue
+		}
+		prompts := o.stdout
+		if o.json {
+			prompts = o.stderr
+		}
+		fmt.Fprintf(prompts, "project %s (%s): merge drivers missing: %s\n%s\nConfigure slicer merge drivers? [y/N]: ", p.Name, p.Path, strings.Join(p.missingDrivers, ", "), commands)
+		answer, err := reader.ReadString('\n')
+		if err != nil && err != io.EOF {
+			p.addFinding("merge drivers: reading confirmation: %v", err)
+			code = ExitFailure
+			rep.OK = false
+			continue
+		}
+		if yesNo(strings.TrimSpace(answer)) != "yes" {
+			continue
+		}
+		if _, err := clirun.Run(ctx, clirun.Call{Bin: "sh", Args: []string{"-e", "-c", commands}, Dir: p.Path, Timeout: versionTimeout}); err != nil {
+			p.addFinding("configure merge drivers: %v", err)
+			code = ExitFailure
+			rep.OK = false
+		} else {
+			for j, finding := range p.Findings {
+				if strings.HasPrefix(finding, "merge drivers missing: ") {
+					p.Findings[j] = "merge drivers configured: " + strings.Join(p.missingDrivers, ", ")
+				}
+			}
+		}
+	}
 	if o.json {
 		o.printJSON(rep)
 		return code
-	}
-	getenv := a.Getenv
-	if getenv == nil {
-		getenv = os.Getenv
 	}
 	for _, row := range brand.Mark(brand.ColourWanted(o.stdout, getenv), brand.ASCIILocale(getenv)) {
 		fmt.Fprintln(o.stdout, row)
@@ -367,9 +549,21 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 	}
 	if rep.Warning != "" {
 		fmt.Fprintf(o.stdout, "[WARN] daemon  %s\n", rep.Warning)
+	} else if rep.DaemonRunning {
+		pid := "unknown"
+		if rep.DaemonPID > 0 {
+			pid = fmt.Sprint(rep.DaemonPID)
+		}
+		fmt.Fprintf(o.stdout, "[ok] daemon  running, build %s (pid %s)\n", shortBuild(rep.DaemonBuildID), pid)
+	} else {
+		fmt.Fprintln(o.stdout, "[--] daemon  not running; the next command starts it")
 	}
 	if rep.BehindNotice != "" {
-		fmt.Fprintf(o.stdout, "[WARN] %s\n", rep.BehindNotice)
+		notice, rolesRun := strings.CutSuffix(rep.BehindNotice, behindRolesSuffix)
+		fmt.Fprintf(o.stdout, "[WARN] %s\n", notice)
+		if rolesRun {
+			fmt.Fprintln(o.stdout, "       roles are running; restart waits")
+		}
 	}
 	for _, tc := range rep.Tools {
 		switch {
@@ -409,8 +603,10 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 			fmt.Fprintf(o.stdout, "[FAIL] contract %s  %s%s\n", pc.Project, pc.Error, next)
 		case pc.Pinned != nil:
 			fmt.Fprintf(o.stdout, "[ok] contract %s  pinned relay v%d\n", pc.Project, *pc.Pinned)
+			fmt.Fprintf(o.stdout, "  %s\n", pc.adjText())
 		default:
 			fmt.Fprintf(o.stdout, "[ok] contract %s  not pinned, slicer serves %s\n", pc.Project, pc.Found)
+			fmt.Fprintf(o.stdout, "  %s\n", pc.adjText())
 		}
 	}
 	for _, h := range rep.Upgrade {
@@ -425,20 +621,57 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 	if rep.RegistryError != "" {
 		// The error text already begins with "registry"; the label says it once.
 		fmt.Fprintf(o.stdout, "[WARN] registry  %s\n", strings.TrimPrefix(rep.RegistryError, "registry "))
-	} else if len(rep.Projects) == 0 {
-		fmt.Fprintln(o.stdout, "[--] projects  none registered: run ork projects add PATH")
+	} else {
+		switch {
+		case rep.Owner == "":
+			fmt.Fprintln(o.stdout, "[--] owner  not set; spec answers not filed: `ork settings set --owner NAME`")
+		case !rep.FileAnswers:
+			fmt.Fprintf(o.stdout, "[ok] owner  %s (%s); spec answers not filed (file_answers off)\n", rep.Owner, ownerSourceLabel(rep.OwnerSource))
+		default:
+			fmt.Fprintf(o.stdout, "[ok] owner  %s (%s); spec answers are filed in adj\n", rep.Owner, ownerSourceLabel(rep.OwnerSource))
+		}
+		if len(rep.Projects) == 0 {
+			fmt.Fprintln(o.stdout, "[--] projects  none registered: run `ork projects add PATH`")
+		}
 	}
 	for _, p := range rep.Projects {
 		status := "ok"
-		if len(p.Findings) > 0 {
-			status = "WARN"
+		for _, finding := range p.Findings {
+			if !strings.HasPrefix(finding, "merge drivers configured: ") {
+				status = "WARN"
+				break
+			}
 		}
 		fmt.Fprintf(o.stdout, "[%s] project %s  %s\n", status, p.Name, p.Path)
+		if p.NotifyCommand != "" {
+			fmt.Fprintf(o.stdout, "  notify_command=%s\n", runrec.PlainText(p.NotifyCommand))
+		}
 		for _, finding := range p.Findings {
 			fmt.Fprintf(o.stdout, "  %s\n", finding)
 		}
+		if !*fix {
+			for _, command := range p.MergeDriverCommands {
+				fmt.Fprintf(o.stdout, "  %s\n", command)
+			}
+		}
 	}
 	return code
+}
+
+func ownerSourceLabel(source string) string {
+	if source == "environment" {
+		return "ADJ_DECIDED_BY"
+	}
+	return source
+}
+
+func toolPath(tools []toolCheck, name string) string {
+	for _, tc := range tools {
+		if tc.Name == name {
+			return tc.Path
+		}
+	}
+	return ""
 }
 
 func contractError(err error) string {

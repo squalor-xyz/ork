@@ -1,0 +1,39 @@
+{
+  "id": "S560",
+  "title": "before review, check that every landed-changed path named in an owner decision is modified in the diff, and flag it if not",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261125-144738-d085, project ork, item S558:\n\nbefore review, check that every landed-changed path named in an owner decision is modified in the diff, and flag it if not\n\nEvidence: the owner decision names landed-changed/S548.md, but the diff touches only landed-changed/S558.md"
+    },
+    {
+      "heading": "Files",
+      "body": "`internal/engine/decisionpaths.go:25`: decisionPathsSection scans decisions and builds the advisory reviewer section.\n`internal/engine/decisionpaths_test.go:16`: TestDecisionPathsReviewerBrief exercises decision sources and engine wiring.\n`internal/engine/round.go:604`: reviewer brief wiring reuses the loaded slice JSON.\n`internal/engine/brief.go:516`: reuse branchPaths for the diff against the base; no code change.\n`docs/design.md:1996`: reviewer brief behaviour.\n`landed-changed/S560.md`: changelog entry."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "`TestDecisionPathsReviewerBrief`: a reviewer brief flags missing changelog paths from spec answers, run answers, slice owner-decision paragraphs and cited adj records. Modifying the named path removes the warning; an unrelated change does not. Multiple paths are sorted and listed once. Failed reads produce advisory notices. The check never blocks the run."
+    },
+    {
+      "heading": "Implement",
+      "body": "Owner decisions (2026-11-25): How should S560 be specified before an implementer starts? -> rule: a deterministic engine step that runs after the implementer hands off and before the reviewer starts. It scans the run's decisions (adj records the slice cites, plus the owner answers recorded for the run) for `landed-changed/<ID>.md` paths. Any path not in the branch diff against the base is added to the reviewer's brief as a flagged finding. It does not block the run. [relay.landed-changed-path-check]."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: the reviewer brief flags missing changelog paths named in spec answers, run answers, slice owner-decision paragraphs and cited adj records. Modifying the named path removes the warning; an unrelated change does not. Multiple paths are sorted and listed once. Failed reads produce advisory notices. The check never blocks the run.\n\n`go -C /home/jon/code/squalor-xyz/ork/.worktrees/S560 test -count=1 -run TestDecisionPathsReviewerBrief ./internal/engine`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

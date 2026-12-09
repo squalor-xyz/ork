@@ -1,0 +1,39 @@
+{
+  "id": "S1188",
+  "title": "Add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card (tool feedback adj 944, from S1101)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Widened 2026-12-05 by tool feedback adj 967 (from S1209): also add a dashboard-empty fixture, so the UI pass sees the Not known and empty variants on the card."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

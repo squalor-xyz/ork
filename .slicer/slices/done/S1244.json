@@ -1,0 +1,41 @@
+{
+  "id": "S1244",
+  "title": "Start every claude-local round in a fresh session (never --resume) with a short handoff: the slice, the current diff stat, the files changed so far and only the open findings. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.",
+  "lead": [
+    "A claude-local round never passes `--resume`; it starts fresh with a short handoff (adj 960)."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Evidence: slicer-go S09 run `ork-20261204-232823-50699615` run.json: implementer rounds 1 (attempt 2), 3, 4 and 5 all ran `claude-local` with session `8bd02cff-77f6-42c1-b219-71f58d1cccde` and ended `error: diff stat unchanged` with no restart recorded. Mechanism (code): fix rounds resume their own role's session (`resumeFrom: []string{RoleImplementer}` in `internal/engine/states.go`, `latestSession` in `internal/engine/round.go`); the resumed context (80K-101K) is already over `localFreshTokens` (70,000, adj 335), so the first context event ends the session (`OnContext` in `runRound`), the S841 stat check finds no edit and the round ends `diff stat unchanged`. A fresh session (`session == \"\"`) instead gets every earlier report in full (`in.Earlier = e.earlierReports(rec)`), which for S17 includes the 380 KB junk report.\n\nAim (Jon, 2026-12-05): keep each local round's context as tight as possible, under about 64K, and never near 100K; a fresh session with a short handoff serves that aim, as S1245's short prompt does.\n\nOwner decision: adj 960 (`role.resume-local` = fresh, decided 2026-12-05) narrows adj 26 for claude-local only: claude-local never resumes, and every local round, fix rounds included, starts fresh with the handoff.\n\nNot in this slice: cloud roles (they keep adj 26); the in-round fresh-session restart brief (S1240 reuses the handoff there); sending one finding per round (S1226)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/round.go` (`runRound`: `session := latestSession(...)`, `in.Earlier = e.earlierReports(rec)`, `in.Resumed`)\n- `internal/engine/brief.go` (`BriefInput`, `BuildBrief`): a `Handoff` section for a claude-local implementer or part.\n- `internal/engine/round_test.go`\n- `internal/engine/brief_test.go`\n- `internal/engine/fallback_test.go` (`TestResumeOnlyWithTheSameVendorAndModel`, which must stay green for cloud)\n- `docs/design.md` (the **Resume.** bullet and the **Fresh local sessions** bullet)\n- `landed-changed/S1244.md` (written by `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestClaudeLocalRoundNeverResumes` (engine): with an earlier `claude-local` implementer record holding a session, a fix round, an automatic shape retry and an answered-question round on `claude-local` all send `Request.Resume == \"\"`.\n- `TestCloudFixRoundStillResumes` (engine): the same history on `claude` resumes the stored session (guard; `// ork:passes-on-base`).\n- `TestLocalFixBriefCarriesTheHandoff` (engine): a claude-local implementer fix-round brief has a `## Handoff` section with the slice id, the `git diff --stat HEAD` text, the changed and untracked file list and the progress note path, keeps the `Review findings` section, and has no `## Earlier reports` and no `## Resumed session` section.\n- `TestLocalShapeRetryCarriesASmallRefusedReport` (engine): a shape retry on claude-local carries the refused report when it is at most 8 KB; over 8 KB the handoff says the report was over 8 KB and to write a new one, without its text.\n- `TestCloudFreshBriefKeepsEarlierReports` (engine): a cloud fresh session still gets `## Earlier reports` (guard)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `runRound`, when `entry.Vendor == \"claude-local\"`, set `session = \"\"` instead of calling `latestSession`, so no claude-local role resumes (fix rounds, shape retries, answered questions, connection retries).\n2. For a claude-local implementer or part round, do not set `in.Earlier`; set `in.Handoff` (new `BriefInput` field) from one `git diff --stat HEAD` and one `git status --porcelain` read of the worktree, the progress note path, and, for a shape retry, the refused report text when it is at most 8 KB (else one line saying it was over 8 KB). Read-only claude-local roles keep `in.Earlier`.\n3. In `BuildBrief`, write `## Handoff` after the slice and before the round sections: `Slice: ID`, `Changed so far:` with the stat and the file list, `Progress note: PATH (read it first)`, and the refused-report part when set. The open findings are the round's existing `Review findings` or `Checks failed` section; add nothing else.\n4. Docs: in `docs/design.md`, extend the **Resume.** bullet: a claude-local role never resumes; its fresh session gets the handoff instead of earlier reports (adj 960, narrowing adj 26).\n5. Changelog: `slicer changelog add S1244 --text 'A claude-local round always starts a fresh session with a short handoff (diff stat, changed files, progress note, open findings) instead of resuming.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n\n- No claude-local round passes --resume, in fix rounds, shape retries, answered questions and connection retries.\n- A claude-local implementer or part round gets the handoff and the open findings only, never the earlier reports in full.\n- Cloud rounds resume and brief as before.\n\nCommands:\n\n- `go test ./internal/engine -run 'TestClaudeLocalRoundNeverResumes|TestCloudFixRoundStillResumes|TestLocalFixBriefCarriesTheHandoff|TestLocalShapeRetryCarriesASmallRefusedReport|TestCloudFreshBriefKeepsEarlierReports|TestResumeOnlyWithTheSameVendorAndModel' -count=1` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

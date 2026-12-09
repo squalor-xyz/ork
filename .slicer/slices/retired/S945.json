@@ -1,0 +1,39 @@
+{
+  "id": "S945",
+  "title": "the Files resolution should flag a docs anchor whose named paragraph (here \"the S852 paragraph\") does not overlap the cited range",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-114346-f95fa86a, project ork, item S912:\n\nthe Files resolution should flag a docs anchor whose named paragraph (here \"the S852 paragraph\") does not overlap the cited range\n\nEvidence: the brief resolved docs/design.md:3776-3784 to the S668 cp paragraph, while the S852 paragraph sat at 3811-3819"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1008",
+  "title": "When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of s493, project slicer, item s493:\n\nWhen sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands\n\nEvidence: s493's Check line \"`PYTHONPATH=src python3 -m slicer ai instructions` prints a Local feedback section that names `--proposal` and `deterministic-check`\" came out as an orchestrator-run command `--proposal` and an ork-run command `deterministic-check`\n\nThe same split feeds the round check (`sliceChecks`), so ork also recorded those two words as commands. Today `checkBodyCommands` (`internal/engine/brief.go`) takes every backticked span of an entry as a command.\n\nRoutine design choice made in this spec (no owner call): the first backticked span of an entry stays a command, as today, so the existing warnings and the S241 flag-only record are unchanged. A later span is a command only when the span before it was a command and the text between them is empty or ends a clause (a word ending in \",\" or \";\", or the word \"and\", \"or\" or \"then\"). So \"`go test ./x`, `go vet ./...` and `gofmt -l .`\" still gives three commands, and \"`X` prints a section that names `--proposal` and `deterministic-check`\" gives one. This reuses the clause idea of `clauseEnd` (adj 628 decides only the second-command lint and is not changed).\n\nNot in this slice: S1007 (Commands lines with no backticks)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go` (`checkBodyCommands`, `clauseEnd`, `joinsCommand`)\n- `internal/engine/slicechecks_test.go`\n- `internal/daemon/runs_test.go` (`TestPlanWarnsOnANonCommandCheckEntry`, case quoted output: the S1008 case, now no warning)\n- `docs/design.md` (after the paragraph that ends The run pane does not add a list of check rows.)\n- `landed-changed/S1008.md` (written by `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/slicechecks_test.go`. The second and third tests use `requireCheckCommands` (the helper the S407 tests use), which runs each command in a harness that fakes only `go` and `gofmt`. The first test does not run its command (ork would run `python3` for real and the row would fail), so it checks the parsed list directly, as `TestEmptyOutputWordings` does:\n\n- `TestCheckCommandsSkipBacktickedWordsInExpectedOutput`: the entry ``- `PYTHONPATH=src python3 -m slicer ai instructions` prints a Local feedback section that names `--proposal` and `deterministic-check`.`` passed as `sliceCheckCommands(checksSpec(entry))` gives exactly one `sliceCheckCommand`, whose `command` is `PYTHONPATH=src python3 -m slicer ai instructions`. Fails now: it gives three (`--proposal` and `deterministic-check` too).\n- `TestCheckCommandsKeepAJoinedList` (guard, `// ork:passes-on-base`): ``- `go test ./x`, `go vet ./...` and `gofmt -l .` exit 0.`` gives the three commands in order; ``- `go test ./x` then `go vet ./...`.`` gives two.\n- `TestCheckCommandsAfterAnOutputWordStayOut`: ``- `go test ./x` passes, and `go vet ./...` exits 0.`` gives two commands (\", and\" after a command ends a clause), while ``- `go test ./x` prints `ok` and `PASS`.`` gives one. Fails now on the second entry."
+    },
+    {
+      "heading": "Implement",
+      "body": "\n1. Write the Failing tests first and see them fail.\n\n2. `internal/engine/brief.go`, `checkBodyCommands`: inside the loop over spans (`for i := 1; i+1 < len(parts); i += 2`), keep a `prevCommand bool` that starts true for the entry's first non-empty span. For each later non-empty span, it is a command only when `prevCommand` is true and `joinsCommand(parts[i-1])` is true, where `parts[i-1]` is the text between the previous span and this one. When it is not a command, set `prevCommand = false` and skip it (no `sliceCheckCommand`, no change to `text` or `lead`). An empty span (` `` `) changes nothing, as today.\n\n3. New helper beside `clauseEnd`: `func joinsCommand(between string) bool`, doc comment naming S1008: trimmed `between` is empty, or its last word (`strings.Fields`) satisfies `clauseEnd` or is `then`. Do not change `clauseEnd` or `secondCommands` (adj 628).\n\n4. Run `go test ./internal/engine -count=1`. An existing test that expected a later backticked span after prose to be a command now fails only if its entry matches the S1008 case; fix the test's expectation only in that case and name it in your report. `TestSliceCheckCommandWarningsNamesAProseLine` (`internal/engine/brief_test.go`) case \"later command\" (``- Run `go test ./...` and `overview` ``) must still warn on `overview`.\n\n5. `docs/design.md`: add a new paragraph after the paragraph that ends \"The run pane does not add a list of check rows.\" and before the paragraph that starts \"*Proposed (S309, S406):*\", with a blank line before and after: \"*Proposed (S1008):* in a Check entry, the first backticked span is a command. A later span is a command only when the span before it was one and the text between them is empty or ends a clause (a word ending in a comma or semicolon, a sentence end, or `and`, `or` or `then`). So a backticked word in the expected output, such as --proposal after the word names, is not run or sorted as a command.\"\n\n6. Run the Check commands. Write the changelog entry with `slicer changelog add S1008 --text 'A backticked word in the expected output of a Check line is no longer sorted or run as its own command; only spans joined to a command by a comma, and, or or then count.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n\n- A Check entry's first backticked span is a command; a later span is a command only when it is joined to a command span by nothing, a clause-ending comma or semicolon, a sentence end, or `and`, `or`, `then`.\n- The s493 entry gives one command; a comma or `and` list of commands still gives each one.\n- Existing Check warnings (`TestSliceCheckCommandWarningsNamesAProseLine`) and the S241 flag-only record are unchanged.\n\nCommands:\n\n- `go test ./internal/engine -run 'TestCheckCommandsSkipBacktickedWordsInExpectedOutput|TestCheckCommandsKeepAJoinedList|TestCheckCommandsAfterAnOutputWordStayOut|TestSliceCheckCommandWarningsNamesAProseLine|TestSliceChecksSkipAFlagOnlyEntry' -count=1` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

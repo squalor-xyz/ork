@@ -1,0 +1,39 @@
+{
+  "id": "S1145",
+  "title": "let the grok reviewer run the listed go test and base-overlay commands without an approval prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-174538-ab0562ba, project ork, item S987:\n\nlet the grok reviewer run the listed go test and base-overlay commands without an approval prompt\n\nEvidence: the S987 brief says a command that needs approval ends the run, and its plan-mode note leaves test commands unverified, so the revert overlays were traced and not executed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -16,9 +16,57 @@ import (
 
 func recordDeps(t *testing.T, status string) (Deps, *clitest.Fake) {
 	t.Helper()
-	f := clitest.Install(t, clitest.Route{Tool: "adj", Args: []string{"show"}, Prefix: true, Stdout: fmt.Sprintf(`{"id":12,"title":"Which?","status":%q,"options":[{"label":"a","summary":"A"},{"label":"b","summary":"B"}]}`, status)}, clitest.Route{Tool: "adj", Args: []string{"decide"}, Prefix: true})
+	return recordDepsKeyed(t, status, "", "")
+}
+
+// recordDepsKeyed gives the shown record a key and, when checkOut is not
+// empty, a `check` route that prints checkOut.
+func recordDepsKeyed(t *testing.T, status, key, checkOut string) (Deps, *clitest.Fake) {
+	t.Helper()
+	routes := []clitest.Route{
+		{Tool: "adj", Args: []string{"show"}, Prefix: true, Stdout: fmt.Sprintf(`{"id":12,"title":"Which?","key":%q,"status":%q,"options":[{"label":"a","summary":"A"},{"label":"b","summary":"B"}]}`, key, status)},
+		{Tool: "adj", Args: []string{"decide"}, Prefix: true},
+	}
+	if checkOut != "" {
+		routes = append(routes, clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: checkOut})
+	}
+	f := clitest.Install(t, routes...)
 	return Deps{Adj: adjcli.Client{Bin: f.Bin("adj")}, Now: func() time.Time { return time.Date(2026, 10, 30, 0, 0, 0, 0, time.UTC) }}, f
 }
+
+func TestAnswerRecordRefusesAKeyDecidedOnAnotherRecord(t *testing.T) {
+	d, f := recordDepsKeyed(t, "open", "a.b", `{"decided":[{"id":9,"key":"a.b"}]}`)
+	c := AnswerRecordConfig{Project: registry.Project{Path: t.TempDir()}, ID: 12, Option: "a", By: "Jon", Via: "cli"}
+	msg, err := AnswerRecord(context.Background(), d, c)
+	if err == nil || !strings.Contains(err.Error(), "a.b") || !strings.Contains(err.Error(), "#9") {
+		t.Fatalf("%q %v", msg, err)
+	}
+	calls := f.CallsTo("adj")
+	if len(calls) != 2 || calls[0].Args[0] != "show" || calls[1].Args[0] != "check" {
+		t.Fatalf("calls %+v", calls)
+	}
+}
+
+func TestAnswerRecordDecidesAKeyNoOtherRecordHolds(t *testing.T) {
+	for name, out := range map[string]string{"free": `{}`, "only-this-record-open": `{"open":[{"id":12,"key":"a.b"}]}`} {
+		t.Run(name, func(t *testing.T) {
+			d, f := recordDepsKeyed(t, "open", "a.b", out)
+			c := AnswerRecordConfig{Project: registry.Project{Path: t.TempDir()}, ID: 12, Option: "a", By: "Jon", Via: "cli"}
+			msg, err := AnswerRecord(context.Background(), d, c)
+			if err != nil || msg != "decided in adj as #12" {
+				t.Fatalf("%q %v", msg, err)
+			}
+			calls := f.CallsTo("adj")
+			if len(calls) != 3 || calls[0].Args[0] != "show" || calls[2].Args[0] != "decide" {
+				t.Fatalf("calls %+v", calls)
+			}
+			if want := fmt.Sprint([]string{"check", "a.b", "--json", "--root", c.Project.Path}); fmt.Sprint(calls[1].Args) != want {
+				t.Fatalf("check call %v want %s", calls[1].Args, want)
+			}
+		})
+	}
+}
+
 func TestAnswerRecordPicksAnOptionOrTypesText(t *testing.T) {
 	for _, via := range []string{"cli", "tui"} {
 		for _, option := range []bool{true, false} {

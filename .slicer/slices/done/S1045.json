@@ -1,0 +1,39 @@
+{
+  "id": "S1045",
+  "title": "have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-235642-d585ba9b, project ork, item S923:\n\nhave ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change\n\nEvidence: ork api files S923 printed \"82-99  moved  var  filesLine  93-93\" in a worktree whose resolvePath prints holds for that range\n\nA role runs the installed `ork` in its worktree. When the slice changes `internal/codemap`, the code behind `ork api outline`, `sym`, `refs` and `files`, the installed binary still runs the old code, and nothing says so. The binary carries its build commit (`vcs.revision`, read with `debug/buildinfo`, as `ork doctor` already does for adj through `readBuildInfo` in `internal/cli/upgrade.go`).\n\nRoutine design choices made in this spec (no owner call): the four codemap subcommands print one note when the current directory has `internal/codemap` and `git diff --quiet REV -- internal/codemap` exits 1 there, with REV the binary's build commit; uncommitted changes count. In text mode the note is the first stdout line; in `--json` mode it goes to stderr, so stdout stays one JSON value. A binary with no build commit, a commit the checkout does not have, or any git error prints no note. `ork api changed`, `spec` and `tests` are unchanged. S1303 (let a role run the worktree's own codemap) is a separate item. No decided adj record covers this, so the doc text is *proposed*."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/api.go` (`api`, a new `apiBuildRevision`, a new `codemapStaleNote`)\n- `internal/cli/api_test.go`\n- `docs/guide.md` (after the `*Proposed (S937):*` paragraph on Files resolution)\n- `landed-changed/S1045.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/cli/api_test.go`, with a git repo made by `apiGit` (init, then commit `internal/codemap/codemap.go` holding `package codemap\\n`), the app from `apiChangedApp(t, dir)`, and `apiBuildRevision` replaced for the test (restored with `t.Cleanup`):\n- `TestAPINotesACodemapNewerThanTheBinary`: `apiBuildRevision` returns the commit's full hash; the file then gets `func X() {}\\n` appended, uncommitted. `ork api outline internal/codemap/codemap.go` exits 0 and its first stdout line is `Note: this ork was built at REV12, and internal/codemap here differs from that commit, so this output may not show this checkout's codemap changes; read the code for them.`, with REV12 the first 12 characters of the hash, followed by the outline that lists `X`. The same call with `--json` prints the outline JSON alone on stdout (it parses) and the note line on stderr. Fails now: no note is printed.\n- `TestAPINoCodemapNoteWhenItMatches` (guard, `// ork:passes-on-base`): no note when the file is unchanged since the commit; no note when `apiBuildRevision` returns \"\"; no note when it returns 40 `f` characters (a commit the repo lacks); no note in a directory without `internal/codemap` (the `apiFixture` app)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/cli/api.go`: add `var apiBuildRevision = func() string { ... }` with a doc comment (S1045, tests replace it): it returns the `vcs.revision` setting of `readBuildInfo(path)` for `path` from `os.Executable()` (strip a trailing \" (deleted)\", as `executableRevision` in `internal/daemon/build.go` does), or \"\" on any error or when the setting is missing.\n\n3. Add `func (a *App) codemapStaleNote(ctx context.Context, root string) string`: return \"\" unless `filepath.Join(root, \"internal\", \"codemap\")` is a directory and `apiBuildRevision()` is not \"\". Then run git (`a.Tools.Git`, or \"git\" when empty) through `clirun.Run` with `Dir: root`, `Timeout: versionTimeout` and the args `diff --quiet REV -- internal/codemap`. Only a result with exit code 1 gives the note: `Note: this ork was built at REV12, and internal/codemap here differs from that commit, so this output may not show this checkout's codemap changes; read the code for them.` plus \"\\n\", with REV12 the first 12 characters of REV (all of it when shorter). Exit 0, any other code or a start error give \"\".\n\n4. In `api`, for `outline`, `sym`, `refs` and `files` only (the `switch sub` path), compute the note once before the switch. In text mode, write it to `o.stdout` before `text`. In JSON mode (`o.json`), write it to `o.stderr` before printing the JSON. Do not count it against the 150-line caps of codemap. Update the doc comment of `api` to name S1045.\n\n5. `docs/guide.md`: add a new paragraph after the `*Proposed (S937):*` paragraph (a blank line before and after): \"*Proposed (S1045):* in a checkout that has `internal/codemap`, `ork api outline`, `sym`, `refs` and `files` first print a note when that directory differs from the commit the running ork was built at, uncommitted changes included, since their output then comes from older codemap code. With `--json` the note goes to stderr. A binary with no build commit, or a commit the checkout lacks, prints no note.\"\n\n6. Run the Check commands. `slicer changelog add S1045 --text 'ork api outline, sym, refs and files print a note when internal/codemap in the checkout differs from the commit the running ork was built at, so stale output is flagged.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: in a checkout whose internal/codemap differs from the running binary's build commit, ork api outline, sym, refs and files print the note first (stdout in text mode, stderr with the json flag); otherwise their output is unchanged.\n- Acceptance: no note without a build commit, for a commit the checkout lacks, or outside a checkout with internal/codemap; ork api changed, spec and tests are unchanged; no test needs claude, codex, grok, slicer, adj or rg on PATH.\n\n- `go test ./internal/cli -run TestAPINotesACodemapNewerThanTheBinary -count=1`\n- `go test ./internal/cli -run TestAPINoCodemapNoteWhenItMatches -count=1`\n- `go test ./internal/cli -run TestAPI -count=1`\n- `go test ./internal/cli ./internal/docscheck -count=1`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1045: note when internal/codemap differs from the running ork build\"."
+    }
+  ],
+  "notes": []
+}

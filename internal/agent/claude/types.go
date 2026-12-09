@@ -21,6 +21,12 @@ const (
 	ClassOK Class = "ok"
 	// ClassDenied: an unsuccessful round lists permission denials.
 	ClassDenied Class = "denied"
+	// ClassConnection is the sampled connection_failed result (adj 291).
+	ClassConnection Class = "connection"
+	// ClassOutOfCredits is the sampled vendor usage limit: a result text with
+	// "You've hit your 5-hour limit" (testdata/vendors/claude/07-usage-limit,
+	// S780). It falls back to the next lineup row, as grok's class does.
+	ClassOutOfCredits Class = "out_of_credits"
 	// ClassRateLimited is reserved for fallback (vendor.fallback). No real
 	// sample exists, so nothing returns it yet (vendor.ratelimit-detection,
 	// vendor.unsampled-classes). Auth failures and bad models have no class
@@ -44,13 +50,14 @@ const (
 
 // Event is one parsed stream line.
 type Event struct {
-	Kind       EventKind
-	SessionID  string
-	Text       string  // EventTextDelta: the delta
-	Result     *Result // EventResult
-	Usage      Usage   // EventUsage: current message usage
-	UsageStart bool    // a new message begins
-	Raw        json.RawMessage
+	ContextTokens int // current message input, including cached input; never cumulative
+	Kind          EventKind
+	SessionID     string
+	Text          string  // EventTextDelta: the delta
+	Result        *Result // EventResult
+	Usage         Usage   // EventUsage: current message usage
+	UsageStart    bool    // a new message begins
+	Raw           json.RawMessage
 }
 
 // Usage is the token and cost part of a result event.
@@ -80,14 +87,7 @@ const denialDetailMax = 200
 // characters and "...". The cap bounds the text only: a command can hold
 // secrets, and they are not removed (docs/state.md).
 func (d Denial) Detail() string {
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(d.ToolInput, &fields); err != nil {
-		return ""
-	}
-	text := jsonString(fields["command"])
-	if text == "" {
-		text = jsonString(fields["file_path"])
-	}
+	text := d.rawDetail()
 	text = strings.Map(func(r rune) rune {
 		if unicode.IsControl(r) {
 			return -1
@@ -98,6 +98,18 @@ func (d Denial) Detail() string {
 		text = string(r[:denialDetailMax-3]) + "..."
 	}
 	return text
+}
+
+// rawDetail is the command, else the file path, of the tool input, as sent.
+func (d Denial) rawDetail() string {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(d.ToolInput, &fields); err != nil {
+		return ""
+	}
+	if text := jsonString(fields["command"]); text != "" {
+		return text
+	}
+	return jsonString(fields["file_path"])
 }
 
 // jsonString returns the string a raw JSON value holds, or "" when it holds
@@ -117,6 +129,7 @@ type Result struct {
 	Subtype        string
 	IsError        bool
 	APIErrorStatus *int
+	APIError       string
 	TerminalReason string
 	Usage          Usage
 	Denials        []Denial
@@ -153,18 +166,40 @@ type Round struct {
 
 // Spec describes one round.
 type Spec struct {
-	Bin        string   // default "claude"
-	Dir        string   // working directory
-	Env        []string // full environment; nil inherits
-	Prompt     string
-	Model      string // omitted when empty
-	Effort     string // omitted when empty
-	ReadOnly   bool   // --permission-mode plan, no allowlist
-	Allowlist  []string
-	Resume     string // session id to resume
-	ReportFile string // read first when non-empty
-	FixtureDir string // default DefaultFixtureDir()
-	TailBytes  int    // default 2048
+	HookCommand string   // claude-local and cloud write roles: ork hook pretool, bound to this daemon attempt
+	AddDir      string   // additional directory for the exact progress-note permission
+	TMPDir      string   // assigned process TMPDIR, separate from run assets
+	RefsDir     string   // the run's read-only reference copies: --add-dir with no Edit or Write rule (adj 959)
+	CitedPaths  []string // paths the slice cites outside the worktree: --add-dir (a file's parent) with no Edit or Write rule (adj 1029)
+	Bin         string   // default "claude"
+	Dir         string   // working directory
+	Env         []string // full environment; nil inherits
+	Prompt      string
+	Model       string // omitted when empty
+	Effort      string // omitted when empty
+	ReadOnly    bool   // cloud: read-only allowlist, no mode flag (adj 489); claude-local: manual mode and read-only allowlist
+	Allowlist   []string
+	// WriteDir is the one directory a read-only role may write (S369, S667,
+	// *proposed*): the UI pass's run temp dir, on claude and claude-local. Set,
+	// it adds Edit and Write rules for this directory to Allowlist, and on
+	// claude-local keeps the Edit and Write tools and adds --add-dir for it.
+	// Empty, the role needs a non-empty Allowlist and gets no write rules. Both
+	// cloud forms use --permission-prompts none and no mode flag (adj 489).
+	WriteDir string
+	// WriteTMP lets a read-only role write its own TMPDir (S510,
+	// roles.read-only-temp-write, *proposed*): the reviewer. Set with a
+	// TMPDir, Args adds --add-dir for it and Edit and Write rules for
+	// everything under it, on cloud Claude and on claude-local. Unset, a
+	// read-only role gets no write rule for TMPDir.
+	WriteTMP   bool
+	KeepSkills bool // keep the Skill tool and slash commands on every Claude role (a UI pass loads skills)
+	// SystemPromptFile is the absolute path of the system prompt that replaces
+	// Claude Code's default one (claude-local only; S364, *proposed*).
+	SystemPromptFile string
+	Resume           string // session id to resume
+	ReportFile       string // read first when non-empty
+	FixtureDir       string // default DefaultFixtureDir()
+	TailBytes        int    // default 2048
 	// OnStart reports the process group after Start and before Wait (adj #85).
 	OnStart func(pgid int)
 	OnEvent func(Event)

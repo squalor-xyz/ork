@@ -1,0 +1,39 @@
+{
+  "id": "S1597",
+  "title": "Make gate-FAIL escalation hold for lineups outside the current matrix",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261208-123517-c4f39c23 for S1530 (discovered from S1530):\n\nMake gate-FAIL escalation hold for lineups outside the current matrix\nTwo cases break the acceptance wording, and no current matrix lineup reaches either.\nFirst, `latestSession` (`internal/engine/round.go:164`) ignores effort, so an escalation from sonnet medium to sonnet high resumed the failed row's session in my probe. CONFIRMED.\nSecond, `skipVendorsOut` (`internal/engine/vendors.go:521`) and the out-of-credits skip (`internal/engine/engine.go:371`) can move an escalated round onto a later local row. PLAUSIBLE, read only.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

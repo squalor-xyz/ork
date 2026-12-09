@@ -10,7 +10,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"os/exec"
 	"strings"
 	"time"
@@ -32,6 +31,7 @@ const (
 type Spec struct {
 	Bin, Dir, Prompt, Model, Effort, Resume, ReportFile, FixtureDir string
 	AddDir                                                          string // the role's temp directory
+	TMPDir                                                          string // separate process TMPDIR
 	Env                                                             []string
 	ReadOnly                                                        bool
 	OnStart                                                         func(int)
@@ -71,20 +71,29 @@ func (s Spec) Args() ([]string, error) {
 	}
 	if s.Resume != "" {
 		args = append(args, "-c", `sandbox_mode="`+mode+`"`)
-		if !s.ReadOnly && s.AddDir != "" {
-			roots := fmt.Sprintf("%q", s.AddDir)
-			if s.Dir != "" {
-				roots += fmt.Sprintf(",%q", s.Dir)
+		if !s.ReadOnly && (s.AddDir != "" || s.TMPDir != "") {
+			var dirs []string
+			for _, dir := range []string{s.AddDir, s.TMPDir} {
+				if dir != "" {
+					dirs = append(dirs, fmt.Sprintf("%q", dir))
+				}
 			}
-			args = append(args, "-c", "sandbox_workspace_write.writable_roots=["+roots+"]")
+			if s.Dir != "" {
+				dirs = append(dirs, fmt.Sprintf("%q", s.Dir))
+			}
+			args = append(args, "-c", "sandbox_workspace_write.writable_roots=["+strings.Join(dirs, ",")+"]")
 		}
 	} else {
 		args = append(args, "-s", mode)
 		if s.Dir != "" {
 			args = append(args, "-C", s.Dir)
 		}
-		if !s.ReadOnly && s.AddDir != "" {
-			args = append(args, "--add-dir", s.AddDir)
+		if !s.ReadOnly {
+			for _, dir := range []string{s.AddDir, s.TMPDir} {
+				if dir != "" {
+					args = append(args, "--add-dir", dir)
+				}
+			}
 		}
 	}
 	return append(args, s.Prompt), nil
@@ -186,6 +195,8 @@ func (r *stream) line(line []byte) {
 	case "turn.completed":
 		r.completed = true
 		r.round.Usage = e.Usage
+		// The turn's usage is the thread's running total: a resumed thread
+		// reports its earlier turns too (S380).
 		r.round.Tokens = e.Usage.InputTokens + e.Usage.OutputTokens
 	case "turn.failed", "error":
 		r.failed = true
@@ -277,7 +288,7 @@ func Run(ctx context.Context, s Spec) (round Round, err error) {
 		round.Report = ""
 	}
 	if s.ReportFile != "" {
-		if b, err := os.ReadFile(s.ReportFile); err == nil && strings.TrimSpace(string(b)) != "" {
+		if b, err := clirun.ReadRegularFile(s.ReportFile); err == nil && strings.TrimSpace(string(b)) != "" {
 			round.Report = string(b)
 		}
 	}

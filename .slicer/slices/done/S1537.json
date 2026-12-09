@@ -1,0 +1,39 @@
+{
+  "id": "S1537",
+  "title": "Thin out chart labels on a phone so 22-unit text does not overlap",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261207-191702-a540c5c9 for S1500 (discovered from S1500): on a phone chart text is 22 units, and the label spacing was worked out for 10-unit text. Three places were named; this spec checked each against the code on main as of 2026-12-07.\n\n1. Static bar totals (`internal/relayreport/svgbars.go`, `barChart.SVG`): a total is written over every bar with a value (`if total > 0 { text(x+step/2, y-3, \"middle\", ...) }`), whatever the slot width. At about 12 units a character on a phone (the figure `stacked` in `dashboard.js` uses), a three-digit total needs 36 units, so totals collide once a chart has more than 18 slots (step = 672 / slots). The static dashboard charts have 14 days (`dashboardStaticDays`) and the report's runs-per-day chart 14 (`pageRunDays`), but the burndown chart (`report.go`, `burndown`) can have more. Still open.\n2. Static day labels (`barChart.SVG`): a Monday is labelled when it is more than 2 slots from the first and last day (`i > 2 && last-i > 2`). The edge labels are 5 characters, about 60 units on a phone, so a Monday label (centred, half-width 30) clears an edge label only when it is at least 90 - step/2 units away; 3 slots at 30 days is 67 units. Still open.\n3. Script day labels and timeline labels (`internal/relayreport/dashboard.js`): S1500 already made `dayLabels` use `var gap = narrow() ? 84 : 48;` and the run timeline use `var charW = narrow() ? 12 : 6`, so the timeline point is fixed. The day-label gap of 84 clears 90 - step/2 only when step is 12 units or more, so a range over about 56 days can still touch; the gap becomes 96 on a phone. (The reviewer's line numbers came from before S1500 landed.)\n\nRoutine design choice made in this spec (no owner call), following S1500 and S1505: a static chart cannot tell a phone from a wide screen, so a text that would collide only at 22 units gets `class=\"opt\"`, which the phone rule (`.opt{display:none}`) already hides, as the weekday spans of the 7-day grid do (S1505). Wide screens draw exactly what they draw today.\n\nNot in this slice: chart text sizes, the 7-day grid (`svggrid.go`), the outage strip (`svgstrip.go`), and charts S1501 and S1505 add later beyond the `barChart` they share."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/svgbars.go` (`barChart.SVG`, its doc comment)\n- `internal/relayreport/svgbars_test.go` (`barTexts`; new `TestBarChartPhoneTotals`, `TestBarChartPhoneDayLabels`)\n- `internal/relayreport/dashboard.js` (`dayLabels`: the `gap`)\n- `internal/relayreport/dashboard_test.go` (`TestDashboardScriptNarrowLabels`: the gap string; `optColumns` only if a page fixture now carries an opt text)\n- `docs/dashboard.md` (the paragraph that begins \"*Proposed (S1500):* on a screen 600 px wide or less\")\n- `landed-changed/S1537.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `barTexts` in `internal/relayreport/svgbars_test.go` keeps matching texts with no class, and a new helper `barOptTexts(svg)` returns each `<text class=\"opt\" x=\"..\" y=\"..\" text-anchor=\"..\">T</text>` as \"x y anchor T\". The existing bar chart tests keep their expectations: none of their charts has an opt text.\n- `TestBarChartPhoneTotals` (new): a `barChart` of 30 days from 2026-12-04 with one series whose every value is 100 (step 22.4) writes 30 totals \"100\", every one with `class=\"opt\"` (`barOptTexts` holds 30 texts ending in \" 100\"); the same chart over 14 days (step 48) writes 14 totals and no opt text. Fails now: no text has a class.\n- `TestBarChartPhoneDayLabels` (new): with no values, a `barChart` of 30 days from 2026-12-04 (a Friday; Mondays in slots 3, 10, 17 and 24; step 22.4) writes the day labels `48 146 start 12-04`, `283.2 146 middle 12-14`, `440 146 middle 12-21`, `596.8 146 middle 12-28` and `720 146 end 01-02` with no class, and `126.4 146 middle 12-07` with `class=\"opt\"`, since slot 3 is 67.2 units from the first label and a phone needs 96. Fails now: 12-07 has no class.\n- `TestDashboardScriptNarrowLabels` (`internal/relayreport/dashboard_test.go`) expects `var gap = narrow() ? 96 : 48;`. Fails now: the gap is 84."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n2. `internal/relayreport/svgbars.go`, `barChart.SVG`: give the `text` helper a class argument (empty writes no `class` attribute, so every text that has none today stays byte for byte the same). Add a constant `barPhoneCharW = 12` (units a character at the phone rule's 22px, as `stacked` in `dashboard.js` says) and `barPhoneGap = 96`.\n3. A total whose text (`strconv.Itoa(total)+c.Suffix`) is wider than its slot on a phone, `float64(len(text))*barPhoneCharW > step`, gets `class=\"opt\"`.\n4. Day labels: keep the wide rule as it is (first, last, and a Monday more than 2 slots from either end). Track the x of the last label a phone shows (the first day's x to start). A Monday label the wide rule draws gets `class=\"opt\"` when its x is less than `barPhoneGap` from that x or from the last day's x (`barPlotLeft + last*step`); otherwise it is shown on a phone and becomes the tracked x. Category labels do not change.\n5. Update the doc comment of `barChart.SVG` to say this and cite S1537.\n6. `internal/relayreport/dashboard.js`, `dayLabels`: `var gap = narrow() ? 96 : 48;`, with the comment above `dayLabels` saying a 5-character label is about 60 units at 22px, so a centred Monday label needs 90 - step/2 from an edge label (S1537). Leave the timeline's `charW` as it is.\n7. If `TestDashboardPageOptionalColumns` then fails because a page's chart has an opt text, extend the exclusion in `optColumns` (beside the weekday spans) to `<text class=\"opt\"` elements of a chart; otherwise leave `optColumns` alone.\n8. `docs/dashboard.md`, the *Proposed (S1500):* phone paragraph: change its existing lines (do not insert a bare line; `TestDocsInsertionsKeepParagraphsApart`) to add the sentence \"A static chart hides a bar total wider than its bar and a week label too close to another label there (S1537).\"\n9. Changelog: `slicer changelog add S1537 --text 'On a phone the static bar charts hide totals and week labels that would overlap at the larger text.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- At 600 px or less, a static bar chart (dashboard Trends, report charts) shows no bar total wider than its bar and no week label overlapping the first or last day label or another shown week label; wider screens draw every total and label exactly as before.\n- On the interactive dashboard at 600 px or less, a trend chart over a long range draws no week label that touches the first or last day label.\n- The run timeline is unchanged (S1500 already sizes its labels for 22-unit text).\n\nCommands:\n- `go -C DIR test -count=1 -run 'TestBarChart' ./internal/relayreport` exits 0.\n- `go -C DIR test -count=1 -run 'TestDashboardScriptNarrowLabels|TestDashboardPageOptionalColumns' ./internal/relayreport` exits 0.\n- `go -C DIR test -count=1 ./internal/relayreport ./internal/docscheck` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

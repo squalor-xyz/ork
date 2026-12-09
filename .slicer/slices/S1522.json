@@ -1,0 +1,39 @@
+{
+  "id": "S1522",
+  "title": "slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on slicer check in ork run ork-20261207-183703-9b27a812, project ork, item S1499:\n\nsummarize the empty-section warnings for unstarted slices as one count line, with a flag to list them\n\nEvidence: a passing check in this run printed 33.4KB, mostly \"Implement, Check: empty\" warnings for other slices, which truncated the output"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

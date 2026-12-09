@@ -1,0 +1,39 @@
+{
+  "id": "S678",
+  "title": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "null"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/clifixtures.go` (new)\n- `internal/engine/clifixtures_test.go` (new)\n- `internal/engine/states.go:674-689`\n- `internal/engine/states.go:873-915`\n- `internal/engine/brief.go:380-385`\n- `internal/engine/uipass_test.go`\n- `internal/cli/render_test.go:570-572`\n- `docs/design.md:891-907`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestCLIRenderFixtureFilesCoverEveryFixture (`internal/cli/render_test.go`): every name in `renderViews()` has an entry with at least one file in `engine.CLIRenderFixtureFiles()`. Every entry names a fixture in `renderViews()`. Every listed file exists under `internal/cli` and is not a `_test.go` file. This keeps the engine's table in step with the fixtures, as `TestUIPassBriefListsEveryRenderFixture` does for the name list.\n- TestCLIFixturesFor (`internal/engine/clifixtures_test.go`): for a path the table maps, `cliFixturesFor` returns the fixture names that list it, in the table's order. For a path no fixture lists, it returns none.\n- TestSliceCLISourcePaths (`internal/engine/uipass_test.go`): from a slice's Files section, it returns the backticked non-test `.go` paths under `internal/cli`.\n  - A `:N` or `:N-M` anchor and a leading `./` are stripped.\n  - A repeated path appears once.\n  - `_test.go` files, `internal/cli/testdata/...` paths, other directories and docs are left out.\n  - Backticked paths in other sections (Why, for example) are ignored.\n- TestUIPassBriefNamesCLIFixturesForTheChangedOutput (`internal/engine/uipass_test.go`): the slice's Files list a CLI source path the table maps. The worktree has `TestRenderCLIViews`. The UI brief then has a `## CLI render fixtures for the changed output` section. Its line for that path is the path in backticks, then the names of the fixtures that list it. The reviewer's brief has no such section.\n- TestUIPassBriefFlagsACLIPathNoFixtureShows (`internal/engine/uipass_test.go`): the slice's Files list `internal/cli/unmapped.go`, which no fixture lists. The section's line for it says none, and tells the pass to name the changed output lines that no render shows. The renders Done-when item stays.\n- TestUIPassBriefHasNoCLIFixtureSectionWithoutCLIPaths (`internal/engine/uipass_test.go`): when Files lists only `internal/tui` paths, docs and CLI tests, the UI brief has no such section.\n- TestUIPassBriefHasNoCLIFixtureSectionWithoutRenderTest (`internal/engine/uipass_test.go`): when the worktree has no `TestRenderCLIViews`, a CLI source path in Files adds no section. The fallback `## Renders` section stays."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/clifixtures.go` (new), add an ordered table from each CLI render fixture name to the non-test `internal/cli` files whose code prints its text. Cover all 20 fixtures in `renderViews()` (`internal/cli/render_test.go:41-81`). Find each file by reading the fixture's render function and the command printers it calls.\n2. In the same file, export `CLIRenderFixtureFiles() []CLIFixtureSource` (name and files) and add `cliFixturesFor(path string) []string`. The second returns the fixtures whose files include the path, in table order.\n3. In `internal/engine/clifixtures.go`, add `cliFixturesSection(paths []string) BriefSection` with title `uiCLIFixturesTitle`, a constant next to the other UI titles in `internal/engine/brief.go`. It starts with one sentence. The sentence says that the fixtures below print each changed file's output, that the pass names them with `-render-fixture NAME[,NAME...]`, and that it checks whether a render shows each changed output line. It then gives one line per path: the path in backticks, then the fixture names, or `none`. A `none` line says that no fixture prints this file's output, that the pass names the changed lines no render shows in its report, and that it writes no render for them.\n4. In `internal/engine/states.go`, add `sliceCLISourcePaths(sections []slicercli.Section) []string`. It parses the Files section the way `sliceTouchesUI` does, with the `backticked` and `lineAnchor` patterns. It returns each non-test `.go` path under `internal/cli/` except under `internal/cli/testdata/`, once and in order.\n5. In `internal/engine/states.go`, change `touchesUI` to also return the CLI source paths from step 4. Update its one caller in `review()` (`internal/engine/states.go:670`).\n6. In `review()`, after the UI pass's `switch` on the diff, append the step 3 section to the UI round's sections. Do this only when the paths from step 5 are not empty and `renderTestsIn(rec.Worktree)` reports the CLI render test. Append it whether or not the diff could be read. Leave the other sections and the reviewer's round unchanged.\n7. In `docs/design.md`, after the \"Renders are identical at every size\" paragraph, describe the new section. Mark it *proposed* and cite adj 714 and adj 729 (`ui.cli-fixture-lookup`, declared table). State that it lists fixtures per file, not per changed line, so the pass still checks that a render shows the changed lines.\n8. In `internal/cli/render_test.go`, add `TestCLIRenderFixtureFilesCoverEveryFixture`. Add the engine and brief tests listed under Failing tests.\n9. Add a `slicer changelog add S678 --text \"...\"` entry."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 729, declared table): the UI pass brief lists, for each Files-listed internal/cli source file, the CLI render fixtures that print it, or says none does; a test keeps the fixture-to-source table in step with the fixtures.\n\n- `go test -run TestCLIRenderFixtureFilesCoverEveryFixture ./internal/cli`\n- `go test -run TestCLIFixturesFor ./internal/engine`\n- `go test -run TestSliceCLISourcePaths ./internal/engine`\n- `go test -run TestUIPassBriefNamesCLIFixturesForTheChangedOutput ./internal/engine`\n- `go test -run TestUIPassBriefFlagsACLIPathNoFixtureShows ./internal/engine`\n- `go test -run TestUIPassBriefHasNoCLIFixtureSectionWithoutCLIPaths ./internal/engine`\n- `go test -run TestUIPassBriefHasNoCLIFixtureSectionWithoutRenderTest ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

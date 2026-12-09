@@ -1,0 +1,39 @@
+{
+  "id": "S1085",
+  "title": "gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "slicer s493 run ork-20261203-184729-d9e2c242: gate rounds 2 and 3 (claude opus medium) both exited error before starting: 'claude: start claude: fork/exec /home/jon/.local/bin/claude: argument list too long'. The implementer and reviewer started fine; the gate prompt (round 2+, carrying prior reports and findings) exceeds the OS argv/ARG_MAX limit. ork retry reproduces it every time, so the run cannot land. Fix: hand the prompt to the vendor CLI on stdin or through a temp file instead of a command-line argument, and add a test with a prompt over 2 MiB. Filed 2026-12-04 from a slicer session with the owner's approval."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

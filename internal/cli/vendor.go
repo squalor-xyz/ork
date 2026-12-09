@@ -55,6 +55,11 @@ func (a *App) vendor(ctx context.Context, o *output, args []string) int {
 			}
 			if len(res.VendorsOut) == 0 {
 				fmt.Fprintln(o.stdout, "no vendor is out")
+				// A mark's end is learned only when a role of the vendor fails
+				// (adj 705, vendor.out-until-before-failure).
+				// Wrapped so no line passes 80 columns; the command stays whole.
+				fmt.Fprintln(o.stdout, "a vendor's end time is learned when one of its roles fails;")
+				fmt.Fprintln(o.stdout, "`ork vendor out NAME --until TIME` sets it")
 			}
 			for _, v := range res.VendorsOut {
 				fmt.Fprintln(o.stdout, v.Sentence())

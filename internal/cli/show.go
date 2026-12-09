@@ -46,14 +46,14 @@ func (a *App) show(ctx context.Context, o *output, args []string) int {
 			var rep daemon.ReportReply
 			if err := call(daemon.MethodRunReport, daemon.RunAction{Run: run, Name: reply.LatestReport}, &rep); err != nil {
 				fmt.Fprintf(o.stdout, " (cannot be read: %s)\n", ipc.ErrorOf(err).Message)
-				fmt.Fprintf(o.stdout, "next: %s\n", reply.Next)
+				fmt.Fprintf(o.stdout, "next: %s\n", hintCommand(reply.Next))
 				return ExitOK
 			}
 			fmt.Fprintf(o.stdout, "\n%s\n", strings.TrimSuffix(rep.Text, "\n"))
 		}
 		if reply.State == runrec.StatePaused && reply.Next != "" {
 			// Again after the report, so a long report does not scroll the command away.
-			fmt.Fprintf(o.stdout, "next: %s\n", reply.Next)
+			fmt.Fprintf(o.stdout, "next: %s\n", hintCommand(reply.Next))
 		}
 		return ExitOK
 	})
@@ -100,12 +100,16 @@ func showName(o *output, call func(method string, params, result any) error, run
 	return ExitOK
 }
 
-// showNames lists the report and check log names ork show NAME can print.
+// showNames lists the report, exit log (S1218) and check log names ork show
+// NAME can print.
 func showNames(r daemon.ShowReply) []string {
 	var names []string
 	for _, role := range r.Roles {
 		if role.Report != "" {
 			names = append(names, role.Report)
+		}
+		if role.ExitLog != "" {
+			names = append(names, role.ExitLog)
 		}
 	}
 	for _, c := range r.Checks {
@@ -114,6 +118,12 @@ func showNames(r daemon.ShowReply) []string {
 		}
 	}
 	return names
+}
+
+// hintCommand wraps a command hint in backticks, as every command hint that
+// internal/cli prints is (adj 704). The daemon's text stays bare.
+func hintCommand(cmd string) string {
+	return "`" + cmd + "`"
 }
 
 // indent puts two spaces (or lead) before each line of text, with terminal
@@ -133,6 +143,9 @@ func writeShow(o *output, r daemon.ShowReply) {
 	fmt.Fprintf(w, "%s %s %s\n", r.ID, r.Item, r.State)
 	if p := r.Pending; p != nil {
 		head := p.Kind + " pause"
+		if p.Kind == "permission" {
+			head = "permission question" // the run keeps running while the call waits
+		}
 		if p.Role != "" {
 			head += ", " + p.Role
 			if p.Round > 0 {
@@ -147,14 +160,22 @@ func writeShow(o *output, r daemon.ShowReply) {
 		}
 		fmt.Fprintln(w, indent(r.Reason, "  "))
 	}
-	if p := r.Pending; p != nil && p.Kind == runrec.PendingQuestion {
+	if p := r.Pending; p != nil && (p.Kind == runrec.PendingQuestion || p.Kind == "permission") {
 		writeQuestion(o, p)
 	}
 	if r.Pending != nil && r.Pending.Key != "" {
 		fmt.Fprintf(w, "decision key: %s\n", runrec.PlainText(r.Pending.Key))
 	}
 	if r.Next != "" {
-		fmt.Fprintf(w, "next: %s\n", r.Next)
+		fmt.Fprintf(w, "next: %s\n", hintCommand(r.Next))
+	}
+	if len(r.Grants) > 0 {
+		// ork retry --allow patterns (S346, *proposed*), on one line.
+		plain := make([]string, len(r.Grants))
+		for i, g := range r.Grants {
+			plain[i] = runrec.PlainText(g)
+		}
+		fmt.Fprintf(w, "granted: %s\n", strings.Join(plain, ", "))
 	}
 	if len(r.Roles) > 0 {
 		fmt.Fprintln(w, "roles:")
@@ -167,6 +188,9 @@ func writeShow(o *output, r daemon.ShowReply) {
 		if role.Report != "" {
 			line += "  report " + role.Report
 		}
+		if role.ExitLog != "" {
+			line += "  exit log " + role.ExitLog
+		}
 		denied := ""
 		if role.Denied > 0 {
 			names := make([]string, len(role.DeniedFirst))
@@ -176,6 +200,9 @@ func writeShow(o *output, r daemon.ShowReply) {
 			denied = fmt.Sprintf("    denied %d: %s", role.Denied, strings.Join(names, ", "))
 		}
 		fmt.Fprintln(w, line)
+		if role.Reason != "" {
+			fmt.Fprintln(w, labeled("    ", "cause: ", role.Reason))
+		}
 		if denied != "" {
 			fmt.Fprintln(w, denied)
 		}
@@ -215,8 +242,24 @@ func writeShow(o *output, r daemon.ShowReply) {
 			fmt.Fprintf(w, "    filed as %s\n", f.Filed)
 		}
 	}
+	if len(r.ToolFeedback) > 0 {
+		// Tool feedback (S389, *proposed*; adj 417): each kept entry, then what
+		// came of filing it.
+		fmt.Fprintln(w, "tool feedback:")
+	}
+	for _, f := range r.ToolFeedback {
+		fmt.Fprintf(w, "  %d %s %s %s  %s\n", f.N, runrec.PlainText(f.Role), runrec.PlainText(f.Kind), runrec.PlainText(f.Tool), runrec.PlainText(f.Proposal))
+		switch {
+		case f.Filed != "":
+			fmt.Fprintf(w, "    filed as %s\n", runrec.PlainText(f.Filed))
+		case f.Asked != 0:
+			fmt.Fprintf(w, "    asked as adj #%d\n", f.Asked)
+		case f.Error != "":
+			fmt.Fprintln(w, labeled("    ", "not filed: ", f.Error))
+		}
+	}
 	if len(showNames(r)) > 0 {
-		fmt.Fprintf(w, "read a report or log: ork show %s NAME\n", r.ID)
+		fmt.Fprintf(w, "read a report or log: `ork show %s NAME`\n", r.ID)
 	}
 }
 
@@ -235,7 +278,15 @@ func writeQuestion(o *output, p *daemon.ShowPending) {
 	if ask == nil || strings.Contains(p.Question, "Question: "+ask.Title) {
 		return
 	}
-	fmt.Fprintf(w, "  Question: %s\n  Options:\n", runrec.PlainText(ask.Title))
+	fmt.Fprintf(w, "  Question: %s\n", runrec.PlainText(ask.Title))
+	if ask.Detail != "" {
+		// The title of a permission question is a preview; this is the whole input (S370).
+		// Prefix each line only: PlainText would turn a tab into spaces and trim
+		// trailing spaces, so the owner would judge a different command. The
+		// daemon already removed the other control characters.
+		fmt.Fprintf(w, "  Input:\n    %s\n", strings.ReplaceAll(ask.Detail, "\n", "\n    "))
+	}
+	fmt.Fprintln(w, "  Options:")
 	for i, opt := range ask.Options {
 		fmt.Fprintf(w, "  %d. %s: %s\n", i+1, runrec.PlainText(opt.Label), runrec.PlainText(opt.Summary))
 	}

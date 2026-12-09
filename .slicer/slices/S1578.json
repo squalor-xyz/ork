@@ -1,0 +1,39 @@
+{
+  "id": "S1578",
+  "title": "list the check command in the allowed forms only if the permission check accepts it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-015759-b9538f95, project ork, item S1567:\n\nlist the check command in the allowed forms only if the permission check accepts it\n\nEvidence: the brief lists Bash(go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"*) as allowed, and it was denied with \"Quoted text in this command can't be checked before it runs\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

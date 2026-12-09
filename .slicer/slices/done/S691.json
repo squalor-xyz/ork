@@ -1,0 +1,39 @@
+{
+  "id": "S691",
+  "title": "adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj accepts a second `decided` record on a key that another record already decided. `adj lint` then reports `key-conflict` (an error) in every later `adj lint` run: in `ork-20261129-213619-0165c795`, item S657, records 675 and 720 on `brief.reviewer-allowlist-build` came in on main commit e5152d42, and the same finding failed S651's check (S694, merged here). The conflict is only seen long after it was recorded, as a deviation in each slice that runs lint in a worktree.\n\nThe adj code that records a decision is in `../adjudicate` (`internal/commands/decide.go`, `Decide`). It checks only the record's own status and option, never the key. ork may read that repo for citations but not write it (`AGENTS.md`, Working Rules). ork's own decision paths are the part this slice can change. `fileDecision` in `internal/engine/answer_adj.go` and `AskRecord` in `internal/engine/adjrecord.go` already run `adj check KEY` and leave an already-decided key alone. `AnswerRecord` in `internal/engine/adjrecord.go` is the path for a TUI or `cli` answer by record ID. It reads the record and runs `adj decide` without looking at the record's key. If the key is already decided on another record, it files the conflict. This slice makes `AnswerRecord` refuse that answer when it is filed, before `adj decide` runs."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/adjrecord.go:39-74`\n- `internal/engine/adjrecord_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestAnswerRecordRefusesAKeyDecidedOnAnotherRecord: the record read by `adj show` is open with id 12 and key `a.b`. `adj check a.b --json` lists a decided record 9 with key `a.b`. `AnswerRecord` returns an error that names `a.b` and `#9`. No `adj decide` call is made, and the calls are `show` then `check`.\n- TestAnswerRecordDecidesAKeyNoOtherRecordHolds: same open record 12 with key `a.b`. `adj check a.b --json` returns `{}` in one case and lists only the open record 12 in the other. `AnswerRecord` decides: the calls are `show`, `check a.b --json --root DIR`, then `decide`. The message is `decided in adj as #12`.\n- Existing TestAnswerRecordPicksAnOptionOrTypesText must still pass unchanged. Its record has no key, so it makes only the `show` and `decide` calls, which shows a keyless record skips the check."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/adjrecord.go`, in `AnswerRecord`, after the open-status and option checks and before the `adj decide` call, add the key check below. Skip it when `record.Key` is empty.\n2. Call `d.Adj.Check(ctx, w, cfg.Project.Path, record.Key)` with the `runrec.Writer` `w`. Build `w` before this call; it is currently built after the checks.\n3. When the state is `decided`, return an error of the form `KEY is decided as #N; adj record #ID not decided`. This follows the wording of `AskRecord`'s `%s is %s as #%d; not asked`. Return a check error unchanged. For any other state, carry on to `DecideOption` or `Decide` as now.\n4. In `internal/engine/adjrecord_test.go`, extend `recordDeps` so a test can give the shown record a key and add a `check` route. Add the two tests named under Failing tests.\n5. Add the changelog entry with `slicer changelog add S691 --text \"...\"`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: answering an open adj record by ID in ork is refused with a message that names the key and the record that already decides it, and nothing is recorded, when another record has already decided that key. A record whose key is free, or that has no key, is still decided as before.\n\n- `go -C DIR test -run TestAnswerRecordRefusesAKeyDecidedOnAnotherRecord ./internal/engine`\n- `go -C DIR test -run TestAnswerRecordDecidesAKeyNoOtherRecordHolds ./internal/engine`\n- `go -C DIR test -run TestAnswerRecordPicksAnOptionOrTypesText ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

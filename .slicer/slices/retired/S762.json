@@ -1,0 +1,39 @@
+{
+  "id": "S762",
+  "title": "add gofmt -l . to the ork round check so a formatting failure shows up before review",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (deterministic-check) on ork in ork run ork-20261130-075019-45466a2c, project ork, item S751:\n\nadd gofmt -l . to the ork round check so a formatting failure shows up before review\n\nEvidence: the round-2 round check ran only go vet and go test; gofmt -l listed internal/engine/brief_test.go, and only the reviewer caught it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -7,7 +7,7 @@ import "charm.land/lipgloss/v2"
 // Theme is every style the TUI draws with. The colour theme uses the 16 ANSI
 // colours, so the terminal's own palette decides the shades. The monochrome
 // theme uses bold, underline and reverse only. In both, a state is also
-// spelled out in a word or symbol (docs/dashboard.md, "Color is never the only
+// spelled out in a word or symbol (docs/tui.md, "Color is never the only
 // signal"), so the two themes differ in style, never in text.
 type Theme struct {
 	Mono       bool // draw the brand mark without colour

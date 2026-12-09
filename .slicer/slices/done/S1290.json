@@ -1,0 +1,39 @@
+{
+  "id": "S1290",
+  "title": "Run detail stays open for a run the project filter hides",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-093631-a9f1d157 for S1211 (discovered from S1211):\n\nAfter a filter to project X, the Runs table can say \"No runs recorded for X.\" while the detail below it still shows a run from project Y: `renderFilter` (`internal/relayreport/dashboard.js`) does not touch `run-detail`, and `drawRunDetail` draws the run in `state.run` whatever `state.project` is.\n\nThe finding offers two fixes: close the detail, or say that it belongs to another project. This slice takes the first: a project filter that leaves out the chosen run's project clears `run` from the view state, as a run with no record already does (`drawRunDetail`, the `missingRun` path), so every section on the page shows the filtered project. No notice line is added: the filter bar already says which project is shown.\n\nS1289, S1290 and S1291 all change `internal/relayreport/dashboard.js` (S1289 and S1290 both change `drawRunDetail`); whichever lands second merges with the first; the S1290 other-project check must come before the S1289 drawnRun check, so a filter that hides the run still closes it."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/dashboard.js` (`drawRunDetail`); also changed by S1289 and S1291\n- `internal/relayreport/dashboard_test.go` (next to `TestDashboardPageRunDetail`)\n- `docs/dashboard.md` (### Run detail, its first paragraph)\n- `landed-changed/S1290.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/relayreport/dashboard_test.go`, in the style of `TestDashboardScriptRunMissingNotice` (string checks on `dashboardScript`):\n\n- `TestDashboardScriptRunDetailClosesForOtherProject`: `dashboardScript` holds `if (record && state.project && record.project !== state.project) {`, and the index of that string is before the index of `detail.textContent = \"\";` and after the index of `var record = id && detail ? `. Fails now: the string does not exist.\n\nExisting tests that must still pass unchanged: `TestDashboardPageRunDetail`, `TestDashboardScriptRunMissingNotice`, `TestDashboardPageProjectFilter`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing test; see it fail.\n\n2. `internal/relayreport/dashboard.js`, `drawRunDetail`: right after `var record = id && detail ? ... : null;` add, with a comment (a project filter that leaves out the chosen run's project closes the panel and clears run, S1290):\n\n   ```js\n   if (record && state.project && record.project !== state.project) {\n     delete state.run;\n     writeHash();\n     record = null;\n     id = \"\";\n   }\n   ```\n\n   Setting `id` to \"\" makes the `if (!record)` branch that follows hide the panel without setting `missingRun`, so no \"has no record\" notice shows. `writeHash` fires a hashchange and a fresh `render`, as the missing-run path does. If S1289 has landed, this block goes before its `id === drawnRun` check, and the `!record` branch keeps its `drawnRun = \"\";`.\n\n3. Update the comment above `drawRunDetail` to say a run of a project the filter leaves out is cleared too.\n\n4. `docs/dashboard.md`, ### Run detail, first paragraph: extend the line that ends `says \"Run detail needs JavaScript.\"` with the sentence: *Proposed (S1290):* a project filter that leaves out the chosen run's project clears `run` too, so the panel closes. Rewrap only that paragraph if needed; do not insert a bare line into it (`TestDocsInsertionsKeepParagraphsApart`). If S1289 has already added its sentence on that line, add this one after it.\n\n5. Changelog: `slicer changelog add S1290 --text 'A dashboard project filter that leaves out the project of the open run now closes the run detail.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- With a run of project Y open, a filter to project X closes the run detail panel and removes run from the URL hash; clearing the filter does not reopen it.\n- A filter to the run's own project, or no filter, leaves the panel open; a link whose hash names a project and a run of another project opens with the panel closed.\n- No \"has no record on this page yet\" notice shows for a run closed this way; docs/dashboard.md describes the rule as proposed with S1290.\n\nCommands:\n- `go test -count=1 -run 'TestDashboardScriptRun|TestDashboardPageRunDetail|TestDashboardPageProjectFilter' ./internal/relayreport` exits 0.\n- `rg -n 'Proposed \\(S1290\\)' docs/dashboard.md` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

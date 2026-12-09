@@ -1,0 +1,39 @@
+{
+  "id": "S909",
+  "title": "the Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-034329-2327bfe1, project ork, item S865:\n\nthe Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line\n\nEvidence: Files resolution listed brief.go 1111-1117 as isPathArgument and 1593 as shellSyntaxOutsideQuotes, while the cited checkFilesPaths is at 1182-1191 and sliceChecklistSections at 1667-1680"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

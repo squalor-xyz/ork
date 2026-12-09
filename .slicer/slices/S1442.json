@@ -1,0 +1,39 @@
+{
+  "id": "S1442",
+  "title": "Show `slicer_check_command` in the TUI settings view",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261206-151555-68e3d384 for S1197 (discovered from S1197):\n\nShow `slicer_check_command` in the TUI settings view\n`internal/tui/settings.go:504` goes from `contract_probe` to `no_verify_check`, so the TUI does not show a setting that `ork projects show` prints. S1197 leaves the TUI settings view out on purpose. The `settings-*` goldens change with it.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

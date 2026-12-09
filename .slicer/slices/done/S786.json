@@ -1,0 +1,39 @@
+{
+  "id": "S786",
+  "title": "spec check: do not hold a Check line whose -renders path the render test creates",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec check holds a slice when a backticked Check command names a relative path that is missing from the worktree and is not a Files path (adj 621, `checks.path-arguments-narrow`). On 2026-11-30 that hold stopped S784. Its Check line was `go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait`, and the finding named the path argument `DIR/.scratch/renders`. `TestRenderCLIViews` and `TestRenderTUIViews` create the `-renders` directory, with its parents, when it is missing (S700, adj 742, `ui.renders-dir-create`). A relative `-renders` value resolves against the module root (S770, adj 783, `checks.renders-path`). The directory is created by the test, so it is absent when the spec check runs.\n\nThe hold, the spec-draft problem and the run-start refusal all come from `missingPathArguments` in `internal/engine/brief.go`. This slice skips the word after `-renders` in that check. The word after `-render-fixture`, `-render-size` or `-render-print` stays subject to the path check. Every other missing relative path still holds the slice, still blocks applying a draft Check section, and still refuses run start."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:1026-1029`\n- `internal/engine/brief_test.go`\n- `internal/daemon/speccheck_test.go`\n- `internal/engine/specdraft_test.go`\n- `internal/daemon/runs_test.go`\n- `docs/design.md:4266-4269`\n- `landed-changed/S786.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSliceCheckCommandWarningsAllowsAMissingRendersPath: with `internal/tui` and `internal/cli` present and no renders directory, `SliceCheckCommandWarnings` reports no warning for `go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait` and none for `go test -run TestRenderCLIViews ./internal/cli -renders .scratch/renders`. The same command with a later `./internal/missing` warns only for `./internal/missing`. `go test -run TestRenderTUIViews ./internal/tui -render-fixture ./scratch/out` still warns for `./scratch/out`.\n- TestSpecCheckAllowsAMissingRendersPath: with `internal/tui` present under the project path, a Check entry of that TUI command leaves the item Ready, with no finding that names `DIR/.scratch/renders`.\n- TestCheckDraftCheckAllowsAMissingRendersPath: `CheckDraftCheck` reports no problem for that TUI command when `internal/tui` exists, and it still reports the missing-path problem for `./scratch/out` after `-render-fixture`.\n- TestRunStartAllowsAMissingRendersPath: with `internal/tui` present and the renders directory absent, the run plan has no Check-path warning and `run.start` returns a run record."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `missingPathArguments` in `internal/engine/brief.go`, skip the next word when the current word is `-renders`, in the same switch that skips the value of `-run`, `-bench` and `-skip`. The skipped word is the directory `TestRenderCLIViews` and `TestRenderTUIViews` create (adj 742, adj 783). Leave `-render-fixture`, `-render-size` and `-render-print` in the path check. Do not resolve the `DIR` placeholder here: the word is skipped whole, including `DIR/.scratch/renders`.\n2. Add `TestSliceCheckCommandWarningsAllowsAMissingRendersPath` in `internal/engine/brief_test.go` with the assertions in Failing tests. Keep the existing missing-path cases unchanged.\n3. Add `TestSpecCheckAllowsAMissingRendersPath` in `internal/daemon/speccheck_test.go`, following `TestSpecCheckReportsNotReadyForAMissingCheckPathArgument`: create `internal/tui`, write the TUI Check line, and require Ready with no renders-path finding.\n4. Add `TestCheckDraftCheckAllowsAMissingRendersPath` in `internal/engine/specdraft_test.go`, following `TestCheckDraftCheckFlagsAMissingPathArgument`.\n5. Add `TestRunStartAllowsAMissingRendersPath` in `internal/daemon/runs_test.go`, following `TestRunStartRefusesAMissingCheckPathArgument`: an empty warning list and a started run.\n6. In `docs/design.md`, at the Check-entry path paragraph, state that the word after `-renders` is not checked for existence because those two render tests create it, including a relative value resolved against the module root (S786, adj 742, adj 783). Leave the adj 621 exclusions as they are.\n7. Write the changelog entry with `slicer changelog add S786 --text 'A Check line whose -renders directory does not exist yet no longer holds the spec check, blocks a spec draft, or refuses run start. The render tests create that directory. Any other missing relative path still holds.'` so it lands in `landed-changed/S786.md`.\n\nOwner decisions (2026-12-01):\nThe 2026-11-30 note exempts a -renders value and every -render-* flag; the spec exempts only the word after -renders and keeps -render-fixture, -render-size and -render-print in the path check. Which text does the implementer follow? -> follow the spec: skip only the word after -renders, and leave -render-fixture, -render-size and -render-print in the path check.\nThe failing tests require a warning for .scratch/out after -render-fixture, but isPathArgument excludes it under adj 621 because its first element contains a dot. What should that assertion be? -> checked path: in TestSliceCheckCommandWarningsAllowsAMissingRendersPath and TestCheckDraftCheckAllowsAMissingRendersPath, use ./scratch/out after -render-fixture and assert a warning for it when the spec stands; if the note wins, assert no warning because that word is skipped."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance: a Check command may name a -renders directory that is not in the worktree yet, and the spec check does not hold the slice for that path. The same line is not a spec-draft problem and does not refuse run start. A missing relative path in any other position still holds the slice.\n\n- `go -C DIR test -run TestSliceCheckCommandWarningsAllowsAMissingRendersPath ./internal/engine`\n- `go -C DIR test -run TestSpecCheckAllowsAMissingRendersPath ./internal/daemon`\n- `go -C DIR test -run TestCheckDraftCheckAllowsAMissingRendersPath ./internal/engine`\n- `go -C DIR test -run TestRunStartAllowsAMissingRendersPath ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

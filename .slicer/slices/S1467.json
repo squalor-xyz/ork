@@ -1,0 +1,39 @@
+{
+  "id": "S1467",
+  "title": "before starting a reviewer, fail the round when the diff touches none of the slice's Files paths, and run the slice's rg Check lines in the round check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-210312-66beb715, project ork, item S1432:\n\nbefore starting a reviewer, fail the round when the diff touches none of the slice's Files paths, and run the slice's rg Check lines in the round check\n\nEvidence: S1432 round 2 reached review with only .slicer/ files changed; the round check exited 0, and all three rg Check lines would fail on this tree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

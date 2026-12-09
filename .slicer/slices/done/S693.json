@@ -1,0 +1,39 @@
+{
+  "id": "S693",
+  "title": "Test that importers cut by the cap add no pointer or failing-importer sentence to the pass note",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261129-213620-9c0bcb8f for S659 (discovered from S659):\n\nTest that importers cut by the cap add no pointer or failing-importer sentence to the pass note\nStep 4 of the spec and `docs/design.md:2274` say this, and `internal/engine/baseoverlay.go:251-255` does it. But no test covers a passing file whose importers all fall past the 20-line cap, so a mutation that counts capped importers would not turn any test red. PLAUSIBLE: I traced the tests, and none of the new tests reaches the cap.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay_test.go:543-620`\n- `internal/engine/baseoverlay.go:75-507` (`(*Engine).baseOverlaySection`, read only; no product change expected)\n- `landed-changed/S693.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBaseOverlayPassNoteIgnoresImportersCutByTheCap`: two changed files, `internal/x/a.go` and `internal/y/b.go`, both build and both packages pass in full with the file reverted. `internal/x` has 20 importers `internal/c01` to `internal/c20` (Imports `m/internal/x`); `internal/y` has two importers `internal/d01` and `internal/d02` (Imports `m/internal/y`). Built with `overlayImporterPassHarness`: vet replies are two empty replies for the two files, 20 empty replies for the listed importers, then two replies `{Exit: 1, Stderr: \"undefined helper\"}`; test replies are two empty replies. Asserts: the entries are exactly the `a.go` entry ending in `overlayPassWant + \" \" + overlayPointerWant` and the `b.go` entry ending in `overlayPassWant` alone (no pointer, no `does not build with this file reverted` sentence); the importer lines are the 20 lines for `internal/x/a.go` (`internal/c01` to `internal/c20`, as `importerLine` builds them) and none names `internal/y/b.go`; the body contains `2 more importer lines were left out (ork lists at most 20).`; no `go vet` call names `./internal/d01` or `./internal/d02`."
+    },
+    {
+      "heading": "Implement",
+      "body": "The behavior already exists: `baseoverlay.go:342-346` skips an importer past the 20-line cap (`baseOverlayLimit`) before it counts it in `listedImporters` or vets it, and `baseoverlay.go:370-375` adds the pointer and the failing-importer sentence only from those maps. `docs/design.md:2589-2590` says \"Importers left out by the cap are not named, and an entry with no listed importer ... keeps the scoped note only.\" No test reaches the cap with a passing file, so this slice adds one. No product change.\n\n1. Add `TestBaseOverlayPassNoteIgnoresImportersCutByTheCap` to `internal/engine/baseoverlay_test.go` after `TestBaseOverlayPassNoteHasNoImporterSentenceWithoutImporters`, as Failing tests describes. Build `listed` with `importerJSON` as `TestBaseOverlayImporterListLimit` does (`baseoverlay_test.go:367-385`), changed files `\"internal/y/b.go\\x00internal/x/a.go\\x00\"`, and read the result with `overlayVetResult`. Build the wanted entries with `baseOverlayCommand(h.W, req.TMPDir, N, PKG)` as `TestBaseOverlayPassNoteNamesOnlyThatFilesImporters` does (`a.go` is overlay 1, `b.go` overlay 2). Check the vet calls with `h.calls(\"go\", \"-C\", h.W, \"vet\", \"-overlay\", OVERLAY, \"./internal/d01\")` and the same for `d02`, each expecting none.\n2. Run it. It should pass on the current code. Then mutation-check it, reverting each change after: (a) in `baseoverlay.go:342-346` move `listedImporters[entry.file]++` above the cap test, and confirm the test goes red on the pointer; (b) replace the `continue` after `importerLeftOut++` with nothing, so capped importers are vetted too, and confirm the test goes red. Report both in the handoff. If the test is red before any mutation, stop and report: that is a product bug, not this slice.\n3. Add the changelog entry with `slicer changelog add S693 --text 'A test covers a passing base-overlay entry whose importers all fall past the 20-line cap: it gets no importer pointer and no failing-importer sentence.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "\n- Acceptance: a test proves that importers left out by the 20-line cap add no importer pointer and no failing-importer sentence to a passing entry's note and are never vetted, and it goes red under both mutations in Implement step 2; no product code changes.\n\n- `go -C DIR test -run TestBaseOverlayPassNoteIgnoresImportersCutByTheCap ./internal/engine`\n- `go -C DIR test -run 'TestBaseOverlayPassNote|TestBaseOverlayImporter' ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

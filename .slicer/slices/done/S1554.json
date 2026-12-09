@@ -1,0 +1,43 @@
+{
+  "id": "S1554",
+  "title": "Check what the stats line fix rounds with no fix finding counts",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "Not in this slice: renaming the label (it counts runs, not rounds), and the relay report's own fix-round counts.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ork stats --usage` printed 41 fix rounds with no fix finding since Dec 1. The sampled round-2 runs had fix findings: `ork show ork-20261207-191702-a540c5c9 reviewer-1-attempt-3.md` has two `[fix]` lines under (A) Correctness.\n\nThe counter is `usageEmptyFix` in `internal/daemon/runs.go`. It calls `countUsageFindings(role.Role, role.Report)` for each round-1 role record. But `RoleRecord.Report` (`internal/runrec/record.go`) holds the report's file name, not its text: `runRound` sets `role.Report = file` (`internal/engine/round.go`). Triage of a file name finds no finding, so every run that reached round 2 counts as empty. The findings-per-role table of the same output reads `countUsageFindings` the same way, so it also counts no finding from a real run.\n\nThe tests in `internal/daemon/usage_test.go` put report text into `Report` (`usageRole`, and the `Report: body` records), so they pass while production is wrong.\n\nThe fix reads each report from the run directory with `engine.ReadReport(run.Dir(), role.Report)`. The label stays: the count still means runs that reached round 2 with no fix finding in a round-1 reviewer, architect, UI pass or gate report (docs/design.md, S386). A run whose round-1 report cannot be read is not counted as empty."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs.go` (`statsUsage`, `usageEmptyFix`, `countUsageFindings`: read the report file)\n- `internal/daemon/score.go` (`statsScore`: read each report file with `engine.ReadReport`, as `statsUsage` does)\n- `internal/daemon/usage_test.go` (`usageRole`, `putUsageRun`: report files in the run directory)\n- `docs/design.md` (the S386 `ork stats --usage` paragraph)\n- `landed-changed/S1554.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/daemon/usage_test.go`, `TestStatsUsageReadsReportFiles`: a stored run at round 2 whose round-1 reviewer record has `Report: \"reviewer-1.md\"`, with a `- [fix] engine.go:42 drops the error.` report written to `reviewer-1.md` in the run's directory, gives `empty_fix_rounds` 0 and a reviewer findings row with fix 1. A second run at round 2 whose round-1 reviewer file has no finding gives `empty_fix_rounds` 1 in total.\n- `TestStatsUsageUnreadableReportIsNotEmpty`: a round-2 run whose round-1 reviewer record names a file that is not in the run directory is not counted in `empty_fix_rounds`, and adds no findings row.\n- The existing usage tests (`TestStatsUsageCountsEmptyFixRounds`, `TestStatsUsageCountsFindingKinds`, `TestStatsUsageIgnoresFixTagsOutsideFindings`, `TestStatsUsageCountsBoldFixTags`, `TestStatsUsageCountsIndividualFixFindings`, `TestStatsUsageCountsAcceptedReports`) keep their expected counts after their records hold file names and their texts are written as files (Implement step 3). Before the fix they fail with the file names."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n\n2. `internal/daemon/runs.go`:\n   - `countUsageFindings(role, report string)` keeps its triage rules but takes the report text. `statsUsage` reads the text for each role record with `engine.ReadReport(r.Dir(), role.Report)` (`r` is the `*runrec.Run` from `Store.List`). An empty name or a read error gives no findings for that record.\n   - `usageEmptyFix` takes the run directory too (or a read function). A round-1 record whose report cannot be read makes the run not empty: return false. A record with an empty `Report` (a round that wrote none) is skipped as today.\n   - The reply still carries no report text.\n\n3. `internal/daemon/usage_test.go`: `putUsageRun` writes each role record's report text into the created run's directory (`run.Dir()`) under a file name such as `ROLE-ROUND.md` (`ROLE-ROUND-attempt-N.md` for a repeated role and round), and stores that name in `Report`. The tests that build records with `Report: body` go through it. Expected counts do not change.\n\n4. `docs/design.md`: in the paragraph that begins \"*Proposed* (S386): `ork stats --usage` asks the daemon\", change the line that ends \"finding in a round-1 reviewer, architect, UI pass or gate report, and fix,\" to add: each report is read from its file in the run directory, as the role record names it, and a round-1 report that cannot be read leaves the run uncounted (S1554). Change existing lines only (`TestDocsInsertionsKeepParagraphsApart`).\n\n5. Changelog: `slicer changelog add S1554 --text 'ork stats --usage reads each role report from its file, so fix rounds with no fix finding and the findings per role count real findings (S1554).'`\n\nOwner decisions (2026-12-07):\nDoes S1554 also fix ork stats --score, which passes report file names to the same counter (internal/daemon/score.go, statsScore)? -> fix score too: add `internal/daemon/score.go` to the slice; statsScore reads each report with engine.ReadReport (unreadable gives 0 findings), so real fix-finding counts and scores change and the score tests keep their expected values."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- ork stats --usage counts a run in \"fix rounds with no fix finding\" only when it reached round 2 and every round-1 reviewer, architect, UI pass and gate report, read from its file in the run directory, has no fix finding.\n- A run whose round-1 report has a [fix] finding is not counted, and its findings show in the findings-per-role table.\n- A round-1 report that cannot be read leaves the run uncounted.\n- The reply carries no report text, and the output label is unchanged.\n- docs/design.md says the reports are read from their files (S1554).\n\nCommands:\n- `go test -count=1 -run TestStatsUsage ./internal/daemon` exits 0.\n- `go test -count=1 -run 'TestStats|TestRenderCLIViews' ./internal/cli` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "`ork stats --usage` reports 41 fix rounds with no fix finding since Dec 1, but sampled round-2 runs (for example ork-20261207-191702-a540c5c9, ork-20261207-202220-3d902c5c) all have `[fix]` findings in findings-1.md. Find what the counter reads (`internal/cli/cli.go` usage output and its source), fix it or its label, and add a test. Owner approved the filing on 2026-12-07."
+    }
+  ],
+  "notes": []
+}

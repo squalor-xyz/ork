@@ -1,0 +1,39 @@
+{
+  "id": "S1304",
+  "title": "do not flag \"Proposed text cites decided\" when the decided record appears only in text the step quotes to locate a paragraph, such as \"the paragraph that starts\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S993, project ork, item S993:\n\ndo not flag \"Proposed text cites decided\" when the decided record appears only in text the step quotes to locate a paragraph, such as \"the paragraph that starts\"\n\nEvidence: the S993 brief flags Implement step 5 because it quotes the design.md paragraph opening \"(S838, adj 861, `spec.cited-key-shape`)\"; the *Proposed (S993):* sentence it adds cites no adj record"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1483",
+  "title": "ork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Claude (orchestrator) filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nork wave suggest and ork wave spec-ahead should treat slicer plan-parallel exit 2 with empty waves (valid JSON, only unplaced items) as 'no ready slices', not an error; spec-ahead is exactly when the ready queue is empty, so it must still draft the next unspecced slices.\n\nEvidence: 2026-12-07 01:40 ET after S1070 landed: slicer plan-parallel --json --lean --root ork prints {width:4,waves:[],unplaced:[S862,...]}; ork wave suggest ork and ork wave spec-ahead ork --buffer 8 --batch 5 both print 'ork: slicer plan-parallel --json --lean --root ...: exit 2' and draft nothing while S1481 and S1482 are unspecced."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

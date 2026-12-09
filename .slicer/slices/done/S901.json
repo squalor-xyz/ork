@@ -1,0 +1,39 @@
+{
+  "id": "S901",
+  "title": "Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Owner 2026-12-02 chose to file adj 872. From the S386 UI pass: no render fixture prints the new strings in internal/cli/stats.go. Not specced yet.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/render_test.go:45-106` (`renderViews`)\n- `internal/cli/render_test.go:472-481` (`renderStatsFriction`, the pattern)\n- `internal/cli/render_test.go:876-878` (`renderFixtureNames`)\n- `internal/cli/render_test.go:1412-1432` (`TestRenderStatsFrictionFixture`, the pattern)\n- `internal/cli/stats_test.go:356-377` (`usageApp`)\n- `internal/cli/stats_test.go:587-611` (`TestStatsUsageJSON` result)\n- `internal/engine/clifixtures.go:26-62` (`cliRenderFixtureFiles`)\n- `internal/engine/clifixtures_test.go:68-89` (`TestCLIFixturesForStatsFriction`)\n- `internal/engine/brief.go:146-373` (`BuildBrief`, fixture list at 282)\n- `internal/engine/brief_test.go:2196-2228` (`TestUIPassBriefNamesRenderFixtures`)\n- `docs/guide.md:1115-1157` (render fixture list)\n- `docs/design.md:1055-1072` (resolved CLI render fixtures paragraph; the render-name list remains at 994-1001)\n- `landed-changed/S901.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRenderStatsUsageFixture` (`internal/cli/render_test.go`, new, after `TestRenderStatsFrictionFixture:1412-1432`): `renderStepTexts(t, \"stats-usage\", 2)` gives two steps with header `stats p --usage`. The report contains `usage: 3 runs`, `role`, `$1.25`, `exits`, `out_of_credits`, `rounds per run`, `fix rounds with no fix finding: 1`, and `findings`, and excludes `(exit` and `no usage recorded`. The empty body is exactly `no usage recorded\\n`. Fails with `no render fixture \"stats-usage\"`.\n- `TestRenderCLIViewsWritesFiles`: append `stats-usage` to `renderFixtureNames`; its subtest expects only `stats-usage.txt`.\n- `TestCLIRenderFixtureFilesCoverEveryFixture`: the table must have a `stats-usage` row naming `internal/cli/stats.go`.\n- `TestUIPassBriefListsEveryRenderFixture` (`internal/cli/render_test.go`) and `TestUIPassBriefNamesRenderFixtures` (`internal/engine/brief_test.go:2196-2228`): the fixture list ends with `stats-friction, status-rebuild-building, api, feedback and stats-usage`.\n- `TestRenderFixtureDocsListEveryFixture`: guide and design render-fixture lists name `stats-usage` in backticks.\n- `TestCLIFixturesForStatsFriction` (`internal/engine/clifixtures_test.go:68-89`, renamed `TestCLIFixturesForStats`): `cliFixturesFor(\"internal/cli/stats.go\")` returns `[]string{\"stats-friction\", \"stats-usage\"}`, and the section line is ``- `internal/cli/stats.go`: stats-friction,stats-usage``. Check the exact comma join against `TestCLIFixturesForSpecDraft` above it, lines 59-61. Independently check both assertions."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests named under Failing tests first and see each fail. `TestRenderStatsUsageFixture` follows `TestRenderStatsFrictionFixture` (`internal/cli/render_test.go:1412-1432`) and uses `renderStepTexts` and `requireRender`.\n\n2. In `internal/cli/render_test.go`, after `renderStatsFriction` (lines 472-481), add a comment naming S901 and adj 872 and `func renderStatsUsage(t *testing.T) string`:\n   - `args := []string{\"stats\", \"p\", \"--usage\"}`;\n   - the report app is `usageApp(t, usageFixture(), &gotReport)` and the empty app is `usageApp(t, daemon.UsageResult{Project: \"p\"}, &gotEmpty)` (Runs 0 prints `no usage recorded`), each with its own `daemon.UsageParams`;\n   - return `renderSteps(t, renderStep{report, args}, renderStep{empty, args})`.\n   Add `func usageFixture() daemon.UsageResult` in `internal/cli/stats_test.go` after `usageApp` (lines 356-374) with the same values as the result in `TestStatsUsageJSON` (lines 587-597): Project `p`, Runs 3, EmptyFixRounds 1, rows implementer/claude/sonnet (2 steps, 150 tokens, `usd(1.25)`, 90 s) and reviewer/codex/gpt-5 (1 step, 80 tokens, no cost, 90 s), one exit implementer/codex/out_of_credits count 2, rounds 1:2 and 2:1, one finding reviewer fix 2 owner 1 later 0. Do not change `TestStatsUsageJSON` or `internal/cli/stats.go`.\n\n3. Add `{name: \"stats-usage\", text: renderStatsUsage}` as the last entry of `renderViews` (after `feedback`, `internal/cli/render_test.go:104`) and `\"stats-usage\"` at the end of `renderFixtureNames` (line 878). If another slice added a fixture after `feedback` by then, put `stats-usage` last after it.\n\n4. In `internal/engine/clifixtures.go`, add `{\"stats-usage\", []string{\"internal/cli/stats.go\"}}` as the last entry of `cliRenderFixtureFiles` (after `feedback`, line 61), keeping the renderViews order. `printUsage` and `frictionTable` are both in `stats.go`, so no other file is listed.\n\n5. In `internal/engine/brief.go:282`, end the fixture list with `..., api, feedback and stats-usage` (turn the current `api and feedback` into `api, feedback`). Change the expected substring in `TestUIPassBriefNamesRenderFixtures` (`internal/engine/brief_test.go:2211`) the same way.\n\n6. In `docs/guide.md` (list at 1135-1142) and `docs/design.md` (list at 994-1001), extend the `-render-fixture` lists: turn the `and` before `feedback` into a comma and add, after the `feedback` entry, `` and `stats-usage` (`ork stats --usage`: the per-role and model table with a known and an unknown cost, exits, rounds per run, fix rounds with no fix finding and findings, and the empty report) ``, and add `S901` to the closing citation. Keep `A view of several commands` (guide) and `With no flag it writes` (design) after the list, because `TestRenderFixtureDocsListEveryFixture` cuts on them.\n\n7. Run `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S901 -render-fixture stats-usage` and read `stats-usage.txt`; then remove `.scratch/S901` from the worktree.\n\n8. Write the changelog entry with `slicer changelog add S901 --text 'A stats-usage CLI render fixture shows ork stats --usage output and its empty report, and the UI pass maps internal/cli/stats.go to it as well as to stats-friction.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: -render-fixture stats-usage writes stats-usage.txt with the usage report and the empty report, and a slice that changes internal/cli/stats.go gets both stats-friction and stats-usage in the UI brief's CLI render fixtures section.\n\n- `go test -run \"TestRenderStatsUsageFixture|TestRenderCLIViewsWritesFiles|TestCLIRenderFixtureFilesCoverEveryFixture\" ./internal/cli`\n- `go test -run \"TestUIPassBriefListsEveryRenderFixture|TestRenderFixtureDocsListEveryFixture|TestRenderStatsFrictionFixture\" ./internal/cli`\n- `go test -run \"TestCLIFixturesForStats|TestUIPassBriefNamesRenderFixtures\" ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- UI pass (AGENTS.md, rule u10): this slice adds a CLI render fixture; the UI pass renders the stats-usage CLI fixture and reads it."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

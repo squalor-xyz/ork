@@ -1,0 +1,39 @@
+{
+  "id": "S1255",
+  "title": "check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S14, project slicer-go, item S14:\n\ncheck that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories\n\nEvidence: S14 Files lists `parity/scenarios/next/` while parity/harness.go:110 globs `*.json` in scenarios/ only"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

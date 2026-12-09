@@ -1,0 +1,39 @@
+{
+  "id": "S1058",
+  "title": "let the implementer run slicer edit with a single-quoted --text body that holds backticks, so a Files re-anchor is not left to the orchestrator",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-034642-06e35a8d, project ork, item S1049:\n\nlet the implementer run slicer edit with a single-quoted --text body that holds backticks, so a Files re-anchor is not left to the orchestrator\n\nEvidence: the implementer report says slicer edit S1049 --section Files was denied as multiple operations because backticks inside double quotes were read as command substitution"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

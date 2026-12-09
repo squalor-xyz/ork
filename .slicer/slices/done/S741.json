@@ -1,0 +1,39 @@
+{
+  "id": "S741",
+  "title": "Name the section on each `Problem:` line in `ork spec draft --apply` output",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-045521-97a8ca3d for S729 (discovered from S729).\n\nS729 adds `ork spec draft PROJECT ID --apply`. That mode prints no `== NAME ==` header per section, unlike the interactive mode (`internal/cli/specdraft.go:111`). A `Problem: ...` line therefore belongs to the section named only by the `NAME has a problem and cannot be applied.` line that follows it. When two sections in a row have problems, the second section's `Problem:` lines come right after the first section's \"has a problem\" line. A reader can pin them on the wrong section. This slice prints each problem line in `--apply` output as `Problem in NAME: ...`, so each line names its own section. The interactive mode keeps `Problem: ...`, because its `== NAME ==` header already names the section. The \"has a problem\" line stays.\n\nS729's Implement step 4 prescribes the current `Problem: ...` format in `--apply`, so this is not a defect in S729. S741 builds on S729's `--apply` output function (`applyDraft` in S729's text), which is not in the checkout yet (a read of `internal/cli` finds no `applyDraft`). Land S729 first. No slicer dependency records that order."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/specdraft.go`\n- `internal/cli/specdraft_test.go`\n- `docs/dashboard.md:2459-2466`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All tests are in `internal/cli/specdraft_test.go` and use `draftCLI` (`internal/cli/specdraft_test.go:27`). The new fixture, `draftTwoProblemSections`, has Why, Files, Failing tests and Check. Why and Check can be applied. Files has the problem `b.go is not in the checkout`. Failing tests has the problem `TestA is not named in the slice`. Files and Failing tests are in a row.\n- TestSpecDraftCLIApplyNamesTheSectionOnEachProblemLine: `--apply` with `Terminal` false on `draftTwoProblemSections` exits 0. The output has the lines `Problem in Files: b.go is not in the checkout` and `Problem in Failing tests: TestA is not named in the slice`. It has no line that starts with `Problem: `. `Problem in Files:` comes before `Files has a problem and cannot be applied.` and before `Problem in Failing tests:`. The `spec.draft-apply` call still lists only `Why` and `Check`.\n- TestSpecDraftCLIInteractiveKeepsPlainProblemLine: without `--apply`, with a terminal, on `draftThreeSections` and answers `n\\nn\\nn\\n`, the output has `== Files ==` followed by `Problem: b.go is not in the checkout` and has no `Problem in `."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cli/specdraft.go`, in S729's `--apply` output function (`applyDraft`), change the problem line from `Problem: %s` to `Problem in %s: %s`, with `plainLine(s.Name)` and `plainLine(p)`. Keep the `NAME has a problem and cannot be applied.` line after the problem lines.\n2. Leave the interactive loop in `specDraft` (`internal/cli/specdraft.go:121-123`) as it is: it prints `Problem: %s` under the `== NAME ==` header.\n3. Add the `draftTwoProblemSections` fixture and the two tests above to `internal/cli/specdraft_test.go`. If a test that S729 added asserts the literal `Problem: ` in `--apply` output, change it to the new format.\n4. In `docs/dashboard.md`, in the `ork spec draft` paragraph at lines 2459-2466 (as S729 leaves it), add one sentence. With `--apply` each problem line names its section, `Problem in NAME: ...`, because `--apply` prints no section header. The interactive mode keeps `Problem: ...` under its `== NAME ==` header."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: ork spec draft --apply prints each problem as Problem in NAME: ..., so with two problem sections in a row each problem line names its own section. The interactive mode still prints Problem: ... under its section header.\n\n- `go -C DIR test -run TestSpecDraftCLIApplyNamesTheSectionOnEachProblemLine ./internal/cli`\n- `go -C DIR test -run TestSpecDraftCLIInteractiveKeepsPlainProblemLine ./internal/cli`\n- `go -C DIR test -run TestSpecDraftCLI ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

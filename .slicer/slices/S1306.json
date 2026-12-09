@@ -1,0 +1,39 @@
+{
+  "id": "S1306",
+  "title": "Do not read a phrase like \"decided record 12\" inside a test fixture description as a cited adj id",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S993, project ork, item S993:\n\nDo not read a phrase like \"decided record 12\" inside a test fixture description as a cited adj id\n\nEvidence: The S993 Cited decisions lists \"adj 12 (key launch.vendor)\" only because the Failing tests text says \"roles.helper-bound (decided record 12)\", which is fake data for the test"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

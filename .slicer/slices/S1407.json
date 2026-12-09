@@ -1,0 +1,39 @@
+{
+  "id": "S1407",
+  "title": "the absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1402, project ork, item S1402:\n\nthe absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path\n\nEvidence: S1402 brief flags `/^-` from `awk '/^- \\*\\*Drain\\.\\*\\*/,...'` as an absolute path outside the worktree, while the same brief classifies that line as a Check command ork runs"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

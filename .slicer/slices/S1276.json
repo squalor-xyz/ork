@@ -1,0 +1,39 @@
+{
+  "id": "S1276",
+  "title": "flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1240, project ork, item S1240:\n\nflag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path\n\nEvidence: S1240's TestLocalRestartBriefUsesTheHandoff asserts a ## Handoff in the restart brief, which round.go:1114 (originalBrief + ...) already carries after S1244"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

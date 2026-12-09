@@ -1,0 +1,39 @@
+{
+  "id": "S1584",
+  "title": "list the round check in the brief as separate commands, or allow its quoted substitution",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-033619-4fdbbd89, project ork, item S1537:\n\nlist the round check in the brief as separate commands, or allow its quoted substitution\n\nEvidence: the brief lists the combined go vet, go test and gofmt command as an allowed form, but it was denied with Quoted text in this command cannot be checked before it runs"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

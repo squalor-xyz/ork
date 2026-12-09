@@ -1,0 +1,39 @@
+{
+  "id": "S1441",
+  "title": "List `--contract-probe` in `ork help`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261206-151555-68e3d384 for S1197 (discovered from S1197):\n\nList `--contract-probe` in `ork help`\nThe usage text has never listed it (`internal/cli/cli.go:285-302`), although the usage error and `docs/design.md:6040` do. This gap is older than S1197.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

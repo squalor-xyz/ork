@@ -6,13 +6,18 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
@@ -111,6 +116,86 @@ func TestRunRetryCarriesTheText(t *testing.T) {
 	}
 }
 
+// S346 (*proposed*; adj 479): run.retry carries allow, a grant for this run's
+// implementer, even while another run of the project is running, when
+// projects.set would refuse --allow.
+func TestRetryAllowWhileAnotherRunIsRunning(t *testing.T) {
+	var mu sync.Mutex
+	var lists [][]string
+	runner := func(ctx context.Context, r engine.Request) (engine.Result, error) {
+		if r.Role == engine.RoleImplementer {
+			mu.Lock()
+			lists = append(lists, r.Allowlist)
+			mu.Unlock()
+		}
+		return retryRunner(ctx, r)
+	}
+	pending := &runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Role: engine.RoleImplementer, Round: 1, Reason: "denied: Bash: git mv a b"}
+	d, store, p := retryDaemonWith(t, runrec.StatePaused, pending, runner, nil)
+	other, err := store.Create(runrec.Record{ID: "r2", Project: p.Name, Item: "S2", State: runrec.StateImplement})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.runs.runs["r2"] = &managedRun{engine: engine.Load(d.runDeps(p), p, other), busy: true}
+	if _, err := d.handle(context.Background(), "projects.set", json.RawMessage(`{"name":"p","allow_add":{"implementer":["Bash(git mv*)"]}}`)); err == nil || !strings.Contains(err.Error(), "unfinished runs") {
+		t.Fatalf("projects.set with a run in flight: %v, want it refused as busy", err)
+	}
+	before, err := os.ReadFile(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	b := request(t, d, "run.retry", `{"run":"r1","allow":["Bash(make test*)"]}`)
+	var rec runrec.Record
+	if err := json.Unmarshal(b, &rec); err != nil {
+		t.Fatal(err)
+	}
+	if rec.State != runrec.StateAwaitingApproval || !reflect.DeepEqual(rec.Grants, []string{"Bash(make test*)"}) {
+		t.Fatalf("state %s grants %v, want awaiting-approval with the grant: %s", rec.State, rec.Grants, b)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(lists) != 1 || !slices.Contains(lists[0], "Bash(make test*)") || !slices.Contains(lists[0], "Read") {
+		t.Errorf("the rerun's allowlist %v, want the default list with the grant", lists)
+	}
+	after, err := os.ReadFile(d.registryPath())
+	if err != nil || string(after) != string(before) {
+		t.Errorf("the registry changed: %v\nbefore %s\nafter  %s", err, before, after)
+	}
+	if got := d.runs.runs["r2"].engine.Snapshot().Grants; len(got) != 0 {
+		t.Errorf("the other run got grants %v", got)
+	}
+}
+
+func TestRunShowNamesTheGrants(t *testing.T) {
+	pending := &runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Role: engine.RoleImplementer, Round: 1, Reason: "x"}
+	d, _, _ := retryDaemonWith(t, runrec.StatePaused, pending, retryRunner, func(r *runrec.Record) { r.Grants = []string{"Bash(make test*)", "Bash(git mv*)"} })
+	var reply ShowReply
+	if err := json.Unmarshal(request(t, d, MethodRunShow, `{"run":"r1"}`), &reply); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"Bash(make test*)", "Bash(git mv*)"}; !reflect.DeepEqual(reply.Grants, want) {
+		t.Errorf("run.show grants %v, want %v", reply.Grants, want)
+	}
+}
+
+// A refused pattern stops the retry before the run changes.
+func TestRetryAllowWithABadPatternChangesNothing(t *testing.T) {
+	pending := &runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Role: engine.RoleImplementer, Round: 1, Reason: "x"}
+	d, store := retryDaemon(t, runrec.StatePaused, pending)
+	_, err := d.handle(context.Background(), "run.retry", json.RawMessage(`{"run":"r1","allow":["Read","  "]}`))
+	if err == nil || !strings.Contains(err.Error(), "blank pattern") {
+		t.Fatalf("retry with a blank pattern: %v", err)
+	}
+	r, err := store.Open("r1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec := r.Snapshot(); rec.State != runrec.StatePaused || len(rec.Grants) != 0 || rec.Pending == nil {
+		t.Errorf("the refused retry changed the run: %+v", rec)
+	}
+}
+
 // ownerWithoutOptions is a reviewer report whose one owner finding has no
 // options: a shape problem that ork retry --accept-shape can keep.
 const ownerWithoutOptions = "(A): nothing\n(B): nothing\n(D):\n- [owner] Which format?\n  Needs a call from the owner.\n\n## Owner needed\nnone\n"
@@ -138,6 +223,137 @@ func cappedShapeDaemon(t *testing.T, report string, calls *int) *Daemon {
 		t.Fatal(err)
 	}
 	return d
+}
+
+// adj 706 (retry.vendor-after-fallback): a retry with RestartChain that waits
+// for a slot keeps the flag in its resume request, and the flag reaches the
+// engine's retry when the slot frees: the chain restarts after the roles the
+// record holds. A plain retry leaves the chain where it was.
+func TestRetryRestartChainWaitsForASlotAndKeepsTheFlag(t *testing.T) {
+	for _, restart := range []bool{true, false} {
+		t.Run(fmt.Sprintf("restart=%t", restart), func(t *testing.T) {
+			w := newWaveRig(t, 0, 1)
+			_, err := w.store.Create(runrec.Record{ID: "s1", Project: "p", Item: "S1", State: runrec.StatePaused, Pending: errorPause(),
+				Worktree: filepath.Join(w.p.Path, ".worktrees", "S1"),
+				Lineup: map[string][]runrec.LineupEntry{
+					engine.RoleImplementer: {{Vendor: "codex", Model: "sol"}, {Vendor: "claude", Model: "sonnet"}},
+					engine.RoleReviewer:    {{Vendor: "claude", Model: "opus"}}},
+				Roles: []runrec.RoleRecord{
+					{Role: engine.RoleImplementer, Round: 1, Vendor: "codex", Model: "sol", Exit: string(engine.ExitRateLimited)},
+					{Role: engine.RoleImplementer, Round: 1, Vendor: "claude", Model: "sonnet", Exit: string(engine.ExitOK)},
+				}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := w.d.recoverRuns(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			w.start(t, "S2") // the paused run holds no slot, so S2 starts
+			w.expectStart(t, "S2")
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			reply, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: "s1", RestartChain: restart, NoWait: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if reply.Resume == nil || reply.Resume.RestartChain != restart {
+				t.Fatalf("reply resume %+v, want restart_chain %t", reply.Resume, restart)
+			}
+			if got := w.record(t, "s1"); got.Resume == nil || got.Resume.RestartChain != restart {
+				t.Fatalf("stored resume %+v, want restart_chain %t", got.Resume, restart)
+			}
+			if b, _ := json.Marshal(reply.Resume); strings.Contains(string(b), "restart_chain") != restart {
+				t.Errorf("resume JSON %s, restart_chain present should be %t", b, restart)
+			}
+			if got := w.record(t, "s1"); got.ChainFrom != 0 {
+				t.Fatalf("the chain restarted before the slot freed: ChainFrom %d", got.ChainFrom)
+			}
+			w.free <- struct{}{} // S2 ends
+			w.expectStart(t, "S1")
+			want := 0
+			if restart {
+				want = 2
+			}
+			waitFor(t, "retry applied", func() bool { return w.record(t, "s1").Resume == nil })
+			if got := w.record(t, "s1"); got.ChainFrom != want {
+				t.Errorf("ChainFrom %d after the retry, want %d", got.ChainFrom, want)
+			}
+		})
+	}
+}
+
+// newMergeMainRig is newWaveRigRoutes for a test that names the project's
+// paths in its routes: the project is root/p.
+func newMergeMainRig(t *testing.T, root string, routes ...clitest.Route) *waveRig {
+	t.Helper()
+	rig := &waveRig{started: make(chan string, 32), free: make(chan struct{}, 32)}
+	d, store, p := runDaemonIn(t, root, func(ctx context.Context, r engine.Request) (engine.Result, error) {
+		rig.started <- filepath.Base(r.Worktree)
+		select {
+		case <-rig.free:
+			return engine.Result{Exit: engine.ExitAuth}, nil
+		case <-ctx.Done():
+			return engine.Result{}, ctx.Err()
+		}
+	}, routes...)
+	p.Cap = 1
+	if err := registry.Save(d.cfg.RegistryPath, &registry.File{Version: registry.Version, GlobalCap: 0, Projects: []registry.Project{p}}); err != nil {
+		t.Fatal(err)
+	}
+	rig.d, rig.store, rig.p, rig.fake = d, store, p, lastFake
+	return rig
+}
+
+// adj 738 (retry.merge-main): a retry with MergeMain that waits for a slot keeps
+// the flag in its resume request, and the flag reaches the engine's retry when
+// the slot frees: the engine fast-forwards the branch to main in the worktree
+// before the role runs. A plain retry writes no merge.
+func TestRetryMergeMainWaitsForASlotAndKeepsTheFlag(t *testing.T) {
+	for _, merge := range []bool{true, false} {
+		t.Run(fmt.Sprintf("merge=%t", merge), func(t *testing.T) {
+			root := t.TempDir()
+			W := filepath.Join(root, "p", ".worktrees", "S1")
+			w := newMergeMainRig(t, root,
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "merge-base", "--is-ancestor", "main", "HEAD"}, Exit: 1})
+			w.mkPaused(t, "s1", "S1", errorPause(), nil)
+			if err := w.d.recoverRuns(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			w.start(t, "S2") // the paused run holds no slot, so S2 starts
+			w.expectStart(t, "S2")
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			reply, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: "s1", MergeMain: merge, NoWait: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if reply.Resume == nil || reply.Resume.MergeMain != merge {
+				t.Fatalf("reply resume %+v, want merge_main %t", reply.Resume, merge)
+			}
+			if got := w.record(t, "s1"); got.Resume == nil || got.Resume.MergeMain != merge {
+				t.Fatalf("stored resume %+v, want merge_main %t", got.Resume, merge)
+			}
+			if b, _ := json.Marshal(reply.Resume); strings.Contains(string(b), "merge_main") != merge {
+				t.Errorf("resume JSON %s, merge_main present should be %t", b, merge)
+			}
+			merged := func() bool {
+				for _, c := range w.fake.CallsTo("git") {
+					if slices.Equal(c.Args, []string{"-C", W, "merge", "--ff-only", "main"}) {
+						return true
+					}
+				}
+				return false
+			}
+			if merged() {
+				t.Fatal("the branch was merged before the slot freed")
+			}
+			w.free <- struct{}{} // S2 ends
+			w.expectStart(t, "S1")
+			if merged() != merge {
+				t.Errorf("merge --ff-only main ran = %t, want %t; git calls %v", merged(), merge, w.fake.CallsTo("git"))
+			}
+		})
+	}
 }
 
 func TestRunRetryCarriesAcceptShape(t *testing.T) {
@@ -331,6 +547,9 @@ type roleGate struct {
 	started chan struct{}
 	release chan struct{}
 	once    sync.Once
+	// brief is the brief of the round that follows an answer (adjAnswerRunGated
+	// sets it before it signals started).
+	brief atomic.Value
 }
 
 func (g *roleGate) open() { g.once.Do(func() { close(g.release) }) }

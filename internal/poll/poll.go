@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Package poll is the refresh schedule of the dashboard (dash.refresh): the
+// Package poll is the refresh schedule of the TUI (dash.refresh): the
 // visible project every 5 s, the others every 30 s, an explicit refresh now,
 // and never a second call for a key while one is in flight. It holds no
 // clock and starts no goroutine; the caller passes the time in.

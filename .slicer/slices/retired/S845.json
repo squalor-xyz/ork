@@ -1,0 +1,39 @@
+{
+  "id": "S845",
+  "title": "Do not list daemon method names or the draft report filename as adj keys in Cited decisions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S808, project ork, item S808:\n\nDo not list daemon method names or the draft report filename as adj keys in Cited decisions\n\nEvidence: S808 Cited decisions marks spec.check, spec.draft, spec.draft-apply and spec-draft.md as not found; they are MethodSpecCheck, MethodSpecDraft, MethodSpecDraftApply and the spec-draft.md report path, not adj keys"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

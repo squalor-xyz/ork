@@ -1,0 +1,39 @@
+{
+  "id": "S1359",
+  "title": "the Proposed-cites-decided detector should skip a Proposed marker that sits inside a quoted anchor such as \"the paragraph that starts ...\" and should not flag a step whose new text is marked Decided",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S983, project ork, item S983:\n\nthe Proposed-cites-decided detector should skip a Proposed marker that sits inside a quoted anchor such as \"the paragraph that starts ...\" and should not flag a step whose new text is marked Decided\n\nEvidence: S983 Implement step 6 was flagged twice, once for adj 822 and once for adj 983. Its only Proposed text is the quoted anchor \"*Proposed (S805, adj 822):* `ork api spec ID` prints\", and the paragraph it adds opens \"*Decided (S983, adj 983, ...)*\"."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

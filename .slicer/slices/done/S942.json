@@ -1,0 +1,39 @@
+{
+  "id": "S942",
+  "title": "the brief's docs step could warn that a pure line insertion into a docs paragraph fails TestDocsInsertionsKeepParagraphsApart, so specs that say add a sentence after X should say to extend the line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-113020-b2674811, project ork, item S929:\n\nthe brief's docs step could warn that a pure line insertion into a docs paragraph fails TestDocsInsertionsKeepParagraphsApart, so specs that say add a sentence after X should say to extend the line\n\nEvidence: docs/design.md:985-988: inserted lines touch unchanged line 984; put a blank line between paragraphs"
+    },
+    {
+      "heading": "Files",
+      "body": "- `AGENTS.md:45-66` (the Editing list)\n- `internal/docscheck/blankline_test.go:119-142` (`checkInsertion`, reference only)\n- `internal/docscheck/blankline_test.go:478-486` (`TestDocsInsertionsKeepParagraphsApart`, reference only)\n- `landed-changed/S942.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None: this slice changes project guidance only. `TestDocsInsertionsKeepParagraphsApart` already rejects the case; the Check `rg` line confirms the new rule is present."
+    },
+    {
+      "heading": "Implement",
+      "body": "Why: in S929 the implementer added a sentence after the S505 text as a new line inside a `docs/design.md` paragraph, and `TestDocsInsertionsKeepParagraphsApart` (`internal/docscheck/blankline_test.go`) failed with `docs/design.md:985-988: inserted lines touch unchanged line 984; put a blank line between paragraphs`. The test reads every pure prose line insertion under `docs/` as a new paragraph. The rule is specific to this repository, so it belongs in its `AGENTS.md`, which the implementer, lead, spec draft and spec check roles load first; ork's role prompts are shared by every project and stay unchanged.\n\n1. In `AGENTS.md`, in the Editing list, add a new bullet right after the bullet that ends `record decides it.` (`AGENTS.md:49-50`). The bullet, exactly as it should appear in the file:\n\n   ```markdown\n   - In `docs/`, add a sentence to an existing paragraph by changing one of\n     its lines (extend it, or rewrap the paragraph), never by inserting a bare\n     line into it: `TestDocsInsertionsKeepParagraphsApart` reads every pure\n     prose line insertion as a new paragraph and fails when it touches an unchanged\n     line. A new paragraph gets a blank line before and after it. A spec step\n     that says \"add a sentence after X\" means this.\n   ```\n\n2. No code change. Write the changelog entry with `slicer changelog add S942 --text 'AGENTS.md says to add a sentence to a docs paragraph by changing one of its lines, since the docs paragraph test rejects a bare inserted line.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the project's AGENTS.md tells implementers and spec writers to add a sentence to a docs paragraph by changing one of its lines, and names the docs test that rejects a bare inserted line.\n\n- `rg -n \"TestDocsInsertionsKeepParagraphsApart\" AGENTS.md`\n- `go test -run \"TestDocsInsertionsKeepParagraphsApart\" ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

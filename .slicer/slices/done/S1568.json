@@ -1,0 +1,43 @@
+{
+  "id": "S1568",
+  "title": "Remove a finished run's role temp directories before its record is pruned",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** removing the temp root at `ork cleanup` (adj 1056 option at-cleanup); any change to which runs retention removes or to the landed predicate.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261207-230544-a8088585 for S1505 (discovered from S1505): the temp root, including the refs copies, goes only in `Prune` (`internal/runrec/store.go`), and only for the runs it removes. With the 8-day retention of adj 1050 (`keepRunsFor`, `internal/daemon/landed.go`) and about 38 landings a day, roughly 300 runs keep theirs instead of 100. The dashboard reads only the records. Disk use was not measured.\n\nDecided by Jon on 2026-12-08, adj 1056 (`state.role-tmpdir-retention`), option landed-early: each Prune pass also removes the temp root of every finished run its landed predicate accepts (committed and merged or cleaned, not being cleaned), whatever keep and age say; the run directory and record stay until retention removes them. This narrows adj 491's \"removed with the run\" to \"removed once the run is landed\".\n\nToday `Store.Prune` (`internal/runrec/store.go`) walks only the excess finished runs (`i < excess`), skips a run the predicate rejects or that is newer than `age`, then removes `roleTempRoot` and the run directory. The daemon's predicate (`pruneRunsLocked`, `internal/daemon/landed.go`) accepts a committed run that is cleaned or known merged and is not being cleaned. Nothing reads a run's temp root or refs dir after it is committed: only the engine round (`internal/engine/round.go`) and launch (`internal/engine/engine.go`) use `RoleTMPDir` and `RunRefsDir`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/runrec/store.go` (`Store.Prune`; the `Prune` and `RunRefsDir` comments)\n- `internal/runrec/runrec_test.go` (`TestPruneRemovesRoleTMPDIRWithRun`; new `TestPruneRemovesLandedTempRootsItKeeps`)\n- `docs/state.md` (the role process `TMPDIR` row of \"What ork owns\")\n- `docs/design.md` (the line that ends \"and retention removes it with its run (S437, adj 491).\")\n- `landed-changed/S1568.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/runrec/runrec_test.go`, `TestPruneRemovesLandedTempRootsItKeeps`: a store with finished runs `old` (committed), `kept` (committed, the newest), `young` (committed, updated within `age`), `unlanded` (committed, the predicate rejects it), `stopped` (stopped, the predicate rejects it) and `active` (implement), each with a file under its role temp root (the `shortPath` form of `TestPruneRemovesRoleTMPDIRWithRun`) and one under `RunRefsDir`. `s.Prune(1, age, landed)` with `landed` accepting every id but `unlanded` and `stopped`, and `old` the only run older than `age`: removed is `[old]`; the temp roots of `old`, `kept` and `young` are gone (refs included); the run directories and `run.json` of `kept` and `young` remain and `s.Open` reads them; the temp roots and run directories of `unlanded`, `stopped` and `active` remain.\n- Same file: a nil predicate removes no temp root (extend `TestPruneNilPredicateRetainsFinishedAndActiveRuns` to give each run a temp-root file and assert it remains).\n- Same file: `TestPruneRemovesRoleTMPDIRWithRun` changes its expectation for `retained` (committed, accepted by the predicate, kept by `keep`): its temp-root output is now gone while its run directory remains. This is the one existing assertion the decision reverses."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail: `TestPruneRemovesLandedTempRootsItKeeps` fails on `kept` and `young`, whose temp roots stay today.\n\n2. `internal/runrec/store.go`, `Store.Prune`: after the existing excess loop, walk every finished run that the loop did not remove. When `landed` is not nil and `landed(rec)` is true, `os.RemoveAll(roleTempRoot(filepath.Dir(s.Dir), rec.ID))` and append any error to `errs`; do not remove the run directory and do not add the id to `removed`. Call `landed` at most once per run per pass (keep the excess loop's result, for example in a set of handled ids). A missing temp root is not an error (`os.RemoveAll` returns nil). Keep the excess loop's order: temp root first, then the run directory, so a failure there still leaves the run for a later pass.\n\n3. Update the `Prune` doc comment: it also removes, on every pass, the role temp root (with the refs dir) of each finished run `landed` accepts, whatever keep and age say (adj 1056); the run directory stays until retention removes it. Update the `RunRefsDir` comment: Prune removes it with the run's temp root once the run is landed (adj 1056).\n\n4. `internal/daemon/landed.go` is unchanged: the predicate already says landed (committed, cleaned or merged, not being cleaned).\n\n5. `docs/state.md`: in the \"What ork owns\" table, change the row that starts \"| A slice-run role's process `TMPDIR` (S437, adj 491)\" so that \"removed when retention removes the run\" reads \"removed, with the run's `refs` copies, by the first retention pass after the run is landed (S1568, adj 1056)\". `docs/design.md`: change the line \"and retention removes it with its run (S437, adj 491).\" to \"and retention removes it once the run is landed (S437, adj 491; S1568, adj 1056; (`internal/runrec/store.go`, `Store.Prune`)).\" and rewrap the paragraph lines if needed. Change existing lines only (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S1568 --text 'A landed run now frees its role temp directories and refs copies at the next retention pass; its record stays for the 8-day dashboard window (S1568, adj 1056).'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Each Store.Prune pass removes the role temp root (t/<run-key>, refs dir included) of every finished run the landed predicate accepts, whether or not keep and age retain the run.\n- A run kept by keep or age keeps its run directory and run.json, and is not in the removed ids.\n- A run the predicate rejects, an active run, and every run under a nil predicate keep their temp roots.\n- The excess removal is unchanged: temp root first, then the run directory, only for landed runs older than age.\n- docs/state.md and docs/design.md say the temp root goes once the run is landed (adj 1056).\n\nCommands:\n- `go test -count=1 -run 'TestPrune|TestRetention' ./internal/runrec` exits 0.\n- `go test -count=1 ./internal/runrec ./internal/daemon` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Free a landed run's role temp root (`~/.local/state/ork/t/<run-key>`, with its refs copies) at the next retention pass instead of when the run record is pruned, so the 8-day retention of adj 1050 keeps only records. Decided by Jon 2026-12-08 (adj 1056, `state.role-tmpdir-retention`, landed-early)."
+    }
+  ],
+  "notes": []
+}

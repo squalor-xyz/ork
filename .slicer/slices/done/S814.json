@@ -1,0 +1,39 @@
+{
+  "id": "S814",
+  "title": "the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The UI pass of S792 (run ork-20261201-030042-09f208fc) reported this as tool feedback. The implementer's attempt 4 edited the slice's Why, Failing tests and Check with `slicer edit` (report part 6, `Spec edits:`), so the Slice JSON in the UI brief already held the new Failing tests text. The UI role also read the attempt-1 report, which described the old text, and had to reconcile the two from the attempt-4 report by hand.\n\nThe brief reads the slice from the worktree (`internal/engine/round.go:640`), so it is current; what is missing is a note that it changed on this branch. adj 869 (`brief.spec-edits-section`) chose a deterministic section: the reviewer, gate, architect and UI briefs list each slice section whose body in the worktree differs from `slicer show` in the project's main checkout, and say that the Slice JSON is the current text and an earlier report may describe the old one. ork never reads `.slicer/` files for this; it compares two `slicer show` reads."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/specedits.go` (new)\n- `internal/engine/specedits_test.go` (new)\n- `internal/engine/round.go:640-666` (within `(*Engine) runRound`, current range 486-1174)\n- `internal/engine/round.go:750-754` (within `(*Engine) runRound`, current range 486-1174)\n- `docs/design.md:2510-2526` (within Roles, current range 2230-3231)\n- `landed-changed/S814.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSpecEditsSectionNamesChangedSections`: `specEditsSection(worktreeJSON, mainJSON)` returns the exact notice naming Failing tests, Check in worktree section order.\n- `TestSpecEditsSectionIgnoresWhitespace`: leading or trailing whitespace in Lead, Boundary or a section body gives nil.\n- `TestSpecEditsSectionLeadAndNewSection`: independently changed Lead, Boundary and a section present only in the worktree (even with an empty body) are named as changed.\n- `TestSpecEditsSectionNilOnUnreadable`: invalid JSON on either side, or a detail with no slice, gives nil.\n- `TestReviewerBriefHasSpecEditsSection`: through newHarness with distinct main and worktree slicer show routes, reviewer, gate, architect and UI briefs contain the exact Failing tests notice and current-Slice-JSON guidance; implementer briefs omit it.\n- `TestNoSpecEditsSectionWhenUnchanged`: identical reads produce no notice in any role brief."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the six tests in `internal/engine/specedits_test.go` (SPDX header). The first four call `specEditsSection` directly with JSON built from `slicercli.Detail` values. The two harness tests add a route `{Tool: \"slicer\", Args: []string{\"show\", item, \"--json\", \"--lean\", \"--root\", P}, Stdout: mainRaw}` beside the worktree route, as `citedHarness` in `citeddecisions_test.go` does for the worktree. Confirm they fail.\n2. Add `internal/engine/specedits.go` (SPDX header) with `specEditsSection(worktree, main []byte) *BriefSection`. Unmarshal both into `slicercli.Detail`; return nil when either fails or has a nil `Slice`. Build ordered (name, body) pairs for each side: `Lead` (lead lines joined with newlines), `Boundary`, then each section by heading. A name is changed when its trimmed body differs or it exists only in the worktree. Order the changed names by the worktree's order. Return nil when none changed. Otherwise return `BriefSection{Title: \"Spec edited on this branch\", Body: ...}` with the two lines named in the first test, joined by a newline.\n3. Add `(e *Engine) specEditsBriefSection(ctx context.Context, rec runrec.Record, worktreeJSON []byte) *BriefSection` in the same file: reads `e.d.Slicer.ShowRaw(ctx, e.proj.Path, rec.Item)`; on error returns nil; otherwise returns `specEditsSection(worktreeJSON, mainJSON)`.\n4. In `internal/engine/round.go`, right after the Cited decisions block (line 750-754), when `r.role` is `RoleReviewer`, `RoleGate`, `RoleArchitect` or `RoleUI`, append `e.specEditsBriefSection(ctx, rec, sliceJSON)` when it is not nil. The implementer, part, lead and finish rounds get nothing.\n5. In `docs/design.md`, after the Cited decisions paragraph (`docs/design.md:2510-2526`), add a bullet: *Proposed (S814, adj 869, `brief.spec-edits-section`):* reviewer, gate, architect and UI briefs get a `## Spec edited on this branch` section naming each slice section (and Lead or Boundary) whose text in the worktree differs from `slicer show` in the main checkout, and saying the Slice JSON is the current text; a failed read omits the section and never pauses the run.\n6. Run `slicer changelog add S814 --text 'Reviewer, gate, architect and UI briefs name the slice sections the implementer edited on the branch, so an older report cannot be mistaken for the current spec.'`\n\n7. The new read is one more `slicer show` per reviewer, gate, architect and UI round. Run `go test ./internal/engine`; any existing test that counts slicer calls (search `CallsTo(\"slicer\")` in `internal/engine/*_test.go`) and now fails only by that count is updated to expect the extra main-checkout read. An unrouted call in the fake exits 97, which the new code treats as a failed read (no section), so other tests keep their briefs."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when the implementer edits slice sections on its branch, the next reviewer, gate, architect and UI briefs name those sections and say the Slice JSON is the current text; an unchanged spec or a failed read adds nothing and never pauses the run; implementer briefs are unchanged.\n\n- `go -C DIR test -run TestSpecEditsSection ./internal/engine`\n- `go -C DIR test -run TestReviewerBriefHasSpecEditsSection ./internal/engine`\n- `go -C DIR test -run TestNoSpecEditsSectionWhenUnchanged ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

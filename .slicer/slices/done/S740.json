@@ -1,0 +1,39 @@
+{
+  "id": "S740",
+  "title": "let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261130-045521-97a8ca3d, item S729. The only test run was the overlay-2 revert run, which had 5 intended failures. The gate prompt offers two Tests forms (`internal/roles/prompts/gate.md:176`): `Tests: N passed, M failed` and `Tests: relied on ork round results`. `CheckReport` refuses a gate report with neither form (`internal/engine/report.go:231-233`). It also refuses a PASS whose Tests lines count a failure (`internal/engine/report.go:250-252`). A gate whose only runs were base-overlay runs ran no tests that count, and the prompt does not say which Tests form fits. The gate in S729 wrote `Tests: 0 passed, 0 failed`, a line that states a count it did not earn.\n\nThe shape check already accepts the right report. `Tests: relied on ork round results` next to `Intended red: N failed` passes and sets `RelianceOnRound` and `IntendedRed` (`internal/engine/report_test.go:172-178`). The approval card then prints `Tests: relied on ork round results` (`internal/tui/card.go:112-114`). What is missing is the guidance. S755 was merged into this slice on 2026-11-30 for that reason. The slice makes the gate prompt say that a gate whose only test runs are base-overlay runs reports `Tests: relied on ork round results`, with the overlay failures on the `Intended red:` line (adj 658, `gate.intended-red-line`), and never a Tests line that counts them. It also updates the two design.md passages that describe the report shape."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/roles/prompts/gate.md:176-200`\n- `internal/roles/roles_test.go:253-280`\n- `docs/design.md:1712-1723`\n- `docs/design.md:2730-2741`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All tests are in `internal/roles/roles_test.go`. They read the gate prompt through the existing `prompts(t)` and `has` helpers.\n- TestGatePromptTellsABaseOverlayOnlyGateToRelyOnRoundResults: the gate prompt holds the sentence `When every test you ran was a base overlay run`. It tells the gate to use `Tests: relied on ork round results` in that case. It says to put the overlay's failures on the `Intended red:` line, and that the overlay run is not counted on the Tests line. It names `Tests: 0 passed, 0 failed` as the line not to write. It fails today because gate.md says none of this.\n- TestGatePromptBaseOverlayOnlyGuidanceIsGateOnly: the implementer, reviewer and architect prompts hold neither `Intended red:` nor `When every test you ran was a base overlay run`. It fails before the change only if the first test's sentence leaks into another prompt, so it guards against that.\n\nThe existing `TestCheckReportIntendedRedDoesNotRescueFailedTests` (`internal/engine/report_test.go:153`) already proves the documented report shape passes: a PASS report with `Tests: relied on ork round results` and `Intended red: 1 failed`. It stays unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/roles/roles_test.go`, add the two tests above after `TestGatePromptNamesTheIntendedRedLine`. Run them and see them fail.\n2. In `internal/roles/prompts/gate.md`, in the `## Report` bullet list, add one paragraph after the `Intended red:` bullet (line 177) and before the Tests-form examples. It says: When every test you ran was a base overlay run, those runs are not tests that count. Report them on the `Intended red: N failed` line and use `Tests: relied on ork round results` on the Tests line. Do not write `Tests: 0 passed, 0 failed`, and do not put the overlay's failures on the Tests line. The rule applies even when the overlay run was the only test run of the round. Keep the existing text of both Tests forms and of the `Intended red:` bullet.\n3. In the same file, extend the second example block (line 196-200) so it shows the two lines together:\n   `Tests: relied on ork round results`\n   `Intended red: N failed`\n4. In `docs/design.md`, in the Report checks bullet (1712-1723) and in the report-shape bullet (2730-2741), add one sentence each. A gate whose only test runs are base-overlay runs reports `Tests: relied on ork round results` and puts the overlay failures on `Intended red: N failed`. Cite S740 and S755 and adj 658. `CheckReport` is unchanged.\n5. Run the new tests and the existing gate prompt tests and see them pass. Run the closing checks."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the gate prompt tells a gate whose only test runs were base-overlay runs to write Tests: relied on ork round results with the overlay failures on the Intended red: line. It tells the gate not to write a zero-count Tests line, and CheckReport still accepts that report with a PASS.\n\n- `go -C DIR test -run TestGatePromptTellsABaseOverlayOnlyGateToRelyOnRoundResults ./internal/roles`\n- `go -C DIR test -run TestGatePromptBaseOverlayOnlyGuidanceIsGateOnly ./internal/roles`\n- `go -C DIR test -run TestGatePromptNamesTheIntendedRedLine ./internal/roles`\n- `go -C DIR test -run TestGatePromptNamesTheRelianceLine ./internal/roles`\n- `go -C DIR test -run TestCheckReportIntendedRedDoesNotRescueFailedTests ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

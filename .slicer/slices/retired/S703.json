@@ -1,0 +1,39 @@
+{
+  "id": "S703",
+  "title": "when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261129-231513-c057d304, project ork, item S673:\n\nwhen a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round\n\nEvidence: rounds 2 and 3 got the same daemon failure text (47.794s) for TestSubscriberGetsANoticeOnlyWhenAPartChanges; it passed 200 of 200 alone and in three full-suite runs."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1241",
+  "title": "allow the slice's own Check line verbatim (env-prefixed SLICER_PY_SRC go test) or expose a read-only Python oracle path so parity checks can run in the implementer sandbox",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-011035-014ff3b4, project slicer-go, item S17:\n\nallow the slice's own Check line verbatim (env-prefixed SLICER_PY_SRC go test) or expose a read-only Python oracle path so parity checks can run in the implementer sandbox\n\nEvidence: Check `SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ./parity/ -run TestParity/prose` denied by PreToolUse hook; had to build a temporary probe against the installed slicer instead"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

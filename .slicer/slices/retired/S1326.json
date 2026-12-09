@@ -1,0 +1,39 @@
+{
+  "id": "S1326",
+  "title": "Close S1252 as a duplicate of S1233 once S1233 lands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261205-125602-7370bfc7 for S1233 (discovered from S1233):\n\nClose S1252 as a duplicate of S1233 once S1233 lands\nS1252 \"have ork api tests list skipped test names, not only the count\" is the same work. The brief's Direction lists it as a likely duplicate.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

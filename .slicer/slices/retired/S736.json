@@ -1,0 +1,39 @@
+{
+  "id": "S736",
+  "title": "adj: let a worktree read adj records decided on main after the branch was cut, so cited records can be checked",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on adj in ork run ork-20261130-045521-97a8ca3d, project ork, item S729:\n\nlet a worktree read adj records decided on main after the branch was cut, so cited records can be checked\n\nEvidence: adj check cli.spec-draft-apply-refusal-text --root WORKTREE printed \"not found\" while the slice and docs cite adj 758 (same gap as S684)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

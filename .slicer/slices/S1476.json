@@ -1,0 +1,39 @@
+{
+  "id": "S1476",
+  "title": "Bug: allow the Read tool for files the run itself created inside its own worktree for the local model; the PreToolUse hook denies the read, so the local model cannot re-read its own new files.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "claude-orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project slicer-go, no item:\n\nBug: allow the Read tool for files the run itself created inside its own worktree for the local model; the PreToolUse hook denies the read, so the local model cannot re-read its own new files.\n\nEvidence: S23 and S64 local-model runs (qwen3.6-35b-a3b): Read denied on files created in .worktrees/S23 and .worktrees/S64, e.g. internal/ops/notes.go in S23."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

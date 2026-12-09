@@ -1,0 +1,39 @@
+{
+  "id": "S847",
+  "title": "Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ork spec draft PROJECT ID... --apply --check` (S808) prints one block per id, but nothing separates them: each block runs straight into the next `Spec draft of ID:` header, and an open question prints `ID QUESTION:` with its text flush left and no blank line after it (`internal/cli/specdraft.go:240-246`). The approval card renders only the one-id ready step of the `spec-draft-apply` fixture (`internal/cli/render_test.go:423-427`), so the owner never sees the multi-id, held or question output. The UI pass on S808 raised it.\n\nadj 866 (`cli.spec-draft-check-blocks`, decided under the standing delegation) chose: a blank line between each id's block, and the question text indented two spaces under `ID QUESTION:`, as `applyDraft` indents Owner needed. This slice makes that change and adds two `spec-draft-apply` fixture steps: two ids where one is ready and one is held on a finding, and two ids where the first has a question."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/specdraft.go:221-252`\n- `internal/cli/specdraft_test.go:403-450`\n- `internal/cli/specdraft_test.go:452-604`\n- `internal/cli/render_test.go:406-436`\n- `internal/cli/render_test.go:1311-1343`\n- `docs/guide.md:1132-1134`\n- `docs/design.md:990-993`\n- `landed-changed/S847.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSpecDraftCLICheckSeparatesSlices` (`internal/cli/specdraft_test.go`, new): with `draftManyCLI` and the drafts and checks of `TestSpecDraftCLICheckRunsEachSlice` (S1 ready, S2 held on `the Check section names no command`), `p S1 S2 --apply --check` prints `S1: ready\\n\\nSpec draft of S2:`, so exactly one blank line separates the blocks, and the output does not end in a blank line.\n- `TestSpecDraftCLICheckIndentsTheQuestion` (`internal/cli/specdraft_test.go`, new): with the drafts of `TestSpecDraftCLICheckHoldsAnOpenQuestion` (S1 has `owner_needed` `Question: Which store?`, S2 is ready), the output contains `S1 QUESTION:\\n  Question: Which store?\\n\\nSpec draft of S2:`. A two-line question text has both lines indented two spaces.\n- `TestSpecDraftCLICheckHoldsAnOpenQuestion` (existing): stays green; its `S1 QUESTION:` and `Question: Which store?` substrings still match.\n- `TestRenderSpecDraftApplyFixture` (existing, `internal/cli/render_test.go`): `renderStepTexts(t, \"spec-draft-apply\", 7)`. Step 6, header `spec draft ork S1 S2 --apply --check`, contains `S1: ready`, `held: S2: the Check section names no command`, `S2: held` and `S1: ready\\n\\nSpec draft of S2:`. Step 7, same header, contains `S1 QUESTION:\\n  Question: Which store?\\n\\nSpec draft of S2:` and `S2: ready`. Steps 1-5 keep their assertions. Fails now because the fixture has five steps."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests under Failing tests first and see them fail.\n\n2. In `specDraftApplyCheck` (`internal/cli/specdraft.go`), before each id after the first, write one `\\n` to `w`. Print a question as `fmt.Fprintf(w, \"%s QUESTION:\\n%s\\n\", plainLine(item), indent(text, \"  \"))`, using the existing `indent` helper of `internal/cli/show.go`. Do not change `applyDraft`, `printSpecDraftCheck` or the one-id output, which gains no blank line.\n\n3. In `internal/cli/specdraft_test.go`, extract the App and call log that `draftManyCLI` builds into `draftManyApp(t *testing.T, drafts, checks map[string]string, applyErr, checkErr map[string]error) (*App, *callLog)`, and make `draftManyCLI` call it, so its callers do not change.\n\n4. In `renderSpecDraftApply` (`internal/cli/render_test.go`), add two steps after the fifth, each built with `draftManyApp` and the args `spec draft ork S1 S2 --apply --check`:\n   - step 6: drafts S1 = `draftThreeSections` without its `owner_needed` (the same `strings.Replace` the fifth step uses) and S2 = a one-section Why draft for S2; checks S1 = `{\"items\":[{\"item\":\"S1\",\"ready\":true}]}` and S2 = `{\"items\":[{\"item\":\"S2\",\"ready\":false,\"findings\":[\"the Check section names no command\"]}]}`.\n   - step 7: drafts S1 = `draftThreeSections` (with its question) and S2 = the same Why draft; check S2 = `{\"items\":[{\"item\":\"S2\",\"ready\":true}]}`.\n   Update the function comment to seven steps, and extend `TestRenderSpecDraftApplyFixture` as listed.\n\n5. In `docs/guide.md` and `docs/design.md`, extend the `spec-draft-apply` entry of the `-render-fixture` list: after `the applied lines and `S1: ready``, add `, two slices with one held, and a question` and cite S847. Keep the list's closing phrases in place.\n\n6. Write the changelog entry with `slicer changelog add S847 --text 'ork spec draft --apply --check puts a blank line between slices and indents a question under ID QUESTION:, and the spec-draft-apply render fixture shows the held and question views.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: ork spec draft P S1 S2 --apply --check separates the two slices with one blank line, indents a question two spaces under ID QUESTION:, and the spec-draft-apply render shows a held slice and a question; one-id output is unchanged.\n\n- `go -C DIR test -run TestSpecDraftCLICheckSeparatesSlices ./internal/cli`\n- `go -C DIR test -run TestSpecDraftCLICheckIndentsTheQuestion ./internal/cli`\n- `go -C DIR test -run TestSpecDraftCLICheckHoldsAnOpenQuestion ./internal/cli`\n- `go -C DIR test -run TestSpecDraftCLICheckRunsEachSlice ./internal/cli`\n- `go -C DIR test -run TestRenderSpecDraftApplyFixture ./internal/cli`\n- `go -C DIR test -run TestRenderCLIViews ./internal/cli -renders .scratch/S847 -render-fixture spec-draft-apply`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- UI pass (AGENTS.md, rule u10): this slice changes internal/cli/specdraft.go output; the UI pass renders the spec-draft-apply CLI fixture.\n- [HUMAN CHECK] Open .scratch/S847/spec-draft-apply.txt in the worktree. Steps 6 and 7 show the two slices as separate blocks, with the question indented under S1 QUESTION:."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

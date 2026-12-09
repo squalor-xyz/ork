@@ -1,0 +1,39 @@
+{
+  "id": "S1230",
+  "title": "allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-010248-8ee26159, project slicer-go, item S09:\n\nallow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content\n\nEvidence: git -C WORKTREE show HEAD:internal/ids/ids_test.go was denied as requiring approval, while git diff/log are allowed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

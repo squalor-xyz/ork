@@ -30,6 +30,15 @@ func (d Deps) landings() *Landings {
 // Acquire waits for the project's landing slot and returns the function that
 // frees it. It gives up when ctx ends.
 func (l *Landings) Acquire(ctx context.Context, key string) (release func(), err error) {
+	release, _, err = l.AcquireWait(ctx, key, nil)
+	return release, err
+}
+
+// AcquireWait is Acquire with a callback (S784): onWait, which may be nil, is
+// called once, from the caller's goroutine, when the slot is busy and the
+// caller is about to block. waited says it was called. It gives up when ctx
+// ends, with waited still true when the caller had waited.
+func (l *Landings) AcquireWait(ctx context.Context, key string, onWait func()) (release func(), waited bool, err error) {
 	l.mu.Lock()
 	if l.slots == nil {
 		l.slots, l.wait = map[string]chan struct{}{}, map[string]int{}
@@ -42,7 +51,7 @@ func (l *Landings) Acquire(ctx context.Context, key string) (release func(), err
 	select {
 	case slot <- struct{}{}:
 		l.mu.Unlock()
-		return func() { <-slot }, nil
+		return func() { <-slot }, false, nil
 	default:
 	}
 	l.wait[key]++
@@ -52,11 +61,14 @@ func (l *Landings) Acquire(ctx context.Context, key string) (release func(), err
 		l.wait[key]--
 		l.mu.Unlock()
 	}()
+	if onWait != nil {
+		onWait()
+	}
 	select {
 	case slot <- struct{}{}:
-		return func() { <-slot }, nil
+		return func() { <-slot }, true, nil
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return nil, true, ctx.Err()
 	}
 }
 

@@ -5,7 +5,9 @@ package slicercli
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -17,7 +19,62 @@ import (
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
+func TestRelayRolesApplyArgvAndStdin(t *testing.T) {
+	for _, dry := range []bool{false, true} {
+		t.Run(fmt.Sprint(dry), func(t *testing.T) {
+			args := []string{"relay-roles", "apply", "--stdin"}
+			if dry {
+				args = append(args, "--dry-run")
+			} else {
+				args = append(args, "--render")
+			}
+			args = append(args, "--json", "--root", root)
+			c, fake := client(t, clitest.Route{Tool: "slicer", Args: args, Stdout: "{ \"changed\": true }\n"})
+			bin := filepath.Join(t.TempDir(), "capture")
+			script := fmt.Sprintf("#!/bin/sh\ncat > \"$0.stdin\"\nexec %q \"$@\"\n", fake.Bin("slicer"))
+			if err := os.WriteFile(bin, []byte(script), 0700); err != nil {
+				t.Fatal(err)
+			}
+			c.Bin = bin
+			set := []byte("{ \"expect\": \"abc\", \"ops\": [] }\n")
+			got, err := c.RelayRolesApply(context.Background(), runrec.Writer{}, root, set, dry)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(got) != "{ \"changed\": true }\n" {
+				t.Fatalf("stdout %q", got)
+			}
+			input, err := os.ReadFile(bin + ".stdin")
+			if err != nil || string(input) != string(set) {
+				t.Fatalf("stdin %q, %v; want %q", input, err, set)
+			}
+		})
+	}
+}
+
 const wt = "/projects/ork/.worktrees/S04"
+
+func TestSlicerInitArgv(t *testing.T) {
+	args := []string{"init", "--json", "--root", root}
+	c, fake := client(t, clitest.Route{Tool: "slicer", Args: args, Stdout: `{}`})
+	if err := c.Init(context.Background(), runrec.Writer{}, root); err != nil {
+		t.Fatal(err)
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 1 || !reflect.DeepEqual(calls[0].Args, args) {
+		t.Fatalf("calls: %+v", calls)
+	}
+}
+
+func TestRelayRolesInitArgv(t *testing.T) {
+	args := []string{"relay-roles", "init", "--render", "--json", "--root", root}
+	c, fake := client(t, clitest.Route{Tool: "slicer", Args: args, Stdout: `{}`})
+	if err := c.RelayRolesInit(context.Background(), runrec.Writer{}, root); err != nil {
+		t.Fatal(err)
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 1 || !reflect.DeepEqual(calls[0].Args, args) {
+		t.Fatalf("calls: %+v", calls)
+	}
+}
 
 type memSink struct{ writes []runrec.Write }
 
@@ -37,9 +94,9 @@ func rawRoute(args []string, file string) clitest.Route {
 }
 
 func TestContractReadsTheJSONContractString(t *testing.T) {
-	c, fake := client(t, route("relay-v11.json", "ai", "relay", "--json", "--root", root))
+	c, fake := client(t, route("relay-v12.json", "ai", "relay", "--json", "--root", root))
 	got, err := c.Contract(context.Background(), root)
-	if err != nil || got != "relay v11" {
+	if err != nil || got != "relay v12" {
 		t.Fatalf("%q, %v", got, err)
 	}
 	if calls := fake.CallsTo("slicer"); len(calls) != 1 || !reflect.DeepEqual(calls[0].Args, []string{"ai", "relay", "--json", "--root", root}) {
@@ -98,6 +155,48 @@ func TestConfigReturnsTheValue(t *testing.T) {
 	got, err := c.Config(context.Background(), root, "implement_finish")
 	if err != nil || got != "done" {
 		t.Fatalf("%q, %v", got, err)
+	}
+}
+
+func TestConfigAllReturnsTheObjectAsPrinted(t *testing.T) {
+	const printed = `{"implement_finish":"done","check_command":"go test ./...","relay_contract":11}`
+	c, fake := client(t, clitest.Route{Tool: "slicer", Args: []string{"config", "--json", "--root", root}, Stdout: printed + "\n"})
+	got, err := c.ConfigAll(context.Background(), root)
+	if err != nil || string(got) != printed {
+		t.Fatalf("%s, %v; want %s", got, err, printed)
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 1 || !reflect.DeepEqual(calls[0].Args, []string{"config", "--json", "--root", root}) {
+		t.Fatalf("calls: %+v", calls)
+	}
+}
+
+func TestConfigAllKeepsSlicersError(t *testing.T) {
+	c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"config", "--json", "--root", root}, Exit: 2,
+		Stdout: `{"error":{"code":"no_slicer","message":"no .slicer directory"}}`})
+	got, err := c.ConfigAll(context.Background(), root)
+	if got != nil || err == nil || !strings.Contains(err.Error(), "no .slicer directory") {
+		t.Fatalf("got %s, err %v; want no object and slicer's message", got, err)
+	}
+}
+
+func TestRelayMatrixReadsTheRevisionWhenSlicerPrintsOne(t *testing.T) {
+	show := func(extra string) string {
+		return `{"relay_roles":"# Relay roles","rows":[],"rules":[]` + extra + `}`
+	}
+	for name, tc := range map[string]struct{ extra, want string }{
+		"printed": {`,"revision":"abc123"`, "abc123"},
+		"absent":  {``, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "show", "--json", "--root", root}, Stdout: show(tc.extra)})
+			got, err := c.RelayMatrix(context.Background(), root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Revision != tc.want {
+				t.Fatalf("revision %q; want %q", got.Revision, tc.want)
+			}
+		})
 	}
 }
 
@@ -251,14 +350,106 @@ func TestRelayEnd(t *testing.T) {
 
 func TestNoteWritesTheReviewFailText(t *testing.T) {
 	text := "Review FAIL: gate.go:10 handle nil"
-	args := []string{"note", "S04", "--text", text, "--render", "--json", "--root", wt}
+	args := []string{"note", "S04", "--text=" + text, "--render", "--json", "--root", wt}
 	c, _ := client(t, rawRoute(args, "note.json"))
 	w, sink := writer()
 	if err := c.Note(context.Background(), w, wt, "S04", text); err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"note", "S04", "--text", text, "--render", "--json"}; len(sink.writes) != 1 || !reflect.DeepEqual(sink.writes[0].Argv, want) {
+	if want := []string{"note", "S04", "--text=" + text, "--render", "--json"}; len(sink.writes) != 1 || !reflect.DeepEqual(sink.writes[0].Argv, want) {
 		t.Fatalf("writes %+v", sink.writes)
+	}
+}
+
+func TestSlicerFreeTextIsAttachedToItsFlag(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		verb  string
+		call  func(c Client) error
+		want  []string
+		reply string
+	}{
+		{"note", "note", func(c Client) error { return c.Note(context.Background(), runrec.Writer{}, wt, "S04", "-x") },
+			[]string{"note", "S04", "--text=-x", "--render", "--json", "--root", wt}, ""},
+		{"edit append", "edit", func(c Client) error {
+			return c.EditAppend(context.Background(), runrec.Writer{}, wt, "S1", "Why", "-x")
+		}, []string{"edit", "S1", "--section", "Why", "--append", "--text=-x", "--render", "--json", "--lean", "--root", wt}, ""},
+		{"edit replace", "edit", func(c Client) error {
+			return c.EditReplace(context.Background(), runrec.Writer{}, wt, "S1", "Why", "-x")
+		}, []string{"edit", "S1", "--section", "Why", "--text=-x", "--render", "--json", "--lean", "--root", wt}, ""},
+		{"relay ask", "relay-run", func(c Client) error {
+			q := runrec.OwnerQuestion{Title: "-t", Options: []runrec.Option{{Label: "-a", Summary: "-s"}}}
+			_, err := c.RelayAsk(context.Background(), runrec.Writer{}, wt, "run-1", "3", "", q, false)
+			return err
+		}, []string{"relay-run", "ask", "run-1", "--step", "3", "--title=-t", "--option=-a:-s", "--json", "--root", wt}, `{"question":{"id":"q1"}}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, f := client(t, clitest.Route{Tool: "slicer", Args: []string{tc.verb}, Prefix: true, Stdout: tc.reply})
+			if err := tc.call(c); err != nil {
+				t.Fatal(err)
+			}
+			if calls := f.CallsTo("slicer"); len(calls) != 1 || !reflect.DeepEqual(calls[0].Args, tc.want) {
+				t.Fatalf("calls %+v, want %v", calls, tc.want)
+			}
+		})
+	}
+	if got, want := EditReplaceArgs("S1", "Why", "-x"), []string{"edit", "S1", "--section", "Why", "--text=-x"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("EditReplaceArgs %v, want %v", got, want)
+	}
+}
+
+func TestFinishWritesAreAttachedAndNameTheOwner(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name string
+		call func(c Client) error
+		verb string
+		want []string
+	}{
+		{"note by owner", func(c Client) error { return c.NoteBy(ctx, runrec.Writer{}, wt, "S04", "-x", "Jon") }, "note",
+			[]string{"note", "S04", "--text=-x", "--owner=Jon", "--render", "--json", "--root", wt}},
+		{"done", func(c Client) error { return c.Done(ctx, runrec.Writer{}, wt, "S04", "-x", "Jon") }, "done",
+			[]string{"done", "S04", "--note=-x", "--owner=Jon", "--render", "--check", "--json", "--root", wt}},
+		{"done without owner", func(c Client) error { return c.Done(ctx, runrec.Writer{}, wt, "S04", "x", "") }, "done",
+			[]string{"done", "S04", "--note=x", "--render", "--check", "--json", "--root", wt}},
+		{"handoff", func(c Client) error { return c.Handoff(ctx, runrec.Writer{}, wt, "S04", "Jon") }, "handoff",
+			[]string{"handoff", "S04", "--owner=Jon", "--render", "--check", "--json", "--root", wt}},
+		{"handoff without owner", func(c Client) error { return c.Handoff(ctx, runrec.Writer{}, wt, "S04", "") }, "handoff",
+			[]string{"handoff", "S04", "--render", "--check", "--json", "--root", wt}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, f := client(t, clitest.Route{Tool: "slicer", Args: []string{tc.verb}, Prefix: true, Stdout: "{}"})
+			if err := tc.call(c); err != nil {
+				t.Fatal(err)
+			}
+			if calls := f.CallsTo("slicer"); len(calls) != 1 || !reflect.DeepEqual(calls[0].Args, tc.want) {
+				t.Fatalf("calls %+v, want %v", calls, tc.want)
+			}
+		})
+	}
+	c, f := client(t)
+	if err := c.Done(ctx, runrec.Writer{}, wt, "S04", " ", ""); err == nil {
+		t.Error("Done with an empty note was accepted")
+	}
+	if err := c.Done(ctx, runrec.Writer{}, wt, "-S04", "x", ""); err == nil {
+		t.Error("Done with a flag-like id was accepted")
+	}
+	if err := c.Handoff(ctx, runrec.Writer{}, wt, "", ""); err == nil {
+		t.Error("Handoff with an empty id was accepted")
+	}
+	if calls := f.CallsTo("slicer"); len(calls) != 0 {
+		t.Errorf("slicer called: %v", calls)
+	}
+}
+
+func TestNoteRefusesEmptyTextByItsName(t *testing.T) {
+	c, f := client(t)
+	err := c.Note(context.Background(), runrec.Writer{}, wt, "S04", " ")
+	if err == nil || err.Error() != "note text must not be empty" {
+		t.Fatalf("error %v", err)
+	}
+	if calls := f.CallsTo("slicer"); len(calls) != 0 {
+		t.Fatalf("slicer called: %v", calls)
 	}
 }
 
@@ -282,7 +473,7 @@ func TestRenderAndLandAreLoggedWrites(t *testing.T) {
 
 func TestWritesRetryOnLockedAndLogEachAttempt(t *testing.T) {
 	locked := clitest.Reply{Stdout: `{"error":{"code":"locked","message":"busy","command":"note"}}`, Exit: 3}
-	c, fake := client(t, clitest.Route{Tool: "slicer", Args: []string{"note", "S04", "--text", "x", "--render", "--json", "--root", wt},
+	c, fake := client(t, clitest.Route{Tool: "slicer", Args: []string{"note", "S04", "--text=x", "--render", "--json", "--root", wt},
 		Seq: []clitest.Reply{locked, locked, {Stdout: `{"id":"S04","added":true}`}}})
 	w, sink := writer()
 	if err := c.Note(context.Background(), w, wt, "S04", "x"); err != nil {
@@ -409,8 +600,8 @@ var askQuestion = runrec.OwnerQuestion{
 }
 
 func TestRelayAskWithoutBlockerOmitsTheFlag(t *testing.T) {
-	want := []string{"relay-run", "ask", "run-1", "--step", "3", "--title", "Which cap?",
-		"--option", "four:cap at 4", "--option", "eight:cap at 8", "--recommend", "four", "--key", "a.b", "--reasoning", "smaller", "--json", "--root", root}
+	want := []string{"relay-run", "ask", "run-1", "--step", "3", "--title=Which cap?",
+		"--option=four:cap at 4", "--option=eight:cap at 8", "--recommend", "four", "--key", "a.b", "--reasoning", "smaller", "--json", "--root", root}
 	c, f := client(t, clitest.Route{Tool: "slicer", Args: want, Stdout: `{"question":{"id":"q7"}}`})
 	id, err := c.RelayAsk(context.Background(), runrec.Writer{}, root, "run-1", "3", "a.b", askQuestion, false)
 	if err != nil || id != "q7" {
@@ -425,8 +616,8 @@ func TestRelayAskWithoutBlockerOmitsTheFlag(t *testing.T) {
 }
 
 func TestRelayAskBlockerPassesTheFlag(t *testing.T) {
-	want := []string{"relay-run", "ask", "run-1", "--step", "3", "--title", "Which cap?", "--blocker",
-		"--option", "four:cap at 4", "--option", "eight:cap at 8", "--recommend", "four", "--key", "a.b", "--reasoning", "smaller", "--json", "--root", root}
+	want := []string{"relay-run", "ask", "run-1", "--step", "3", "--title=Which cap?", "--blocker",
+		"--option=four:cap at 4", "--option=eight:cap at 8", "--recommend", "four", "--key", "a.b", "--reasoning", "smaller", "--json", "--root", root}
 	c, f := client(t, clitest.Route{Tool: "slicer", Args: want, Stdout: `{"question":{"id":"q7"}}`})
 	id, err := c.RelayAsk(context.Background(), runrec.Writer{}, root, "run-1", "3", "a.b", askQuestion, true)
 	if err != nil || id != "q7" {
@@ -682,5 +873,52 @@ func TestEditWrappersRefuseEmptyArguments(t *testing.T) {
 	}
 	if calls := fake.CallsTo("slicer"); len(calls) != 0 {
 		t.Fatalf("invalid edits called slicer: %v", calls)
+	}
+}
+
+func TestSlicerWrappersRefuseADashLeadingId(t *testing.T) {
+	for _, id := range []string{"-x", "--help", "--root=/tmp"} {
+		t.Run(id, func(t *testing.T) {
+			for _, tc := range []struct {
+				name, want string
+				call       func(c Client, w runrec.Writer) error
+			}{
+				{"Note", `item must not start with "-"`, func(c Client, w runrec.Writer) error {
+					return c.Note(context.Background(), w, root, id, "text")
+				}},
+				{"Park", `item must not start with "-"`, func(c Client, w runrec.Writer) error {
+					return c.Park(context.Background(), w, root, id)
+				}},
+				{"Unpark", `item must not start with "-"`, func(c Client, w runrec.Writer) error {
+					return c.Unpark(context.Background(), w, root, id)
+				}},
+				{"Move id", `item must not start with "-"`, func(c Client, w runrec.Writer) error {
+					return c.Move(context.Background(), w, root, id, "S2", "before")
+				}},
+				{"Move other", `other must not start with "-"`, func(c Client, w runrec.Writer) error {
+					return c.Move(context.Background(), w, root, "S2", id, "after")
+				}},
+				{"Show", `item must not start with "-"`, func(c Client, _ runrec.Writer) error {
+					_, err := c.Show(context.Background(), root, id)
+					return err
+				}},
+				{"ShowRaw", `item must not start with "-"`, func(c Client, _ runrec.Writer) error {
+					_, err := c.ShowRaw(context.Background(), root, id)
+					return err
+				}},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					c, fake := client(t)
+					w, _ := writer()
+					err := tc.call(c, w)
+					if err == nil || err.Error() != tc.want {
+						t.Errorf("error %v, want %s", err, tc.want)
+					}
+					if calls := fake.CallsTo("slicer"); len(calls) != 0 {
+						t.Errorf("slicer called: %v", calls)
+					}
+				})
+			}
+		})
 	}
 }

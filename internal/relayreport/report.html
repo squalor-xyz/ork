@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{{if not (or .Live .Static)}}<meta http-equiv="refresh" content="30">
+{{end}}<title>{{.Report.Project}} · Relay progress</title>
+<style>
+:root{--bg:#0f1419;--surface:#18242d;--surface2:#223542;--text:#ffffff;--muted:#b4c0c8;--teal:#6ee7d2;--gold:#f6c177;--ink:#000000;
+{{range $i, $c := .Series}}--p{{$i}}:{{$c}};{{end}}
+color-scheme:dark;background:var(--bg);color:var(--text);font-family:"Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,48px)}
+main{max-width:1200px;margin:auto;min-width:0}header{margin-bottom:24px}
+h1{font-size:clamp(24px,4vw,40px);margin:8px 0}h2{font-size:20px;margin-top:0;color:var(--teal)}
+p{line-height:1.6;color:var(--muted)}small{color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+section{background:var(--surface);border:1px solid var(--surface2);border-radius:16px;padding:22px;min-width:0;overflow-wrap:anywhere}
+.number{font-size:36px;color:var(--teal);font-variant-numeric:tabular-nums}
+progress{width:100%;height:12px;appearance:none;border:0;background:var(--surface2)}
+progress::-webkit-progress-bar{background:var(--surface2)}progress::-webkit-progress-value{background:var(--teal)}
+progress::-moz-progress-bar{background:var(--teal)}
+.ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;margin:16px auto;background:var(--bg)}
+.ring span{width:100px;height:100px;border-radius:50%;background:var(--surface);display:grid;place-items:center}
+.ring .number{font-size:26px}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--surface2);overflow-wrap:anywhere}th{color:var(--teal)}
+table.stuck{table-layout:auto}.stuck .fit{white-space:nowrap;overflow-wrap:normal}.stuck .grow{width:100%}
+.label{color:var(--teal);letter-spacing:.14em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
+ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:var(--gold);overflow-wrap:anywhere}.out{fill:var(--gold)}.out.credits{fill:url(#credits-hatch)}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10px}.axis{stroke:var(--surface2)}
+#burndown{overflow:visible}#burndown text{font-size:22px}
+.brand{display:flex;align-items:center;gap:10px}.brand-logo{width:auto;height:28px;display:inline-block;flex:none}
+.p0{fill:var(--p0);background:var(--p0)}.p1{fill:var(--p1);background:var(--p1)}.p2{fill:var(--p2);background:var(--p2)}.p3{fill:var(--p3);background:var(--p3)}
+.p4{fill:var(--p4);background:var(--p4)}.p5{fill:var(--p5);background:var(--p5)}.p6{fill:var(--p6);background:var(--p6)}.p7{fill:var(--p7);background:var(--p7)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 12px;vertical-align:-1px}
+.meter{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0}
+.meter-track{grid-column:1/-1;height:8px;background:var(--surface2);border-radius:4px}
+.meter-bar{display:block;height:8px;background:var(--teal);border-radius:4px}
+@media (max-width:600px){body{padding:12px}section{padding:14px}.number{font-size:28px}.opt{display:none}table{font-size:13px}th,td{padding:8px 3px}svg text{font-size:22px}section svg{overflow:visible}}
+</style></head><body><main>
+<header><div class="label brand">{{.Logo}}<span>SQUALOR / Relay progress</span></div><h1>{{.Report.Project}}</h1>
+{{if .Static}}<p>Generated {{.Generated}}. Static copy; it does not refresh.</p>{{else}}<p>Generated {{.Report.GeneratedAt}}<span id="snapshot-age" data-generated="{{.Report.GeneratedAt}}"></span>. UTC dates. {{if .Live}}Served live by ork dashboard --project NAME; reloads when a run, an open decision or a slice of this project changes.{{else}}Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.{{end}}</p>{{end}}
+{{if .Live}}{{range .LiveRows.Errors}}<p class="warn">Live data incomplete: {{.Part}}: {{.Error}}</p>{{end}}{{end}}</header>
+<div class="grid">
+{{if .Live}}{{with .LiveRows}}{{if or .Stuck .RunsErr}}<section class="wide"><h2>Stuck</h2><p>Unfinished runs that wait, and who they wait on. Rows as of {{$.Report.GeneratedAt}}.</p>{{if .Stuck}}<table class="stuck"><thead><tr><th class="fit">Slice</th><th class="fit">Waits on</th><th class="grow">Reason</th><th class="fit">Minutes</th></tr></thead><tbody>
+{{range .Stuck}}<tr><td class="fit">{{.Slice}}</td><td class="fit">{{.WaitsOn}}</td><td>{{.Reason}}{{with .Next}}; next: {{.}}{{end}}</td><td class="fit">{{.WaitMin}}</td></tr>{{end}}</tbody></table>{{end}}{{with .RunsErr}}<p class="warn">Not known: {{.}} could not be read.</p>{{end}}</section>{{end}}
+<section class="wide"><h2>Running now</h2><p>Unfinished runs of this project with their running roles. Rows as of {{$.Report.GeneratedAt}}.</p>{{if .Active}}<ul>
+{{range .Active}}<li>{{.Slice}}{{with .Title}} {{.}}{{end}}: {{.State}}, round {{.Round}}, up {{.UpMin}} min{{range $i, $r := .RoleList}}{{if $i}}, {{else}}; {{end}}{{$r.Role}} {{$r.Vendor}}{{with $r.Model}}/{{.}}{{end}} {{$r.Min}} min{{end}}</li>{{end}}</ul>{{end}}{{if .RunsErr}}<p class="warn">Not known: {{.RunsErr}} could not be read.</p>{{else if not .Active}}<p>Nothing running.</p>{{end}}</section>
+<section><h2>Needs you</h2><p>Open decisions, then flagged slices, then tool feedback. Rows as of {{$.Report.GeneratedAt}}.</p>{{if or .Decisions .Slices}}<ul>
+{{range .Decisions}}<li>adj {{.ID}} {{.Title}}{{with .Recommend}} (recommend: {{.}}){{end}}{{with .Refs}}; refs {{.}}{{end}}</li>{{end}}{{range .Slices}}<li>{{.ID}} {{.Title}}</li>{{end}}</ul>{{end}}{{if .NeedsErr}}<p class="warn">Not known: {{.NeedsErr}} could not be read.</p>{{else if not (or .Decisions .Slices)}}<p>Nothing needs you.</p>{{end}}
+{{if not .FeedbackUnknown}}<p>{{.Feedback}} tool feedback question{{if ne .Feedback 1}}s{{end}} open.</p>{{end}}</section>{{end}}{{end}}
+<section><h2>Progress</h2>{{range .Report.Rows}}{{if eq .kind "progress"}}
+<div class="number">{{.done}} / {{.scope}}</div><progress max="100" value="{{.percent}}"></progress>
+<p>{{percent .percent}}% done. {{.open}} open; {{.retired}} retired.</p><small>Done divided by done plus open. Retired slices are shown separately.</small>{{end}}
+{{if and (eq .kind "release") .target}}<div class="ring" style="background:conic-gradient(var(--teal) {{.percent}}%,var(--surface2) 0)"><span class="number">{{percent .percent}}%</span></div><p>Target {{.release}}: {{.done}} of {{.scope}} done.</p><small>Target release done divided by done plus open.</small>{{end}}{{end}}{{with .Burndown}}<p>Open slices of {{$.Target}} at the end of each day (UTC):</p>{{.}}<p>Counted back from today: slices whose release target is {{$.Target}} now.</p>{{end}}</section>
+<section><h2>Slices by release</h2><table><thead><tr><th>Release</th><th>Done / scope</th><th>Retired</th></tr></thead><tbody>
+{{range .Report.Rows}}{{if eq .kind "release"}}<tr><td>{{if .release}}{{.release}}{{else}}Unassigned{{end}}{{if .target}} (target){{end}}</td><td>{{.done}} / {{.scope}}<br>{{percent .percent}}%</td><td>{{.retired}}</td></tr>{{end}}{{end}}
+</tbody></table><p>Scope is done plus open. Retired slices do not enter the percentage.</p></section>
+{{if .LeftTotal}}<section class="wide"><h2>What's left for {{.Target}}</h2><p>Open target-release slices by state; running states cover only the runs ork still keeps.</p><p>{{.LeftTotal}} open: {{.LeftCounts}}.</p><table><thead><tr><th>Slice</th><th>Title</th><th class="opt">Size</th><th>State</th><th class="opt">Note</th></tr></thead><tbody>
+{{range .LeftShown}}<tr><td>{{.Slice}}</td><td>{{.Title}}</td><td class="opt">{{.Size}}</td><td>{{.State}}</td><td class="opt">{{.Note}}</td></tr>{{end}}</tbody></table>{{with .LeftMore}}<p>{{.}} more in relay-report.json.</p>{{end}}</section>{{end}}
+<section class="wide"><h2>Implementer effort</h2>{{range .Report.Rows}}{{if eq .kind "effort"}}
+<div class="number">{{percent .first_pass_pct}}% first pass</div><p>{{.first_pass}} / {{.first_pass_runs}} pass runs with an implementer round.</p>
+<small>First pass: outcome pass, at least one implementer round and zero fix rounds. Denominator: pass runs with an implementer round. Stopped, failed and spec-check-only runs are excluded.</small>
+<p>{{.runs}} runs · {{.slices}} distinct slices · {{.fix_rounds}} fix rounds · {{percent .avg_rounds}} mean rounds · {{.max_rounds}} maximum rounds · {{.gate_runs}} runs with a gate.</p>
+<small>Fix round: an implementer round after the first. Mean and maximum use all ended runs. Reviewer runs, UI runs and tokens are unavailable and remain zero. {{if .since}}Since {{.since}}.{{else}}All time.{{end}}</small>{{end}}{{end}}</section>
+<section class="wide"><h2>Rounds per run</h2>{{.RoundsChart}}<p>Ended runs grouped by implementer round count, including zero.</p></section>
+<section class="wide"><h2>Runs per day</h2>{{.RunsPerDay}}{{with .RunsPerDayLegend}}<p>{{.}}</p>{{end}}<p>Committed counts outcome pass; other counts every other outcome. Uses the UTC end time. Runs without an end time have no day bucket.</p></section>
+<section class="wide"><h2>Most fix rounds</h2><table><thead><tr><th>Slice</th><th>Title</th><th>Runs</th><th>Fix rounds</th></tr></thead><tbody>
+{{range .Hard}}<tr><td>{{.slice}}</td><td>{{.title}}</td><td>{{.runs}}</td><td>{{.fix_rounds}}</td></tr>{{end}}</tbody></table><p>The 10 slices with the most fix rounds, summed across their ended runs. The data file holds every slice.</p></section>
+<section class="wide"><h2>Spec checks</h2>{{with .Spec}}{{if .Chart}}{{.Chart}}<p>{{.Legend}}</p><p>{{.Line}}</p>{{if .Slices}}<table><thead><tr><th>Slice</th><th>Title</th><th>Checks</th></tr></thead><tbody>
+{{range .Slices}}<tr><td>{{.Slice}}</td><td>{{.Title}}</td><td>{{.Checks}}</td></tr>{{end}}</tbody></table>{{end}}{{else}}<p>No spec checks in the last 14 days.</p>{{end}}{{end}}<p>A spec check is one slice named by a spec-check-only relay run; a re-check names a slice an earlier spec check already named. Days are UTC.</p></section>
+<section class="wide"><h2>Vendor availability</h2><p>Failure windows in the last 24 hours, covering only the runs ork still keeps; a window ends at its last failure, not recovery.</p>
+{{with .Axis}}<small>{{.From}} to {{.To}}</small>{{end}}<p>Vendors: {{range .Vendors}}{{.}} {{else}}none{{end}}</p>
+{{with .OutageStrip}}{{.}}<small>Gold bars are failure windows; hatched bars are out of credits.</small>{{end}}<table><thead><tr><th>Vendor</th><th>Cause</th><th>Exits</th><th>Start</th><th class="opt">End</th><th class="opt">Minutes</th></tr></thead><tbody>{{range .Outage}}<tr><td>{{.Vendor}}</td><td>{{.Cause}}</td><td>{{.Exits}}</td><td>{{outageTime .Start}}</td><td class="opt">{{outageTime .End}}</td><td class="opt">{{.Minutes}}</td></tr>{{else}}<tr><td colspan="4">No failure windows in the last 24 hours.</td><td class="opt" colspan="2"></td></tr>{{end}}</tbody></table></section>
+<section><h2>Fallback</h2><p>Implementer rounds started in the last 24 hours, covering only the runs ork still keeps.</p>{{with .Fallback}}<p>{{.Rounds}} rounds; {{.FirstFailed}} first failed; {{.FellBack}} fell back ({{percent .Pct}}%).</p>{{end}}{{if .FallbackMeters}}{{.FallbackMeters}}{{else}}<p>No fallbacks.</p>{{end}}</section>
+<section class="wide"><h2>Local trial</h2><p>Local and cloud runs and implementer attempts, covering only the runs ork still keeps; durations and time to first review are medians in minutes.</p>
+<div class="label">OK share of implementer attempts</div>{{.TrialOK}}
+<div class="label">Landed share of runs</div>{{.TrialLanded}}
+<table><thead><tr><th>Measure</th>{{range .Trial}}<th>{{.Side}}</th>{{end}}</tr></thead><tbody>
+<tr><th>Runs</th>{{range .Trial}}<td>{{.Runs}}</td>{{end}}</tr>
+<tr><th>Stopped</th>{{range .Trial}}<td>{{.Stopped}}</td>{{end}}</tr>
+<tr><th>Attempts</th>{{range .Trial}}<td>{{.Attempts}}</td>{{end}}</tr>
+<tr><th>OK</th>{{range .Trial}}<td>{{.OK}} ({{percent .OKPct}}%)</td>{{end}}</tr>
+<tr><th>Median min</th>{{range .Trial}}<td>{{percent .MedianMin}}</td>{{end}}</tr>
+<tr><th>Fix rounds</th>{{range .Trial}}<td>{{.FixRounds}}</td>{{end}}</tr>
+<tr><th>Landed</th>{{range .Trial}}<td>{{.Landed}}</td>{{end}}</tr>
+<tr><th>First review min</th>{{range .Trial}}<td>{{percent .FirstReviewMin}} (n={{.FirstReviewN}})</td>{{end}}</tr>
+</tbody></table></section>
+{{if .Live}}<section><h2>Vendors out</h2><p>Vendors the daemon holds as out, for every project. Rows as of {{.Report.GeneratedAt}}.</p>{{if .LiveRows.VendorsOut}}<ul>
+{{range .LiveRows.VendorsOut}}<li>{{.Vendor}} since {{.Since}} until {{if .Until}}{{.Until}}{{else}}back{{end}}{{with .Reason}}: {{.}}{{end}}</li>{{end}}</ul>{{end}}{{if .LiveRows.VendorsErr}}<p class="warn">Not known: {{.LiveRows.VendorsErr}} could not be read.</p>{{else if not .LiveRows.VendorsOut}}<p>No vendor is out.</p>{{end}}</section>{{end}}
+</div>{{if not .Live}}<p>Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork dashboard --project NAME) and stay zero in the report file.</p>{{end}}
+{{if not .Static}}<script>
+function showAge(){var age=document.getElementById('snapshot-age');var minutes=Math.max(0,Math.floor((Date.now()-Date.parse(age.dataset.generated))/60000));age.textContent=' ('+minutes+' min old)';if(minutes>30){age.style.color='#f6c177'}}addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});
+addEventListener('load',function(){showAge();setInterval(showAge,60000);try{scrollTo(0,Number(sessionStorage.getItem('ork-report-scroll:'+location.pathname)||0))}catch(e){}});
+{{if .Live}}new EventSource("events").addEventListener("report", function(){ location.reload(); });
+{{end}}</script>{{end}}</main></body></html>

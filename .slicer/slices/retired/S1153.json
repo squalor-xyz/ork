@@ -1,0 +1,39 @@
+{
+  "id": "S1153",
+  "title": "name the owner-granted reference copy directory in the reviewer brief's read-only references, and allow reading it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-181103-9e2f3476, project slicer-go, item S07:\n\nname the owner-granted reference copy directory in the reviewer brief's read-only references, and allow reading it\n\nEvidence: listing /home/jon/.local/state/ork/t/b2e6083b7191306a/1e47cdaaaf5efcd7/python-ref/ was denied as outside allowed working directories, though the owner's answer names it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

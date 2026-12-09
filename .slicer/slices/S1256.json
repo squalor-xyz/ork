@@ -1,0 +1,39 @@
+{
+  "id": "S1256",
+  "title": "add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-015149-e228a5f9, project slicer-go, item S14:\n\nadd the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices\n\nEvidence: Read/Grep/ork api on /home/jon/code/squalor-xyz/slicer/src/slicer/queries.py all denied as outside worktree, while the S14 Check line names that path"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

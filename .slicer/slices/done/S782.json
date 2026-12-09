@@ -1,0 +1,39 @@
+{
+  "id": "S782",
+  "title": "Name --textconv in ImplementerPreset's git grep residual-risk comment",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The residual-risk note for the implementer's `Bash(git -C * grep*)` entry names three flags: `-O` / `--open-files-in-pager` (runs a pager program), `--no-index` (searches paths outside the worktree) and `-f` (reads patterns from a file). It omits `--textconv`. The S779 reviewer (ork run ork-20261130-220607-4ef061d3, round 1) says `git grep --textconv` runs the textconv programs set in git config. That is the same kind of risk as `-O`. The entry's trailing `*` admits it, and the risk is already accepted under adj 793 (`launch.implementer-git-grep`). This slice adds the flag to the two places that carry the note. It changes no behaviour and no allowlist entry.\n\nThe slice's line cites differ in one place. The code note is at `internal/engine/perm.go:159-164`, as cited. The design note is no longer at `docs/design.md:3511-3513`, which is now text about approval-point denials. It is at `docs/design.md:3538-3541`.\n\nVerification limit: this draft could not read git-grep(1), because the shell denied `git help -m grep`. So the `--textconv` claim and the three named flags are not confirmed here. The implementer must confirm them against git-grep(1) before editing. If the manual says something different, the notes must follow the manual."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go:159-164`\n- `docs/design.md:3538-3541`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "None. The slice changes one Go comment and one docs paragraph, so no test can fail first. The existing tests that cover the git grep entry (`internal/engine/perm_test.go:983-994` and `perm_test.go:1014-1031`) must keep passing."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Read git-grep(1) (for example `git help -m grep`). Confirm that `--textconv` makes `git grep` run the textconv programs set in git config. Also confirm what the notes already say about `-O` / `--open-files-in-pager`, `--no-index` and `-f`. If the manual disagrees with any of it, use the manual's wording in steps 2 and 3 and say so in the handoff.\n2. In `internal/engine/perm.go`, edit the comment above `ImplementerPreset` (lines 159-164). Add `--textconv` (runs the textconv programs set in git config) to the flags that the trailing `*` admits, beside `-O`, `--open-files-in-pager`, `--no-index` and `-f`. Keep the adj 793 and `launch.implementer-git-grep` citations. Change no code.\n3. In `docs/design.md`, edit the paragraph at lines 3538-3541. Add `--textconv` (runs the textconv programs set in git config) to the list `-O` (runs a pager program), `--no-index` and `-f`. Keep \"that residual risk is accepted (adj 793)\". Use short plain sentences and ASCII.\n4. Add the changelog entry with `slicer changelog add S782 --text '...'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the git grep residual-risk note in internal/engine/perm.go and in docs/design.md names --textconv beside -O, --no-index and -f, and no allowlist entry or behaviour changes.\n\n- `git -C DIR grep -n textconv -- internal/engine/perm.go docs/design.md`\n- `git -C DIR diff --stat`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

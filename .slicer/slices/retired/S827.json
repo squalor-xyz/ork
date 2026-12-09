@@ -1,0 +1,39 @@
+{
+  "id": "S827",
+  "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261201-095958-c83bb0ee, project ork, item S806:\n\nTreat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run.\n\nEvidence: S806 review traced TestLandSettleWaitReleasesTheLandingSlot against landlock.go instead of running overlay-1.json, because Done when says an approval-seeking command ends the run and the plan-mode fixture lists test commands as unverified."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

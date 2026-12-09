@@ -1,0 +1,39 @@
+{
+  "id": "S1077",
+  "title": "when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-092627-e018c7d4, project ork, item S1031:\n\nwhen a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them\n\nEvidence: S1031 step 4 added one `git status --porcelain` call; stop_test, contract_v11_test, pause_test, fallback_test, architect_test script that route by call order and went red, none were in Files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

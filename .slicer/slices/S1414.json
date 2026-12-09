@@ -1,0 +1,39 @@
+{
+  "id": "S1414",
+  "title": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1405, project ork, item S1405:\n\nwhen a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them\n\nEvidence: S1405 changes LocalSlotCap 4 to 2; TestLocalReservationWakesQueueWhenRoleSlotFrees and TestLocalSpecCheckSharesTheRolePool use `for range 4` acquires but are not in Files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1436",
+  "title": "in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261206-133156-86a4ec0f, project ork, item S1421:\n\nin a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch\n\nEvidence: the round-2 implementer report says only roundoverlay.go, roundoverlay_test.go and design.md changed, but the brief offers only the full base diff and a git status that is the same as round 1's."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

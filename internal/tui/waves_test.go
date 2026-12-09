@@ -14,6 +14,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
@@ -31,7 +32,9 @@ type wavesLive struct {
 	writes                                    int
 	suggestErr, overlapErr, planErr, startErr error
 	result                                    *daemon.WaveResult
-	checks                                    [][]string // the items of each spec check
+	checks                                    [][]string                                   // the items of each spec check
+	lineups                                   []map[string]map[string][]runrec.LineupEntry // the lineups of each spec check (S359)
+	chain                                     map[string][]daemon.SliverPlan               // the slivers a plan lists, once a check carved them (S359)
 	check                                     func(items []string) (*daemon.SpecCheckResult, error)
 	answers                                   []daemon.SpecAnswerParams
 	answerErr                                 error
@@ -56,8 +59,9 @@ func (l *wavesLive) WaveList(_ context.Context, project string) ([]daemon.SavedW
 }
 
 // SpecCheck answers that every item is ready unless the test sets check.
-func (l *wavesLive) SpecCheck(_ context.Context, project string, items []string) (*daemon.SpecCheckResult, error) {
+func (l *wavesLive) SpecCheck(_ context.Context, project string, items []string, lineups map[string]map[string][]runrec.LineupEntry) (*daemon.SpecCheckResult, error) {
 	l.checks = append(l.checks, append([]string{project}, items...))
+	l.lineups = append(l.lineups, lineups)
 	if l.check != nil {
 		return l.check(items)
 	}
@@ -86,7 +90,7 @@ func (l *wavesLive) WaveOverlap(_ context.Context, p string, ids []string) (*sli
 }
 func (l *wavesLive) Plan(_ context.Context, p daemon.RunParams) (*daemon.RunPlan, error) {
 	l.plans = append(l.plans, p)
-	plan := &daemon.RunPlan{StopAfter: p.StopAfter, Item: p.Item, Lineup: map[string][]runrec.LineupEntry{
+	plan := &daemon.RunPlan{Project: registry.Project{Name: p.Project}, CheckCommand: "go test ./...", StopAfter: p.StopAfter, Item: p.Item, Lineup: map[string][]runrec.LineupEntry{
 		"implementer": {{Vendor: "claude", Model: "sonnet", Effort: "high"}},
 		"reviewer":    {{Vendor: "claude", Model: "opus", Effort: "medium"}},
 		"gate":        {{Vendor: "claude", Model: "opus", Effort: "medium"}},
@@ -97,6 +101,9 @@ func (l *wavesLive) Plan(_ context.Context, p daemon.RunParams) (*daemon.RunPlan
 	plan.Lineup["gate"] = append([]runrec.LineupEntry(nil), plan.Lineup["reviewer"]...)
 	if p.Budgets != nil {
 		plan.Budgets = *p.Budgets
+	}
+	if slivers, ok := l.chain[p.Item]; ok {
+		plan.Parent, plan.Slivers = p.Item, slivers
 	}
 	return plan, l.planErr
 }
@@ -133,6 +140,168 @@ func openWaves(t *testing.T, h *harness) {
 	h.deliver(press("tab"))
 	if h.m.view != 2 {
 		t.Fatalf("tab reached %d, want Waves", h.m.view)
+	}
+}
+
+func wavesTargetModel(t *testing.T) *Model {
+	t.Helper()
+	h, l := wavesHarness(t)
+	l.suggest.Waves[0].Items[0].ReleaseTarget = "v1.2"
+	l.suggest.Waves[0].Items[0].PlannedWave = 2
+	l.suggest.Waves[1].Items[0].ReleaseTarget = "v1.3"
+	openWaves(t, h)
+	return h.m
+}
+
+// wavesSpecCheckModel is the Waves screen with A, B and C ticked and a spec
+// check run: A is ready, B has no slice spec and C has a Check finding (S674).
+func wavesSpecCheckModel(t *testing.T) *Model {
+	t.Helper()
+	h, l := wavesHarness(t)
+	openWaves(t, h)
+	tickWave(t, h)
+	h.deliver(press("down"))
+	tickWave(t, h)
+	h.deliver(press("down"))
+	tickWave(t, h)
+	l.check = func([]string) (*daemon.SpecCheckResult, error) {
+		return &daemon.SpecCheckResult{Items: []daemon.SpecItemResult{
+			{Item: "A", Ready: true},
+			{Item: "B", NoSpec: true},
+			{Item: "C", Findings: []string{"fix Check"}},
+		}}, nil
+	}
+	h.deliver(press("l"))
+	h.deliver(press("n"))
+	return h.m
+}
+
+func TestWavesShowsReleaseTargetAndWavePerItem(t *testing.T) {
+	m := wavesTargetModel(t)
+	view := plainView(m)
+	for _, text := range []string{"Target", "v1.2 w2", "v1.3"} {
+		if !strings.Contains(view, text) {
+			t.Errorf("missing %s:\n%s", text, view)
+		}
+	}
+	// A long target gives up width after the Lineup column is reserved too.
+	h, l := wavesHarness(t)
+	l.suggest.Waves[0].Items[0].ReleaseTarget = strings.Repeat("release", 8)
+	openWaves(t, h)
+	tickWave(t, h)
+	body, _ := h.m.wavesParts(60)
+	for _, line := range body.body {
+		if lipgloss.Width(line) > 60 {
+			t.Errorf("target and lineup overflow: width %d: %s", lipgloss.Width(line), line)
+		}
+	}
+}
+
+// The dim Target cells must not end the header's heading style: every header
+// cell keeps it, as it does in the views without the column.
+func TestWavesHeaderKeepsItsHeadingStyleAcrossTheTargetColumn(t *testing.T) {
+	m := wavesTargetModel(t)
+	m.cfg.Theme = NewTheme(false)
+	m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
+	header := ""
+	for _, line := range m.wavesBody(100).body {
+		if strings.Contains(line, "Shares") {
+			header = line
+			break
+		}
+	}
+	if header == "" {
+		t.Fatal("no header line")
+	}
+	if want := m.cfg.Theme.Heading.Render(stripANSI(header)); header != want {
+		t.Errorf("header style broken across Target:\n got %q\nwant %q", header, want)
+	}
+}
+
+// A note wrapped beside a multi-line lineup sits under the title, Target and
+// Shares columns, so the Lineup lines stay in one column.
+func TestWavesLineupContinuationsStayInColumnWithTheTargetColumn(t *testing.T) {
+	h, l := wavesHarness(t)
+	l.suggest.Waves[0].Items[0].ReleaseTarget = "v1.2"
+	l.suggest.Waves[0].Items[0].PlannedWave = 2
+	openWaves(t, h)
+	tickWave(t, h)
+	h.m.waves.specs = map[string]daemon.SpecItemResult{"A": {Item: "A", Findings: []string{strings.Repeat("finding ", 12)}}}
+	body := h.m.wavesBody(100).body
+	first, cont := -1, -1
+	for _, raw := range body {
+		plain := stripANSI(raw)
+		if strings.Contains(plain, "Alpha") {
+			first = strings.Index(plain, "impl")
+		}
+		if strings.Contains(plain, "rev:") {
+			cont = strings.Index(plain, "rev:")
+		}
+	}
+	if first < 0 || cont != first {
+		t.Errorf("Lineup column: first line at %d, continuation at %d:\n%s", first, cont, strings.Join(body, "\n"))
+	}
+}
+
+func TestWavesHidesTheTargetColumnWhenNoItemHasATarget(t *testing.T) {
+	h, _ := wavesHarness(t)
+	openWaves(t, h)
+	if view := plainView(h.m); strings.Contains(view, "Target") {
+		t.Fatalf("unexpected column:\n%s", view)
+	}
+}
+func TestWavesTargetGolden(t *testing.T) {
+	for _, tc := range []struct {
+		w, h  int
+		theme string
+	}{{80, 24, "mono"}, {100, 30, "color"}, {120, 40, "mono"}} {
+		t.Run(fmt.Sprintf("%dx%d-%s", tc.w, tc.h, tc.theme), func(t *testing.T) {
+			m := wavesTargetModel(t)
+			m.cfg.Theme = NewTheme(tc.theme == "mono")
+			m.Update(tea.WindowSizeMsg{Width: tc.w, Height: tc.h})
+			// Keep a behavioral assertion before the golden so update cannot bless a missing column.
+			if !strings.Contains(plainView(m), "v1.2 w2") {
+				t.Fatal("target missing before golden")
+			}
+			checkGolden(t, fmt.Sprintf("waves-target-%dx%d-%s.txt", tc.w, tc.h, tc.theme), m.View().Content)
+		})
+	}
+}
+
+func TestWavesLaunchShowsTheNoCheckRefusalBeforeTheSpecCheck(t *testing.T) {
+	for _, mono := range []bool{true, false} {
+		t.Run(fmt.Sprint(mono), func(t *testing.T) {
+			h, l := wavesHarness(t)
+			h.m.cfg.Theme = NewTheme(mono)
+			openWaves(t, h)
+			tickWave(t, h)
+			p := h.m.waves.picked["A"]
+			p.Expected.Project.Name = "ork"
+			p.Expected.CheckCommand = ""
+			h.m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+			h.deliver(press("l"))
+			if len(l.checks) != 0 {
+				t.Error("spec check started before the no-check refusal")
+			}
+			v := plainView(h.m)
+			for _, want := range []string{"check: none", "refused: ork has no check command", "fix: ork projects set ork --check CMD", "start anyway: ork run ork A --allow-no-check", "ork wave start: refused (n or esc closes)"} {
+				if !strings.Contains(v, want) {
+					t.Errorf("missing %q:\n%s", want, v)
+				}
+			}
+			if hint := hintLine(v); strings.Contains(hint, "y ") || !strings.Contains(hint, "n cancel") {
+				t.Errorf("refused confirm hint: %q", hint)
+			}
+			checkGolden(t, fmt.Sprintf("waves-nocheck-80x24-mono-%t.txt", mono), h.m.View().Content)
+			h.deliver(press("y"))
+			if h.m.confirm == nil || !strings.Contains(plainView(h.m), "Not started: no check command") || len(l.starts) != 0 {
+				t.Error("y did not keep the refused confirm open with its reason")
+			}
+			h.deliver(press("esc"))
+			if h.m.confirm != nil || !strings.Contains(plainView(h.m), "Cancelled") {
+				t.Error("esc did not close the refused confirm")
+			}
+		})
 	}
 }
 func tickWave(t *testing.T, h *harness) {
@@ -907,8 +1076,8 @@ func TestWavesItemPanePageKeysUseVisibleHeight(t *testing.T) {
 		h.m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
 		_ = h.m.View()
 		h.deliver(press("pgdown"))
-		if h.m.waves.paneOffset != size[1]-6 { // the hint line takes a row (S149)
-			t.Errorf("page offset %d, want %d", h.m.waves.paneOffset, size[1]-6)
+		if h.m.waves.paneOffset != size[1]-7 { // reserve the hint and more-lines marker rows
+			t.Errorf("page offset %d, want %d", h.m.waves.paneOffset, size[1]-7)
 		}
 		h.deliver(press("down"))
 		h.deliver(press("pgup"))
@@ -1128,7 +1297,7 @@ func TestWaveLaunchWithAHeldItemStaysOnWaves(t *testing.T) {
 	if !strings.Contains(v, "[>] A") || !strings.Contains(v, "running ork-new") || !strings.Contains(v, "[x] B") || !strings.Contains(v, "waits on 2 spec questions") {
 		t.Errorf("rows after a held launch:\n%s", v)
 	}
-	if !strings.HasSuffix(h.m.actionStatus, "B waits on spec questions") {
+	if !strings.HasSuffix(h.m.actionStatus, "B waits on 2 spec questions") {
 		t.Errorf("status %q", h.m.actionStatus)
 	}
 	h.m.waves.cursor = 0
@@ -1775,6 +1944,40 @@ func TestWavesConflictMarkerHangIndents(t *testing.T) {
 	}
 }
 
+// The overlap line hangs its continuations like the engine-conflict marker
+// (S390, adj 419).
+func TestWavesOverlapLineHangIndents(t *testing.T) {
+	h, l := wavesHarness(t)
+	l.overlap = &slicercli.Overlap{Overlap: []slicercli.OverlapPair{{A: "A", B: "B", Shared: []string{"testdata/golden/waves-sitting-held-80x24-mono.txt"}}}}
+	twoWaveItems(t, h)
+	lines := h.m.wavesBody(38).body
+	start := -1
+	for i, line := range lines {
+		if strings.HasPrefix(stripANSI(line), "  ! A and B both touch") {
+			start = i
+			break
+		}
+	}
+	if start < 0 || start+1 >= len(lines) {
+		t.Fatalf("no wrapped overlap line: %v", lines)
+	}
+	for _, line := range lines[start+1:] {
+		if !strings.HasPrefix(stripANSI(line), "    ") {
+			t.Errorf("continuation must hang-indent: %q", stripANSI(line))
+		}
+	}
+}
+
+func TestGoldenWavesOverlapWrap(t *testing.T) {
+	h, l := wavesHarness(t)
+	h.m.cfg.Theme = NewTheme(true)
+	l.overlap = &slicercli.Overlap{Overlap: []slicercli.OverlapPair{{A: "A", B: "B", Shared: []string{"testdata/golden/waves-sitting-held-80x24-mono.txt"}}}}
+	h.m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+	twoWaveItems(t, h)
+	h.m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+	checkGolden(t, "waves-overlap-wrap-80x24-mono.txt", h.m.View().Content)
+}
+
 func TestWavesAKeyTogglesBackToThreeWaves(t *testing.T) {
 	for _, unplaced := range []bool{false, true} {
 		for _, selected := range []string{"S2", "S3b", "S4", "S5", "D", "E"} {
@@ -2323,9 +2526,8 @@ func TestWavesHintLinesShowSaveAndSavedAt100And80Columns(t *testing.T) {
 	}
 }
 
-// The help names the saved-wave keys on the end of the Waves sentence, which
-// costs the help no line: at 100x30 the Waves help already hid its last three
-// lines before S216 (the marker read +3), and still hides exactly those.
+// The help names the saved-wave keys in the Waves sentence. Wrapped labels
+// scroll without hiding the refresh and help keys permanently (S401).
 func TestWavesHelpListsTheSavedWaveKeys(t *testing.T) {
 	h, _ := wavesHarness(t)
 	openWaves(t, h)
@@ -2334,8 +2536,10 @@ func TestWavesHelpListsTheSavedWaveKeys(t *testing.T) {
 	if !strings.Contains(v, "S65, an earlier item. w saves the ticked items; L lists saved waves.") {
 		t.Errorf("the help lacks the saved-wave keys:\n%s", v)
 	}
-	if !strings.Contains(v, "+3 more lines") || !strings.Contains(v, "r refresh now; q quit; ? show or hide this help") {
-		t.Errorf("the saved-wave keys cost the Waves help a line at 100x30:\n%s", v)
+	h.deliver(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	v = h.at(100, 30)
+	if strings.Contains(v, "more lines") || !strings.Contains(v, "r refresh now; q quit; ? show or hide this help") {
+		t.Errorf("the Waves help end is unreachable at 100x30:\n%s", v)
 	}
 }
 

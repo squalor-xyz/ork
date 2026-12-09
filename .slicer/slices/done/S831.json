@@ -1,0 +1,39 @@
+{
+  "id": "S831",
+  "title": "Raise or recompute the cap in TestFixBriefKeepsTheAssertionWhenTheOutputIsLong, or make it measure the growth over a baseline instead of a sum of slice allowances",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261201-114126-f8f0c2c4, project ork, item S805:\n\nRaise or recompute the cap in TestFixBriefKeepsTheAssertionWhenTheOutputIsLong, or make it measure the growth over a baseline instead of a sum of slice allowances\n\nEvidence: The test fails at 49337 bytes against a 49200 cap on this branch, and still fails with the S805 Helpers change disabled."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/engine_test.go:2206-2222`\n- `internal/engine/failures.go:358-370` (read only)\n- `internal/engine/failures.go:416-457` (read only)\n- `landed-changed/S831.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestFixBriefKeepsTheAssertionWhenTheOutputIsLong`: rewritten. It runs two harnesses with the same check outputs except the filler: a baseline whose two failing outputs are only `--- FAIL: TestEarly (0.01s)\\n    early_test.go:7: got 1, want 2\\n`, and the long run whose outputs add `filler(60000)`. Both briefs are `h.runner.requests()[1].Brief`. Asserts: the long brief still contains `--- FAIL: TestEarly (0.01s)` and `early_test.go:7: got 1, want 2`; the growth `len(long) - len(baseline)` is at most `30000 + 2*excerptLimit + 1000` (47000); the growth is more than 20000, so the tail of the output is in the brief. The summed literal cap and its per-slice comment are gone."
+    },
+    {
+      "heading": "Implement",
+      "body": "adj 870 (`tests.fix-brief-size-bound`) chose to bound the growth over a baseline. Today the test at `internal/engine/engine_test.go:2219` sums one allowance per slice that added brief text (49200 bytes), and S805 failed it at 49337 bytes with its own change disabled. The test is meant to guard that a long check output is cut: the fix brief keeps the last 30000 bytes of the log (`failures.go:362`, `failures.go:433`) plus excerpts capped at `excerptLimit` (`failures.go:16`). Test-only change.\n\n1. In `internal/engine/engine_test.go`, add a small helper in the test file next to the test, `fixBriefFor(t *testing.T, output string) string`, that makes `newHarness(t)`, sets `h.checks.outputs = []CheckOutput{{Output: output}, {Output: output}, {OK: true, Output: \"ok\\n\"}}`, calls `requireState(t, h.start(), runrec.StateAwaitingApproval)` and returns `h.runner.requests()[1].Brief`.\n2. Rewrite `TestFixBriefKeepsTheAssertionWhenTheOutputIsLong` with that helper: `early := \"--- FAIL: TestEarly (0.01s)\\n    early_test.go:7: got 1, want 2\\n\"`, `baseline := fixBriefFor(t, early)`, `long := fixBriefFor(t, early+filler(60000))`. Keep the two `strings.Contains` checks on `long`. Replace the summed cap and its comment with: `growth := len(long) - len(baseline)`; fail with `t.Errorf(\"the brief grew by %d bytes over the baseline, want at most %d\", growth, limit)` when `growth > limit`, where `limit := 30000 + 2*excerptLimit + 1000`; fail with `t.Errorf(\"the brief grew by only %d bytes; the output tail is missing\", growth)` when `growth <= 20000`. Add a one-line comment that names S831 and says the bound is on the check output, so text other slices add to the brief does not count.\n3. Run the test green. Mutation check, reverted after: change `tail(log, 30000)` in `checkFailureBody` (`failures.go:433`) to `log` and confirm the test goes red on the growth bound. Report it in the handoff.\n4. Add the changelog entry with `slicer changelog add S831 --text 'The long-output fix brief test bounds the growth over a short-output baseline, so new brief text in other slices no longer breaks it.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the fix-brief long-output test (TestFixBriefKeepsTheAssertionWhenTheOutputIsLong) no longer has a summed per-slice byte cap; it compares the long-output brief with a short-output baseline, passes on main today, and goes red when the fix brief pastes the whole check log instead of its 30000-byte tail.\n\n- `go -C DIR test -run TestFixBriefKeepsTheAssertionWhenTheOutputIsLong ./internal/engine`\n- `go -C DIR test -run TestFixBrief ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

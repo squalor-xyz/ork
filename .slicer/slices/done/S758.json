@@ -1,0 +1,39 @@
+{
+  "id": "S758",
+  "title": "Flaky TestParallelRoundsKeepSeparateActivity under load",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`TestParallelRoundsKeepSeparateActivity` (`internal/engine/uipass_test.go:638`) fails intermittently under the full `go test ./...` load. S741's implementer reported this in code S741 does not touch. This is a reading of the code; I did not run the test.\n\nThe reviewer role in the test waits for the UI role to end by polling `e.Snapshot().Roles` until `RoleUI` is no longer `Running()`. The polling loop sleeps 1 ms per pass, with a 2 s deadline (`uipass_test.go:655-666`). `Running()` is `EndedAt.IsZero()` (`internal/runrec/record.go:131`). The test has two races:\n\n- **Race 1.** `runRound` stamps `role.EndedAt` in `e.run.Update` (`internal/engine/round.go:1005`) and calls `endActivity()` later (`round.go:1022`). The activity ring still reports `active` in that gap. The reviewer can see the UI role as not running while `e.Activity(now)` and `e.Live()` still include the UI ring. The sum is then 3 events and 8 tokens instead of 1 and 3, and the \"sibling completion erased reviewer activity\" assertion at `:668` fires.\n- **Race 2.** Under load the 2 s deadline can pass before the UI role ends. The loop then falls through and the same assertion runs against a UI ring that is still active.\n\nThe production order is deliberate. The daemon reads `LiveByRole` before the run record so a completed role's recorded tokens replace its live tokens (`internal/engine/activity.go:162-163`). The fix therefore changes the test only. The reviewer waits on the condition that matters, the UI ring being inactive (`e.Activity(now, RoleUI) == nil`, because `series` returns nil when the ring is not active, `activity.go:92-94`). The wait has no short deadline, and a timeout fails the test instead of falling through to the assertion."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/uipass_test.go:638-692`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestParallelRoundsKeepSeparateActivity (`internal/engine/uipass_test.go:638`, changed): the assertions stay as they are.\n  - After the UI role has returned, the reviewer's own activity is not erased. With `now` fixed, `e.Activity(now)` has 10 buckets with `got[9] == 1`, and `e.Live()` has `Tokens == 3` and `Text == \"reviewer\"`.\n  - While both roles run, the reviewer ring has `got[9] == 1` and 3 tokens, the UI ring has `got[9] == 2` and 5 tokens, and the combined activity has `got[9] == 3` and 8 tokens.\n  - The reviewer now waits until the UI ring is inactive before it asserts. Today the test fails intermittently at `:668` because the UI role's record ends before its activity ring does, or because the 2 s deadline passes under load.\n  - No other test is added. The window between `EndedAt` and `endActivity()` is inside `runRound` and cannot be held open from a test without a production hook."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/uipass_test.go`, in the `RoleReviewer` case of `TestParallelRoundsKeepSeparateActivity`, replace the loop at `:655-666`. It currently polls `e.Snapshot().Roles` for `RoleUI && !r.Running()` for at most 2 s.\n2. The new loop polls the activity ring itself: `for e.Activity(now, RoleUI) != nil { time.Sleep(time.Millisecond) }`.\n   - Bound the loop with a failure-only deadline of 30 s. When it passes, call `t.Errorf(\"UI ring still active\")` and `return Result{}, nil`, so a hang cannot fall through to the assertion.\n   - Do not shorten the bound to 2 s, and use no wall-clock wait as the pass condition.\n3. Add a short comment saying why the loop watches the ring and not `Running()`. `runRound` sets `EndedAt` (`round.go:1005`) before `endActivity()` (`round.go:1022`), so the record can show the role ended while its ring is still active (S758).\n4. Leave the `RoleUI` case, the assertions at `:667-670` and `:677-685`, and all non-test files unchanged. `internal/engine/round.go` and `internal/engine/activity.go` keep their order.\n5. Run the test with `-race -count=200`. Run it again with `-cpu 1,4`, and with `go test ./internal/engine` as a whole while other packages run, to cover load."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: TestParallelRoundsKeepSeparateActivity passes every time under -race, repeated runs and parallel load, because the reviewer waits for the UI activity ring to end and not for the run record's end stamp.\n\n- `go -C DIR test -race -count=200 -run TestParallelRoundsKeepSeparateActivity ./internal/engine`\n- `go -C DIR test -race -count=50 -cpu 1,4 -run TestParallelRoundsKeepSeparateActivity ./internal/engine`\n- `go -C DIR test -race ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

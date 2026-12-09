@@ -45,7 +45,9 @@ func landingDaemon(t *testing.T, exit int, branchError string) (*Daemon, *runrec
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "rev-parse", "HEAD"}, Seq: []clitest.Reply{{Stdout: "h1"}, {Stdout: "h1"}, {Stdout: "h2"}, {Stdout: "h2"}}},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "s63", "HEAD"}, Exit: exit},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "worktree", "remove", p.Path + "/.worktrees/s63"}},
-		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "branch", "-d", "s63"}, Exit: map[bool]int{true: 1}[branchError != ""], Stderr: branchError})
+		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "branch", "-d", "s63"}, Exit: map[bool]int{true: 1}[branchError != ""], Stderr: branchError},
+		// The relay report after a landing reads the stats from the fake (S967).
+		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-run-stats-empty.json")})
 	cfg := old.cfg
 	deps := *cfg.Engine
 	deps.GitBin = fake.Bin("git")
@@ -69,9 +71,16 @@ func setMerged(d *Daemon, id string, merged *bool) {
 	defer d.runs.mu.Unlock()
 	d.runs.merged[id] = merged
 }
+
+// commitAt is the time committedRun records on the run's commit.
+var commitAt = time.Date(2026, 11, 17, 15, 0, 0, 0, time.UTC)
+
 func committedRun(t *testing.T, store *runrec.Store, p registry.Project, id, state string) {
 	t.Helper()
-	_, e := store.Create(runrec.Record{ID: id, Project: p.Name, Item: "S63", State: state, Branch: "s63", Worktree: p.Path + "/.worktrees/s63"})
+	_, e := store.Create(runrec.Record{
+		ID: id, Project: p.Name, Item: "S63", State: state, Branch: "s63", Worktree: p.Path + "/.worktrees/s63",
+		Commit: &runrec.Commit{SHA: "c1", At: commitAt},
+	})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -146,10 +155,34 @@ func specCheckDirOfCommittedRun(t *testing.T, d *Daemon, p registry.Project) str
 	if err := writeSpecJSON(filepath.Join(dir, "answers.json"), storedSpecAnswers{Fingerprint: "f", Decisions: "d"}); err != nil {
 		t.Fatal(err)
 	}
+	// Every file the helper writes is dated before the run's commit, so an
+	// existing removal test still sees an old spec check (S402).
+	dateSpecFiles(t, dir, commitAt.Add(-time.Hour))
+	rememberSpecEntry(d, p)
+	return dir
+}
+
+// dateSpecFiles sets the modification time of every file under dir.
+func dateSpecFiles(t *testing.T, dir string, at time.Time) {
+	t.Helper()
+	err := filepath.WalkDir(dir, func(path string, ent os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if ent.IsDir() {
+			return nil
+		}
+		return os.Chtimes(path, at, at)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func rememberSpecEntry(d *Daemon, p registry.Project) {
 	d.runs.mu.Lock()
 	d.runs.specs[specKey(p.Name, "S63")] = specEntry{fingerprint: "f", ready: true, decisions: "d"}
 	d.runs.mu.Unlock()
-	return dir
 }
 func specCheckState(d *Daemon, p registry.Project, dir string) (dirKept, entryKept bool) {
 	_, err := os.Stat(dir)
@@ -192,6 +225,107 @@ func TestUnmergedOrUnknownCommitStoppedRunKeepsItsSpecCheckDir(t *testing.T) {
 				t.Errorf("exit %d: directory kept %v, entry kept %v; want both kept", exit, dirKept, entryKept)
 			}
 		})
+	}
+}
+
+// A spec check dated after the merged run's commit stays, including on a new
+// daemon whose merge memory is empty (S402).
+func TestMergedSpecCleanupKeepsALaterSpecCheckAfterARestart(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	dateSpecFiles(t, dir, commitAt.Add(time.Hour))
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("first daemon: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+	d2 := New(d.cfg)
+	t.Cleanup(d2.cache.Close)
+	t.Cleanup(d2.closeRuns)
+	rememberSpecEntry(d2, p)
+	refreshHead(t, d2, p)
+	if dirKept, entryKept := specCheckState(d2, p, dir); !dirKept || !entryKept {
+		t.Fatalf("restart: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+}
+
+// A newer spec check written after a git error stays when a later pass finds
+// the merge again (S402). The first pass still removes an older check.
+func TestMergedSpecCleanupKeepsALaterSpecCheckAfterAGitError(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	mergeErrorGit(t, d, p, clitest.Reply{Exit: 0}, clitest.Reply{Exit: 2}, clitest.Reply{Exit: 0})
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); dirKept || entryKept {
+		t.Fatalf("first pass: directory kept %v, entry kept %v; want both gone", dirKept, entryKept)
+	}
+	dir = specCheckDirOfCommittedRun(t, d, p)
+	dateSpecFiles(t, dir, commitAt.Add(time.Hour))
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("git error: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("third pass: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+}
+
+// A branch first seen unmerged, then merged, removes its older spec check once.
+func TestMergedSpecCleanupOnAFalseToTrueTransition(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 1, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	mergeErrorGit(t, d, p, clitest.Reply{Exit: 1}, clitest.Reply{Exit: 0})
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("not merged: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); dirKept || entryKept {
+		t.Fatalf("merged: directory kept %v, entry kept %v; want both gone", dirKept, entryKept)
+	}
+}
+
+// A run cleaned while git ran is not newly merged, so its spec check stays.
+// The directory is older than the commit, so only that skip keeps it (S402).
+// There is no earlier HEAD refresh: that pass would itself be the finding pass
+// and would remove this directory before the in-flight one.
+func TestMergedSpecCleanupSkipsARunCleanedWhileGitRan(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	blockDir, release := blockedGit(t, d)
+	pass := make(chan struct{})
+	go func() { d.checkMerged(context.Background(), p, "changed"); close(pass) }()
+	waitFor(t, "the merge check started", func() bool {
+		_, err := os.Stat(filepath.Join(blockDir, "started"))
+		return err == nil
+	})
+	if err := d.markCleaned("run"); err != nil {
+		t.Fatal(err)
+	}
+	release()
+	<-pass
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("cleaned while git ran: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+}
+
+// A committed run with no commit time is not a signal to remove the spec check.
+func TestMergedSpecCleanupNeedsACommitTime(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	if _, err := s.Create(runrec.Record{
+		ID: "run", Project: p.Name, Item: "S63", State: runrec.StateCommitted,
+		Branch: "s63", Worktree: p.Path + "/.worktrees/s63",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("no commit time: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
 	}
 }
 
@@ -255,12 +389,22 @@ func TestCleanupSurfacesGitErrorVerbatim(t *testing.T) {
 		t.Fatal("failed cleanup lost run record", e)
 	}
 }
+
+// agedRuns dates the store's next writes past the retention age (adj 1050), so
+// pruning may remove those runs. The returned func restores the real clock.
+func agedRuns(s *runrec.Store) func() {
+	s.Now = func() time.Time { return time.Now().Add(-keepRunsFor - time.Hour) }
+	return func() { s.Now = nil }
+}
+
 func TestPruneNeverRemovesUnlandedOrActiveRuns(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 1, "")
+	now := agedRuns(s)
 	committedRun(t, s, p, "active", "implement")
 	for i := 0; i < 102; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
+	now()
 	refreshHead(t, d, p)
 	all, e := s.List()
 	if e != nil || len(all) != 103 {
@@ -269,9 +413,11 @@ func TestPruneNeverRemovesUnlandedOrActiveRuns(t *testing.T) {
 }
 func TestPruneAfterMergeCheckKeepsLatestHundred(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 0, "")
+	now := agedRuns(s)
 	for i := 0; i < 102; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
+	now()
 	refreshHead(t, d, p)
 	all, e := s.List()
 	if e != nil || len(all) != 100 {
@@ -279,6 +425,29 @@ func TestPruneAfterMergeCheckKeepsLatestHundred(t *testing.T) {
 	}
 	if all[0].Snapshot().ID != "run002" {
 		t.Fatal("did not prune oldest runs")
+	}
+}
+
+// Beside the latest 100, retention keeps every finished run updated in the
+// last 8 days (adj 1050).
+func TestPruneKeepsFinishedRunsOfTheLastEightDays(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	for i := 0; i < 102; i++ {
+		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
+	}
+	s.Now = func() time.Time { return time.Now().Add(8*24*time.Hour - time.Hour) }
+	refreshHead(t, d, p)
+	all, err := s.List()
+	if err != nil || len(all) != 102 {
+		t.Fatalf("runs updated within 8 days: kept=%d err=%v, want 102", len(all), err)
+	}
+	s.Now = func() time.Time { return time.Now().Add(8*24*time.Hour + time.Hour) }
+	d.runs.mu.Lock()
+	d.pruneRunsLocked()
+	d.runs.mu.Unlock()
+	all, err = s.List()
+	if err != nil || len(all) != 100 {
+		t.Fatalf("runs older than 8 days: kept=%d err=%v, want 100", len(all), err)
 	}
 }
 
@@ -298,9 +467,11 @@ func TestRefreshReadsOnlyHeadPerProject(t *testing.T) {
 }
 func TestPruneAfterRecoveryKeepsUnknownBranches(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 0, "")
+	now := agedRuns(s)
 	for i := 0; i < 102; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
+	now()
 	if err := d.recoverRuns(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -495,12 +666,14 @@ func TestCleanupRefusesUnknownMergeState(t *testing.T) {
 }
 func TestPruneMergedRunsKeepsActiveRun(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 0, "")
+	now := agedRuns(s)
 	committedRun(t, s, p, "active", "implement")
 	yes := true
 	setMerged(d, "active", &yes)
 	for i := 0; i < 102; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
+	now()
 	refreshHead(t, d, p)
 	if _, err := s.Open("active"); err != nil {
 		t.Fatalf("active run removed: %v", err)
@@ -732,6 +905,7 @@ func TestMergedValueSurvivesAPass(t *testing.T) {
 // limit although its branch is gone and its merge state is not known.
 func TestPruneRemovesACleanedFinishedRunBeyondTheKeepLimit(t *testing.T) {
 	d, s, p, f := landingDaemon(t, 1, "")
+	now := agedRuns(s)
 	for i := 0; i < 102; i++ {
 		id := fmt.Sprintf("run%03d", i)
 		committedRun(t, s, p, id, "committed")
@@ -750,6 +924,7 @@ func TestPruneRemovesACleanedFinishedRunBeyondTheKeepLimit(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	now()
 	refreshHead(t, d, p)
 	all, err := s.List()
 	if err != nil || len(all) != 100 {
@@ -1016,6 +1191,7 @@ func TestMergeDetectionOnceIsPerRun(t *testing.T) {
 // A pruned run drops its memory of the logged error.
 func TestPruneDropsTheLoggedMergeError(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 1, "")
+	now := agedRuns(s)
 	for i := 0; i < 101; i++ {
 		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
 	}
@@ -1029,6 +1205,7 @@ func TestPruneDropsTheLoggedMergeError(t *testing.T) {
 	d.runs.mu.Lock()
 	d.runs.mergeLogged["run000"] = "old error"
 	d.runs.mu.Unlock()
+	now()
 	refreshHead(t, d, p)
 	if _, err := s.Open("run000"); err == nil {
 		t.Fatal("the cleaned run was not pruned")
@@ -1041,15 +1218,25 @@ func TestPruneDropsTheLoggedMergeError(t *testing.T) {
 }
 
 // A cleaned stale run is pruned like any cleaned run beyond the keep limit.
+// The mark is an update, so the run stays for the retention age first.
 func TestStaleCleanedRunIsPruned(t *testing.T) {
 	d, s, p, _ := landingDaemon(t, 128, "")
+	now := agedRuns(s)
 	staleRun(t, s, p, "abc123")
 	removeWorktree(t, p)
 	for i := 0; i < 100; i++ {
 		committedRun(t, s, p, fmt.Sprintf("zlater%03d", i), "committed")
 	}
+	now()
 	staleGit(t, d, p, 1, 0)
 	refreshHead(t, d, p)
+	if rec := runRecord(t, s, "run"); !rec.Cleaned() {
+		t.Fatalf("the stale run was not marked cleaned: %+v", rec)
+	}
+	s.Now = func() time.Time { return time.Now().Add(keepRunsFor + time.Hour) }
+	d.runs.mu.Lock()
+	d.pruneRunsLocked()
+	d.runs.mu.Unlock()
 	if _, err := s.Open("run"); err == nil {
 		t.Error("the stale cleaned run was not pruned")
 	}

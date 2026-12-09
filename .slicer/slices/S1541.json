@@ -1,0 +1,39 @@
+{
+  "id": "S1541",
+  "title": "let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1039 was decided to file it:\n\nProposal: let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout\nRole: ui\nRun: ork-20261207-191702-a540c5c9\nProject: ork\nItem: S1500\nEvidence: the dashboard-html and report-html fixtures write HTML source, so S1500's phone layout could only be judged by arithmetic"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S936",
+  "title": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261203-081843-9b1749c8, project ork, item S858:\n\nbuild the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout\n\nEvidence: the brief lists stats-usage, but -render-fixture stats-usage in the S858 worktree fails with: no render fixture \"stats-usage\""
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:279-283` (the `## CLI text renders` block in `BuildBrief`)\n- `internal/engine/clifixtures.go:77` (`cliRenderTestPath`)\n- `internal/engine/brief_test.go:2196-2228` (`TestUIPassBriefNamesRenderFixtures`)\n- `internal/cli/render_test.go:908-910` (`renderFixtureNames`, read only)\n- `docs/design.md:1028-1033`\n- `landed-changed/S936.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestUIPassBriefNamesWorktreeRenderFixtures` (`internal/engine/brief_test.go`, new). Make a temp worktree with `internal/cli/render_test.go` holding the two comment lines and `var renderFixtureNames = []string{\"projects-set\", \"api\", \"only-here\"}`. Build the UI brief (`Role = RoleUI`, `Vendor = \"claude\"`, `RenderCLI = true`, `Worktree` set to the temp dir): the `## CLI text renders` section says `The names are the five above (without .txt) and projects-set, api and only-here.` and does not contain `stats-usage`. Fails now: the brief prints the list built into ork.\n- `TestUIPassBriefFallsBackToBuiltInFixtureNames` (same file, new): with a worktree that has no `internal/cli/render_test.go`, and with one whose file has no `renderFixtureNames` line, the brief carries the current built-in list (the string in `TestUIPassBriefNamesRenderFixtures`), unchanged.\n- `TestWorktreeRenderFixtureNames` (`internal/engine/clifixtures_test.go`, new): the parser returns the quoted names in file order for the one-line form above, and nil for a missing file, a file with no such line, and a line with no quoted names.\n- Existing `TestUIPassBriefNamesRenderFixtures` stays green (its `baseBrief` worktree `/p/.worktrees/S04` does not exist, so it takes the fallback)."
+    },
+    {
+      "heading": "Implement",
+      "body": "Why: the UI brief's `## CLI text renders` section lists the extra `-render-fixture` names from a string built into the ork binary (`internal/engine/brief.go:282`). The binary is built from main, so a worktree branched earlier may not have every name. In S858 (run ork-20261203-081843-9b1749c8) the brief listed `stats-usage`, and `-render-fixture stats-usage` in the S858 worktree failed with `no render fixture \"stats-usage\"`. A slice that adds a fixture has the reverse problem: its new name is not in the list. The worktree's own `renderFixtureNames` (`internal/cli/render_test.go:910`) is the list `-render-fixture` accepts there.\n\n1. Write the three tests under Failing tests first and see `TestUIPassBriefNamesWorktreeRenderFixtures` fail.\n\n2. In `internal/engine/clifixtures.go`, beside `cliRenderTestPath`, add `worktreeRenderFixtureNames(worktree string) []string`. It reads `filepath.Join(worktree, filepath.FromSlash(cliRenderTestPath))` with `clirun.ReadRegularFile`, finds the first line that starts with `var renderFixtureNames = []string{`, and returns every Go double-quoted string on that line, unquoted with `strconv.Unquote`, in order. It returns nil when the file cannot be read, the line is missing, or the line holds no names. Comment it with S936.\n\n3. In `BuildBrief`, in the `if in.RenderCLI` block, keep the built-in names as the fallback: move the current list into a `defaultRenderFixtureNames` slice in the same order as the sentence today. Call `worktreeRenderFixtureNames(in.Worktree)`; if it returns names use them, otherwise use the fallback. Write the sentence as today with the names joined as `a, b and c` (comma-separated, \" and \" before the last). The rest of the paragraph stays as it is.\n\n4. `docs/design.md`, the UI renders paragraph (`docs/design.md:1028-1033`): extend the line that ends \"views the brief's render sections do not cover.\" with a space and then this text, keeping its backticks: \"*Proposed (S936):* the brief takes the extra fixture names from `renderFixtureNames` in the worktree's `internal/cli/render_test.go`, so they match what `-render-fixture` accepts there, and falls back to ork's built-in list when that line cannot be read.\" Extend that line; do not insert a new line inside the paragraph.\n\n5. Run `go test ./internal/engine -run TestUIPassBrief`, then the full checks.\n\n6. Write the changelog entry with `slicer changelog add S936 --text 'The UI brief lists the CLI render fixtures the worktree has, read from its renderFixtureNames, instead of the list built into ork.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a UI brief names the extra CLI render fixtures listed in the worktree's own render test file, so no named fixture is missing there and a fixture the slice adds is named, and it falls back to the built-in list when the worktree's list cannot be read.\n\n- `go test -run TestUIPassBriefNamesWorktreeRenderFixtures ./internal/engine`\n- `go test -run TestUIPassBriefFallsBackToBuiltInFixtureNames ./internal/engine`\n- `go test -run TestWorktreeRenderFixtureNames ./internal/engine`\n- `go test -run TestUIPassBriefNamesRenderFixtures ./internal/engine`\n- `rg -n \"S936\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

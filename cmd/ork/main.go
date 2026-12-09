@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Command ork opens the dashboard: a terminal UI over the projects in the
-// registry (docs/dashboard.md). Its commands are the CLI of internal/cli, and
+// Command ork opens the TUI over the projects in the registry
+// (docs/tui.md). Its commands are the CLI of internal/cli, and
 // `ork daemon run` serves the daemon's socket.
 package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -20,6 +21,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/squalor-xyz/ork/internal/agent/claude"
 	"github.com/squalor-xyz/ork/internal/brand"
 	"github.com/squalor-xyz/ork/internal/cli"
 	"github.com/squalor-xyz/ork/internal/daemon"
@@ -29,6 +31,54 @@ import (
 
 // version is set at build time with -ldflags "-X main.version=...".
 var version = "dev"
+
+// hookPretool always emits a decision, including on malformed input or a
+// disconnected daemon. It never starts a daemon or enters the normal CLI.
+func hookPretool(ctx context.Context, args []string, input io.Reader, output io.Writer) int {
+	answer := claude.Approval{Decision: "deny", Reason: "invalid local approval hook arguments"}
+	fs := flag.NewFlagSet("ork hook pretool", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	socket := fs.String("socket", "", "daemon socket")
+	session := fs.String("session", "", "role attempt")
+	if fs.Parse(args) == nil && fs.NArg() == 0 && *socket != "" && *session != "" {
+		var call claude.ToolCall
+		decoder := json.NewDecoder(io.LimitReader(input, 1024*1024))
+		if err := decoder.Decode(&call); err != nil {
+			answer.Reason = "invalid hook input: " + err.Error()
+		} else {
+			ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
+			defer cancel()
+			client, err := daemon.Dial(ctx, *socket)
+			if err == nil {
+				defer client.Close()
+				deadline, _ := ctx.Deadline()
+				err = client.Call(ctx, daemon.MethodToolApprove, daemon.ApprovalParams{Session: *session, Call: call, Deadline: deadline}, &answer)
+			}
+			if err != nil {
+				answer = claude.Approval{Decision: "deny", Reason: "local approval unavailable: " + err.Error()}
+			}
+		}
+	}
+	if err := json.NewEncoder(output).Encode(hookOutput(answer)); err != nil {
+		return 2
+	}
+	return 0
+}
+
+// hookOutput is the PreToolUse response for an approval. A deferred call
+// (a cloud role's call the hook does not deny) prints no permission decision,
+// so the CLI's own allowlist decides it. Any value but allow, deny or defer
+// fails closed.
+func hookOutput(answer claude.Approval) map[string]any {
+	switch answer.Decision {
+	case claude.DecisionDefer:
+		return map[string]any{}
+	case "allow", "deny":
+	default:
+		answer = claude.Approval{Decision: "deny", Reason: "invalid approval response"}
+	}
+	return map[string]any{"hookSpecificOutput": map[string]string{"hookEventName": "PreToolUse", "permissionDecision": answer.Decision, "permissionDecisionReason": answer.Reason}}
+}
 
 func buildIdentity(info *debug.BuildInfo, ok bool, fallback string) string {
 	if !ok || info == nil {
@@ -57,18 +107,20 @@ func currentBuildID() string {
 // program is what run does outside itself. main supplies the real functions;
 // tests supply fakes.
 type program struct {
-	terminal func(io.Writer) bool            // nil means brand.IsTerminal
-	start    func(ctx context.Context) error // starts a daemon detached; nil means none can be started
-	tui      func(tui.Config) error          // shows the TUI until the owner quits
-	daemon   func(ctx context.Context) error // serves the socket until ctx ends
+	prepareRestart func(context.Context) (func(context.Context) error, error)
+	terminal       func(io.Writer) bool            // nil means brand.IsTerminal
+	start          func(ctx context.Context) error // starts a daemon detached; nil means none can be started
+	tui            func(tui.Config) error          // shows the TUI until the owner quits
+	daemon         func(ctx context.Context) error // serves the socket until ctx ends
 }
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	code := run(ctx, os.Args[1:], os.Stdout, os.Stderr, program{
-		start:  startDaemon,
-		tui:    runTUI,
-		daemon: serveDaemon,
+		prepareRestart: prepareDaemonRestart,
+		start:          startDaemon,
+		tui:            runTUI,
+		daemon:         serveDaemon,
 	})
 	stop()
 	os.Exit(code)
@@ -84,6 +136,9 @@ func runTUI(cfg tui.Config) error {
 
 // run is main with its inputs passed in. It returns the exit code.
 func run(ctx context.Context, args []string, stdout, stderr io.Writer, p program) int {
+	if len(args) > 1 && args[0] == "hook" && args[1] == "pretool" {
+		return hookPretool(ctx, args[2:], os.Stdin, stdout)
+	}
 	if len(args) > 1 && args[0] == "daemon" && args[1] == "run" {
 		return daemonCommand(ctx, args[1:], stdout, stderr, p)
 	}
@@ -124,7 +179,7 @@ func command(ctx context.Context, args []string, stdout, stderr io.Writer, p pro
 		fmt.Fprintf(stderr, "ork: %v\n", err)
 		return 1
 	}
-	app := &cli.App{Socket: paths.Socket, Pid: paths.Pid, Start: p.start, BuildID: currentBuildID()}
+	app := &cli.App{Socket: paths.Socket, Pid: paths.Pid, Start: p.start, PrepareRestart: p.prepareRestart, BuildID: currentBuildID()}
 	return app.Run(ctx, args, stdout, stderr)
 }
 

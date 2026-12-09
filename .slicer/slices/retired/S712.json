@@ -1,0 +1,39 @@
+{
+  "id": "S712",
+  "title": "allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261130-005648-5c228941, project ork, item S700:\n\nallow cp from the worktree into the role temp dir so the brief's revert-probe recipe works\n\nEvidence: cp of internal/tui/render_views_test.go into the temp dir was denied; S711 tracks this"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

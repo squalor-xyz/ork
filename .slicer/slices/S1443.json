@@ -1,0 +1,39 @@
+{
+  "id": "S1443",
+  "title": "Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261206-151621-ed1a2380, project ork, item S1270:\n\nRe-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied\n\nEvidence: go -C WORKTREE test -v -count=1 -run '^TestFastPassLine$' ./internal/engine ran without a denial in this reviewer session"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S704",
+  "title": "When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261129-231516-ace5b713, project ork, item S675:\n\nWhen the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines\n\nEvidence: gate brief Base overlays notes an older binary built it and lists no Helper lines although the slice adds overlayHelperLines to a changed test file"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -2,6 +2,12 @@
 
 Moved from AGENTS.md. Same text, not a new decision.
 
+*Proposed (S332, adj 402):* slices keep their changelog entries in
+`landed-changed/`, one file each, written with `slicer changelog add`. Before
+the owner writes the release section, they run `slicer changelog assemble`.
+It writes every entry under `## Unreleased` and deletes the entry files;
+`--dry-run` previews it.
+
 *Proposed:* the owner writes a `## vX.Y.Z (YYYY-MM-DD)` section in
 `CHANGELOG.md`, creates an annotated `vX.Y.Z` tag whose message is the short
 release summary, and pushes that tag. Check the Release Actions run after
@@ -15,6 +21,11 @@ CHANGELOG section; lightweight tags use the section alone. A new release
 fails before it is created when `CHANGELOG.md` has no section for the tag.
 A signed tag's signature block is left out of the notes. An existing
 release keeps its notes and receives replacement assets with `--clobber`.
+
+*Decided (S970, adj 907):* `.github/workflows/ci.yml` runs
+`go test -race -timeout 20m ./...`, `go vet ./...` and the gofmt check on
+ubuntu-latest on every push to main and every pull request. macOS is tested
+only by the release workflow.
 
 After landing, the owner first runs `workflow_dispatch` from the Actions tab.
 This proposed dry run tests and builds, retains the archives and checksums

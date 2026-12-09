@@ -1,0 +1,41 @@
+{
+  "id": "S1456",
+  "title": "allow cp from the worktree into the role's own temp directory, so a read-only role can run go test -overlay mutations",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The architect reported this as tool feedback (friction) on run ork-20261206-155109-584a2285 (slicer-go S33): its `cp internal/relayrun/ledger.go` into its own temp dir was denied as needing approval, while Write to the same dir worked, so it could not set up a `go test -overlay` mutation probe.\n\nMechanism (code): the architect has the temp-dir Edit and Write grant (S931, adj 895, `roles.architect-temp-write` = extend), but the pinned copy entry `Bash(cp WORKTREE/* TMPDIR)` (S668, adj 726, `roles.reviewer-temp-copy`) goes only to the reviewer and, since S966, the gate (adj 982, `roles.gate-temp-write` = extend-gate): `claudeRunner.Run` (`internal/daemon/runner.go`) appends `engine.ReviewerTempCopies` only for `RoleReviewer` and `RoleGate`, and `BuildBrief` (`internal/engine/brief.go`) writes the cp sentence only for those two roles. `TestArchitectBriefHasNoCopySentence` (`internal/engine/brief_test.go`) pins the architect's exclusion.\n\nSecurity note: the glob's accepted residual risk (the `ReviewerTempCopies` comment, `internal/engine/perm.go`, and `globFlagRisks`, `internal/engine/globflags.go`) is that it cannot refuse `-t DIR`, a second source, `..` in the source, or `-l` and `-s` after the first source; the last two put a link to the worktree file in the temp dir, so an Edit of the \"copy\" changes the worktree of a read-only role. Extending the grant extends that risk to the architect. That is the owner's call: adj 1025 (`roles.architect-temp-copy`) asks it, recommending extend-architect. This spec is written for the recommendation; the slice is not ready until adj 1025 is decided, and it is respecced (brief text only, no grant) if the answer is brief-only."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runner.go` (`claudeRunner.Run`: the condition that appends `engine.ReviewerTempCopies`)\n- `internal/daemon/runner_test.go` (`TestClaudeRunnerGivesTheReviewerAndGateTheTempCopies`)\n- `internal/engine/brief.go` (`BuildBrief`: the cp sentence condition under `writesTMP`)\n- `internal/engine/brief_test.go` (`TestArchitectBriefHasNoCopySentence`, `TestReviewerBriefSaysItMayCopyIntoItsTempDir`)\n- `internal/engine/perm.go` (the `ReviewerTempCopies` comment)\n- `docs/design.md` (the paragraph that starts \"Under the same condition a reviewer or gate (S966, adj 982) may run\")\n- `landed-changed/S1456.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "Written for adj 1025 = extend-architect.\n\n- `internal/daemon/runner_test.go`, `TestClaudeRunnerGivesTheReviewerAndGateTheTempCopies`: the \"architect\" row (read-only, with a process temp dir) now wants true, on claude and claude-local (the claude-local hook allowlist holds the entry too). Add a row \"write architect\" (RoleArchitect, not read-only) that wants false. Rename the test `TestClaudeRunnerGivesTheReviewerGateAndArchitectTheTempCopies` and update its comment with S1456 and adj 1025. Fails now on the architect row.\n- `internal/engine/brief_test.go`: replace `TestArchitectBriefHasNoCopySentence` with `TestArchitectBriefSaysItMayCopyIntoItsTempDir`: for vendors claude and claude-local, a read-only architect brief with TMPDir \"/state/t/r1/architect-1\" holds the write sentence and both copy sentences (\"You may copy a file from the worktree into your temp directory\" and \"The destination must be exactly the temp directory path printed under \\\"Your temp directory\\\"\"). Fails now.\n- `TestReviewerBriefSaysItMayCopyIntoItsTempDir`: add rows \"architect\" (claude, RoleArchitect, \"/state/t/r1/architect-1\", true) and \"codex architect\" (codex, RoleArchitect, same dir, false). The architect row fails now.\n\nUnchanged and passing: the spec check, UI pass and write-role rows (no copy entry), `TestClaudeRunnerGivesOnlyTheReviewerTheTempSlicerWrites` (the architect still gets no temp slicer writes)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/daemon/runner.go`, `claudeRunner.Run`: change the copy-entry condition from `writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate)` to also accept `engine.RoleArchitect`, and extend its comment to \"lets a reviewer, gate (S966, adj 982) or architect (S1456, adj 1025) copy a worktree file into its temp dir for a revert or mutation probe\". `writeTMP` already requires a read-only role with a process temp dir; nothing else changes.\n\n3. `internal/engine/brief.go`, `BuildBrief`: under `writesTMP`, change the cp sentence condition `in.Role == RoleReviewer || in.Role == RoleGate` to also accept `RoleArchitect`. The sentence text does not change.\n\n4. `internal/engine/perm.go`: in the `ReviewerTempCopies` comment, change \"lets a reviewer or gate (S966, adj 982)\" to \"lets a reviewer, gate (S966, adj 982) or architect (S1456, adj 1025)\", and say the residual risk paragraph applies to all three roles.\n\n5. `docs/design.md`: in the paragraph \"Under the same condition a reviewer or gate (S966, adj 982) may run `cp WORKTREE/PATH TMPDIR`, to\", change \"a reviewer or gate (S966, adj 982)\" to \"a reviewer, gate (S966, adj 982) or architect (S1456, adj 1025)\", rewrapping the paragraph's lines and keeping \"S1456, adj 1025\" on one line. Do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S1456 --text 'A read-only Claude architect may copy worktree files into its own temp directory with the pinned cp grant, as the reviewer and gate do, so it can run go test -overlay probes (adj 1025).'`\n\nIf adj 1025 is decided brief-only, this step list is respecced before the run (no grant; the architect brief says to copy with Read and Write).\n\nNot in this slice: spec check, spec draft, carve or UI pass roles; Codex and Grok architects; narrowing the glob's -l, -s or -t risk."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A read-only Claude architect (cloud and claude-local) with a process temp dir gets the pinned copy entry, Bash(cp WORKTREE/* TMPDIR), on its command line and in its claude-local hook allowlist, as adj 1025 decides.\n- Its brief carries the same copy sentence and destination rule as the reviewer and gate brief.\n- A write architect, the spec check, the UI pass and Codex or Grok roles are unchanged; the architect still gets no temp slicer writes.\n- The design doc, the ReviewerTempCopies comment and the runner comment name S1456 and adj 1025.\n\nCommands:\n- `go test -count=1 -run TempCopies ./internal/daemon` exits 0.\n- `go test -count=1 -run TempSlicerWrites ./internal/daemon` exits 0.\n- `go test -count=1 -run CopyIntoItsTempDir ./internal/engine` exits 0.\n- `rg -n 'S1456, adj 1025' docs/design.md internal/engine/perm.go internal/daemon/runner.go` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1456: give the architect the pinned temp-dir cp grant (adj 1025)\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

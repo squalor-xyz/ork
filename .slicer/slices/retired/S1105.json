@@ -1,0 +1,39 @@
+{
+  "id": "S1105",
+  "title": "match a Prefix reply route only when its arguments are the command's leading words before listing it under Command reply sequences",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1089, project ork, item S1089:\n\nmatch a Prefix reply route only when its arguments are the command's leading words before listing it under Command reply sequences\n\nEvidence: the S1089 brief lists internal/engine/newslice_test.go:108 (TestFileNewSliceRetryDoesNotPromoteTwice) as answering slicer changelog add, but that line is clitest.Route{Tool: \"slicer\", Args: []string{\"add\"}, Prefix: true, Seq: ...}; the slice adds no slicer add call, and the listing is the false match S1089 fixes"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

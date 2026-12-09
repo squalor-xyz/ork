@@ -1,0 +1,39 @@
+{
+  "id": "S846",
+  "title": "check that a new text normalizer reads entries the same way as the parser whose entries it claims to rewrite, by feeding both the same fixture bodies",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261201-165040-41d2383d, project ork, item S808:\n\ncheck that a new text normalizer reads entries the same way as the parser whose entries it claims to rewrite, by feeding both the same fixture bodies\n\nEvidence: normalizeCheckBody stops a bullet at a blank line while checklistEntries skips blank lines, found only by a hand-written probe"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/specdraft_test.go:975-1032` (TestNormalizeDraftCheckOrdersProseCommandsThenHuman; add the new test after it)\n- `internal/engine/specdraft.go:183-312`\n- `internal/engine/brief.go:1600-1622` (read only; checklistEntries, the reference parser)\n- `landed-changed/S846.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries`: table-driven over the fixture bodies below, each holding only go test and go vet commands (runnable in tests, since go is on PATH). For each body, the entries of `checklistEntries(body)` that contain a backtick equal, in the same order, the entries of `checklistEntries(normalizeCheckBody(body, t.TempDir(), nil))` that contain a backtick. In the fixtures, CMD(x) means the text x wrapped in one backtick on each side; write the Go bodies with a raw-string-free form such as `\"- \" + bt(\"go test ./a\") + \" runs\"` with a helper `bt(s string) string` that returns s in backticks. One subtest each:\n  - blank-then-indented: line 1 is a bullet with CMD(go test ./a) and the word runs; line 2 is blank; line 3 is two spaces and `and lists packages` (the S808 case: a continuation after a blank line stays with its bullet).\n  - tab-continuation: a bullet with CMD(go test ./a); the next line is a tab, CMD(go vet ./a) and the word too.\n  - prose-ends-entry: a bullet with CMD(go test ./a); the unindented line `Then read the log.`; a bullet with CMD(go vet ./b).\n  - two-blank-lines: a bullet with CMD(go test ./a); two blank lines; a line of four spaces and `-run TestX`.\n  - bulletless: one line, `Run ` then CMD(go test ./a) then ` and ` then CMD(go vet ./a) then `.`, with no bullet (one entry in both readings).\n  - acceptance-block: the lines `Acceptance criteria:`, `- the views match`, `Commands:`, a bullet with CMD(go test ./a), and a line of two spaces and CMD(go vet ./a)."
+    },
+    {
+      "heading": "Implement",
+      "body": "`normalizeCheckBody` (`internal/engine/specdraft.go:184`, S808) rewrites a drafted Check body, and the brief and the slice-check runner read Check entries with `checklistEntries` (`internal/engine/brief.go:1603`). In the S808 review the normalizer ended a bullet at a blank line while the parser skipped blank lines; only a hand-written probe found it. `joinCheckBullet` (`specdraft.go:298-312`) now skips blank lines too. This slice adds the deterministic guard: both readers get the same fixture bodies, and the entries with commands must match. The parser is the reference.\n\n1. Add `TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries` to `internal/engine/specdraft_test.go` after `TestNormalizeDraftCheckOrdersProseCommandsThenHuman`, as Failing tests describes. Add a small test helper `commandEntries(entries []string) []string` that keeps the entries containing a backtick. On a mismatch, print both lists and the normalized body.\n2. Run it. Every subtest is expected to pass on current code. If one fails, change `joinCheckBullet` or `normalizeCheckBody` in `internal/engine/specdraft.go` (never `checklistEntries`) until the normalized body's command entries equal the parser's, and keep `TestNormalizeDraftCheckOrdersProseCommandsThenHuman` and `TestNormalizeDraftCheckStripsUnrunnableSpans` green. Name the fixture and the change in the handoff.\n3. Mutation check, reverted after: in `joinCheckBullet`, stop at the first blank line (return when `strings.TrimSpace(lines[i]) == \"\"`) and confirm the `blank-then-indented` and `two-blank-lines` subtests go red. Report it in the handoff.\n4. Above `normalizeCheckBody`, add one comment line: `TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries keeps its entry reading equal to checklistEntries (S846).`\n5. Add the changelog entry with `slicer changelog add S846 --text 'A test feeds the spec draft Check normalizer and the Check entry parser the same bodies and fails when they read a command entry differently.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "\n- Acceptance: one table test feeds the normalizer (normalizeCheckBody) and the parser (checklistEntries) the same six fixture bodies and requires the same command entries in the same order; it goes red when the normalizer ends a bullet at a blank line; any mismatch it found is fixed in the normalizer, not the parser.\n\n- `go -C DIR test -run TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries ./internal/engine`\n- `go -C DIR test -run TestNormalizeDraftCheck ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

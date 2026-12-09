@@ -1,0 +1,39 @@
+{
+  "id": "S1521",
+  "title": "add a mutation helper that applies one replacement, runs one test and restores the file byte for byte",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261207-182753-753617bb, project slicer-go, item S65:\n\nadd a mutation helper that applies one replacement, runs one test and restores the file byte for byte\n\nEvidence: 47 hand mutations in S65; two revert edits failed on ambiguous matches and one revert left a file gofmt-dirty"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

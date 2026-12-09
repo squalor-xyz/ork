@@ -1,0 +1,39 @@
+{
+  "id": "S1396",
+  "title": "flag a spec whose Implement ports a Python function that has no Go counterpart and whose Files leaves out the package that should hold the port",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S56, project slicer-go, item S56:\n\nflag a spec whose Implement ports a Python function that has no Go counterpart and whose Files leaves out the package that should hold the port\n\nEvidence: S56 ports _begin_write, which calls ops.heal_render (ops.py:1736). Go has no heal function (internal/render/plan.go has only Plan, Compare and WriteAtomic), and Files lists only internal/cli and parity."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

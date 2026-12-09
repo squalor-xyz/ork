@@ -1,0 +1,39 @@
+{
+  "id": "S1357",
+  "title": "extend the slice Check grep suggestion to flag any func whose body duplicates a pytext function, not only fixed names",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-163209-a5e817d4, project slicer-go, item S55:\n\nextend the slice Check grep suggestion to flag any func whose body duplicates a pytext function, not only fixed names\n\nEvidence: prose.go:286 func repr is identical to pytext.Repr and was missed by the named-function grep"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

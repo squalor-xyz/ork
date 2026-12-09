@@ -334,12 +334,12 @@ func TestActionGoldens(t *testing.T) {
 }
 
 func TestActionDocs(t *testing.T) {
-	b, err := os.ReadFile("../../docs/dashboard.md")
+	b, err := os.ReadFile("../../docs/tui.md")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if s := string(b); strings.Contains(s, "keys are not implemented in S22") || !strings.Contains(s, "`a` approves") || !strings.Contains(s, "`x` stops") || !strings.Contains(s, "`t` retries") {
-		t.Fatal("dashboard still lacks implemented action keys")
+		t.Fatal("docs/tui.md still lacks implemented action keys")
 	}
 }
 

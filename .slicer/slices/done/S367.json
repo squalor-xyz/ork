@@ -1,0 +1,41 @@
+{
+  "id": "S367",
+  "title": "Approval hook: shell quoting in the Bash token scan",
+  "lead": [
+    "*Proposed.* The token scan and the operator comparison read a Bash command the way the shell does for quoting: characters inside single quotes are literal, so a quoted `|`, `;`, `&` or `>` is not an operator. A token that starts with `~` or holds `{` and `,` is judged as the shell would expand it, or asks the owner; it is never passed as a plain relative path."
+  ],
+  "depends_note": null,
+  "findings_note": "S304 trial 4 (2026-11-15, run ork-20261115-144120-d581, S248): the claude-local implementer's `go -C WT test -run 'TestA|TestB|TestC' -v ./internal/cli` went to the owner as a permission question (owner allowed it). The allowlist rule `Bash(go -C * test*)` did not match because `shellOperators` (`internal/agent/claude/pretool.go:221-229`) counts the `|` inside single quotes. S356 review (deferred): brace expansion (`/a/{b,c}`) and `~` paths are not split or expanded by the token scan (`internal/agent/claude/pretool.go:92-104`), so a path outside the worktree can pass it.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "*Proposed.* Go test filters use `|` (`-run 'A|B'`), so every multi-test run by a local role becomes an owner question, about one per test step in trial 4. The `~` and brace cases are the other side of the same parser: they let a path outside the worktree through."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/agent/claude/pretool.go:90-118` (`ApprovalPolicy.Evaluate`: deny precedence before asks)\n- `internal/agent/claude/pretool.go:231-315` (`shellOperators` and shared `scanShell`; flush before incomplete return)\n- `internal/agent/claude/pretool_test.go:45-136` (evaluation regression tests)\n- `docs/design.md:1859-1885` (approval hook rules and deny precedence)\n- `CHANGELOG.md:3` (Unreleased)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestEvaluateQuotedPipeIsNotAnOperator`: `go -C WT test -run 'TestA|TestB' ./internal/cli` returns allow with reason \"role allowlist\" under `Bash(go -C * test*)`; also cover quoted semicolon, ampersand and redirection.\n- `TestEvaluateUnquotedPipeStillAsks`: unquoted pipe does not match that rule (existing regression guard).\n- `TestEvaluateTildePathOutsideWorktree`: `cat ~/.ssh/config` asks or denies under `Bash(cat*)`.\n- `TestEvaluateBracePathOutsideWorktree`: `ls /home/{x,y}` stays blocked (existing guard); `ls WT/{safe,escape}/file`, where escape is a symlink outside WT, asks or denies under `Bash(ls*)`.\n- `TestEvaluateDoubleQuotedOperator`: double-quoted pipe is literal; double-quoted command substitution and backticks remain blocked (existing guards).\n- `TestEvaluateQuotedPathStaysWhole`: a single-quoted absolute path through an outside symlink whose name contains a space is denied.\n- `TestEvaluateOutsidePathOverridesAsk`: brace or tilde expansion, incomplete quoting after a comment marker, and a trailing backslash cannot mask an outside absolute path or traversal; each denies with the outside token in the reason."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Red tests above.\n2. A small quote-aware splitter shared by the token scan and `shellOperators`.\n3. Docs: `docs/design.md`. CHANGELOG.md: one bullet under `## Unreleased`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check --root /home/jon/code/squalor-xyz/ork` and `adj lint` exit 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

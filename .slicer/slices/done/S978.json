@@ -1,0 +1,39 @@
+{
+  "id": "S978",
+  "title": "Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261203-170508-1777d4f6 for S967 (discovered from S967):\n\nAdd a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it\nCONFIRMED. The `-v` run of `TestNotifyDeduplicatesAcrossRestart` still logs `clitest: no route for slicer list --all --json --lean` from the relay report, in the `stopped` and `landed` subtests. The slice title says \"route every slicer call through clitest\", but the Check grep only covers relay-run stats. The implementer named this as out of scope.\n\nStill true on main at d4f9c4dc: `go test ./internal/daemon -run TestNotifyDeduplicatesAcrossRestart -v -count=1` prints `relay report p: .../slicer list --all --json --lean --root .../p: exit 97: clitest: no route for slicer list --all --json --lean --root .../p` three times and passes.\n\nCause: when a run stops or lands, the daemon rewrites the relay report (`rewriteReport` in `internal/daemon/report.go`), which calls `slicer relay-run stats` and then `slicer list --all --json --lean --root P`. `runDaemonIn` (`internal/daemon/runs_test.go`) gives every daemon test a default route for the stats call (S967) but none for the list call, so the report write fails and logs to stderr in every daemon test that stops or lands a run. The noise hides real failures in `-v` output and draws reviewer findings. Test code only."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs_test.go:250-309` (`runDaemonIn`, default routes)\n- `internal/daemon/statsreport_test.go:96-103` (`statsReportRun`, reuse)\n- `internal/daemon/statsreport_test.go:265-309` (`TestDaemonReportFailureIsLoggedAndLeavesRunUnchanged`, log capture pattern)\n- `internal/daemon/report.go:98-138` (`rewriteReport`; read only, no change)\n- `testdata/cli/slicer/list-all.json` (recorded list output; reuse, no change)\n- `internal/daemon/notify_test.go:125-201` (`TestNotifyDeduplicatesAcrossRestart`; no change)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRunDaemonRoutesTheRelayReportReads` (`internal/daemon/runs_test.go`, new, next to `TestWithoutRelayReportReads`): `d, s, _ := runDaemon(t, nil)`; set `d.runs.reports.log` to a `bytes.Buffer`; `run := statsReportRun(t, s, \"routed-report\")`; update the run to `runrec.StateStopped`; `d.runs.reports.wg.Wait()`. The buffer is empty (it holds no `no route` and no `relay report p:` line), and `lastFake.Calls()` holds one call `slicer list --all --json --lean --root P` with P the project path. Fails now: the buffer holds `relay report p: ... clitest: no route for slicer list --all --json --lean ...`.\n- The rest of `go test ./internal/daemon` stays green. A test that gives its own `list --all` route (for example `reportDaemon` in `internal/daemon/statsreport_test.go` and `waves_test.go`) keeps it, because the routes a test passes come before the defaults."
+    },
+    {
+      "heading": "Implement",
+      "body": "Test code only. No product file changes, so the slice needs no changelog entry and no docs change.\n\n1. Write `TestRunDaemonRoutesTheRelayReportReads` (Failing tests) and see it fail.\n\n2. `internal/daemon/runs_test.go`, `runDaemonIn`: right after the default `relay-run stats` route (line 288) and before the catch-all `git` prefix route, add `clitest.Route{Tool: \"slicer\", Args: []string{\"list\", \"--all\", \"--json\", \"--lean\"}, Prefix: true, File: filepath.Join(\"..\", \"..\", \"testdata\", \"cli\", \"slicer\", \"list-all.json\")}`, with a comment that the relay report reads it when a run stops or lands (S978).\n\n3. Run `go test ./internal/daemon -run TestNotifyDeduplicatesAcrossRestart -v -count=1` and confirm the output has no `no route` line.\n\n4. Run the Check commands. If a daemon test now fails because the report write succeeds where it used to fail, give that test its own failing route for the list call (as `TestDaemonReportFailureIsLoggedAndLeavesRunUnchanged` gives one for stats) and say so in the report; do not change product code."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: every daemon test world from runDaemon answers the relay report's slicer list all call from the recorded list-all fixture, so stopping or landing a run logs no relay report error.\n- Acceptance: the verbose run of TestNotifyDeduplicatesAcrossRestart prints no clitest no route line; no product code changes.\n\n- `go test -run \"TestRunDaemonRoutesTheRelayReportReads|TestWithoutRelayReportReads|TestDaemonReportFailureIsLoggedAndLeavesRunUnchanged|TestNotifyDeduplicatesAcrossRestart\" ./internal/daemon`\n- `git diff --stat main -- internal/daemon/report.go internal/daemon/runs.go`\n- `go test ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

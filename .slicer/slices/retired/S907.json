@@ -1,0 +1,39 @@
+{
+  "id": "S907",
+  "title": "Base overlays could offer a \"rewrite call disabled\" overlay for wiring checks, not only full product reverts that fail to build",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #886 was decided to file it:\n\nProposal: Base overlays could offer a \"rewrite call disabled\" overlay for wiring checks, not only full product reverts that fail to build\nRole: reviewer\nRun: ork-20261203-021752-b972a7cd\nProject: ork\nItem: S887\nEvidence: overlay-1-product.json only shows a build failure (undefined: rendersInTempDir), so I had to write my own probe to show the brief tests are red when the rewrite call is turned off"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

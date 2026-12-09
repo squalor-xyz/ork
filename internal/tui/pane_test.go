@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +21,21 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
+
+func TestQueuedResumePaneHintKeepsXStopAt80x24(t *testing.T) {
+	for _, mono := range []bool{true, false} {
+		t.Run(fmt.Sprint(mono), func(t *testing.T) {
+			h := waitingHarness(t, "error")
+			h.m.cfg.Theme = NewTheme(mono)
+			h.deliver(press("enter"))
+			h.m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+			if hint := hintLine(plainView(h.m)); !strings.Contains(hint, "x stop") {
+				t.Errorf("queued-resume pane lost x stop: %q", hint)
+			}
+			checkGolden(t, fmt.Sprintf("resume-pane-80x24-mono-%t.txt", mono), h.m.View().Content)
+		})
+	}
+}
 
 func (l *actionLive) Answer(_ context.Context, run, text string) error {
 	if text != "use local storage" && text != "qa xtrsnpy?1/" && text != "use: local storage" {
@@ -569,22 +585,151 @@ func TestPaneAdjToggle(t *testing.T) {
 			h.m.byName["ork"].reg.Adj = tc.adj
 			h.m.byName["ork"].snap.EngineRuns[0].Key = tc.key
 			typeAnswer(h, "a")
+			// Filing starts on (S355, adj 524); ctrl+a turns it off and on again,
+			// and only where filing is available.
+			available := tc.adj && tc.key != ""
+			if !h.m.pane.adj {
+				t.Fatalf("a new pane starts with filing off: %+v", h.m.pane)
+			}
 			ctrlA := tea.KeyPressMsg{Code: 'a', Mod: tea.ModCtrl}
 			h.deliver(ctrlA)
-			if h.m.pane.adj != (tc.adj && tc.key != "") || h.m.pane.input.Value() != "a" {
+			if h.m.pane.adj == available || h.m.pane.input.Value() != "a" {
 				t.Fatalf("pane: %+v", h.m.pane)
 			}
 			h.deliver(ctrlA)
-			if h.m.pane.adj || h.m.pane.input.Value() != "a" {
+			if !h.m.pane.adj || h.m.pane.input.Value() != "a" {
 				t.Fatalf("pane: %+v", h.m.pane)
-			}
-			h.deliver(ctrlA)
-			h.deliver(press("esc"))
-			h.deliver(press("enter"))
-			if h.m.pane.adj {
-				t.Fatal("toggle persisted")
 			}
 		})
+	}
+}
+
+// ctrl+a turns filing off for this pane (adj 525); the answer then carries
+// no_adj so the daemon files nothing. Without it the request asks for no
+// filing flag at all: the daemon's default decides (S355, adj 524).
+func TestPaneAnswerSendsNoAdjOnlyAfterCtrlA(t *testing.T) {
+	for _, off := range []bool{false, true} {
+		t.Run(fmt.Sprint("off-", off), func(t *testing.T) {
+			h := paneHarness(t, "paused", "question")
+			h.m.byName["ork"].reg.Adj = true
+			h.m.byName["ork"].snap.EngineRuns[0].Key = "storage.engine"
+			t.Setenv("ADJ_DECIDED_BY", "caller")
+			typeAnswer(h, "use local storage")
+			if off {
+				h.deliver(tea.KeyPressMsg{Code: 'a', Mod: tea.ModCtrl})
+			}
+			h.deliver(press("enter"))
+			live := h.m.cfg.Live.(*actionLive)
+			want := daemon.RunAction{Run: "engine", Text: "use local storage", By: "caller", NoAdj: off}
+			if !reflect.DeepEqual(live.answerRequest, want) {
+				t.Fatalf("request: %+v, want %+v", live.answerRequest, want)
+			}
+		})
+	}
+}
+
+// runAnswerRecorder keeps fileLive's finding answers and records the request of
+// a run-question answer.
+type runAnswerRecorder struct {
+	*fileLive
+	runRequest, findingRequest daemon.RunAction
+}
+
+func (l *runAnswerRecorder) AnswerAction(ctx context.Context, a daemon.RunAction) (string, error) {
+	if a.Finding > 0 {
+		l.findingRequest = a
+		return l.fileLive.AnswerAction(ctx, a)
+	}
+	l.runRequest = a
+	return "", nil
+}
+
+// Answering or leaving an owner finding must not change ctrl+a's setting for
+// the run question that follows: the finding keeps its own filing flag (S355).
+func TestFindingModeLeavesTheRunQuestionFilingAlone(t *testing.T) {
+	keyed := ownerNote
+	keyed.Key = "cache.shared"
+	for _, tc := range []struct {
+		name    string
+		finding source.EngineFinding
+		off     bool // ctrl+a had turned filing off before the finding
+		answer  bool // answer the finding instead of leaving it with esc
+	}{
+		{"keyless finding left with esc", ownerNote, false, false},
+		{"keyless finding answered", ownerNote, false, true},
+		{"keyed finding left with esc after ctrl+a", keyed, true, false},
+		{"keyed finding answered after ctrl+a", keyed, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := findingsHarness(t, "awaiting-approval", tc.finding)
+			live := &runAnswerRecorder{fileLive: h.m.cfg.Live.(*fileLive)}
+			h.m.cfg.Live = live
+			t.Setenv("ADJ_DECIDED_BY", "owner")
+			h.m.byName["ork"].reg.Adj = true
+			h.m.pane.adj = !tc.off // what ctrl+a left on a run question
+			h.deliver(press("o"))
+			if h.m.pane.finding != tc.finding.N {
+				t.Fatalf("Owner key did not open the finding: %+v", h.m.pane)
+			}
+			if tc.answer {
+				h.deliver(press("1"))
+				h.deliver(press("y"))
+			} else {
+				h.deliver(press("esc"))
+			}
+			if h.m.pane.finding != 0 {
+				t.Fatalf("still in finding mode: %+v", h.m.pane)
+			}
+			// A finding answer still asks for filing when the finding has a key,
+			// whatever ctrl+a left for run questions.
+			if got := live.findingRequest; tc.answer && (got.Finding != tc.finding.N || got.Adj != (tc.finding.Key != "")) {
+				t.Fatalf("finding request: %+v", got)
+			}
+			if h.m.pane.adj == tc.off {
+				t.Fatalf("finding mode changed the run question setting: adj %v after off=%v", h.m.pane.adj, tc.off)
+			}
+			run := &h.m.byName["ork"].snap.EngineRuns[0]
+			run.State, run.Pending, run.Key = "paused", "question", "storage.engine"
+			typeAnswer(h, "use local storage")
+			h.deliver(press("enter"))
+			if got := live.runRequest; got.Finding != 0 || got.NoAdj != tc.off || got.Text != "use local storage" {
+				t.Fatalf("run question request: %+v, want no_adj %v", got, tc.off)
+			}
+		})
+	}
+}
+
+// The ctrl+a hint names what the key does now: with filing on it turns it off,
+// and with filing off it turns it on (S355).
+func TestPaneCtrlAHintFollowsTheFilingState(t *testing.T) {
+	for _, on := range []bool{true, false} {
+		t.Run(fmt.Sprint("on-", on), func(t *testing.T) {
+			h := paneHarness(t, "paused", "question")
+			h.m.byName["ork"].reg.Adj = true
+			h.m.byName["ork"].snap.EngineRuns[0].Key = "storage.engine"
+			h.m.pane.adj = on
+			hint := sgr.ReplaceAllString(h.m.hintLine(200), "")
+			want, other := "ctrl+a no adj", "ctrl+a file in adj"
+			if !on {
+				want, other = other, want
+			}
+			if !strings.Contains(hint, want) || strings.Contains(hint, other) {
+				t.Fatalf("hint %q, want %q only", hint, want)
+			}
+		})
+	}
+}
+
+// Where filing is unavailable (no adj, no key) there is nothing to turn off, so
+// the request carries no no_adj.
+func TestPaneAnswerSendsNoNoAdjWhereFilingIsUnavailable(t *testing.T) {
+	h := paneHarness(t, "paused", "question")
+	h.m.byName["ork"].reg.Adj = false
+	typeAnswer(h, "use local storage")
+	h.m.pane.adj = false // ctrl+a does nothing here, so set the state it would leave
+	h.deliver(press("enter"))
+	if got := h.m.cfg.Live.(*actionLive).answerRequest; got.NoAdj || got.Adj {
+		t.Fatalf("request: %+v", got)
 	}
 }
 
@@ -602,11 +747,10 @@ func TestAnswerAdjErrorKeepsTextAndDoesNotResume(t *testing.T) {
 	h.m.byName["ork"].snap.EngineRuns[0].Key = "storage.engine"
 	t.Setenv("ADJ_DECIDED_BY", "caller")
 	typeAnswer(h, "use local storage")
-	h.deliver(tea.KeyPressMsg{Code: 'a', Mod: tea.ModCtrl})
 	live := h.m.cfg.Live.(*actionLive)
 	live.err = &ipc.Error{Code: "io", Message: "disk full verbatim"}
 	h.deliver(press("enter"))
-	if live.answerRequest != (daemon.RunAction{Run: "engine", Text: "use local storage", Adj: true, By: "caller"}) {
+	if !reflect.DeepEqual(live.answerRequest, daemon.RunAction{Run: "engine", Text: "use local storage", By: "caller"}) {
 		t.Fatalf("request: %+v", live.answerRequest)
 	}
 	if h.m.pane.input.Value() != "use local storage" || !strings.Contains(h.m.actionStatus, "io: disk full verbatim") {
@@ -629,7 +773,7 @@ func TestPaneAdjAnswerWire(t *testing.T) {
 		if err := json.Unmarshal(params, &a); err != nil {
 			return nil, err
 		}
-		if method != "run.answer" || a != (daemon.RunAction{Run: "engine", Text: "yes", Adj: true, By: "caller"}) {
+		if method != "run.answer" || !reflect.DeepEqual(a, daemon.RunAction{Run: "engine", Text: "yes", Adj: true, By: "caller"}) {
 			return nil, fmt.Errorf("wrong request: %s %s", method, params)
 		}
 		return daemon.RunReply{Message: "storage.engine already decided as #21; not changed"}, nil
@@ -651,7 +795,8 @@ func TestPaneAdjGoldens(t *testing.T) {
 				if mode != "no-key" {
 					h.m.byName["ork"].snap.EngineRuns[0].Key = "storage.engine"
 				}
-				if mode == "on" {
+				// Filing starts on; ctrl+a turns it off (S355).
+				if mode == "off" {
 					h.deliver(tea.KeyPressMsg{Code: 'a', Mod: tea.ModCtrl})
 				}
 				typeAnswer(h, "use local storage")
@@ -667,9 +812,12 @@ func TestQuestionsEngineAdjToggle(t *testing.T) {
 	h.m.byName["ork"].reg.Adj = true
 	h.m.byName["ork"].snap.EngineRuns[0].Key = "storage.engine"
 	h.deliver(press("enter"))
-	h.deliver(tea.KeyPressMsg{Code: 'a', Mod: tea.ModCtrl})
 	if h.m.pane == nil || !h.m.pane.adj {
-		t.Fatal("Questions did not use the adj answer pane")
+		t.Fatal("Questions did not open the adj answer pane with filing on")
+	}
+	h.deliver(tea.KeyPressMsg{Code: 'a', Mod: tea.ModCtrl})
+	if h.m.pane.adj {
+		t.Fatal("ctrl+a did not turn filing off in the Questions answer pane")
 	}
 }
 
@@ -723,7 +871,10 @@ func TestPaneShortTerminalKeepsOnToggle(t *testing.T) {
 	}
 }
 
-func TestPaneAdjMissingAttributionWarning(t *testing.T) {
+// A run question's owner may come from ork's settings, so the pane no longer
+// warns about an unset ADJ_DECIDED_BY there (S355); the daemon says so when no
+// owner is known at all.
+func TestPaneAdjRunQuestionHasNoEnvironmentWarning(t *testing.T) {
 	h := paneHarness(t, "paused", "question")
 	t.Setenv("ADJ_DECIDED_BY", "")
 	h.m.cfg.Theme = NewTheme(false)
@@ -731,8 +882,8 @@ func TestPaneAdjMissingAttributionWarning(t *testing.T) {
 	h.m.byName["ork"].snap.EngineRuns[0].Key = "a.b"
 	h.m.pane.adj = true
 	got := strings.Join(h.m.paneLines(120, 20, ""), "\n")
-	if !strings.Contains(got, h.m.cfg.Theme.Warn.Render("ADJ_DECIDED_BY unset")) {
-		t.Fatalf("missing styled warning: %q", got)
+	if strings.Contains(got, "ADJ_DECIDED_BY unset") || !strings.Contains(got, "[x] file answer in adj as a.b") {
+		t.Fatalf("run question toggle: %q", got)
 	}
 }
 
@@ -1004,16 +1155,15 @@ func TestQuestionOptionsGoldens(t *testing.T) {
 	}
 }
 
-func TestAdjToggleFilesTheOptionAsTheDecisionText(t *testing.T) {
+func TestAdjFilingFilesTheOptionAsTheDecisionText(t *testing.T) {
 	h := optionsHarness(t)
 	h.m.byName["ork"].reg.Adj = true
 	t.Setenv("ADJ_DECIDED_BY", "owner")
-	h.deliver(tea.KeyPressMsg{Code: 'a', Mod: tea.ModCtrl})
 	h.deliver(press("1"))
 	h.deliver(press("y"))
 	h.deliver(press("y"))
 	live := h.m.cfg.Live.(*actionLive)
-	if live.answerRequest != (daemon.RunAction{Run: "engine", Text: "use: local storage", Adj: true, By: "owner"}) {
+	if !reflect.DeepEqual(live.answerRequest, daemon.RunAction{Run: "engine", Text: "use: local storage", By: "owner"}) {
 		t.Fatalf("answer: %+v", live.answerRequest)
 	}
 	if h.m.byName["ork"].snap.EngineRuns[0].State != "implement" {
@@ -1307,6 +1457,113 @@ func setPaneWait(h *harness, wait string) {
 	s.EngineRuns[0].Wait = wait
 	h.src.set(s)
 	h.m.apply(snapshotMsg{name: "ork", snap: s})
+}
+
+// landingConflictReason is the five-file landing conflict reason, the file
+// names it lists and the worktree it names. The pane test and the
+// pane-landing-conflict render fixture (S685) share it.
+func landingConflictReason() (reason string, files []string, worktree string) {
+	files = []string{
+		"internal/engine/landmerge_conflict_one.go",
+		"internal/engine/landmerge_conflict_two_test.go",
+		"internal/daemon/runs_conflict_three.go",
+		"docs/design/conflict_four_notes_long_name.md",
+		"internal/tui/testdata/golden/conflict-five-80x24.txt",
+	}
+	worktree = "/home/jon/code/squalor-xyz/ork/.worktrees/S252"
+	reason = "merging main into S252 stopped on conflicts in " + strings.Join(files, ", ") + " +2 more; resolve them in " +
+		worktree + " (no need to git add; a file resolved by deleting it needs git rm FILE), then retry; ork commits the merge"
+	return reason, files, worktree
+}
+
+// A landing conflict reason names up to five files, a worktree and the fix. At
+// 80x24 the pane wraps it: no line is wider than the screen and no file name is
+// cut (S238 notes 2 and 5).
+func TestPaneFiveFileConflictReasonWrapsAt80x24(t *testing.T) {
+	h := paneHarness(t, "paused", "error")
+	reason, files, worktree := landingConflictReason()
+	setPaneWait(h, reason)
+	view := h.view80()
+	for _, line := range strings.Split(view, "\n") {
+		if w := lipgloss.Width(line); w > 80 {
+			t.Errorf("line is %d columns wide: %q", w, line)
+		}
+	}
+	for _, f := range files {
+		found := false
+		for _, line := range strings.Split(view, "\n") {
+			if strings.Contains(line, f) {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("file name %s is not whole on one line:\n%s", f, view)
+		}
+	}
+	var pane []string
+	for _, line := range strings.Split(view, "\n") {
+		if _, right, ok := strings.Cut(line, "│"); ok {
+			pane = append(pane, strings.TrimSpace(right))
+		}
+	}
+	flat := strings.Join(strings.Fields(strings.Join(pane, " ")), " ")
+	for _, want := range []string{"+2 more", worktree, "git rm FILE", "then retry; ork commits the merge"} {
+		if !strings.Contains(flat, want) {
+			t.Errorf("the wrapped reason lacks %q:\n%s", want, view)
+		}
+	}
+}
+
+// The wrap keeps a "+N more" count on one line (S707). Only a plus sign, digits
+// and then a word that starts with "more" are held together.
+func TestWrapTextKeepsPlusNMoreTogether(t *testing.T) {
+	got := wrapText("aaaa bbbb +2 more; cccc", 14)
+	want := []string{"aaaa bbbb", "+2 more; cccc"}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("wrapText keeps +2 more together: got %q, want %q", got, want)
+	}
+	for _, line := range got {
+		if w := lipgloss.Width(line); w > 14 {
+			t.Errorf("line is %d columns wide: %q", w, line)
+		}
+	}
+	// A count that is not followed by "more" still breaks after the digits.
+	if got, want := wrapText("a +2 b", 4), []string{"a +2", "b"}; strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("a +2 not followed by more: got %q, want %q", got, want)
+	}
+	// A bare number before "more" is not a count: it breaks between 5 and more.
+	if got, want := wrapText("5 more words", 5), []string{"5", "more", "words"}; strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("5 more without a plus: got %q, want %q", got, want)
+	}
+	// A plus without digits is not a count either.
+	if got, want := wrapText("a +x more", 5), []string{"a +x", "more"}; strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("+x more: got %q, want %q", got, want)
+	}
+}
+
+// At 80x24 the five-file landing conflict reason wraps with "+2 more" whole on
+// one pane line (S707).
+func TestPaneLandingConflictKeepsPlusNMoreOnOneLine(t *testing.T) {
+	h := paneHarness(t, "paused", "error")
+	reason, _, _ := landingConflictReason()
+	setPaneWait(h, reason)
+	found := false
+	for _, line := range strings.Split(h.view80(), "\n") {
+		_, right, ok := strings.Cut(line, "│")
+		if !ok {
+			continue
+		}
+		right = strings.TrimSpace(right)
+		if strings.Contains(right, "+2 more") {
+			found = true
+		}
+		if strings.HasSuffix(right, "+2") {
+			t.Errorf("a pane line ends with +2: %q", right)
+		}
+	}
+	if !found {
+		t.Errorf("no pane line contains +2 more:\n%s", h.view80())
+	}
 }
 
 // restingLive takes an answer without changing the run's state, as when the

@@ -67,11 +67,20 @@ func (c *Client) RemoveProject(ctx context.Context, name string) error {
 }
 
 // SetProject changes the optional registry fields p sets and returns the
-// project as saved (S161, *proposed*).
-func (c *Client) SetProject(ctx context.Context, p SetProjectParams) (registry.Project, error) {
-	var out registry.Project
+// project and allow_add changes (S161, S307, *proposed*).
+func (c *Client) SetProject(ctx context.Context, p SetProjectParams) (SetProjectResult, error) {
+	var out SetProjectResult
 	err := c.c.Call(ctx, MethodProjectsSet, p, &out)
 	return out, err
+}
+
+// ProjectSetup previews or runs one setup step through the owning tool.
+func (c *Client) ProjectSetup(ctx context.Context, p ProjectSetupParams) (*ProjectSetupResult, error) {
+	var out ProjectSetupResult
+	if err := c.Call(ctx, MethodProjectSetup, p, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // SetSettings changes the file-level registry settings p sets and returns
@@ -122,21 +131,23 @@ func (c *Client) Snapshot(ctx context.Context, p registry.Project) source.Snapsh
 		}
 	}
 	return source.Snapshot{
-		DaemonBuild:  out.DaemonBuild,
-		SelfHost:     out.SelfHost,
-		BehindMain:   out.BehindMain,
-		RolesRunning: out.RolesRunning,
-		VendorsOut:   out.VendorsOut,
-		Unavailable:  out.Unavailable,
-		Project:      out.Project,
-		EngineRuns:   out.EngineRuns,
-		Items:        out.Items.result(),
-		Deps:         out.Deps.result(),
-		Goals:        out.Goals.result(),
-		Runs:         out.Runs.result(),
-		BoardRuns:    out.BoardRuns.result(),
-		Open:         out.Open.result(),
-		Decided:      out.Decided.result(),
+		DaemonBuild:     out.DaemonBuild,
+		SelfHost:        out.SelfHost,
+		BehindMain:      out.BehindMain,
+		Rebuild:         out.Rebuild,
+		RolesRunning:    out.RolesRunning,
+		VendorsOut:      out.VendorsOut,
+		Unavailable:     out.Unavailable,
+		Project:         out.Project,
+		EngineRuns:      out.EngineRuns,
+		EngineRunsError: out.EngineRunsError,
+		Items:           out.Items.result(),
+		Deps:            out.Deps.result(),
+		Goals:           out.Goals.result(),
+		Runs:            out.Runs.result(),
+		BoardRuns:       out.BoardRuns.result(),
+		Open:            out.Open.result(),
+		Decided:         out.Decided.result(),
 	}
 }
 
@@ -186,6 +197,16 @@ func (c *Client) ApproveRecord(ctx context.Context, run string) (runrec.Record, 
 	var reply RunReply
 	err := c.Call(ctx, MethodRunApprove, RunAction{Run: run}, &reply)
 	return reply.Record, err
+}
+
+// WaveApprove approves each run of the wave that awaits approval, in start
+// order, and returns once the loop has ended: every run of the wave with what
+// the call did to it. It stops at the first run that does not land, and it is
+// refused, approving nothing, while a human check is open (S222, *proposed*).
+func (c *Client) WaveApprove(ctx context.Context, wave string) (WaveApproveResult, error) {
+	var result WaveApproveResult
+	err := c.Call(ctx, MethodWaveApprove, WaveAction{Wave: wave}, &result)
+	return result, err
 }
 
 // Fix sends the owner's note to a fix round of the run that awaits approval.
@@ -279,11 +300,42 @@ func (c *Client) WaveOverlap(ctx context.Context, project string, items []string
 	return &out, nil
 }
 
+// MatrixApply validates or applies a slicer matrix change set.
+func (c *Client) MatrixApply(ctx context.Context, p MatrixApplyParams) (*MatrixApplyResult, error) {
+	var out MatrixApplyResult
+	if err := c.Call(ctx, MethodMatrixApply, p, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// MatrixCopy previews (p.DryRun) or runs a copy of one registered project's
+// role matrix to others (S261, *proposed*). A project's refusal is in the
+// result; a bad request or an unreadable source is the error.
+func (c *Client) MatrixCopy(ctx context.Context, p MatrixCopyParams) (*MatrixCopyResult, error) {
+	var out MatrixCopyResult
+	if err := c.Call(ctx, MethodMatrixCopy, p, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RolesMatrix reads the registered project's role matrix with ork's reading
 // of each row.
 func (c *Client) RolesMatrix(ctx context.Context, project string) (*RolesMatrixResult, error) {
 	var out RolesMatrixResult
 	if err := c.Call(ctx, MethodRolesMatrix, RolesMatrixParams{Project: project}, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ProjectsShow reads every setting of one project, from ork, slicer and adj
+// (S247, *proposed*). A part that slicer could not read is in the result's
+// Slicer.Errors; only an unknown project or a registry fault is an error.
+func (c *Client) ProjectsShow(ctx context.Context, name string) (*ProjectsShowResult, error) {
+	var out ProjectsShowResult
+	if err := c.Call(ctx, MethodProjectsShow, ProjectsShowParams{Name: name}, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -369,10 +421,22 @@ func (c *Client) WaveRm(ctx context.Context, project, name string) (*SavedWave, 
 }
 
 // SpecCheck runs the spec check for the items, or returns the answers the
-// daemon remembers for their current specs.
-func (c *Client) SpecCheck(ctx context.Context, project string, items []string) (*SpecCheckResult, error) {
+// daemon remembers for their current specs. Lineups are the owner's lineup
+// overrides by item: a local implementer's item is carved into slivers by the
+// check (S359, *proposed*), so the check must know the implementer.
+func (c *Client) SpecCheck(ctx context.Context, project string, items []string, lineups map[string]map[string][]runrec.LineupEntry) (*SpecCheckResult, error) {
 	var out SpecCheckResult
-	if err := c.specCall(ctx, MethodSpecCheck, SpecCheckParams{Project: project, Items: items}, &out); err != nil {
+	if err := c.specCall(ctx, MethodSpecCheck, SpecCheckParams{Project: project, Items: items, Lineups: lineups}, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SpecPermission reads or answers a live tool permission without waiting for
+// the running spec check's specMu lock or recording a spec decision.
+func (c *Client) SpecPermission(ctx context.Context, p SpecPermissionParams) (*SpecPermissionResult, error) {
+	var out SpecPermissionResult
+	if err := c.Call(ctx, MethodSpecPermission, p, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -382,6 +446,26 @@ func (c *Client) SpecCheck(ctx context.Context, project string, items []string) 
 func (c *Client) SpecAnswer(ctx context.Context, params SpecAnswerParams) (*SpecAnswerResult, error) {
 	var out SpecAnswerResult
 	if err := c.specCall(ctx, MethodSpecAnswer, params, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SpecDraft drafts the item's spec sections with the spec-draft role and
+// returns the proposal; it writes nothing (S179).
+func (c *Client) SpecDraft(ctx context.Context, project, item string) (*SpecDraftResult, error) {
+	var out SpecDraftResult
+	if err := c.specCall(ctx, MethodSpecDraft, SpecDraftParams{Project: project, Item: item}, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SpecDraftApply replaces the sections of the item's draft that the owner
+// approved (S179).
+func (c *Client) SpecDraftApply(ctx context.Context, params SpecDraftApplyParams) (*SpecDraftApplyResult, error) {
+	var out SpecDraftApplyResult
+	if err := c.specCall(ctx, MethodSpecDraftApply, params, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil

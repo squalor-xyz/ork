@@ -1,0 +1,39 @@
+{
+  "id": "S705",
+  "title": "Cache Get: wait again if a newer read's notice started while it waited",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261129-235128-01afe4f9 for S698. `finishRead` in `internal/cache/cache.go` starts a pending read (`startLocked`, line 515) before it sends read 1's change notice (`e.noticing = n1`, lines 520-540). If that read finishes while read 1's `onChange` is still running, it sets a newer value and `e.noticing = n2`. A `Get` that picked up `n1` returns once `n1` closes, and hands out the newer value while `n2` is still being sent. A client that subscribes in that gap gets the stale notice. This breaks the guarantee S698 and S544 set: a caller never sees a value before that value's notice is out. It needs a pending read and a slow `onChange`.\n\nThe same gap exists on the first-read path of `Get` (lines 586-596). A `Get` that waits on `f.done` returns after read 1's notice closes, and read 2 may have set `n2` by then. The fix covers both paths. In both, after the lock is taken again, `Get` waits again while `e.noticing` is non-nil."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cache/cache.go:548-597`\n- `internal/cache/cache_test.go:304-355`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestGetWaitsAgainWhenANewerReadsNoticeStartedDuringTheWait (new, in `internal/cache/cache_test.go`, after `TestGetDuringAChangeNoticeWaitsForTheNotice`). Setup:\n  - `answerFunc` gates items read 1 on `gate1` and items read 2 on `gate2`, and returns a different item ID each time.\n  - `onChange` for `source.Items` blocks call 1 on `release1` and call 2 on `release2`, and sets `sent2` after call 2.\n  - Steps: start Get G1 on items and wait for read 1 to be in the fetcher. Advance the fake clock `SlowInterval` so the part's next read becomes pending. Release `gate1`, then wait until `onChange` call 1 has entered. Start Get G2 on items; it finds the read finished and waits on `n1`. Release `gate2`, then wait until `onChange` call 2 has entered. Release `release1`, then `settle()`.\n  - Assertion: neither G1 nor G2 has returned while notice 2 is blocked. Then release `release2`. Both must return a `Value` with no error and the second read's ID, and `sent2` must be true when each returns.\n  - It fails today: both Gets return after `n1` closes, with notice 2 still unsent.\n  - Cleanup: a `sync.Once` releases every gate and release channel in `t.Cleanup`, so a failed run does not hang, as in the S698 test."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cache/cache.go`, change the wait in `Get` for a finished read. After `<-n` and `c.mu.Lock()`, check `c.entries[key{p.Name, part}] != e` and return `ErrForgotten` as now. Then, if `e.noticing` is non-nil, unlock and wait on it again with the same `select` on `ctx.Done()`. Repeat until `e.noticing` is nil, then return `e.valueLocked()`. Use a loop that re-reads `e.noticing` under the lock each pass.\n2. Make the first-read path of `Get` (the `f.done` branch) use the same wait. After it takes the lock again and checks `c.entries[...] != e`, it also waits while `e.noticing` is non-nil. Put the wait in one small unexported helper that both paths call, so there is one loop. Name it `waitNoticeLocked` (or similar); it takes the held lock and returns with the lock held, or returns the `ctx` error with the lock released.\n3. Update the comments at `cache.go:566-567` and `cache.go:527-531` to say a `Get` waits again if a newer read's notice has started (S705).\n4. Add `TestGetWaitsAgainWhenANewerReadsNoticeStartedDuringTheWait` to `internal/cache/cache_test.go` as described under Failing tests. Run it first and see it fail, then apply steps 1-3.\n5. Add a changelog entry with `slicer changelog add S705 --text \"...\"`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a Get never returns a value while the notice of the read that produced that value is still being sent, even when a newer read's notice started during the wait; a cancelled ctx or a forgotten project still ends the wait with its error.\n\n- `go test -run TestGetWaitsAgainWhenANewerReadsNoticeStartedDuringTheWait ./internal/cache`\n- `go test -run TestGetDuringAChangeNoticeWaitsForTheNotice ./internal/cache`\n- `go test -run TestChangeNoticeIsSentBeforeTheReadReturns ./internal/cache`\n- `go test -race ./internal/cache`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,41 @@
+{
+  "id": "S303",
+  "title": "Local model: classify an unreachable endpoint and fall back to the next row",
+  "lead": [
+    "*Proposed:* when a `-local` launcher cannot reach the server, ork moves to the next matrix row (adj 156) instead of pausing. This is the part of S301 that needs a measured sample (adj 23, 77)."
+  ],
+  "depends_note": null,
+  "findings_note": "S301",
+  "size": "S",
+  "flags": [],
+  "trees_note": "daemon, agent",
+  "trees_plural": true,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "- The Claude classifier returns unclassified for every non-success exit (`internal/agent/claude/classify.go:19-33`), and an unclassified exit stops for the owner (`internal/engine/ledger.go:45-46`). An unreachable local server would pause the run.\n- No sample of an unreachable endpoint exists in `testdata/vendors/*`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/agent/claude/classify.go:19-33`\n- `internal/agent/codex/codex.go:226`\n- `internal/agent/grok/grok.go:282`\n- `internal/engine/ledger.go:45-46`\n- `testdata/vendors/`\n- `docs/design.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- A denied or other unclassified local exit still stops for the owner."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Do not capture one server-down sample per launcher (claude-local, codex-local, grok-local). The 2026-11-17 note defers those samples.\n2. Do not add a classifier rule for an unreachable local endpoint.\n3. Do not change the docs. No behaviour ships in this slice, and the sampled connection exits are already recorded.\n\nOwner decisions (2026-12-02):\nThe 2026-11-17 note defers server-down samples that Implement step 1 still requires. Which text does the implementer follow? -> follow the note: do not capture server-down samples and do not add classifier rules for them."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./...`, `go vet ./...`, `gofmt -l .`, `slicer check`, `adj lint`."
+    },
+    {
+      "heading": "Git",
+      "body": "- Branch and worktree per AGENTS.md; no commit until the owner approves."
+    }
+  ],
+  "notes": []
+}

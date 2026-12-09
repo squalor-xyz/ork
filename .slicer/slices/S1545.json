@@ -1,0 +1,39 @@
+{
+  "id": "S1545",
+  "title": "Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Filed with ork feedback by Claude, and adj #1043 was decided to file it:\n\nProposal: Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor.\nFiled by: Claude\nSource: outside a run\nProject: ork\nItem: \nEvidence: Jon, role-matrix review 2026-12-07 (this session); matrix applied to ork, slicer, slicer-go as rule u8/u13-u17. Codex sol 14/14 attempts out_of_credits in the last 24 h (dashboard Usage table, 2026-12-07)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

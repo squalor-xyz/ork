@@ -4,6 +4,7 @@ package runrec
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,7 +21,7 @@ import (
 
 func TestMain(m *testing.M) {
 	clitest.Main()
-	os.Exit(m.Run())
+	os.Exit(clitest.Run(m))
 }
 
 var t0 = time.Date(2026, 10, 19, 16, 12, 0, 0, time.UTC)
@@ -314,6 +315,46 @@ func TestRunRecordFromBeforeS45LoadsWithoutCommands(t *testing.T) {
 	}
 }
 
+// S380, *proposed*: a record written before the session total fields loads with
+// the usage it holds, and is written back without the new fields.
+func TestOldRecordIsReadUnchanged(t *testing.T) {
+	const old = `{"version":1,"id":"old","project":"ork","item":"S04","worktree":"/p/.worktrees/S04","branch":"S04",
+"contract":12,"state":"stopped","round":1,
+"roles":[{"role":"implementer","round":1,"vendor":"claude","session":"s1","started_at":"2026-10-19T16:12:00Z","ended_at":"2026-10-19T16:20:00Z","exit":"ok","tokens":120,"cost_usd":4.75},
+{"role":"implementer","round":2,"vendor":"claude","session":"s1","started_at":"2026-10-19T16:21:00Z","ended_at":"2026-10-19T16:22:00Z","exit":"ok","tokens":30,"cost_usd":6.4}],
+"checks":[],"approvals":[],"questions":[],"writes":[],"created_at":"2026-10-19T16:12:00Z","updated_at":"2026-10-19T16:22:00Z"}`
+	s := newStore(t)
+	if err := os.MkdirAll(s.RunDir("old"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(s.RunDir("old"), "run.json"), []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run, err := s.Open("old")
+	if err != nil {
+		t.Fatalf("old record refused: %v", err)
+	}
+	roles := run.Snapshot().Roles
+	if len(roles) != 2 || roles[0].Tokens != 120 || roles[0].CostUSD != 4.75 || roles[1].Tokens != 30 || roles[1].CostUSD != 6.4 {
+		t.Fatalf("old roles changed: %+v", roles)
+	}
+	if roles[0].SessionTokens != 0 || roles[0].SessionCostUSD != 0 {
+		t.Fatalf("old role holds session totals: %+v", roles[0])
+	}
+	if err := run.Update(func(r *Record) { r.State = StateCommitted }); err != nil {
+		t.Fatal(err)
+	}
+	written := readFile(t, filepath.Join(s.RunDir("old"), "run.json"))
+	if strings.Contains(written, "session_tokens") || strings.Contains(written, "session_cost_usd") {
+		t.Errorf("an old record must not gain session totals:\n%s", written)
+	}
+	roles[0].SessionTokens, roles[0].SessionCostUSD = 250, 1.5
+	b, err := json.Marshal(roles[0])
+	if err != nil || !strings.Contains(string(b), `"session_tokens":250`) || !strings.Contains(string(b), `"session_cost_usd":1.5`) {
+		t.Errorf("session totals do not round-trip: %s, %v", b, err)
+	}
+}
+
 func TestStateDocSaysACommandIsCappedNotScrubbed(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "state.md"))
 	if err != nil {
@@ -416,13 +457,13 @@ func TestPruneKeepsTheLatestFinishedAndOnlyRemovesLanded(t *testing.T) {
 		return err == nil
 	}
 
-	removed, err := s.Prune(2, nil)
+	removed, err := s.Prune(2, 0, nil)
 	if err != nil || len(removed) != 0 {
 		t.Fatalf("a nil landed predicate must remove nothing: %v, %v", removed, err)
 	}
 
 	landed := func(r Record) bool { return r.ID != "r2" } // r2's branch is not landed
-	removed, err = s.Prune(2, landed)
+	removed, err = s.Prune(2, 0, landed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -448,6 +489,50 @@ func TestDefaultDirHonorsXDGStateHome(t *testing.T) {
 	t.Setenv("HOME", "/h")
 	if got, err := DefaultDir(); err != nil || got != "/h/.local/state/ork/runs" {
 		t.Fatalf("%q, %v", got, err)
+	}
+}
+
+func TestPruneRemovesRoleTMPDIRWithRun(t *testing.T) {
+	s := newStore(t)
+	shortPath := func(id string) string {
+		runKey := sha256.Sum256([]byte(id))
+		roleKey := sha256.Sum256([]byte("implementer-1"))
+		return filepath.Join(filepath.Dir(s.Dir), "t", fmt.Sprintf("%x", runKey[:8]), fmt.Sprintf("%x", roleKey[:8]))
+	}
+	for _, tc := range []struct{ id, state string }{
+		{"old", StateCommitted}, {"unlanded", StateCommitted}, {"active", StateImplement}, {"retained", StateCommitted},
+	} {
+		r := rec(tc.id)
+		r.State = tc.state
+		if _, err := s.Create(r); err != nil {
+			t.Fatal(err)
+		}
+		dir := shortPath(tc.id)
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "output"), []byte(tc.id), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.Prune(1, 0, func(r Record) bool { return r.ID != "unlanded" }); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"old", "retained"} {
+		p := filepath.Join(shortPath(id), "output")
+		if _, err := os.ReadFile(p); !os.IsNotExist(err) {
+			t.Errorf("pruned or landed run %s output remains: %v", id, err)
+		}
+	}
+	if _, err := s.Open("retained"); err != nil {
+		t.Errorf("landed run kept by keep lost its record: %v", err)
+	}
+	for _, id := range []string{"unlanded", "active"} {
+		path := filepath.Join(shortPath(id), "output")
+		got, err := os.ReadFile(path)
+		if err != nil || string(got) != id {
+			t.Errorf("kept run %s lost TMPDIR output: %q, %v", id, got, err)
+		}
 	}
 }
 
@@ -660,7 +745,7 @@ func TestPruneKeepsTheLatestHundredFinishedRuns(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	removed, e := s.Prune(100, func(Record) bool { return true })
+	removed, e := s.Prune(100, 0, func(Record) bool { return true })
 	if e != nil || !reflect.DeepEqual(removed, []string{"r000", "r001", "r002"}) {
 		t.Fatalf("removed=%v err=%v", removed, e)
 	}
@@ -670,22 +755,166 @@ func TestPruneKeepsTheLatestHundredFinishedRuns(t *testing.T) {
 	}
 }
 
-func TestPruneNilPredicateRetainsFinishedAndActiveRuns(t *testing.T) {
+// A finished run beyond the keep count stays while its update is within the
+// age, and goes once it is older (adj 1050). The update counts, not the
+// creation.
+func TestPruneKeepsRunsUpdatedWithinTheAge(t *testing.T) {
+	const age = 8 * 24 * time.Hour
 	s := newStore(t)
-	for i, state := range []string{StateCommitted, StateStopped, StateImplement, StatePaused} {
-		r := rec(fmt.Sprint(i))
+	now := t0
+	s.Now = func() time.Time { return now }
+	mk := func(id string, ago time.Duration) *Run {
+		now = t0.Add(-ago)
+		r := rec(id)
+		r.State = StateCommitted
+		run, err := s.Create(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return run
+	}
+	touched := mk("touched", 30*24*time.Hour)
+	mk("old", age+time.Minute)
+	mk("recent", age-time.Minute)
+	mk("newest", time.Hour)
+	now = t0.Add(-time.Hour)
+	if err := touched.Update(func(r *Record) { r.Round = 2 }); err != nil {
+		t.Fatal(err)
+	}
+	landed := func(Record) bool { return true }
+	now = t0
+	removed, err := s.Prune(1, age, landed)
+	if err != nil || !reflect.DeepEqual(removed, []string{"old"}) {
+		t.Fatalf("removed=%v err=%v, want only old", removed, err)
+	}
+	now = t0.Add(2 * time.Minute)
+	removed, err = s.Prune(1, age, landed)
+	if err != nil || !reflect.DeepEqual(removed, []string{"recent"}) {
+		t.Fatalf("removed=%v err=%v, want only recent", removed, err)
+	}
+}
+
+// A landed run's role temp root and refs dir go on every pass, whatever keep
+// and age say; its run directory stays until retention removes it (adj 1056).
+func TestPruneRemovesLandedTempRootsItKeeps(t *testing.T) {
+	s := newStore(t)
+	age := 7 * 24 * time.Hour
+	stateRoot := filepath.Dir(s.Dir)
+	now := t0
+	s.Now = func() time.Time { return now }
+	mk := func(id, state string, ago time.Duration) {
+		now = t0.Add(-ago)
+		r := rec(id)
 		r.State = state
 		if _, err := s.Create(r); err != nil {
 			t.Fatal(err)
 		}
+		role := RoleTMPDir(stateRoot, id, "implementer", 1)
+		if err := os.MkdirAll(role, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(role, "output"), []byte(id), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		refs := RunRefsDir(stateRoot, id)
+		if err := os.MkdirAll(refs, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(refs, "base"), []byte(id), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
-	removed, err := s.Prune(0, nil)
+	mk("old", StateCommitted, age+time.Minute)
+	mk("young", StateCommitted, 3*time.Hour)
+	mk("unlanded", StateCommitted, 2*time.Hour)
+	mk("stopped", StateStopped, 90*time.Minute)
+	mk("kept", StateCommitted, time.Hour)
+	mk("active", StateImplement, 30*time.Minute)
+	now = t0
+
+	landed := func(r Record) bool { return r.ID != "unlanded" && r.ID != "stopped" }
+	removed, err := s.Prune(1, age, landed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(removed, []string{"old"}) {
+		t.Fatalf("removed=%v, want [old]", removed)
+	}
+	for _, id := range []string{"old", "young", "kept"} {
+		if _, err := os.Stat(roleTempRoot(stateRoot, id)); !os.IsNotExist(err) {
+			t.Errorf("landed run %s temp root remains: %v", id, err)
+		}
+	}
+	for _, id := range []string{"young", "kept"} {
+		if _, err := s.Open(id); err != nil {
+			t.Errorf("kept run %s record lost: %v", id, err)
+		}
+	}
+	for _, id := range []string{"unlanded", "stopped", "active"} {
+		if _, err := os.Stat(roleTempRoot(stateRoot, id)); err != nil {
+			t.Errorf("non-landed run %s temp root removed: %v", id, err)
+		}
+		if _, err := s.Open(id); err != nil {
+			t.Errorf("non-landed run %s record lost: %v", id, err)
+		}
+	}
+}
+
+// ork:passes-on-base
+func TestPruneCallsLandedOncePerRun(t *testing.T) {
+	s := newStore(t)
+	for i := 0; i < 4; i++ {
+		r := rec(fmt.Sprint(i))
+		r.State = StateCommitted
+		if _, err := s.Create(r); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := map[string]int{}
+	landed := func(r Record) bool { calls[r.ID]++; return true }
+	if _, err := s.Prune(1, 0, landed); err != nil {
+		t.Fatal(err)
+	}
+	for id, n := range calls {
+		if n > 1 {
+			t.Errorf("landed called %d times for run %s, want at most 1", n, id)
+		}
+	}
+}
+
+// ork:passes-on-base
+func TestPruneNilPredicateRetainsFinishedAndActiveRuns(t *testing.T) {
+	s := newStore(t)
+	stateRoot := filepath.Dir(s.Dir)
+	for i, state := range []string{StateCommitted, StateStopped, StateImplement, StatePaused} {
+		id := fmt.Sprint(i)
+		r := rec(id)
+		r.State = state
+		if _, err := s.Create(r); err != nil {
+			t.Fatal(err)
+		}
+		role := RoleTMPDir(stateRoot, id, "implementer", 1)
+		if err := os.MkdirAll(role, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(role, "output"), []byte(id), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	removed, err := s.Prune(0, 0, nil)
 	if err != nil || len(removed) != 0 {
 		t.Fatalf("nil predicate removed=%v err=%v", removed, err)
 	}
 	all, err := s.List()
 	if err != nil || len(all) != 4 {
 		t.Fatalf("retained=%d err=%v", len(all), err)
+	}
+	for i := 0; i < 4; i++ {
+		id := fmt.Sprint(i)
+		got, err := os.ReadFile(filepath.Join(RoleTMPDir(stateRoot, id, "implementer", 1), "output"))
+		if err != nil || string(got) != id {
+			t.Errorf("nil predicate lost run %s temp root output: %q, %v", id, got, err)
+		}
 	}
 }
 
@@ -840,7 +1069,7 @@ func TestRetentionKeepsDismissedRuns(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, landed := range []func(Record) bool{nil, func(Record) bool { return false }} {
-		removed, err := s.Prune(0, landed)
+		removed, err := s.Prune(0, 0, landed)
 		if err != nil || len(removed) != 0 {
 			t.Fatalf("Prune: %v %v", removed, err)
 		}
@@ -848,7 +1077,7 @@ func TestRetentionKeepsDismissedRuns(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	removed, err := s.Prune(0, func(Record) bool { return true })
+	removed, err := s.Prune(0, 0, func(Record) bool { return true })
 	if err != nil || !reflect.DeepEqual(removed, []string{"a"}) {
 		t.Fatalf("Prune: %v %v", removed, err)
 	}
@@ -1170,5 +1399,109 @@ func TestCheckRecordAttemptsAndFlakyAreOmittedWhenAbsent(t *testing.T) {
 	var back CheckRecord
 	if err := json.Unmarshal([]byte(`{"round":1,"command":"go test","ok":true}`), &back); err != nil || back.Attempts != 0 || back.Flaky {
 		t.Errorf("an older record: %+v, %v", back, err)
+	}
+}
+
+// S701: flaky_tests is omitted when absent, so an older record and an older
+// reader are unaffected.
+func TestCheckRecordFlakyTestsAreOmittedWhenAbsent(t *testing.T) {
+	plain, err := json.Marshal(CheckRecord{Round: 1, Command: "go test", OK: true, Attempts: 2, Flaky: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(plain), "flaky_tests") {
+		t.Errorf("a record without tests: %s", plain)
+	}
+	named, err := json.Marshal(CheckRecord{Round: 1, Command: "go test", OK: true, Attempts: 2, Flaky: true, FlakyTests: []string{"TestSecond"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `"flaky_tests":["TestSecond"]`; !strings.Contains(string(named), want) {
+		t.Errorf("a record with tests lacks %s: %s", want, named)
+	}
+	var back CheckRecord
+	if err := json.Unmarshal([]byte(`{"round":1,"command":"go test","ok":true,"attempts":2,"flaky":true}`), &back); err != nil || len(back.FlakyTests) != 0 {
+		t.Errorf("an older record: %+v, %v", back, err)
+	}
+}
+
+// An entry whose key the record already holds is skipped (S387, proposed; adj
+// 414 feedback.dedupe). A skipped entry does not count against the cap, the
+// entries added come back in order, and an entry without a key is never a
+// repeat of another.
+func TestAddToolFeedbackSkipsARepeatedKey(t *testing.T) {
+	var r Record
+	entry := func(key, proposal string) ToolFeedback {
+		return ToolFeedback{Role: "reviewer", Tool: "slicer", Kind: "friction", Proposal: proposal, Evidence: "e", Key: key}
+	}
+	added := r.AddToolFeedback([]ToolFeedback{entry("k1", "one"), entry("k1", "one again"), entry("k2", "two")})
+	var got, gotAdded []string
+	for _, f := range r.ToolFeedback {
+		got = append(got, f.Proposal)
+	}
+	for _, f := range added {
+		gotAdded = append(gotAdded, f.Proposal)
+	}
+	if want := []string{"one", "two"}; !reflect.DeepEqual(got, want) || !reflect.DeepEqual(gotAdded, want) {
+		t.Fatalf("kept %v, added %v, want %v", got, gotAdded, want)
+	}
+	// A repeat in a later call is skipped too, and frees no room.
+	if more := r.AddToolFeedback([]ToolFeedback{entry("k2", "two later"), entry("k3", "three"), entry("k4", "four")}); len(more) != 1 || more[0].Proposal != "three" {
+		t.Fatalf("added %+v, want only three (a repeat is skipped, the cap is 3)", more)
+	}
+	if len(r.ToolFeedback) != 3 {
+		t.Fatalf("kept %+v", r.ToolFeedback)
+	}
+	var plain Record
+	plain.AddToolFeedback([]ToolFeedback{entry("", "a"), entry("", "b")})
+	if len(plain.ToolFeedback) != 2 {
+		t.Fatalf("entries without a key repeat nothing: %+v", plain.ToolFeedback)
+	}
+}
+
+// A run keeps at most 3 tool feedback entries, in the order they came
+// (relay v12, adj 325 relay.tool-feedback).
+func TestAddToolFeedbackKeepsTheFirstThreeInOrder(t *testing.T) {
+	var r Record
+	entry := func(role, proposal string) ToolFeedback {
+		return ToolFeedback{Role: role, Tool: "slicer", Kind: "friction", Proposal: proposal, Evidence: "e"}
+	}
+	r.AddToolFeedback([]ToolFeedback{entry("implementer", "one"), entry("implementer", "two")})
+	r.AddToolFeedback(nil)
+	r.AddToolFeedback([]ToolFeedback{entry("reviewer", "three"), entry("reviewer", "four"), entry("gate", "five")})
+	var got []string
+	for _, f := range r.ToolFeedback {
+		got = append(got, f.Role+":"+f.Proposal)
+	}
+	if want := []string{"implementer:one", "implementer:two", "reviewer:three"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("tool feedback %v, want %v", got, want)
+	}
+	var raw map[string]any
+	b, _ := json.Marshal(r)
+	json.Unmarshal(b, &raw)
+	list, _ := raw["tool_feedback"].([]any)
+	if len(list) != 3 || list[0].(map[string]any)["role"] != "implementer" || list[0].(map[string]any)["proposal"] != "one" {
+		t.Fatalf("run.json tool_feedback: %v", raw["tool_feedback"])
+	}
+	if b, _ := json.Marshal(Record{}); strings.Contains(string(b), "tool_feedback") {
+		t.Fatalf("an empty record writes tool_feedback: %s", b)
+	}
+}
+
+// The run's read-only reference copies sit in one refs dir under the run's
+// role temp root, beside every role's TMPDIR (S1223, adj 959).
+func TestRunRefsDirIsUnderTheRunRoleTempRoot(t *testing.T) {
+	const root = "/home/jon/.local/state/ork"
+	const run = "ork-20261205-012855-c6d15e83"
+	got := RunRefsDir(root, run)
+	want := filepath.Join(filepath.Dir(RoleTMPDir(root, run, "implementer", 1)), "refs")
+	if got != want {
+		t.Fatalf("RunRefsDir = %q, want %q", got, want)
+	}
+	if other := filepath.Dir(RoleTMPDir(root, run, "reviewer", 3)); filepath.Dir(got) != other {
+		t.Fatalf("refs dir %q is not under the run root %q of another role", got, other)
+	}
+	if RunRefsDir(root, run+"-other") == got {
+		t.Fatal("two runs share a refs dir")
 	}
 }

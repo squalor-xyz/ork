@@ -1,0 +1,39 @@
+{
+  "id": "S1206",
+  "title": "run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261204-232700-6258b732, project slicer-go, item S11:\n\nrun the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it\n\nEvidence: go run is not an allowed form, so the S11 Check line could only be reported blocked"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

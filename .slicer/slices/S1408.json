@@ -1,0 +1,39 @@
+{
+  "id": "S1408",
+  "title": "allow go list -tags and go env as read-only commands for reviewers",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-230602-0d01a480, project slicer-go, item S64:\n\nallow go list -tags and go env as read-only commands for reviewers\n\nEvidence: go list -tags windows and go env GOROOT were both denied, so the Windows build could not be checked"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

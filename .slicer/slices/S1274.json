@@ -1,0 +1,39 @@
+{
+  "id": "S1274",
+  "title": "give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-080538-dde55af0, project ork, item S1244:\n\ngive the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied\n\nEvidence: Check line `go test ./internal/engine -run 'TestClaudeLocalRoundNeverResumes|...'` is listed as implementer-runnable while Done when says a `|`-joined -run pattern is denied"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

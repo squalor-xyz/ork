@@ -1,0 +1,39 @@
+{
+  "id": "S850",
+  "title": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Implementers keep reaching steps that need a vendor CLI command their allowlist cannot run, and only find out in the run:\n\n- S841 (run ork-20261201-183240-de16f352, this slice's report): step 1 required `claude-local --help`; the command was denied for lack of an approval surface, and the step's fallback stopped the slice.\n- S382 (run ork-20261201-132449-acee467b, S840 folded in 2026-12-02): step 7 needed paid `claude` runs to count first-turn tokens with each instruction file and MCP server off; the role allowlist has no `claude` command, so the counts were never recorded.\n- S670/S671: the implementer could not run `codex --version` for the codex probe. adj 851 (`roles.vendor-probe-sandbox`) decided that such a probe runs outside the implementer, and S670's 2026-12-02 note left open whether the spec check should flag an unrunnable probe step.\n\nadj 871 (`spec.vendor-command-step`) chose to catch these before the run: the spec check and spec draft briefs get a deterministic `## Vendor CLI steps` section listing each Implement line that names a backticked vendor command (`claude`, `claude-local`, `codex`, `codex-local`, `grok`, `grok-local`). The role decides per line: when the step must run the command, the slice is not ready, and the role's question says the orchestrator runs the command outside the role and saves its output under `testdata/` or in the slice, as adj 851 does for the codex probe. A line that only names a command (for example \"`claude --help` does not list tool names\") is fine. The implementer allowlist does not change. This answers S671's leftover question."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/vendorsteps.go` (new)\n- `internal/engine/vendorsteps_test.go` (new)\n- `internal/engine/speccheck.go:427-443`\n- `internal/engine/specdraft.go:532-543`\n- `internal/engine/decisionkeys.go:180-183`\n- `docs/design.md:2522-2526`\n- `landed-changed/S850.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestVendorCommandLines`: `vendorCommandLines` on an Implement body with the lines `1. Run `claude-local --help` and record the variable.`, `2. Count tokens with `claude -p \"Reply with one word: ok\"`.`, `3. Keep `codex exec -s read-only` as it is.`, `4. Run `go test ./...`.` and `5. The `claudeEnv` helper is unchanged.` returns lines 1, 2 and 3 (trimmed, in order) and not 4 or 5. A backticked span must start with the vendor word followed by a space or the closing backtick, so `claudeEnv`, `codexArgs` and `grokfmt` do not match; `grok-local --version` and `codex-local` do.\n- `TestVendorStepsSectionText`: `vendorStepsSection(map[string][]string{\"S2\": {\"1. Run `claude-local --help`.\"}, \"S1\": {\"2. `codex --version`\"}})` returns a section titled `Vendor CLI steps` whose body lists `S1` before `S2`, each line as `- S1: 2. `codex --version``, and ends with the paragraph in Implement step 2. An empty map returns nil.\n- `TestSpecCheckBriefListsVendorCLISteps`: a spec check (harness of `checkNotesBrief` in `speccheck_test.go`) of a slice whose Implement holds `1. Run `claude-local --help`.` has `## Vendor CLI steps` in the role's brief with that line; a slice with no such line has no section.\n- `TestSpecDraftBriefListsVendorCLISteps`: `specDraftBriefHarness` with a slice whose Implement holds `` `codex --version` `` gives a brief with `## Vendor CLI steps`; the carve brief (`carve.go`) gets none."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the four tests in `internal/engine/vendorsteps_test.go` (SPDX header). The two harness tests reuse `checkNotesBrief`'s setup (`speccheck_test.go:118-153`) and `specDraftBriefHarness` / `runSpecDraftBrief` (`specdraft_test.go:726-763`), with the slice JSON's Implement section set to the test line. Confirm they fail.\n2. Add `internal/engine/vendorsteps.go` (SPDX header):\n   - `var vendorCommand = regexp.MustCompile(\"`(?:claude|claude-local|codex|codex-local|grok|grok-local)(?: [^`]*)?`\")`.\n   - `vendorCommandLines(implement string) []string`: split on newlines, keep each trimmed non-empty line that `vendorCommand` matches, in order.\n   - `vendorStepsSection(lines map[string][]string) *BriefSection`: nil when every list is empty. Otherwise the body is one `- ID: LINE` per line, IDs sorted, then a blank line and: `These Implement lines name a vendor CLI command. The implementer's allowlist cannot run vendor CLIs (adj 851, adj 871). For each line, decide whether the step must run the command. If it must, the slice is not ready: ask that the orchestrator run the command outside the role and save its output under testdata/ or in the slice, and that the step read the saved output instead. A line that only names the command is fine. This list is advisory.`\n3. In `internal/engine/speccheck.go`, after the Notes section is appended (line 427-429) and before the adj block, build the map from each item's raw `slicer show` JSON (`raws`, already in scope; use `ImplementBody(raw)` from `decisionkeys.go:181` with the item id from the decoded detail) and append `vendorStepsSection` when not nil. This runs whether or not the project uses adj.\n4. In `internal/engine/specdraft.go`, after `sections := draftBriefSections(cfg)` (line 532), append `vendorStepsSection(map[string][]string{cfg.Item: vendorCommandLines(ImplementBody(string(raw)))})` when not nil. Do not add it to the carve brief.\n5. In `docs/design.md`, after the S805 Cited decisions sentences (`docs/design.md:2522-2526`), add: *Proposed (S850, adj 871, `spec.vendor-command-step`):* the spec check and spec draft briefs list each Implement line that names a backticked vendor CLI command under `## Vendor CLI steps`; the role marks the slice not ready when a step must run one, and the orchestrator runs it outside the role and saves the output (adj 851). The implementer allowlist is unchanged.\n6. Run `slicer changelog add S850 --text 'Spec check and spec draft briefs list Implement steps that name a vendor CLI command, so a step the implementer cannot run is caught before the run.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a slice whose Implement names a backticked vendor CLI command (claude, claude-local, codex, codex-local, grok, grok-local) gets a ## Vendor CLI steps section in its spec check and spec draft briefs, listing those lines and telling the role to mark the slice not ready when a step must run one; other slices and the carve brief get no section; the implementer allowlist is unchanged.\n\n- `go -C DIR test -run TestVendorCommandLines ./internal/engine`\n- `go -C DIR test -run TestVendorStepsSectionText ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefListsVendorCLISteps ./internal/engine`\n- `go -C DIR test -run TestSpecDraftBriefListsVendorCLISteps ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

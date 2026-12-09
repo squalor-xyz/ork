@@ -1,0 +1,39 @@
+{
+  "id": "S1239",
+  "title": "At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "From the slicer-go orchestrator's notes (2026-12-04): the S09 relaunch ork-20261205-010248-8ee26159 reused a worktree that held uncommitted tracking edits from the earlier run. Setup's `git merge --ff-only main` (`internal/engine/states.go`, `ffReusedWorktree`, S1021) refused because main's newer commits change the same files, and the run paused. The pause reason quoted git's text but told the owner to \"merge main into the branch by hand, or remove the worktree\", which is not the fix: the local changes have to be committed or discarded first.\n\nadj 739 (`retry.merge-main-failure`, decided ff-only-refuse) says setup never merges, stashes or resets for the owner, and docs/design.md says the same for S1021. So this slice does not commit or stash anything. It only names the blocking files and the fix in the pause reason. Routine design choice (no owner call): ork finds the blocking files with git itself, as the paths that differ between the worktree and HEAD (`git diff --name-only HEAD`) and also between HEAD and the base (`git diff --name-only HEAD BASE`), not by parsing git's localized error text. Untracked files and other refusals keep today's reason."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/states.go` (`ffReusedWorktree`)\n- `internal/engine/setupreuse_test.go`\n- `docs/design.md` (the `*Proposed (S1021):*` paragraph under Setup order)\n- `landed-changed/S1239.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/setupreuse_test.go`:\n- `TestSetupNamesUncommittedChangesThatBlockTheFastForward`: `newLandEnv(t, func(p *registry.Project) { p.NoVerifyCheck = true })`; write `shared.txt` in `env.W` as `edited in the worktree\\n` without committing; `env.moveBase(\"shared.txt\", \"two\\n\")`; `setupReusedWorktree`. The run is paused with a setup error whose reason holds `uncommitted changes`, `shared.txt`, `commit them on branch S04`, `restore -- shared.txt` and `ork retry`, and does not hold `by hand`. The worktree's `shared.txt` still reads `edited in the worktree\\n` and HEAD is unchanged. Fails now: the reason says to merge by hand and names no file.\n- `TestSetupPausesWhenAReusedWorktreeCannotFastForward` (existing, unchanged): a diverged branch with a clean tree keeps today's reason."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing test; see it fail.\n\n2. `internal/engine/states.go`, `ffReusedWorktree`: when `git merge --ff-only BASE` fails, before building today's reason, call a new helper `blockingLocalChanges(ctx, rec.Worktree, base) []string`. It runs `e.gitRead(ctx, W, \"diff\", \"--name-only\", \"HEAD\")` and `e.gitRead(ctx, W, \"diff\", \"--name-only\", \"HEAD\", base)` and returns the paths in both lists, sorted, each once; any read error returns nil. Make it a method on `*Engine` so it uses `gitRead`.\n\n3. When that list is not empty, return instead (through `oneLine`, as today): `setup: the worktree W is reused from an earlier run and holds uncommitted changes to P1, P2 that BASE's newest commits also change, so git merge --ff-only BASE refused; commit them on branch BRANCH (git -C W commit) or discard them (git -C W restore -- P1 P2), then ork retry ID`, with W, the paths and BASE passed through `ShellWord` in the two commands. ork runs neither command (adj 739). When the list is empty, the reason stays exactly as today.\n\n4. `docs/design.md`: in the `*Proposed (S1021):*` paragraph under Setup order, rewrap the sentence \"If git refuses, setup pauses with git's text and says to merge by hand or remove the worktree, then `ork retry`; ...\" so that it also says: *proposed (S1239)*, when uncommitted changes in the worktree touch files the base's newer commits change, the pause names those files and says to commit them on the branch or discard them with `git restore`, then `ork retry`. Keep \"it never merges, stashes or resets for the owner (adj 739)\". Change the existing lines; no bare line insert.\n\n5. Run the Check commands. `slicer changelog add S1239 --text 'When uncommitted changes in a reused worktree block the setup fast-forward, the pause now names the files and says to commit or discard them, then ork retry.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a reused worktree whose uncommitted changes touch files main changed pauses at setup with a reason that names those files and the commit-or-restore fix; ork changes nothing in the worktree.\n- Acceptance: a diverged branch with a clean tree, and a worktree that already has main, behave as today; no test needs claude, codex, grok, slicer, adj or rg on PATH.\n\n- `go test ./internal/engine -run TestSetupNamesUncommittedChangesThatBlockTheFastForward -count=1`\n- `go test ./internal/engine -run TestSetup -count=1`\n- `go test ./internal/engine ./internal/docscheck -count=1`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1239: name uncommitted changes that block a reused worktree's fast-forward\"."
+    }
+  ],
+  "notes": []
+}

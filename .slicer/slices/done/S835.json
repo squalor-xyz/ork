@@ -1,0 +1,39 @@
+{
+  "id": "S835",
+  "title": "Give ork api spec its own intro",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ork api spec ID` (S805, adj 822) prints the brief's Cited decisions section as is. `SpecText` calls `SpecCitedDecisions` (`internal/engine/citeddecisions.go:197`), whose intro comes from `specCiteIntro` (`:206-211`) and whose last line comes from `decisionKeysSection` (`internal/engine/decisionkeys.go:224`). So the command says \"The section text is in the Slice JSON above\", says the role does not run slicer show or adj check, and ends with \"This check is advisory and does not block the run\" (`testdata/golden/cli-api-spec.txt:212` and `:218`). None of that is true of a command that prints the slice itself. The gate on S805 raised it.\n\nadj 863 (`api.spec-intro`, decided under the standing delegation) chose the command's own one-line intro, `Each line is an adj key or record this slice cites and its status when this command ran.`, with no advisory sentence. Check incomplete lines stay. The spec draft and spec check briefs keep their intro and advisory line. S834 changes the same function (`SpecText`), so this slice starts after S834 lands."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/citeddecisions.go:186-288`\n- `internal/engine/citeddecisions_test.go:365-379`\n- `internal/cli/api_test.go:462-566`\n- `internal/cli/api_test.go:816-854`\n- `testdata/golden/cli-api-spec.txt:210-215`\n- `docs/guide.md:1490-1493`\n- `docs/design.md:3040-3042`\n- `landed-changed/S835.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAPISpecHasItsOwnIntro` (`internal/cli/api_test.go`, new): with the routes of `TestAPISpecPrintsSectionsAndKeyLines`, the text output's `## Cited decisions` section starts with the line `Each line is an adj key or record this slice cites and its status when this command ran.` and the output contains none of `Slice JSON above`, `The role does not run slicer show` and `This check is advisory and does not block the run.` The three key lines (adj 7, adj 12, `storage.missing-key: not found`) are unchanged.\n- `TestAPISpecKeepsSectionsWhenAKeyCannotBeRead` (existing): still finds `Check incomplete: adj key storage.broken-key could not be read.`; add an assertion that the output has no `advisory`.\n- `TestAPISpecPrintsSectionsAndKeyLines` (existing): its golden `testdata/golden/cli-api-spec.txt` is rewritten with `go test ./internal/cli -update`; the diff changes only the intro line and drops the advisory line.\n- `TestSpecCitedDecisionsKeepsTheBriefIntro` (`internal/engine/citeddecisions_test.go`, new): `SpecCitedDecisions` on a one-slice raw that cites adj 12, with a check func returning a decided record, returns a section whose body starts with `These lines are the status of every adj key this slice cites. The section text is in the Slice JSON above.` and ends with `This check is advisory and does not block the run.`"
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Start after S834 has landed (dependency): it changes `SpecText` in the same file. Write the tests under Failing tests first and see `TestAPISpecHasItsOwnIntro` fail.\n\n2. In `internal/engine/citeddecisions.go`, split the key lines out of `specResolved.section`: add `func (r specResolved) lines() []string` that returns the `- adj N (key K, STATUS): TITLE`, `- adj N (STATUS): TITLE` and `- KEY: not found` lines in today's order. `section()` becomes `decisionKeysSection(\"Cited decisions\", append([]string{specCiteIntro(r.plural)}, r.lines()...), r.unreadable)`, so the brief output is byte-for-byte unchanged.\n\n3. Add the constant `specTextIntro = \"Each line is an adj key or record this slice cites and its status when this command ran.\\n\"` (adj 863), and `func specTextCited(raw []byte, check ..., show ...) string`. It calls `resolveSpecCites`. On an error it returns `## Cited decisions\\n\\n` + `specTextIntro` + `\\nCheck incomplete: slice text could not be read.\\n`. When there are no keys, no missing keys and nothing unreadable, it returns \"\". Otherwise it returns `## Cited decisions\\n\\n`, then `specTextIntro`, then the `lines()` joined with newlines, then for each unreadable item a blank line and `Check incomplete: ITEM.`, ending with one newline. It never writes the advisory sentence.\n\n4. In `SpecText`, replace the `SpecCitedDecisions` block with `specTextCited`: when its result is not empty, write the blank-line separator (when `b.Len() > 0`) and the result. `SpecCitedDecisions`, `specCiteIntro` and `decisionKeysSection` stay as they are for the briefs. `SpecViewOf` (`--json`) does not change.\n\n5. Rewrite the golden with `go test ./internal/cli -run TestAPISpecPrintsSectionsAndKeyLines -update` and review the diff: only the intro line and the advisory line change.\n\n6. In `docs/guide.md` and `docs/design.md`, in the S805 paragraph on `ork api spec`, add one sentence: *proposed* (S835, adj 863): the key lines open with the command's own intro and carry no advisory line; the spec draft and spec check briefs keep theirs.\n\n7. Write the changelog entry with `slicer changelog add S835 --text 'ork api spec opens its Cited decisions lines with its own intro and no longer says the text is in a Slice JSON above or that the check is advisory.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: ork api spec ID prints Each line is an adj key or record this slice cites and its status when this command ran. above its key lines and none of the brief's wording (Slice JSON above, the role does not run, advisory); the spec draft and spec check briefs keep their intro and advisory line unchanged; --json is unchanged.\n\n- `go -C DIR test -run TestAPISpecHasItsOwnIntro ./internal/cli`\n- `go -C DIR test -run TestAPISpecKeepsSectionsWhenAKeyCannotBeRead ./internal/cli`\n- `go -C DIR test -run TestAPISpecPrintsSectionsAndKeyLines ./internal/cli`\n- `go -C DIR test -run TestSpecCitedDecisionsKeepsTheBriefIntro ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- UI pass (AGENTS.md, rule u10): this slice changes ork api spec text output. No CLI render fixture prints it until S832 lands; the UI pass reads the testdata/golden/cli-api-spec.txt diff."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

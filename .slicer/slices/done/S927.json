@@ -1,0 +1,39 @@
+{
+  "id": "S927",
+  "title": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S900, project ork, item S900:\n\ndo not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key\n\nEvidence: Cited decisions reports overlay-1-api.json, test.name and candidate.base as not found, and flags adj 655 and adj 664 on the Implement line whose new *Proposed* text cites only adj 873, adj 875 and adj 886"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/proposeddecided.go:26-37` (`withoutCitedKeys`; `proposedCitedLines` follows)\n- `internal/engine/proposeddecided_test.go:15-55` (`TestProposedCitedLines`)\n- `internal/engine/decisionpaths.go:20` (`decisionPathKey`)\n- `internal/engine/decisionpaths.go:36-121` (`decisionPathsSection`)\n- `internal/engine/citeddecisions.go:20-115` (`citedDecisionsSection`)\n- `internal/engine/citeddecisions.go:348-485` (`resolveSpecCites`)\n- `internal/engine/decisionkeys.go:130-142` (`specOpenLines`)\n- `internal/engine/decisionkeys.go:157-178` (`proposedUntilDecidedLines`)\n- `internal/engine/citekeys.go:29-35` (`adjKeyCandidate`)\n- `internal/engine/citekeys_test.go:226-250` (`TestSpecCitedDecisionsSkipsCodeNames`)\n- `docs/design.md:2643` (S838 paragraph)\n- `landed-changed/S927.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "Evidence (S900 spec check): insertion-point quotes contributed adj 655 and adj 664 to the proposed-text check; Go indexes contributed test.name and cfg.key as missing keys.\n\n- `TestProposedCitedLines` (`internal/engine/proposeddecided_test.go:15-55`), new cases:\n  - \"insertion quote\": ``After `old text (adj 655).` add: `*Proposed (S1, adj 873):* new.` `` gives ids `[873]` only. Fails now: `[655 873]`.\n  - \"lower-case before quote\": ``add before `x, adj 7` the line `*proposed* (adj 8)` `` gives ids `[8]`.\n  - \"replace quote\": ``replace `adj a.old-key` with `*Proposed* (adj b.new-key)` `` gives keys `[b.new-key]`.\n  - \"only in quote\": ``*Proposed:* add after `adj 9 said so`.`` gives nothing (no record outside the quote).\n- `TestSpecCitedDecisionsSkipsGoIndex` (`internal/engine/citekeys_test.go`, new, shape of `TestSpecCitedDecisionsSkipsCodeNames` at :226-250): a Why body ``take `added := addedOf(f)[test.name]` and `m[cfg.key]`, but cite [storage.missing-key].`` gives a section that holds `- storage.missing-key: not found` and does not hold `test.name` or `cfg.key`; `check` is never called with `test.name` or `cfg.key`. Fails now: both are checked and listed as not found.\n- Existing tests stay green, among them `TestProposedCitedLines` (\"proposed inside a bracketed key\": `see [a.proposed-key] and adj 7` is still a bracketed key, since a space precedes `[`), `TestSpecCitedDecisionsSkipsCodeNames`, `TestSpecCitedDecisionsFlagsProposedForADecidedRecord` and the `decisionpaths` tests."
+    },
+    {
+      "heading": "Implement",
+      "body": "Scope: two of the three S900 reports. A bare backticked dotted name such as `candidate.base` or `overlay-1-api.json` is still checked and listed as not found when adj lacks it; adj 861 (`spec.cited-key-shape`) decided which shapes are skipped, and widening it is left to the owner (see the draft adj ask in the triage note).\n\n1. Write the new tests named under Failing tests first and see them fail.\n\n2. In `internal/engine/proposeddecided.go`, add `var insertionQuote = regexp.MustCompile(\"(?i)\\\\b(?:replace|change|after|before)\\\\s+`[^`]*`\")` with a comment: the backticked text a step replaces or adds after or before is the old text, so a record it cites is not cited by the new text (S927). Add `func withoutInsertionQuotes(text string) string` that replaces each match with the verb alone (keep the text up to the opening backtick, drop the quoted span).\n\n3. In `proposedCitedLines` (`proposeddecided.go:26-37; proposedCitedLines follows`), compute `text := withoutInsertionQuotes(line.text)` once and use it for the `proposedWord` test (through `withoutCitedKeys(text)`), for `decisionIDs(text)` and for `decisionCitation.FindAllStringSubmatch(text, -1)`. Keep `cite.text = line.text` (the flag still shows the whole line).\n\n4. In `internal/engine/decisionpaths.go`, after `decisionPathKey` (`decisionpaths.go:20`), add `func pathKeyMatches(text string) [][]string`: it runs `decisionPathKey.FindAllStringSubmatchIndex` and drops a match whose opening character is `[` and whose preceding byte is a letter, digit, `_`, `)` or `]` (a Go index expression such as `addedOf(f)[test.name]`); it returns the kept matches as `[]string{whole, key}`. Comment it with S927.\n\n5. Replace each `decisionPathKey.FindAllStringSubmatch(X, -1)` with `pathKeyMatches(X)` at `decisionpaths.go:36-121, decisionPathsSection`, `citeddecisions.go:20-115, citedDecisionsSection`, `citeddecisions.go:348-485, resolveSpecCites`, `decisionkeys.go:130-142, specOpenLines` and `decisionkeys.go:157-178, proposedUntilDecidedLines`. The two `ReplaceAllString` calls (`proposeddecided.go:36`, `decisionkeys.go:133`) stay as they are.\n\n6. `docs/design.md`, the S838 paragraph (`docs/design.md:2643`): after \"not listed as not found.\" add `(S927, *proposed*): a dotted name in square brackets right after a name or a closing bracket is a Go index, not a key; and the proposed-text check ignores a record cited only inside the backticked text a step replaces or adds after or before.`\n\n7. Run `go test ./internal/engine -run \"TestProposed|TestSpecCitedDecisions|TestDecision|TestAdjKeyCandidate\"`, then the full checks.\n\n8. Write the changelog entry with `slicer changelog add S927 --text 'Cited decisions no longer reads a Go index expression as an adj key, and the proposed-text check ignores records cited only in the old text a step replaces or inserts next to.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a record cited only inside the quoted insertion point of an Implement step is not flagged as proposed text citing a decided record, and a dotted name used as a Go index is not checked or listed as an adj key, while bracketed and backticked keys elsewhere are still checked.\n\n- `go test -run TestProposedCitedLines ./internal/engine`\n- `go test -run TestSpecCitedDecisionsSkipsGoIndex ./internal/engine`\n- `go test -run \"TestProposed|TestSpecCitedDecisions|TestDecision|TestAdjKeyCandidate\" ./internal/engine`\n- `rg -n \"S927\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

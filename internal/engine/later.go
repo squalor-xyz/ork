@@ -30,13 +30,28 @@ func findingKey(kind, title string) string {
 	return kind + "\x00" + strings.ToLower(strings.Join(strings.Fields(title), " "))
 }
 
+// similarLaterIndex returns the index in findings of the first later finding
+// whose title is similar to title (the word-set check of adj 493), or -1. It
+// compares titles only and skips findings of other kinds.
+func similarLaterIndex(findings []runrec.Finding, title string) int {
+	for i, f := range findings {
+		if f.Kind == runrec.FindingLater && similarTitles(title, f.Title, nearDuplicateMin) {
+			return i
+		}
+	}
+	return -1
+}
+
 // recordFindings keeps the owner findings that do not block and the later
 // findings of a report in the run record, once each: a finding that a later
-// round raises again under the same title is not added twice. A fix finding
-// goes to the fix round, and a blocker is asked by askBlocker. Each owner
-// finding that is newly kept is asked in the relay ledger without a wait, once
-// the record holds it (S223, proposed); it has no context of its own to cancel
-// from, and a ledger write is advisory.
+// round raises again under the same title is not added twice. A later finding
+// whose title is similar to an earlier later finding of the run (word-set
+// similarity 0.5, adj 493, S732 proposed) is merged into it: the first is kept
+// and gains the line "Also reported by the ROLE in round N.". Owner findings
+// match by exact title only. A fix finding goes to the fix round, and a blocker
+// is asked by askBlocker. Each owner finding that is newly kept is asked in the
+// relay ledger without a wait, once the record holds it (S223, proposed); it
+// has no context of its own to cancel from, and a ledger write is advisory.
 func (e *Engine) recordFindings(r round, t *Triaged) error {
 	var add []runrec.Finding
 	for _, f := range t.Owner {
@@ -58,12 +73,24 @@ func (e *Engine) recordFindings(r round, t *Triaged) error {
 			seen[findingKey(f.Kind, f.Title)] = true
 		}
 		for _, f := range add {
-			if k := findingKey(f.Kind, f.Title); !seen[k] {
-				seen[k] = true
-				f.Role, f.Round, f.At = r.role, r.n, e.d.now()
-				rr.Findings = append(rr.Findings, f)
-				kept = append(kept, f)
+			k := findingKey(f.Kind, f.Title)
+			if seen[k] {
+				continue
 			}
+			seen[k] = true
+			if f.Kind == runrec.FindingLater {
+				if i := similarLaterIndex(rr.Findings, f.Title); i >= 0 {
+					// The first finding keeps its place, filed state and scores. A
+					// repeat is noted once per role and round, so a rerun adds nothing.
+					if note := fmt.Sprintf("Also reported by the %s in round %d.", r.role, r.n); !strings.Contains(rr.Findings[i].Text, note) {
+						rr.Findings[i].Text += "\n\n" + note
+					}
+					continue
+				}
+			}
+			f.Role, f.Round, f.At = r.role, r.n, e.d.now()
+			rr.Findings = append(rr.Findings, f)
+			kept = append(kept, f)
 		}
 	})
 	if err != nil {
@@ -195,7 +222,7 @@ func (e *Engine) AnswerFinding(ctx context.Context, n int, text, by string) (str
 			return "", fmt.Errorf("ADJ_DECIDED_BY is unset; set it in the caller before filing an answer in adj")
 		}
 		var err error
-		message, err = fileDecision(ctx, e.d, e.wr, e.AdjRoot(), f.Key, f.Title, rec.Item, questionText(f.Ask), text, by)
+		message, _, err = fileDecision(ctx, e.d, e.wr, e.AdjRoot(), f.Key, f.Title, rec.Item, questionText(f.Ask), text, by)
 		if err != nil {
 			return "", err
 		}

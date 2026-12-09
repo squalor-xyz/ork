@@ -1,0 +1,39 @@
+{
+  "id": "S1003",
+  "title": "compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S937, project ork, item S937:\n\ncompute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file\n\nEvidence: brief said S898 is at docs/guide.md line 1613; Grep on the checkout found it at line 1617"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

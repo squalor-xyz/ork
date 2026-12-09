@@ -1,0 +1,39 @@
+{
+  "id": "S1219",
+  "title": "in the \"Proposed text cites a decided record\" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-235744-b8c25c88, project ork, item S1103:\n\nin the \"Proposed text cites a decided record\" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line\n\nEvidence: it flagged `statsserve.go:33`, where \"(S1101, *proposed*)\" refers to the dashboard slice, not to adj 927 cited earlier on the line"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/proposeddecided.go` (`proposedSentences`, `negatedProposed`; new `sliceMarkerGroup`, `withoutSliceMarkers`)\n- `internal/engine/proposeddecided_test.go` (`TestProposedCitedLines`)\n- `docs/design.md` (the S1381 sentence, the line that holds \"not or without. (S993): a cited name adj does not find is also left out\")\n- `landed-changed/S1219.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/proposeddecided_test.go`, `TestProposedCitedLines` gains these cases (all existing cases keep passing unchanged):\n\n- \"slice marker after a citation\": text \"it until S1103 (adj 927); ork dashboard (S1101, *proposed*) serves its pages.\" wants nothing. Fails now: the sentence says proposed and cites adj 927, so the line is kept with ids [927].\n- \"slice marker with a later proposed word\": text \"it until S1103 (adj 927); ork dashboard (S1101, *proposed*) is the proposed path.\" wants ids [927]. Passes now and must keep passing.\n- \"group without a slice id\": text \"adj 12 (*proposed*) here.\" wants ids [12]. Passes now and must keep passing.\n- \"slice marker with lower-case s is not a slice id\": text \"adj 12 (s1, *proposed*).\" wants ids [12]. Passes now and must keep passing."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see the first case fail.\n\n2. `internal/engine/proposeddecided.go`: add `sliceMarkerGroup`, a regexp for one parenthesized group with no parenthesis inside it, and `withoutSliceMarkers(text string) string` (S1219, *proposed*). It replaces with a space every parenthesized group (no nesting) that holds a slice id (`\\bS[0-9]+\\b`, upper-case S), holds the word proposed (`proposedWord`), and holds neither the word adj nor the word decision (case-insensitive, whole words). Such a group is a marker that says the slice it names is proposed, not the record cited elsewhere in the sentence. A group that also cites a record, such as \"(*proposed*, S733, adj 752)\", is kept.\n\n3. In `proposedSentences`, `keep` tests `proposedWord` on `negatedProposed.ReplaceAllString(withoutCitedKeys(withoutSliceMarkers(sentence)), \"\")`. The sentence kept (and so the citations `proposedCitedLines` reads from it) is unchanged. Update the comment above `proposedSentences` with S1219.\n\n4. `docs/design.md`: in the S1381 sentence, change \"and a proposed word right after no, not or without.\" in place to \"and a proposed word right after no, not or without; since S1219 (*proposed*) also a parenthesized marker that names a slice and says proposed but cites no record, such as (S1101, *proposed*).\" Rewrap that paragraph's lines as needed; do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n5. Changelog: `slicer changelog add S1219 --text 'The Proposed text cites a decided record check no longer flags a sentence whose only proposed marker is a slice marker such as (S1101, *proposed*) that cites no record.'`\n\nNot in this slice: nested parentheses; a marker that names a slice outside parentheses (\"S1101 is proposed\")."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A sentence whose only proposed word sits in a parenthesized group that names a slice id and cites no adj record is not flagged by the Proposed text cites a decided record check, even when the sentence cites a decided record elsewhere.\n- A group that names a slice and also cites a record, a group with no slice id, and a proposed word outside any group are flagged as before.\n- Every existing `TestProposedCitedLines` case passes unchanged.\n- docs/design.md states the S1219 rule in the S1381 sentence.\n\nCommands:\n- `go test -count=1 -run 'TestProposedCitedLines|TestProposedDecided' ./internal/engine` exits 0.\n- `rg -n S1219 docs/design.md internal/engine/proposeddecided.go` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1219: skip a slice's own proposed marker in the Proposed text check\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

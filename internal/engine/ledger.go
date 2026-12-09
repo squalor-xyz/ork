@@ -135,19 +135,32 @@ func nextEntry(entries []runrec.LineupEntry, current int, class ExitClass) int {
 	return next
 }
 
+// nextCloudEntry is the row a gate-FAIL escalation moves to: the first row after
+// current whose vendor is not local, or len(entries) when none is left (S1530,
+// adj 1059).
+func nextCloudEntry(entries []runrec.LineupEntry, current int) int {
+	next := current + 1
+	for next < len(entries) && IsLocalVendor(entries[next].Vendor) {
+		next++
+	}
+	return next
+}
+
 func (e *Engine) stepFail(ctx context.Context, rec runrec.Record, id string, class ExitClass, reason string, runErr error) {
 	if id == "" || rec.RelayRun == "" {
 		return
 	}
 	s := slicercli.StepSpec{Step: id, Phase: "fail"}
-	if rec.Contract >= 10 {
-		if reason == "" {
-			reason = string(class)
-		}
-		if runErr != nil {
-			reason += ": " + runErr.Error()
-		}
-		s.Reason = strings.Join(strings.Fields(reason), " ")
-	}
+	s.Reason = failReason(class, reason, runErr)
 	e.d.Slicer.RelayStep(ctx, e.wr, rec.Worktree, rec.RelayRun, s)
+}
+
+func failReason(class ExitClass, reason string, runErr error) string {
+	if reason == "" {
+		reason = string(class)
+	}
+	if runErr != nil {
+		reason += ": " + runErr.Error()
+	}
+	return strings.Join(strings.Fields(reason), " ")
 }

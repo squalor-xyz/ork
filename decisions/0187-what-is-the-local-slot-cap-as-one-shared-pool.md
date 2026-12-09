@@ -2,7 +2,7 @@
 {
   "id": 187,
   "title": "What is the local slot cap, as one shared pool?",
-  "status": "decided",
+  "status": "superseded",
   "key": "roles.local-model.cap-v2",
   "asked_by": "claude",
   "decided_by": "Jon",
@@ -30,6 +30,7 @@
   "supersedes": [
     182
   ],
+  "superseded_by": 1008,
   "refs": [
     "S301",
     "adj:182",
@@ -48,6 +49,11 @@
       "date": "2026-11-07",
       "event": "supersede",
       "note": "supersedes 182"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "supersede",
+      "note": "by 1008"
     }
   ]
 }

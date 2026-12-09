@@ -27,6 +27,11 @@ const (
 func (m *Model) View() tea.View {
 	v := tea.NewView(m.screen())
 	v.AltScreen = true
+	if m.mouse {
+		// Clicks reach the TUI only while the owner turns capture on with M; the
+		// terminal's own text selection works the rest of the time (adj 129).
+		v.MouseMode = tea.MouseModeCellMotion
+	}
 	return v
 }
 
@@ -62,7 +67,7 @@ func (m *Model) termSize() (w, h, sideW int) {
 }
 
 // screen is exactly height lines, none wider than width: sidebar, view bar,
-// active view, hint line and status line, as in docs/dashboard.md. The body
+// active view, hint line and status line, as in docs/tui.md. The body
 // is laid out in h rows, the terminal's less the hint line.
 func (m *Model) screen() string {
 	w, h, sideW := m.layoutSize()
@@ -72,14 +77,18 @@ func (m *Model) screen() string {
 	var body, detail, footer []string
 	bodyH, start := max(h-4, 1), 0
 	m.drawn = drawnRows{sel: -1}
-	var rowStarts []int // the body line each row starts on, for the page keys
+	m.hits = mouseHits{sideW: sideW}
+	var rowStarts, rowEnds []int // the body line each row starts and ends on, for the page keys and clicks
 	selectedLine, selExtra := -1, 0
+	scrolls, scrollTop := false, 0 // the launch confirm's window top (S449)
 	overviewBody := false
 	collapse := false // a render on show takes the whole body (S121, *proposed*)
 	if m.showHelp {
 		body = m.helpLines(mainW, bodyH)
 	} else if m.removing.name != "" {
 		body = m.projectRemovalBody(mainW)
+	} else if m.settings != nil {
+		body = m.settingsBody(mainW, bodyH)
 	} else if m.welcome.editing || m.welcome.pending || m.welcome.confirm != "" || (m.registeredProjectCount() == 0 && m.pane == nil && m.active < 0) {
 		if m.welcome.scan != nil {
 			body = m.scanBody(mainW, bodyH)
@@ -124,7 +133,7 @@ func (m *Model) screen() string {
 		}
 		if m.confirm != nil {
 			status = m.confirm.promptWidth(max(mainW-len(indent), 1))
-			if m.confirm.verb == "launch" {
+			if m.confirm.verb == "launch" || m.confirm.noCheck() {
 				if m.confirm.lineup != nil || m.confirm.budgets != nil {
 					status += "  " + th.Dim.Render("lineup edited")
 				}
@@ -173,6 +182,9 @@ func (m *Model) screen() string {
 		if m.matrixEdit != nil {
 			status = m.matrixEditView(max(mainW-len(indent)-2, 1))
 		}
+		if m.specDraft != nil {
+			status = m.specDraftView(max(mainW-len(indent)-2, 1))
+		}
 		if m.view == questionsView && m.pane != nil {
 			detail = m.paneLines(mainW, max(h-6, 1), status)
 		} else if status != "" {
@@ -183,13 +195,14 @@ func (m *Model) screen() string {
 		}
 		body = rv.body
 		selectedLine = rv.sel
-		rowStarts = rv.rows
+		scrolls, scrollTop = rv.scrolls, rv.scrollTop
+		rowStarts, rowEnds = rv.rows, rv.ends
 	} else {
 		// Detail shares the height with its rule, the body and screen chrome.
 		overviewBody = true
 		ov := m.overview(mainW)
 		body, detail = ov.body, ov.detail
-		rowStarts = ov.rows
+		rowStarts, rowEnds = ov.rows, ov.ends
 		status := m.actionStatus
 		if m.confirm != nil {
 			status = m.confirm.promptWidth(max(mainW-len(indent), 1))
@@ -221,9 +234,9 @@ func (m *Model) screen() string {
 			// the pane give way, so the pane leaves its row for the detail.
 			if collapse = m.renderOn() > 0 || m.reportOn() > 0; collapse {
 				detail = m.paneLines(mainW, max(h-4, 1), status)
-				rowStarts = nil
+				rowStarts, rowEnds = nil, nil
 			} else {
-				rowStarts = nil // the pane's lines move the rows below it
+				rowStarts, rowEnds = nil, nil // the pane's lines move the rows below it
 				// Four columns in, the pane sits inside its row (S106).
 				pane := m.paneLinesAs(max(mainW-len(indent), 1), paneHeight, status, true)
 				for i := range pane {
@@ -324,24 +337,53 @@ func (m *Model) screen() string {
 			}
 		}
 	}
+	cue := ""
+	if m.view == roadmapView && m.itemPane == nil && m.launch == nil {
+		items := m.roadmapItems()
+		if m.roadmapLift.cursor != clampCursor(m.roadmapCursor, len(items)) {
+			m.roadmapLift = struct{ cursor, lines int }{}
+		}
+		m.roadmapLift.lines = min(m.roadmapLift.lines, start)
+		start -= m.roadmapLift.lines
+		if m.roadmapLift.lines > 0 && len(items) > 0 {
+			cue = "cursor: " + items[clampCursor(m.roadmapCursor, len(items))].ID
+		}
+	}
+	if m.showHelp {
+		cue = ""
+		start = min(max(m.helpOffset, 0), windowStart(len(body)-1, len(body), bodyH))
+	}
+	if scrolls && m.launch != nil && bodyH > 0 {
+		// The confirm's window starts at its own line, so each up or down moves
+		// the view by a line; the last window ends flush with the body.
+		last := windowStart(len(body)-1, len(body), bodyH)
+		start = min(max(scrollTop, 0), last)
+		m.launch.confirmLine, m.launch.confirmMax = start, last
+	}
 	if bodyH > 0 {
 		hi, _, _ := span(len(body), start, bodyH)
-		m.drawn = drawnRows{lo: start, hi: hi, sel: rowLine, rows: rowStarts}
-		body = window(body, start, bodyH, th)
+		m.drawn = drawnRows{lo: start, hi: hi, sel: rowLine, rows: rowStarts, total: len(body), n: bodyH}
+		m.recordRowHits(rowStarts, rowEnds, start, hi, len(body), bodyH)
+		body = window(body, start, bodyH, th, cue)
 	}
 	_, horizontal := th.rules(m.cfg.ASCII)
 	rule := th.Dim.Render(strings.Repeat(horizontal, mainW))
-	bar := m.viewBar()
+	bar, tabs := m.viewBarTabs(true)
+	trimmed := 0
 	if lipgloss.Width(bar) > mainW && strings.HasPrefix(bar, " ") {
 		bar = bar[1:] // the longer first tab still fits an 80 column screen
+		trimmed = 1
 	}
 	if lipgloss.Width(bar) > mainW {
 		// The Questions count is the first thing to go: the tab names matter more.
-		bar = m.viewBarCount(false)
+		bar, tabs = m.viewBarTabs(false)
+		trimmed = 0
 		if lipgloss.Width(bar) > mainW && strings.HasPrefix(bar, " ") {
 			bar = bar[1:]
+			trimmed = 1
 		}
 	}
+	m.recordTabHits(tabs, sideW-trimmed, sideW+mainW)
 	main := []string{bar, rule}
 	main = append(main, body...)
 	main = append(main, footer...)
@@ -369,7 +411,63 @@ func (m *Model) screen() string {
 // hi, and the body line of the row under the cursor (-1 when none is drawn).
 type drawnRows struct {
 	lo, hi, sel int
+	total, n    int   // body's total line count and window height, including markers
 	rows        []int // the body line each row starts on; nil when the screen has no row list
+}
+
+// mouseHits is where the last screen drew what a left click picks (S66): the
+// view tabs on screen row 0, the sidebar entries, and the rows of the list.
+// A hit is a range of screen rows or columns, so a click lands on what is drawn.
+type mouseHits struct {
+	sideW    int       // the sidebar's width: a click left of it is the sidebar's
+	tabs     []tabHit  // a view tab, by screen columns
+	side     []sideHit // a sidebar entry, by screen row
+	rows     []rowHit  // a list row, by screen rows
+	rowCount int       // the rows the screen lists, drawn or not; a click needs the cursor's list to agree
+}
+
+// tabHit is a view tab: the screen columns x0 up to x1.
+type tabHit struct{ view, x0, x1 int }
+
+// sideHit is a sidebar entry (a registry index, runningEntry or needsEntry) and its screen row.
+type sideHit struct{ y, entry int }
+
+// rowHit is a list row, the cursor row at index row, on the screen rows y0 to y1 (both included).
+type rowHit struct{ y0, y1, row int }
+
+// recordTabHits keeps the tabs at their screen columns: origin is the column
+// the bar's first column is drawn at, and limit the first column past the bar.
+func (m *Model) recordTabHits(tabs []tabHit, origin, limit int) {
+	for _, t := range tabs {
+		t.x0, t.x1 = origin+t.x0, min(origin+t.x1, limit)
+		if t.x0 < t.x1 {
+			m.hits.tabs = append(m.hits.tabs, t)
+		}
+	}
+}
+
+// recordRowHits keeps the screen rows each list row is drawn on. starts and
+// ends are the body lines a row begins and ends on (a row with no end is one
+// line); the window shows body lines from to up to hi, below the two rows of
+// the bar and its rule and under a "lines above" marker when it has one. It is
+// the same window the screen draws (total lines, n of them in the window), so a
+// click lands on the drawn row (S151).
+func (m *Model) recordRowHits(starts, ends []int, lo, hi, total, n int) {
+	m.hits.rowCount = len(starts)
+	top := 2 - lo // the screen row of body line 0, were the window to reach it
+	if _, above, _ := span(total, lo, n); above {
+		top++ // the marker takes the window's first screen row
+	}
+	for i, s := range starts {
+		e := s
+		if i < len(ends) {
+			e = max(ends[i], s)
+		}
+		s, e = max(s, lo), min(e, hi-1)
+		if s <= e {
+			m.hits.rows = append(m.hits.rows, rowHit{y0: top + s, y1: top + e, row: i})
+		}
+	}
 }
 
 func (m *Model) sidebar(w, h int) []string {
@@ -443,8 +541,33 @@ func (m *Model) sidebar(w, h int) []string {
 				marker = "~"
 			}
 		}
-		label = clip(label, max(w-4-lipgloss.Width(badge), 1))
-		label += strings.Repeat(" ", max(w-4-lipgloss.Width(label)-lipgloss.Width(badge), 0)) + badge + marker
+		// A project with its bell off (adj 702, ui.muted-bell-cue) ends its row
+		// with a dim m, so its label gives up one column.
+		muted := idx >= 0 && !m.projects[idx].reg.BellOn()
+		room := w - 4
+		if muted {
+			room--
+		}
+		// The name gives way first. With 3 or more columns for it, or when it
+		// fits, it ends in "..." as clip does; with fewer it is cut with no
+		// ellipsis, and the badge is cut from the right only when it alone is
+		// wider than the room (S688, adj 733). So the marker and the m cue
+		// keep their columns at every width.
+		avail := room - lipgloss.Width(badge)
+		if avail >= 3 || lipgloss.Width(label) <= avail {
+			label = clip(label, max(avail, 1))
+		} else {
+			label = cutWidth(label, max(avail, 0))
+			badge = cutWidth(badge, room)
+		}
+		label += strings.Repeat(" ", max(room-lipgloss.Width(label)-lipgloss.Width(badge), 0)) + badge + marker
+		if muted {
+			cue := "m"
+			if idx != m.active && !dim {
+				cue = m.cfg.Theme.Dim.Render(cue)
+			}
+			label += cue
+		}
 		// A number takes the selection arrow's place on a project row, and 0
 		// on Needs you; the selected row shows the number, then the arrow
 		// (1>ork). A dim row is dimmed whole, so its number is not styled
@@ -477,6 +600,9 @@ func (m *Model) sidebar(w, h int) []string {
 		case dim:
 			label = m.cfg.Theme.Dim.Render(label)
 		}
+		if w > 0 {
+			m.hits.side = append(m.hits.side, sideHit{y: len(lines), entry: idx})
+		}
 		lines = append(lines, label)
 	}
 	hidden := start + len(nav) - end
@@ -496,6 +622,15 @@ func (m *Model) sidebar(w, h int) []string {
 		lines[i] = l + strings.Repeat(" ", max(w-lipgloss.Width(l)-1, 0)) + vertical
 	}
 	return lines
+}
+
+// cutWidth cuts s from the right to at most n display columns, with no ellipsis.
+func cutWidth(s string, n int) string {
+	r := []rune(s)
+	for len(r) > 0 && lipgloss.Width(string(r)) > n {
+		r = r[:len(r)-1]
+	}
+	return string(r)
 }
 
 // views is the view bar, in order (ui.view-list). A view that is not built yet is
@@ -525,11 +660,16 @@ func (m *Model) viewShown(i int) bool { return views[i].built && !m.viewHidden(i
 // viewBar lists the views. The active view uses ViewActive. A view that is not
 // built yet is drawn dim with the separators before it; a built view that is not
 // active is plain. A view the entry hides is not drawn at all.
-func (m *Model) viewBar() string { return m.viewBarCount(true) }
+func (m *Model) viewBar() string {
+	bar, _ := m.viewBarTabs(true)
+	return bar
+}
 
-// viewBarCount is viewBar with or without the Questions count (S149).
-func (m *Model) viewBarCount(count bool) string {
+// viewBarTabs is the bar with or without the Questions count (S149), and the
+// columns each drawn tab takes in it, for the clicks of S66.
+func (m *Model) viewBarTabs(count bool) (string, []tabHit) {
 	th := m.cfg.Theme
+	var tabs []tabHit
 	var b strings.Builder
 	var idle string // separators and unbuilt names not yet drawn, drawn as one dim run
 	flush := func() {
@@ -564,16 +704,20 @@ func (m *Model) viewBarCount(count bool) string {
 			idle += v.name + tail
 		case i == m.view:
 			flush()
+			start := lipgloss.Width(b.String())
 			b.WriteString(th.ViewActive.Render(v.name) + tail)
+			tabs = append(tabs, tabHit{view: i, x0: start, x1: lipgloss.Width(b.String())})
 		case v.built:
 			flush()
+			start := lipgloss.Width(b.String())
 			b.WriteString(v.name + tail)
+			tabs = append(tabs, tabHit{view: i, x0: start, x1: lipgloss.Width(b.String())})
 		default:
 			idle += v.name + tail
 		}
 	}
 	flush()
-	return b.String()
+	return b.String(), tabs
 }
 
 // statusLine shows the project count, the last refresh and the number of
@@ -589,6 +733,11 @@ func (m *Model) statusLine(w int) string {
 		refreshed = m.lastRefresh.Format("15:04:05")
 	}
 	fields := []string{fmt.Sprintf("%d %s", count, noun)}
+	if m.mouse {
+		// Right after the count, so a narrow line drops the refresh time first and
+		// the cue that text selection is off stays (S66).
+		fields = append(fields, "mouse on")
+	}
 	if count > 0 {
 		fields = append(fields, "refreshed "+refreshed)
 	}
@@ -604,6 +753,8 @@ func (m *Model) statusLine(w int) string {
 		status.RolesRunning = status.RolesRunning || project.snap.RolesRunning
 		status.Projects = append(status.Projects, daemon.ProjectStatus{
 			SelfHost: project.snap.SelfHost, BehindMain: project.snap.BehindMain,
+			BuildCommand: project.snap.Project.BuildCommand,
+			Rebuild:      project.snap.Rebuild,
 		})
 	}
 	notices := 0 // the daemon notice, which stays first
@@ -611,16 +762,28 @@ func (m *Model) statusLine(w int) string {
 	if daemonBuild == "" {
 		daemonBuild = m.cfg.DaemonBuild
 	}
-	if notice := daemon.BehindWarning(status); notice != "" {
+	if notice := daemon.RebuildNotice(status); notice != "" {
+		// The daemon is draining for its own rebuild, or the rebuild failed (S431).
+		// It says why runs wait, and it replaces the behind notice while it shows.
 		if lipgloss.Width(" "+notice) > w {
+			notice = strings.SplitN(notice, ":", 2)[0]
+		}
+		fields = append([]string{m.cfg.Theme.Warn.Render(notice)}, fields...)
+		notices = 1
+	} else if notice := daemon.BehindWarning(status); notice != "" {
+		if lipgloss.Width(" "+notice) > w {
+			rebuild := strings.HasSuffix(notice, "--rebuild")
 			notice = "behind main: ork daemon restart"
+			if rebuild {
+				notice += " --rebuild"
+			}
 		}
 		fields = append([]string{m.cfg.Theme.Warn.Render(notice)}, fields...)
 		notices = 1
 	} else if (m.cfg.BuildID != "" || m.cfg.DaemonBuild != "") && daemon.StaleBuild(m.cfg.BuildID, daemonBuild) {
 		// Empty builds are the seam for runs with no daemon info (tests).
 		// The behind notice replaces the stale marker while it is shown.
-		fields = append([]string{m.cfg.Theme.Warn.Render("daemon build differs: ork daemon restart")}, fields...)
+		fields = append([]string{m.cfg.Theme.Warn.Render("restart daemon")}, fields...)
 		notices = 1
 	}
 	// A vendor that the daemon remembers as out comes next after the daemon
@@ -634,6 +797,22 @@ func (m *Model) statusLine(w int) string {
 	for len(fields) > 1 && lipgloss.Width(line) > w {
 		fields = fields[:len(fields)-1]
 		line = " " + strings.Join(fields, " | ")
+	}
+	// A drop that removed vendor fields leaves a "+N out" cue, so the owner knows
+	// that an out mark is hidden. It must fit: kept vendor fields give way to it
+	// and count in N (S322, adj 690).
+	if hidden := max(0, notices+len(out)-len(fields)); hidden > 0 {
+		kept := fields
+		for {
+			cue := m.cfg.Theme.Warn.Render(fmt.Sprintf("+%d out", hidden))
+			fields = append(slices.Clone(kept), cue)
+			line = " " + strings.Join(fields, " | ")
+			if lipgloss.Width(line) <= w || len(kept) <= max(notices, 1) {
+				break
+			}
+			kept = kept[:len(kept)-1]
+			hidden++
+		}
 	}
 	if m.sidebarHidden && m.cfg.Version != "" && lipgloss.Width(line)+1+lipgloss.Width(m.cfg.Version) <= w {
 		line += strings.Repeat(" ", w-lipgloss.Width(line)-lipgloss.Width(m.cfg.Version)) + m.cfg.Theme.Dim.Render(m.cfg.Version)
@@ -678,6 +857,11 @@ func (m *Model) hintLine(w int) string {
 			if h.Key == "" {
 				// A note with no key (a pane read-only) takes the screen's Dim style (S152).
 				hints = append(hints, m.cfg.Theme.Dim.Render(h.Desc))
+				continue
+			}
+			if h.Desc == "" {
+				// A key with no words (the narrowest scroll hint, S535).
+				hints = append(hints, h.Key)
 				continue
 			}
 			hints = append(hints, strings.TrimSpace(h.Key+" "+lipgloss.NewStyle().Faint(true).Render(h.Desc)))
@@ -725,8 +909,8 @@ func (m *Model) hintLine(w int) string {
 	return clip(" "+line, w)
 }
 
-// packHints joins keys with "; " into lines of at most w columns, as many to a
-// line as fit. A line breaks only between keys, so no key splits from its words.
+// packHints joins as many keys with "; " as fit on each line. An individual
+// hint may exceed w; helpLines wraps it without losing any words.
 func packHints(hints []string, w int) []string {
 	var lines []string
 	line := ""
@@ -737,27 +921,70 @@ func packHints(hints []string, w int) []string {
 		case lipgloss.Width(line)+2+lipgloss.Width(h) <= w:
 			line += "; " + h
 		default:
-			lines = append(lines, clip(line, w))
+			lines = append(lines, line)
 			line = h
 		}
 	}
 	if line != "" {
-		lines = append(lines, clip(line, w))
+		lines = append(lines, line)
 	}
 	return lines
+}
+
+// wrapHelpLine keeps hints together before falling back to word wrapping an
+// oversized hint. Continuations hang two spaces; prose notes wrap as sentences.
+func wrapHelpLine(line string, w int) []string {
+	w = max(w, 1)
+	hang := strings.Repeat(" ", min(2, w-1))
+	hints := []string{line}
+	if !strings.HasPrefix(line, "Waves:") && !strings.HasPrefix(line, "Decisions:") {
+		hints = strings.Split(line, "; ")
+		for i := 0; i < len(hints)-1; i++ {
+			hints[i] += ";"
+		}
+	}
+	var out []string
+	prefix, current := "", ""
+	flush := func() {
+		out = append(out, prefix+current)
+		prefix, current = hang, ""
+	}
+	for _, hint := range hints {
+		room := w - len(prefix)
+		if current != "" {
+			if lipgloss.Width(current)+1+lipgloss.Width(hint) <= room {
+				current += " " + hint
+				continue
+			}
+			flush()
+			room = w - len(prefix)
+		}
+		for lipgloss.Width(hint) > room {
+			part := wrapText(hint, room)[0]
+			current = part
+			flush()
+			hint = strings.TrimLeft(strings.TrimPrefix(hint, part), " ")
+			room = w - len(prefix)
+		}
+		current = hint
+	}
+	flush()
+	return out
 }
 
 // helpLines is the key list shown in place of the Overview.
 func (m *Model) helpLines(w, bodyH int) []string {
 	th := m.cfg.Theme
+	group, expand, all := m.keys.NextGroup.Help(), m.keys.Expand.Help(), m.keys.ExpandAll.Help()
+	expandAllWithGroup := m.view != roadmapView &&
+		lipgloss.Width(group.Key+" "+group.Desc+"; "+all.Key+" "+all.Desc) <= w &&
+		lipgloss.Width(expand.Key+" "+expand.Desc+"; "+all.Key+" "+all.Desc) > w
 	lines := []string{th.Heading.Render("Keys")}
 	if m.view == wavesView {
-		// The saved-wave keys ride on the end of this sentence: at 72 columns they
-		// fill its second line, so the help keeps the line count it had (S216).
-		lines = append(lines, wrapText("Waves: A shows all waves. A again shows first 3. <S65: shares files with S65, an earlier item. w saves the ticked items; L lists saved waves.", max(w, 1))...)
+		lines = append(lines, "Waves: A shows all waves. A again shows first 3. <S65: shares files with S65, an earlier item. w saves the ticked items; L lists saved waves.")
 	}
 	if m.view == decisionsView {
-		lines = append(lines, wrapText("Decisions: left/right switch tabs; [ and ] switch projects or entries.", max(w, 1))...)
+		lines = append(lines, "Decisions: left/right switch tabs; [ and ] switch projects or entries.")
 	}
 	var actionHints []string
 	refresh, filter := "", ""
@@ -777,12 +1004,12 @@ func (m *Model) helpLines(w, bodyH int) []string {
 			}
 			if h == m.keys.PrevView.Help() {
 				next := m.keys.NextView.Help()
-				lines = append(lines, clip(next.Key+" "+next.Desc+"; "+h.Key+" "+h.Desc, w))
+				lines = append(lines, next.Key+" "+next.Desc+"; "+h.Key+" "+h.Desc)
 				continue
 			}
 			if h == m.keys.Next.Help() {
 				p := m.keys.Prev.Help()
-				lines = append(lines, clip(h.Key+" "+h.Desc+"; "+p.Key+" "+p.Desc, w))
+				lines = append(lines, h.Key+" "+h.Desc+"; "+p.Key+" "+p.Desc)
 				continue
 			}
 			if h == m.keys.Prev.Help() {
@@ -790,7 +1017,7 @@ func (m *Model) helpLines(w, bodyH int) []string {
 			}
 			// ctrl+u clears a field: it shares the scroll keys' line (S152).
 			if h == m.keys.ScrollDown.Help() {
-				lines = append(lines, clip(h.Key+" "+h.Desc+"; ctrl+u clears a field", w))
+				lines = append(lines, h.Key+" "+h.Desc+"; ctrl+u clears a field")
 				continue
 			}
 			// Refresh shares the quit line, and the filter and sidebar keys one
@@ -802,27 +1029,36 @@ func (m *Model) helpLines(w, bodyH int) []string {
 				continue
 			}
 			if h == m.keys.Add.Help() {
-				r := m.keys.Remove.Help()
-				lines = append(lines, clip(h.Key+" "+h.Desc+"; "+r.Key+" "+r.Desc, w))
+				r, mouse := m.keys.Remove.Help(), m.keys.Mouse.Help()
+				// M shares the project-edit line, so the help keeps its length (S66).
+				lines = append(lines, h.Key+" "+h.Desc+"; "+r.Key+" "+r.Desc+"; "+mouse.Key+" "+mouse.Desc)
 				continue
 			}
-			if h == m.keys.Remove.Help() || h == m.keys.ExpandAll.Help() || h == m.keys.Tick.Help() {
+			if h == m.keys.Remove.Help() || h == m.keys.Mouse.Help() || h == m.keys.ExpandAll.Help() || h == m.keys.Tick.Help() {
+				continue
+			}
+			// S shares the refresh and quit line, so the help keeps its length (S251).
+			if h == m.keys.Settings.Help() {
 				continue
 			}
 			// The two Waves keys share a line, which pays for the expand keys' (S164).
 			if h == m.keys.EditLineup.Help() {
 				if m.view == roadmapView {
-					lines = append(lines, clip(h.Key+" "+h.Desc, w))
+					lines = append(lines, h.Key+" "+h.Desc)
 					continue
 				}
 				tick := m.keys.Tick.Help()
-				lines = append(lines, clip(tick.Key+" "+tick.Desc+"; "+h.Key+" "+h.Desc, w))
+				lines = append(lines, tick.Key+" "+tick.Desc+"; "+h.Key+" "+h.Desc)
 				continue
 			}
-			// The two expand keys share a line (S164).
-			if h == m.keys.Expand.Help() {
+			if h == m.keys.NextGroup.Help() && expandAllWithGroup {
+				// The expand-all hint fits beside the group keys at 100x30.
 				all := m.keys.ExpandAll.Help()
-				lines = append(lines, clip(h.Key+" "+h.Desc+"; "+all.Key+" "+all.Desc, w))
+				lines = append(lines, h.Key+" "+h.Desc+"; "+all.Key+" "+all.Desc)
+				continue
+			}
+			if h == m.keys.Expand.Help() && !expandAllWithGroup {
+				lines = append(lines, h.Key+" "+h.Desc+"; "+all.Key+" "+all.Desc)
 				continue
 			}
 			if h == m.keys.Filter.Help() {
@@ -830,7 +1066,7 @@ func (m *Model) helpLines(w, bodyH int) []string {
 				continue
 			}
 			if h == m.keys.Sidebar.Help() {
-				lines = append(lines, clip(filter+h.Key+" "+h.Desc, w))
+				lines = append(lines, filter+h.Key+" "+h.Desc)
 				filter = ""
 				continue
 			}
@@ -841,7 +1077,8 @@ func (m *Model) helpLines(w, bodyH int) []string {
 			}
 			if h == m.keys.Help.Help() {
 				q := m.keys.Quit.Help()
-				lines = append(lines, clip(refresh+q.Key+" "+q.Desc+"; "+h.Key+" "+h.Desc, w))
+				s := m.keys.Settings.Help()
+				lines = append(lines, refresh+q.Key+" "+q.Desc+"; "+h.Key+" "+h.Desc+"; "+s.Key+" settings")
 				continue
 			}
 			if h.Key == m.keys.AllProjects.Help().Key && m.view != decisionsView {
@@ -854,30 +1091,22 @@ func (m *Model) helpLines(w, bodyH int) []string {
 			}
 			if h == m.keys.Launch.Help() && m.view == roadmapView {
 				text := "l launch a ready slice (Roadmap)"
-				slicerTui := m.itemPane == nil && m.active >= 0 && m.projects[m.active].loaded && !m.projects[m.active].snap.Unavailable && !m.projects[m.active].setup()
+				slicerTui := m.itemPane == nil && m.slicerTuiProjectReady()
 				if m.itemPane == nil {
 					text += "; m matrix"
 				}
 				if !m.matrixPaneOpen() {
 					text += "; N note; n new slice"
 				}
-				// At 100x30 there is room for a separate line. At 80x24
-				// keep the keys together so help's way out stays visible.
-				// The 25 body rows need 29 layout rows plus the hint row:
-				// a terminal height of 30 or more.
+				// Keep the compact grouping on short terminals. Full labels
+				// wrap and the help scrolls when the body does not fit.
 				separate := slicerTui && bodyH >= 25
 				if slicerTui && !separate {
 					text += "; O slicer tui"
 				}
-				if lipgloss.Width(text) > w {
-					text = strings.Replace(text, "l launch a ready slice (Roadmap)", "l launch ready slice", 1)
-				}
-				if lipgloss.Width(text) > w && slicerTui {
-					text = strings.Replace(text, "l launch ready slice", "l launch", 1)
-				}
-				lines = append(lines, clip(text, w))
+				lines = append(lines, text)
 				if m.matrixPaneOpen() {
-					lines = append(lines, clip("e/n/d/m/r edit, add, remove, move a matrix row; edit a rule", w))
+					lines = append(lines, "e/n/d/m/r edit, add, remove, move a matrix row; edit a rule")
 				}
 				editHelp := "P park/unpark; J/K move item down/up"
 				if separate {
@@ -885,9 +1114,9 @@ func (m *Model) helpLines(w, bodyH int) []string {
 					if m.itemPane == nil {
 						text += "; " + editHelp
 					}
-					lines = append(lines, clip(text, w))
+					lines = append(lines, text)
 				} else if m.itemPane == nil {
-					lines = append(lines, clip(editHelp, w))
+					lines = append(lines, editHelp)
 				}
 				continue
 			}
@@ -905,42 +1134,53 @@ func (m *Model) helpLines(w, bodyH int) []string {
 			}
 			if h == m.keys.Answer.Help() && len(actionHints) > 0 {
 				if w < 24 {
-					lines = append(lines, clip(strings.Join(actionHints, "; "), w)) // too narrow to pack
+					lines = append(lines, strings.Join(actionHints, "; ")) // too narrow to pack
 				} else {
 					lines = append(lines, packHints(actionHints, w)...)
 				}
-				lines = append(lines, clip("o answer owner finding; p report (run pane)", w))
+				ownerKeys := "o answer owner finding; p report (run pane)"
+				if m.view == 0 {
+					// A approves the runs of one wave in start order (S222, *proposed*);
+					// on the other views it is all projects or all waves.
+					ownerKeys += "; A approve wave"
+				}
+				lines = append(lines, ownerKeys)
 			}
 			if m.relayAnswerable() {
 				if h == m.keys.PickOption.Help() {
-					lines = append(lines, clip(fmt.Sprintf("1-%d pick a ledger option; y answers after confirmation", min(len(m.externalQuestion().Options), 4)), w))
+					lines = append(lines, fmt.Sprintf("1-%d pick a ledger option; y answers after confirmation", min(len(m.externalQuestion().Options), 4)))
 					continue
 				}
 				if h == m.keys.FreeAnswer.Help() {
-					lines = append(lines, clip("t type a free ledger answer; enter reviews", w))
+					lines = append(lines, "t type a free ledger answer; enter reviews")
 					continue
 				}
 			}
 			if m.decisionPane != nil && m.decisionAnswerable() {
 				if h == m.keys.PickOption.Help() {
 					if n := min(len(m.decisionPane.record.Options), 4); n > 0 {
-						lines = append(lines, clip(fmt.Sprintf("1-%d pick an adj option; y decides after confirmation", n), w))
+						lines = append(lines, fmt.Sprintf("1-%d pick an adj option; y decides after confirmation", n))
 					}
 					continue
 				}
 				if h == m.keys.FreeAnswer.Help() {
-					lines = append(lines, clip("t type a free adj answer; enter reviews", w))
+					lines = append(lines, "t type a free adj answer; enter reviews")
 					continue
 				}
 			}
-			lines = append(lines, clip(h.Key+" "+h.Desc, w))
+			lines = append(lines, h.Key+" "+h.Desc)
 		}
 	}
 	available := "Overview, Questions, Waves, Roadmap and Decisions are available."
 	if m.active == runningEntry {
 		available = "Running has Overview and Questions only."
 	}
-	lines = append(lines, "", clip(available, w))
+	lines = append(lines, "", available)
+	var wrapped []string
+	for _, line := range lines {
+		wrapped = append(wrapped, wrapHelpLine(line, w)...)
+	}
+	lines = wrapped
 	mark := brand.Mark(!th.Mono, m.cfg.ASCII)
 	if w >= 12 && bodyH >= len(lines)+len(mark)+1 {
 		lines = append(append(mark, ""), lines...)
@@ -982,7 +1222,7 @@ func windowStart(sel, total, n int) int {
 
 // window is n lines of body from start. Lines hidden above or below are said
 // so on a marker line, and the window is padded to n lines.
-func window(lines []string, start, n int, th Theme) []string {
+func window(lines []string, start, n int, th Theme, note string) []string {
 	n = max(n, 1)
 	start = min(max(start, 0), max(len(lines)-1, 0))
 	hi, above, below := span(len(lines), start, n)
@@ -992,7 +1232,11 @@ func window(lines []string, start, n int, th Theme) []string {
 	}
 	out = append(out, lines[start:hi]...)
 	if below {
-		out = append(out, th.Dim.Render(fmt.Sprintf("%s+%d more lines", indent, len(lines)-hi)))
+		marker := fmt.Sprintf("%s+%d more lines", indent, len(lines)-hi)
+		if note != "" {
+			marker += ", " + note
+		}
+		out = append(out, th.Dim.Render(marker))
 	}
 	for len(out) < n {
 		out = append(out, "")

@@ -1,0 +1,39 @@
+{
+  "id": "S1337",
+  "title": "Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #981 was decided to file it:\n\nProposal: Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted\nRole: reviewer\nRun: ork-20261205-132748-ab804ab2\nProject: slicer-go\nItem: S21\nEvidence: ork listed next.go:148-150 as unreached, yet TestNextStart_ClaimsThePick fails at lifecycle_test.go:412 with next.go reverted"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

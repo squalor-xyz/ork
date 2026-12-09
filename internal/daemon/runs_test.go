@@ -3,6 +3,7 @@
 package daemon
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -29,6 +30,214 @@ import (
 )
 
 type roundRunner func(context.Context, engine.Request) (engine.Result, error)
+
+func TestPlanWhoseSpecCheckRowsTakeEveryReviewerRowIsRefused(t *testing.T) {
+	d, _, p := runDaemon(t, nil, clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet"}},{"role":"reviewer","row":{"id":"r16","agent":"Claude Code","model":"opus"}}]}`})
+	p.SpecCheckRows = []string{"r16"}
+	if err := registry.Save(d.registryPath(), &registry.File{Version: registry.Version, Projects: []registry.Project{p}}); err != nil {
+		t.Fatal(err)
+	}
+	_, err := d.planRun(context.Background(), RunParams{Project: "p", Item: "S1"})
+	var wire *ipc.Error
+	if !errors.As(err, &wire) {
+		t.Fatalf("plan error %T: %v, want ipc refusal", err, err)
+	}
+	if wire.Code != CodeRefused {
+		t.Errorf("code %q, want refused", wire.Code)
+	}
+	for _, want := range []string{"spec_check_rows", "r16", "ork projects set p --spec-check-rows"} {
+		if !strings.Contains(wire.Message, want) {
+			t.Errorf("refusal lacks %q: %s", want, wire.Message)
+		}
+	}
+}
+
+func TestAnswerWaitOnAQueuedResume(t *testing.T) {
+	for _, method := range []string{MethodRunAnswer, MethodRunRetry} {
+		t.Run(method, func(t *testing.T) {
+			w := newWaveRig(t, 0, 1)
+			pending := questionPause()
+			if method == MethodRunRetry {
+				pending = errorPause()
+			}
+			w.mkPaused(t, "s1", "S1", pending, nil)
+			if err := w.d.recoverRuns(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			w.start(t, "S2")
+			w.expectStart(t, "S2")
+			// Decode independently of the new Go field so the baseline compiles.
+			var action RunAction
+			if err := json.Unmarshal([]byte(`{"run":"s1","text":"use stdlib","wait_queued":true}`), &action); err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			out := make(chan callResult, 1)
+			go func() {
+				rep, err := w.d.ownerRunReply(ctx, method, action)
+				out <- callResult{rep: ownerReply{Record: rep.Record, Message: rep.Message}, err: err}
+			}()
+			waitFor(t, "stored resume", func() bool { return w.record(t, "s1").Resume != nil })
+			select {
+			case res := <-out:
+				t.Fatalf("reply before a slot freed: %+v %v", res.rep, res.err)
+			case <-time.After(100 * time.Millisecond):
+			}
+			w.free <- struct{}{}
+			w.expectStart(t, "S1")
+			select {
+			case res := <-out:
+				t.Fatalf("reply before resumed role rested: %+v %v", res.rep, res.err)
+			case <-time.After(100 * time.Millisecond):
+			}
+			w.free <- struct{}{}
+			res := waitReply(t, out, "queued resume")
+			if res.err != nil || res.rep.State != runrec.StateStopped || res.rep.Resume != nil {
+				t.Fatalf("rest reply: %+v %v", res.rep, res.err)
+			}
+		})
+	}
+}
+
+func TestStopDuringAnAnsweredRoundKeepsTheFilingNotice(t *testing.T) {
+	gate := &roleGate{started: make(chan struct{}, 8), release: make(chan struct{})}
+	d, _, id := adjAnswerRunGated(t, gate, `{"result":"not found"}`, false)
+	t.Cleanup(gate.open)
+	b, _ := json.Marshal(RunAction{Run: id, Text: "use stdlib", Adj: true, By: "owner"})
+	out := startCall(d, MethodRunAnswer, string(b))
+	select {
+	case <-gate.started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("answered round did not start")
+	}
+	stop := waitReply(t, stopAsync(d, id), "stop")
+	if stop.err != nil {
+		t.Fatal(stop.err)
+	}
+	res := waitReply(t, out, "answer")
+	want := "run " + id + " was stopped; answer filed in adj as #42"
+	if res.err != nil || res.rep.Message != want {
+		t.Fatalf("answer reply: message %q, err %v; want %q", res.rep.Message, res.err, want)
+	}
+}
+
+func TestQueuedWaitEndsWhenTheManagerCloses(t *testing.T) {
+	w := newWaveRig(t, 0, 1)
+	w.mkPaused(t, "s1", "S1", questionPause(), nil)
+	if err := w.d.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	w.start(t, "S2")
+	w.expectStart(t, "S2")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	out := make(chan error, 1)
+	go func() {
+		_, err := w.d.ownerRunReply(ctx, MethodRunAnswer, RunAction{Run: "s1", Text: "yes", WaitQueued: true})
+		out <- err
+	}()
+	waitFor(t, "stored resume", func() bool { return w.record(t, "s1").Resume != nil })
+	w.d.closeRuns()
+	select {
+	case err := <-out:
+		if err == nil || err.Error() != "run manager is closed" {
+			t.Fatalf("close reply: %v", err)
+		}
+	case <-time.After(200 * time.Millisecond):
+		t.Fatal("manager close left the queued waiter blocked")
+	}
+}
+
+func TestStopDuringAQueuedAnsweredRoundKeepsTheFilingNotice(t *testing.T) {
+	w := newWaveRigRoutes(t, 0, 1,
+		clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: `{"result":"not found"}`},
+		clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "42\n"},
+		clitest.Route{Tool: "adj", Args: []string{"decide"}, Prefix: true, Stdout: "42\n"})
+	w.d.runs.deps.Adj = adjcli.Client{Bin: w.fake.Bin("adj")}
+	pending := questionPause()
+	pending.Key = "storage.engine"
+	w.mkPaused(t, "s1", "S1", pending, nil)
+	if err := w.d.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	w.start(t, "S2")
+	w.expectStart(t, "S2")
+	out := startCall(w.d, MethodRunAnswer, `{"run":"s1","text":"use stdlib","adj":true,"by":"owner","wait_queued":true}`)
+	waitFor(t, "stored answer", func() bool { return w.record(t, "s1").Resume != nil })
+	w.free <- struct{}{}
+	w.expectStart(t, "S1")
+	if stop := waitReply(t, stopAsync(w.d, "s1"), "stop"); stop.err != nil {
+		t.Fatal(stop.err)
+	}
+	res := waitReply(t, out, "queued answer")
+	if res.err != nil || res.rep.Message != "run s1 was stopped; answer filed in adj as #42" {
+		t.Fatalf("queued answer reply: message %q, err %v", res.rep.Message, res.err)
+	}
+}
+
+func TestWaitingAnswerFilingOutlivesTheRequest(t *testing.T) {
+	d, store, id, _ := fullProjectRig(t)
+	started, open := gateAdj(t, d, store, id)
+	// Hold decide after ask succeeded: disconnecting must not leave an open key.
+	bin := d.runs.deps.Adj.Bin
+	dir := filepath.Dir(bin)
+	script := fmt.Sprintf("#!/bin/sh\nif [ \"$1\" = decide ]; then\n: > %q\nwhile [ ! -e %q ]; do sleep 0.01; done\nfi\nexec %q \"$@\"\n", filepath.Join(dir, "started"), filepath.Join(dir, "open"), lastFake.Bin("adj"))
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	out := make(chan callResult, 1)
+	go func() {
+		rep, err := d.ownerRunReply(ctx, MethodRunAnswer, RunAction{Run: id, Text: "use stdlib", Adj: true, By: "owner", NoWait: true})
+		out <- callResult{rep: ownerReply{Record: rep.Record, Message: rep.Message}, err: err}
+	}()
+	started()
+	cancel()
+	open()
+	res := waitReply(t, out, "filing")
+	if res.err != nil || !strings.Contains(res.rep.Message, "decided in adj as #42") {
+		t.Fatalf("filing after disconnect: %+v %v", res.rep, res.err)
+	}
+}
+
+func TestSetProjectReturnsAllowChanges(t *testing.T) {
+	d, _, p := runDaemon(t, nil)
+	p.Permissions = map[string]registry.Permission{"implementer": {Allow: []string{"B"}}}
+	if err := registry.Save(d.registryPath(), &registry.File{Version: registry.Version, Projects: []registry.Project{p}}); err != nil {
+		t.Fatal(err)
+	}
+	for _, dry := range []bool{true, false} {
+		t.Run(fmt.Sprint(dry), func(t *testing.T) {
+			b := request(t, d, MethodProjectsSet, fmt.Sprintf(`{"name":"p","allow_add":{"implementer":["A","B"]},"dry_run":%v}`, dry))
+			var got struct {
+				Project       registry.Project    `json:"project"`
+				Added         map[string][]string `json:"added"`
+				AlreadyListed map[string][]string `json:"already_listed"`
+			}
+			if err := json.Unmarshal(b, &got); err != nil {
+				t.Fatal(err)
+			}
+			if got.Project.Name != "p" {
+				t.Errorf("reply lacks project wrapper: %s", b)
+			}
+			if !reflect.DeepEqual(got.Added["implementer"], []string{"A"}) {
+				t.Errorf("added: %s", b)
+			}
+			if !reflect.DeepEqual(got.AlreadyListed["implementer"], []string{"B"}) {
+				t.Errorf("already listed: %s", b)
+			}
+			saved, err := os.ReadFile(d.registryPath())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(saved), `"added"`) || strings.Contains(string(saved), `"already_listed"`) {
+				t.Errorf("saved transient changes: %s", saved)
+			}
+		})
+	}
+}
 
 func (f roundRunner) Run(c context.Context, r engine.Request) (engine.Result, error) { return f(c, r) }
 
@@ -61,22 +270,38 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		clitest.Route{Tool: "slicer", Args: []string{"deps"}, Prefix: true, Stdout: `{"id":"S1"}`},
 		clitest.Route{Tool: "slicer", Args: []string{"plan-parallel", "--json", "--lean", "--root", p.Path}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "plan-parallel.json")},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-roles"}, Prefix: true, Stdout: `{"roles":[{"role":"implementer","row":{"agent":"Unknown","vendor":"Claude","model":"wrong"},"alternatives":[{"agent":"Claude Code","vendor":"Acme","model":"sonnet","reasoning":"high"},{"agent":"Codex","vendor":"OpenAI","model":"gpt","reasoning":"high"}]},{"role":"reviewer","row":{"agent":"Claude Code","vendor":"Claude","model":"opus","reasoning":"medium"}},{"role":"architect","row":null,"alternatives":[],"selected_by":"unmatched"}]}`},
-		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", p.Path}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v10.json")},
+		clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", p.Path}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")},
 		clitest.Route{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: `{"title":"Title","slice":{"sections":[{"heading":"Git","body":"One commit: \"S1: test\"."}]}}`},
+		// slicer has no check_command here, so the registry's stays in force (S246).
+		slicerCheckRoute(p.Path, ""),
 		clitest.Route{Tool: "slicer", Args: []string{"config"}, Prefix: true, Stdout: `{"value":"done"}`},
 		clitest.Route{Tool: "slicer", Args: []string{"check"}, Prefix: true, Stdout: `{"ok":true}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "begin"}, Prefix: true, Stdout: `{"run":{"id":"relay-1"}}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "step"}, Prefix: true, Stdout: `{"step":{"id":"1"}}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "end"}, Prefix: true, Stdout: `{}`},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "rev-parse", "--git-path", "info/exclude"}, Stdout: filepath.Join(root, "exclude")},
+		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(root, "gitdir") + "\n"},
 		clitest.Route{Tool: "git", Args: []string{"-C", filepath.Join(p.Path, ".worktrees", "S1"), "rev-parse", "HEAD"}, Stdout: "abc123\n"},
 		// The landing after an approval (S119) on a base branch that did not move.
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "S1", "main"}, Exit: 1},
 		clitest.Route{Tool: "slicer", Args: []string{"land"}, Prefix: true, Stdout: `{}`},
+		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-run-stats-empty.json")},
+		// The relay report reads the list when a run stops or lands (S978).
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "list-all.json")},
+		// and slicer's history, for the burndown (S1504).
+		clitest.Route{Tool: "slicer", Args: []string{"log", "--action", "status"}, Prefix: true, Stdout: "[]"},
+		// and the relay-run ledger, for the spec checks (S1506).
+		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--root", p.Path}, Stdout: `{"runs":[]}`},
 		clitest.Route{Tool: "git", Prefix: true},
 	}...)...)
 	lastFake = fake
+	// The main lock file lives in the git common directory. It is under root,
+	// not p.Path: a project path that exists makes projects set verify the check
+	// command on PATH (verifyNewCheck), which these tests do not want.
+	if err := os.MkdirAll(filepath.Join(root, "gitdir"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	deps := engine.Deps{Store: store, Slicer: slicercli.Client{Bin: fake.Bin("slicer")}, GitBin: fake.Bin("git"), Runner: runner,
 		Check: func(context.Context, string, string, time.Duration) (engine.CheckOutput, error) {
 			return engine.CheckOutput{OK: true}, nil
@@ -155,6 +380,131 @@ func TestRunPlanKeepsEveryRowWithAnAdapter(t *testing.T) {
 	runs, err := store.List()
 	if err != nil || len(runs) != 0 {
 		t.Fatalf("plan created run: %v %v", runs, err)
+	}
+}
+
+// slicerCheckRoute makes `slicer config check_command --json --root PATH`
+// answer with value (S246).
+func slicerCheckRoute(path, value string) clitest.Route {
+	return clitest.Route{Tool: "slicer", Args: []string{"config", "check_command", "--json", "--root", path}, Stdout: fmt.Sprintf(`{"key":"check_command","value":%q}`, value)}
+}
+
+const planParams = `{"project":"p","item":"S1","well_specified":true,"split":false}`
+
+func planOf(t *testing.T, d *Daemon) RunPlan {
+	t.Helper()
+	var plan RunPlan
+	if err := json.Unmarshal(request(t, d, "run.plan", planParams), &plan); err != nil {
+		t.Fatal(err)
+	}
+	return plan
+}
+
+func TestRunPlanPrefersSlicersCheckCommand(t *testing.T) {
+	root := t.TempDir()
+	d, _, p := runDaemonIn(t, root, nil, slicerCheckRoute(filepath.Join(root, "p"), "make test"))
+	plan, err := d.planRun(context.Background(), RunParams{Project: "p", Item: "S1", WellSpecified: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.CheckCommand != "make test" || plan.CheckSource != "slicer" {
+		t.Fatalf("plan check = %q from %q, want make test from slicer (registry has %q)", plan.CheckCommand, plan.CheckSource, p.CheckCommand)
+	}
+	if plan.project.CheckCommand != "go test ./..." {
+		t.Fatalf("plan.project must stay the raw registry entry: %q", plan.project.CheckCommand)
+	}
+	if got := plan.Permissions[engine.RoleImplementer].Allow; !slices.Contains(got, "Bash(make test*)") {
+		t.Fatalf("the implementer allowlist lacks the effective command: %v", got)
+	}
+}
+
+func TestRunPlanFallsBackToTheRegistryCheckCommand(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	plan := planOf(t, d)
+	if plan.CheckCommand != "go test ./..." || plan.CheckSource != "registry" {
+		t.Fatalf("slicer empty: plan check = %q from %q", plan.CheckCommand, plan.CheckSource)
+	}
+	request(t, d, "projects.set", `{"name":"p","check_command":""}`)
+	plan = planOf(t, d)
+	if plan.CheckCommand != "" || plan.CheckSource != "none" {
+		t.Fatalf("both empty: plan check = %q from %q", plan.CheckCommand, plan.CheckSource)
+	}
+}
+
+func TestRunPlanCheckCommandReadFailureKeepsTheRegistry(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, clitest.Route{Tool: "slicer", Args: []string{"config", "check_command", "--json", "--root", filepath.Join(root, "p")}, Stderr: "no config", Exit: 3})
+	plan := planOf(t, d)
+	if plan.CheckCommand != "go test ./..." || plan.CheckSource != "registry" {
+		t.Fatalf("failed read: plan check = %q from %q", plan.CheckCommand, plan.CheckSource)
+	}
+	if !strings.Contains(plan.Note, "slicer config check_command failed") {
+		t.Fatalf("the plan note does not name the failure: %q", plan.Note)
+	}
+}
+
+func TestRunStartPassesTheEffectiveCheckCommandToTheEngine(t *testing.T) {
+	root := t.TempDir()
+	d, store, _ := runDaemonIn(t, root, retryRunner, slicerCheckRoute(filepath.Join(root, "p"), "make test"))
+	var mu sync.Mutex
+	var checks []string
+	d.runs.deps.Check = func(_ context.Context, _, command string, _ time.Duration) (engine.CheckOutput, error) {
+		mu.Lock()
+		checks = append(checks, command)
+		mu.Unlock()
+		return engine.CheckOutput{OK: true}, nil
+	}
+	// The owner confirms the plan as shown: the start must not call it changed.
+	shown := request(t, d, "run.plan", planParams)
+	b := request(t, d, "run.start", `{"project":"p","item":"S1","well_specified":true,"split":false,"expected":`+string(shown)+`}`)
+	var rec runrec.Record
+	if err := json.Unmarshal(b, &rec); err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, store, rec.ID, runrec.StateAwaitingApproval)
+	waitIdle(t, d, rec.ID)
+	mu.Lock()
+	defer mu.Unlock()
+	if len(checks) == 0 {
+		t.Fatal("the engine ran no check")
+	}
+	for _, c := range checks {
+		if c != "make test" {
+			t.Fatalf("the engine ran %q, want make test: %v", c, checks)
+		}
+	}
+}
+
+func TestReloadedRunUsesTheEffectiveCheckCommand(t *testing.T) {
+	root := t.TempDir()
+	d, store, p := runDaemonIn(t, root, retryRunner, slicerCheckRoute(filepath.Join(root, "p"), "make test"))
+	lineup := map[string][]runrec.LineupEntry{}
+	for _, role := range []string{engine.RoleImplementer, engine.RoleReviewer, engine.RoleGate} {
+		lineup[role] = []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet"}}
+	}
+	if _, err := store.Create(runrec.Record{
+		ID: "r1", Project: p.Name, Item: "S1", Worktree: filepath.Join(p.Path, ".worktrees", "S1"),
+		State: runrec.StatePaused, Round: 1, Lineup: lineup,
+		Pending: &runrec.Pending{Kind: runrec.PendingError, State: runrec.StateChecks, Reason: "check failed"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var mu sync.Mutex
+	var checks []string
+	d.runs.deps.Check = func(_ context.Context, _, command string, _ time.Duration) (engine.CheckOutput, error) {
+		mu.Lock()
+		checks = append(checks, command)
+		mu.Unlock()
+		return engine.CheckOutput{OK: true}, nil
+	}
+	if err := d.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	request(t, d, "run.retry", `{"run":"r1"}`)
+	mu.Lock()
+	defer mu.Unlock()
+	if len(checks) == 0 || checks[0] != "make test" {
+		t.Fatalf("the reloaded run ran %v, want make test", checks)
 	}
 }
 
@@ -424,8 +774,10 @@ func TestLocalMarkStaysWithItsRow(t *testing.T) {
 	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
 	useModelLists(d, map[string][]string{"codex": codexModelNames})
 	_, err := d.handle(context.Background(), MethodRunPlan, json.RawMessage(`{"project":"p","item":"S1"}`))
-	if err == nil || !strings.Contains(err.Error(), "lineup for reviewer") || !strings.Contains(err.Error(), "local models are pinned") {
-		t.Fatalf("the Local reviewer row must be refused, and only it: %v", err)
+	// The gate has no row of its own, so it clones the Local reviewer chain and
+	// is resolved first. The cloud implementer row is not the refusal.
+	if err == nil || !strings.Contains(err.Error(), "lineup for gate") || !strings.Contains(err.Error(), "local models are pinned") || strings.Contains(err.Error(), "implementer") {
+		t.Fatalf("the Local reviewer row must be refused on the gate clone, and only it: %v", err)
 	}
 	// An override replaces the Local role, so its mark goes too, and the cloud
 	// implementer row and the override resolve as any cloud entry does.
@@ -439,13 +791,13 @@ func TestLocalMarkStaysWithItsRow(t *testing.T) {
 }
 
 // A Grok alternate comes after the recommended row, never before it (S72). The
-// implementer's Grok alternate is skipped: Grok cannot write (S268).
+// implementer's Grok alternate stays too: Grok writes in dontAsk mode (S305).
 func TestPlanKeepsAGrokAlternateAfterTheRecommendedRow(t *testing.T) {
 	roles := `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","vendor":"Anthropic","model":"sonnet","reasoning":"high"},"alternatives":[{"agent":"Grok","vendor":"xAI","model":"grok-*@latest","reasoning":"high"},{"agent":"Codex","vendor":"OpenAI","model":"gpt","reasoning":"high"}]},{"role":"reviewer","row":{"agent":"Claude Code","vendor":"Anthropic","model":"opus","reasoning":"medium"},"alternatives":[{"agent":"Grok","vendor":"xAI","model":"grok-*@latest","reasoning":"high"}]}]}`
 	d, _, _ := runDaemon(t, nil, clitest.Route{Tool: "slicer", Args: []string{"relay-roles"}, Prefix: true, Stdout: roles})
 	useModelLists(d, map[string][]string{"grok": {"grok-4.7", "grok-4.7-build-fast", "grok-4.6"}})
 	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
-	wantImpl := []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
+	wantImpl := []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}, {Vendor: "grok", Model: "grok-4.7", Effort: "high", Requested: "grok-*@latest"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
 	wantReview := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "grok", Model: "grok-4.7", Effort: "high", Requested: "grok-*@latest"}}
 	if !reflect.DeepEqual(plan.Lineup[engine.RoleImplementer], wantImpl) || !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReview) || !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantReview) {
 		t.Fatalf("lineup %+v", plan.Lineup)
@@ -674,6 +1026,146 @@ func TestRunPlanGateFollowsReviewerOverride(t *testing.T) {
 	}
 }
 
+// gateMatrixRecommend is a recommend whose reviewer is Claude Code opus
+// medium, then Codex gpt high. gateRow is the gate primary JSON object and
+// gateAlt its alternative, or "" when the gate has no alternative.
+func gateMatrixRecommend(gateRow, gateAlt string) string {
+	alt := ""
+	if gateAlt != "" {
+		alt = `,"alternatives":[` + gateAlt + `]`
+	}
+	return `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"},"alternatives":[{"agent":"Codex","model":"gpt","reasoning":"high"}]},{"role":"gate","row":` + gateRow + alt + `}]}`
+}
+
+const (
+	claudeOpusLowJSON    = `{"agent":"Claude Code","model":"opus","reasoning":"low"}`
+	claudeOpusMediumJSON = `{"agent":"Claude Code","model":"opus","reasoning":"medium"}`
+)
+
+func TestRunPlanUsesTheGateRows(t *testing.T) {
+	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON)))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
+	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "low"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
+		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+	}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
+		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
+	}
+	if !plan.Permissions[engine.RoleGate].ReadOnly {
+		t.Fatalf("gate permission %+v, want read-only", plan.Permissions[engine.RoleGate])
+	}
+}
+
+func TestRunPlanGateFallsBackWithoutAGateAdapter(t *testing.T) {
+	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(`{"agent":"Acme Agent","model":"tiny","reasoning":"low"}`, "")))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], plan.Lineup[engine.RoleReviewer]) {
+		t.Fatalf("gate %+v, want the reviewer lineup %+v", plan.Lineup[engine.RoleGate], plan.Lineup[engine.RoleReviewer])
+	}
+	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
+		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+	}
+	if !plan.Permissions[engine.RoleGate].ReadOnly {
+		t.Fatalf("gate permission %+v, want read-only", plan.Permissions[engine.RoleGate])
+	}
+}
+
+func TestRunPlanReviewerOverrideReplacesTheGateRows(t *testing.T) {
+	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON)))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"reviewer":[{"vendor":"claude","model":"custom-review","effort":"high"}]}}`)
+	want := []runrec.LineupEntry{{Vendor: "claude", Model: "custom-review", Effort: "high"}}
+	for _, role := range []string{engine.RoleReviewer, engine.RoleGate} {
+		if !reflect.DeepEqual(plan.Lineup[role], want) {
+			t.Errorf("%s: got %+v, want %+v", role, plan.Lineup[role], want)
+		}
+	}
+}
+
+func TestRunPlanImplementerOverrideLeavesTheGateChain(t *testing.T) {
+	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON)))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"implementer":[{"vendor":"claude","model":"custom-impl","effort":"high"}]}}`)
+	if got := plan.Lineup[engine.RoleImplementer]; len(got) != 1 || got[0].Model != "custom-impl" {
+		t.Fatalf("implementer %+v", got)
+	}
+	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "low"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
+		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
+	}
+	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
+		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+	}
+}
+
+func TestRunPlanArchitectOverrideLeavesTheGateChain(t *testing.T) {
+	roles := `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"},"alternatives":[{"agent":"Codex","model":"gpt","reasoning":"high"}]},{"role":"gate","row":` + claudeOpusLowJSON + `,"alternatives":[` + claudeOpusMediumJSON + `]},{"role":"architect","row":{"agent":"Codex","model":"sol","reasoning":"high"}}]}`
+	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"architect":[{"vendor":"claude","model":"custom-arch","effort":"low"}]}}`)
+	if got := plan.Lineup[engine.RoleArchitect]; len(got) != 1 || got[0].Model != "custom-arch" || got[0].Effort != "low" {
+		t.Fatalf("architect %+v", got)
+	}
+	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "low"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
+		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
+	}
+}
+
+func TestRunPlanDropsAMissingGateLauncher(t *testing.T) {
+	roles := `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"}},{"role":"gate","row":{"agent":"claude-local","model":"qwen3.8-27b","reasoning":"low"},"alternatives":[{"agent":"Claude Code","model":"opus","reasoning":"medium"}]}]}`
+	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
+	t.Setenv("PATH", t.TempDir())
+	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
+		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
+	}
+	if !strings.Contains(plan.Note, "skipped: launcher claude-local is not on PATH") {
+		t.Fatalf("note %q, want the missing launcher reason", plan.Note)
+	}
+	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
+		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+	}
+}
+
+func TestRunPlanGateFallbackKeepsTheLocalMark(t *testing.T) {
+	roles := `{"roles":[{"role":"implementer","row":` + latestRow("Claude Code", "Anthropic", "sonnet", "high") + `},{"role":"reviewer","row":` + latestRow("Codex", "Local", "gpt-*-sol@latest", "high") + `},{"role":"gate","row":{"agent":"Acme Agent","model":"tiny","reasoning":"low"}}]}`
+	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
+	useModelLists(d, map[string][]string{"codex": codexModelNames})
+	_, err := d.handle(context.Background(), MethodRunPlan, json.RawMessage(`{"project":"p","item":"S1"}`))
+	if err == nil || !strings.Contains(err.Error(), "lineup for gate") || !strings.Contains(err.Error(), "local models are pinned") {
+		t.Fatalf("fallback must keep the local mark and refuse the gate: %v", err)
+	}
+}
+
+// TestRunPlanWarnsWhenTheImplementerChainIsAllLocal checks the S1238 plan
+// note (adj 963): an implementer override of only local rows is kept as it is,
+// and the plan says a local failure has no cloud row to fall back to.
+func TestRunPlanWarnsWhenTheImplementerChainIsAllLocal(t *testing.T) {
+	const warning = "implementer chain has only local rows; a local failure has no cloud row to fall back to"
+	d, _, _ := runDaemon(t, nil)
+	claudeLocalOnPATH(t)
+	local := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"implementer":[{"vendor":"claude-local","model":"qwen3.8-27b","effort":"low"},{"vendor":"claude-local","model":"qwen3.8-27b","effort":"medium"}]}}`)
+	if !strings.Contains(local.Note, warning) {
+		t.Fatalf("all-local implementer note %q, want %q", local.Note, warning)
+	}
+	want := []runrec.LineupEntry{{Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "low"}, {Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "medium"}}
+	if !reflect.DeepEqual(local.Lineup[engine.RoleImplementer], want) {
+		t.Fatalf("all-local implementer chain %+v, want %+v", local.Lineup[engine.RoleImplementer], want)
+	}
+	mixed := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"implementer":[{"vendor":"claude-local","model":"qwen3.8-27b","effort":"low"},{"vendor":"claude","model":"sonnet","effort":"high"}]}}`)
+	if strings.Contains(mixed.Note, warning) {
+		t.Fatalf("local then cloud implementer note %q has the all-local warning", mixed.Note)
+	}
+	plain := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	if strings.Contains(plain.Note, warning) {
+		t.Fatalf("plan without an override note %q has the all-local warning", plain.Note)
+	}
+}
+
 func TestRunPlanWithoutOverrideIsUnchanged(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
 	want := map[string][]runrec.LineupEntry{
@@ -716,6 +1208,10 @@ func TestRunPlanRefusesBadOverride(t *testing.T) {
 					t.Errorf("invalid override created run: %v %v", runs, err)
 				}
 				for _, call := range lastFake.CallsTo("slicer") {
+					// The read of slicer's check_command (S246) comes before the override is checked.
+					if len(call.Args) >= 2 && call.Args[0] == "config" && call.Args[1] == "check_command" {
+						continue
+					}
 					if len(call.Args) < 2 || call.Args[0] != "relay-roles" || (call.Args[1] != "recommend" && call.Args[1] != "show") {
 						t.Errorf("invalid override caused slicer call: %v", call.Args)
 					}
@@ -1255,12 +1751,189 @@ func TestRecoveredRunCanBeStoppedAndActiveRunIsPaused(t *testing.T) {
 	}
 }
 
+// Seed through JSON to exercise the durable marker across daemon instances.
+func rebuildResumeRecord(t *testing.T, store *runrec.Store, p registry.Project, marked bool) {
+	t.Helper()
+	raw := fmt.Sprintf(`{"id":"rebuild","project":%q,"item":"S1","worktree":%q,"state":"paused","round":1,"rebuild_resume":%t,"pending":{"kind":"interrupted","state":%q,"role":"implementer","round":1},"lineup":{"implementer":[{"vendor":"claude","model":"sonnet"}],"reviewer":[{"vendor":"claude","model":"sonnet"}]}}`, p.Name, filepath.Join(p.Path, ".worktrees", "S1"), marked, runrec.StateImplement)
+	var rec runrec.Record
+	if err := json.Unmarshal([]byte(raw), &rec); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.Create(rec); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func rebuildMarker(t *testing.T, store *runrec.Store, id string) bool {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(store.RunDir(id), "run.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rec struct {
+		RebuildResume bool `json:"rebuild_resume"`
+	}
+	if err := json.Unmarshal(b, &rec); err != nil {
+		t.Fatal(err)
+	}
+	return rec.RebuildResume
+}
+
+func recoverRebuildDaemon(t *testing.T, d *Daemon) {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	if err := d.recoverRuns(ctx); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func rebuildResumeRunner(started chan<- engine.Request) roundRunner {
+	return func(ctx context.Context, req engine.Request) (engine.Result, error) {
+		started <- req
+		<-ctx.Done()
+		return engine.Result{}, ctx.Err()
+	}
+}
+
+func TestRebuildHeldRunResumesAtStart(t *testing.T) {
+	started := make(chan engine.Request, 1)
+	d, store, p := runDaemon(t, rebuildResumeRunner(started))
+	rebuildResumeRecord(t, store, p, true)
+	recoverRebuildDaemon(t, d)
+	select {
+	case req := <-started:
+		r, _ := store.Open("rebuild")
+		if req.Role != engine.RoleImplementer || r.Snapshot().State != runrec.StateImplement {
+			t.Fatalf("resumed role/state = %s/%s, want implementer/implement", req.Role, r.Snapshot().State)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("marked run did not resume its implementer at startup")
+	}
+	if rebuildMarker(t, store, "rebuild") {
+		t.Fatal("successful resume kept the rebuild marker")
+	}
+}
+
+func TestUnmarkedInterruptedRunStillWaits(t *testing.T) {
+	started := make(chan engine.Request, 1)
+	d, store, p := runDaemon(t, rebuildResumeRunner(started))
+	rebuildResumeRecord(t, store, p, false)
+	recoverRebuildDaemon(t, d)
+	r, _ := store.Open("rebuild")
+	rec := r.Snapshot()
+	if rec.State != runrec.StatePaused || rec.Pending == nil || rec.Pending.Kind != runrec.PendingInterrupted || len(rec.Roles) != 0 || rec.Resume != nil {
+		t.Fatalf("unmarked interrupted run resumed: %+v", rec)
+	}
+}
+
+func TestRebuildMarkerRetriedOnlyOnce(t *testing.T) {
+	d, store, p := runDaemon(t, retryRunner)
+	d.runs.deps.Check = func(context.Context, string, string, time.Duration) (engine.CheckOutput, error) {
+		return engine.CheckOutput{}, context.DeadlineExceeded
+	}
+	rebuildResumeRecord(t, store, p, true)
+	recoverRebuildDaemon(t, d)
+	waitIdle(t, d, "rebuild")
+	r, _ := store.Open("rebuild")
+	first := r.Snapshot()
+	if len(first.Roles) != 1 || first.State != runrec.StatePaused || first.Pending == nil || first.Pending.Kind != runrec.PendingError {
+		t.Fatalf("marked run did not attempt and fail its retry: %+v", first)
+	}
+	if rebuildMarker(t, store, "rebuild") {
+		t.Error("failed retry kept the rebuild marker")
+	}
+	d.closeRuns()
+	deps := d.runs.deps
+	deps.Hold, deps.Wake, deps.Vendors = nil, nil, nil
+	d2 := New(Config{Paths: d.cfg.Paths, RegistryPath: d.cfg.RegistryPath, Source: &stubSource{}, Engine: &deps})
+	t.Cleanup(d2.cache.Close)
+	t.Cleanup(d2.closeRuns)
+	recoverRebuildDaemon(t, d2)
+	waitIdle(t, d2, "rebuild")
+	r, err := store.Open("rebuild")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := r.Snapshot(); !reflect.DeepEqual(got, first) {
+		t.Fatalf("failed retry ran again at next startup: %+v", got)
+	}
+}
+
+func TestRebuildExitMarksOnlyHeldRuns(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	pausedRun(t, d, store, p, "held")
+	for _, state := range []string{runrec.StatePaused, runrec.StateQueued, runrec.StateAwaitingApproval} {
+		pausedRun(t, d, store, p, state)
+		r, _ := store.Open(state)
+		if err := r.Update(func(rec *runrec.Record) { rec.State = state }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	d.runs.deps.Hold.Set(true)
+	request(t, d, MethodRunRetry, `{"run":"held","no_wait":true}`)
+	waitFor(t, "held role start", func() bool { return engineRunWait(d, "held") == engine.HoldReason })
+	if !d.exitForRebuild(func(context.Context) error { return nil }) {
+		t.Fatal("rebuild exit refused held runs")
+	}
+	if !rebuildMarker(t, store, "held") {
+		t.Error("held run has no durable rebuild marker")
+	}
+	for _, state := range []string{runrec.StatePaused, runrec.StateQueued, runrec.StateAwaitingApproval} {
+		if rebuildMarker(t, store, state) {
+			t.Errorf("resting run %s marked for rebuild", state)
+		}
+	}
+}
+
+func TestRebuildMarkerWriteFailureStillExits(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	pausedRun(t, d, store, p, "held")
+	d.runs.deps.Hold.Set(true)
+	request(t, d, MethodRunRetry, `{"run":"held","no_wait":true}`)
+	waitFor(t, "held role start", func() bool { return engineRunWait(d, "held") == engine.HoldReason })
+
+	// The engine retains its open record. Replacing its directory with a file
+	// makes Update fail without depending on permission bits or privileges.
+	dir := store.RunDir("held")
+	saved := filepath.Join(t.TempDir(), "held")
+	if err := os.Rename(dir, saved); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Remove(dir); err != nil && !errors.Is(err, os.ErrNotExist) {
+			t.Error(err)
+		}
+		if err := os.Rename(saved, dir); err != nil {
+			t.Error(err)
+		}
+	})
+	if err := os.WriteFile(dir, []byte("not a directory"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	exited := captureExit(d)
+	didExit := d.exitForRebuild(func(context.Context) error { return nil })
+	signalled := false
+	select {
+	case <-exited:
+		signalled = true
+	default:
+	}
+	if !didExit || !signalled {
+		t.Fatalf("marker write failure blocked rebuild exit: returned %t, stop signalled %t", didExit, signalled)
+	}
+}
+
 func TestTwoOpenTUIsShareCLIReads(t *testing.T) {
 	e := newEnv(t)
 	e.writeRegistry(t, 0, registry.Project{Name: "alpha", Path: "/p/alpha", Adj: true})
 	fake := clitest.Install(t,
-		clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: `[{"id":"S1","title":"shared"}]`},
-		clitest.Route{Tool: "slicer", Args: []string{"goals"}, Prefix: true, Stdout: `{}`},
+		// Items, goals and runs are read with one batched snapshot call (S335).
+		clitest.Route{Tool: "slicer", Args: []string{"snapshot"}, Prefix: true,
+			Stdout: `{"snapshot":2,"projects":[{"root":"/p/alpha","revision":"r","parts":{` +
+				`"items":{"revision":"i","fingerprint":null,"value":[{"id":"S1","title":"shared"}]},` +
+				`"goals":{"revision":"g","fingerprint":null,"value":{}},` +
+				`"runs":{"revision":"u","fingerprint":null,"value":{"runs":[]}}},"error":null}]}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run"}, Prefix: true, Stdout: `{"runs":[]}`},
 		clitest.Route{Tool: "adj", Prefix: true, Stdout: `{"records":[]}`},
 		clitest.Route{Tool: "git", Prefix: true, Stdout: "head\n"},
@@ -1295,15 +1968,20 @@ func TestTwoOpenTUIsShareCLIReads(t *testing.T) {
 	if board != 2 {
 		t.Fatalf("board reads %d, want one per snapshot", board)
 	}
-	for _, verb := range []string{"list", "goals", "relay-run"} {
+	for verb, want := range map[string]int{"snapshot": 1, "list": 0, "goals": 0} {
 		n := 0
 		for _, call := range fake.CallsTo("slicer") {
-			if call.Args[0] == verb && (verb != "relay-run" || slices.Contains(call.Args, "--active")) {
+			if call.Args[0] == verb {
 				n++
 			}
 		}
-		if n != 1 {
-			t.Fatalf("two open TUIs: %s invoked %d times, want one shared read", verb, n)
+		if n != want {
+			t.Fatalf("two open TUIs: %s invoked %d times, want %d (one shared batched read)", verb, n, want)
+		}
+	}
+	for _, call := range fake.CallsTo("slicer") {
+		if call.Args[0] == "relay-run" && slices.Contains(call.Args, "--active") {
+			t.Fatalf("the active runs were read apart from the batch: %v", call.Args)
 		}
 	}
 }
@@ -1425,6 +2103,16 @@ func captureRunErrors(t *testing.T, fn func()) string {
 	return string(b)
 }
 
+// settleCache waits for every cache read of p in flight, so a background read
+// that writes to os.Stderr ends before captureRunErrors puts os.Stderr back
+// (S1323).
+func settleCache(t *testing.T, d *Daemon, p registry.Project) {
+	t.Helper()
+	if err := d.cache.Refresh(context.Background(), p, allParts...); err != nil {
+		t.Fatalf("settle cache: %v", err)
+	}
+}
+
 func TestRecoverySkipsBadRuns(t *testing.T) {
 	for _, kind := range []string{"removed-project", "kill", "list"} {
 		t.Run(kind, func(t *testing.T) {
@@ -1508,6 +2196,7 @@ func TestStatusSurvivesRunListError(t *testing.T) {
 		if !strings.Contains(string(raw), `"id":"good"`) {
 			t.Errorf("healthy run missing from status: %s", raw)
 		}
+		settleCache(t, d, p)
 	})
 	if !strings.Contains(log, "run record") {
 		t.Errorf("status stderr missing list error: %q", log)
@@ -1736,46 +2425,55 @@ func TestLocalRunBypassesFullFrontierCaps(t *testing.T) {
 	}
 }
 
-func TestFrontierRunBypassesFourLocalReservations(t *testing.T) {
+// fillLocalPool starts engine.LocalSlotCap local runs and returns their ids,
+// which the test then expects to start (S1405: the cap is no longer a literal).
+func (w *waveRig) fillLocalPool(t *testing.T) []string {
+	t.Helper()
+	var ids []string
+	for i := 1; i <= engine.LocalSlotCap; i++ {
+		id := fmt.Sprintf("S%d", i)
+		w.startLocal(t, id)
+		ids = append(ids, id)
+	}
+	return ids
+}
+
+func TestFrontierRunBypassesFullLocalPool(t *testing.T) {
 	w := newWaveRig(t, 10, 10)
 	localLaunchers(t)
-	for i := 1; i <= 4; i++ {
-		w.startLocal(t, fmt.Sprintf("S%d", i))
-	}
-	w.expectStarts(t, "S1", "S2", "S3", "S4")
+	w.expectStarts(t, w.fillLocalPool(t)...)
 	p := w.p
 	p.Cap = 1
 	if err := registry.Save(w.d.cfg.RegistryPath, &registry.File{Version: registry.Version, GlobalCap: 1, Projects: []registry.Project{p}}); err != nil {
 		t.Fatal(err)
 	}
-	rec := w.start(t, "S5")
+	over := fmt.Sprintf("S%d", engine.LocalSlotCap+1)
+	rec := w.start(t, over)
 	if rec.State == runrec.StateQueued {
 		t.Fatal("frontier run queued behind local reservations")
 	}
-	w.expectStart(t, "S5")
+	w.expectStart(t, over)
 }
 
-func TestFifthLocalRunQueuesUntilReservationReleased(t *testing.T) {
+func TestLocalRunOverCapQueuesUntilReservationReleased(t *testing.T) {
 	w := newWaveRig(t, 10, 10)
 	localLaunchers(t)
-	for i := 1; i <= 4; i++ {
-		w.startLocal(t, fmt.Sprintf("S%d", i))
-	}
-	w.expectStarts(t, "S1", "S2", "S3", "S4")
-	fifth := w.startLocal(t, "S5")
-	if fifth.State != runrec.StateQueued {
-		t.Fatalf("fifth local run state %s, want queued", fifth.State)
+	w.expectStarts(t, w.fillLocalPool(t)...)
+	over := fmt.Sprintf("S%d", engine.LocalSlotCap+1)
+	extra := w.startLocal(t, over)
+	if extra.State != runrec.StateQueued {
+		t.Fatalf("over-cap local run state %s, want queued", extra.State)
 	}
 	w.expectNoStart(t)
 	w.free <- struct{}{}
-	w.expectStart(t, "S5")
+	w.expectStart(t, over)
 }
 
 func TestLocalReservationWakesQueueWhenRoleSlotFrees(t *testing.T) {
 	w := newWaveRig(t, 10, 10)
 	localLaunchers(t)
 	var holders []func()
-	for range 4 {
+	for range engine.LocalSlotCap {
 		release, _, err := w.d.runs.deps.Vendors.Acquire(context.Background(), "grok-local")
 		if err != nil {
 			t.Fatal(err)
@@ -1827,20 +2525,24 @@ func TestLocalRunReservationLastsThroughCloudRolesAndOwnerWaits(t *testing.T) {
 				return res, nil
 			})
 			var recs []runrec.Record
-			for i := 1; i <= 4; i++ {
-				recs = append(recs, w.startLocal(t, fmt.Sprintf("S%d", i)))
+			var ids []string
+			for i := 1; i <= engine.LocalSlotCap; i++ {
+				id := fmt.Sprintf("S%d", i)
+				ids = append(ids, id)
+				recs = append(recs, w.startLocal(t, id))
 			}
 			if phase == engine.RoleReviewer || phase == engine.RoleGate {
-				w.expectStarts(t, "S1", "S2", "S3", "S4")
+				w.expectStarts(t, ids...)
 			} else {
 				for _, rec := range recs {
 					waitState(t, w.store, rec.ID, phase)
 					waitIdle(t, w.d, rec.ID)
 				}
 			}
-			fifth := w.startLocal(t, "S5")
+			over := fmt.Sprintf("S%d", engine.LocalSlotCap+1)
+			fifth := w.startLocal(t, over)
 			if fifth.State != runrec.StateQueued {
-				t.Fatalf("fifth local run during %s is %s, want queued", phase, fifth.State)
+				t.Fatalf("over-cap local run during %s is %s, want queued", phase, fifth.State)
 			}
 			if phase == runrec.StatePaused {
 				answered, err := w.d.ownerRun(context.Background(), MethodRunAnswer, RunAction{Run: recs[0].ID, Text: "YES"})
@@ -1856,7 +2558,7 @@ func TestLocalRunReservationLastsThroughCloudRolesAndOwnerWaits(t *testing.T) {
 				t.Fatal(err)
 			}
 			if phase == engine.RoleReviewer || phase == engine.RoleGate {
-				w.expectStart(t, "S5")
+				w.expectStart(t, over)
 			} else {
 				waitState(t, w.store, fifth.ID, phase)
 			}
@@ -1911,10 +2613,7 @@ func TestPrimaryFrontierRunKeepsCapClassAfterLocalFallback(t *testing.T) {
 func TestLocalReservationsReleasedAfterDaemonJoinsRoles(t *testing.T) {
 	w := newWaveRig(t, 10, 10)
 	localLaunchers(t)
-	for i := 1; i <= 4; i++ {
-		w.startLocal(t, fmt.Sprintf("S%d", i))
-	}
-	w.expectStarts(t, "S1", "S2", "S3", "S4")
+	w.expectStarts(t, w.fillLocalPool(t)...)
 	closed := make(chan struct{})
 	go func() { w.d.closeRuns(); close(closed) }()
 	defer func() {
@@ -1936,7 +2635,7 @@ func TestLocalReservationsReleasedAfterDaemonJoinsRoles(t *testing.T) {
 			release()
 		}
 	}()
-	for range 4 {
+	for range engine.LocalSlotCap {
 		release, waited, err := w.d.runs.deps.Vendors.Acquire(ctx, "codex-local")
 		if err != nil || waited {
 			t.Fatalf("daemon close kept a local reservation: waited=%v err=%v", waited, err)
@@ -1954,14 +2653,14 @@ func TestLocalReservationsRecoveredBeforeQueuedRuns(t *testing.T) {
 		return res, nil
 	})
 	var recs []runrec.Record
-	for i := 1; i <= 4; i++ {
+	for i := 1; i <= engine.LocalSlotCap; i++ {
 		recs = append(recs, w.startLocal(t, fmt.Sprintf("S%d", i)))
 	}
 	for _, rec := range recs {
 		waitState(t, w.store, rec.ID, runrec.StatePaused)
 		waitIdle(t, w.d, rec.ID)
 	}
-	fifth := w.startLocal(t, "S5")
+	fifth := w.startLocal(t, fmt.Sprintf("S%d", engine.LocalSlotCap+1))
 	w.d.closeRuns()
 	deps, cfg := w.d.runs.deps, w.d.cfg
 	cfg.Engine = &deps
@@ -2000,6 +2699,167 @@ func TestDefaultGlobalCapQueuesTheThirdRunUntilASlotFrees(t *testing.T) {
 	w.expectStart(t, "S3")
 }
 
+// mkBusy installs a run whose job the test holds open: the record rests in
+// the given state and the manager counts it busy. The returned handle is the
+// engine's own, so a record update through it is seen by the daemon.
+func (w *waveRig) mkBusy(t *testing.T, id, item, state string) *runrec.Run {
+	t.Helper()
+	run, err := w.store.Create(runrec.Record{ID: id, Project: "p", Item: item, State: state})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.d.runs.mu.Lock()
+	w.d.runs.runs[id] = &managedRun{engine: engine.Load(w.d.runDeps(w.p), w.p, run), busy: true}
+	w.d.runs.mu.Unlock()
+	return run
+}
+
+// setState moves a run's record to state, as the engine does between steps.
+func setState(t *testing.T, run *runrec.Run, state string) {
+	t.Helper()
+	if err := run.Update(func(r *runrec.Record) { r.State = state }); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// blockedBy is blockedByLocked for project p, read under the manager lock.
+func (w *waveRig) blockedBy(t *testing.T) string {
+	t.Helper()
+	f, err := w.d.loadRegistry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.d.runs.mu.Lock()
+	defer w.d.runs.mu.Unlock()
+	return w.d.blockedByLocked(f, "p")
+}
+
+// endBusy ends the held job of a busy run and starts the queue, as launchRun
+// does at the end of every job.
+func (w *waveRig) endBusy(t *testing.T, id string) {
+	t.Helper()
+	w.d.runs.mu.Lock()
+	defer w.d.runs.mu.Unlock()
+	w.d.runs.runs[id].busy = false
+	f, err := w.d.loadRunRegistryLocked()
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.d.startQueuedLocked(f)
+}
+
+// S1503 (adj 1034): the status carries the slots held as admission counts
+// them: busy frontier runs, not paused ones, and the local pool apart.
+func TestStatusSlots(t *testing.T) {
+	w := newWaveRig(t, 3, 0)
+	localLaunchers(t)
+	w.start(t, "S1")
+	w.start(t, "S2")
+	w.startLocal(t, "S3")
+	w.expectStarts(t, "S1", "S2", "S3")
+	w.mkBusy(t, "paused", "P1", runrec.StatePaused)
+	w.d.runs.mu.Lock()
+	w.d.runs.runs["paused"].busy = false
+	w.d.runs.mu.Unlock()
+
+	status := func() string {
+		t.Helper()
+		return string(request(t, w.d, "status", `{}`))
+	}
+	if got, want := status(), `"slots":{"cloud_used":2,"cloud_cap":3,"local_used":1,"local_cap":2}`; !strings.Contains(got, want) {
+		t.Errorf("status lacks %s: %s", want, got)
+	}
+	if err := registry.Save(w.d.cfg.RegistryPath, &registry.File{Version: registry.Version, Projects: []registry.Project{w.p}}); err != nil {
+		t.Fatal(err)
+	}
+	var out StatusResult
+	if err := json.Unmarshal([]byte(status()), &out); err != nil {
+		t.Fatal(err)
+	}
+	if want := (SlotUse{CloudUsed: 2, CloudCap: 2, LocalUsed: 1, LocalCap: 2}); out.Slots == nil || *out.Slots != want {
+		t.Errorf("slots with global_cap 0 = %+v, want %+v", out.Slots, want)
+	}
+}
+
+func TestLandingRunHoldsNoFrontierSlot(t *testing.T) {
+	w := newWaveRig(t, 2, 0)
+	w.mkBusy(t, "busy", "B1", runrec.StateImplement)
+	landing := w.mkBusy(t, "landing", "L1", runrec.StateImplement)
+	if got := w.blockedBy(t); got != "global cap 2" {
+		t.Fatalf("two busy runs: blockedBy %q, want global cap 2", got)
+	}
+	setState(t, landing, runrec.StateLand)
+	if got := w.blockedBy(t); got != "" {
+		t.Fatalf("one busy run and one landing: blockedBy %q, want empty", got)
+	}
+	third := w.start(t, "S3")
+	if third.State == runrec.StateQueued {
+		t.Fatalf("third run queued while one run lands")
+	}
+	w.expectStart(t, "S3")
+}
+
+func TestLandingRunDoesNotCountAgainstTheProjectCap(t *testing.T) {
+	w := newWaveRig(t, 0, 1)
+	w.mkBusy(t, "landing", "L1", runrec.StateLand)
+	queued := w.start(t, "S2")
+	if queued.State == runrec.StateQueued {
+		t.Fatalf("run queued behind a landing run under project cap 1")
+	}
+	w.expectStart(t, "S2")
+}
+
+func TestRunLeavingLandCountsAgainstTheCapAgain(t *testing.T) {
+	w := newWaveRig(t, 2, 0)
+	w.mkBusy(t, "busy", "B1", runrec.StateImplement)
+	leaving := w.mkBusy(t, "leaving", "L1", runrec.StateLand)
+	w.start(t, "S3")
+	w.expectStart(t, "S3")                      // B1 and S3 hold the slots; L1 lands
+	setState(t, leaving, runrec.StateImplement) // a red re-check sends it to a fix round
+	if got := w.blockedBy(t); got != "global cap 2" {
+		t.Fatalf("run back in implement: blockedBy %q, want global cap 2", got)
+	}
+	fourth := w.start(t, "S4")
+	if fourth.State != runrec.StateQueued {
+		t.Fatalf("fourth run state %q, want queued", fourth.State)
+	}
+	w.endBusy(t, "busy") // the slots held are now L1 and S3: still full
+	w.expectNoStart(t)
+	w.endBusy(t, "leaving")
+	w.expectStart(t, "S4")
+}
+
+func TestFinishingLandFreesAQueuedRun(t *testing.T) {
+	w := newWaveRig(t, 2, 0)
+	w.mkBusy(t, "other", "O1", runrec.StateImplement)
+	landing := w.mkBusy(t, "landing", "L1", runrec.StateImplement)
+	for _, item := range []string{"S1", "S2"} { // global cap 2 is full: both queue
+		if rec := w.start(t, item); rec.State != runrec.StateQueued {
+			t.Fatalf("%s state %q, want queued", item, rec.State)
+		}
+	}
+	setState(t, landing, runrec.StateLand) // no job ends: the state change wakes the queue
+	w.expectStart(t, "S1")
+	w.expectNoStart(t) // one slot opened, so S2 still waits
+	w.endBusy(t, "landing")
+	w.expectNoStart(t) // the landing run's job ending frees nothing more, and S1 starts once
+	w.endBusy(t, "other")
+	w.expectStart(t, "S2")
+	w.expectNoStart(t)
+}
+
+func TestNewChainIDEndsInEightHexDigits(t *testing.T) {
+	if id := newChainID(time.Now()); !regexp.MustCompile(`^chain-\d{8}-\d{6}-[0-9a-f]{8}$`).MatchString(id) {
+		t.Errorf("chain id %q, want eight hex digits", id)
+	}
+}
+
+func TestNewWaveIDEndsInEightHexDigits(t *testing.T) {
+	if id := newWaveID(time.Now()); !regexp.MustCompile(`^wave-\d{8}-\d{6}-[0-9a-f]{8}$`).MatchString(id) {
+		t.Errorf("wave id %q, want eight hex digits", id)
+	}
+}
+
 func TestWaveGlobalCapQueuesTheFifthRun(t *testing.T) {
 	w := newWaveRig(t, 4, 0)
 	var recs []runrec.Record
@@ -2019,7 +2879,7 @@ func TestWaveGlobalCapQueuesTheFifthRun(t *testing.T) {
 		if i == 4 && rec.State != want {
 			t.Errorf("fifth run state %q, want queued", rec.State)
 		}
-		if !regexp.MustCompile(`^wave-\d{8}-\d{6}-[0-9a-f]{4}$`).MatchString(rec.Wave) {
+		if !regexp.MustCompile(`^wave-\d{8}-\d{6}-[0-9a-f]{8}$`).MatchString(rec.Wave) {
 			t.Errorf("run %d wave id %q", i+1, rec.Wave)
 		}
 	}
@@ -2243,12 +3103,91 @@ func TestQueuedRunCountsAsBusy(t *testing.T) {
 	}
 }
 
+func TestRunDaemonRoutesTheRelayReportReads(t *testing.T) {
+	d, s, p := runDaemon(t, nil)
+	var log bytes.Buffer
+	d.runs.reports.log = &log
+	run := statsReportRun(t, s, "routed-report")
+	if err := run.Update(func(r *runrec.Record) { r.State = runrec.StateStopped }); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.reports.wg.Wait()
+	if got := log.String(); got != "" {
+		t.Errorf("relay report logged an error: %q", got)
+	}
+	want := []string{"list", "--all", "--json", "--lean", "--root", p.Path}
+	var calls []clitest.Call
+	for _, call := range lastFake.Calls() {
+		if call.Tool == "slicer" && len(call.Args) > 0 && call.Args[0] == "list" {
+			calls = append(calls, call)
+		}
+	}
+	if len(calls) != 1 || !slices.Equal(calls[0].Args, want) {
+		t.Errorf("relay report list calls = %v, want one slicer %v", calls, want)
+	}
+}
+
+func TestWithoutRelayReportReads(t *testing.T) {
+	keep := []clitest.Call{
+		{Tool: "adj", Args: []string{"relay-run", "stats"}},
+		{Tool: "slicer"},
+		{Tool: "slicer", Args: []string{"relay-run"}},
+		{Tool: "slicer", Args: []string{"other", "stats"}},
+		{Tool: "slicer", Args: []string{"relay-run", "begin"}},
+		{Tool: "adj", Args: []string{"list", "--all", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"list"}},
+		{Tool: "slicer", Args: []string{"other", "--all", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"list", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"list", "--all", "--lean"}},
+		{Tool: "slicer", Args: []string{"list", "--all", "--json"}},
+		{Tool: "adj", Args: []string{"log", "--action", "status"}},
+		{Tool: "slicer", Args: []string{"log", "--action"}},
+		{Tool: "slicer", Args: []string{"log", "--item", "S1", "--action", "edit"}},
+		{Tool: "slicer", Args: []string{"log", "--action", "edit"}},
+		{Tool: "adj", Args: []string{"relay-run", "list", "--json", "--lean", "--root", "project"}},
+		{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--active", "--root", "project"}},
+	}
+	calls := append([]clitest.Call{{Tool: "slicer", Args: []string{"log", "--action", "status", "--action", "add"}}, {Tool: "slicer", Args: []string{"relay-run", "stats"}}}, keep...)
+	calls = append(calls, clitest.Call{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--root", "project"}})
+	calls = append(calls, clitest.Call{Tool: "slicer", Args: []string{"relay-run", "stats", "--json", "--root", "project"}})
+	calls = append(calls,
+		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}},
+		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", "project"}},
+	)
+	if got := withoutRelayReportReads(calls); !reflect.DeepEqual(got, keep) {
+		t.Errorf("withoutRelayReportReads = %v, want %v", got, keep)
+	}
+}
+
+func withoutRelayReportReads(calls []clitest.Call) []clitest.Call {
+	var kept []clitest.Call
+	for _, call := range calls {
+		if call.Tool == "slicer" && len(call.Args) >= 2 && call.Args[0] == "relay-run" && call.Args[1] == "stats" {
+			continue
+		}
+		if call.Tool == "slicer" && len(call.Args) >= 4 && slices.Equal(call.Args[:4], []string{"list", "--all", "--json", "--lean"}) {
+			continue
+		}
+		// The burndown's log read (S1504).
+		if call.Tool == "slicer" && len(call.Args) >= 3 && slices.Equal(call.Args[:3], []string{"log", "--action", "status"}) {
+			continue
+		}
+		// The spec checks' ledger read (S1506).
+		if call.Tool == "slicer" && len(call.Args) >= 5 && slices.Equal(call.Args[:5], []string{"relay-run", "list", "--json", "--lean", "--root"}) {
+			continue
+		}
+		kept = append(kept, call)
+	}
+	return kept
+}
+
 func TestStopQueuedRunMakesNoWrites(t *testing.T) {
 	w := newWaveRig(t, 1, 0)
 	w.start(t, "S1")
 	queued := w.start(t, "S2")
 	w.expectStart(t, "S1")
-	before := len(w.fake.Calls())
+	before := len(withoutRelayReportReads(w.fake.Calls()))
 	rec, err := w.d.ownerRun(context.Background(), MethodRunStop, RunAction{Run: queued.ID})
 	if err != nil {
 		t.Fatal(err)
@@ -2256,7 +3195,7 @@ func TestStopQueuedRunMakesNoWrites(t *testing.T) {
 	if rec.State != runrec.StateStopped || len(rec.Writes) != 0 {
 		t.Errorf("stopped queued run: state %q writes %+v", rec.State, rec.Writes)
 	}
-	if got := w.fake.Calls(); len(got) != before {
+	if got := withoutRelayReportReads(w.fake.Calls()); len(got) != before {
 		t.Errorf("queued stop called tools: %v", got[before:])
 	}
 }
@@ -2324,6 +3263,42 @@ func TestRetryOfAPausedRunWaitsForTheProjectSlot(t *testing.T) {
 	w.free <- struct{}{} // S2 ends
 	w.expectStart(t, "S1")
 	waitFor(t, "resume cleared", func() bool { return w.record(t, "s1").Resume == nil })
+}
+
+// S346 (*proposed*; adj 479): a retry with --allow that waits for a slot keeps
+// the patterns in its resume request and stores them as the run's grants when
+// it starts. A bad pattern does not wait.
+func TestRetryAllowWaitsForASlotAndIsStoredWhenItStarts(t *testing.T) {
+	w := newWaveRig(t, 0, 1)
+	w.mkPaused(t, "s1", "S1", errorPause(), nil)
+	if err := w.d.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	w.start(t, "S2")
+	w.expectStart(t, "S2")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: "s1", Allow: []string{"Bash(make test*)", " "}, NoWait: true}); err == nil || !strings.Contains(err.Error(), "blank pattern") {
+		t.Fatalf("a retry with a blank pattern: %v", err)
+	}
+	if got := w.record(t, "s1"); got.Resume != nil || len(got.Grants) != 0 {
+		t.Fatalf("a refused retry stored resume %+v grants %v", got.Resume, got.Grants)
+	}
+	reply, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: "s1", Allow: []string{"Bash(make test*)"}, NoWait: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reply.Resume == nil || !reflect.DeepEqual(reply.Resume.Allow, []string{"Bash(make test*)"}) {
+		t.Fatalf("reply resume %+v, want the patterns kept", reply.Resume)
+	}
+	if got := w.record(t, "s1"); len(got.Grants) != 0 {
+		t.Errorf("the grant was stored before the run started: %v", got.Grants)
+	}
+	w.free <- struct{}{} // S2 ends
+	w.expectStart(t, "S1")
+	waitFor(t, "grant stored", func() bool {
+		return reflect.DeepEqual(w.record(t, "s1").Grants, []string{"Bash(make test*)"})
+	})
 }
 
 func TestAnswerOfAPausedRunWaitsForTheGlobalSlot(t *testing.T) {
@@ -2606,6 +3581,28 @@ func TestStatusNamesAWaitingResume(t *testing.T) {
 				t.Fatal("run s1 is not in status")
 			}
 		})
+	}
+}
+
+func TestEngineRunCarriesResumeQueueTime(t *testing.T) {
+	d, store, _ := runDaemon(t, nil)
+	at := time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)
+	if _, err := store.Create(runrec.Record{ID: "waiting", Project: "p", Item: "S1", State: runrec.StatePaused,
+		Resume: &runrec.ResumeRequest{Method: runrec.ResumeRetry, At: at}}); err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(d.engineRuns("p"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []struct {
+		ResumeQueuedAt time.Time `json:"resume_queued_at"`
+	}
+	if err := json.Unmarshal(b, &rows); err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 || !rows[0].ResumeQueuedAt.Equal(at) {
+		t.Errorf("resume queue time missing from engine snapshot: %s", b)
 	}
 }
 
@@ -3600,6 +4597,430 @@ func editProject(t *testing.T, d *Daemon, change func(*registry.Project)) {
 	}
 }
 
+func TestPlanWarnsOnANonCommandCheckEntry(t *testing.T) {
+	stubCommandsOnPATH(t, "slicer")
+	for _, tc := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"prose path", "- UI pass: `internal/cli` output changes.", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command; this line is prose (it starts "UI pass:"), and ork reads every backticked span in a Check line as a command, so write the prose without backticks`}},
+		{"Files path", "- `scripts/new-check.sh --x`", nil},
+		// S1008: a backticked span after "prints" is expected output, not a command.
+		{"quoted output", "- `slicer ai relay` prints `Contract: relay v13`.", nil},
+		{"go", "- `go test ./...`", nil},
+		{"gofmt", "- `gofmt -l .` prints nothing.", nil},
+		{"local executable", "- `./check-local`", nil},
+		{"bare local executable", "- `check-local`", []string{`Check entry "check-local": first word "check-local" is not a runnable command`}},
+		{"env prefix", "- `GOFLAGS=-count=1 go test ./...`", nil},
+		{"env prefix local executable", "- `A=1 B=2 ./check-local`", nil},
+		{"env prefix bare local executable", "- `A=1 check-local`", []string{`Check entry "A=1 check-local": first word "check-local" is not a runnable command`}},
+		{"env only", "- `A=1`", []string{`Check entry "A=1": first word "A=1" is not a runnable command`}},
+		{"quoted local executable", "- `\"./check local\" --check`", nil},
+		{"non executable", "- `./check-text`", []string{`Check entry "./check-text": first word "./check-text" is not a runnable command`}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": tc.body}, {"heading": "Files", "body": "- `scripts/new-check.sh`"}}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			d, store, p := runDaemon(t, func(ctx context.Context, _ engine.Request) (engine.Result, error) {
+				<-ctx.Done()
+				return engine.Result{}, ctx.Err()
+			}, clitest.Route{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: string(raw)})
+			if err := os.MkdirAll(filepath.Join(p.Path, "internal", "cli"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			for _, file := range []struct {
+				name string
+				mode os.FileMode
+			}{{"go.mod", 0o644}, {"check-local", 0o755}, {"check local", 0o755}, {"check-text", 0o644}} {
+				if err := os.WriteFile(filepath.Join(p.Path, file.name), nil, file.mode); err != nil {
+					t.Fatal(err)
+				}
+			}
+			plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+			if !reflect.DeepEqual(plan.Warnings, tc.want) {
+				t.Errorf("warnings %q, want %q", plan.Warnings, tc.want)
+			}
+			shown, err := json.Marshal(plan)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var rec runrec.Record
+			if len(tc.want) > 0 {
+				_, err := d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1","expected":`+string(shown)+`}`))
+				if re := ipc.ErrorOf(err); err == nil || re.Code != CodeRefused {
+					t.Errorf("warned plan must refuse: %v", err)
+				}
+				if runs, err := store.List(); err != nil || len(runs) != 0 {
+					t.Errorf("refusal created runs: %+v, %v", runs, err)
+				}
+				return
+			}
+			if err := json.Unmarshal(request(t, d, MethodRunStart, `{"project":"p","item":"S1","expected":`+string(shown)+`}`), &rec); err != nil || rec.ID == "" {
+				t.Fatalf("start with a warned plan: %+v, %v", rec, err)
+			}
+		})
+	}
+}
+
+func TestRunStartRefusesAMissingCheckPathArgument(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`gofmt -l ./roles`" + `"}]}}`
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	want := `Check entry "gofmt -l ./roles": path argument "./roles" does not exist in the worktree`
+	if len(plan.Warnings) != 1 || plan.Warnings[0] != want {
+		t.Errorf("warnings %q, want %q", plan.Warnings, want)
+	}
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	if re := ipc.ErrorOf(err); err == nil || re.Code != CodeRefused {
+		t.Errorf("must refuse missing Check path: %v", err)
+	} else {
+		for _, text := range []string{"S1", "./roles", "edit the Check section", "start again"} {
+			if !strings.Contains(re.Message, text) {
+				t.Errorf("refusal %q lacks %q", re.Message, text)
+			}
+		}
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Errorf("refusal created runs: %+v %v", runs, err)
+	}
+	if err := os.MkdirAll(filepath.Join(proj.Path, "roles"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("existing path start: %+v %v", rec, err)
+	}
+}
+
+func TestRunStartAllowsAMissingRendersPath(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(proj.Path, "internal", "tui"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	command := "go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait"
+	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`" + command + "`" + `"}]}}`
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Run("warnings", func(t *testing.T) {
+		plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+		if len(plan.Warnings) != 0 {
+			t.Fatalf("warnings %q, want none", plan.Warnings)
+		}
+	})
+	t.Run("start", func(t *testing.T) {
+		var rec runrec.Record
+		if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+			t.Fatalf("start: %+v %v", rec, err)
+		}
+	})
+}
+
+func TestRunStartRefusesANonCommandCheckEntry(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	write := func(body string) {
+		t.Helper()
+		raw, err := json.Marshal(map[string]any{"id": "S1", "slice": map[string]any{"id": "S1", "sections": []map[string]string{{"heading": "Check", "body": body}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("- `q quit`\n- `TestFoo`")
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if len(plan.Warnings) != 2 {
+		t.Fatalf("warnings %q", plan.Warnings)
+	}
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	if re := ipc.ErrorOf(err); err == nil || re.Code != CodeRefused {
+		t.Errorf("must refuse bad Check: %v", err)
+	} else {
+		for _, text := range []string{"S1", "q quit", "TestFoo", "edit the Check section", "start again"} {
+			if !strings.Contains(re.Message, text) {
+				t.Errorf("refusal %q lacks %q", re.Message, text)
+			}
+		}
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Errorf("refusal created runs: %+v %v", runs, err)
+	}
+	write("- `go test ./...`")
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("fixed Check start: %+v %v", rec, err)
+	}
+}
+
+func TestRunStartRefusesACheckEntryThatNamesASecondCommand(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	write := func(body string) {
+		t.Helper()
+		raw, err := json.Marshal(map[string]any{"id": "S1", "slice": map[string]any{"id": "S1", "sections": []map[string]string{{"heading": "Check", "body": body}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("- `go test ./...` exits 0, go vet ./... prints nothing")
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if len(plan.Warnings) != 1 {
+		t.Fatalf("warnings %q", plan.Warnings)
+	}
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	if re := ipc.ErrorOf(err); err == nil || re.Code != CodeRefused {
+		t.Errorf("must refuse a second command: %v", err)
+	} else {
+		for _, text := range []string{"S1", "go vet", "edit the Check section", "start again"} {
+			if !strings.Contains(re.Message, text) {
+				t.Errorf("refusal %q lacks %q", re.Message, text)
+			}
+		}
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Errorf("refusal created runs: %+v %v", runs, err)
+	}
+	write("- `go test ./...` exits 0\n- `go vet ./...` prints nothing")
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("split Check start: %+v %v", rec, err)
+	}
+}
+
+func TestRunStartRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	want := "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line
+	rig := proposedUntilRig(t, true)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeImplementSlice(t, rig, "S1", line, "")
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
+		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
+	}
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	re := ipc.ErrorOf(err)
+	if err == nil || re.Code != CodeRefused {
+		t.Fatalf("start: %v", err)
+	}
+	for _, text := range []string{"S1", "draft.taken-key", "748", "edit the Implement step", "start again"} {
+		if !strings.Contains(re.Message, text) {
+			t.Errorf("refusal %q lacks %q", re.Message, text)
+		}
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Fatalf("refusal created runs: %+v %v", runs, err)
+	}
+	writeImplementSlice(t, rig, "S2", "", "- `q quit`")
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S2"}`))
+	re = ipc.ErrorOf(err)
+	if err == nil || re.Code != CodeRefused || !strings.Contains(re.Message, "edit the Check section") || strings.Contains(re.Message, "edit the Implement step") {
+		t.Fatalf("check-only refusal: %v", err)
+	}
+	writeImplementSlice(t, rig, "S1", "1. Do the work.", "")
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("rewritten step start: %+v %v", rec, err)
+	}
+}
+
+// TestRunStartRefusesAnUnspecifiedSlice: an item whose slicer show JSON lists
+// required sections under unspecified is refused before any run record exists,
+// and the plan lists it as a warning (S992).
+func TestRunStartRefusesAnUnspecifiedSlice(t *testing.T) {
+	const want = "S1: slicer lists Implement, Check as unspecified (the spec is not written)"
+	rig := proposedUntilRig(t, false)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	slice := filepath.Join(rig.root, "S1.json")
+	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":["Implement","Check"],"slice":{"id":"S1","sections":[{"heading":"Why","body":"why"}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
+		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
+	}
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	re := ipc.ErrorOf(err)
+	if err == nil || re.Code != CodeRefused {
+		t.Fatalf("start: %v", err)
+	}
+	if msg := want + "; write them with ork spec draft p S1 --apply or slicer edit S1 --section NAME, then start again"; re.Message != msg {
+		t.Fatalf("refusal %q, want %q", re.Message, msg)
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Fatalf("refusal created runs: %+v %v", runs, err)
+	}
+	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":[],"slice":{"id":"S1","sections":[{"heading":"Implement","body":"1. Do the work."}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("written spec start: %+v %v", rec, err)
+	}
+}
+
+// TestRunStartNamesAFailingTestsPlaceholder distinguishes written placeholders
+// from empty sections in both plan warnings and start refusals (S1059).
+func TestRunStartNamesAFailingTestsPlaceholder(t *testing.T) {
+	const placeholder = "slicer lists Failing tests as unspecified: it has text but no test name in backticks, which slicer reads as a placeholder; name at least one test in backticks (for a docs-only slice, an existing test that must still pass)"
+	for _, tc := range []struct {
+		name, unspecified, sections, want string
+	}{
+		{"placeholder", `["Failing tests"]`, `{"heading":"Implement","body":"1. Do the work."}`, "S1: " + placeholder},
+		{"mixed", `["Failing tests","Check"]`, `{"heading":"Implement","body":"1. Do the work."}`, "S1: slicer lists Check as unspecified (the spec is not written); " + placeholder},
+		{"blank", `["Failing tests","Check"]`, `{"heading":"Check","body":" \n\t"}`, "S1: slicer lists Check as unspecified (the spec is not written); " + placeholder},
+		{"other-placeholder", `["Check","Failing tests"]`, `{"heading":"Check","body":"written"}`, "S1: slicer lists Check as unspecified: it has text, which slicer reads as a placeholder; " + placeholder},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rig := proposedUntilRig(t, false)
+			proj, err := rig.d.registered("p")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			raw := `{"id":"S1","unspecified":` + tc.unspecified + `,"slice":{"id":"S1","sections":[{"heading":"Failing tests","body":"None. This is a whitespace-only docs change."},` + tc.sections + `]}}`
+			if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+			if !reflect.DeepEqual(plan.Warnings, []string{tc.want}) {
+				t.Errorf("warnings %q, want %q", plan.Warnings, []string{tc.want})
+			}
+			_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+			re := ipc.ErrorOf(err)
+			if err == nil || re.Code != CodeRefused {
+				t.Errorf("start: %v", err)
+			}
+			if msg := tc.want + "; write them with ork spec draft p S1 --apply or slicer edit S1 --section NAME, then start again"; re != nil && re.Message != msg {
+				t.Errorf("refusal %q, want %q", re.Message, msg)
+			}
+			if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+				t.Errorf("refusal created runs: %+v %v", runs, err)
+			}
+		})
+	}
+}
+
+func TestRunStartRefusesWhenCheckAndProposedFindingsAreBothPresent(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, true)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeImplementSlice(t, rig, "S1", line, "- `q quit`")
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	re := ipc.ErrorOf(err)
+	checkSentence := `S1: Check entry "q quit": first word "q" is not a runnable command; edit the Check section, then start again`
+	proposedSentence := "S1: Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line + "; edit the Implement step, then start again"
+	if err == nil || re.Code != CodeRefused || re.Message != checkSentence+" "+proposedSentence {
+		t.Fatalf("refusal %q", re.Message)
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Fatalf("refusal created runs: %+v %v", runs, err)
+	}
+}
+
+func TestRunStartSkipsProposedUntilWhenTheProjectHasNoAdj(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, false)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeImplementSlice(t, rig, "S1", line, "")
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if len(plan.Warnings) != 0 {
+		t.Fatalf("warnings %q, want none", plan.Warnings)
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("start: %+v %v", rec, err)
+	}
+	if n := len(rig.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls with adj off", n)
+	}
+}
+
 func TestRunPlanCarriesSetupWarnings(t *testing.T) {
 	d, _, p := runDaemon(t, nil)
 	if err := os.MkdirAll(p.Path, 0o755); err != nil {
@@ -3611,7 +5032,7 @@ func TestRunPlanCarriesSetupWarnings(t *testing.T) {
 	editProject(t, d, func(p *registry.Project) { p.CheckCommand = "" })
 	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
 	want := []string{
-		"no check command: ork refuses to start a run (fix: ork projects set p --check CMD, or start with --allow-no-check)",
+		"no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set p --check CMD, or start with --allow-no-check)",
 		"the implementer has the built-in Go allowlist, but p has no go.mod (fix: ork projects set p --preset python)",
 	}
 	if !reflect.DeepEqual(plan.Warnings, want) {
@@ -3626,6 +5047,82 @@ func TestRunPlanCarriesSetupWarnings(t *testing.T) {
 	b := request(t, d, MethodRunPlan, `{"project":"p","item":"S1"}`)
 	if strings.Contains(string(b), `"warnings"`) {
 		t.Fatalf("a plan with no warnings has the key: %s", b)
+	}
+}
+
+// driverPlanDaemon is a daemon whose project p is a real git repository with a
+// go.mod and the default check command, using the real git for the driver
+// lookup and no git config of the machine (S348).
+func driverPlanDaemon(t *testing.T) (*Daemon, string) {
+	t.Helper()
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "gitconfig"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	d, _, p := runDaemon(t, nil)
+	setGitBin(d, "git")
+	if err := os.MkdirAll(p.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(p.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	trackingGit(t, p.Path, "init", "-q")
+	return d, p.Path
+}
+
+// driverLines are the plan's warnings that name merge drivers.
+func driverLines(warnings []string) []string {
+	var out []string
+	for _, w := range warnings {
+		if strings.HasPrefix(w, "merge drivers") {
+			out = append(out, w)
+		}
+	}
+	return out
+}
+
+// S348 (adj 480): a plan warns, before any slice starts, when the slicer merge
+// drivers are not configured; the warning is ork doctor's text.
+func TestRunPlanWarnsOnMissingMergeDrivers(t *testing.T) {
+	d, dir := driverPlanDaemon(t)
+	if err := os.MkdirAll(filepath.Join(dir, ".slicer"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, ".slicer", ".gitattributes"), []byte("render/* merge=slicer-render\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	want := []string{engine.MissingDriversWarning([]string{"slicer-render"})}
+	if got := driverLines(plan.Warnings); !reflect.DeepEqual(got, want) {
+		t.Fatalf("driver warnings %q, want %q (all: %q)", got, want, plan.Warnings)
+	}
+	if !strings.Contains(want[0], "slicer-render") || len(plan.Warnings) != 1 {
+		t.Fatalf("warnings %q, want only the drivers line naming slicer-render", plan.Warnings)
+	}
+	trackingGit(t, dir, "config", "merge.slicer-render.driver", "true")
+	if plan := launchPlan(t, d, `{"project":"p","item":"S1"}`); len(plan.Warnings) != 0 {
+		t.Errorf("warnings %q, want none once the driver is configured", plan.Warnings)
+	}
+}
+
+func TestRunPlanWithoutSlicerAttributesHasNoDriverWarning(t *testing.T) {
+	d, _ := driverPlanDaemon(t)
+	if plan := launchPlan(t, d, `{"project":"p","item":"S1"}`); len(plan.Warnings) != 0 {
+		t.Errorf("warnings %q, want none without .slicer/.gitattributes", plan.Warnings)
+	}
+}
+
+func TestRunPlanDriverReadErrorIsAWarning(t *testing.T) {
+	d, dir := driverPlanDaemon(t)
+	if err := os.MkdirAll(filepath.Join(dir, ".slicer", ".gitattributes"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	got := driverLines(plan.Warnings)
+	if len(got) != 1 || !strings.HasPrefix(got[0], "merge drivers: ") || strings.HasPrefix(got[0], "merge drivers missing") {
+		t.Fatalf("driver warnings %q, want one `merge drivers: ERR`", got)
+	}
+	if len(plan.Warnings) != 1 {
+		t.Errorf("warnings %q, want only the read error", plan.Warnings)
 	}
 }
 
@@ -3683,6 +5180,45 @@ func TestPausedNextOfTheSetupPauseIsAStop(t *testing.T) {
 	}
 }
 
+// S246: the fix of a check command that came from slicer is slicer's config,
+// not `ork projects set --check`, which writes the registry that slicer's value
+// overrides (adj 367). The round check stays a registry setting.
+func TestRunPlanCannotRunWarningNamesWhereToFixIt(t *testing.T) {
+	for _, tc := range []struct {
+		name, slicer, round string
+		want, notWant       string
+	}{
+		{"slicer check", "go build App.slnx", "", "(fix: slicer config check_command CMD --root ", "ork projects set"},
+		{"registry check", "", "", "(fix: ork projects set p --check CMD)", "slicer config"},
+		{"round check", "go version", "go build App.slnx", "(fix: ork projects set p --round-check CMD)", "slicer config"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			d, _, p := runDaemonIn(t, root, nil, slicerCheckRoute(filepath.Join(root, "p"), tc.slicer))
+			if err := os.MkdirAll(p.Path, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(p.Path, "go.mod"), nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			editProject(t, d, func(p *registry.Project) {
+				// The registry's check is the broken one unless slicer or the round check is.
+				p.CheckCommand, p.RoundCheckCommand = "go build App.slnx", tc.round
+				if tc.slicer != "" || tc.round != "" {
+					p.CheckCommand = "go version"
+				}
+			})
+			plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+			if len(plan.Warnings) != 1 {
+				t.Fatalf("warnings %q, want one", plan.Warnings)
+			}
+			if w := plan.Warnings[0]; !strings.Contains(w, tc.want) || strings.Contains(w, tc.notWant) {
+				t.Fatalf("warning %q, want it to contain %q and not %q", w, tc.want, tc.notWant)
+			}
+		})
+	}
+}
+
 func TestRunStartAcceptsAPlanWithWarnings(t *testing.T) {
 	d, _, _ := runDaemon(t, func(ctx context.Context, _ engine.Request) (engine.Result, error) {
 		<-ctx.Done()
@@ -3700,6 +5236,186 @@ func TestRunStartAcceptsAPlanWithWarnings(t *testing.T) {
 	}
 }
 
+// S246: slicer's check_command counts where the start refuses a project with no
+// check command, in a run start and in a wave start.
+func TestStartsAcceptASlicerCheckCommandWhenTheRegistryHasNone(t *testing.T) {
+	for _, method := range []string{MethodRunStart, MethodWaveStart} {
+		t.Run(method, func(t *testing.T) {
+			root := t.TempDir()
+			d, store, _ := runDaemonIn(t, root, func(ctx context.Context, _ engine.Request) (engine.Result, error) {
+				<-ctx.Done()
+				return engine.Result{}, ctx.Err()
+			}, slicerCheckRoute(filepath.Join(root, "p"), "make test"))
+			editProject(t, d, func(p *registry.Project) { p.CheckCommand = "" })
+			raw := `{"project":"p","item":"S1"}`
+			if method == MethodWaveStart {
+				raw = `{"items":[` + raw + `]}`
+			}
+			if _, err := d.handle(context.Background(), method, json.RawMessage(raw)); err != nil {
+				t.Fatalf("%s with slicer's check_command: %v", method, err)
+			}
+			if runs, err := store.List(); err != nil || len(runs) != 1 {
+				t.Fatalf("runs: %v %v", runs, err)
+			}
+		})
+	}
+}
+
+// S246: a stopped run that is retried, held by the manager or not, runs slicer's
+// check command, not the registry's.
+func TestRunRetryOfAStoppedRunUsesSlicersCheckCommand(t *testing.T) {
+	for _, managed := range []bool{true, false} {
+		t.Run(fmt.Sprintf("managed=%v", managed), func(t *testing.T) {
+			root := t.TempDir()
+			rig := stoppedDaemonIn(t, root, retryRunner, managed, stoppedDiff, nil, slicerCheckRoute(filepath.Join(root, "p"), "make test"))
+			request(t, rig.d, "run.retry", `{"run":"r1"}`)
+			if checks := rig.ranChecks(); len(checks) != 1 || checks[0] != "make test" {
+				t.Fatalf("checks after the retry: %v", checks)
+			}
+		})
+	}
+}
+
+// S246: a retry reads slicer's check command with no manager lock held, so a
+// slow `slicer config` does not stall status, starts or queue admission.
+func TestRunRetryReadsSlicersCheckCommandWithoutTheManagerLock(t *testing.T) {
+	rig, started, release := blockedCheckRead(t)
+	done := make(chan error, 1)
+	go func() {
+		_, err := rig.d.handle(context.Background(), "run.retry", json.RawMessage(`{"run":"r1"}`))
+		done <- err
+	}()
+	waitForFile(t, started, release)
+	locked := make(chan struct{})
+	go func() {
+		rig.d.runs.mu.Lock()
+		rig.d.runs.mu.Unlock()
+		close(locked)
+	}()
+	select {
+	case <-locked:
+	case <-time.After(2 * time.Second):
+		t.Error("the manager lock was held while slicer config check_command was blocked")
+	}
+	if err := os.WriteFile(release, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatalf("run.retry: %v", err)
+	}
+	if checks := rig.ranChecks(); len(checks) != 1 || checks[0] != "make test" {
+		t.Fatalf("checks after the retry: %v", checks)
+	}
+}
+
+// A project edited while the retry reads slicer's command is not resumed with
+// the copy that was read: the retry is refused and says why.
+func TestRunRetryRefusedWhenTheProjectChangesDuringTheRead(t *testing.T) {
+	rig, started, release := blockedCheckRead(t)
+	done := make(chan error, 1)
+	go func() {
+		_, err := rig.d.handle(context.Background(), "run.retry", json.RawMessage(`{"run":"r1"}`))
+		done <- err
+	}()
+	waitForFile(t, started, release)
+	editProject(t, rig.d, func(p *registry.Project) { p.CheckCommand = "go vet ./..." })
+	if err := os.WriteFile(release, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	err := <-done
+	if re := ipc.ErrorOf(err); err == nil || re.Code != CodeRefused || !strings.Contains(re.Message, "changed while the retry was being prepared") {
+		t.Fatalf("run.retry: %v", err)
+	}
+	if checks := rig.ranChecks(); len(checks) != 0 {
+		t.Fatalf("a refused retry ran checks: %v", checks)
+	}
+}
+
+// S431 (*proposed*; adj 464): while the daemon drains for a rebuild, a run that
+// reaches a role start waits and says why; after the restart the daemon that
+// recovers the run starts that role.
+func TestAutoRebuildHoldsNewRoles(t *testing.T) {
+	var mu sync.Mutex
+	var started []string
+	runner := func(ctx context.Context, r engine.Request) (engine.Result, error) {
+		mu.Lock()
+		started = append(started, r.RunID+" "+r.Role)
+		mu.Unlock()
+		return retryRunner(ctx, r)
+	}
+	starts := func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]string(nil), started...)
+	}
+	d, store, p, _ := rebuildDaemon(t, true, runner)
+	pausedRun(t, d, store, p, "r1")
+	d.runs.deps.Hold.Set(true) // what a drain sets
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	waitFor(t, "the run waits for the rebuild", func() bool { return engineRunWait(d, "r1") == "waiting for daemon rebuild" })
+	time.Sleep(50 * time.Millisecond)
+	if got := starts(); len(got) != 0 {
+		t.Fatalf("roles started while the daemon drains: %v", got)
+	}
+
+	// The daemon restarts: the old one ends, a new one recovers the run, and its
+	// role starts (the new daemon holds nothing).
+	if !d.exitForRebuild(func(context.Context) error { return nil }) {
+		t.Fatal("rebuild exit refused the held run")
+	}
+	d.closeRuns()
+	deps := d.runs.deps
+	deps.Hold, deps.Wake, deps.Vendors = nil, nil, nil
+	d2 := New(Config{Paths: d.cfg.Paths, RegistryPath: d.cfg.RegistryPath, Source: &stubSource{}, Engine: &deps})
+	t.Cleanup(d2.cache.Close)
+	t.Cleanup(d2.closeRuns)
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	if err := d2.recoverRuns(ctx); err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, store, "r1", runrec.StateAwaitingApproval)
+	waitIdle(t, d2, "r1")
+	if got := starts(); len(got) == 0 || got[0] != "r1 implementer" {
+		t.Fatalf("roles started after the restart: %v, want r1's implementer first", got)
+	}
+}
+
+// waitForFile waits for the marker the blocked read leaves; on a timeout it
+// releases the read so no goroutine stays blocked.
+func waitForFile(t *testing.T, marker, release string) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		if _, err := os.Stat(marker); err == nil {
+			return
+		}
+		if time.Now().After(deadline) {
+			os.WriteFile(release, nil, 0o644)
+			t.Fatal("the retry never read check_command")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
+
+// blockedCheckRead is a stopped-run rig whose slicer blocks the read of
+// check_command until the release file exists, and leaves the started file
+// once it is blocked there. Every other slicer call goes to the fake slicer.
+func blockedCheckRead(t *testing.T) (rig *stoppedRig, started, release string) {
+	t.Helper()
+	root := t.TempDir()
+	rig = stoppedDaemonIn(t, root, retryRunner, false, stoppedDiff, nil, slicerCheckRoute(filepath.Join(root, "p"), "make test"))
+	dir := t.TempDir()
+	started, release = filepath.Join(dir, "started"), filepath.Join(dir, "release")
+	script := "#!/bin/sh\nif [ \"$1\" = config ] && [ \"$2\" = check_command ]; then\n  : > '" + started + "'\n  while [ ! -e '" + release + "' ]; do sleep 0.02; done\nfi\nexec '" + rig.d.runs.deps.Slicer.Bin + "' \"$@\"\n"
+	wrapper := filepath.Join(dir, "slicer")
+	if err := os.WriteFile(wrapper, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	rig.d.runs.deps.Slicer = slicercli.Client{Bin: wrapper}
+	return rig, started, release
+}
+
 func TestRunStartRefusesAProjectWithoutACheckCommand(t *testing.T) {
 	d, store, _ := runDaemon(t, func(ctx context.Context, _ engine.Request) (engine.Result, error) {
 		<-ctx.Done()
@@ -3708,7 +5424,7 @@ func TestRunStartRefusesAProjectWithoutACheckCommand(t *testing.T) {
 	editProject(t, d, func(p *registry.Project) { p.CheckCommand = "" })
 	_, err := d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
 	re := ipc.ErrorOf(err)
-	want := "project p: no check command: ork refuses to start a run (fix: ork projects set p --check CMD, or start with --allow-no-check)"
+	want := "project p: no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set p --check CMD, or start with --allow-no-check)"
 	if err == nil || re.Code != CodeRefused || re.Message != want {
 		t.Fatalf("got %v, want %s: %s", err, CodeRefused, want)
 	}
@@ -3724,4 +5440,43 @@ func TestRunStartRefusesAProjectWithoutACheckCommand(t *testing.T) {
 	if err := json.Unmarshal(request(t, d, MethodRunStart, `{"project":"p","item":"S1","allow_no_check":true}`), &rec); err != nil || rec.ID == "" {
 		t.Fatalf("allow_no_check: %+v, %v", rec, err)
 	}
+}
+
+// A committed run that stopped in land is retried back into land. The main
+// checkout's symbolic-ref blocks until release, so the reply is the record
+// as retry sets it, before landing goes on.
+func TestDaemonRetryRelandsCommittedRun(t *testing.T) {
+	rig := stoppedDaemon(t, nil, false, stoppedDiff, func(r *runrec.Record) {
+		r.StoppedFrom = runrec.StateLand
+		r.Commit = &runrec.Commit{SHA: "abc123", Title: "S1: slice"}
+		r.LandFixes = 1
+		r.Reason = "land blocked: checks red after merging main"
+	})
+	dir := t.TempDir()
+	release := filepath.Join(dir, "release")
+	main := filepath.Join(rig.root, "p")
+	orig := rig.d.runs.deps.GitBin
+	script := "#!/bin/sh\nif [ \"$1\" = -C ] && [ \"$2\" = '" + main + "' ] && [ \"$3\" = symbolic-ref ]; then\n  while [ ! -e '" + release + "' ]; do sleep 0.02; done\n  echo 'not on a branch' >&2\n  exit 1\nfi\nexec '" + orig + "' \"$@\"\n"
+	wrapper := filepath.Join(dir, "git")
+	if err := os.WriteFile(wrapper, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	rig.d.runs.deps.GitBin = wrapper
+
+	v, err := rig.d.handle(context.Background(), "run.retry", json.RawMessage(`{"run":"r1","no_wait":true}`))
+	if wire := ipc.ErrorOf(err); err != nil {
+		t.Fatalf("retry refused: code %s: %v", wire.Code, err)
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := decodeRecord(t, b)
+	if got.State != runrec.StateLand || got.LandFixes != 0 || !got.LandRecheck {
+		t.Fatalf("state %s land_fixes %d recheck %v, want land, 0, true", got.State, got.LandFixes, got.LandRecheck)
+	}
+	if err := os.WriteFile(release, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	waitIdle(t, rig.d, "r1")
 }

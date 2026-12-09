@@ -1,0 +1,39 @@
+{
+  "id": "S1030",
+  "title": "when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S892, project ork, item S892:\n\nwhen a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection\n\nEvidence: TestReportServerIgnoresOtherNotices sends Parts [\"items\"] and expects no rebuild, while S892 step 5 makes items rebuild"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

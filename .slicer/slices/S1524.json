@@ -1,0 +1,39 @@
+{
+  "id": "S1524",
+  "title": "make the Held text check match a held marker rather than the ordinary verb",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1503, project ork, item S1503:\n\nmake the Held text check match a held marker rather than the ordinary verb\n\nEvidence: internal/engine/heldcited.go heldCitedLines flagged S1503's comment \"the slots held now, as admission counts them\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

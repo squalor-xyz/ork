@@ -1,0 +1,39 @@
+{
+  "id": "S1084",
+  "title": "Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-112704-42e19f25, project ork, item S1075:\n\nAllow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run.\n\nEvidence: Done when says rg, slicer and test commands remain unverified in grok plan mode, and a command that needs approval ends the run. This review traced TestReplySequenceFindings, TestReplySequenceSection and TestSpecCheckBriefListsCommandReplySequences but did not execute them or adj lint."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

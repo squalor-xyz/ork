@@ -1,0 +1,39 @@
+{
+  "id": "S1052",
+  "title": "when a spec-check brief forbids plan.md and exit_plan_mode, do not also start the session in plan mode",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1016, project ork, item S1016:\n\nwhen a spec-check brief forbids plan.md and exit_plan_mode, do not also start the session in plan mode\n\nEvidence: the system reminder required plan.md as the only writable file and an exit_plan_mode call, while the brief said the brief wins and the report is the final message"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

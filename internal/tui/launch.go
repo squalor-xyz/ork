@@ -5,6 +5,7 @@ package tui
 import (
 	"context"
 	"fmt"
+	"maps"
 	"strings"
 
 	"charm.land/bubbles/v2/key"
@@ -35,8 +36,11 @@ type launchState struct {
 	prev         *daemon.RunPlan
 	prevParams   daemon.RunParams
 	replanCancel context.CancelFunc
+	rechecked    bool // a replan's plan still carved, so its spec check ran again (S359)
 	stage        launchStage
 	cursor       int
+	confirmLine  int // the confirm body line its window starts at (S449)
+	confirmMax   int // the last such line the window can start at, set by the last screen
 	params       daemon.RunParams
 	plan         *daemon.RunPlan
 	request      uint64
@@ -274,19 +278,33 @@ func (m *Model) applyLaunch(msg launchMsg) tea.Cmd {
 	l.plan = msg.plan
 	l.prev = nil
 	m.actionStatus = ""
-	if replan {
+	// A replan whose plan still has slivers to carve (the owner's lineup edit
+	// chose a local implementer after the check) needs the check that carves
+	// them, once; the plan that follows lists them (S359, *proposed*).
+	if replan && !(msg.plan.Carve && !l.rechecked) {
 		m.confirmLaunch()
 		return nil
 	}
+	l.rechecked = replan
+	return m.startLaunchSpecCheck()
+}
+
+// startLaunchSpecCheck asks for the spec check of the launch's item with its
+// lineup, which carves a local implementer's slivers once the item is Ready.
+func (m *Model) startLaunchSpecCheck() tea.Cmd {
+	l := m.launch
 	l.stage = launchSpecPending
 	l.checking = true
 	l.checkStarted = m.cfg.Now()
-	live, ctx, request, project, item := m.cfg.Live, l.ctx, l.request, l.params.Project, l.params.Item
+	l.checkProject = l.params.Project
+	l.checkItems = []string{l.params.Item}
+	l.lineups = lineupsOf([]daemon.RunParams{l.params})
+	live, ctx, request, project, item, lineups := m.cfg.Live, l.ctx, l.request, l.params.Project, l.params.Item, l.lineups
 	return func() tea.Msg {
 		if ctx.Err() != nil {
 			return nil
 		}
-		res, err := live.SpecCheck(ctx, project, []string{item})
+		res, err := live.SpecCheck(ctx, project, []string{item}, lineups)
 		return launchSpecMsg{request: request, check: res, err: err}
 	}
 }
@@ -303,6 +321,7 @@ func (m *Model) applyLaunchSpec(msg launchSpecMsg) tea.Cmd {
 		return nil
 	}
 	l.checking = false
+	l.clearPermission()
 	m.actionStatus = ""
 	if msg.err != nil {
 		m.dropLaunch()
@@ -321,6 +340,12 @@ func (m *Model) applyLaunchSpec(msg launchSpecMsg) tea.Cmd {
 		l.specs[r.Item] = r
 	}
 	r := l.specs[l.params.Item]
+	if len(r.WaitsOn) > 0 {
+		return m.finishLaunchSpec()
+	}
+	if len(r.Notices) > 0 {
+		m.actionStatus = strings.Join(r.Notices, "; ")
+	}
 	if r.Ready {
 		return m.finishLaunchSpec()
 	}
@@ -340,12 +365,20 @@ func (m *Model) applyLaunchSpec(msg launchSpecMsg) tea.Cmd {
 func (m *Model) finishLaunchSpec() tea.Cmd {
 	l := m.launch
 	if l.specReady(l.params.Item) {
+		if len(l.specs[l.params.Item].Carved) > 0 {
+			// The check carved slivers: the plan the owner saw lists none, so plan
+			// again and confirm the one that lists them (S359, *proposed*).
+			return m.replanLaunch(l.params)
+		}
 		m.confirmLaunch()
 		return nil
 	}
 	// l starts the whole launch flow again. A failed write means the owner did
 	// answer: say the answers were not saved, not that questions remain (S190).
-	status := l.params.Item + " " + specNote(l.specs[l.params.Item]) + "; l starts the launch again"
+	status := heldNote(l.params.Item, l.specs[l.params.Item]) + "; l starts the launch again"
+	if len(l.specs[l.params.Item].Findings) > 0 {
+		status = heldNote(l.params.Item, l.specs[l.params.Item]) + "; edit Check, then l starts the launch again"
+	}
 	if l.unsaved[l.params.Item] {
 		status = l.params.Item + ": answers not saved; l starts the launch again"
 	}
@@ -360,6 +393,7 @@ func (m *Model) finishLaunchSpec() tea.Cmd {
 func (m *Model) confirmLaunch() {
 	l := m.launch
 	l.stage = launchConfirm
+	l.rechecked = false
 	m.confirm = &runAction{verb: "launch", project: l.params.Project, run: l.params.Item, plan: l.plan, wellSpecified: l.params.WellSpecified, split: l.params.Split, stopAfter: l.params.StopAfter, lineup: l.params.Lineup, budgets: l.params.Budgets}
 }
 
@@ -395,30 +429,60 @@ func (m *Model) launchLineupKey(msg tea.KeyPressMsg) tea.Cmd {
 			m.confirmLaunch()
 			return nil
 		}
-		l.prev, l.prevParams = l.plan, l.params
-		l.params, l.stage = p, launchPlanPending
-		// Each replan gets a new request so cancelled replies cannot replace a newer one.
-		m.launchRequest++
-		l.request = m.launchRequest
-		ctx, cancel := context.WithCancel(l.ctx)
-		l.replanCancel = cancel
-		live, request := m.cfg.Live, l.request
-		return func() tea.Msg {
-			if ctx.Err() != nil {
-				return nil
-			}
-			plan, err := live.Plan(ctx, p)
-			return launchMsg{request: request, plan: plan, err: err}
-		}
+		return m.replanLaunch(p)
 	}
 	return nil
+}
+
+// replanLaunch asks for a new plan with params p. The plan the owner was looking
+// at stays until the new one arrives, and comes back on esc or an error.
+func (m *Model) replanLaunch(p daemon.RunParams) tea.Cmd {
+	l := m.launch
+	l.prev, l.prevParams = l.plan, l.params
+	l.params, l.stage = p, launchPlanPending
+	// Each replan gets a new request so cancelled replies cannot replace a newer one.
+	m.launchRequest++
+	l.request = m.launchRequest
+	ctx, cancel := context.WithCancel(l.ctx)
+	l.replanCancel = cancel
+	live, request := m.cfg.Live, l.request
+	return func() tea.Msg {
+		if ctx.Err() != nil {
+			return nil
+		}
+		plan, err := live.Plan(ctx, p)
+		return launchMsg{request: request, plan: plan, err: err}
+	}
+}
+
+// toggleLaunchSplit flips split on the launch confirm and plans again (S61,
+// *proposed*; owner decision 2026-10-28: a toggle in the launch confirm). The
+// new plan has the lead and part rows, or none of them; the daemon refuses a part
+// override on a run with no split, so it goes when the split goes.
+func (m *Model) toggleLaunchSplit() tea.Cmd {
+	l := m.launch
+	if l == nil || l.stage != launchConfirm || l.plan == nil {
+		return nil
+	}
+	p := l.params
+	p.Split = !p.Split
+	if _, has := p.Lineup["part"]; has && !p.Split {
+		p.Lineup = maps.Clone(p.Lineup)
+		delete(p.Lineup, "part")
+		if len(p.Lineup) == 0 {
+			p.Lineup = nil
+		}
+	}
+	m.confirm = nil
+	m.actionStatus = ""
+	return m.replanLaunch(p)
 }
 
 func (m *Model) launchView(w int) overviewView {
 	out := overviewView{sel: -1}
 	th, l := m.cfg.Theme, m.launch
-	if l.stage == launchSitting {
-		out, _ := m.sittingParts(&l.specState, w)
+	if l.sitting != nil {
+		out, _ := m.sittingParts(&l.specState, w, m.specCheckBodyLines(w))
 		return out
 	}
 	if l.stage == launchEdit {
@@ -474,6 +538,20 @@ func (m *Model) launchView(w int) overviewView {
 		add(p.Project.Name + " " + p.Item)
 		add("worktree: " + p.Worktree)
 		add("branch: " + p.Branch)
+		if p.Parent != "" && p.Item != p.Parent {
+			add("parent: " + p.Parent)
+		}
+		// A chain of slivers (S62; S359 carves it for a local implementer): the
+		// owner approves all of them at once, so each one is named. They share one
+		// wrapped line, so a long chain does not push the roles and the warnings
+		// below the pane before the owner scrolls it.
+		if len(p.Slivers) > 0 {
+			ids := make([]string, len(p.Slivers))
+			for i, sliver := range p.Slivers {
+				ids[i] = sliver.Item
+			}
+			add(fmt.Sprintf("slivers: %d, one landing of %s: %s", len(p.Slivers), p.Parent, strings.Join(ids, ", ")))
+		}
 		warn := func(text string) {
 			for _, line := range wrapText(text, max(w-2, 1)) {
 				out.body = append(out.body, indent+th.Warn.Render(line))
@@ -496,9 +574,10 @@ func (m *Model) launchView(w int) overviewView {
 			warn("start anyway: ork run " + engine.ShellWord(name) + " " + p.Item + " --allow-no-check")
 		}
 		// S295 (*proposed*): a check that cannot run is said by the check line
-		// too, and not again after the roles.
+		// too, and not again after the roles. S348: so are the missing merge
+		// drivers, which a plan with ui and architect rows would clip at 80x24.
 		for _, warning := range p.Warnings {
-			if strings.HasPrefix(warning, engine.CheckCannotRunPrefix) {
+			if byTheCheckLine(warning) {
 				warn("warning: " + warning)
 			}
 		}
@@ -507,15 +586,25 @@ func (m *Model) launchView(w int) overviewView {
 			stop = "after commit (you land it)"
 		}
 		add("stop: " + stop)
+		if p.Split {
+			add("split: yes (a lead and parts in one worktree)")
+		}
 		if l.params.Budgets != nil {
 			add(fmt.Sprintf("budgets: %d min, %d tokens", p.Budgets.Minutes, p.Budgets.Tokens))
 		}
-		for _, role := range []string{"implementer", "reviewer", "ui", "architect", "gate"} {
-			if (role == "architect" || role == "ui") && len(p.Lineup[role]) == 0 {
+		for _, role := range []string{"implementer", "part", "reviewer", "ui", "architect", "gate"} {
+			if (role == "architect" || role == "ui" || role == "part") && len(p.Lineup[role]) == 0 {
 				continue
 			}
-			for _, e := range p.Lineup[role] {
-				add(fmt.Sprintf("%s: %s %s %s", role, e.Vendor, runrec.ModelLabel(e), e.Effort))
+			// In a split run (S61, *proposed*) the implementer's slot is the lead.
+			label := roleLabel(role, p.Split)
+			for i, e := range p.Lineup[role] {
+				// The second entry of a chain is a fallback, not another part.
+				fallback := ""
+				if i > 0 {
+					fallback = " (fallback)"
+				}
+				add(fmt.Sprintf("%s: %s %s %s%s", label, e.Vendor, runrec.ModelLabel(e), e.Effort, fallback))
 			}
 			perm := p.Permissions[role]
 			if perm.ReadOnly {
@@ -525,13 +614,21 @@ func (m *Model) launchView(w int) overviewView {
 			}
 		}
 		for _, warning := range p.Warnings {
-			if warning != engine.NoCheckMessage(p.Project.Name) && !strings.HasPrefix(warning, engine.CheckCannotRunPrefix) {
+			if warning != engine.NoCheckMessage(p.Project.Name) && !byTheCheckLine(warning) {
 				warn("warning: " + warning)
 			}
 		}
 		if p.Note != "" {
 			warn("note: " + p.Note)
 		}
+		out.scrolls, out.scrollTop = true, l.confirmLine
 	}
 	return out
+}
+
+// byTheCheckLine reports whether the launch confirm shows a plan warning by the
+// check line, and not after the role rows, where a long plan clips it: a check
+// that cannot run (S295) and missing merge drivers (S348).
+func byTheCheckLine(warning string) bool {
+	return strings.HasPrefix(warning, engine.CheckCannotRunPrefix) || strings.HasPrefix(warning, engine.MissingDriversPrefix)
 }

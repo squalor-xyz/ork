@@ -1,0 +1,39 @@
+{
+  "id": "S1184",
+  "title": "under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1101, project ork, item S1101:\n\nunder Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written\n\nEvidence: adj 940 (dashboard.live-error-landings, refs S1100, decided 2026-12-04) contradicts S1101 step 4 but is not cited, so only a code read found it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -26,12 +28,48 @@ type landingFetcher struct {
 	d *Daemon
 }
 
+// batchLandingFetcher is a landingFetcher over a source that also reads in
+// batches. The batched parts (items, goals, runs) are not HEAD, so they need no
+// landing check.
+type batchLandingFetcher struct {
+	landingFetcher
+	batch source.Batcher
+}
+
+func (f batchLandingFetcher) FetchBatch(ctx context.Context, reqs []source.BatchRequest) ([]source.BatchResult, error) {
+	return f.batch.FetchBatch(ctx, reqs)
+}
+
+// newLandingFetcher wraps src for the cache. The result is a source.Batcher
+// exactly when src is, so the cache keeps the batched read of a source that has
+// one and reads part by part over one that does not.
+func newLandingFetcher(src source.Fetcher, d *Daemon) source.Fetcher {
+	lf := landingFetcher{Fetcher: src, d: d}
+	if b, ok := src.(source.Batcher); ok {
+		return batchLandingFetcher{landingFetcher: lf, batch: b}
+	}
+	return lf
+}
+
 func (f landingFetcher) Fetch(ctx context.Context, p registry.Project, part source.Part) (any, error) {
 	v, err := f.Fetcher.Fetch(ctx, p, part)
-	if part == source.Head && err == nil {
+	if err != nil {
+		return v, err
+	}
+	switch part {
+	case source.Head:
 		if head, ok := v.(string); ok && head != "" {
 			f.d.checkMerged(ctx, p, head)
 		}
+	case source.Decided:
+		// A decided tool feedback question is filed once, whoever decided it
+		// (S388, *proposed*).
+		if records, ok := v.([]adjcli.Record); ok {
+			f.d.fileDecidedToolFeedback(ctx, p, records)
+		}
+		// An entry of slicer's feedback log that adj does not hold is asked
+		// once (S726, *proposed*; adj 778, 780).
+		f.d.askSlicerFeedbackLog(ctx, p)
 	}
 	return v, err
 }
@@ -218,28 +256,81 @@ func (d *Daemon) checkMerged(ctx context.Context, p registry.Project, head strin
 }
 
 // removeMergedSpecDirs drops the spec-check directory of the item of each run
-// whose merge was just found. A run stopped after commit never lands through
-// ork, so the owner's merge is the only sign that its item is done (S191,
-// *proposed*). The lock order is specStateMu before mu, as at recoverRuns; no
-// git runs under either.
+// whose merge was just found, when that run has a commit time and nothing in
+// the directory is newer than it. A later spec check of the same item stays,
+// so a restart or a git error does not remove it (S402, *proposed*, adj 405).
+// A run stopped after commit never lands through ork, so the owner's merge is
+// the only sign that its item is done (S191, *proposed*). Times are read
+// before either lock. The lock order is specStateMu before mu, as at
+// recoverRuns; no git runs under either.
 func (d *Daemon) removeMergedSpecDirs(found []runrec.Record) {
 	if len(found) == 0 {
+		return
+	}
+	var remove []runrec.Record
+	for _, rec := range found {
+		if rec.Commit == nil || rec.Commit.At.IsZero() {
+			continue
+		}
+		newer, err := specDirNewerThan(d.specDir(rec.Project, rec.Item), rec.Commit.At)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "remove spec check: %v\n", err)
+			continue
+		}
+		if newer {
+			continue
+		}
+		remove = append(remove, rec)
+	}
+	if len(remove) == 0 {
 		return
 	}
 	d.runs.specStateMu.Lock()
 	defer d.runs.specStateMu.Unlock()
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
-	for _, rec := range found {
+	for _, rec := range remove {
 		d.removeSpecDirLocked(rec.Project, rec.Item)
 	}
 }
+
+// specDirNewerThan reports whether any file in dir has a modification time
+// after at. The directory itself is not a file. A missing directory is not
+// newer.
+func specDirNewerThan(dir string, at time.Time) (bool, error) {
+	newer := false
+	err := filepath.WalkDir(dir, func(path string, ent fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if ent.IsDir() {
+			return nil
+		}
+		info, err := ent.Info()
+		if err != nil {
+			return err
+		}
+		if info.ModTime().After(at) {
+			newer = true
+			return fs.SkipAll
+		}
+		return nil
+	})
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	return newer, err
+}
+
+// keepRunsFor is the age under which a finished run is never pruned: one day
+// more than the 7 days the web dashboard counts landings over (adj 1050).
+const keepRunsFor = 8 * 24 * time.Hour
 
 // pruneRunsLocked uses only previously checked results; pruning never adds git
 // reads and unknown branches are retained. A cleaned run (S95) has no branch
 // left and is pruned like a merged one. The caller holds the manager lock.
 func (d *Daemon) pruneRunsLocked() {
-	removed, err := d.runs.deps.Store.Prune(100, func(rec runrec.Record) bool {
+	removed, err := d.runs.deps.Store.Prune(100, keepRunsFor, func(rec runrec.Record) bool {
 		merged := d.runs.merged[rec.ID]
 		return rec.State == runrec.StateCommitted && (rec.Cleaned() || merged != nil && *merged) && !d.runs.cleaning[rec.ID]
 	})

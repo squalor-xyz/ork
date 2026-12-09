@@ -7,6 +7,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"fmt"
 	"github.com/squalor-xyz/ork/internal/slicercli"
+	"github.com/squalor-xyz/ork/internal/source"
 	"strings"
 	"testing"
 )
@@ -107,6 +108,123 @@ func TestPaneTailGoldens(t *testing.T) {
 			r.Roles[0].Tokens = 500
 			r.Roles[0].CostUSD = .25
 			checkGolden(t, fmt.Sprintf("pane-tail-%d-mono-%t.txt", width, mono), strings.Join(h.m.paneLines(width, 32, ""), "\n"))
+		}
+	}
+}
+
+func TestPaneNamesTheLastCheckCommand(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		check *source.EngineCheck
+		want  string
+	}{
+		{"ok", &source.EngineCheck{Round: 2, Command: "fast", OK: true}, "last check: fast (ok, round 2)"},
+		{"red", &source.EngineCheck{Round: 2, Command: "full", OK: false}, "last check: full (red, round 2)"},
+		{"none", nil, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := treeHarness(t, nil, liveDetailEngine)
+			h.m.byName["ork"].snap.EngineRuns[0].LastCheck = tc.check
+			v := treePaneView(h.m, 80, 40)
+			if tc.want == "" {
+				if strings.Contains(v, "last check") {
+					t.Fatalf("a run with no check row shows a last check line:\n%s", v)
+				}
+				return
+			}
+			if !strings.Contains(v, tc.want) {
+				t.Fatalf("want %q in the pane:\n%s", tc.want, v)
+			}
+			if n := strings.Count(v, "last check"); n != 1 {
+				t.Fatalf("%d last check lines, want 1:\n%s", n, v)
+			}
+			for _, line := range strings.Split(v, "\n") {
+				if lipgloss.Width(line) > 80 {
+					t.Fatalf("line wider than the pane: %q", line)
+				}
+			}
+		})
+	}
+}
+
+func TestPaneLastCheckClipsToThePane(t *testing.T) {
+	// A long command is cut in the middle of the line: the result and the round,
+	// which the line is there to show, stay at its end.
+	for _, tc := range []struct {
+		ok     bool
+		suffix string
+	}{{true, "(ok, round 2)"}, {false, "(red, round 2)"}} {
+		for _, width := range []int{60, 80, 100} {
+			h := treeHarness(t, nil, liveDetailEngine)
+			h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: "go test ./... " + strings.Repeat("long ", 30), OK: tc.ok}
+			v := treePaneView(h.m, width, 40)
+			found := false
+			for _, line := range strings.Split(v, "\n") {
+				if !strings.Contains(line, "last check: go test") {
+					continue
+				}
+				found = true
+				if !strings.Contains(line, "...") || !strings.HasSuffix(line, " "+tc.suffix) {
+					t.Fatalf("width %d: a long command must be cut with an ellipsis and keep %q: %q", width, tc.suffix, line)
+				}
+				if lipgloss.Width(line) > width {
+					t.Fatalf("line wider than the pane: %q", line)
+				}
+			}
+			if !found {
+				t.Fatalf("width %d: clipped line lost its start:\n%s", width, v)
+			}
+		}
+	}
+}
+
+// A pane too narrow to keep the result beside any of the command clips the
+// whole line, as the other board lines do.
+func TestPaneLastCheckNarrowFallsBackToWholeLineClip(t *testing.T) {
+	h := treeHarness(t, nil, liveDetailEngine)
+	h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: "go test ./...", OK: true}
+	for _, line := range h.m.boardLines(h.m.paneSteps(), 20) {
+		if strings.Contains(sgr.ReplaceAllString(line, ""), "last check") {
+			if got := sgr.ReplaceAllString(line, ""); got != "last check: go te..." {
+				t.Fatalf("narrow line = %q", got)
+			}
+			return
+		}
+	}
+	t.Fatal("no last check line")
+}
+
+func TestPaneLastCheckStripsTerminalControls(t *testing.T) {
+	h := treeHarness(t, nil, liveDetailEngine)
+	h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: "full\x1b[31m", OK: true}
+	h.m.cfg.Theme = NewTheme(true)
+	// The mono theme draws this line with SGR 2 only, so the command's own
+	// ESC[31m is the only "31m" the raw line could hold.
+	found := false
+	for _, line := range h.m.paneLines(80, 40, "") {
+		if !strings.Contains(line, "last check") {
+			continue
+		}
+		found = true
+		if strings.Contains(line, "31m") {
+			t.Fatalf("the command's terminal control reached the pane: %q", line)
+		}
+		if !strings.Contains(sgr.ReplaceAllString(line, ""), "last check: full (ok, round 2)") {
+			t.Fatalf("command not shown without its control: %q", line)
+		}
+	}
+	if !found {
+		t.Fatal("no last check line in the pane")
+	}
+}
+
+func TestPaneLastCheckGoldens(t *testing.T) {
+	for _, mono := range []bool{false, true} {
+		for _, size := range [][2]int{{80, 24}, {100, 30}} {
+			h := treeHarness(t, nil, liveDetailEngine)
+			h.m.cfg.Theme = NewTheme(mono)
+			h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: "go vet ./... && go test ./...", OK: false}
+			checkGolden(t, fmt.Sprintf("pane-last-check-%dx%d-mono-%t.txt", size[0], size[1], mono), strings.Join(h.m.paneLines(size[0], size[1], ""), "\n"))
 		}
 	}
 }

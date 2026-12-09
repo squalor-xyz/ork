@@ -1,0 +1,41 @@
+{
+  "id": "S358",
+  "title": "Local roles: start a fresh session instead of compacting",
+  "lead": [
+    "*Proposed.* Owner decision 2026-11-12 (relay session 8d711f67, chat: \"2 is a great idea. file it\"): a local role never reaches auto-compaction. When its context passes a threshold, ork ends the session and starts a new one with the same brief plus the role's own progress so far. A fresh start costs seconds; a compaction on the local server costs 15-19 minutes. Cloud roles do not change."
+  ],
+  "depends_note": null,
+  "findings_note": "S304 trial 2 (2026-11-12, S314): claude-local auto-compacted three times at about 83-86k tokens, taking 893 s, 983 s and 1121 s (50 of 90 min), and after the first compaction it lost its brief and went looking for it in its own transcript.",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "*Proposed.* The local server spends 15-19 minutes per compaction because the model summarises the whole 85k-token context (trial 2 transcript `~/.claude/projects/-home-jon-code-squalor-xyz-ork--worktrees-S314/06e09bef-cc2f-4722-b1a3-4866518a6e48.jsonl`, `compact_boundary` entries). The work itself is not lost when a session ends: the edits are in the worktree. What a new session needs is the brief, the diff so far, and the role's short plan. claude CLI 2.1.322 has `--autocompact <auto|tokens>` with a 100k minimum, so compaction cannot be turned off below the launcher's window; ork must end the session first. ork already reads the claude stream (`internal/agent/claude/stream.go:152`); each assistant event carries the turn's input token count.\n\nOpen owner questions (the implementer asks them with `adj ask` first):\n\n- Q1 (`roles.local-fresh-threshold`): at what context size does ork end the session? (a) *recommended*: 70k tokens, below the 83-86k where trial 2 compacted; (b) 60k; (c) a project setting with 70k as default.\n- Q2 (`roles.local-progress-file`): where does the role keep its progress? (a) *recommended*: the role writes a short progress note (done, next, open problems) to `.scratch/progress-RUN-ROLE.md` in the main checkout after each step, and the new session's brief carries it with `git diff --stat` of the worktree; (b) no file: the new brief carries only `git diff --stat` and the diff of the changed files."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/agent/claude/stream.go` (`ParseLine`; per-message context including cached input)\n- `internal/agent/claude/run.go` (`Run`; existing cancellation and process-group lifetime)\n- `internal/agent/claude/types.go` (`Event`, `Spec`)\n- `internal/agent/claude/args.go` (`Spec.Args`; progress-note directory)\n- `internal/agent/claude/claude_test.go`\n- `internal/engine/round.go` (`runRound`; fresh local sessions within one watchdog)\n- `internal/engine/brief.go` (`BuildBrief`; approved progress-note exception)\n- `internal/engine/brief_test.go`\n- `internal/engine/watchdog.go` (`watchRole`; existing shared 90-minute limit)\n- `internal/engine/runner.go` (`Request`; context callback and progress path)\n- `internal/daemon/runner.go` (`claudeRunner.Run`; context and exact-file permission wiring)\n- `internal/engine/round_test.go` and `internal/engine/watchdog_test.go`\n- `internal/daemon/runner_test.go`\n- `internal/runrec/record.go` (`RoleRecord`, `SessionRestart`)\n- `docs/design.md`\n- `docs/state.md`\n- `CHANGELOG.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAssistantContextIncludesCachedInput`, `TestStreamStartReportsContext`, `TestContextStreamCancelsTheProcess` (Claude): extract per-message context and end a fake stream above 70,000 tokens.\n- `TestClaudeContextReachesEngine`, `TestClaudeProgressPermissionIsOneAbsoluteFile`, `TestInterruptedClaudeLocalKeepsObservedInput` (daemon): connect stream context to the engine, enforce the approved exact-file note grant, and preserve interrupted usage.\n- `TestFreshSessionRestoresTheBrief`, `TestFreshSessionThresholdIsStrict`, `TestFreshSessionDiscardsInterruptedReport` (engine): start without resume, restore original brief plus progress and diff stat, and discard an interrupted report.\n- `TestCloudContextDoesNotRestart` (engine): the same context size leaves a cloud role running.\n- `TestFreshSessionsShareTheNinetyMinuteWatchdog` (engine): runtime from both sessions counts against one 90-minute limit.\n- `TestFreshSessionRestartIsPersistedOnOneRole` (engine): record each restart time and token count on the existing role row.\n- `TestReadOnlyProgressBriefException` (engine): include the owner-approved note exception in read-only briefs."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `adj ask` Q1 and Q2 with `--ref` this slice; wait for the owner's answers.\n2. Read per-turn input tokens from the stream, test first.\n3. End and restart a local role's session per the answers; record each restart.\n4. Docs (*proposed*): `docs/design.md`. CHANGELOG.md: one bullet under `## Unreleased`.\n\nOwner decisions (2026-11-12): How is each local session restart recorded on the run? -> restarts list: add a `restarts` array to the role's `RoleRecord` (`internal/runrec/record.go`), one `{at, tokens}` entry per restart. The role keeps one row and the dashboard is unchanged. Document the field in `docs/state.md`. [roles.local-restart-record]."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go vet ./... && go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check --root /home/jon/code/squalor-xyz/ork` and `adj lint` exit 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

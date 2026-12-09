@@ -42,6 +42,7 @@ func adjAnswerRunGated(t *testing.T, gate *roleGate, check string, decideError b
 	}
 	runner := roundRunner(func(ctx context.Context, r engine.Request) (engine.Result, error) {
 		if gate != nil && strings.Contains(r.Brief, "use stdlib") {
+			gate.brief.Store(r.Brief)
 			gate.started <- struct{}{}
 			select {
 			case <-gate.release:
@@ -78,6 +79,104 @@ func adjAnswerRunGated(t *testing.T, gate *roleGate, check string, decideError b
 	waitState(t, store, rec.ID, runrec.StatePaused)
 	waitIdle(t, d, rec.ID)
 	return d, store, rec.ID
+}
+
+// rerunBrief is the brief of the role round that follows the answer and the
+// pending the stored record holds while that round runs (S568).
+func rerunBrief(t *testing.T, gate *roleGate, store *runrec.Store, id string) (string, runrec.Pending) {
+	t.Helper()
+	select {
+	case <-gate.started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the rerun round did not start")
+	}
+	got, err := store.Open(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := got.Snapshot()
+	if rec.Pending == nil {
+		t.Fatalf("no pending while the rerun round runs: %+v", rec)
+	}
+	brief, _ := gate.brief.Load().(string)
+	return brief, *rec.Pending
+}
+
+// answerHeading is the heading line of the brief's owner-answer section, so a
+// failure shows that line and not the whole brief.
+func answerHeading(brief string) string {
+	for _, line := range strings.Split(brief, "\n") {
+		if strings.HasPrefix(line, "#") && strings.Contains(line, "Owner answer") {
+			return line
+		}
+	}
+	return "(no Owner answer section)"
+}
+
+func TestRunAnswerNamesTheFiledAdjRecordInTheRerunBrief(t *testing.T) {
+	gate := &roleGate{started: make(chan struct{}, 8), release: make(chan struct{})}
+	d, store, id := adjAnswerRunGated(t, gate, `{"result":"not found"}`, false)
+	t.Cleanup(gate.open)
+	b, _ := json.Marshal(RunAction{Run: id, Text: "use stdlib", Adj: true, By: "owner", NoWait: true})
+	if _, err := callWithin(t, d, MethodRunAnswer, string(b), 2*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	brief, pend := rerunBrief(t, gate, store, id)
+	if !strings.Contains(brief, "(adj 42, storage.engine)") {
+		t.Errorf("rerun brief lacks the key and the id: %s", answerHeading(brief))
+	}
+	if pend.AdjID != 42 {
+		t.Errorf("stored Pending.AdjID %d, want 42", pend.AdjID)
+	}
+	gate.open()
+	waitState(t, store, id, runrec.StateAwaitingApproval)
+	waitIdle(t, d, id)
+}
+
+func TestRunAnswerNamesTheAlreadyDecidedRecordInTheRerunBrief(t *testing.T) {
+	gate := &roleGate{started: make(chan struct{}, 8), release: make(chan struct{})}
+	d, store, id := adjAnswerRunGated(t, gate, `{"decided":[{"id":9,"key":"storage.engine"}]}`, false)
+	t.Cleanup(gate.open)
+	b, _ := json.Marshal(RunAction{Run: id, Text: "use stdlib", Adj: true, By: "owner", NoWait: true})
+	if _, err := callWithin(t, d, MethodRunAnswer, string(b), 2*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	brief, pend := rerunBrief(t, gate, store, id)
+	if !strings.Contains(brief, "(adj 9, storage.engine)") {
+		t.Errorf("rerun brief lacks the decided record: %s", answerHeading(brief))
+	}
+	if pend.AdjID != 9 {
+		t.Errorf("stored Pending.AdjID %d, want 9", pend.AdjID)
+	}
+	for _, c := range lastFake.CallsTo("adj") {
+		if c.Args[0] == "ask" || c.Args[0] == "decide" {
+			t.Errorf("adj %s was called for a decided key", c.Args[0])
+		}
+	}
+	gate.open()
+	waitState(t, store, id, runrec.StateAwaitingApproval)
+	waitIdle(t, d, id)
+}
+
+func TestRunAnswerWithoutFilingNamesTheKeyOnly(t *testing.T) {
+	gate := &roleGate{started: make(chan struct{}, 8), release: make(chan struct{})}
+	d, store, id := adjAnswerRunGated(t, gate, `{"result":"not found"}`, false)
+	t.Cleanup(gate.open)
+	setAnswerRegistry(t, d, true, "Jon", nil)
+	b, _ := json.Marshal(RunAction{Run: id, Text: "use stdlib", NoAdj: true, NoWait: true})
+	if _, err := callWithin(t, d, MethodRunAnswer, string(b), 2*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	brief, pend := rerunBrief(t, gate, store, id)
+	if !strings.Contains(brief, "(storage.engine)") || strings.Contains(brief, "adj 42") {
+		t.Errorf("rerun brief should name the key alone: %s", answerHeading(brief))
+	}
+	if pend.AdjID != 0 {
+		t.Errorf("stored Pending.AdjID %d, want 0", pend.AdjID)
+	}
+	gate.open()
+	waitState(t, store, id, runrec.StateAwaitingApproval)
+	waitIdle(t, d, id)
 }
 
 func answerAdj(t *testing.T, d *Daemon, id string, on bool, by string) (any, error) {
@@ -178,6 +277,160 @@ func TestAnswerAlreadyDecidedResumesWithNotice(t *testing.T) {
 	waitState(t, store, id, runrec.StateAwaitingApproval)
 	waitIdle(t, d, id)
 	if calls := lastFake.CallsTo("adj"); len(calls) != 1 {
+		t.Fatalf("calls: %+v", calls)
+	}
+}
+
+// setAnswerRegistry gives the test project adj, the owner setting and the
+// file_answers switch (S355, *proposed*).
+func setAnswerRegistry(t *testing.T, d *Daemon, adj bool, owner string, fileAnswers *bool) {
+	t.Helper()
+	f, err := registry.Load(d.cfg.RegistryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Projects[0].Adj = adj
+	f.Owner, f.FileAnswers = owner, fileAnswers
+	if err := registry.Save(d.cfg.RegistryPath, f); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// answerPlain sends run.answer the way `ork answer` does: no adj flag and no
+// caller name, so only the daemon's settings decide (adj 524).
+func answerPlain(t *testing.T, d *Daemon, a RunAction) RunReply {
+	t.Helper()
+	b, _ := json.Marshal(a)
+	v, err := d.handle(context.Background(), MethodRunAnswer, b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(v)
+	var rep RunReply
+	if err := json.Unmarshal(raw, &rep); err != nil {
+		t.Fatal(err)
+	}
+	return rep
+}
+
+// With the owner setting and no caller name, the daemon files the answer as
+// the owner by default (S355, *proposed*; adj 524).
+func TestRunAnswerFilesUnderTheOwnerSettingWithNoCallerName(t *testing.T) {
+	d, store, id := adjAnswerRun(t, `{"result":"not found"}`, false)
+	setAnswerRegistry(t, d, true, "Jon", nil)
+	rep := answerPlain(t, d, RunAction{Run: id, Text: "use stdlib"})
+	if !strings.Contains(rep.Message, "decided in adj as #42") {
+		t.Errorf("notice: %q", rep.Message)
+	}
+	waitState(t, store, id, runrec.StateAwaitingApproval)
+	waitIdle(t, d, id)
+	calls := lastFake.CallsTo("adj")
+	if len(calls) != 3 || calls[1].Args[0] != "ask" || calls[2].Args[0] != "decide" {
+		t.Fatalf("calls: %+v", calls)
+	}
+	for _, c := range calls[1:] {
+		if !strings.Contains(strings.Join(c.Args, "\x00"), "--by\x00Jon\x00") {
+			t.Errorf("call not filed by Jon: %q", c.Args)
+		}
+	}
+}
+
+// The caller's name wins over the setting.
+func TestRunAnswerPrefersTheCallersNameOverTheOwnerSetting(t *testing.T) {
+	d, store, id := adjAnswerRun(t, `{"result":"not found"}`, false)
+	setAnswerRegistry(t, d, true, "Jon", nil)
+	answerPlain(t, d, RunAction{Run: id, Text: "use stdlib", By: "Env Jon"})
+	waitState(t, store, id, runrec.StateAwaitingApproval)
+	waitIdle(t, d, id)
+	calls := lastFake.CallsTo("adj")
+	if len(calls) != 3 || !strings.Contains(strings.Join(calls[2].Args, "\x00"), "--by\x00Env Jon\x00") {
+		t.Fatalf("calls: %+v", calls)
+	}
+}
+
+// With no owner anywhere the daemon files nothing, as before, and says why.
+func TestRunAnswerWithNoOwnerFilesNothingAndSaysHowToSetOne(t *testing.T) {
+	d, store, id := adjAnswerRun(t, `{"result":"not found"}`, false)
+	setAnswerRegistry(t, d, true, "", nil)
+	rep := answerPlain(t, d, RunAction{Run: id, Text: "use stdlib"})
+	if !strings.Contains(rep.Message, "no owner set; run ork settings set --owner NAME") {
+		t.Errorf("notice: %q", rep.Message)
+	}
+	waitState(t, store, id, runrec.StateAwaitingApproval)
+	waitIdle(t, d, id)
+	if calls := lastFake.CallsTo("adj"); len(calls) != 0 {
+		t.Fatalf("calls: %+v", calls)
+	}
+}
+
+// no_adj opts one call out of the default (adj 524, adj 525).
+func TestRunAnswerNoAdjFilesNothingEvenWithAnOwner(t *testing.T) {
+	d, store, id := adjAnswerRun(t, `{"result":"not found"}`, false)
+	setAnswerRegistry(t, d, true, "Jon", nil)
+	rep := answerPlain(t, d, RunAction{Run: id, Text: "use stdlib", NoAdj: true})
+	if rep.Message != "" {
+		t.Errorf("notice: %q", rep.Message)
+	}
+	waitState(t, store, id, runrec.StateAwaitingApproval)
+	waitIdle(t, d, id)
+	if calls := lastFake.CallsTo("adj"); len(calls) != 0 {
+		t.Fatalf("calls: %+v", calls)
+	}
+}
+
+// file_answers off stops run-answer filing too, whoever asks (adj 525).
+func TestRunAnswerFileAnswersOffFilesNothing(t *testing.T) {
+	for _, explicit := range []bool{false, true} {
+		t.Run(fmt.Sprint("explicit-", explicit), func(t *testing.T) {
+			d, store, id := adjAnswerRun(t, `{"result":"not found"}`, false)
+			off := false
+			setAnswerRegistry(t, d, true, "Jon", &off)
+			rep := answerPlain(t, d, RunAction{Run: id, Text: "use stdlib", Adj: explicit, By: "Env Jon"})
+			if !strings.Contains(rep.Message, "file_answers is off; answer not filed in adj (ork settings set --file-answers on)") {
+				t.Errorf("notice: %q", rep.Message)
+			}
+			waitState(t, store, id, runrec.StateAwaitingApproval)
+			waitIdle(t, d, id)
+			if calls := lastFake.CallsTo("adj"); len(calls) != 0 {
+				t.Fatalf("calls: %+v", calls)
+			}
+		})
+	}
+}
+
+// no_adj with file_answers off says nothing: the owner already asked for no
+// filing. Neither does a question without a key or a project without adj.
+func TestRunAnswerFileAnswersOffIsSilentWhenNothingWouldBeFiled(t *testing.T) {
+	off := false
+	for _, tc := range []struct {
+		name string
+		adj  bool
+		a    RunAction
+	}{
+		{"no_adj", true, RunAction{NoAdj: true}},
+		{"no adj in the project", false, RunAction{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, store, id := adjAnswerRun(t, `{"result":"not found"}`, false)
+			setAnswerRegistry(t, d, tc.adj, "Jon", &off)
+			tc.a.Run, tc.a.Text = id, "use stdlib"
+			if rep := answerPlain(t, d, tc.a); rep.Message != "" {
+				t.Errorf("notice: %q", rep.Message)
+			}
+			waitState(t, store, id, runrec.StateAwaitingApproval)
+			waitIdle(t, d, id)
+		})
+	}
+}
+
+// A project without adj has nowhere to file; the default does nothing there.
+func TestRunAnswerDefaultFilesNothingInAProjectWithoutAdj(t *testing.T) {
+	d, store, id := adjAnswerRun(t, `{"result":"not found"}`, false)
+	setAnswerRegistry(t, d, false, "Jon", nil)
+	answerPlain(t, d, RunAction{Run: id, Text: "use stdlib"})
+	waitState(t, store, id, runrec.StateAwaitingApproval)
+	waitIdle(t, d, id)
+	if calls := lastFake.CallsTo("adj"); len(calls) != 0 {
 		t.Fatalf("calls: %+v", calls)
 	}
 }

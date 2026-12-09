@@ -1,0 +1,39 @@
+{
+  "id": "S824",
+  "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261201-070729-41d5a4fa, project ork, item S811:\n\nTreat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review\n\nEvidence: S811 reviewer did not run the Base overlays revert checks because Done when says test commands stay unverified in plan mode and an approval-seeking command ends the run"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

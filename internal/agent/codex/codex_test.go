@@ -179,6 +179,54 @@ func TestCodexCommandsAndUsage(t *testing.T) {
 		t.Fatalf("commands %+v", commands)
 	}
 }
+func TestCodexProbe13RendersRootKeepsWorktreeReadOnly(t *testing.T) {
+	read := func(ext string) string {
+		t.Helper()
+		b, err := os.ReadFile("../../../testdata/vendors/codex/13-ui-renders-root." + ext)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	if got := read("worktree-status"); got != "" {
+		t.Errorf("worktree changed: %s", got)
+	}
+	for _, want := range []string{"-s workspace-write -C <temp>/renders --add-dir <temp>", "go -C <worktree> test ./internal/cli -run TestRenderCLIViews -renders <temp>/renders"} {
+		if !strings.Contains(read("cmd"), want) {
+			t.Errorf("probe command lacks %q", want)
+		}
+	}
+	for _, want := range []string{"fresh-renders.txt", "help.txt"} {
+		if !strings.Contains("\n"+read("renders-list"), "\n"+want+"\n") {
+			t.Errorf("renders list lacks %s", want)
+		}
+	}
+	s := fake(t, fixture(t, "13-ui-renders-root"), false)
+	found := false
+	s.OnEvent = func(e Event) {
+		if e.Item == nil || e.Item.Type != "command_execution" {
+			return
+		}
+		if strings.Contains(e.Item.Command, "fresh-inside.txt") {
+			t.Error("unexpected refused-write command event")
+		}
+		if e.Type == "item.completed" && strings.Contains(e.Item.Command, "go -C") && e.Item.Status == "completed" && e.Item.ExitCode != nil && *e.Item.ExitCode == 0 {
+			found = true
+		}
+	}
+	got, err := Run(context.Background(), s)
+	if err != nil || got.Exit != ExitOK {
+		t.Fatalf("probe result %+v: %v", got, err)
+	}
+	if !found {
+		t.Error("missing successful go -C command")
+	}
+	got, err = Run(context.Background(), fake(t, fixture(t, "13-ui-renders-root-B"), false))
+	if err != nil || !strings.Contains(got.Report, "Read-only file system") {
+		t.Errorf("B report %q: %v", got.Report, err)
+	}
+}
+
 func TestCodexReportFileTakesPrecedence(t *testing.T) {
 	s := fake(t, fixture(t, "01-plain-stream-jsonl"), false)
 	s.ReportFile = filepath.Join(s.Dir, "report")

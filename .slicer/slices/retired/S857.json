@@ -1,0 +1,39 @@
+{
+  "id": "S857",
+  "title": "add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #844 was decided to file it:\n\nProposal: add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card\nRole: ui\nRun: ork-20261201-183238-cd7d406f\nProject: ork\nItem: S813\nEvidence: brief says \"internal/cli/api.go: none. No fixture prints this file's output\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

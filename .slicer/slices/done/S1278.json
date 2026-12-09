@@ -1,0 +1,39 @@
+{
+  "id": "S1278",
+  "title": "Use one tab stop per chart, with arrow keys to move between days",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** the charts' `role=\"img\"`, which hides the day groups from a screen reader (changing the role is an open owner question); the brush, which stays pointer-only; the Landings by hour chart.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-090122-db6e561c for S1210 (discovered from S1210):\n\nUse one tab stop per chart, with arrow keys to move between days\nEvery day in all five charts is its own tab stop (`dashboard.js:540`). With 60 days of history, a keyboard user crosses 300 stops before Vendor availability. The bars also sit inside `role=\"img\"` SVGs, which screen readers treat as one picture.\nImportance: 2\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/dashboard.js` (`drawTrend`, a new keydown handler next to the `pointerover` and `focusin` listeners)\n- `internal/relayreport/dashboard_test.go`\n- `docs/dashboard.md` (Trends, the Hover bullet)\n- `landed-changed/S1278.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/relayreport/dashboard_test.go`, from `dashboardHistoryFixture()`:\n- `TestDashboardPageTrendsKeyboard`: the page's script holds `\"tabindex\", \"-1\"`, `addEventListener(\"keydown\"`, `\"ArrowLeft\"`, `\"ArrowRight\"`, `\"Home\"` and `\"End\"`, and a named function `trendStop` (the day that holds a chart's one tab stop).\nFails now: every day group gets `tabindex=\"0\"` and the script has no keydown handler."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the test (Failing tests); see it fail.\n\n2. `internal/relayreport/dashboard.js`, `drawTrend`: give each day group `tabindex=\"-1\"`, except one, which gets `tabindex=\"0\"`: `trendStop(days)` returns `hotDay` when it is among the drawn days, else the last drawn day. So each of the five charts is one tab stop.\n\n3. `internal/relayreport/dashboard.js`: one `keydown` listener on `trends` (inside the existing `if (trends && brush)` block). When the event's target is a `g.tday`: ArrowLeft and ArrowRight move to the previous and next `g.tday` of the same svg, Home and End to its first and last; at either end the key does nothing. The move sets the old group to `tabindex=\"-1\"` and the new one to `tabindex=\"0\"`, calls `focus()` on the new one (the existing `focusin` listener then calls `markDay`, so the readout and the marked day follow) and calls `preventDefault()`. Other keys pass through.\n\n4. Keep the existing `\"tabindex\", \"0\"` string that `TestDashboardPageTrendsScript` asserts (step 2 still writes it for the stop).\n\n5. Docs, *Proposed (S1278)*: in `docs/dashboard.md`, Trends, change the Hover bullet's first sentence (rewrap the bullet, do not insert a bare line) to say each chart is one tab stop on the marked day (or the last day), and Left and Right arrows move between days, Home and End to the first and last day.\n\n6. Run the Check commands. `slicer changelog add S1278 --text 'Each Trends chart on the web dashboard is one tab stop; the arrow keys move between its days.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: Tab reaches each of the five Trends charts once, not once per day; with a day focused, Left and Right arrows move to the previous and next day, Home and End to the first and last, and the readout shows the focused day's values.\n- Acceptance: pointing at days and the readout work as before; no test needs claude, codex, grok, slicer, adj, rg or a browser on PATH.\n\n- `go test ./internal/relayreport -run TestDashboardPageTrendsKeyboard -count=1`\n- `go test ./internal/relayreport -run TestDashboardPageTrends -count=1`\n- `go test ./internal/relayreport ./internal/cli ./internal/docscheck -count=1`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] On the page from `ork dashboard --html --out DIR` with real history, Tab from the brush crosses each Trends chart in one stop, the arrow keys walk the days of a chart and the readout follows."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

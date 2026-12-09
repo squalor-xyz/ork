@@ -17,7 +17,176 @@ import (
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 )
+
+func TestWaveStartSpecCheckOffSkipsTheCheck(t *testing.T) {
+	testSpecCheckOffLaunch(t, true)
+}
+
+func testSpecCheckOffLaunch(t *testing.T, wave bool) {
+	t.Helper()
+	for _, tc := range []struct {
+		name, input string
+		flags       []string
+		start       bool
+	}{
+		{"yes", "", []string{"--yes"}, true},
+		{"confirm", "y\n", nil, true},
+		{"decline", "n\n", nil, false},
+		{"json", "", []string{"--yes", "--json"}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			stub := &specStub{t: t, check: specCheckTwoQuestions}
+			var out, errs bytes.Buffer
+			args := []string{"run", "p", "S1"}
+			method := daemon.MethodRunStart
+			wantItems := []string{"S1"}
+			if wave {
+				args = []string{"wave", "start", "p", "S1", "S2"}
+				method = daemon.MethodWaveStart
+				wantItems = []string{"S1", "S2"}
+			}
+			var starts [][]string
+			app := &App{Input: strings.NewReader(tc.input), Call: func(ctx context.Context, m string, params, result any) error {
+				if m == daemon.MethodSpecCheck {
+					t.Error("spec.check called with --spec-check off")
+				}
+				if m == method {
+					prompts := out.String()
+					if containsFlag(tc.flags, "--json") {
+						prompts = errs.String()
+					}
+					if !strings.Contains(prompts, "spec check: off (--spec-check off)\n") {
+						t.Error("off line missing before start on prompts writer")
+					}
+					if wave {
+						var items []string
+						for _, p := range params.(daemon.WaveStartParams).Items {
+							items = append(items, p.Item)
+						}
+						starts = append(starts, items)
+					} else {
+						starts = append(starts, []string{params.(daemon.RunParams).Item})
+						return json.Unmarshal([]byte(`{"id":"r1","state":"setup"}`), result)
+					}
+				}
+				return stub.call(ctx, m, params, result)
+			}}
+			args = append(args, "--spec-check", "off")
+			code := app.Run(context.Background(), append(args, tc.flags...), &out, &errs)
+			if code != ExitOK {
+				t.Fatalf("code %d: %s", code, errs.String())
+			}
+			var want [][]string
+			if tc.start {
+				want = [][]string{wantItems}
+			}
+			if !reflect.DeepEqual(starts, want) {
+				t.Errorf("started items: %v, want %v", starts, want)
+			}
+			if containsFlag(tc.flags, "--json") && strings.Contains(out.String(), "spec check:") {
+				t.Errorf("diagnostic on JSON stdout: %s", out.String())
+			}
+		})
+	}
+}
+
+func containsFlag(args []string, flag string) bool {
+	for _, arg := range args {
+		if arg == flag {
+			return true
+		}
+	}
+	return false
+}
+
+func TestSpecCheckFlagTakesOnlyOff(t *testing.T) {
+	for _, prefix := range [][]string{{"run", "p", "S1"}, {"wave", "start", "p", "S1", "S2"}} {
+		for _, value := range []string{"on", "maybe", ""} {
+			t.Run(prefix[0]+"/"+value, func(t *testing.T) {
+				var out, errs bytes.Buffer
+				app := &App{Call: func(_ context.Context, method string, _, _ any) error {
+					return fmt.Errorf("unexpected call: %s", method)
+				}}
+				code := app.Run(context.Background(), append(prefix, "--spec-check="+value), &out, &errs)
+				if code != ExitUsage || !strings.Contains(errs.String(), "--spec-check takes only off") {
+					t.Fatalf("code %d: %s", code, errs.String())
+				}
+			})
+		}
+	}
+}
+
+func TestSpecCheckOffWithQuestionsOrAnswerIsAUsageError(t *testing.T) {
+	for _, prefix := range [][]string{{"run", "p", "S1"}, {"wave", "start", "p", "S1", "S2"}} {
+		for _, flag := range []string{"--questions", "--answer=store=file"} {
+			t.Run(prefix[0]+"/"+flag, func(t *testing.T) {
+				var out, errs bytes.Buffer
+				app := &App{Call: func(_ context.Context, method string, _, _ any) error {
+					return fmt.Errorf("unexpected call: %s", method)
+				}}
+				code := app.Run(context.Background(), append(prefix, "--spec-check", "off", flag), &out, &errs)
+				if code != ExitUsage || !strings.Contains(errs.String(), "--spec-check off cannot be used with --questions or --answer") {
+					t.Fatalf("code %d: %s", code, errs.String())
+				}
+			})
+		}
+	}
+}
+
+func TestSpecCheckOffStillRefusesOpenQuestions(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	var out, errs bytes.Buffer
+	const refusal = "S1 has 2 open spec questions; answer them first"
+	app := &App{Call: func(ctx context.Context, method string, params, result any) error {
+		if method == daemon.MethodWaveStart {
+			return &ipc.Error{Code: daemon.CodeSpecQuestions, Message: refusal}
+		}
+		return stub.call(ctx, method, params, result)
+	}}
+	code := app.Run(context.Background(), []string{"wave", "start", "p", "S1", "--spec-check", "off", "--yes"}, &out, &errs)
+	if code != ExitFailure || !strings.Contains(errs.String(), refusal) {
+		t.Fatalf("code %d: %s", code, errs.String())
+	}
+}
+
+func TestSpecCheckSendsRunLineupOverrides(t *testing.T) {
+	for _, args := range [][]string{
+		{"run", "p", "S1", "--implementer", "claude-local:qwen3.8-27b:low", "--yes"},
+		{"wave", "start", "p", "S1", "S2", "--implementer", "claude-local:qwen3.8-27b:low", "--yes"},
+	} {
+		t.Run(args[0], func(t *testing.T) {
+			stub := &savedStub{t: t}
+			var wire []byte
+			app := &App{Input: strings.NewReader(""), Call: func(ctx context.Context, method string, params, result any) error {
+				if method == daemon.MethodSpecCheck {
+					wire, _ = json.Marshal(params)
+				}
+				if method == daemon.MethodRunStart {
+					return json.Unmarshal([]byte(`{"id":"run-1","state":"setup"}`), result)
+				}
+				return stub.call(ctx, method, params, result)
+			}}
+			var out, errs bytes.Buffer
+			if code := app.Run(context.Background(), args, &out, &errs); code != ExitOK {
+				t.Fatalf("command: %d: %s %s", code, &out, &errs)
+			}
+			var got struct {
+				Items   []string                   `json:"items"`
+				Lineups map[string]json.RawMessage `json:"lineups"`
+			}
+			if err := json.Unmarshal(wire, &got); err != nil {
+				t.Fatal(err)
+			}
+			for _, id := range got.Items {
+				if string(got.Lineups[id]) != `{"implementer":[{"vendor":"claude-local","model":"qwen3.8-27b","effort":"low"}]}` {
+					t.Errorf("spec-check wire lost %s lineup: %s", id, wire)
+				}
+			}
+		})
+	}
+}
 
 func waveApp(t *testing.T, failure bool) (*App, *clitest.Fake) {
 	t.Helper()
@@ -33,6 +202,119 @@ func waveApp(t *testing.T, failure bool) (*App, *clitest.Fake) {
 		return json.Unmarshal([]byte(`{"projects":[{"name":"p","path":"/project/p"}]}`), result)
 	}}
 	return app, fake
+}
+
+func TestWaveStartNextSuggestsTheNextPlannedWave(t *testing.T) {
+	for _, overrides := range [][]string{nil, {"--release-target", "v1.2", "--wave", "1"}} {
+		stub := &specStub{t: t, check: specCheckTwoQuestions}
+		var planned, started []string
+		app := &App{Call: func(ctx context.Context, m string, p, r any) error {
+			if m == daemon.MethodWaveSuggest {
+				b, _ := json.Marshal(p)
+				want := `{"project":"p","next":true}`
+				if len(overrides) > 0 {
+					want = `{"project":"p","next":true,"release_target":"v1.2","wave":1}`
+				}
+				if string(b) != want {
+					t.Errorf("suggest params: %s", b)
+				}
+				return json.Unmarshal([]byte(`{"waves":[{"wave":1,"items":[{"id":"A"},{"id":"B"}]}],"next":{"release_target":"v1.2","wave":1,"cap":2,"deferred":[{"id":"C","reason":"cap 2"}]}}`), r)
+			}
+			if m == daemon.MethodRunPlan {
+				planned = append(planned, p.(daemon.RunParams).Item)
+			}
+			if m == daemon.MethodWaveStart {
+				for _, it := range p.(daemon.WaveStartParams).Items {
+					started = append(started, it.Item)
+				}
+			}
+			return stub.call(ctx, m, p, r)
+		}}
+		args := append([]string{"wave", "start", "p", "--next", "--yes", "--spec-check", "off"}, overrides...)
+		code, out, errs := runCLI(app, args...)
+		if code != ExitOK || !strings.Contains(out, "suggested: release target v1.2, planned wave 1: A, B\n") || !strings.Contains(out, "deferred: C (cap 2)\n") || !reflect.DeepEqual(planned, []string{"A", "B"}) || !reflect.DeepEqual(started, []string{"A", "B"}) {
+			t.Fatalf("exit %d planned=%v started=%v\n%s\n%s", code, planned, started, out, errs)
+		}
+	}
+}
+
+func TestWaveStartNextSuggestionLineNamesOnlyWhatSlicerHas(t *testing.T) {
+	for _, c := range []struct{ next, want string }{
+		{`"waves":[{"wave":1,"items":[{"id":"A"}]}],"next":{"release_target":"v1.1","wave":0,"cap":2}`, "suggested: release target v1.1: A\n"},
+		{`"waves":[{"wave":1,"items":[{"id":"A"}]}],"next":{"release_target":"","wave":0,"cap":2}`, "suggested: no release target: A\n"},
+		{`"waves":[{"wave":1,"items":[{"id":"A"}]}],"next":{"release_target":"","wave":3,"cap":2}`, "suggested: no release target, planned wave 3: A\n"},
+		{`"next":{"release_target":"v1.2","wave":1,"cap":2,"deferred":[{"id":"A","reason":"in flight"}]}`, "suggested: release target v1.2, planned wave 1: none\n"},
+	} {
+		stub := &specStub{t: t, check: specCheckTwoQuestions}
+		app := &App{Call: func(ctx context.Context, m string, p, r any) error {
+			if m == daemon.MethodWaveSuggest {
+				return json.Unmarshal([]byte("{"+c.next+"}"), r)
+			}
+			return stub.call(ctx, m, p, r)
+		}}
+		_, out, _ := runCLI(app, "wave", "start", "p", "--next", "--yes", "--spec-check", "off")
+		if !strings.Contains(out, c.want) {
+			t.Errorf("want %q in:\n%s", c.want, out)
+		}
+	}
+}
+
+func TestWaveStartNextRefusesItemsAndNeedsAProject(t *testing.T) {
+	for _, args := range [][]string{{"--next"}, {"p", "A", "--next"}, {"p", "--release-target", "v1"}, {"p", "--wave", "2"}, {"name", "--next", "--project", "p"}, {"p", "--next", "--wave", "-1"}} {
+		app := &App{Call: func(context.Context, string, any, any) error { t.Error("usage must not call daemon"); return nil }}
+		code, _, errs := runCLI(app, append([]string{"wave", "start"}, args...)...)
+		if code != ExitUsage || !strings.Contains(errs, "--") {
+			t.Errorf("%v: %d %s", args, code, errs)
+		}
+	}
+}
+
+func TestWaveStartNextWithNothingReadyStartsNothing(t *testing.T) {
+	app := &App{Call: func(_ context.Context, m string, _, r any) error {
+		if m != daemon.MethodWaveSuggest {
+			t.Fatalf("unexpected call %s", m)
+		}
+		return json.Unmarshal([]byte(`{"next":{"release_target":"v1.2","wave":1,"deferred":[{"id":"A","reason":"no_files"}]}}`), r)
+	}}
+	code, out, errs := runCLI(app, "wave", "start", "p", "--next", "--yes")
+	if code != ExitFailure || !strings.Contains(out, "deferred: A (no_files)") || !strings.Contains(out+errs, "no item is ready to start") {
+		t.Fatalf("%d %s %s", code, out, errs)
+	}
+}
+
+func TestWaveStartTypedItemsDoNotAskForASuggestion(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	var started []string
+	app := &App{Call: func(ctx context.Context, m string, p, r any) error {
+		if m == daemon.MethodWaveSuggest {
+			t.Fatal("typed launch requested suggestion")
+		}
+		if m == daemon.MethodWaveStart {
+			for _, it := range p.(daemon.WaveStartParams).Items {
+				started = append(started, it.Item)
+			}
+		}
+		return stub.call(ctx, m, p, r)
+	}}
+	code, out, errs := runCLI(app, "wave", "start", "p", "A", "B", "--yes", "--spec-check", "off")
+	if code != ExitOK || !reflect.DeepEqual(started, []string{"A", "B"}) {
+		t.Fatalf("%d started=%v %s %s", code, started, out, errs)
+	}
+}
+
+func TestWaveSuggestPrintsReleaseTargetAndWave(t *testing.T) {
+	app, _ := waveApp(t, false)
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"plan-parallel"}, Prefix: true, Stdout: `{"waves":[{"wave":1,"items":[{"id":"S55","title":"Run tree","reason":"after: S1"},{"id":"S38","title":"Other"}]}],"unplaced":[{"id":"U","title":"Unready","reason":"no_files"}]}`},
+		clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: `[{"id":"S55","fields":{"release_target":"v1.2","wave":2}},{"id":"U","fields":{"pass":"v1.1"}}]`})
+	app.Tools.Slicer = fake.Bin("slicer")
+	code, out, errs := runCLI(app, "wave", "suggest", "p")
+	if code != ExitOK || !strings.Contains(out, "  S55 Run tree [v1.2 wave 2] (after: S1)\n  S38 Other\n") {
+		t.Fatalf("%d %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "Unplaced: U Unready [v1.1] (no_files)\n") {
+		t.Fatalf("unplaced target missing: %s", out)
+	}
 }
 
 func TestWaveSuggestPrintsPlanParallelWaves(t *testing.T) {
@@ -125,7 +407,8 @@ func TestWaveSuggestStillWorksWithoutAShowRoute(t *testing.T) {
 	if out.String() != want {
 		t.Fatalf("text:\n%s\nwant:\n%s", &out, want)
 	}
-	if n := planParallelCalls(fake); n != 1 || len(fake.CallsTo("slicer")) != 6 {
+	// One plan, five engine-rule shows, and the current metadata list.
+	if n := planParallelCalls(fake); n != 1 || len(fake.CallsTo("slicer")) != 7 {
 		t.Fatalf("calls: %+v", fake.CallsTo("slicer"))
 	}
 }
@@ -191,6 +474,10 @@ func TestWaveStartPlansChosenItemsBeforeConfirmation(t *testing.T) {
 			app := &App{Input: strings.NewReader(tc.input)}
 			app.Call = func(_ context.Context, method string, params, result any) error {
 				switch method {
+				case daemon.MethodItemShow:
+					return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+				case daemon.MethodProjectsList:
+					return json.Unmarshal([]byte(`{"projects":[]}`), result)
 				case "run.plan":
 					p := params.(daemon.RunParams)
 					want := []string{"S2", "S1"}[plans]
@@ -322,6 +609,8 @@ func (s *specStub) call(_ context.Context, method string, params, result any) er
 	switch method {
 	case "projects.list":
 		return json.Unmarshal([]byte(fmt.Sprintf(`{"projects":[{"name":"p","adj":%t}]}`, s.adj)), result)
+	case daemon.MethodItemShow:
+		return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
 	case "run.plan":
 		p := params.(daemon.RunParams)
 		if err := s.planErr[p.Item]; err != nil {
@@ -334,6 +623,8 @@ func (s *specStub) call(_ context.Context, method string, params, result any) er
 		p := params.(daemon.SpecAnswerParams)
 		s.answers = append(s.answers, p)
 		*(result.(*daemon.SpecAnswerResult)) = daemon.SpecAnswerResult{Item: p.Item, Ready: true}
+	case "wave.overlap":
+		return json.Unmarshal([]byte(`{"overlap":[]}`), result)
 	case "wave.start":
 		for _, item := range params.(daemon.WaveStartParams).Items {
 			s.started = append(s.started, item.Item)
@@ -375,6 +666,76 @@ func (s *specStub) waveStarts() (n int) {
 
 const specCheckS2NoSpec = `{"items":[{"item":"S1","ready":true},{"item":"S2","ready":false,"no_spec":true}]}`
 
+// orderStub is specStub plus wave.overlap, which answers with overlap and
+// records the items it was asked about.
+func orderStub(t *testing.T, overlap string, asked *[]string) (*specStub, func(context.Context, string, any, any) error) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"s455","ready":true},{"item":"s450","ready":true},{"item":"s456","ready":true},{"item":"s451","ready":true}]}`}
+	return stub, func(ctx context.Context, method string, params, result any) error {
+		if method == daemon.MethodWaveOverlap {
+			p := params.(daemon.WaveOverlapParams)
+			if p.Project != "p" {
+				t.Errorf("overlap project %q", p.Project)
+			}
+			*asked = append(*asked, p.Items...)
+			return json.Unmarshal([]byte(overlap), result)
+		}
+		return stub.call(ctx, method, params, result)
+	}
+}
+
+const orderOverlap = `{"overlap":[{"a":"s455","b":"s456","shared":["snapshot.py"]},{"a":"s455","b":"s451","shared":["snapshot.py"]}]}`
+
+func TestWaveStartPrintsTheOrder(t *testing.T) {
+	const line = "order: s456 after s455 (snapshot.py); s451 after s455 (snapshot.py)"
+	for _, tc := range []struct {
+		name, input string
+		flags       []string
+	}{
+		{"confirm", "y\n", nil},
+		{"decline", "n\n", nil},
+		{"yes", "", []string{"--yes"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var asked []string
+			stub, call := orderStub(t, orderOverlap, &asked)
+			var o, e bytes.Buffer
+			app := &App{Input: strings.NewReader(tc.input), Call: call}
+			args := append([]string{"wave", "start", "p", "s455", "s450", "s456", "s451", "--well-specified", "yes", "--split", "no"}, tc.flags...)
+			if code := app.Run(context.Background(), args, &o, &e); code != ExitOK {
+				t.Fatalf("code %d: %s %s", code, &o, &e)
+			}
+			out := o.String()
+			at := strings.Index(out, line)
+			if at < 0 {
+				t.Fatalf("no order line in:\n%s", out)
+			}
+			if confirm := strings.Index(out, "Start this wave?"); tc.input != "" && (confirm < 0 || confirm < at) {
+				t.Errorf("order line at %d, confirm at %d:\n%s", at, confirm, out)
+			}
+			if pair := strings.Index(out, "pair rule:"); pair < 0 || pair > at {
+				t.Errorf("order line before the pair rule line:\n%s", out)
+			}
+			if !reflect.DeepEqual(asked, []string{"s455", "s450", "s456", "s451"}) {
+				t.Errorf("overlap asked about %q", asked)
+			}
+			if started := stub.waveStarts() == 1; started != (tc.name != "decline") {
+				t.Errorf("wave started: %t", started)
+			}
+		})
+	}
+}
+
+func TestWaveStartPrintsNoOrderLineWithoutOverlap(t *testing.T) {
+	var asked []string
+	_, call := orderStub(t, `{"overlap":[{"a":"s455","b":"s456"}]}`, &asked)
+	var o, e bytes.Buffer
+	app := &App{Input: strings.NewReader(""), Call: call}
+	args := []string{"wave", "start", "p", "s455", "s450", "s456", "s451", "--well-specified", "yes", "--split", "no", "--yes"}
+	if code := app.Run(context.Background(), args, &o, &e); code != ExitOK || strings.Contains(o.String(), "order:") {
+		t.Fatalf("code %d: %s %s", code, &o, &e)
+	}
+}
+
 func TestWaveStartSaysToWaitForTheSpecCheck(t *testing.T) {
 	stub := &specStub{t: t, check: specCheckTwoQuestions}
 	var o, e bytes.Buffer
@@ -387,7 +748,7 @@ func TestWaveStartSaysToWaitForTheSpecCheck(t *testing.T) {
 	}}
 	code := app.Run(context.Background(), []string{"wave", "start", "p", "S2", "S1", "--well-specified", "yes", "--split", "no"}, &o, &e)
 	out, errs := o.String(), e.String()
-	if !strings.HasSuffix(atCall, "; wait for it to finish\n") {
+	if !strings.HasSuffix(atCall, "(it runs even with --well-specified)\n") {
 		t.Errorf("the wait line must come before the spec.check call; stdout then:\n%s", atCall)
 	}
 	if code != ExitOK {
@@ -395,15 +756,77 @@ func TestWaveStartSaysToWaitForTheSpecCheck(t *testing.T) {
 	}
 	var lines []string
 	for _, line := range strings.Split(out, "\n") {
-		if strings.HasPrefix(line, "spec check: ") {
+		if strings.HasPrefix(line, "spec check: reading ") {
 			lines = append(lines, line)
 		}
 	}
-	if len(lines) != 1 || !strings.Contains(lines[0], "S1") || !strings.Contains(lines[0], "S2") || !strings.HasSuffix(lines[0], "; wait for it to finish") {
+	if len(lines) != 1 || !strings.Contains(lines[0], "S1") || !strings.Contains(lines[0], "S2") || !strings.HasSuffix(lines[0], "(it runs even with --well-specified)") {
 		t.Fatalf("wait lines %q in:\n%s", lines, out)
 	}
 	if i, j := strings.Index(out, lines[0]), strings.Index(out, "[S1 1/2]"); i < 0 || j < 0 || i > j {
 		t.Errorf("the wait line must come before the questions:\n%s", out)
+	}
+}
+
+func TestWaveStartHoldsAnItemWithACheckFinding(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":false,"findings":["Check entry q quit is not a runnable command"]},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveStart(t, stub, "y\n")
+	if code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "held: S1: Check entry q quit is not a runnable command\n") {
+		t.Errorf("missing finding: %s", out)
+	}
+	if !reflect.DeepEqual(stub.started, []string{"S2"}) {
+		t.Errorf("started %v", stub.started)
+	}
+	if len(stub.answers) != 0 || strings.Contains(out, "[S1 ") || strings.Contains(out, "0 open spec") {
+		t.Errorf("asked about finding: %s answers %+v", out, stub.answers)
+	}
+}
+
+func TestWaveStartQuestionsExitsOKForACheckFindingHold(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":false,"findings":["Check entry q quit is not a runnable command"]},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--questions")
+	if code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "held: S1: Check entry q quit is not a runnable command\n") {
+		t.Errorf("missing held line: %s", out)
+	}
+	if strings.Contains(out, "Question") || strings.Contains(out, "[S1 ") || strings.Contains(out, "no open spec questions") {
+		t.Errorf("a finding is not a question: %s", out)
+	}
+	if stub.waveStarts() != 0 || len(stub.started) != 0 || len(stub.answers) != 0 {
+		t.Errorf("--questions starts nothing: calls %v started %v", stub.calls, stub.started)
+	}
+}
+
+func TestWaveStartQuestionsStillExitsWaitQuestionForARealQuestion(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":false,"findings":["Check entry q quit is not a runnable command"]},{"item":"S2","ready":false,"questions":[` +
+		`{"ask":{"title":"Which store?","options":[{"label":"file","summary":"one JSON file"},{"label":"memory","summary":"rebuilt at each start"}],"recommend":2,"reason":"nothing reads it"},"key":"cache.store","text":"Question: Which store?"}]}]}`}
+	code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--questions")
+	if code != ExitWaitQuestion {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "held: S1: Check entry q quit is not a runnable command\n") || !strings.Contains(out, "Which store?") {
+		t.Errorf("want the held line and S2's question: %s", out)
+	}
+}
+
+func TestWaveStartQuestionsKeepsExitWaitQuestionForAFindingWithMore(t *testing.T) {
+	for name, check := range map[string]string{
+		"waits on adj": `{"items":[{"item":"S1","ready":false,"findings":["Check entry q is not a runnable command"],"waits_on":[42]},{"item":"S2","ready":true}]}`,
+		"question": `{"items":[{"item":"S1","ready":false,"findings":["Check entry q is not a runnable command"],"questions":[` +
+			`{"ask":{"title":"Which store?","options":[{"label":"file","summary":"one JSON file"},{"label":"memory","summary":"rebuilt at each start"}],"recommend":2,"reason":"nothing reads it"},"key":"cache.store","text":"Question: Which store?"}]},{"item":"S2","ready":true}]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			stub := &specStub{t: t, check: check}
+			code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--questions")
+			if code != ExitWaitQuestion {
+				t.Fatalf("code %d: %s %s", code, out, errs)
+			}
+		})
 	}
 }
 
@@ -416,7 +839,7 @@ func TestWaveStartSkipsAnItemWithNoSpec(t *testing.T) {
 	if stub.waveStarts() != 1 || !reflect.DeepEqual(stub.started, []string{"S1"}) {
 		t.Errorf("want one wave.start with S1 alone: calls %v started %v", stub.calls, stub.started)
 	}
-	if !strings.Contains(out, "S2: no slice spec; run slicer promote S2\n") {
+	if !strings.Contains(out, "S2: no slice spec; run `slicer promote S2`\n") {
 		t.Errorf("the skipped item is not named with its fix:\n%s%s", out, errs)
 	}
 	if strings.Contains(out, "S1: no slice spec") || strings.Contains(out, "held:") {
@@ -430,7 +853,7 @@ func TestWaveStartAllItemsWithoutASpecStartsNothing(t *testing.T) {
 	if code != ExitFailure || stub.waveStarts() != 0 || len(stub.started) != 0 {
 		t.Fatalf("code %d calls %v: %s %s", code, stub.calls, out, errs)
 	}
-	for _, want := range []string{"S1: no slice spec; run slicer promote S1\n", "S2: no slice spec; run slicer promote S2\n", "no item is ready to start"} {
+	for _, want := range []string{"S1: no slice spec; run `slicer promote S1`\n", "S2: no slice spec; run `slicer promote S2`\n", "no item is ready to start"} {
 		if !strings.Contains(out+errs, want) {
 			t.Errorf("missing %q:\n%s%s", want, out, errs)
 		}
@@ -454,7 +877,7 @@ func TestWaveStartJSONListsTheSkippedItems(t *testing.T) {
 	if string(result["wave"]) != `"wave-1"` {
 		t.Errorf("the wave result is kept: %s", out)
 	}
-	if strings.Contains(out, "slicer promote") || !strings.Contains(errs, "S2: no slice spec; run slicer promote S2") {
+	if strings.Contains(out, "slicer promote") || !strings.Contains(errs, "S2: no slice spec; run `slicer promote S2`") {
 		t.Errorf("the hint goes to stderr with --json:\nstdout %s\nstderr %s", out, errs)
 	}
 	// Nothing starts: the same array shows beside started false, also when the
@@ -508,7 +931,7 @@ func TestWaveStartMissingSpecAfterAnOpenQuestion(t *testing.T) {
 	if !reflect.DeepEqual(stub.started, []string{"S1"}) || stub.waveStarts() != 1 {
 		t.Errorf("started %v, calls %v", stub.started, stub.calls)
 	}
-	if !strings.Contains(out, "S2: no slice spec; run slicer promote S2") || strings.Contains(out, "S2 needs") {
+	if !strings.Contains(out, "S2: no slice spec; run `slicer promote S2`") || strings.Contains(out, "S2 needs") {
 		t.Errorf("S2 is skipped, never asked about:\n%s", out)
 	}
 }
@@ -539,9 +962,111 @@ func TestWaveStartAsksTheSpecQuestionsInOneSittingThenStartsEveryItem(t *testing
 	if !reflect.DeepEqual(stub.started, []string{"S2", "S1"}) {
 		t.Errorf("started %v", stub.started)
 	}
-	want := []string{"run.plan", "run.plan", "spec.check", "projects.list", "spec.answer", "wave.start"}
+	want := []string{"run.plan", "projects.list", "item.show", "run.plan", "item.show", "spec.check", "projects.list", "spec.answer", "wave.overlap", "wave.start"}
 	if !reflect.DeepEqual(stub.calls, want) {
 		t.Errorf("calls %v, want %v", stub.calls, want)
+	}
+}
+
+// S404: a wave start never reads spec answers from input that is not a terminal;
+// as for an incomplete --answer batch, nothing starts, the ready S2 included.
+func TestWaveStartRefusesPipedSpecAnswers(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	var out, errs bytes.Buffer
+	app := &App{Input: strings.NewReader("1\n1\ny\n"), Terminal: func() bool { return false }, Call: stub.call}
+	code := app.Run(context.Background(), []string{"wave", "start", "p", "S1", "S2", "--well-specified", "yes", "--split", "no", "--yes"}, &out, &errs)
+	if code != ExitWaitQuestion || len(stub.answers) != 0 || len(stub.started) != 0 || stub.waveStarts() != 0 {
+		t.Fatalf("exit %d answers %+v started %v calls %v: %s %s", code, stub.answers, stub.started, stub.calls, out.String(), errs.String())
+	}
+	for _, want := range []string{"[S1 1/2] Which store?", "Decision key: cache.store", "[S1 2/2] What flag?", "Answer as: S1:#2", "held: S1: input is not a terminal; answer with --answer ITEM:KEY=LABEL\n"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("missing %q:\n%s", want, out.String())
+		}
+	}
+}
+
+// runWaveNoTerminal runs `ork wave start p S1 S2` on empty input that is not a
+// terminal (S337).
+func runWaveNoTerminal(t *testing.T, stub *specStub, extra ...string) (code int, out, errs string) {
+	t.Helper()
+	var o, e bytes.Buffer
+	app := &App{Input: strings.NewReader(""), Terminal: func() bool { return false }, Call: stub.call}
+	args := append([]string{"wave", "start", "p", "S1", "S2", "--well-specified", "yes", "--split", "no"}, extra...)
+	code = app.Run(context.Background(), args, &o, &e)
+	return code, o.String(), e.String()
+}
+
+func (s *specStub) called(method string) bool {
+	for _, c := range s.calls {
+		if c == method {
+			return true
+		}
+	}
+	return false
+}
+
+// S337: with no terminal to confirm on and no --yes, a wave start prints the
+// plans and stops before the spec check, which is a model call.
+func TestWaveStartWithoutTerminalOrYesRunsNoSpecCheck(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveNoTerminal(t, stub)
+	if code != ExitUsage {
+		t.Errorf("exit %d, want %d: %s %s", code, ExitUsage, out, errs)
+	}
+	if stub.called("spec.check") || stub.called("wave.start") {
+		t.Errorf("calls %v, want no spec.check and no wave.start", stub.calls)
+	}
+	for _, want := range []string{"/p/S1", "/p/S2"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("plan for %s not printed:\n%s", want, out)
+		}
+	}
+	const line = "not started: input is not a terminal to confirm on; rerun with --yes, or with --questions to see the spec questions\n"
+	if !strings.Contains(out+errs, line) {
+		t.Errorf("missing %q:\n%s\n%s", line, out, errs)
+	}
+}
+
+func TestWaveStartWithoutTerminalOrYesJSONPrintsNotStarted(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveNoTerminal(t, stub, "--json")
+	if code != ExitUsage || stub.called("spec.check") {
+		t.Fatalf("exit %d calls %v: %s %s", code, stub.calls, out, errs)
+	}
+	var got struct {
+		Started bool     `json:"started"`
+		Held    []string `json:"held"`
+		NoSpec  []string `json:"no_spec"`
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil || got.Started || got.Held == nil || got.NoSpec == nil {
+		t.Errorf("stdout %q: %+v, %v", out, got, err)
+	}
+}
+
+func TestWaveStartWithoutTerminalWithYesStillChecksAndStarts(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveNoTerminal(t, stub, "--yes")
+	if code != ExitOK || !stub.called("spec.check") || stub.waveStarts() != 1 {
+		t.Errorf("exit %d calls %v: %s %s", code, stub.calls, out, errs)
+	}
+}
+
+func TestWaveStartWithoutTerminalQuestionsStillRuns(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	code, out, errs := runWaveNoTerminal(t, stub, "--questions")
+	if !stub.called("spec.check") || stub.waveStarts() != 0 {
+		t.Errorf("exit %d calls %v: %s %s", code, stub.calls, out, errs)
+	}
+	if !strings.Contains(out, "Which store?") {
+		t.Errorf("questions not printed:\n%s", out)
+	}
+}
+
+func TestWaveStartWithoutTerminalAnswersStillRun(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	code, out, errs := runWaveNoTerminal(t, stub, "--answer", "S1:cache.store=1")
+	if !stub.called("spec.check") {
+		t.Errorf("exit %d calls %v: %s %s", code, stub.calls, out, errs)
 	}
 }
 
@@ -673,7 +1198,12 @@ func TestWaveStartPrintsTheBlockedRefusal(t *testing.T) {
 		t.Run(fmt.Sprint(jsonMode), func(t *testing.T) {
 			const text = `S2 waits on S1 "Title" (in this wave, not done); untick S2 or land S1 first`
 			app := &App{Input: strings.NewReader("y\n"), Call: func(_ context.Context, method string, params, result any) error {
+				if method == daemon.MethodItemShow {
+					return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+				}
 				switch method {
+				case daemon.MethodProjectsList:
+					return json.Unmarshal([]byte(`{"projects":[]}`), result)
 				case "run.plan":
 					*(result.(*daemon.RunPlan)) = daemon.RunPlan{CheckCommand: "go test ./...", Item: "S2"}
 					return nil
@@ -714,12 +1244,18 @@ func TestWaveStartLineupFlagsApplyToEveryItem(t *testing.T) {
 	var started daemon.WaveStartParams
 	app := &App{Call: func(_ context.Context, method string, params, result any) error {
 		switch method {
+		case daemon.MethodItemShow:
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		case daemon.MethodProjectsList:
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		case daemon.MethodRunPlan:
 			p := params.(daemon.RunParams)
 			plans = append(plans, p)
 			*result.(*daemon.RunPlan) = daemon.RunPlan{CheckCommand: "go test ./...", Item: p.Item, Lineup: p.Lineup}
 		case "spec.check":
 			return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`), result)
+		case daemon.MethodWaveOverlap:
+			return json.Unmarshal([]byte(`{"overlap":[]}`), result)
 		case daemon.MethodWaveStart:
 			started = params.(daemon.WaveStartParams)
 		default:
@@ -747,12 +1283,18 @@ func TestWaveStartStopAfterFlag(t *testing.T) {
 	var started daemon.WaveStartParams
 	app := &App{Call: func(_ context.Context, method string, params, result any) error {
 		switch method {
+		case daemon.MethodItemShow:
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		case daemon.MethodProjectsList:
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		case daemon.MethodRunPlan:
 			p := params.(daemon.RunParams)
 			plans = append(plans, p)
 			*result.(*daemon.RunPlan) = daemon.RunPlan{CheckCommand: "go test ./...", Item: p.Item, Lineup: p.Lineup}
 		case "spec.check":
 			return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`), result)
+		case daemon.MethodWaveOverlap:
+			return json.Unmarshal([]byte(`{"overlap":[]}`), result)
 		case daemon.MethodWaveStart:
 			started = params.(daemon.WaveStartParams)
 		default:
@@ -800,7 +1342,9 @@ func TestSpecCheckErrorHasAPrefixInTextMode(t *testing.T) {
 					}}
 					args := []string{"run", "p", "S1", "--well-specified", "y", "--split", "n"}
 					if wave {
-						args = append([]string{"wave", "start"}, args[1:]...)
+						// --yes: without it a wave start with no terminal stops
+						// before the spec check (S337).
+						args = append([]string{"wave", "start", "--yes"}, args[1:]...)
 					}
 					if jsonMode {
 						args = append(args, "--json")
@@ -912,6 +1456,12 @@ func (s *savedStub) call(_ context.Context, method string, params, result any) e
 		p := params.(daemon.WaveRmParams)
 		s.removed = append(s.removed, p)
 		*(result.(*daemon.SavedWave)) = daemon.SavedWave{Project: p.Project, Name: p.Name, Items: []string{"S1"}}
+	case daemon.MethodItemShow:
+		return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+	case daemon.MethodWaveOverlap:
+		return json.Unmarshal([]byte(`{"overlap":[]}`), result)
+	case daemon.MethodProjectsList:
+		return json.Unmarshal([]byte(`{"projects":[]}`), result)
 	case daemon.MethodRunPlan:
 		p := params.(daemon.RunParams)
 		s.planned = append(s.planned, p)
@@ -1295,6 +1845,251 @@ func TestWaveProjectArgumentFollowsNWQ1(t *testing.T) {
 		code, _, errs := stub.run("wave", "start", "--project", "p", "p", "S1", "--yes")
 		if code != ExitUsage || !strings.Contains(errs, "--project") || len(stub.calls) != 0 {
 			t.Fatalf("%d %s calls %v", code, errs, stub.calls)
+		}
+	})
+}
+
+// specAheadPlan is the plan-parallel answer of the spec-ahead tests: S1 in a
+// wave and S2 unplaced (1 ready: S2 is unplaced); S3 to S7 unspecified, S5 also held.
+const specAheadPlan = `{"width":2,"waves":[{"wave":1,"items":[{"id":"S1","title":"One"}]}],"unplaced":[{"id":"S2","title":"Two","reason":"no_files"}],"blocked":[],"held":[{"id":"S5","title":"Five","flags":["hold"]}],"unspecified":[{"id":"S3","missing":["Why"]},{"id":"S4","missing":["Why"]},{"id":"S5","missing":["Why"]},{"id":"S6","missing":["Why"]},{"id":"S7","missing":["Why"]}]}`
+
+// specAheadList is the slicer list order: S6, S5, S3, S4; S7 has no slice file.
+const specAheadList = `[{"id":"S1","status":"open","has_slice":true},{"id":"S2","status":"open","has_slice":true},{"id":"S6","status":"open","has_slice":true},{"id":"S5","status":"open","has_slice":true},{"id":"S7","status":"open","has_slice":false},{"id":"S3","status":"open","has_slice":true},{"id":"S4","status":"open","has_slice":true}]`
+
+const specAheadDraft = `{"item":"%s","sections":[{"name":"Why","current":"","text":"New.","command":"slicer edit %s --section Why --text 'New.' --render"}]}`
+
+// specAheadApp is the App of the spec-ahead tests: a daemon double that answers
+// projects.list and one spec.draft and spec.check reply per item, and a slicer
+// fake that answers plan-parallel and list and takes notes.
+func specAheadApp(t *testing.T, drafts map[string]string) (*App, *callLog, *clitest.Fake) {
+	t.Helper()
+	if drafts == nil {
+		drafts = map[string]string{"S6": fmt.Sprintf(specAheadDraft, "S6", "S6"), "S3": fmt.Sprintf(specAheadDraft, "S3", "S3")}
+	}
+	app, log := draftManyApp(t, drafts, map[string]string{
+		"S6": `{"items":[{"item":"S6","ready":true}]}`,
+		"S3": `{"items":[{"item":"S3","ready":false,"findings":["the Check section names no command"]}]}`,
+	}, nil, nil)
+	inner := log.reply
+	log.reply = func(method string, params any) (string, error) {
+		if method == daemon.MethodProjectsList {
+			return `{"projects":[{"name":"p","path":"/project/p"}]}`, nil
+		}
+		return inner(method, params)
+	}
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"plan-parallel", "--json", "--lean", "--root", "/project/p"}, Stdout: specAheadPlan},
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", "/project/p"}, Stdout: specAheadList},
+		clitest.Route{Tool: "slicer", Args: []string{"note"}, Prefix: true, Stdout: `{}`})
+	app.Tools = Tools{Slicer: fake.Bin("slicer")}
+	return app, log, fake
+}
+
+// specCalls are the spec.* calls of a log.
+func specCalls(log *callLog) []string {
+	var out []string
+	for _, c := range log.calls {
+		if strings.HasPrefix(c, "spec.") {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// noteCalls are the slicer note calls of a fake.
+func noteCalls(fake *clitest.Fake) []clitest.Call {
+	var out []clitest.Call
+	for _, c := range fake.CallsTo("slicer") {
+		if len(c.Args) > 0 && c.Args[0] == "note" {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+func TestWaveSpecAheadDraftsTheNextUnspecced(t *testing.T) {
+	app, log, fake := specAheadApp(t, nil)
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "2")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	want := []string{
+		`spec.draft {"project":"p","item":"S6"}`,
+		`spec.draft-apply {"project":"p","item":"S6","sections":["Why"]}`,
+		`spec.check {"project":"p","items":["S6"]}`,
+		`spec.draft {"project":"p","item":"S3"}`,
+		`spec.draft-apply {"project":"p","item":"S3","sections":["Why"]}`,
+		`spec.check {"project":"p","items":["S3"]}`,
+	}
+	if got := specCalls(log); strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	notes := noteCalls(fake)
+	if len(notes) != 2 {
+		t.Fatalf("notes: %v", notes)
+	}
+	for i, id := range []string{"S6", "S3"} {
+		n := strings.Join(notes[i].Args, " ")
+		if notes[i].Args[1] != id || !strings.Contains(n, "spec-ahead") || !strings.Contains(n, "adj 857") {
+			t.Errorf("note %d: %s", i, n)
+		}
+	}
+	for _, line := range []string{
+		"spec-ahead: p has 1 ready slices, buffer 4; drafting S6, S3\n",
+		"S6: ready\n", "S3: held\n",
+		"spec-ahead: 1 ready of buffer 4; drafted 2, ready 1, held 1, questions 0\n",
+	} {
+		if !strings.Contains(out, line) {
+			t.Errorf("output lacks %q:\n%s", line, out)
+		}
+	}
+	if !strings.Contains(out, "S6: ready\n\nSpec draft of S3:") {
+		t.Errorf("one blank line does not separate S6 and S3:\n%q", out)
+	}
+}
+
+func TestWaveSpecAheadSpendsNothingWhenTheBufferIsFull(t *testing.T) {
+	app, log, fake := specAheadApp(t, nil)
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "1")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "1 ready") || !strings.Contains(out, "nothing to draft") {
+		t.Errorf("output: %s", out)
+	}
+	if got := specCalls(log); len(got) != 0 {
+		t.Errorf("spec calls: %q", got)
+	}
+	if got := noteCalls(fake); len(got) != 0 {
+		t.Errorf("notes: %v", got)
+	}
+}
+
+func TestWaveSpecAheadSkipsAQuestion(t *testing.T) {
+	app, log, fake := specAheadApp(t, map[string]string{
+		"S6": `{"item":"S6","sections":[{"name":"Why","current":"","text":"New.","command":"x"}],"owner_needed":"Question: Which store?"}`,
+		"S3": fmt.Sprintf(specAheadDraft, "S3", "S3"),
+	})
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "2")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	want := []string{
+		`spec.draft {"project":"p","item":"S6"}`,
+		`spec.draft {"project":"p","item":"S3"}`,
+		`spec.draft-apply {"project":"p","item":"S3","sections":["Why"]}`,
+		`spec.check {"project":"p","items":["S3"]}`,
+	}
+	if got := specCalls(log); strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	if !strings.Contains(out, "S6 QUESTION:\n  Question: Which store?\n") {
+		t.Errorf("output lacks the indented question:\n%s", out)
+	}
+	notes := noteCalls(fake)
+	if len(notes) != 1 || notes[0].Args[1] != "S3" {
+		t.Errorf("notes: %v", notes)
+	}
+	if !strings.Contains(out, "drafted 1, ready 0, held 1, questions 1") {
+		t.Errorf("summary: %s", out)
+	}
+}
+
+// A draft that applies no section (every section has a problem, or is
+// unchanged) is checked but gets no note: the note says ork applied the spec
+// (Implement step 4). It is not a question either, and it is not counted as
+// drafted.
+func TestWaveSpecAheadNothingAppliedGetsNoNote(t *testing.T) {
+	for name, section := range map[string]string{
+		"problem":   `{"name":"Files","current":"","text":"x","command":"x","problems":["b.go is not in the checkout"]}`,
+		"unchanged": `{"name":"Why","current":"Same.","unchanged":true}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			app, log, fake := specAheadApp(t, map[string]string{"S6": `{"item":"S6","sections":[` + section + `]}`})
+			code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "1")
+			if code != ExitOK {
+				t.Fatalf("exit %d: %s %s", code, out, errs)
+			}
+			want := []string{
+				`spec.draft {"project":"p","item":"S6"}`,
+				`spec.check {"project":"p","items":["S6"]}`,
+			}
+			if got := specCalls(log); strings.Join(got, "\n") != strings.Join(want, "\n") {
+				t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+			}
+			if got := noteCalls(fake); len(got) != 0 {
+				t.Errorf("notes: %v", got)
+			}
+			if !strings.Contains(out, "0 of 1 sections applied") || !strings.Contains(out, "drafted 0, ready 1, held 0, questions 0") {
+				t.Errorf("output:\n%s", out)
+			}
+		})
+	}
+}
+
+// TestSpecAheadPickRules covers the pick rules of Implement step 3 that the
+// command tests above do not reach: a claim, a status other than open, a
+// blocked slice, a slice counted twice and the batch limit.
+func TestSpecAheadPickRules(t *testing.T) {
+	var plan slicercli.ParallelPlan
+	const planJSON = `{"waves":[{"wave":1,"items":[{"id":"A"},{"id":"B"}]}],"unplaced":[{"id":"B"},{"id":"C"}],"blocked":[{"id":"U4","waiting_on":["A"]}],"unspecified":[{"id":"U1"},{"id":"U2"},{"id":"U3"},{"id":"U4"},{"id":"U5"},{"id":"U6"}]}`
+	if err := json.Unmarshal([]byte(planJSON), &plan); err != nil {
+		t.Fatal(err)
+	}
+	var items []slicercli.Item
+	const listJSON = `[{"id":"U1","status":"open","has_slice":true,"claim":{"owner":"x"}},{"id":"U2","status":"done","has_slice":true},{"id":"U4","status":"open","has_slice":true},{"id":"U3","status":"open","has_slice":true},{"id":"U5","status":"open","has_slice":true},{"id":"U6","status":"open","has_slice":true}]`
+	if err := json.Unmarshal([]byte(listJSON), &items); err != nil {
+		t.Fatal(err)
+	}
+	ready, pick := specAheadPick(&plan, items, 1)
+	if ready != 2 || !reflect.DeepEqual(pick, []string{"U3"}) {
+		t.Errorf("batch 1: ready %d, pick %v", ready, pick)
+	}
+	if _, pick := specAheadPick(&plan, items, 5); !reflect.DeepEqual(pick, []string{"U3", "U5", "U6"}) {
+		t.Errorf("batch 5: pick %v", pick)
+	}
+}
+
+// TestSpecAheadCountsOnlyPlacedSlices verifies that only slices placed in
+// a wave count toward the buffer: unplaced, held and blocked do not.
+func TestSpecAheadCountsOnlyPlacedSlices(t *testing.T) {
+	var plan slicercli.ParallelPlan
+	const planJSON = `{"waves":[{"wave":1,"items":[{"id":"A"},{"id":"B"}]}],"unplaced":[{"id":"C","reason":"no_files"},{"id":"D"}],"blocked":[{"id":"U","waiting_on":["A"]}],"held":[{"id":"H","flags":["hold"]}],"unspecified":[]}`
+	if err := json.Unmarshal([]byte(planJSON), &plan); err != nil {
+		t.Fatal(err)
+	}
+	var items []slicercli.Item
+	ready, _ := specAheadPick(&plan, items, 5)
+	if ready != 2 {
+		t.Errorf("ready %d, want 2", ready)
+	}
+}
+
+func TestWaveSpecAheadUsage(t *testing.T) {
+	const usage = "spec-ahead PROJECT [--buffer N] [--batch K]"
+	for _, args := range [][]string{
+		{"wave", "spec-ahead"},
+		{"wave", "spec-ahead", "p", "q"},
+		{"wave", "spec-ahead", "p", "--buffer", "0"},
+		{"wave", "spec-ahead", "p", "--batch", "0"},
+		{"wave", "spec-ahead", "p", "--buffer", "-1"},
+		{"wave", "spec-ahead", "p", "--buffer", "x"},
+	} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			app, log, fake := specAheadApp(t, nil)
+			code, _, errs := runCLI(app, args...)
+			if code != ExitUsage || !strings.Contains(errs, usage) {
+				t.Errorf("exit %d, stderr %q", code, errs)
+			}
+			if len(log.calls) != 0 || len(fake.Calls()) != 0 {
+				t.Errorf("usage made calls: %q %v", log.calls, fake.Calls())
+			}
+		})
+	}
+	t.Run("wave alone", func(t *testing.T) {
+		code, _, errs := runCLI(&App{}, "wave")
+		if code != ExitUsage || !strings.Contains(errs, "spec-ahead") {
+			t.Errorf("exit %d, stderr %q", code, errs)
 		}
 	})
 }

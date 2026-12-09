@@ -1,0 +1,39 @@
+{
+  "id": "S1562",
+  "title": "In a report-shape retry, leave out \"Keep your owner question as it was\" when the owner has already answered that question for another role",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261207-213612-dd02fef9, project ork, item S1506:\n\nIn a report-shape retry, leave out \"Keep your owner question as it was\" when the owner has already answered that question for another role\n\nEvidence: the attempt 2 brief says to keep the question and also lists the ui answer as settled, do not ask again"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

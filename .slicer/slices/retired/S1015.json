@@ -1,0 +1,39 @@
+{
+  "id": "S1015",
+  "title": "allow the brief's own Implementer-runnable unittest -k commands for the reviewer role, or print the exact allowed form",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-184729-d9e2c242, project slicer, item s493:\n\nallow the brief's own Implementer-runnable unittest -k commands for the reviewer role, or print the exact allowed form\n\nEvidence: python3 -m unittest discover -s <abs>/tests -t <abs>/tests -k *Feedback* was denied with \"This command requires approval\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

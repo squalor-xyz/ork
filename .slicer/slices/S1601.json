@@ -1,0 +1,39 @@
+{
+  "id": "S1601",
+  "title": "TUI: show that a batched mid sliver runs no reviewer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261208-133753-f2bc9b4f for S1590 (discovered from S1590):\n\nTUI: show that a batched mid sliver runs no reviewer\nThe run pane's tail lists `. reviewer queued` and `. gate queued`, each with its planned model, for every live run (`internal/tui/relayboard.go:339-364`).\nThe stage bar keeps an empty `..` reviewer cell (`internal/tui/progress.go:69-70`), because `pipelineRoles` always has a reviewer (`internal/tui/relayboard.go:33-34`).\nFor a batched mid sliver the reviewer never runs, and the gate normally passes in code.\nProposed: carry `review_each_sliver` to `source.EngineRun`, drop the reviewer from a batched mid sliver's bar, pipeline and tail, and show its gate as `in code`.\nUpdate `docs/tui.md` near line 917 with it. This is display only and outside this slice's Files.\nImportance: 2\nUrgency: 2\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

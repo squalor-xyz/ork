@@ -1,0 +1,39 @@
+{
+  "id": "S1185",
+  "title": "the Files resolution section listed only line counts and no symbol ranges, so drifted anchors had to be found by hand",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-223345-43833175, project slicer, item s507:\n\nthe Files resolution section listed only line counts and no symbol ranges, so drifted anchors had to be found by hand\n\nEvidence: brief Files resolution showed only \"src/slicer/cli_track.py  877 lines\"; cmd_remove had moved from 812 to 835"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

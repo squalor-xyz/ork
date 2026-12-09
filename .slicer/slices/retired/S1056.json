@@ -1,0 +1,39 @@
+{
+  "id": "S1056",
+  "title": "name in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-030414-7d9301ee, project ork, item S1035:\n\nname in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it\n\nEvidence: under the overlay-1-api run, TestReportLeftRowsOrderOpenTargetSlicesByState passed; only overlay-2 turned it red"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

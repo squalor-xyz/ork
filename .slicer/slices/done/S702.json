@@ -1,0 +1,39 @@
+{
+  "id": "S702",
+  "title": "When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A reviewer's Base overlays section is built by the ork binary that runs the round. That binary is built from main, so it does not contain the slice's own change to `internal/engine/baseoverlay.go`. The existing older-binary note (`baseOverlayOlderBinaryNote`, S598, adj 591) is written only when `e.d.behind` says the binary is behind main (`internal/engine/baseoverlay.go:373`). A slice that changes the Base overlays code is not on main yet. A binary equal to main is therefore not behind main, and the section carries no note at all. When the binary is behind main, the note only warns of \"commands that do not build\". It does not say that lines the slice adds are missing.\n\nS675 showed the cost. Its reviewer read a section with no Helper lines, although the slice adds `overlayHelperLines` and `wantOverlayHelperLine` to `internal/engine/baseoverlay_test.go`, and looked for lines the running binary cannot write. S704 (merged into this slice) reported the same: an older-binary note was present, but it did not name the missing lines.\n\nThis slice adds a note, shown when the slice's own changed paths include `internal/engine/baseoverlay.go`. It says that the binary that ran the round predates the slice's change to the code that builds this section, so lines the slice adds are not in the list. It does not depend on `behind`. The rebuild-from-worktree option of S704 is not taken (adj 591 chose `note-in-brief` over `slice-binary`). adj 672 dropped a request to say whether per-test lines would have appeared, because the older-binary note covered it. This note is for the case that note misses: a binary that is current with main and so gets no note.\n\nDecided: adj 741 (`review.base-overlays-slice-change-note`, overlay file)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go:52-55` (add the `baseOverlaySliceChangeNote` constant beside `baseOverlayOlderBinaryNote`)\n- `internal/engine/baseoverlay.go:372-375` (the section-opening block that writes the older-binary note; add the new note after it)\n- `internal/engine/baseoverlay_test.go:670-734` (new tests beside `TestBaseOverlayNotesOlderBinary` and `TestBaseOverlayNoNoteWithoutGoFiles`; they reuse `overlayVetHarness`, `overlayVetResult`, `behindFunc` and `baseOverlayBody`)\n- `docs/design.md:2407-2413` (the Base overlays paragraph that describes the older-binary note; add the new rule)\n- `landed-changed/S702.md` (new) (written with `slicer changelog add S702 --text \"...\"`, not by hand)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All in `internal/engine/baseoverlay_test.go`. Each uses `overlayVetHarness` with a changed list, as `TestBaseOverlayNotesOlderBinary` does. `h.deps.Behind` is left nil unless the test says otherwise. Each reads the Base overlays body through `overlayVetResult`.\n- TestBaseOverlayNotesSliceChangedOverlayCode: the changed paths are `internal/engine/baseoverlay.go` and `internal/engine/baseoverlay_test.go`, and `Behind` is nil. The body starts with the slice-change note and a blank line, then the intro (\"Each command runs one package's tests\"). The note appears once. The entry line for `internal/engine/baseoverlay.go` is unchanged.\n- TestBaseOverlaySliceChangeNoteFollowsOlderBinaryNote: the same changed paths with `Behind` true. The body starts with the older-binary note, a blank line, the slice-change note, a blank line, then the intro. Each note appears once.\n- TestBaseOverlayNoSliceChangeNoteForOtherFiles: a subtest for each changed list: `internal/x/a.go`; `internal/engine/other.go`; `internal/engine/baseoverlay_test.go` together with `internal/x/a.go` (the test file alone is not the trigger). Each body has no slice-change note and starts with the intro. Mark this test `// ork:passes-on-base`, since it guards against over-triggering and is green before the change."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/baseoverlay.go`, add the constant `baseOverlaySliceChangeNote` next to `baseOverlayOlderBinaryNote`, with a doc comment that cites S702. Text: \"Note: this slice changes `internal/engine/baseoverlay.go`, which builds this section, and the ork binary that ran this round predates that change. Lines the slice adds to this section, such as a new kind of line, are not in this list. Read the slice's diff of that file for them.\"\n2. In `baseOverlaySection`, compute `changesOverlayCode` from the `changed` slice, which holds every changed path before the tracking filter and the 20-file cap. It is true when `changed` contains `internal/engine/baseoverlay.go`. Compute it before the `goFiles` truncation.\n3. In the body-building block (`baseoverlay.go:372-375`), keep the older-binary note as it is. After it, when `changesOverlayCode` is true, write `baseOverlaySliceChangeNote + \"\\n\\n\"`. This does not depend on `behind` or on `commands`. The note cannot appear alone: `baseoverlay.go` is a Go file, so the section exists. The failed-diff-read notice returns before this point and gets neither note.\n4. Add the three tests above. Run them first and see `TestBaseOverlayNotesSliceChangedOverlayCode` and `TestBaseOverlaySliceChangeNoteFollowsOlderBinaryNote` fail. Then make the change.\n5. Update `docs/design.md` at the Base overlays paragraph on the older-binary note (lines 2407-2413). Add: when the slice's changed paths include `internal/engine/baseoverlay.go`, the section also carries a note that the running binary predates the slice's change and that lines the slice adds are not in the list, whether or not the binary is behind main (S702).\n6. Write the changelog entry with `slicer changelog add S702 --text \"...\"`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when a slice's changed paths include internal/engine/baseoverlay.go, the reviewer's Base overlays section opens with the slice-change note (after the older-binary note when that also applies). It does not depend on behind. A slice that does not change that file, or only changes baseoverlay_test.go, gets no such note. The existing older-binary note is unchanged.\n\n- `go test -run TestBaseOverlayNotesSliceChangedOverlayCode ./internal/engine`\n- `go test -run TestBaseOverlaySliceChangeNoteFollowsOlderBinaryNote ./internal/engine`\n- `go test -run TestBaseOverlayNoSliceChangeNoteForOtherFiles ./internal/engine`\n- `go test -run TestBaseOverlayNotesOlderBinary ./internal/engine`\n- `go test -run TestBaseOverlayNoNoteWhenBinaryCurrent ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] In the next reviewer round on a slice that changes internal/engine/baseoverlay.go, open the reviewer's brief under the run's role files. The ## Base overlays section should open with the slice-change note, with or without the older-binary note above it."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

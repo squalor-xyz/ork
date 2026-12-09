@@ -1,0 +1,39 @@
+{
+  "id": "S1445",
+  "title": "make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261206-141610-74be6d0b, project ork, item S1283:\n\nmake the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the embedded script\n\nEvidence: ls -l of the renders directory shows dashboard-html.txt at 88241 bytes and dashboard-live.txt at 88233 bytes; the role prompt says ork keeps files of up to 64 KiB each"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

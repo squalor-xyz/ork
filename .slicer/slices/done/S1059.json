@@ -1,0 +1,39 @@
+{
+  "id": "S1059",
+  "title": "When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "claude filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nWhen S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written.\n\nEvidence: S991 (whitespace-only docs change): Failing tests 'None. This is a whitespace-only docs change...' was refused twice with 'slicer lists Failing tests as unspecified (the spec is not written)'; slicer queries.placeholder_sections treats Failing tests text without a backticked name as a placeholder\n\nSpec check 2026-12-04: S992 (`unspecifiedWarning` and the `run.start` refusal in `internal/daemon/runs.go`) reads only the `unspecified` list of `slicer show ID --json`. slicer puts two kinds of gap in that list: a required section with no text, and a placeholder, which today is only a Failing tests section with text and no backticked name (`placeholder_sections` and `spec_gaps`, slicer `src/slicer/queries.py:656-683`). ork words both as \"(the spec is not written)\", so for S991 the owner and the orchestrator saw \"the spec is not written\" for a section that was written, twice, and had to find slicer's rule by hand.\n\nThis slice reads each listed section's body from the same `slicer show` JSON. A listed section with no text keeps today's words. A listed section with text is named as a placeholder: for Failing tests the message says slicer needs at least one test name in backticks, and that a docs-only slice names an existing test that must still pass. No new slicer or adj call; the refusal and the plan warning stay the same for an empty section."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs.go:110-135` (`RunPlan.unspecified`; add the placeholder list next to it)\n- `internal/daemon/runs.go:666-1018` (`planRun`; the slicer show read that fills plan.unspecified)\n- `internal/daemon/runs.go:1020-1024` (`unspecifiedWarning`)\n- `internal/daemon/runs.go:1195-1268` (`startRunReply`; the run.start refusal)\n- `internal/daemon/runs_test.go:4780-4822` (`TestRunStartRefusesAnUnspecifiedSlice`; pattern, must still pass unchanged)\n- `internal/daemon/runs_test.go` (`TestRunStartNamesAFailingTestsPlaceholder`, new)\n- `docs/design.md:5011-5016` (the S992 paragraph)\n- `landed-changed/S1059.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRunStartNamesAFailingTestsPlaceholder` (`internal/daemon/runs_test.go`, new), next to `TestRunStartRefusesAnUnspecifiedSlice` (current range 4780-4822) and built the same way (`proposedUntilRig`, `go.mod` in the project, the slice JSON written to `S1.json`):\n  1. Slice JSON `{\"id\":\"S1\",\"unspecified\":[\"Failing tests\"],\"slice\":{\"id\":\"S1\",\"sections\":[{\"heading\":\"Failing tests\",\"body\":\"None. This is a whitespace-only docs change.\"},{\"heading\":\"Implement\",\"body\":\"1. Do the work.\"}]}}`. The plan warnings are exactly one line, `S1: slicer lists Failing tests as unspecified: it has text but no test name in backticks, which slicer reads as a placeholder; name at least one test in backticks (for a docs-only slice, an existing test that must still pass)`. The start is refused with that line plus the S992 suffix `; write them with ork spec draft p S1 --apply or slicer edit S1 --section NAME, then start again`, and no run record exists.\n  2. Slice JSON with `\"unspecified\":[\"Failing tests\",\"Check\"]`, the same Failing tests body and no Check section. The one warning line is `S1: slicer lists Check as unspecified (the spec is not written)` followed by `; ` and the placeholder clause of case 1 without its `S1: ` prefix: `slicer lists Failing tests as unspecified: it has text but ...`.\n  Fails now: the warning says `S1: slicer lists Failing tests as unspecified (the spec is not written)`.\n- `TestRunStartRefusesAnUnspecifiedSlice` (existing, 4780-4822) passes unchanged: empty sections keep the S992 words."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestRunStartNamesAFailingTestsPlaceholder` (Failing tests); see it fail.\n\n2. `internal/daemon/runs.go`, the `slicer show` read (lines 999-1018): extend the local `shown` struct with `Slice *struct{ Sections []struct{ Heading, Body string } }` (JSON names `slice`, `sections`, `heading`, `body`). Split `shown.Unspecified` in slicer's order into `empty` (no section of that heading, or its body is blank after `strings.TrimSpace`) and `placeholders` (a body with text). Set `plan.unspecified` to the whole list as now (the refusal gate does not change) and store `placeholders` in a new private `RunPlan` field next to `unspecified`, with a comment naming S1059.\n\n3. `unspecifiedWarning(item string, empty, placeholders []string) string`, with its doc comment naming S1059: the empty part is today's `slicer lists A, B as unspecified (the spec is not written)`; each placeholder heading adds `slicer lists HEADING as unspecified: it has text but no test name in backticks, which slicer reads as a placeholder; name at least one test in backticks (for a docs-only slice, an existing test that must still pass)` when HEADING is `Failing tests`, and `slicer lists HEADING as unspecified: it has text, which slicer reads as a placeholder` for any other heading. Join the parts with `; ` and put `ITEM: ` once in front. Update both callers (the plan warning and the refusal at line 1207) to pass the two lists.\n\n4. `docs/design.md`, the S992 paragraph: add a sentence `*Proposed (S1059):* a listed section that has text is named as a slicer placeholder instead: a Failing tests section with no test name in backticks gets a message that says to name at least one test in backticks.` Keep the paragraph wrapped at its width.\n\n5. Run the Check commands. Write the changelog entry with `slicer changelog add S1059 --text 'A run start refused because Failing tests has text but no backticked test name now says slicer reads it as a placeholder and asks for a test name in backticks, instead of saying the spec is not written.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a run start for a slice whose only unspecified section is a Failing tests section with text and no backticked name is refused with a message that names the placeholder and asks for at least one test name in backticks, not with the words the spec is not written.\n- Acceptance: an unspecified section with no text keeps the S992 message, and a slice with both kinds names each kind in one line; the refusal gate itself does not change.\n- Acceptance: the design doc S992 paragraph says so; the test uses the clitest fake slicer only.\n\n- `go test -run \"TestRunStartNamesAFailingTestsPlaceholder|TestRunStartRefusesAnUnspecifiedSlice\" ./internal/daemon`\n- `go test ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

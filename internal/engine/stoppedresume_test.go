@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -167,6 +168,72 @@ func TestResumeAStoppedRunReentersChecksWithMoreRounds(t *testing.T) {
 	}
 }
 
+// S346 (*proposed*; adj 479): ork retry RUN --allow reaches a stopped run too.
+func TestRetryAllowReachesAResumedStoppedRun(t *testing.T) {
+	h, stopped := stoppedAtTheRoundsPause(t)
+	h.checks.reset(redRounds("after the resume", 4)...)
+	saved, err := h.store.Open(stopped.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const pattern = "Bash(make test*)"
+	e := Load(h.deps, h.proj, saved)
+	if err := e.RetryWith(context.Background(), RetryOptions{Rounds: 2, Allow: []string{pattern}}); err != nil {
+		t.Fatalf("resume: %v", err)
+	}
+	requireState(t, e, runrec.StatePaused)
+	base := PinGitC(DefaultImplementerAllowlist("go test ./..."), h.W)
+	if !slices.Contains(base, "Bash(git -C "+h.W+" status*)") {
+		t.Fatalf("PinGitC left the template in place: %q", base)
+	}
+	for _, entry := range base {
+		if strings.Contains(entry, "go -C *") {
+			t.Fatalf("PinGitC left the Go template in place: %q", base)
+		}
+	}
+	lists := implementerAllowlists(h)
+	if len(lists) != 5 {
+		t.Fatalf("implementer rounds %d, want the 3 before the stop and fix rounds 5 and 6", len(lists))
+	}
+	// S1417: each round also holds the go run entry of its own process temp dir,
+	// after the grants. Compare the lists without it, and require exactly one.
+	for i, list := range lists {
+		var rest []string
+		runs := 0
+		for _, entry := range list {
+			if strings.HasPrefix(entry, "Bash(HOME=") && strings.Contains(entry, " go -C "+h.W+" run ./cmd/*)") {
+				runs++
+				continue
+			}
+			rest = append(rest, entry)
+		}
+		if runs != 1 {
+			t.Errorf("list %d holds %d go run entries, want 1: %v", i+1, runs, list)
+		}
+		lists[i] = rest
+	}
+	for i := 0; i < 3; i++ {
+		if !reflect.DeepEqual(lists[i], base) {
+			t.Errorf("round %d, before the stop: allowlist %v, want the project's", i+1, lists[i])
+		}
+	}
+	for _, list := range lists[3:] {
+		if want := append(append([]string(nil), base...), pattern); !reflect.DeepEqual(list, want) {
+			t.Errorf("a resumed round's allowlist %v, want %v", list, want)
+		}
+	}
+	if got := e.Snapshot().Grants; !reflect.DeepEqual(got, []string{pattern}) {
+		t.Errorf("record grants %v, want [%s]", got, pattern)
+	}
+	reread, err := h.store.Open(stopped.ID)
+	if err != nil || !reflect.DeepEqual(reread.Snapshot().Grants, []string{pattern}) {
+		t.Errorf("stored grants %v, %v", reread.Snapshot().Grants, err)
+	}
+	if len(h.proj.Permissions) != 0 {
+		t.Errorf("the project gained permissions: %v", h.proj.Permissions)
+	}
+}
+
 func TestResumeRedChecksStartsAFixRoundWithTheLastFeedback(t *testing.T) {
 	h, stopped := stoppedAtTheRoundsPause(t)
 	h.checks.reset(redRounds("after the resume", 4)...)
@@ -247,7 +314,7 @@ func TestResumeRefusesACommittedOrSetupStoppedRun(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := run.Update(func(r *runrec.Record) { r.StoppedFrom = runrec.StateLand; r.Commit = &runrec.Commit{SHA: "0123abc"} }); err != nil {
+		if err := run.Update(func(r *runrec.Record) { r.StoppedFrom = runrec.StateReview; r.Commit = &runrec.Commit{SHA: "0123abc"} }); err != nil {
 			t.Fatal(err)
 		}
 		_, err = h.resume("run-a", h.proj, "")
@@ -689,6 +756,198 @@ func TestResumeJoinsTheWaveNameOfTheCaller(t *testing.T) {
 	was := stopped.Wave
 	if got := resume(h, stopped.ID, context.Background()); got.Wave != was || got.WaveName != "older" {
 		t.Fatalf("no join: wave %q name %q", got.Wave, got.WaveName)
+	}
+}
+
+// S349: a stopped run that holds review or gate findings resumes with an
+// implementer round that carries them (owner decisions 2026-11-18, adj 481 and
+// adj 482), and a resume resets the gate FAIL count.
+
+const (
+	gateFixText   = "engine.go:10 missing nil check"
+	reviewFixText = "run.go:10 crashes on nil."
+)
+
+// gateFixFail is a gate FAIL with one [fix] finding.
+const gateFixFail = "VERDICT: FAIL\n\n- [fix] " + gateFixText + "\nTests: 12 passed, 0 failed\n\n## Owner needed\n\nnone\n"
+
+// stoppedAtAFindingsPause runs a run to its rounds pause with feedback of the
+// given kind, then stops it as the owner does. Kind "fail": the gate FAILs with
+// a [fix] finding in rounds 1 and 2 and the run pauses at round 2 (the limit).
+// Kind "findings": the reviewer reports a finding in round 1 and the run
+// pauses at round 1; the reviewer runs once, so the later rounds go to the
+// gate. The gate passes from round 3 on unless the test sets stillFailing.
+func stoppedAtAFindingsPause(t *testing.T, kind string, stillFailing bool) (*harness, runrec.Record) {
+	t.Helper()
+	h := resumeHarness(t)
+	h.mkWorktree()
+	pausedRound := 2
+	if kind == "findings" {
+		pausedRound = 1
+	}
+	h.deps.MaxRounds = pausedRound
+	// A second implementer row: with one, the second gate FAIL would stop the
+	// run before the rounds pause (S1530).
+	h.cfg.Lineup[RoleImplementer] = append(h.cfg.Lineup[RoleImplementer], runrec.LineupEntry{Vendor: "claude", Model: "opus", Effort: "medium"})
+	failing := func(round int) bool { return stillFailing || round < 3 }
+	h.runner.script = func(req Request, n int) (Result, error) {
+		switch {
+		case kind == "fail" && req.Role == RoleGate && failing(req.Round):
+			return Result{Exit: ExitOK, Session: "sess-gate", Report: gateFixFail}, nil
+		case kind == "findings" && req.Role == RoleReviewer && failing(req.Round):
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview("1. " + reviewFixText)}, nil
+		}
+		return Result{}, nil
+	}
+	e := h.start()
+	paused := requireState(t, e, runrec.StatePaused)
+	if paused.Round != pausedRound || paused.Pending == nil || paused.Pending.Kind != runrec.PendingRounds || paused.Feedback == nil || paused.Feedback.Kind != kind {
+		t.Fatalf("rounds pause: round %d pending %+v feedback %+v, want round %d and %q feedback", paused.Round, paused.Pending, paused.Feedback, pausedRound, kind)
+	}
+	if err := e.Stop(context.Background(), "fix the allow first"); err != nil {
+		t.Fatal(err)
+	}
+	return h, requireState(t, e, runrec.StateStopped)
+}
+
+func requireImplementerFixRound(t *testing.T, h *harness, stopped runrec.Record, kind, fixText string) {
+	t.Helper()
+	if stopped.Feedback == nil || stopped.Feedback.Kind != kind {
+		t.Fatalf("the stopped run's feedback %+v, want kind %q", stopped.Feedback, kind)
+	}
+	rolesBefore := len(h.runner.roles())
+	var checksBeforeImplementer []string
+	script := h.runner.script
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer {
+			checksBeforeImplementer = append(checksBeforeImplementer, h.checks.calls...)
+		}
+		return script(req, n)
+	}
+	e, err := h.resume(stopped.ID, h.proj, "", 2)
+	if err != nil {
+		t.Fatalf("resume: %v", err)
+	}
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	// The reviewer ran in round 1 and is not asked again: the fix round is
+	// followed by the checks and the gate.
+	next := stopped.Round + 1
+	if got, want := h.runner.roles()[rolesBefore:], []string{fmt.Sprintf("implementer-%d", next), fmt.Sprintf("gate-%d", next)}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("roles after the resume %v, want %v: an implementer fix round first, then the gate", got, want)
+	}
+	brief := h.runner.requests()[rolesBefore].Brief
+	if !strings.Contains(brief, fixText) || !strings.Contains(brief, fmt.Sprintf("This is fix round %d.", stopped.Round)) {
+		t.Errorf("the implementer's brief lacks the stopped run's findings:\n%s", brief)
+	}
+	if len(checksBeforeImplementer) != 0 {
+		t.Errorf("checks ran before the implementer's fix round: %v", checksBeforeImplementer)
+	}
+	if len(h.checks.calls) != 1 || rec.Checks[len(rec.Checks)-1].Round != next {
+		t.Errorf("the checks must run once, after the fix round: calls %v, checks %+v", h.checks.calls, rec.Checks)
+	}
+	if rec.Round != next || rec.RoundLimit != next+1 || rec.Feedback != nil || rec.Pending != nil || rec.StoppedFrom != "" {
+		t.Errorf("round %d limit %d feedback %+v pending %+v stopped_from %q, want round %d and limit %d", rec.Round, rec.RoundLimit, rec.Feedback, rec.Pending, rec.StoppedFrom, next, next+1)
+	}
+}
+
+func TestResumeWithGateFixFindingsStartsAnImplementerRound(t *testing.T) {
+	h, stopped := stoppedAtAFindingsPause(t, "fail", false)
+	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
+	requireImplementerFixRound(t, h, stopped, "fail", gateFixText)
+}
+
+func TestResumeWithReviewerFindingsStartsAnImplementerRound(t *testing.T) {
+	h, stopped := stoppedAtAFindingsPause(t, "findings", false)
+	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
+	requireImplementerFixRound(t, h, stopped, "findings", reviewFixText)
+}
+
+func TestResumeAfterRedChecksStillEntersChecks(t *testing.T) {
+	for name, clear := range map[string]bool{"red checks": false, "no feedback": true} {
+		t.Run(name, func(t *testing.T) {
+			h, stopped := stoppedAtTheRoundsPause(t)
+			if clear {
+				saved, err := h.store.Open(stopped.ID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := saved.Update(func(r *runrec.Record) { r.Feedback = nil }); err != nil {
+					t.Fatal(err)
+				}
+			} else if stopped.Feedback == nil || stopped.Feedback.Kind != "checks" {
+				t.Fatalf("feedback %+v, want the red check's", stopped.Feedback)
+			}
+			h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
+			rolesBefore := len(h.runner.roles())
+			e, err := h.resume(stopped.ID, h.proj, "", 2)
+			if err != nil {
+				t.Fatalf("resume: %v", err)
+			}
+			rec := requireState(t, e, runrec.StateAwaitingApproval)
+			if got, want := h.runner.roles()[rolesBefore:], []string{"reviewer-4", "gate-4"}; !reflect.DeepEqual(got, want) {
+				t.Fatalf("roles after the resume %v, want %v: the checks, with no implementer round first", got, want)
+			}
+			if rec.Round != 4 || rec.RoundLimit != 6 || len(h.checks.calls) != 1 {
+				t.Errorf("round %d limit %d checks %v", rec.Round, rec.RoundLimit, h.checks.calls)
+			}
+		})
+	}
+}
+
+func TestResumeResetsTheGateFailCount(t *testing.T) {
+	h := resumeHarness(t)
+	h.mkWorktree()
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleGate && req.Round <= 3 {
+			return Result{Exit: ExitOK, Session: "sess-gate", Report: gateFixFail}, nil
+		}
+		return Result{}, nil
+	}
+	e := h.start()
+	stopped := requireState(t, e, runrec.StateStopped)
+	if stopped.Fails != 2 || stopped.StoppedFrom != runrec.StateGate {
+		t.Fatalf("fails %d stopped_from %q, want the second gate FAIL on the last row to stop the run in the gate", stopped.Fails, stopped.StoppedFrom)
+	}
+	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
+	rolesBefore := len(h.runner.roles())
+
+	e, err := h.resume(stopped.ID, h.proj, "", 2)
+	if err != nil {
+		t.Fatalf("resume: %v", err)
+	}
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	// Gate 3 FAILs once more (the third in all). The new chain has no
+	// implementer round to mark, so the fix round follows where it would have
+	// stopped the run. The reviewer ran in round 1 and is not asked again.
+	if got, want := h.runner.roles()[rolesBefore:], []string{"gate-3", "implementer-4", "gate-4"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("roles after the resume %v, want %v", got, want)
+	}
+	if rec.Fails != 1 {
+		t.Errorf("fails %d after the resume, want 1 (reset to 0, then the one FAIL of gate 3)", rec.Fails)
+	}
+}
+
+func TestResumeGrantCountsTheFirstImplementerRound(t *testing.T) {
+	// The gate keeps failing; each FAIL carries its [fix] to the next round.
+	h, stopped := stoppedAtAFindingsPause(t, "fail", true)
+	h.checks.reset()
+	rolesBefore := len(h.runner.roles())
+	e, err := h.resume(stopped.ID, h.proj, "", 2)
+	if err != nil {
+		t.Fatalf("resume: %v", err)
+	}
+	rec := requireState(t, e, runrec.StatePaused)
+	var implementers []string
+	for _, role := range h.runner.roles()[rolesBefore:] {
+		if strings.HasPrefix(role, RoleImplementer+"-") {
+			implementers = append(implementers, role)
+		}
+	}
+	if want := []string{"implementer-3", "implementer-4"}; !reflect.DeepEqual(implementers, want) {
+		t.Fatalf("implementer rounds after the resume %v, want exactly the 2 granted rounds %v", implementers, want)
+	}
+	if rec.Round != 4 || rec.RoundLimit != 4 || rec.Pending == nil || rec.Pending.Kind != runrec.PendingRounds {
+		t.Errorf("round %d limit %d pending %+v, want round 4, limit 4 and the rounds pause", rec.Round, rec.RoundLimit, rec.Pending)
 	}
 }
 

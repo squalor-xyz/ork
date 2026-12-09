@@ -1,0 +1,39 @@
+{
+  "id": "S1129",
+  "title": "add a gofmt -l check to the ork round check next to go vet",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261204-163837-3f032154, project slicer-go, item S03:\n\nadd a gofmt -l check to the ork round check next to go vet\n\nEvidence: the round check command is `go vet ./... && go test ./... && slicer check`, and AGENTS.md requires gofmt; I had to run `gofmt -l` by hand"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

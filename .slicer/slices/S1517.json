@@ -1,0 +1,39 @@
+{
+  "id": "S1517",
+  "title": "ork-permission-hook: allow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork permission hook in ork run ork-20261207-175824-04577faf, project ork, item S1497:\n\nallow /dev/null as a read-only argument, so a new file can be diffed with `git diff --no-index`\n\nEvidence: \"Bash token \"/dev/null\" is outside worktree\" on a git diff probe in this run"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

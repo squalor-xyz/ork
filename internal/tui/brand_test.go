@@ -36,10 +36,10 @@ func TestStaleDaemonWarningInStatusLine(t *testing.T) {
 		m.cfg.BuildID = tc.own
 		m.cfg.DaemonBuild = tc.theirs
 		line := stripANSI(m.statusLine(60))
-		if strings.Contains(line, "daemon build differs: ork daemon restart") != tc.warn {
+		if strings.Contains(line, "restart daemon") != tc.warn {
 			t.Fatalf("%+v: %q", tc, line)
 		}
-		if tc.warn && !strings.HasPrefix(line, " daemon build differs: ork daemon restart") {
+		if tc.warn && !strings.HasPrefix(line, " restart daemon") {
 			t.Fatal(line)
 		}
 		if lipgloss.Width(line) > 60 {
@@ -69,7 +69,7 @@ func TestStaleMarkerClearsAfterTheDaemonRestarts(t *testing.T) {
 				m.apply(snapshotMsg{name: s.Project.Name, snap: s})
 			}
 			line := stripANSI(m.statusLine(100))
-			if strings.Contains(line, "daemon build differs: ork daemon restart") != tc.warn {
+			if strings.Contains(line, "restart daemon") != tc.warn {
 				t.Fatalf("stale marker: %q, want warning %v", line, tc.warn)
 			}
 		})
@@ -102,7 +102,7 @@ func TestHelpStartsWithMark(t *testing.T) {
 			if strings.Join(rows[:6], "\n") != strings.Join(want, "\n") || len(rows) != h {
 				t.Fatalf("help mark: %q", rows)
 			}
-			if len(m.helpLines(72, h-1)) != len(base) || len(m.helpLines(11, h)) != len(base) {
+			if len(m.helpLines(72, h-1)) != len(base) || len(m.helpLines(11, h)) != len(m.helpLines(11, 0)) {
 				t.Fatal("mark without room")
 			}
 		}
@@ -159,8 +159,10 @@ func TestStaleStatusDropsWholeFieldsAt80x24(t *testing.T) {
 		m := goldenModel(NewTheme(mono), 80, 24)
 		m.cfg.BuildID = "new"
 		m.cfg.DaemonBuild = "old"
-		got := stripANSI(m.statusLine(60))
-		want := " daemon build differs: ork daemon restart | 4 projects"
+		// The short notice leaves room for more fields than 60 columns once did, so the
+		// width is the one that holds the notice and the project count and no more.
+		got := stripANSI(m.statusLine(40))
+		want := " restart daemon | 4 projects"
 		if got != want {
 			t.Fatalf("status = %q, want %q", got, want)
 		}
@@ -182,7 +184,7 @@ func TestStatusLineUsesSuppliedWidth(t *testing.T) {
 	}
 	m.cfg.BuildID = "new"
 	m.cfg.DaemonBuild = "old"
-	if got := stripANSI(m.statusLine(20)); got != " daemon build differ" {
+	if got := stripANSI(m.statusLine(20)); got != " restart daemon" {
 		t.Fatalf("clipped warning: %q", got)
 	}
 	m.sidebarHidden = true
@@ -205,7 +207,7 @@ func TestBehindNoticeOnlyWhenIdle(t *testing.T) {
 			if strings.Contains(line, daemon.BehindNotice) != !active {
 				t.Fatalf("active=%v: %s", active, line)
 			}
-			if strings.Contains(line, "daemon build differs") != active {
+			if strings.Contains(line, "restart daemon") != active {
 				t.Fatalf("stale marker must show alone, and hide behind the idle notice: %s", line)
 			}
 			if active {
@@ -219,7 +221,7 @@ func TestBehindNoticeOnlyWhenIdle(t *testing.T) {
 			if strings.Contains(line, daemon.BehindNotice) {
 				t.Fatal("notice survived main catching up")
 			}
-			if !strings.Contains(line, "daemon build differs") {
+			if !strings.Contains(line, "restart daemon") {
 				t.Fatal("stale marker missing without behind notice", line)
 			}
 		})
@@ -250,5 +252,26 @@ func TestBehindNoticeShortFallback(t *testing.T) {
 		if w < 33 && lipgloss.Width(got) > w {
 			t.Errorf("width %d overflow: %q", w, got)
 		}
+	}
+}
+
+func TestBehindNoticeRebuildShortFallback(t *testing.T) {
+	m := goldenModel(NewTheme(true), 160, 30)
+	m.projects[0].snap.SelfHost, m.projects[0].snap.BehindMain = true, true
+	m.projects[0].snap.Project.BuildCommand = "sh ./build-only-in-home-dir.sh"
+	for w := 1; w <= 80; w++ {
+		t.Run(fmt.Sprint(w), func(t *testing.T) {
+			got := stripANSI(m.statusLine(w))
+			want := " behind main: ork daemon restart --rebuild"
+			if w >= 62 {
+				want = " " + daemon.BehindNotice + " --rebuild"
+			}
+			if w >= 42 && !strings.HasPrefix(got, want) {
+				t.Fatalf("width %d missing rebuild notice %q: %q", w, want, got)
+			}
+			if w < 42 && lipgloss.Width(got) > w {
+				t.Fatalf("width %d overflow: %q", w, got)
+			}
+		})
 	}
 }

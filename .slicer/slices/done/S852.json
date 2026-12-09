@@ -1,0 +1,39 @@
+{
+  "id": "S852",
+  "title": "when a slice adds an `ork api` subcommand, note in the brief that the running build lacks it, so a role does not try the new command and get an unknown-subcommand error",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer of S813 (run ork-20261201-183238-cd7d406f) reported this as tool feedback: the UI pass ran `ork api refs`, which S813 was adding, and the installed binary answered exit 2 with `unknown api subcommand \"refs\"`. Every role runs the `ork` on PATH, which the daemon built from main (`ork daemon restart --rebuild`), so a subcommand a branch adds does not exist there until the slice lands. Nothing in the brief says so, and the Helpers section (`internal/engine/brief.go:237-246`) may even name it.\n\nThis slice adds a deterministic, advisory section, built like the Bash glob grants section (`internal/engine/globflags.go:100-185`, S699): when the branch adds an api subcommand, the reviewer and UI briefs name it and say the installed `ork` lacks it, so the role judges it from its code and tests (which ork's round checks run) and does not run it. To compare the subcommand lists by code and not by a regex over a `switch`, `internal/cli/api.go` first moves its list into one `apiSubcommands` variable."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/api.go:20-35`\n- `internal/engine/apisubcommands.go` (new)\n- `internal/engine/apisubcommands_test.go` (new)\n- `internal/engine/round.go:656-658`\n- `internal/engine/round.go:667-691`\n- `docs/design.md:3542-3548`\n- `landed-changed/S852.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAPISubcommandsIn`: `apiSubcommandsIn` on Go source holding `var apiSubcommands = []string{\"outline\", \"sym\", \"refs\"}` returns `[\"outline\", \"sym\", \"refs\"]`; on source with no such variable, or source that does not parse, it returns nil and false.\n- `TestAPISubcommandsVarMatchesDispatch` (package cli): every name in `apiSubcommands` is accepted by `ork api NAME --help` without `unknown api subcommand`, and `ork api nosuch` still prints `unknown api subcommand \"nosuch\"`.\n- `TestNewAPISubcommandSectionNamesTheNewCommand`: through the glob-grant style harness (`globGrantHarness` in `globflags_test.go`, with `internal/cli/api.go` changed), a worktree `api.go` holding `apiSubcommands` with `outline`, `sym`, `refs` and a base `api.go` (route `git show MERGEBASE:internal/cli/api.go`) holding `outline`, `sym`: the reviewer brief has a `## New ork api subcommands` section containing `` `ork api refs` `` and `unknown api subcommand`, and not `` `ork api sym` ``. The run is not paused.\n- `TestNewAPISubcommandSectionAbsent`: no section when `internal/cli/api.go` is not in the branch's changed paths, when the lists are equal, or when the base has no `apiSubcommands` variable (a branch that only adds the variable lists nothing).\n- `TestNewAPISubcommandSectionInUIBrief`: the same branch as the first harness test gives the UI round's brief the same section."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests above: `TestAPISubcommandsVarMatchesDispatch` in `internal/cli/api_test.go`, the rest in `internal/engine/apisubcommands_test.go` (SPDX header), reusing `globGrantHarness`, `baseOverlayReviewer` and the base-read routes of `globflags_test.go`. Confirm they fail.\n2. In `internal/cli/api.go`, add `var apiSubcommands = []string{\"outline\", \"sym\", \"refs\", \"spec\", \"files\", \"changed\"}` with a comment that ork's briefs read this variable to spot a new subcommand (S852). Replace the `case \"outline\", \"sym\", ...:` / `default:` switch at lines 31-35 with `if !slices.Contains(apiSubcommands, sub) { return apiUsage(...) }`. Behaviour is unchanged.\n3. Add `internal/engine/apisubcommands.go` (SPDX header):\n   - `apiSubcommandsIn(src []byte) ([]string, bool)`: parse with `go/parser.ParseFile(token.NewFileSet(), \"api.go\", src, 0)`; find the top-level `var` spec named `apiSubcommands` whose value is a `*ast.CompositeLit`; collect each element that is a `*ast.BasicLit` string, unquoted with `strconv.Unquote`. Return (nil, false) on a parse error or no such variable.\n   - `const apiSourcePath = \"internal/cli/api.go\"`.\n   - `(e *Engine) newAPISubcommandsSection(ctx context.Context, rec runrec.Record, change branchChangeResult) *BriefSection`: return nil when `change.Err != nil`, the merge base is empty, or `apiSourcePath` is not in `change.Paths`. Read the worktree file (`os.ReadFile`) and the base (`e.gitRead(ctx, rec.Worktree, \"show\", change.MergeBase+\":\"+apiSourcePath)`); return nil when either read or either parse fails. The new names are those in the worktree list and not in the base list, in worktree order; return nil when there are none. Otherwise return `BriefSection{Title: \"New ork api subcommands\", Body: ...}` whose body is `This branch adds ` + the names as `` `ork api NAME` `` joined by `, ` + `. The ork on PATH was built from main before this branch and answers unknown api subcommand for them. Do not run them; judge them from their code and tests, which ork's round checks run. This check is advisory and does not block the run.`\n4. In `internal/engine/round.go`, in the reviewer block (after `bashGlobGrantsSection`, around line 687-689), append `e.newAPISubcommandsSection(ctx, rec, change)` when not nil. In the UI block (`if r.role == RoleUI {` at line 656), compute `mergeBase, paths, err := e.branchChange(ctx, rec)` and append the same section when not nil.\n5. In `docs/design.md`, after the Bash glob grants sentences (`docs/design.md:3542-3548`), add *proposed* (S852) text: reviewer and UI briefs get `## New ork api subcommands` when the branch adds a name to `apiSubcommands` in `internal/cli/api.go`; the role does not run them, since the installed ork predates the branch; a failed read omits the section.\n6. Run `slicer changelog add S852 --text 'Reviewer and UI briefs name an ork api subcommand the branch adds and say the installed ork lacks it, so the role does not run it.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a branch that adds a name to apiSubcommands in internal/cli/api.go gives the reviewer and UI briefs a section naming ork api NAME and saying the installed ork lacks it; no section otherwise; ork api behaves as before; the run never pauses for it.\n\n- `go -C DIR test -run TestAPISubcommandsIn ./internal/engine`\n- `go -C DIR test -run TestAPISubcommandsVarMatchesDispatch ./internal/cli`\n- `go -C DIR test -run TestNewAPISubcommandSection ./internal/engine`\n- `go -C DIR test -run TestAPI ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

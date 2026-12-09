@@ -1,0 +1,39 @@
+{
+  "id": "S765",
+  "title": "Show \"possibly covered by done\" items in the ork feedback output",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 3 of ork run ork-20261130-075017-5cc0cc98 for S723. `ork feedback` prints the filed item and, when open items have a similar title, the line `possible duplicate of ID, ID`. Those ids are the result's `near` list. A done item with a similar title already gets its own slicer note, `possibly covered by done ID, ID` (adj 647 `toolfeedback.covered-by-landed`, option link-done-title: still file the slice, then note the done item). The command prints nothing about that note, so the owner has to open the item to see it.\n\nThis slice prints that same line from `ork feedback` when a newly filed entry has those done matches. The done ids stay out of `near` and out of the run record, which adj 647 and the design already require. `feedback.file` returns them on a separate `covered` list, in the note's list order, and the text output prints `possibly covered by done ID, ID` after the filed line and after any possible-duplicate line. `ork show` is unchanged."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/feedback.go:60-62`\n- `internal/cli/feedback_test.go`\n- `internal/engine/toolfeedback.go:115-122`\n- `internal/engine/toolfeedback.go:442-452`\n- `internal/daemon/wire.go:601-612`\n- `internal/daemon/toolfeedback.go:105`\n- `internal/daemon/toolfeedback_test.go:293-313`\n- `docs/design.md:152`\n- `docs/design.md:1911-1916`\n- `docs/design.md:4564-4568`\n- `docs/guide.md:1438-1439`\n- `landed-changed/S765.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestFeedbackCommandPrintsCoveredByDone: a `feedback.file` result with filed S190, near S41, and covered S12 and S13 prints `filed S190 in slicer`, then `possible duplicate of S41`, then `possibly covered by done S12, S13`. A result with filed S190 and covered S12 and no near prints `filed S190 in slicer`, then `possibly covered by done S12`, and no possible-duplicate line. With `--json`, a result whose covered list is S12 prints JSON that carries S12 under covered.\n- TestFeedbackFileNotesPossibleDuplicates: the notes stay `possible duplicate of S41` and `possibly covered by done S12`, Near stays S41 only, and Covered is S12 in list order."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. On `ToolFeedbackResult` in `internal/engine/toolfeedback.go`, add `Covered []string` (S765, *proposed*). In `FileToolFeedback`, set it from the same `NearDoneTitles` result that builds the note `possibly covered by done ID, ID`, including when that note fails. Leave `Near` as `NearDuplicateTitles` only. Do not copy `Covered` in `fileToolFeedback`; `runrec.ToolFeedback.Near` stays the open ids (adj 647).\n2. On `FeedbackFileResult` in `internal/daemon/wire.go`, add `Covered []string` with json `covered,omitempty`, and document it as the done items with a similar title. In `feedbackFile`, copy `res.Covered` onto the result next to `Near`. An existing key, a feature ask, and an empty match list leave it empty.\n3. In `internal/cli/feedback.go`, after the possible-duplicate line, when `Covered` is non-empty print `possibly covered by done %s` with the ids joined by `, `, the same sentence as the slicer note. Print it for no other reason. `--json` already prints the result struct, so `covered` appears there when set.\n4. Extend `TestFeedbackFileNotesPossibleDuplicates` with the Covered assertion above. Add `TestFeedbackCommandPrintsCoveredByDone` with the three cases above. Leave the existing filed, existing, asked, and near-only cases asserting no covered line.\n5. In `docs/design.md`, add `covered` to the `feedback.file` result keys. In the possible-duplicates paragraph, state that done-title matches stay out of `near` and out of the run record (adj 647) and that `feedback.file` returns them as `covered`. In the `ork feedback` text-output paragraph, add the `possibly covered by done ID, ID` line when `covered` is non-empty, after the filed line and after any possible-duplicate line. Mark the new sentences *proposed* (S765).\n6. In `docs/guide.md`, after the S723 print sentences, add a *Proposed (S765)* sentence: a similar done item also prints `possibly covered by done ID, ID`.\n7. Write the changelog entry with `slicer changelog add S765 --text 'ork feedback prints possibly covered by done item ids when a new entry matches a done slice.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: ork feedback prints possibly covered by done and the done item ids when a newly filed entry matches a done slice, after the filed line and after any possible duplicate line.\n\n- `go -C DIR test -run TestFeedbackCommandPrintsCoveredByDone ./internal/cli`\n- `go -C DIR test -run TestFeedbackFileNotesPossibleDuplicates ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

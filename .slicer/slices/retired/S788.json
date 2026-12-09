@@ -1,0 +1,39 @@
+{
+  "id": "S788",
+  "title": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261130-231740-68aba4c9, project ork, item S782:\n\nWhen a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically\n\nEvidence: S782 changed a comment and a docs paragraph; TestFrictionDraftIsAskedWhenARunRecordsARepeat failed at landing (\"2 adj ask calls, want 1\") and then passed 50 of 50 with -count=50 and in a full package run."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

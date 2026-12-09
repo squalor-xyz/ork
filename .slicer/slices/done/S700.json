@@ -1,0 +1,39 @@
+{
+  "id": "S700",
+  "title": "say in the brief that the -renders directory must already exist, or have the test create it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A run of the tests with `-renders DIR` fails when DIR does not exist. A reviewer in ork run ork-20261129-231513-c057d304 (item S673) passed `-renders TEMPDIR/r` and got `open .../r/status-release-target.txt: no such file or directory`.\n\nBoth render tests write with a bare `os.WriteFile` and never create the directory. The CLI test does this at `internal/cli/render_test.go:588`. The TUI test does it at `internal/tui/render_views_test.go:201`.\n\nork makes the UI role's renders directory itself, at `internal/engine/round.go:623`. So the UI pass never meets the error. Any other role, or a person, who picks a new path does.\n\nThe UI brief (`internal/engine/brief.go:245-254`) names no directory rule, and the briefs of other roles never mention `-renders`. A line in the brief would not reach the reviewer who hit this. This draft therefore has the render tests create the directory (the owner's question below). `docs/guide.md:1075` now says the directory must exist, and it changes to say the test creates it.\n\nDecided: adj 742 (`ui.renders-dir-create`, tests create it)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/render_test.go:580-592` (`TestRenderCLIViews`: create the directory before the write)\n- `internal/cli/render_test.go:697-776` (`TestRenderCLIViewsWritesFiles`: the new test goes beside it)\n- `internal/tui/render_views_test.go:208-236` (`TestRenderTUIViews`: create the directory before the first write)\n- `internal/tui/render_views_test.go:238-255` (`renderRun`: the new tests need a missing directory path; a new helper `renderRunArgs` runs the binary with a separate working directory)\n- `internal/tui/render_views_test.go:297-360` (`TestRenderTUIViewsWritesFiles`: the new tests go beside it)\n- `docs/guide.md:1074-1076` (the CLI text says \"existing directory\")\n- `docs/guide.md:1114-1136` (the TUI render paragraph)\n- `docs/design.md:933-958` (the TUI render paragraph)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestRenderCLIViewsCreatesRendersDir (new, `internal/cli/render_test.go`): the test binary runs `-test.run=^TestRenderCLIViews$ -renders PATH -render-fixture wave-start`, where PATH is `t.TempDir()/missing/r` and neither `missing` nor `r` exists. The run must exit 0. `PATH/wave-start.txt` must exist and be non-empty. The run must write nothing else. Red before the change: the run fails with `open .../r/wave-start.txt: no such file or directory`.\n- TestRenderTUIViewsCreatesRendersDir (new, `internal/tui/render_views_test.go`): the test binary runs `-test.run=^TestRenderTUIViews$ -renders PATH -render-fixture overview`, with the same missing nested PATH. The run must exit 0. `PATH` must hold exactly `overview-80x24.txt`, `overview-120x40.txt` and `overview-ascii.txt`, all non-empty. Red before the change: the first write fails with `no such file or directory`.\n- TestRenderTUIViewsPrintCreatesNoDir (new, `internal/tui/render_views_test.go`): a run with `-test.v -render-print -render-fixture overview` and no `-renders` exits 0 and creates no directory. Its working directory is empty afterwards. This guards against the fix creating a directory with `-renders` unset. It is green before the change and must stay green.\n- The existing `TestRenderCLIViewsWritesFiles` and `TestRenderTUIViewsWritesFiles` cases keep passing. They pass an existing directory, and the `unknown` and `bad size` cases still fail with their messages."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestRenderCLIViewsCreatesRendersDir`, `TestRenderTUIViewsCreatesRendersDir` and `TestRenderTUIViewsPrintCreatesNoDir` first, and see the first two fail.\n   - In the TUI file, give `renderRun` no new behaviour. Add a small helper, or run `os.Args[0]` directly, so a test can pass a `-renders` value that is not the working directory.\n   - In the CLI file, reuse the exec pattern of `TestRenderCLIViewsWritesFiles` (`-test.run=^TestRenderCLIViews$`, 30 second context).\n2. In `TestRenderCLIViews` (`internal/cli/render_test.go`), call `os.MkdirAll(*renders, 0o700)` immediately before the `os.WriteFile` in the loop, and `t.Fatal` on an error. The mode matches `internal/engine/round.go:623`. An unknown `-render-fixture` name still fails before any write.\n2a. Leave `renderViewText` and `renderSelected` unchanged.\n3. In `TestRenderTUIViews` (`internal/tui/render_views_test.go`), call `os.MkdirAll(*renders, 0o700)` inside the `if *renders != \"\"` branch, before the `os.WriteFile`, and `t.Fatal` on an error. Views are already validated before any write, so the existing comment \"an unknown name fails before any file is written\" stays true. With `-render-print` and no `-renders`, no directory is created.\n4. In `docs/guide.md:1075`, change \"to that existing directory\" to say the test writes to that directory and creates it, with its parents, when it is missing. Add the same one sentence to the TUI paragraph at `docs/guide.md:1114-1132` and to `docs/design.md:933-955`, next to \"No file is written without `-renders`\". Keep every fixture list and adj reference as it is.\n5. Run `go test ./...`, `go vet ./...` and `gofmt -l .`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: -renders PATH with a PATH that does not exist, such as DIR/missing/r, creates PATH with its parents and writes the named files into it, for the CLI and the TUI render tests. With a PATH that exists the behaviour is unchanged.\n- Acceptance: -render-print without -renders writes no file and creates no directory.\n- Acceptance: -renders alone still writes exactly the five default files in each render test.\n\n- `go test -run TestRenderCLIViewsCreatesRendersDir ./internal/cli`\n- `go test -run TestRenderTUIViewsCreatesRendersDir ./internal/tui`\n- `go test -run TestRenderTUIViewsPrintCreatesNoDir ./internal/tui`\n- `go test -run TestRenderCLIViewsWritesFiles ./internal/cli`\n- `go test -run TestRenderTUIViewsWritesFiles ./internal/tui`\n- `go test -run TestRenderFixtureDocsListEveryFixture ./internal/cli`\n- `go test -run TestRenderTUIFixtureDocsListEveryFixture ./internal/tui`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

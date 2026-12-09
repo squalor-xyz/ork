@@ -1,0 +1,39 @@
+{
+  "id": "S1122",
+  "title": "read slicer's stored feedback key and tool from slicer feedback --json instead of recomputing them as tool slicer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Moved from slicer s523 (owner decision 2026-12-04), a reviewer finding on slicer s493 (shipped in slicer 1.23.0). slicer feedback entries now carry key and tool in --json. ork keys every slicer log entry as tool slicer from its first line, so an entry stored with --tool ork gets tool-feedback-ork-... in slicer but tool-feedback-slicer-... in ork. Read the stored key when present; fall back to computing it for older slicer versions.\n\nCode: slicer's `_entry` (`../slicer/src/slicer/feedback.py`) gives every entry a `key`; an entry written with a proposal (a shared entry) also carries `tool`, `proposal`, `evidence`, `by` and `project`, and its key is `entry_key(tool, kind, proposal)`, the same hash as ork's `ToolFeedbackKey`. An older plain entry's key is computed with tool `slicer` from its first line, which is what ork computes today. ork's `FeedbackEntry` (`internal/slicercli/types.go`) has no `key` or `tool` field, `FeedbackLogKey` (`internal/engine/toolfeedback.go`) always computes `ToolFeedbackKey(\"slicer\", ...)`, and `AskFeedbackLog` asks with `Tool: \"slicer\"`.\n\nNot in this slice: routing an entry whose tool is not slicer to another project's adj; the ask stays in the slicer project, as today (`feedback.log-scope`, adj 779). The doc change is *proposed* text beside S726's."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/slicercli/types.go` (`FeedbackEntry`)\n- `internal/slicercli/feedback_test.go` (`TestFeedbackReadsTheLog`)\n- `internal/engine/toolfeedback.go` (`FeedbackLogKey`, `AskFeedbackLog`)\n- `internal/engine/toolfeedback_test.go`\n- `docs/design.md` (the S726 bullet, the line that starts \"printed and skipped. The filing key is\")\n- `landed-changed/S1122.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/slicercli/feedback_test.go`, `TestFeedbackReadsTheLog` (changed): the first entry of the body also has `\"key\":\"tool-feedback-ork-0123abcd\",\"tool\":\"ork\"`, and the want entry has `Key: \"tool-feedback-ork-0123abcd\", Tool: \"ork\"`; the second entry has neither and wants empty Key and Tool. Fails now: the fields do not exist (compile error).\n- `internal/engine/toolfeedback_test.go`, `TestFeedbackLogKeyUsesTheStoredKey` (new): an entry with `Kind: \"friction\"`, `Text: \"Same line\"`, `Key: \"tool-feedback-ork-0123abcd\"` gives that key and ok; the same entry with an empty Key gives `ToolFeedbackKey(\"slicer\", \"friction\", \"Same line\")`; a Key without the `tool-feedback-` prefix (`\"x\"`) is ignored and the key is computed; kind `\"other\"` with a stored Key is still not ok. Fails now.\n- Same file, `TestAskFeedbackLogUsesTheStoredToolAndKey` (new, modelled on `TestAskFeedbackLogAsksAnEntryWhoseKeyIsNotHeld`): an entry with `Key: ToolFeedbackKey(\"ork\", \"friction\", \"Print the run id\")` and `Tool: \"ork\"` is asked with `--key` `ToolFeedbackAskKey` of that key and title \"Tool feedback (friction, ork): Print the run id\"; with `adjList` holding that ask key it is `Existing` and not asked. Fails now.\n- `TestFeedbackLogKeyMapsBugToFriction` and the other `TestAskFeedbackLog*` tests keep passing unchanged (entries with no Key)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/slicercli/types.go`, `FeedbackEntry`: add the string fields `Key` (JSON name `key`, omitempty) and `Tool` (JSON name `tool`, omitempty), commented: the filing key and tool slicer stores (slicer 1.23.0, `_entry` in slicer's feedback.py); empty from an older slicer.\n\n3. `internal/engine/toolfeedback.go`, `FeedbackLogKey`: after the kind and proposal checks, return `e.Key, true` when `strings.HasPrefix(e.Key, \"tool-feedback-\")`; otherwise compute as today. Extend the func comment: the stored key wins when present (S1122).\n\n4. Same file, `AskFeedbackLog`: set the `ToolFeedback`'s `Tool` to `e.Tool` when it is not empty, else `\"slicer\"` as today. Nothing else changes: the ask stays in project p.\n\n5. `docs/design.md`, the S726 bullet: in the line that starts \"printed and skipped. The filing key is\", insert after \"The filing key is\" the words \"the entry's stored `key` when slicer gives one, with the stored `tool` as its tool (S1122, *proposed*); else it is\", and rewrap the paragraph. Do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S1122 --text 'Entries of the slicer feedback log are asked under the key and tool slicer stored for them, so an entry slicer keyed for another tool gets the same key in ork.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- `slicer feedback --json --lean` entries are read with their `key` and `tool`; an entry without them reads as before.\n- A log entry with a stored `tool-feedback-` key is asked and triaged under that key, with its stored tool in the title; an entry without one gets the computed slicer key as before; an unknown kind or empty text is still skipped.\n- The ask stays in the slicer project.\n- `docs/design.md` describes the stored key with S1122.\n\nCommands:\n- `go test -count=1 -run 'TestFeedback' ./internal/slicercli` exits 0.\n- `go test -count=1 -run 'TestFeedbackLog|TestAskFeedbackLog|TestToolFeedbackKey' ./internal/engine` exits 0.\n- `rg -n 'S1122, \\*proposed\\*' docs/design.md` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1122: read the stored key and tool of slicer feedback log entries\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

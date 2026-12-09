@@ -1,0 +1,39 @@
+{
+  "id": "S1426",
+  "title": "add a base overlay that reverts only the current round's change to a file, so the new fix-round tests can be shown red without also reverting earlier rounds",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1013 was decided to file it:\n\nProposal: add a base overlay that reverts only the current round's change to a file, so the new fix-round tests can be shown red without also reverting earlier rounds\nRole: gate\nRun: ork-20261206-044317-7562bd4a\nProject: slicer-go\nItem: S56\nEvidence: overlay-1 reverts all of common.go plus five other files, so TestMutating_StaleRender_HealedFromSubdir goes red for the missing heal, not specifically for the st.RenderDir() fix"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

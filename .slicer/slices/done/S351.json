@@ -1,0 +1,39 @@
+{
+  "id": "S351",
+  "title": "Landing commits the owner's uncommitted edits on main into its tracking commit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Observed 2026-11-12 (slicer s451 landing): the outer session had uncommitted filings on main (s457 spec, s459 decision) awaiting the owner's commit approval; ork's landing committed them as part of \"Tracking edits on main before landing s451\" (f18adb3b and the merge) without asking. Wanted: commit only the landed slice's own tracking edits, and refuse or pause on other uncommitted changes on main, naming them.\n\nEvidence (2026-11-18):\n\n- slicer commit f18adb3b (\"Tracking edits on main before landing s451\", 2026-11-12) holds one file, `.slicer/render/slices/s459.md`: another item's render, dirty on main, that the s451 branch also changed (`git -C ../slicer show --stat f18adb3b`).\n- This is the decided behaviour. adj 193 (`landing.tracking-commit`, decided `commit-tracking`, S254): before the merge-in, ork commits every dirty tracking file on main that the slice branch also changes. `checkMain` (`internal/engine/landdirty.go:162-188`) takes the overlap from `dirtyOverlap` (`:31-58`), keeps `.slicer/` paths except `config.json` and `relay-roles.json` (`trackingPath`, `:80-88`), and commits them by literal path (`commitLiteralPaths`, `:196-230`). Called twice per landing (`internal/engine/land.go:65`, `:80`).\n- The launch commit already limits itself to the item's own files plus the index (`commitLaunchTracking`, `internal/engine/landdirty.go:107-158`; adj 295, adj 321). The landing commit has no such limit.\n- Shared tracking files (`.slicer/index.json`, `.slicer/log.jsonl`, `.slicer/render/ROADMAP.*`) always mix the slice's and the owner's edits, so \"only the slice's own edits\" cannot split them; only whole files can be left out.\n- The owner can commit pending filings with `ork tracking commit` (adj 453, `cli.tracking-commit`) before `ork retry`.\n\nDecided: adj 483 (`landing.tracking-commit-scope` = pause) narrows adj 193. The landing pauses and names another item's slice file or render, and keeps committing the item's own and shared tracking files."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/landdirty.go:200-246` (`checkMain`: overlapping tracking files ork commits)\n- `internal/engine/landdirty.go:77-106` (`dirtyReason`, `trackingPath`, `otherItemTrackingPath`: pause reason and tracking classification)\n- `internal/engine/landdirty_test.go:281-342` (S351 landing tracking tests)\n- `docs/design.md:948-988` (landing tracking commit)\n- `docs/guide.md:886-902` (dirty-main guidance)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "Per adj 483, pause on other items' overlapping slice files and keep committing the landing item's own and shared files. Product entry point: `checkMain`, `internal/engine/landdirty.go:200`.\n\n- `TestLandPausesOnAnotherItemsDirtySliceFiles` (`internal/engine/landdirty_test.go:281`): dirty S9 render and slice JSON on main, overlapping S9 render on the S5 run. Pause names the overlapping S9 render and gives `ork tracking commit`, discard and `ork retry`; main has no new commit. Exercise both the initial check and an edit during re-check. Before implementation, checkMain commits the render.\n- `TestLandCommitsTheItemsOwnAndSharedTrackingFiles` (`internal/engine/landdirty_test.go:311`): overlapping index, log, ROADMAP, own render and own active/done JSON are committed. Green before implementation; retained-behavior guard alongside `TestLandCommitsUncommittedTrackingEditsFirst`.\n- `TestLandOtherItemPauseNamesAtMostFiveFiles` (`internal/engine/landdirty_test.go:333`): seven overlapping other-item files; pause names five and \"+2 more\". Before implementation, no such pause."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the failing tests and see each red for the stated reason.\n2. Per adj 483: in `checkMain`, split the tracking overlap into the item's own files (`.slicer/slices/ITEM.json`, `.slicer/slices/done/ITEM.json`, `.slicer/render/slices/ITEM.md`), the shared files (`.slicer/index.json`, `.slicer/log.jsonl`, `.slicer/render/ROADMAP.*`, other files directly under `.slicer/`), and other items' files (`.slicer/slices/X.json`, `.slicer/slices/done/X.json`, `.slicer/render/slices/X.md` with X not the item). Any other-item file pauses the landing with one line that names them and says `ork tracking commit` or discard, then `ork retry`; nothing is committed. Otherwise commit as today.\n3. Keep the second call (`internal/engine/land.go:80`) on the same rule, so an edit made during the re-check is treated the same way.\n4. Docs: `docs/design.md` landing step and `docs/guide.md:827-834`, citing adj 483 (which narrows adj 193). Changelog entry with `slicer changelog add S351 --text \"...\"`."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A landing never commits another item's uncommitted slice file or render from main; it pauses and names them.\n- The item's own tracking files and the shared tracking files are still committed before the merge-in, as adj 193 set and adj 483 keeps.\n- The pause line says how to go on.\n\nCommands:\n- `go test ./internal/engine -run 'TestLand' -v`\n- `go vet ./...`\n- `go test ./...`\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch, message \"S351: landing leaves other items' uncommitted tracking files on main\"."
+    }
+  ],
+  "notes": []
+}

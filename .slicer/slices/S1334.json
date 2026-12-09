@@ -1,0 +1,39 @@
+{
+  "id": "S1334",
+  "title": "When a slice's Check or Why names a path outside the worktree (the Python reference), add it to the role's read-only references or warn before spawning",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-140719-adce0291, project slicer-go, item S24:\n\nWhen a slice's Check or Why names a path outside the worktree (the Python reference), add it to the role's read-only references or warn before spawning\n\nEvidence: Read of /home/jon/code/squalor-xyz/slicer/src/slicer/outline.py denied: \"outside worktree ... and its permitted directories\", although the brief's own Check uses SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

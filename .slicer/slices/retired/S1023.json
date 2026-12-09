@@ -1,0 +1,39 @@
+{
+  "id": "S1023",
+  "title": "list the earlier gate findings and owner answers in a resumed gate brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261203-184554-9fdb5b21, project ork, item S1006:\n\nlist the earlier gate findings and owner answers in a resumed gate brief\n\nEvidence: implementer-2 cites a gate-required changelog and an owner expansion; neither is in this brief or in slicer show S1006."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

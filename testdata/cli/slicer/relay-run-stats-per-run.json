@@ -1,0 +1,862 @@
+{
+  "since": "2026-12-03T00:00:00Z",
+  "runs": {
+    "total": 44,
+    "pass": 30,
+    "fail": 0,
+    "stopped": 10,
+    "unended": 4
+  },
+  "measured": 12,
+  "wall_seconds": {
+    "median": 1784,
+    "max": 2191
+  },
+  "fix_rounds": {
+    "total": 2,
+    "runs_with_any": 2,
+    "runs_with_two_or_more": 0
+  },
+  "gates": {
+    "rounds": 23,
+    "fails": 0,
+    "with_verdict": 12,
+    "by_proxy": 11
+  },
+  "roles": {
+    "implementer": {
+      "steps": 17,
+      "total_seconds": 9406,
+      "median_seconds": 387
+    },
+    "reviewer": {
+      "steps": 24,
+      "total_seconds": 736,
+      "median_seconds": 23
+    },
+    "gate": {
+      "steps": 23,
+      "total_seconds": 436,
+      "median_seconds": 12
+    },
+    "orchestrator": {
+      "steps": 12,
+      "total_seconds": 20191,
+      "median_seconds": 1783
+    },
+    "ui": {
+      "steps": 1,
+      "total_seconds": 42,
+      "median_seconds": 42
+    }
+  },
+  "owner_wait": {
+    "runs_with_wait": 0,
+    "total_seconds": 0,
+    "median_seconds": null,
+    "max_seconds": null,
+    "by_waiting_on": {
+      "approval": 0,
+      "owner": 0
+    }
+  },
+  "per_run": [
+    {
+      "id": "run-20261203-001524-cfcb",
+      "items": [
+        "S766"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T00:15:24Z",
+      "ended_at": "2026-12-03T00:15:51Z",
+      "wall_seconds": 27,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 27
+      }
+    },
+    {
+      "id": "run-20261203-001552-c512",
+      "items": [
+        "S766"
+      ],
+      "worktree": "S766",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T00:15:52Z",
+      "ended_at": "2026-12-03T00:45:36Z",
+      "wall_seconds": 1784,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 995,
+        "reviewer": 37,
+        "gate": 20,
+        "orchestrator": 1783
+      }
+    },
+    {
+      "id": "run-20261203-005532-9ae8",
+      "items": [
+        "S767"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T00:55:32Z",
+      "ended_at": "2026-12-03T00:58:10Z",
+      "wall_seconds": 158,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 157
+      }
+    },
+    {
+      "id": "run-20261203-005811-0fb2",
+      "items": [
+        "S767"
+      ],
+      "worktree": "S767",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T00:58:11Z",
+      "ended_at": "2026-12-03T01:26:45Z",
+      "wall_seconds": 1714,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 816,
+        "reviewer": 63,
+        "gate": 28,
+        "orchestrator": 1713
+      }
+    },
+    {
+      "id": "run-20261203-010341-70f0",
+      "items": [
+        "S868"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T01:03:41Z",
+      "ended_at": "2026-12-03T01:04:37Z",
+      "wall_seconds": 56,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 56
+      }
+    },
+    {
+      "id": "run-20261203-010845-6efc",
+      "items": [
+        "S868"
+      ],
+      "worktree": "S868",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T01:08:45Z",
+      "ended_at": "2026-12-03T01:43:09Z",
+      "wall_seconds": 2064,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 730,
+        "reviewer": 44,
+        "gate": 23,
+        "orchestrator": 2063
+      }
+    },
+    {
+      "id": "run-20261203-011521-9a18",
+      "items": [
+        "S887"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T01:15:21Z",
+      "ended_at": "2026-12-03T01:19:35Z",
+      "wall_seconds": 254,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 254
+      }
+    },
+    {
+      "id": "run-20261203-011939-fd4e",
+      "items": [
+        "S887"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T01:19:39Z",
+      "ended_at": "2026-12-03T01:24:24Z",
+      "wall_seconds": 285,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 283
+      }
+    },
+    {
+      "id": "run-20261203-013528-675a",
+      "items": [
+        "S887"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T01:35:28Z",
+      "ended_at": "2026-12-03T01:35:36Z",
+      "wall_seconds": 8,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 8
+      }
+    },
+    {
+      "id": "run-20261203-013541-b93c",
+      "items": [
+        "S885"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T01:35:41Z",
+      "ended_at": "2026-12-03T01:36:23Z",
+      "wall_seconds": 42,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 41
+      }
+    },
+    {
+      "id": "run-20261203-013624-ac7b",
+      "items": [
+        "S885"
+      ],
+      "worktree": "S885",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T01:36:24Z",
+      "ended_at": "2026-12-03T01:56:12Z",
+      "wall_seconds": 1188,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 906,
+        "reviewer": 36,
+        "gate": 22,
+        "orchestrator": 1188
+      }
+    },
+    {
+      "id": "run-20261203-013625-7a4f",
+      "items": [
+        "S881"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T01:36:25Z",
+      "ended_at": "2026-12-03T01:41:11Z",
+      "wall_seconds": 286,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 285
+      }
+    },
+    {
+      "id": "run-20261203-014113-f6f5",
+      "items": [
+        "S881"
+      ],
+      "worktree": "S881",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T01:41:13Z",
+      "ended_at": "2026-12-03T02:14:49Z",
+      "wall_seconds": 2016,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 982,
+        "reviewer": 57,
+        "gate": 30,
+        "orchestrator": 2016
+      }
+    },
+    {
+      "id": "run-20261203-015527-9348",
+      "items": [
+        "S887"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T01:55:27Z",
+      "ended_at": "2026-12-03T01:56:06Z",
+      "wall_seconds": 39,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 38
+      }
+    },
+    {
+      "id": "run-20261203-015608-e698",
+      "items": [
+        "S869"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T01:56:08Z",
+      "ended_at": "2026-12-03T02:01:00Z",
+      "wall_seconds": 292,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 290
+      }
+    },
+    {
+      "id": "run-20261203-021527-7d6e",
+      "items": [
+        "S887"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T02:15:27Z",
+      "ended_at": "2026-12-03T02:16:45Z",
+      "wall_seconds": 78,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 76
+      }
+    },
+    {
+      "id": "run-20261203-021647-fb54",
+      "items": [
+        "S869"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T02:16:47Z",
+      "ended_at": "2026-12-03T02:17:44Z",
+      "wall_seconds": 57,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 56
+      }
+    },
+    {
+      "id": "run-20261203-022145-92a0",
+      "items": [
+        "S869"
+      ],
+      "worktree": "S869",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T02:21:45Z",
+      "ended_at": "2026-12-03T02:54:16Z",
+      "wall_seconds": 1951,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 1199,
+        "reviewer": 60,
+        "gate": 44,
+        "orchestrator": 1951
+      }
+    },
+    {
+      "id": "run-20261203-022145-d5b6",
+      "items": [
+        "S887"
+      ],
+      "worktree": "S887",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T02:21:45Z",
+      "ended_at": "2026-12-03T02:55:51Z",
+      "wall_seconds": 2046,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 423,
+        "reviewer": 60,
+        "gate": 23,
+        "orchestrator": 2046
+      }
+    },
+    {
+      "id": "run-20261203-023538-d1b7",
+      "items": [
+        "S835"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T02:35:38Z",
+      "ended_at": "2026-12-03T02:43:35Z",
+      "wall_seconds": 477,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 476
+      }
+    },
+    {
+      "id": "run-20261203-024338-562c",
+      "items": [
+        "S889"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T02:43:38Z",
+      "ended_at": "2026-12-03T02:48:36Z",
+      "wall_seconds": 298,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 298
+      }
+    },
+    {
+      "id": "run-20261203-024838-0a65",
+      "items": [
+        "S835"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T02:48:38Z",
+      "ended_at": "2026-12-03T02:55:16Z",
+      "wall_seconds": 398,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 397
+      }
+    },
+    {
+      "id": "run-20261203-025517-b49e",
+      "items": [
+        "S835"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T02:55:17Z",
+      "ended_at": "2026-12-03T02:57:13Z",
+      "wall_seconds": 116,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 112
+      }
+    },
+    {
+      "id": "run-20261203-025714-13b6",
+      "items": [
+        "S835"
+      ],
+      "worktree": "S835",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T02:57:14Z",
+      "ended_at": "2026-12-03T03:22:59Z",
+      "wall_seconds": 1545,
+      "implementer_rounds": 2,
+      "fix_rounds": 1,
+      "gate_rounds": 1,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 486,
+        "reviewer": 45,
+        "gate": 126,
+        "orchestrator": 1545,
+        "ui": 42
+      }
+    },
+    {
+      "id": "run-20261203-030845-ffaf",
+      "items": [
+        "S889"
+      ],
+      "worktree": "S889",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T03:08:45Z",
+      "ended_at": "2026-12-03T03:25:20Z",
+      "wall_seconds": 995,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 272,
+        "reviewer": 45,
+        "gate": 31,
+        "orchestrator": 994
+      }
+    },
+    {
+      "id": "run-20261203-031529-3a66",
+      "items": [
+        "S891"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T03:15:29Z",
+      "ended_at": "2026-12-03T03:18:30Z",
+      "wall_seconds": 181,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 181
+      }
+    },
+    {
+      "id": "run-20261203-031831-17a1",
+      "items": [
+        "S891"
+      ],
+      "worktree": "S891",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T03:18:31Z",
+      "ended_at": "2026-12-03T03:33:35Z",
+      "wall_seconds": 904,
+      "implementer_rounds": 2,
+      "fix_rounds": 1,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 533,
+        "reviewer": 70,
+        "gate": 24,
+        "orchestrator": 904
+      }
+    },
+    {
+      "id": "run-20261203-031832-e1bd",
+      "items": [
+        "S865"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T03:18:32Z",
+      "ended_at": "2026-12-03T03:33:20Z",
+      "wall_seconds": 888,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 885
+      }
+    },
+    {
+      "id": "run-20261203-033806-9488",
+      "items": [
+        "S865"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T03:38:06Z",
+      "ended_at": "2026-12-03T03:43:28Z",
+      "wall_seconds": 322,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 320
+      }
+    },
+    {
+      "id": "run-20261203-035140-c6fc",
+      "items": [
+        "S865"
+      ],
+      "worktree": "S865",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T03:51:40Z",
+      "ended_at": "2026-12-03T04:21:38Z",
+      "wall_seconds": 1798,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 616,
+        "reviewer": 153,
+        "gate": 35,
+        "orchestrator": 1797
+      }
+    },
+    {
+      "id": "run-20261203-035547-007e",
+      "items": [
+        "S839"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T03:55:47Z",
+      "ended_at": "2026-12-03T04:11:39Z",
+      "wall_seconds": 952,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 951
+      }
+    },
+    {
+      "id": "run-20261203-041523-9cc8",
+      "items": [
+        "S839"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T04:15:23Z",
+      "ended_at": "2026-12-03T04:17:55Z",
+      "wall_seconds": 152,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 150
+      }
+    },
+    {
+      "id": "run-20261203-042752-fc10",
+      "items": [
+        "S839"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T04:27:52Z",
+      "ended_at": "2026-12-03T04:38:34Z",
+      "wall_seconds": 642,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 640
+      }
+    },
+    {
+      "id": "run-20261203-043836-f8e2",
+      "items": [
+        "S839"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T04:38:36Z",
+      "ended_at": "2026-12-03T04:43:11Z",
+      "wall_seconds": 275,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 273
+      }
+    },
+    {
+      "id": "run-20261203-044312-8449",
+      "items": [
+        "S895"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T04:43:12Z",
+      "ended_at": "2026-12-03T04:45:33Z",
+      "wall_seconds": 141,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 140
+      }
+    },
+    {
+      "id": "run-20261203-044534-b619",
+      "items": [
+        "S895"
+      ],
+      "worktree": "S895",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T04:45:34Z",
+      "ended_at": "2026-12-03T05:22:05Z",
+      "wall_seconds": 2191,
+      "implementer_rounds": 1,
+      "fix_rounds": 0,
+      "gate_rounds": 2,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "implementer": 1448,
+        "reviewer": 66,
+        "gate": 30,
+        "orchestrator": 2191
+      }
+    },
+    {
+      "id": "run-20261203-044535-651d",
+      "items": [
+        "S908"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T04:45:35Z",
+      "ended_at": "2026-12-03T04:49:30Z",
+      "wall_seconds": 235,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 234
+      }
+    },
+    {
+      "id": "run-20261203-044932-c6ce",
+      "items": [
+        "S896"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T04:49:32Z",
+      "ended_at": "2026-12-03T04:53:50Z",
+      "wall_seconds": 258,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 257
+      }
+    },
+    {
+      "id": "run-20261203-053534-db3c",
+      "items": [
+        "S910"
+      ],
+      "worktree": "ork",
+      "outcome": "stopped",
+      "begun_at": "2026-12-03T05:35:34Z",
+      "ended_at": "2026-12-03T05:37:10Z",
+      "wall_seconds": 96,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 95
+      }
+    },
+    {
+      "id": "run-20261203-053714-9b4e",
+      "items": [
+        "S910"
+      ],
+      "worktree": "ork",
+      "outcome": "pass",
+      "begun_at": "2026-12-03T05:37:14Z",
+      "ended_at": "2026-12-03T05:38:52Z",
+      "wall_seconds": 98,
+      "implementer_rounds": 0,
+      "fix_rounds": 0,
+      "gate_rounds": 0,
+      "gate_fails": 0,
+      "wait_seconds": 0,
+      "role_seconds": {
+        "spec-check": 95
+      }
+    }
+  ]
+}

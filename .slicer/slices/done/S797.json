@@ -1,0 +1,39 @@
+{
+  "id": "S797",
+  "title": "when a spec-check brief and Grok plan mode disagree, state in the brief that the report is the final message and that plan mode must not require a plan file or exit_plan_mode",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec check of S715 reported this as tool feedback: under Grok plan mode the session told the role to write `plan.md` and call `exit_plan_mode`, while the brief said the report is the final message and the report path is read-only. The brief won, but only by the model's choice. S819 (retired into this slice by Jon, 2026-12-02), S860 (spec check of S386) and S861 (spec check of S303) reported the same conflict; S860 and S861 were retired into this slice on 2026-12-02.\n\nEvery read-only role on Grok runs with `--permission-mode plan` (`docs/design.md:3258`). The Grok read-only lines of the Done when list (`internal/engine/brief.go:447-451`) name the forms that run and say to give the report as the final message, but never say that plan mode's own plan-file and `exit_plan_mode` steps do not apply. One added line fixes it for every read-only role on Grok (reviewer, gate, architect, UI pass, spec check, spec draft). Grok ends 2026-12-09 (S374); this is one line of text, so it is worth landing before then."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:447-451`\n- `internal/engine/brief_test.go:2557-2575`\n- `landed-changed/S797.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestGrokReadOnlyDoneWhenNamesTheFormsThatRun` (extended): for each of reviewer, gate, architect, UI and spec check on vendor `grok`, the Done when checklist contains the exact line `Grok plan mode: this brief is the report contract. Do not write plan.md or any plan file and do not call exit_plan_mode; the report is your final message.`\n- `TestGrokPlanModeContractLineOnlyForReadOnlyGrok`: the same line is absent for a grok implementer (write role, dontAsk mode), for a claude reviewer and for a codex spec check; it is present for a `grok-local` reviewer."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/brief_test.go`, extend `TestGrokReadOnlyDoneWhenNamesTheFormsThatRun` with the exact-line assertion above, and add `TestGrokPlanModeContractLineOnlyForReadOnlyGrok` beside it using `baseBrief()` and `checklist(t, in)`. Confirm both fail.\n2. In `doneWhen` (`internal/engine/brief.go`), inside the `if isGrok {` block of the read-only branch (after the `Grok plan mode: the fixtures show ...` line at 448), add `add(\"Grok plan mode: this brief is the report contract. Do not write plan.md or any plan file and do not call exit_plan_mode; the report is your final message.\")`. Change nothing else; the write-role (dontAsk) branch gets no line.\n3. Run `go test ./internal/engine -update` only if a golden brief file under `internal/engine/testdata` changes, and review the diff; otherwise no goldens change.\n4. Run `slicer changelog add S797 --text 'Read-only roles on Grok are told that plan mode plan files and exit_plan_mode do not apply and the report is the final message.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: every read-only role brief on grok or grok-local carries the line telling the role not to write a plan file or call exit_plan_mode and to give the report as its final message; no other vendor or write role gets it.\n\n- `go -C DIR test -run TestGrokReadOnlyDoneWhenNamesTheFormsThatRun ./internal/engine`\n- `go -C DIR test -run TestGrokPlanModeContractLineOnlyForReadOnlyGrok ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

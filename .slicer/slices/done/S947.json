@@ -1,0 +1,39 @@
+{
+  "id": "S947",
+  "title": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261203-115534-a647803f for S928 (discovered from S928):\n\nRemove the default hash in TestCloudImplementerByteBaseline that no vendor uses now\nThe default `want` at `brief_test.go:647` is now reached by no vendor in the list at `brief_test.go:624`, so it is dead. CONFIRMED.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief_test.go:701-744` (`TestCloudImplementerByteBaseline`)\n- `landed-changed/S947.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- No new failing test: this slice removes dead test code. `TestCloudImplementerByteBaseline` (`internal/engine/brief_test.go:701-744`) must stay green for each of its vendor subtests (`claude`, `codex`, `grok`) before and after the change."
+    },
+    {
+      "heading": "Implement",
+      "body": "Why: S928 (branch `S928`, commit 17caffc7) adds an explicit `case \"codex\":` hash to `TestCloudImplementerByteBaseline`. After it lands, each vendor in the loop list (`\"claude\", \"codex\", \"grok\"`, `internal/engine/brief_test.go:624`) has its own case, so the default `want` assigned at `internal/engine/brief_test.go:647` is reached by no vendor. This slice waits for S928 on main.\n\n1. Confirm S928 has landed on main: `case \"codex\":` is in `TestCloudImplementerByteBaseline`. If it is not, stop and report; do not add the codex case here.\n\n2. In `TestCloudImplementerByteBaseline`, replace the line `want := \"be70399872143df51c371baa34ae625e7034a179d20c15a978568e8e0ada9a2e\"` with `var want string`, and add to the `switch vendor` a `default:` branch that calls `t.Fatalf(\"no baseline hash for vendor %q\", vendor)`. A vendor added to the loop list without its own hash then fails with a clear message instead of comparing to a stale default.\n\n3. Keep every existing case hash and comment unchanged.\n\n4. Run `go test ./internal/engine -run TestCloudImplementerByteBaseline -v` and see the three subtests pass, then the full checks.\n\n5. Write the changelog entry with `slicer changelog add S947 --text 'TestCloudImplementerByteBaseline drops its unused default hash and fails on a vendor with no hash.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the cloud implementer byte baseline test holds one hash per vendor it runs, has no default hash, and fails with a clear message for a vendor that has no hash.\n\n- `go test -run TestCloudImplementerByteBaseline -v ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

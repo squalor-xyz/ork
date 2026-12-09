@@ -1,0 +1,39 @@
+{
+  "id": "S1329",
+  "title": "Allow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-132748-ab804ab2, project slicer-go, item S21:\n\nAllow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it\n\nEvidence: SLICER_PY_SRC=... go test ./parity/ -run TestParity/lifecycle was denied by the hook as a token outside the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -73,6 +73,34 @@ func (c Client) call(args ...string) clirun.Call {
 	return clirun.Call{Bin: bin, Args: args, Timeout: c.Timeout}
 }
 
+// Contract is the adj JSON contract `adj contract --json` prints. Pinned is
+// nil when the repo does not pin a version. Unknown keys are ignored.
+type Contract struct {
+	Contract string `json:"contract"`
+	Version  int    `json:"version"`
+	Pinned   *int   `json:"pinned"`
+}
+
+// Contract runs `adj contract --json --root ROOT`.
+func (c Client) Contract(ctx context.Context, root string) (Contract, error) {
+	var out Contract
+	err := clirun.RunJSON(ctx, c.call("contract", "--json", "--root", root), &out)
+	return out, err
+}
+
+// SetPin runs `adj contract pin M --root ROOT`. The call prints text, so a
+// failure keeps adj's own error.
+func (c Client) SetPin(ctx context.Context, root string, m int) error {
+	_, err := clirun.Run(ctx, c.call("contract", "pin", strconv.Itoa(m), "--root", root))
+	return err
+}
+
+// UnsetPin runs `adj contract unpin --root ROOT`.
+func (c Client) UnsetPin(ctx context.Context, root string) error {
+	_, err := clirun.Run(ctx, c.call("contract", "unpin", "--root", root))
+	return err
+}
+
 func (c Client) records(ctx context.Context, args ...string) ([]Record, error) {
 	var out struct {
 		Records []Record `json:"records"`
@@ -100,6 +128,12 @@ func (c Client) List(ctx context.Context, root, status string) ([]Record, error)
 	return c.records(ctx, args...)
 }
 
+// Init runs adj's repeatable project initialization command.
+func (c Client) Init(ctx context.Context, w runrec.Writer, root string) error {
+	_, err := c.write(ctx, w, root, "init")
+	return err
+}
+
 // write records every adj call made while filing an owner answer, including check.
 func (c Client) write(ctx context.Context, w runrec.Writer, root string, argv ...string) (clirun.Result, error) {
 	call := c.call()
@@ -109,13 +143,22 @@ func (c Client) write(ctx context.Context, w runrec.Writer, root string, argv ..
 
 // Check finds an exact decision key. Substring matches from adj are ignored.
 func (c Client) Check(ctx context.Context, w runrec.Writer, root, key string) (string, int, error) {
+	state, record, err := c.CheckRecord(ctx, w, root, key)
+	if record == nil {
+		return state, 0, err
+	}
+	return state, record.ID, err
+}
+
+// CheckRecord retains the exact-key answer and date for read-only reuse.
+func (c Client) CheckRecord(ctx context.Context, w runrec.Writer, root, key string) (string, *Record, error) {
 	res, err := c.write(ctx, w, root, "check", key, "--json")
 	if err != nil {
-		return "", 0, answerError(err)
+		return "", nil, answerError(err)
 	}
 	var out struct{ Decided, Open, Closed []Record }
 	if err := json.Unmarshal(res.Stdout, &out); err != nil {
-		return "", 0, fmt.Errorf("adj check: decode output: %w", err)
+		return "", nil, fmt.Errorf("adj check: decode output: %w", err)
 	}
 	for _, group := range []struct {
 		state   string
@@ -124,13 +167,13 @@ func (c Client) Check(ctx context.Context, w runrec.Writer, root, key string) (s
 		for _, r := range group.records {
 			if r.Key == key {
 				if r.ID <= 0 {
-					return "", 0, fmt.Errorf("adj check: invalid record id")
+					return "", nil, fmt.Errorf("adj check: invalid record id")
 				}
-				return group.state, r.ID, nil
+				return group.state, &r, nil
 			}
 		}
 	}
-	return "not found", 0, nil
+	return "not found", nil, nil
 }
 
 // Ask files the full question and returns the ID printed by adj.

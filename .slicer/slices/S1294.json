@@ -1,0 +1,39 @@
+{
+  "id": "S1294",
+  "title": "do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1279, project ork, item S1279:\n\ndo not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section\n\nEvidence: brief lists \"state.from: not found\" and \"state.to: not found\"; these are code identifiers in S1279's Implement (dashboard.js:706-707), not decision keys"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

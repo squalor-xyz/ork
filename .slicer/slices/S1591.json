@@ -1,0 +1,43 @@
+{
+  "id": "S1591",
+  "title": "Slicer relay contract: allow one review and gate on a sliver chain's combined diff",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "Ork batches sliver review and gate onto the combined diff (ork S1590, adj 1064). Slicer's relay contract still gives each sliver its own. Ask slicer to allow the batched shape; cross-repo, so owner files it in slicer."
+    }
+  ],
+  "notes": []
+}

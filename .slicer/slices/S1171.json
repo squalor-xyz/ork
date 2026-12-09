@@ -1,0 +1,39 @@
+{
+  "id": "S1171",
+  "title": "when a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1099, project ork, item S1099:\n\nwhen a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`)\n\nEvidence: efac8068 added `docs/dashboard.md` at states.go:1243 and :1257, design.md:952 and in rule u10; none of these are in S1099's lists"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

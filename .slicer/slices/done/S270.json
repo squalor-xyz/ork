@@ -1,0 +1,39 @@
+{
+  "id": "S270",
+  "title": "Decisions tab: say how to set up adj when a project has none",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Owner 2026-11-03 (screenshot of the slicer project's Decisions tab): the tab reads 'no adj in this project' with nothing else. The slicer repo has no .adjudicate.json (adj check there: 'no repo root found: no .adjudicate.json in ...; run adj init first'), so the message is accurate but gives no way forward. Sites: internal/tui/decisions.go:124-126 (the Decisions tab) and internal/tui/pane.go:729 and :734 (the answer pane, same words). Proposed: the Decisions tab says 'no adj in this project; run adj init in its repo to start one' (wording to confirm), and the pane keeps its short form. TUI text only: ork does not run adj init (boundaries: adj is the owner's tool). Golden views for the empty state change; UI pass applies (u10). Open owner question: exact wording, and whether the pane line should change too.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The Decisions tab for a project without adj shows only `no adj in this project` (`internal/tui/decisions.go:128-129`). The line is accurate but gives no next step. The owner saw this on 2026-11-03 in the slicer project's tab.\n\nork can already set adj up from the TUI. S249 added the Settings pane (`S`) and its setup chooser (`i`), which offers `adj-init` when adj is off (`docs/dashboard.md:2554-2559`). The hint therefore points there and does not tell the owner to run adj by hand. ork still only runs `adj init` on the owner's request, after a `[y/N]` confirm (`docs/boundaries.md:86-87`), and this slice changes text only.\n\nThe answer pane's `adj filing off: no adj in this project` (`internal/tui/pane.go:912` and `:917`) keeps its short form. That line explains why a control is inert and is not an empty state. The old finding cited `pane.go:729` and `:734`; the lines have moved.\n\nThe owner chose this wording (adj 711, `ui.decisions-no-adj-hint`) and kept the answer pane line short (adj 712, `ui.decisions-no-adj-hint-pane`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/decisions.go:128-129`\n- `internal/tui/decisions_test.go:99-105`\n- `internal/tui/render_views_test.go:68-72`\n- `docs/dashboard.md:2582`\n- `docs/guide.md:1093-1095` (the TUI render fixture list names `decisions-no-adj`, which `TestRenderTUIFixtureDocsListEveryFixture` requires)\n- `docs/design.md:908-911` (the same list)\n- `testdata/golden/decisions-no-adj-100x30-color.txt` (new)\n- `testdata/golden/decisions-no-adj-100x30-mono.txt` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestDecisionsNoAdjProject (`internal/tui`, changed): with the `plain` project (adj false) selected on the Decisions view, the view contains the whole hint line `no adj in this project; press S, then i, to run adj init`. It also still shows the scope heading `plain`. Fails first: the view says only `no adj in this project`.\n- TestDecisionsNoAdjGolden (`internal/tui`, new): the same view at 100x30, color and mono, matches `decisions-no-adj-100x30-color.txt` and `decisions-no-adj-100x30-mono.txt`. Fails first: the golden files do not exist.\n- TestDecisionsNoAdjHintWrapsInNarrowView (`internal/tui`, new): at width 40 the hint wraps under `indent` with no line over the width. The words `adj init` still appear in the view.\n- The existing pane test at `internal/tui/pane_test.go:831` (`adj filing off: no adj in this project`) stays unchanged and passing. It guards that the pane keeps its short form."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/tui/decisions.go`, in `(*Model).decisions`, change the string passed to `add` at line 129 to `no adj in this project; press S, then i, to run adj init`. Change nothing else in the function. The `All projects using adj` and `No project uses adj` lines stay as they are.\n2. Update `TestDecisionsNoAdjProject` in `internal/tui/decisions_test.go` to assert the whole hint line.\n3. Add `TestDecisionsNoAdjGolden` next to `TestDecisionsGolden`. It builds `decisionsHarness`, presses `3` to select `plain`, and calls `checkGolden` with `decisions-no-adj-100x30-color.txt` and `decisions-no-adj-100x30-mono.txt`, using the same theme loop as `TestDecisionsGolden`.\n4. Add `TestDecisionsNoAdjHintWrapsInNarrowView`. It sends `tea.WindowSizeMsg{Width: 40, Height: 24}` and checks the wrap.\n5. Add a non-general fixture `decisions-no-adj` to `renderViews()` in `internal/tui/render_views_test.go`. It builds `decisionsHarness(t)`, presses `3` and returns `h.m`, so the UI pass can render the empty state.\n6. Run `go test ./internal/tui -update`. Review the diff in `testdata/golden/`: only the two new files appear and no existing golden changes.\n7. In `docs/dashboard.md:2582`, change the sentence to: A project without adj shows `no adj in this project; press S, then i, to run adj init`. Leave the pane text at `docs/dashboard.md:1202` as it is.\n8. Add the changelog entry with `slicer changelog add S270 --text \"...\"`. Do not edit `CHANGELOG.md`.\n9. UI pass (r14, rule u10): render the new fixture at 80x24, 120x40 and ASCII with `go -C /home/jon/code/squalor-xyz/ork test ./internal/tui -run TestRenderTUIViews -renders /home/jon/code/squalor-xyz/ork/.scratch/renders-s270 -render-fixture decisions-no-adj`, and review the files."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the Decisions tab for a project with adj off reads no adj in this project; press S, then i, to run adj init. The answer pane's adj filing off: no adj in this project is unchanged. No adj call is added and ork runs nothing new.\n- `go test -run TestDecisionsNoAdjProject ./internal/tui`\n- `go test -run TestDecisionsNoAdjGolden ./internal/tui`\n- `go test -run TestDecisionsNoAdjHintWrapsInNarrowView ./internal/tui`\n- `go test -run TestDecisionsGolden ./internal/tui`\n- `go test -run TestRenderTUIViewsWritesFiles ./internal/tui`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `git status --short`\n- [HUMAN CHECK] Open the TUI on a project without adj and switch to the Decisions view. The tab shows the project name and then the hint line. Press S, then i: the chooser offers adj-init.\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1043",
+  "title": "for a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S976, project ork, item S976:\n\nfor a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support\n\nEvidence: adj 908 (tool-feedback.ork-c4af6e5c) decided \"file\", while S976's Why says the --ci-path form is the spec writer's proposal\n\nSpec check 2026-12-04: the section is built by `proposedDecidedSection` (`internal/engine/proposeddecided.go`). Each hit says only `(adj N, key K, decided)`; it does not give what was decided. Of the decided records in this repo with a `file` or `drop` decision, 64 have a `tool-feedback.` key (`adj list --json`, counted 2026-12-04); for those the options are `file` (file it as a slice) and `drop`, so the record decides whether to file the need, never the form a spec proposes. adj 908 is one: decision `file`.\n\nDesign choice (not settled by an adj record):\n- A (recommended, specced here): each hit gives the decided option, `decided: LABEL` (first line, at most 80 runes), and a hit whose key starts with `tool-feedback.` adds that such a record only files the need, so the Proposed marker can stay. Deterministic: the key prefix and the decision come from the record ork already reads.\n- B: leave tool-feedback records out of the section. Quieter, but hides a cite the role might still want to see.\n- C: give only the decided option, with no tool-feedback sentence. Leaves the role to know what `file` means."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/proposeddecided.go:101-164` (`proposedDecidedSection`)\n- `internal/engine/decisionkeys.go:25-29` (`decisionKeyResult`; read only)\n- `internal/adjcli/adjcli.go:41-60` (`Record`, `Decision`; read only)\n- `internal/engine/decisionkeys_test.go:177-218` (`decisionKeysHarness`; add a tool-feedback record)\n- `internal/engine/proposeddecided_test.go:69-108` (`TestProposedDecidedSectionFlagsDecidedRecord`, `TestProposedDecidedSectionKey`)\n- `docs/design.md:3149-3164` (the S738 bullet)\n- `landed-changed/S1043.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestProposedDecidedSectionNamesTheDecision` (`internal/engine/proposeddecided_test.go`, new). In `decisionKeysHarness`, add `adj show` routes for two more decided records: id 46, key `tool-feedback.ork-abc`, `\"decision\":\"file\"`; id 47, key `test.choice`, `\"decision\":\"keep-two\\nbecause the second line is longer\"`. Diff `docs/x.md` with `+*proposed* (adj 46)` and `+*proposed* (adj 47)`. For the implementer, reviewer and gate briefs, the section:\n  1. holds `adj 46, key tool-feedback.ork-abc, decided: file` and, on that hit, `only files the need`;\n  2. holds `adj 47, key test.choice, decided: keep-two)` (the first line only) and has no `only files the need` on the adj 47 hit.\n\n  Fails now: hits say `decided` with no option.\n- `TestProposedDecidedSectionFlagsDecidedRecord` and `TestProposedDecidedSectionKey` (existing) keep passing: a record with no `decision` field still shows `decided` with no label (adj 42 in the harness has none)."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Add the harness records and write the test (Failing tests); see it fail.\n2. `internal/engine/proposeddecided.go`, `proposedDecidedSection`: carry the record (not only id and key) in the `flagged` value for both the `adj show` path (`s.record`) and the `adj check` path (`r.record`). Build each hit's label as now, then:\n   - when `record.Decision` is not empty, end the parenthesis with `, decided: LABEL)` instead of `, decided)`, where LABEL is the first line of the decision, trimmed, cut to 80 runes with `...` when longer;\n   - when the record's key starts with `tool-feedback.`, add after the parenthesis: ` This tool-feedback record only files the need as a slice; it does not decide the form this line proposes, so the Proposed marker may stay.`\n   Keep the section's lead sentence, but add to it: `The decided option is shown; a tool-feedback record only decides to file the need.`\n3. `docs/design.md`, the S738 bullet (lines 3139-3154): add `*Proposed (S1043):* each listed line gives the record's decided option (its first line, at most 80 runes), and a record whose key starts with `tool-feedback.` is marked as only filing the need, so the marker may stay.` Keep the line width.\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S1043 --text 'The Proposed text cites a decided record section gives each record decided option and marks tool-feedback records as only filing the need.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: each line of the Proposed text cites a decided record section gives the cited record's decided option (first line, at most 80 runes) when adj reports one, for records cited by id and by key.\n- Acceptance: a line citing a record whose key starts with tool-feedback. says that the record only files the need and that the Proposed marker may stay; other records get no such sentence.\n- Acceptance: a record without a decision field reads as before; the section stays advisory; the tests use the clitest fake adj.\n\n- `go test -run \"TestProposedDecided|TestProposedCitedLines|TestDecisionAdvisorySectionsOrder\" ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

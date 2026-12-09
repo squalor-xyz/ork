@@ -31,19 +31,52 @@ const (
 	safetyStop = 3 * time.Second
 )
 
-func TestLocalRoleFallsBackAfterFortyFiveMinutesDespiteOutput(t *testing.T) {
+func TestFreshSessionsShareTheNinetyMinuteWatchdog(t *testing.T) {
+	clock := newVendorClock()
+	h := newHarness(t, withChangedFirstStat, withDiff)
+	h.deps.Now = clock.Now
+	h.deps.HungAfter = 4 * time.Millisecond
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	n := 0
+	hr := &hangRunner{silent: onlyRole(RoleImplementer)}
+	hr.script = func(ctx context.Context, req Request) (Result, error) {
+		n++
+		if n == 1 {
+			clock.Advance(50 * time.Minute)
+			if req.OnContext != nil {
+				req.OnContext(firstTurnTokens)
+				req.OnContext(70001)
+			}
+		} else {
+			clock.Advance(41 * time.Minute)
+		}
+		select {
+		case <-ctx.Done():
+			return Result{}, ctx.Err()
+		case <-time.After(time.Second):
+			return Result{Exit: ExitError, Reason: "watchdog or restart missing"}, nil
+		}
+	}
+	h.deps.Runner = hr
+	e := h.start()
+	if !strings.Contains(e.Snapshot().Reason, "local role exceeded 90m") {
+		t.Fatalf("round limit did not cover both sessions: %q", e.Snapshot().Reason)
+	}
+}
+
+func TestLocalRoleFallsBackAfterNinetyMinutesDespiteOutput(t *testing.T) {
 	for _, vendor := range []string{"claude-local", "codex-local", "grok-local"} {
 		t.Run(vendor, func(t *testing.T) {
 			clock := newVendorClock()
 			h := newHarness(t)
 			h.deps.Now = clock.Now
-			h.deps.HungAfter = 4 * time.Millisecond // fast checks; the local limit remains 45 minutes
+			h.deps.HungAfter = 4 * time.Millisecond // fast checks; the local limit remains 90 minutes
 			h.cfg.Lineup[RoleReviewer] = []runrec.LineupEntry{{Vendor: vendor, Model: "latest", Effort: "medium"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
 			hr := &hangRunner{silent: func(req Request) bool { return req.Vendor == vendor }, script: func(ctx context.Context, req Request) (Result, error) {
-				clock.Advance(44 * time.Minute)
+				clock.Advance(89 * time.Minute)
 				select {
 				case <-ctx.Done():
-					t.Error("local role cancelled before 45 minutes")
+					t.Error("local role cancelled before 90 minutes")
 					return Result{}, ctx.Err()
 				case <-time.After(20 * time.Millisecond):
 				}
@@ -53,7 +86,7 @@ func TestLocalRoleFallsBackAfterFortyFiveMinutesDespiteOutput(t *testing.T) {
 				case <-ctx.Done():
 					return Result{}, ctx.Err()
 				case <-time.After(time.Second):
-					t.Error("local role was not cancelled after 45 minutes despite output")
+					t.Error("local role was not cancelled after 90 minutes despite output")
 					return Result{}, errors.New("local timeout did not cancel")
 				}
 			}}
@@ -63,11 +96,20 @@ func TestLocalRoleFallsBackAfterFortyFiveMinutesDespiteOutput(t *testing.T) {
 			if rec.State != runrec.StateAwaitingApproval || len(rec.Roles) < 3 || rec.Roles[1].Exit != string(ExitError) || rec.Roles[2].Vendor != "claude" || h.readReport(rec, rec.Roles[2].Report) != cleanReview {
 				t.Fatalf("local timeout did not fall back with a saved cloud report: state=%s roles=%+v", rec.State, rec.Roles)
 			}
+			var failedSteps []string
+			for _, args := range h.calls("slicer", "relay-run", "step") {
+				if call := join(args); strings.Contains(call, "--phase fail") {
+					failedSteps = append(failedSteps, call)
+				}
+			}
+			if !strings.Contains(strings.Join(failedSteps, "\n"), "--reason local role exceeded 90m:") {
+				t.Fatalf("local timeout ledger reason: %q", failedSteps)
+			}
 		})
 	}
 }
 
-// A suspend does not use up a local role's 45 minutes (S301). The engine clock
+// A suspend does not use up a local role's 90 minutes (S343). The engine clock
 // and the sleep detector's clock both jump over the sleep; only the engine
 // clock moves during active time, so the detector sees only the sleep.
 func TestLocalRoleTimeoutIgnoresMachineSleep(t *testing.T) {
@@ -80,26 +122,26 @@ func TestLocalRoleTimeoutIgnoresMachineSleep(t *testing.T) {
 			defer wcancel()
 			h.deps.Wake = newWake(wakeClock.Now, testWakeEvery, testWakeGap)
 			h.deps.Wake.Start(wctx)
-			h.deps.HungAfter = 4 * time.Millisecond // fast checks; the local limit remains 45 minutes
+			h.deps.HungAfter = 4 * time.Millisecond // fast checks; the local limit remains 90 minutes
 			h.cfg.Lineup[RoleReviewer] = []runrec.LineupEntry{{Vendor: vendor, Model: "latest", Effort: "medium"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
 			hr := &hangRunner{silent: func(req Request) bool { return req.Vendor == vendor }, script: func(ctx context.Context, req Request) (Result, error) {
-				clock.Advance(30 * time.Minute) // 30 minutes of active time
+				clock.Advance(80 * time.Minute) // 80 minutes of active time
 				req.OnEvent()
-				clock.Advance(20 * time.Minute) // a 20 minute suspend: 50 minutes on the wall clock
+				clock.Advance(20 * time.Minute) // a 20 minute suspend: 100 minutes on the wall clock
 				wakeClock.Advance(20 * time.Minute)
 				select {
 				case <-ctx.Done():
-					t.Error("local role cancelled after 30 minutes of active time and a 20 minute sleep")
+					t.Error("local role cancelled after 80 minutes of active time and a 20 minute sleep")
 					return Result{}, ctx.Err()
 				case <-time.After(50 * time.Millisecond):
 				}
 				req.OnEvent()
-				clock.Advance(16 * time.Minute) // 46 minutes of active time
+				clock.Advance(11 * time.Minute) // 91 minutes of active time
 				select {
 				case <-ctx.Done():
 					return Result{}, ctx.Err()
 				case <-time.After(time.Second):
-					t.Error("local role was not cancelled after 46 minutes of active time")
+					t.Error("local role was not cancelled after 91 minutes of active time")
 					return Result{}, errors.New("local timeout did not cancel")
 				}
 			}}
@@ -270,6 +312,9 @@ func TestSilentRoleIsKilledAfterTheLimitAndTheRunPausesAsLost(t *testing.T) {
 		t.Fatalf("roles: %+v", rec.Roles)
 	}
 	role := rec.Roles[0]
+	if role.Reason != p.Reason {
+		t.Errorf("hung role cause = %q, want %q", role.Reason, p.Reason)
+	}
 	if role.Exit != "hung" || role.Running() || role.EndedAt.IsZero() || role.PGID != 4000 {
 		t.Errorf("role record: %+v", role)
 	}
@@ -337,7 +382,7 @@ func TestHungRoleDoesNotFallBackOrMarkAVendorOut(t *testing.T) {
 	if got := hr.requests(); len(got) != 1 || got[0].Vendor != "claude" {
 		t.Fatalf("rounds run: %+v", got)
 	}
-	if got := currentEntry(rec, RoleImplementer); got != 0 {
+	if got := currentEntry(rec, RoleImplementer, 1); got != 0 {
 		t.Errorf("the chain advanced to row %d", got)
 	}
 	for _, role := range rec.Roles {
@@ -362,7 +407,7 @@ func TestRetryAfterAHungRoleRunsTheSameRowWithTheLostBrief(t *testing.T) {
 	e := h.start()
 	rec := requireState(t, e, runrec.StatePaused)
 	reason := rec.Pending.Reason
-	if currentEntry(rec, RoleImplementer) != 0 {
+	if currentEntry(rec, RoleImplementer, 1) != 0 {
 		t.Fatalf("the chain advanced after a hang")
 	}
 	silent.Store(false)
@@ -384,7 +429,7 @@ func TestRetryAfterAHungRoleRunsTheSameRowWithTheLostBrief(t *testing.T) {
 		t.Errorf("retry brief does not say hung")
 	}
 	final := e.Snapshot()
-	if got := currentEntry(final, RoleImplementer); got != 0 {
+	if got := currentEntry(final, RoleImplementer, 1); got != 0 {
 		t.Errorf("the row advanced to %d after the retry", got)
 	}
 	if final.State != runrec.StateAwaitingApproval {
@@ -442,9 +487,11 @@ func TestOwnerStopDuringARoleIsCancelledNotHung(t *testing.T) {
 		limit time.Duration
 		// waitForKill makes the owner's stop arrive after the watchdog fired.
 		waitForKill bool
+		reason      string
 	}{
-		{"before the limit", time.Hour, false},
-		{"as the watchdog fires", 30 * time.Millisecond, true},
+		{"before the limit", time.Hour, false, ""},
+		{"with cause", time.Hour, false, "owner\n  cancelled"},
+		{"as the watchdog fires", 30 * time.Millisecond, true, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var e *Engine
@@ -463,7 +510,7 @@ func TestOwnerStopDuringARoleIsCancelledNotHung(t *testing.T) {
 					t.Error(err)
 				}
 				cancel()
-				return Result{}, ctx.Err()
+				return Result{Reason: tc.reason}, ctx.Err()
 			}
 			h := hungHarness(t, tc.limit, hr)
 			var err error
@@ -481,6 +528,9 @@ func TestOwnerStopDuringARoleIsCancelledNotHung(t *testing.T) {
 			}
 			if len(rec.Roles) != 1 || rec.Roles[0].Exit != "cancelled" || rec.Roles[0].Running() {
 				t.Errorf("role record: %+v", rec.Roles)
+			}
+			if got, want := rec.Roles[0].Reason, strings.Join(strings.Fields(tc.reason), " "); got != want {
+				t.Errorf("cancelled role cause = %q, want %q", got, want)
 			}
 		})
 	}
@@ -556,6 +606,75 @@ func TestTwoHungSiblingRoundsPauseOnce(t *testing.T) {
 	}
 	if !strings.Contains(rec.Reason, "hung") {
 		t.Errorf("reason %q", rec.Reason)
+	}
+}
+
+// newestHungRunnerRequest is the newest request the runner got for role.
+func newestHungRunnerRequest(t *testing.T, hr *hangRunner, role string) Request {
+	t.Helper()
+	reqs := hr.requests()
+	for i := len(reqs) - 1; i >= 0; i-- {
+		if reqs[i].Role == role {
+			return reqs[i]
+		}
+	}
+	t.Fatalf("no request for %s", role)
+	return Request{}
+}
+
+func TestTwoHungSiblingsBothGetTheLostBriefOnRetry(t *testing.T) {
+	var silent atomic.Bool
+	silent.Store(true)
+	hr := &hangRunner{silent: func(req Request) bool {
+		return (req.Role == RoleReviewer || req.Role == RoleUI) && silent.Load()
+	}, script: blockUntilKilled(make(chan struct{}))}
+	h := uiHarness(t, tuiFiles)
+	h.deps.Now = time.Now
+	h.deps.HungAfter = 50 * time.Millisecond
+	h.deps.Runner = hr
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingLost {
+		t.Fatalf("pending: %+v", rec.Pending)
+	}
+	reason := rec.Pending.Reason
+	for _, want := range []string{"reviewer round 1 hung: no output for", "ui round 1 hung: no output for"} {
+		if !strings.Contains(reason, want) {
+			t.Errorf("the pause reason omits %q: %s", want, reason)
+		}
+	}
+	if rec.Reason != reason {
+		t.Errorf("record reason %q differs from the pending reason %q", rec.Reason, reason)
+	}
+	silent.Store(false)
+	if err := e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	for _, role := range []string{RoleReviewer, RoleUI} {
+		req := newestHungRunnerRequest(t, hr, role)
+		if !strings.Contains(req.Brief, "## Earlier process lost") || !strings.Contains(req.Brief, reason) {
+			t.Errorf("the retry brief of the %s lacks the lost section with the reason %q", role, reason)
+		}
+	}
+	if final := e.Snapshot(); final.State != runrec.StateAwaitingApproval {
+		t.Errorf("state %q (reason %q) after the retry", final.State, final.Reason)
+	}
+}
+
+func TestLostBriefIsNotRepeatedForANamedRole(t *testing.T) {
+	var silent atomic.Bool
+	silent.Store(true)
+	hr := &hangRunner{silent: func(req Request) bool { return req.Role == RoleImplementer && silent.Load() }, script: blockUntilKilled(make(chan struct{}))}
+	h := hungHarness(t, 50*time.Millisecond, hr)
+	e := h.start()
+	requireState(t, e, runrec.StatePaused)
+	silent.Store(false)
+	if err := e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	req := newestHungRunnerRequest(t, hr, RoleImplementer)
+	if n := strings.Count(req.Brief, "## Earlier process lost"); n != 1 {
+		t.Errorf("the implementer brief has the lost section %d times, want 1", n)
 	}
 }
 

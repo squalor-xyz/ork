@@ -1,0 +1,39 @@
+{
+  "id": "S1430",
+  "title": "when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-060947-75793d9a, project slicer-go, item S23:\n\nwhen the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys\n\nEvidence: the note-verify JSON uses note_id/verified_by/changed where Python uses note_record/trust; the implementer could not read Python and the brief did not flag it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

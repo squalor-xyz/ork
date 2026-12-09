@@ -1,0 +1,39 @@
+{
+  "id": "S694",
+  "title": "adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on adj in ork run ork-20261129-213617-26fba30d, project ork, item S651:\n\nmake `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time\n\nEvidence: adj lint reports key-conflict between records 675 and 720 on brief.reviewer-allowlist-build, which fails the check of every slice"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

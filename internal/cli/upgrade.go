@@ -176,7 +176,7 @@ func contractDirection(found string) (dir, version int) {
 	return 0, v
 }
 
-func acceptedList() string { return roles.AcceptedContractsPhrase() }
+func acceptedList() string { return roles.ContractsPhrase(acceptedContracts()) }
 
 // buildHints lists, in the order slicer, adj, ork, the tools that are behind
 // or missing, or every one of them when all is set (--upgrade). A hint has the
@@ -211,7 +211,7 @@ func buildHints(rep DoctorReport, all bool) []upgradeHint {
 	case all:
 		reason = "requested with --upgrade"
 		if slicer.Version != "" {
-			reason += " (installed: " + slicer.Version + ")"
+			reason += " (installed: " + strings.TrimPrefix(slicer.Version, "slicer ") + ")"
 		}
 	}
 	if reason != "" {
@@ -226,7 +226,7 @@ func buildHints(rep DoctorReport, all bool) []upgradeHint {
 	case all:
 		reason = "requested with --upgrade"
 		if adj.Version != "" {
-			reason += " (installed: " + adj.Version + ")"
+			reason += " (installed: " + strings.TrimPrefix(adj.Version, "adj ") + ")"
 		}
 	}
 	if reason != "" {

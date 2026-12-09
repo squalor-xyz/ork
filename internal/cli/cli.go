@@ -3,15 +3,18 @@
 // Package cli is ork's command line: argument parsing and output for status,
 // projects, roles and doctor. Every command takes --json (cli.json). The exit
 // code is 0 for success, 1 for a failure and 2 for a usage error; ork wait
-// also returns 3, 4 and 5 (ExitWaitQuestion and the codes after it).
+// also returns 3, 4, 5 and 6 (ExitWaitQuestion and the codes after it). Spec
+// question listings and incomplete answer batches return 3 (S312, proposed).
 package cli
 
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"slices"
 	"strings"
 	"time"
@@ -28,13 +31,15 @@ const (
 	ExitUsage   = 2
 )
 
-// Exit codes of ork wait (S257, *proposed*; adj 201, cli.wait-exit-codes). A
-// wait that ends on a state change exits 0, as any command that did its work.
+// Exit codes of ork wait (S257, *proposed*; adj 201, cli.wait-exit-codes, and
+// S403, *proposed*; adj 450). A wait that ends on a state change exits 0, as
+// any command that did its work. With several runs, 3 beats 0, and 0 beats 6.
 const (
-	ExitWaitChanged       = ExitOK // the run changed state, or entered an --until state
-	ExitWaitQuestion      = 3      // the run is paused on an owner question
-	ExitWaitNothingActive = 4      // the run is final or unknown, or the project has no unfinished run
+	ExitWaitChanged       = ExitOK // a run changed state, or entered an --until state
+	ExitWaitQuestion      = 3      // a run is paused on an owner question
+	ExitWaitNothingActive = 4      // every run is final or unknown, or the project has no unfinished run
 	ExitWaitTimeout       = 5      // --timeout passed with no stop condition
+	ExitWaitStage         = 6      // --stage: a role round ended and no run changed state
 )
 
 const (
@@ -49,11 +54,16 @@ const (
 	codeDaemon = "daemon_unavailable"
 )
 
-var usageText = strings.Replace(usageTemplate, "{CONTRACTS}", roles.AcceptedContractsPhrase(), 1)
+var usageText = strings.NewReplacer(
+	"{CONTRACTS}", roles.AcceptedContractsPhrase(),
+	"{ADJ}", roles.AcceptedAdjContractsPhrase(),
+).Replace(usageTemplate)
 
 const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
 
-  ork run P ID [--yes] [--well-specified y/n] [--split y/n]
+  ork run P ID [--yes] [--well-specified y/n] [--split y/n] [--slivers]
+                              [--review-each-sliver] [--spec-check off]
+                              [--questions | --answer KEY=LABEL ...]
                               [--stop-after land|commit] [--allow-no-check]
                               [--implementer VENDOR:MODEL:EFFORT]
                               [--reviewer VENDOR:MODEL:EFFORT]
@@ -65,7 +75,24 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               --allow-no-check
                               plans well specified y and split n unless the
                               flags say otherwise
+                              --well-specified and --split do not skip
+                              the spec check.
+                              --spec-check off skips it for this start; refused
+                              with --questions or --answer
+                              --slivers runs the parent's slivers as one
+                              chain in the parent's worktree. Each runs the
+                              round check and its Check rows, and one review
+                              and one gate run after the last sliver;
+                              --review-each-sliver gives each its own.
+                              --questions prints all spec questions and starts
+                              nothing; --answer KEY=LABEL (or =N, or =text)
+                              repeats for every question (#N when there is no
+                              key). Input that is not a terminal is never read
+                              for answers: the questions print and it exits 3
   ork wave suggest P          show slicer's suggested waves
+  ork wave spec-ahead P [--buffer N] [--batch K]
+                              draft, apply and spec-check the next K unspecced
+                              slices when fewer than N are ready (S863, adj 972)
   ork wave define --project P NAME ITEM... [--replace]
                               save the items under NAME (proposed: saved waves,
                               kept in waves.json beside the registry); a name
@@ -77,15 +104,51 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork wave start [--project P] NAME [the flags below]
                               start the saved wave NAME; a member that is done,
                               retired or gone from slicer is skipped and named
+  ork wave start P --next [--release-target T] [--wave N] [the flags below]
+                              suggest the next planned wave within the cap
   ork wave start P ITEM... [--yes] [--well-specified y/n] [--split y/n]
+                              [--spec-check off]
+                              [--questions | --answer ITEM:KEY=LABEL ...]
                               [--stop-after land|commit] [--allow-no-check]
                               the run lineup and budget flags, for every item;
                               well specified y and split n unless overridden
                               show the plans and launch the chosen items;
                               refused with no check command, as ork run
-  ork approve RUN             finish and commit a passed slice
+                              --spec-check off skips the check for this start;
+                              refused with --questions or --answer
+  ork spec draft P ID         draft the spec sections of one slice with the
+                              spec check's row (proposed: a read-only role;
+                              it may draft every section from the title
+                              alone), print each section's current text and
+                              its new text, and ask y or n for each; a y
+                              replaces that section with slicer edit, and
+                              nothing is written before it; needs a terminal;
+                              --apply writes every section that can be applied
+                              without a terminal or a question, prints the
+                              problems and the owner question, and exits 0;
+                              --apply --check takes one or more ids, drafts
+                              and applies each, runs the spec check and prints
+                              ID: ready or ID: held; a draft with an owner
+                              question prints ID QUESTION: and is not written;
+                              --check requires --apply; --json with --check
+                              is a usage error; --answer with two or more ids
+                              is a usage error;
+                              --json prints the draft and applies nothing;
+                              --answer KEY=LABEL (proposed, repeatable; #N=...
+                              for a question with no key) files the answer to
+                              a question of the last draft in adj and drafts
+                              again, so the sections cite it
+  ork approve RUN [--later-checks]
+                              finish and commit a passed slice; it stops on an
+                              open human check, unless --later-checks marks
+                              every open one later first and names each
+  ork approve WAVE-ID         approve each run of a wave that awaits approval,
+                              in start order; stops at the first run that does
+                              not end committed; refused, approving nothing,
+                              while any human check is open
   ork check RUN N [ticked|later|open]
                               mark human check N of a slice that awaits approval
+  ork check RUN all later     mark every open human check later; approve nothing
   ork fix RUN TEXT            send a fix note to a fix round
   ork stop RUN|WAVE           stop a slice or every unfinished run in a wave
   ork new P TITLE [--why TEXT|-] [--from ITEM] [--from-note N]
@@ -94,7 +157,18 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               file a slice from a request or note
   ork note P ITEM [--] TEXT   add a slice note; quote TEXT; leading - is literal
                               TEXT - reads stdin; --json before P or after TEXT
+  ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME
+                              [--item ID] [--run RUN] [--json]
+                              file tool feedback from outside a run (proposed,
+                              S723) with the key, dedupe, routing and
+                              near-duplicate notes of a role's entry; kind is
+                              friction, feature or deterministic-check; a
+                              feature entry is asked in adj; prints the item
+                              id or the adj number; see ork ai feedback
   ork file RUN N              file a later finding as a slice
+  ork finding RUN N (accept | TEXT)
+                              answer an owner finding; accept takes the
+                              recommended option
   ork adj answer P ID (--option LABEL | --text TEXT)
                               show the question and confirm an adj answer
   ork adj ask P TITLE [--key K] [--context TEXT|-]
@@ -103,49 +177,147 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               [--recommend LABEL] [--reasoning TEXT]
                               [--ref R]... [--tag T]...
                               ask an adj question without deciding it
+  ork tracking commit P [--base BRANCH] [--leave PATH]...
+                              commit P's uncommitted tracking files in one
+                              commit on the base branch (main unless --base)
+                              of its main checkout: slicer's .slicer files,
+                              without config.json and relay-roles.json, and
+                              the adj store's files (proposed: the store
+                              folder named in .adjudicate.json); the subject
+                              names the slice IDs and adj numbers (consecutive
+                              runs as ranges); no message
+                              flag; --leave keeps a tracking path out and
+                              repeats; refused, committing nothing, when
+                              another path is staged, when the checkout is not
+                              on the base branch, or when there is nothing
+                              to commit
   ork answer RUN TEXT [--wait]
                               answer and resume a paused role; returns once
                               it runs, --wait waits until it rests
   ork dismiss RUN             clear a stopped run from Needs you
   ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
+                              [--allow PATTERN ...] [--restart-chain]
+                              [--merge-main]
                               retry a paused role or step, with an optional
                               note for the rerun; returns like answer;
                               a stopped run resumes from its worktree with
                               N more implementer rounds (default 2) and
-                              takes no TEXT; after two shape pauses in a
+                              takes no TEXT; --restart-chain restarts the
+                              role's vendor chain at its first row, skipping
+                              a vendor still out (a plain retry keeps the
+                              row it was on); --merge-main fast-forwards the
+                              run's branch to main and takes no TEXT at a
+                              rounds pause, where the checks run before the
+                              next implementer round; git or the run's state
+                              refusing it refuses the retry and changes
+                              nothing; --allow grants a tool pattern to
+                              this run's implementer only, also while
+                              other runs of the project run, and writes
+                              no registry; after two shape pauses in a
                               row a plain retry is refused: --accept-shape
                               keeps owner findings that have no options,
                               --again runs the role once more
-  ork status [--project P]    projects, needs-you counts and active relays
+  ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score]
+                              show slicer's relay-run statistics; all-time
+                              by default, current directory without PROJECT;
+                              --friction shows ork's own count and cost of
+                              merge-conflict pauses, stray-tracking landing
+                              stops, unclassified exits, rebuild waits and
+                              flaky retries, and drafts a feedback entry for
+                              a kind that repeats (proposed); --usage shows
+                              steps, tokens, cost and role time per role,
+                              vendor and model, non-ok exits, rounds per run,
+                              fix rounds that followed no fix finding, and
+                              finding kinds per role (proposed);
+                              --score shows the 0-100 implementer score per
+                              model and slice size, with its scorecard
+  ork handoff save [--prompt FILE] [--scratch DIR]
+                              write the session handoff snapshot (runs, caps,
+                              vendor outs, open asks, ready queue); --prompt
+                              stores FILE as the tick prompt that every later
+                              save repeats; --scratch puts the markdown copy in
+                              DIR (proposed, S1585)
+  ork handoff resume          print the saved handoff; needs no daemon
+  ork dashboard [--all | --project NAME] [--html [--out DIR]]
+                              [--addr HOST:PORT] [--since DATE] [--release KEY]
+                              [--static]
+                              serve the web dashboard live on 127.0.0.1
+                              until Ctrl-C (all projects by default);
+                              --html writes a static page instead and
+                              prints its paths; --project NAME is that
+                              project's relay report page; --since and
+                              --release need --project, and --release
+                              also needs --html; --static (with --html)
+                              writes the small page with no script, data
+                              or refresh
+  ork dashboard publish [--out DIR]
+                              build the static pages that have an artifact
+                              slug and write publish.json, which lists what
+                              to publish; ork does not publish
+  ork status [--project P] [--summary]
+                              projects, needs-you counts, runs in progress
+                              and active relays; a run row starts with its
+                              ork- id and shows when its state began; a row
+                              that says relay is slicer's, and its id is not
+                              a RUN; --summary shows running, needs you,
+                              blocked and next for one project
   ork show RUN [NAME]         print why a run is paused, its reports, checks
                               and findings; NAME prints one report or log
-  ork wait [RUN] [--until STATE,...] [--timeout D] [--project P]
-                              block until the run changes state and print it;
+  ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P]
+                              [--stage] [--wake]
+                              block until a run changes state and print it;
                               with --until, until it enters one of question,
                               awaiting-approval, paused, stopped, landed; a
-                              pending question always ends the wait; without
-                              RUN, follows the only unfinished run of P (or of
-                              the only registered project); exit 0 changed,
-                              3 question pending, 4 nothing active, 5 timeout
+                              pending question always ends the wait; several
+                              RUN follow them together and print one line per
+                              run that is done; without RUN, follows every
+                              unfinished run of P (or of the only registered
+                              project); --stage also ends the wait when a role
+                              round ends; --wake prints the short status and,
+                              when the project settings say so, commits
+                              tracking files and pushes, and files open later
+                              findings when file_later is on, before the wait
+                              and again after it; exit 0 changed, 3 question
+                              pending, 4 nothing active, 5 timeout, 6 stage
+                              end only
   ork projects list           list the registered projects
+  ork projects show NAME      print every setting of a project, one block per
+                              owner: ork's registry entry and global settings,
+                              slicer's config and role matrix, and adj; text
+                              leaves out vendor_env values, --json prints them
+                              masked
   ork projects add [PATH] [--name N]
                               register a project
   ork projects add --scan DIR [--yes]
                               list the projects below DIR; add the tracked
                               ones after a yes, or at once with --yes
   ork projects rm NAME        unregister a project
-  ork projects pin NAME --relay N
-                              pin the project's slicer relay contract at N
-                              ({CONTRACTS}) through slicer; needs no daemon
-  ork projects unpin NAME     clear the pin through slicer
+  ork projects setup NAME STEP [--dry-run] [--json]
+                              run slicer-init, relay-roles-init, adj-init or
+                              adj-off; --dry-run prints the command only
+  ork projects pin NAME [--relay N] [--adj M]
+                              pin slicer at N ({CONTRACTS}) through slicer.
+                              Or adj at M ({ADJ}); at least one flag.
+                              needs no daemon
+  ork projects unpin NAME [--adj]
+                              clear both pins, or only the adj pin with
+                              --adj; a project with adj off clears slicer
   ork projects set NAME [--push on|off] [--ui-doc PATH] [--ui-pass-skills A,B]
-                              [--bell on|off] [--auto-land on|off]
+                              [--help-command CMD]
+                              [--report-artifact SLUG]
+                              [--file-later on|off] [--wake-commit on|off]
+                              [--bell on|off]
+                              [--auto-land on|off] [--notify CMD]
                               [--spec-check-rows rNN,rNN]
+                              [--ui-pass-rows rNN,rNN]
                               [--worktree-pattern P] [--branch-pattern P]
                               [--check CMD] [--round-check CMD] [--no-verify]
+                              [--slicer-check CMD]
+                              [--build CMD] [--auto-rebuild on|off] [--dry-run]
                               [--check-minutes N]
                               [--cap N] [--budget-minutes N] [--budget-tokens N]
-                              [--env-line LINE]... [--preset go|python]
+                              [--env-line LINE]... [--ref-bundle PATH]...
+                              [--preset go|python]
                               [--permission ROLE=read-only|ROLE=]...
                               [--allow ROLE=PATTERN]... [--replace-allow]
                               [--vendor-env VENDOR:KEY=VALUE]...
@@ -155,34 +327,55 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               one comma-separated value; --spec-check-rows
                               lists the matrix rows the spec check runs on, in
                               order, as r16,r24 (a listed row leaves every
-                              run's reviewer and gate chains); --env-line
+                              run's reviewer and gate chains); --ui-pass-rows
+                              lists the UI pass rows in order, as r36,r14
+                              (a listed row also leaves those chains; empty
+                              restores the rule defaults); --env-line
                               repeats to give the whole list, and one empty
-                              --env-line clears it; --preset sets the
-                              implementer's full allowlist for a language,
-                              with the check command's pattern; --allow adds
-                              a pattern to the role's list (the default list
-                              when it has none) and --replace-allow makes the
-                              call's patterns the whole list; a role or a
-                              vendor key changes alone; --unset-vendor-env
-                              removes a key and an empty --vendor-env value
-                              is kept; --check and --round-check are refused
-                              when the command cannot run in the project's
-                              folder (first word not found, a named file
-                              missing) unless --no-verify, which ork remembers
-                              for the project; --bell sets the terminal bell
+                              --env-line clears it; --ref-bundle repeats to
+                              give the reference files copied read-only into
+                              every run's refs dir at launch (absolute paths,
+                              distinct base names), and one empty --ref-bundle
+                              clears it; --preset sets the implementer's full
+                              allowlist for a language, with the check
+                              command's pattern; --allow adds a pattern to the
+                              role's list (the default list when it has none)
+                              and --replace-allow makes the call's patterns
+                              the whole list; a role or a vendor key changes
+                              alone; --unset-vendor-env removes a key and an
+                              empty --vendor-env value is kept; --check and
+                              --round-check are refused when the command
+                              cannot run in the project's folder (first word
+                              not found, a named file missing) unless
+                              --no-verify, which ork remembers
+                              for the project; --slicer-check runs after the
+                              installed slicer check in every check and is
+                              logged for the reviewer, never the gate;
+                              --bell sets the terminal bell
                               for the project, and the TUI reads it at start;
                               --auto-land is on unless set off: ork then
                               approves and lands a run whose gate passes, with
                               no open owner finding and green checks, and its
                               human checks go to human-checks-todo.md;
-                              while runs are unfinished only --cap, --bell, the
-                              budgets and the worktree and branch patterns may
-                              change
+                              --auto-rebuild is off unless set on, and needs
+                              --build and a self-host project: the daemon then
+                              holds new role starts after a landing that leaves
+                              it behind main, lets running roles end, builds,
+                              and restarts itself; a failed build keeps the old
+                              daemon;
+                              while runs are unfinished only --cap, --bell,
+                              --notify, --file-later, --ref-bundle,
+                              --report-artifact, the budgets and the worktree
+                              and branch patterns may change;
+                              --dry-run runs every check and shows the change
+                              without saving
   ork settings show           show global_cap and daemon_idle_minutes, stored
-                              and effective
+                              and effective, and dashboard_artifact
   ork settings set [--global-cap N] [--daemon-idle-minutes N]
-                              change them; 0 clears one; allowed while runs
-                              are unfinished
+                              [--dashboard-artifact SLUG]
+                              change them; SLUG is the artifact of the
+                              published all-projects page; 0 or an empty SLUG
+                              clears one; allowed while runs are unfinished
   ork vendor [list]           list the vendors the daemon remembers as out;
                               marks happen on their own and end after 60
                               minutes or at a restart; marks set with
@@ -197,9 +390,16 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork roles print [ROLE]      print the embedded role prompts
   ork roles matrix P          show the role matrix as slicer prints it, then
                               which rows ork uses, skips or does not run
+  ork roles matrix apply P (--file PATH | --stdin) [--dry-run] [--json]
+                              apply a slicer matrix change set
+  ork roles matrix copy FROM (TO... | --all) [--dry-run] [--yes] [--json]
+                              copy FROM's role matrix to other projects; each
+                              keeps its own Spec check and UI pass rows; asks
+                              per project unless --yes
   ork daemon run              serve the daemon in the foreground
+  ork daemon status           show daemon build, state and running roles
   ork daemon stop [--force]   stop the daemon
-  ork daemon restart [--force]
+  ork daemon restart [--force] [--rebuild]
                               stop and start the daemon
   ork doctor [--upgrade]      check the slicer and adj versions, the vendor
                               CLIs, and the slicer contract here and for
@@ -208,15 +408,63 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               upgrade a tool that is behind or missing
                               (slicer, adj and ork with --upgrade), and run
                               none of them
+  ork ai instructions         print the guide for an agent that drives ork
+                              (proposed, S233); needs no daemon
+  ork ai feedback             print the shared tool feedback entry (proposed,
+                              S722); needs no daemon
+  ork ai skill [--output PATH | --install] [--force]
+                              print the ork SKILL.md built from that guide;
+                              --output writes one file; --install writes
+                              .claude, .agents and .grok skills/ork/SKILL.md
+                              under the current directory; a file with other
+                              text is kept unless --force; needs no daemon
+  ork api outline PATH [--match TEXT]... [--json]
+                              print a Go, JavaScript, Python or Markdown
+                              outline; repeat --match to keep items that
+                              match any TEXT; at most 150 lines; needs no
+                              daemon
+  ork api sym NAME [PATH...] [--json]
+                              print one definition, or the places a name
+                              is defined; at most 150 lines; needs no
+                              daemon
+  ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]
+                              print each use of a Go identifier as
+                              path:line with the enclosing function,
+                              at most 150 lines; needs no daemon
+  ork api files ID [--json]
+                              print each Files path, its line count,
+                              and the symbol each cited range sits in;
+                              at most 150 lines; needs no daemon
+  ork api spec ID [--json]
+                              print that slice's sections and the
+                              status of every adj key they cite; no
+                              line cap; needs no daemon
+  ork api config KEY [--json]
+                              print one slicer config value of this
+                              project; read-only; needs no daemon
+  ork api changed [--json]    prints the branch's changed files and
+                              the functions and tests each diff hunk
+                              overlaps, by name and line range, at
+                              most 150 lines, and needs no daemon
+  ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
+                              run go test -json and print the Tests:
+                              N passed, M failed line, the skipped
+                              count, the failed names and the skipped
+                              names; at most 150 lines; needs no
+                              daemon; --ci-path runs it with only Go,
+                              git and system basics on PATH
 
+RUN is the ork- id that starts a run's row in ork status. The run- id of a
+relay row is slicer's, and the commands refuse it.
 Every command takes --json. Exit codes: 0 ok, 1 failure, 2 usage; ork wait
-also returns 3, 4 and 5 (see above).
+also returns 3, 4, 5 and 6 (see above).
 `
 
-// Tools names the CLIs that doctor checks, and the git that it reads a
-// checkout with. An empty field means the tool's own name, found on PATH.
+// Tools names the CLIs that doctor checks, the git that it reads a checkout
+// with, and the go that `ork api tests` runs (S851). An empty field means the
+// tool's own name, found on PATH.
 type Tools struct {
-	Slicer, Adj, Git, Claude, Codex, Grok string
+	Slicer, Adj, Git, Claude, Codex, Grok, Go string
 }
 
 // App is the command line with its dependencies.
@@ -228,14 +476,22 @@ type App struct {
 	Call    func(context.Context, string, any, any) error // nil uses the daemon socket
 	Now     func() time.Time                              // the clock for working times in status (S235); nil uses time.Now
 
-	WaitPoll time.Duration // how often ork wait reads the run when no notice comes (S257); zero means 30s
+	// ServeToken makes the URL token of ork dashboard (S1101; the report
+	// server of S859); nil uses newServeToken.
+	ServeToken func() string
 
-	Socket    string                          // the daemon's socket
-	Pid       string                          // the daemon's pid file; used only for the stop hint
-	Start     func(ctx context.Context) error // starts the daemon; nil means it cannot be started
-	StartWait time.Duration                   // how long to wait for the daemon after Start; zero means 5s
-	PollEvery time.Duration                   // how often to try the socket in that time; zero means 50ms
-	Tools     Tools
+	WaitPoll time.Duration // how often ork wait reads the run when no notice comes (S257); zero means 30s
+	Terminal func() bool   // whether an owner is at a terminal to approve each section of ork spec draft (S179); nil tests the standard input
+
+	Socket string                          // the daemon's socket
+	Pid    string                          // the daemon's pid file; used only for the stop hint
+	Start  func(ctx context.Context) error // starts the daemon; nil means it cannot be started
+	// PrepareRestart validates and captures the executable after rebuilding,
+	// before stopping the old daemon. Nil keeps an injected Start unchanged.
+	PrepareRestart func(context.Context) (func(context.Context) error, error)
+	StartWait      time.Duration // how long to wait for the daemon after Start; zero means 5s
+	PollEvery      time.Duration // how often to try the socket in that time; zero means 50ms
+	Tools          Tools
 }
 
 // Run runs the command line with the default App: the daemon's default
@@ -254,10 +510,17 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 type output struct {
 	stdout, stderr io.Writer
 	json           bool
+	holdJSON       bool // --json --wake keeps the wait's object for one later value
+	held           any
 }
 
-// printJSON writes v as indented JSON and returns the exit code.
+// printJSON writes v as indented JSON and returns the exit code. While
+// holdJSON is set it keeps v and writes nothing.
 func (o *output) printJSON(v any) int {
+	if o.holdJSON {
+		o.held = v
+		return ExitOK
+	}
 	b, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
@@ -275,7 +538,7 @@ func (o *output) fail(code int, errCode, msg string) int {
 	}
 	fmt.Fprintf(o.stderr, "ork: %s\n", msg)
 	if code == ExitUsage {
-		fmt.Fprintln(o.stderr, "Run 'ork help' for usage.")
+		fmt.Fprintln(o.stderr, "Run `ork help` for usage.")
 	}
 	return code
 }
@@ -343,20 +606,38 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return o.printHelp(words...)
 	case "adj":
 		return a.adj(ctx, o, rest)
+	case "ai":
+		return a.ai(ctx, o, rest)
+	case "api":
+		return a.api(ctx, o, rest)
+	case "tracking":
+		return a.tracking(ctx, o, rest)
 	case "new":
 		return a.newSlice(ctx, o, rest)
 	case "note":
 		return a.note(ctx, o, rest)
+	case "feedback":
+		return a.feedbackCommand(ctx, o, rest)
 	case "run":
 		return a.runSlice(ctx, o, rest)
 	case "wave":
 		return a.wave(ctx, o, rest)
+	case "spec":
+		return a.spec(ctx, o, rest)
 	case "check", "fix":
 		return a.cardCommand(ctx, o, cmd, rest)
 	case "approve", "stop", "answer", "retry", "dismiss", "file":
 		return a.ownerCommand(ctx, o, cmd, rest)
+	case "finding":
+		return a.findingCommand(ctx, o, rest)
 	case "status":
 		return a.status(ctx, o, rest)
+	case "stats":
+		return a.stats(ctx, o, rest)
+	case "handoff":
+		return a.handoff(ctx, o, rest)
+	case "dashboard":
+		return a.dashboard(ctx, o, rest)
 	case "show":
 		return a.show(ctx, o, rest)
 	case "wait":
@@ -377,6 +658,19 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	return o.usage("unknown command %q", cmd)
 }
 
+// dialCause cuts a failed dial to its cause (S742, *proposed*): Go's
+// "dial unix SOCKET: connect: connection refused" becomes
+// "connect: connection refused", so a message that names the socket does not
+// name it twice. The cause keeps its chain, so errors.Is still matches. Any
+// other error comes back unchanged.
+func dialCause(err error) error {
+	var op *net.OpError
+	if errors.As(err, &op) && op.Op == "dial" && op.Err != nil {
+		return op.Err
+	}
+	return err
+}
+
 // connect dials the daemon. When nothing answers it calls Start once and
 // tries the socket again for StartWait.
 func (a *App) connect(ctx context.Context) (*daemon.Client, error) {
@@ -385,7 +679,7 @@ func (a *App) connect(ctx context.Context) (*daemon.Client, error) {
 		return c, nil
 	}
 	if a.Start == nil {
-		return nil, fmt.Errorf("no daemon answers at %s and none can be started: %w", a.Socket, err)
+		return nil, fmt.Errorf("no daemon answers at %s and none can be started: %w", a.Socket, dialCause(err))
 	}
 	if err := a.Start(ctx); err != nil {
 		return nil, fmt.Errorf("start the daemon: %w", err)
@@ -404,7 +698,7 @@ func (a *App) connect(ctx context.Context) (*daemon.Client, error) {
 			return c, nil
 		}
 		if time.Now().After(deadline) || ctx.Err() != nil {
-			return nil, fmt.Errorf("the daemon did not answer at %s within %v of starting: %w", a.Socket, wait, err)
+			return nil, fmt.Errorf("the daemon did not answer at %s within %v of starting: %w", a.Socket, wait, dialCause(err))
 		}
 		select {
 		case <-ctx.Done():
@@ -419,15 +713,108 @@ func (a *App) Connect(ctx context.Context) (*daemon.Client, error) {
 	return a.connect(ctx)
 }
 
-// withDaemon connects and runs f. A connection failure is reported as such.
-func (a *App) withDaemon(ctx context.Context, o *output, f func(*daemon.Client) int) int {
+// unavailable is an error that the daemon could not be reached: connect failed,
+// or callDaemon gave up waiting for a restart. A command prints it as
+// daemon_unavailable, not as an error the daemon sent.
+type unavailable struct{ err error }
+
+func (e *unavailable) Error() string { return e.err.Error() }
+func (e *unavailable) Unwrap() error { return e.err }
+
+// retryWait is how long a call waits for a daemon that dropped it: StartWait,
+// the time connect waits for a started daemon (S734, *proposed*).
+func (a *App) retryWait() time.Duration {
+	if a.StartWait <= 0 {
+		return defaultStartWait
+	}
+	return a.StartWait
+}
+
+// dropped reports whether err is a connection that failed, as opposed to the
+// daemon answering with an error, and ctx is still running (S734, *proposed*).
+// A failed connect is not a dropped connection: connect has waited already.
+func (a *App) dropped(ctx context.Context, err error) bool {
+	var gone *unavailable
+	return ctx.Err() == nil && transport(err) && !errors.As(err, &gone)
+}
+
+// maxSends is how often callDaemon runs f: the call and one resend (adj 753,
+// cli.daemon-restart-retry).
+const maxSends = 2
+
+// callDaemon connects, checks the daemon's build and runs f on the connection.
+// A connection that drops (EOF, a reset) is a daemon that is restarting, for
+// example after its own rebuild: callDaemon says so once on stderr and runs
+// the attempt again for retryWait, every PollEvery. It polls the socket and
+// the build check as long as that takes, but runs f at most maxSends times: a
+// call that was dropped twice is not sent a third time. A dial that is refused
+// on the first try is not a drop: connect starts a daemon and waits for it. It returns
+// at once on success, on an error the daemon sent and when ctx ends. A connect
+// failure and the end of the wait are *unavailable (S734, *proposed*).
+func (a *App) callDaemon(ctx context.Context, o *output, f func(*daemon.Client) error) error {
+	poll := a.PollEvery
+	if poll <= 0 {
+		poll = defaultPollEvery
+	}
+	var deadline time.Time
+	sends := 0
+	send := func(c *daemon.Client) error {
+		sends++
+		return f(c)
+	}
+	for {
+		err := a.attempt(ctx, o, send)
+		if err == nil || !a.dropped(ctx, err) {
+			return err
+		}
+		if deadline.IsZero() {
+			fmt.Fprintln(o.stderr, "ork: waiting for the daemon to restart")
+			deadline = time.Now().Add(a.retryWait())
+		}
+		if sends >= maxSends {
+			// Adj 753: a call is sent again once. A second drop is the answer.
+			return &unavailable{fmt.Errorf("the daemon dropped the call again at %s after it was sent a second time: %w", a.Socket, err)}
+		}
+		if time.Now().After(deadline) {
+			return &unavailable{fmt.Errorf("the daemon did not answer at %s within %v: %w", a.Socket, a.retryWait(), err)}
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(poll):
+		}
+	}
+}
+
+// attempt is one connection of callDaemon, closed when it ends.
+func (a *App) attempt(ctx context.Context, o *output, f func(*daemon.Client) error) error {
 	c, err := a.connect(ctx)
 	if err != nil {
-		return o.fail(ExitFailure, codeDaemon, err.Error())
+		return &unavailable{err}
 	}
 	defer c.Close()
 	if _, err := a.CheckDaemonBuild(ctx, c, o.stderr); err != nil {
-		return o.failErr(err)
+		return err
 	}
 	return f(c)
+}
+
+// withDaemon connects and runs f, waiting through a daemon restart as
+// callDaemon does. A connection failure is reported as such. Only the connect
+// and the build check are retried: f reports its own errors, so a call in f
+// that gets EOF is not run again.
+func (a *App) withDaemon(ctx context.Context, o *output, f func(*daemon.Client) int) int {
+	code := ExitOK
+	err := a.callDaemon(ctx, o, func(c *daemon.Client) error {
+		code = f(c)
+		return nil
+	})
+	var gone *unavailable
+	switch {
+	case err == nil:
+		return code
+	case errors.As(err, &gone):
+		return o.fail(ExitFailure, codeDaemon, err.Error())
+	}
+	return o.failErr(err)
 }

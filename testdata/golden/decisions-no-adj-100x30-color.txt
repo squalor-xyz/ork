@@ -1,0 +1,30 @@
+[1mork[m                        │ Overview[90m │ [mQuestions [1;33m4[m[90m │ [mWaves[90m │ [mRoadmap[90m │ [m[1;36mDecisions[m
+[90m  Running                0 [m│[90m────────────────────────────────────────────────────────────────────────[m
+[90m0[m Needs you              6 │[1;36mOpen[m[90m | [mDecided
+[90m1[m zeta                   2 │[1;36mplain[m
+[90m2[m alpha                  2 │  no adj in this project; press S, then i, to run adj init
+[1;7;97;44m3>plain                  2 [m│
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │[90m────────────────────────────────────────────────────────────────────────[m
+                           │ left/right [2mswitch tab[m; A [2mall projects[m; tab [2mviews[m; q [2mquit[m; ? [2mhelp[m
+                           │ 3 projects | refreshed 16:42:00

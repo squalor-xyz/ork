@@ -1,0 +1,234 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
+)
+
+// runCitedPaths reads the slice from the project root and returns it with the
+// cited paths a Claude role may read (adj 1029, roles.cited-reference-paths). It
+// reads the main checkout, not the worktree: a role's own `slicer edit` on its
+// branch must not widen its grant. A cited path that does not exist is an error.
+func runCitedPaths(ctx context.Context, slicer slicercli.Client, projectRoot, item, worktree, storeRoot string) (raw []byte, granted []string, err error) {
+	raw, err = slicer.ShowRaw(ctx, projectRoot, item)
+	if err != nil {
+		return nil, nil, err
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, nil, err
+	}
+	granted, missing := citedPaths(raw, projectRoot, worktree, home, storeRoot)
+	if len(missing) > 0 {
+		return nil, nil, fmt.Errorf("slice %s cites paths that do not exist: %s; fix the slice text or create them (adj 1029)", item, strings.Join(missing, ", "))
+	}
+	return raw, granted, nil
+}
+
+// systemDirs are never granted, and neither is anything in them (adj 1036,
+// roles.cited-system-paths).
+var systemDirs = []string{"/etc", "/dev", "/proc", "/sys", "/usr", "/bin", "/sbin", "/run", "/boot", "/root", "/System", "/Library"}
+
+// tempDirRoots are refused the same way, except under the temp dir, which macOS
+// keeps in one of them. A test adds a dir of its own.
+var tempDirRoots = []string{"/var", "/private"}
+
+// systemPath reports a path that adj 1036 refuses.
+func systemPath(path, tempDir string) bool {
+	holds := func(dir string) bool { return pathUnder(dir, path) }
+	return slices.ContainsFunc(systemDirs, holds) || slices.ContainsFunc(tempDirRoots, holds) && !holds(tempDir)
+}
+
+// CheckCitedPaths fails when the item's slice, read from the project root, cites
+// a path that does not exist (adj 1029). A launch runs it before the run record
+// exists, and a sliver chain runs it for every sliver before its first run.
+func CheckCitedPaths(ctx context.Context, d Deps, projectRoot, item, worktree string) error {
+	_, _, err := runCitedPaths(ctx, d.Slicer, projectRoot, item, worktree, filepath.Dir(d.Store.Dir))
+	return err
+}
+
+// claudeVendor reports a vendor that gets the cited grant (adj 1029).
+func claudeVendor(vendor string) bool { return vendor == "claude" || vendor == "claude-local" }
+
+// implementedBy is the vendor of the newest implementer or part round, or empty
+// when none has run.
+func implementedBy(rec runrec.Record) string {
+	for _, role := range slices.Backward(rec.Roles) {
+		if role.Role == RoleImplementer || role.Role == RolePart {
+			return role.Vendor
+		}
+	}
+	return ""
+}
+
+// citedPaths returns the paths outside the worktree that a slice cites (adj
+// 1029). It reads every backticked span of every section and every Check row
+// command. A word is cited when it, or the value of a NAME=VALUE word, starts
+// with / or ../, which is resolved against projectRoot. A path in the worktree
+// or under the project's .scratch has its own grant (S1054). A refused path (see
+// refusedPath) is neither granted nor reported. A path that does not exist goes
+// to missing. Both lists are sorted and hold each path once.
+func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (granted, missing []string) {
+	var texts []string
+	for _, body := range sliceChecklistSections(string(raw)) {
+		for _, span := range backticked.FindAllStringSubmatch(body, -1) {
+			texts = append(texts, span[1])
+		}
+	}
+	for _, row := range sliceChecks(string(raw), worktree) {
+		texts = append(texts, row.command)
+	}
+	// A symlink's target is judged against the resolved roots.
+	real := func(path string) string {
+		if resolved, err := filepath.EvalSymlinks(path); err == nil {
+			return resolved
+		}
+		return path
+	}
+	tempDir := os.TempDir()
+	realHome, realProject, realStore, realTemp := real(home), real(projectRoot), real(storeRoot), real(tempDir)
+	seen := map[string]bool{}
+	for _, text := range texts {
+		for _, word := range strings.Fields(text) {
+			if strings.HasPrefix(word, "//") {
+				break // a comment: the rest of the line is prose
+			}
+			path, ok := citedWord(word, projectRoot)
+			if !ok || seen[path] {
+				continue
+			}
+			seen[path] = true
+			if pathUnder(worktree, path) || pathUnder(filepath.Join(projectRoot, ".scratch"), path) {
+				continue
+			}
+			info, err := os.Stat(path)
+			file := err == nil && !info.IsDir()
+			if refusedPath(path, file, home, projectRoot, storeRoot, tempDir) {
+				continue
+			}
+			if target, err := filepath.EvalSymlinks(path); err == nil && refusedPath(target, file, realHome, realProject, realStore, realTemp) {
+				continue
+			}
+			if err != nil {
+				missing = append(missing, path)
+			} else {
+				granted = append(granted, path)
+			}
+		}
+	}
+	slices.Sort(granted)
+	slices.Sort(missing)
+	return granted, missing
+}
+
+// citedWord is the clean absolute path a word of a slice names, without a :N or
+// :N-M anchor. A word with a pattern or variable character names none.
+func citedWord(word, projectRoot string) (string, bool) {
+	word = strings.TrimRight(strings.TrimLeft(word, `"'`), `"'.,;:)`)
+	if envAssignment.MatchString(word) {
+		_, value, _ := strings.Cut(word, "=")
+		word = strings.TrimLeft(value, `"'`)
+	}
+	if strings.ContainsAny(word, "*?{$") {
+		return "", false
+	}
+	word = lineAnchor.ReplaceAllString(word, "")
+	switch {
+	case strings.HasPrefix(word, "../"):
+		return filepath.Join(projectRoot, word), true
+	case strings.HasPrefix(word, "/"):
+		return filepath.Clean(word), true
+	}
+	return "", false
+}
+
+// refusedPath reports whether a cited path is never granted: the home dir, an
+// ancestor of it, any dot entry under it, or anything in ork's run store or
+// holding it (XDG_STATE_HOME may place the store outside the home dir). This
+// keeps the home-read denial of adj 998 for credential and login files. It also
+// refuses (adj 1030, roles.cited-grant-bounds) the project root and its
+// ancestors. A file's parent becomes the --add-dir, so a file is refused when
+// its parent is the home dir, the project root or an ancestor of either, or
+// holds the run store. System dirs are refused too (see systemPath; adj 1036).
+func refusedPath(path string, file bool, home, projectRoot, storeRoot, tempDir string) bool {
+	wide := func(dir string) bool {
+		return pathUnder(dir, home) || pathUnder(dir, projectRoot) || pathUnder(dir, storeRoot)
+	}
+	if systemPath(path, tempDir) || wide(path) || file && wide(filepath.Dir(path)) || pathUnder(storeRoot, path) {
+		return true
+	}
+	rel, err := filepath.Rel(home, path)
+	return err == nil && pathUnder(home, path) && strings.HasPrefix(rel, ".")
+}
+
+// pathUnder reports whether path is dir or inside it, by their names alone.
+func pathUnder(dir, path string) bool {
+	rel, err := filepath.Rel(dir, path)
+	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+}
+
+// admittedCheckLines returns the exact allowlist entry of each env-prefixed
+// Check line a Claude role may run in-round (adj 1029): every env value is an
+// absolute path in a granted one, no name changes how a program is found, loaded
+// or built, and the command after the env words is one checkStage accepts and
+// the role may already run. So the prefix only adds a read-only path.
+func admittedCheckLines(rows []sliceCheck, granted []string, worktree string, allow []string) []string {
+	var out []string
+	for _, row := range rows {
+		// A comma or parenthesis would split the --allowedTools list, and a
+		// `*` would make the entry a pattern.
+		if strings.ContainsAny(row.command, ",()*") || !plainCheckSyntax(row.command) {
+			continue
+		}
+		rest, ok := afterCitedEnv(row.command, granted)
+		if !ok || checkStage(rest, worktree).notRun != "" || !checkCommandRunnable(rest, worktree, allow) {
+			continue
+		}
+		if entry := "Bash(" + row.command + ")"; !slices.Contains(out, entry) {
+			out = append(out, entry)
+		}
+	}
+	return out
+}
+
+// afterCitedEnv returns the command after its leading NAME=VALUE words. It is
+// false when there is no such word or one of them is not admitted.
+func afterCitedEnv(command string, granted []string) (string, bool) {
+	i, words := 0, 0
+	for {
+		for i < len(command) && (command[i] == ' ' || command[i] == '\t') {
+			i++
+		}
+		word, end := scanWord(command, i)
+		// The raw text must match: a shell takes a quoted name as a program.
+		if !envAssignment.MatchString(command[i:end]) {
+			return command[i:], words > 0
+		}
+		name, value, _ := strings.Cut(word.text, "=")
+		// pathUnder cleans the value, and holds no relative one under a granted
+		// path, which is absolute.
+		if refusedEnvName(name) || !slices.ContainsFunc(granted, func(dir string) bool { return pathUnder(dir, value) }) {
+			return "", false
+		}
+		i, words = end, words+1
+	}
+}
+
+// refusedEnvName reports an environment name that changes which program runs or
+// what it loads (adj 1029).
+func refusedEnvName(name string) bool {
+	switch name {
+	case "PATH", "HOME", "BASH_ENV", "ENV", "IFS", "GOFLAGS", "GOTOOLCHAIN", "GOROOT", "GOPATH", "GOCACHE":
+		return true
+	}
+	return strings.HasPrefix(name, "LD_") || strings.HasPrefix(name, "DYLD_") || strings.HasPrefix(name, "GIT_")
+}

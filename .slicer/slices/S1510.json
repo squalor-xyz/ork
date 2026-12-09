@@ -1,0 +1,39 @@
+{
+  "id": "S1510",
+  "title": "in the \"New files that already exist\" check, apply a (new) mark to a path only when it follows the path itself, not a symbol inside the parentheses",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1496, project ork, item S1496:\n\nin the \"New files that already exist\" check, apply a (new) mark to a path only when it follows the path itself, not a symbol inside the parentheses\n\nEvidence: S1496 Files line \"`internal/relayreport/dashboard.go` (`DashboardStaticPage`, `WriteDashboardStatic` (new), `dashboardViewOf`)\" was listed as a file marked (new)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

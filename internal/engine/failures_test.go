@@ -288,3 +288,206 @@ func TestFailureExcerptOfOtherOutputIsEmpty(t *testing.T) {
 		}
 	}
 }
+
+// S701: the failing top-level tests of each package, in output order.
+func TestFailedTestsByPackage(t *testing.T) {
+	multi := "ok  \tgithub.com/x/y/clean\t0.1s\n" +
+		"--- FAIL: TestB (0.01s)\n    b_test.go:1: got 1, want 2\n" +
+		"--- FAIL: TestA/sub (0.00s)\n    a_test.go:3: no\n" +
+		"    --- FAIL: TestA/sub/deeper (0.00s)\n" +
+		"--- FAIL: TestA (0.01s)\n" +
+		"FAIL\n" +
+		"FAIL\tgithub.com/x/y/p\t0.5s\n" +
+		"--- FAIL: TestC (0.01s)\n" +
+		"FAIL\n" +
+		"FAIL\tgithub.com/x/y/q\t1.5s\n" +
+		"FAIL\n"
+	got, ok := failedTestsByPackage(multi)
+	want := []packageFailure{
+		{Package: "github.com/x/y/p", Tests: []string{"TestB", "TestA"}},
+		{Package: "github.com/x/y/q", Tests: []string{"TestC"}},
+	}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Errorf("failedTestsByPackage = %+v, %v; want %+v", got, ok, want)
+	}
+	for name, out := range map[string]string{
+		"panic":                       "--- FAIL: TestA (0.01s)\npanic: boom [recovered]\n\tgoroutine 7\nFAIL\tgithub.com/x/y/p\t0.5s\n",
+		"build error":                 "# github.com/x/y/p\np.go:3:1: syntax error\nFAIL\tgithub.com/x/y/p [build failed]\n",
+		"build and test":              "--- FAIL: TestA (0.01s)\nFAIL\tgithub.com/x/y/p\t0.5s\nFAIL\tgithub.com/x/y/q [build failed]\n",
+		"setup failed":                "--- FAIL: TestA (0.01s)\nFAIL\tgithub.com/x/y/p\t0.5s\nFAIL\tgithub.com/x/y/q [setup failed]\n",
+		"build marker":                "--- FAIL: TestA (0.01s)\nFAIL\tgithub.com/x/y/q [build failed]\n",
+		"setup marker":                "--- FAIL: TestA (0.01s)\nFAIL\tgithub.com/x/y/q [setup failed]\n",
+		"package no test":             "ok  \tgithub.com/x/y/a\t0.1s\nFAIL\tgithub.com/x/y/p\t0.5s\n",
+		"test after the last package": "--- FAIL: TestA (0.01s)\nFAIL\tgithub.com/x/y/p\t0.5s\n--- FAIL: TestB (0.01s)\nFAIL\n",
+		"test no package":             "--- FAIL: TestA (0.01s)\nFAIL\n",
+		"data race":                   "==================\nWARNING: DATA RACE\n--- FAIL: TestA (0.01s)\nFAIL\tgithub.com/x/y/p\t0.5s\n",
+		"odd test name":               "--- FAIL: Test;rm (0.01s)\nFAIL\tgithub.com/x/y/p\t0.5s\n",
+		"odd package":                 "--- FAIL: TestA (0.01s)\nFAIL\tgithub.com/x/y/p;rm\t0.5s\n",
+		"not go test":                 "make: *** [test] Error 1\n",
+		"empty":                       "",
+		"all green":                   "ok  \tgithub.com/x/y/a\t0.1s\n",
+		"fatal error":                 "--- FAIL: TestA (0.01s)\nfatal error: all goroutines are asleep - deadlock!\nFAIL\tgithub.com/x/y/p\t0.5s\n",
+		"trailing test run":           "FAIL\tgithub.com/x/y/p\t0.5s\n--- FAIL: TestA (0.01s)\n",
+	} {
+		if got, ok := failedTestsByPackage(out); ok {
+			t.Errorf("%s: ok with %+v", name, got)
+		}
+	}
+}
+
+func TestFocusedCommandKeepsTheFlagsOfTheCheckCommand(t *testing.T) {
+	const pkg = "github.com/x/y/p"
+	got, ok := focusedCommand("go test -race -timeout=5m ./...", pkg, []string{"TestA", "TestB"})
+	if want := "go test -race -timeout=5m -count=1 -run '^(TestA|TestB)$' github.com/x/y/p"; !ok || got != want {
+		t.Errorf("focusedCommand = %q, %v; want %q", got, ok, want)
+	}
+	got, ok = focusedCommand("go test ./...", pkg, []string{"TestSecond"})
+	if want := "go test -count=1 -run '^TestSecond$' github.com/x/y/p"; !ok || got != want {
+		t.Errorf("one test: %q, %v; want %q", got, ok, want)
+	}
+	for _, cmd := range []string{
+		"go test -run=TestZ -count=3 -v ./...",
+		"go test -v -run=TestZ ./internal/... ./cmd/x",
+		"go test -test.run=TestZ -test.count=2 ./...",
+	} {
+		got, ok := focusedCommand(cmd, pkg, []string{"TestA"})
+		if want := "go test -count=1 -run '^TestA$' github.com/x/y/p"; !ok || got != want {
+			t.Errorf("%q: %q, %v; want %q", cmd, got, ok, want)
+		}
+	}
+	for name, cmd := range map[string]string{
+		"make":                  "make test",
+		"go vet":                "go vet ./...",
+		"go build":              "go build ./...",
+		"go alone":              "go",
+		"pipe":                  "go test ./... | cat",
+		"and":                   "go test ./... && go vet ./...",
+		"semicolon":             "go test ./...; true",
+		"redirect":              "go test ./... > out.txt",
+		"flag with a semicolon": "go test -tags=a;b ./...",
+		"flag with a pipe":      "go test -ldflags=-X|cat ./...",
+		"flag with a variable":  "go test -tags=$TAGS ./...",
+		"quote":                 "go test -run 'TestA' ./...",
+		"dollar":                "go test $PKGS",
+		"flag value word":       "go test -timeout 5m ./...",
+		"run value word":        "go test -run TestZ ./...",
+		"flag after pattern":    "go test ./... -race",
+		"args":                  "go test ./... -args -x",
+		"args flag":             "go test -args ./...",
+		"no pattern":            "go test -race",
+		"env prefix":            "FOO=1 go test ./...",
+		"separate flag value":   "go test -tags integration ./...",
+	} {
+		if got, ok := focusedCommand(cmd, pkg, []string{"TestA"}); ok {
+			t.Errorf("%s: %q gave %q", name, cmd, got)
+		}
+	}
+	if got, ok := focusedCommand("go test ./...", "github.com/x/y/p;rm", []string{"TestA"}); ok {
+		t.Errorf("a package with a metacharacter gave %q", got)
+	}
+	if got, ok := focusedCommand("go test ./...", pkg, []string{"Test A"}); ok {
+		t.Errorf("a test name with a space gave %q", got)
+	}
+	if got, ok := focusedCommand("go test ./...", pkg, nil); ok {
+		t.Errorf("no tests gave %q", got)
+	}
+}
+
+func TestPackageCommandKeepsTheFlagsOfTheCheckCommand(t *testing.T) {
+	const pkg = "github.com/x/y/p"
+	got, ok := packageCommand("go test -race -timeout=5m ./...", pkg)
+	if want := "go test -race -timeout=5m -count=1 github.com/x/y/p"; !ok || got != want {
+		t.Errorf("packageCommand = %q, %v; want %q", got, ok, want)
+	}
+	for _, cmd := range []string{
+		"go test -run=TestZ -count=3 -v ./...",
+		"go test -v -run=TestZ ./internal/... ./cmd/x",
+		"go test -test.run=TestZ -test.count=2 ./...",
+	} {
+		got, ok := packageCommand(cmd, pkg)
+		if want := "go test -count=1 github.com/x/y/p"; !ok || got != want {
+			t.Errorf("%q: %q, %v; want %q", cmd, got, ok, want)
+		}
+	}
+	for name, cmd := range map[string]string{
+		"make":                "make test",
+		"go vet":              "go vet ./...",
+		"pipe":                "go test ./... | cat",
+		"flag with a pipe":    "go test -ldflags=-X|cat ./...",
+		"flag with a dollar":  "go test -tags=$TAGS ./...",
+		"flag value word":     "go test -timeout 5m ./...",
+		"separate flag value": "go test -tags integration ./...",
+		"args":                "go test ./... -args -x",
+		"args flag":           "go test -args ./...",
+		"no pattern":          "go test -race",
+		"env prefix":          "FOO=1 go test ./...",
+	} {
+		if got, ok := packageCommand(cmd, pkg); ok {
+			t.Errorf("%s: %q gave %q", name, cmd, got)
+		}
+	}
+	if got, ok := packageCommand("go test ./...", "github.com/x/y/p;rm"); ok {
+		t.Errorf("a package with a metacharacter gave %q", got)
+	}
+}
+
+func TestSplitCheckRunsStopsAtThePackageRerun(t *testing.T) {
+	const cmd = "go test ./..."
+	alone := "go test -count=1 -run '^TestA$' github.com/x/y/p"
+	whole := "go test -count=1 github.com/x/y/p"
+	log := "$ " + cmd + "\nfirst output\n\n" +
+		"\n$ " + cmd + rerunMarker + "\nsecond output\n\n" +
+		"\n$ " + alone + aloneMarker + "\nalone output\n\n" +
+		"\n$ " + whole + packageMarker + "\npackage output\n\n" +
+		"\n$ slicer check --json\n{}\n"
+	_, second, two := splitCheckRuns(log, cmd)
+	if !two || !strings.Contains(second, "second output") {
+		t.Fatalf("second run: %q, %v", second, two)
+	}
+	for _, bad := range []string{"alone output", "package output", "run alone", whole, "slicer check"} {
+		if strings.Contains(second, bad) {
+			t.Errorf("second run holds %q: %q", bad, second)
+		}
+	}
+	// A package run that follows a second run with no focused section ends it too.
+	_, second, _ = splitCheckRuns("$ "+cmd+"\nA\n\n\n$ "+cmd+rerunMarker+"\nB\n\n\n$ "+whole+packageMarker+"\npackage output\n", cmd)
+	if strings.Contains(second, "package output") || !strings.Contains(second, "B") {
+		t.Errorf("second run: %q", second)
+	}
+	// A test message that merely mentions the marker does not end the run.
+	_, second, _ = splitCheckRuns("$ "+cmd+"\nA\n\n\n$ "+cmd+rerunMarker+"\nB says"+packageMarker+"\nstill B\n", cmd)
+	if !strings.Contains(second, "still B") {
+		t.Errorf("second run cut at a mention of the marker: %q", second)
+	}
+}
+
+func TestSplitCheckRunsStopsAtTheFocusedRerun(t *testing.T) {
+	const cmd = "go test ./..."
+	alone := "go test -count=1 -run '^TestA$' github.com/x/y/p"
+	log := "$ " + cmd + "\nfirst output\n\n" +
+		"\n$ " + cmd + rerunMarker + "\nsecond output\n\n" +
+		"\n$ " + alone + aloneMarker + "\nalone output\n\n" +
+		"\n$ slicer check --json\n{}\n"
+	first, second, two := splitCheckRuns(log, cmd)
+	if !two || !strings.Contains(first, "first output") || strings.Contains(first, "second output") {
+		t.Fatalf("first run: %q, %v", first, two)
+	}
+	if !strings.Contains(second, "second output") {
+		t.Errorf("second run lacks its output: %q", second)
+	}
+	for _, bad := range []string{"alone output", "run alone", alone, "slicer check"} {
+		if strings.Contains(second, bad) {
+			t.Errorf("second run holds %q: %q", bad, second)
+		}
+	}
+	// A log with no focused rerun still ends the second run at slicer check.
+	_, second, _ = splitCheckRuns("$ "+cmd+"\nA\n\n\n$ "+cmd+rerunMarker+"\nB\n\n\n$ slicer check --json\n{}\n", cmd)
+	if strings.Contains(second, "slicer check") || !strings.Contains(second, "B") {
+		t.Errorf("second run: %q", second)
+	}
+	// A test message that merely mentions the marker does not end the run.
+	_, second, _ = splitCheckRuns("$ "+cmd+"\nA\n\n\n$ "+cmd+rerunMarker+"\nB says"+aloneMarker+"\nstill B\n", cmd)
+	if !strings.Contains(second, "still B") {
+		t.Errorf("second run cut at a mention of the marker: %q", second)
+	}
+}

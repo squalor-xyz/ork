@@ -1,0 +1,39 @@
+{
+  "id": "S1139",
+  "title": "compare a ported Go allowlist regex with the Python source regex for a dropped literal character",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261204-171013-bbeb481e, project slicer-go, item S10:\n\ncompare a ported Go allowlist regex with the Python source regex for a dropped literal character\n\nEvidence: vcs.go:66 blobAtRE lacks the ':' from vcs.py:23 _BLOB_AT"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

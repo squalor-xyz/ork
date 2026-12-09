@@ -75,7 +75,7 @@ func TestRunYesStillRefusesNoCheckWithoutAskingAnything(t *testing.T) {
 	if code != ExitFailure || len(starts) != 0 || strings.Contains(out+errs, "Well specified?") || strings.Contains(out+errs, "Split?") {
 		t.Fatalf("code %d starts %v: %s %s", code, starts, out, errs)
 	}
-	if !reflect.DeepEqual(methods, []string{daemon.MethodRunPlan}) {
+	if !reflect.DeepEqual(methods, []string{daemon.MethodRunPlan, daemon.MethodProjectsList, daemon.MethodItemShow}) {
 		t.Fatalf("methods %v", methods)
 	}
 }
@@ -83,8 +83,14 @@ func TestRunYesStillRefusesNoCheckWithoutAskingAnything(t *testing.T) {
 func TestWaveStartPlansEveryItemWithTheDefaults(t *testing.T) {
 	var plans []daemon.RunParams
 	var started daemon.WaveStartParams
-	app := &App{Call: func(_ context.Context, method string, params, result any) error {
+	// S404: a terminal whose owner gives no answer; input that is not a terminal
+	// is refused instead (TestWaveStartRefusesPipedSpecAnswers).
+	app := &App{Terminal: func() bool { return true }, Call: func(_ context.Context, method string, params, result any) error {
 		switch method {
+		case daemon.MethodItemShow:
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		case daemon.MethodProjectsList:
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		case daemon.MethodRunPlan:
 			p := params.(daemon.RunParams)
 			plans = append(plans, p)
@@ -126,12 +132,18 @@ func TestWaveStartFlagsStillOverride(t *testing.T) {
 	var plans []daemon.RunParams
 	app := &App{Call: func(_ context.Context, method string, params, result any) error {
 		switch method {
+		case daemon.MethodItemShow:
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		case daemon.MethodProjectsList:
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		case daemon.MethodRunPlan:
 			p := params.(daemon.RunParams)
 			plans = append(plans, p)
 			*result.(*daemon.RunPlan) = daemon.RunPlan{CheckCommand: "go test ./...", Item: p.Item}
 		case daemon.MethodSpecCheck:
 			return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`), result)
+		case daemon.MethodWaveOverlap:
+			return json.Unmarshal([]byte(`{"overlap":[]}`), result)
 		case daemon.MethodWaveStart:
 			return json.Unmarshal([]byte(`{"wave":"wave-1","items":[]}`), result)
 		default:

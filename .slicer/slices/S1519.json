@@ -1,0 +1,39 @@
+{
+  "id": "S1519",
+  "title": "name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S65, project slicer-go, item S65:\n\nname the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified\n\nEvidence: S65 cites note_pack.py and cli_queue.py, while the brief's Workspace limit allows no reads outside the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

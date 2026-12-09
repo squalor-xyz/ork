@@ -1,0 +1,39 @@
+{
+  "id": "S1576",
+  "title": "leave the slicer check warnings out of the red-check output that a Landing blocked brief quotes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-001820-60797d43, project ork, item S1552:\n\nleave the slicer check warnings out of the red-check output that a Landing blocked brief quotes\n\nEvidence: the end-of-output block of this round was hundreds of \"Implement, Check: empty\" warnings for unrelated slices, while the one failing test was five lines"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

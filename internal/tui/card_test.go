@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -41,7 +42,7 @@ func (l *cardLive) Render(_ context.Context, run, name string) (string, error) {
 	}
 	text, ok := l.renders[name]
 	if !ok {
-		return "", fmt.Errorf("not_found: no render %s", name)
+		return "", &ipc.Error{Code: daemon.CodeNotFound, Message: fmt.Sprintf("no render %s", name)}
 	}
 	return text, nil
 }
@@ -325,6 +326,29 @@ func TestApprovalCardShowsVerdictTestsDiffstat(t *testing.T) {
 	h.m.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
 	if v := plainView(h.m); !strings.Contains(v, "internal/tui/pane.go") || !strings.Contains(v, "internal/tui/card.go      | (new)") {
 		t.Errorf("the per-file diff stat is missing at 120x40:\n%s", v)
+	}
+}
+
+func TestApprovalCardPrintsRelianceLine(t *testing.T) {
+	c := approvalCard(openChecksThree()...)
+	c.Passed = 0
+	c.RelianceOnRound = true
+	h := cardHarness(t, c)
+	h.m.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
+	v := plainView(h.m)
+	if !strings.Contains(v, "Gate PASS (round 1)  Tests: relied on ork round results") || strings.Contains(v, "0 passed, 0 failed") {
+		t.Fatalf("reliance summary missing or shows zero counts:\n%s", v)
+	}
+}
+
+func TestCardSummaryGateInCode(t *testing.T) {
+	c := approvalCard()
+	c.Passed = 0
+	c.RelianceOnRound = true
+	c.GateInCode = true
+	got := cardHarness(t, c).m.cardSummary(c, 120)
+	if want := "Gate PASS in code (round 1)  Tests: relied on ork round results"; len(got) == 0 || sgr.ReplaceAllString(got[0], "") != want {
+		t.Fatalf("first card line %q, want %q", got, want)
 	}
 }
 
@@ -662,15 +686,15 @@ func TestDaemonFixAndCheckWire(t *testing.T) {
 		t.Fatal(err)
 	}
 	if strings.Join(methods, " ") != "run.fix run.check run.check" ||
-		seen[0] != (daemon.RunAction{Run: "engine", Text: "Rename it."}) ||
-		seen[1] != (daemon.RunAction{Run: "engine", Check: 2, State: "later"}) ||
-		seen[2] != (daemon.RunAction{Run: "engine", Check: 2}) {
+		!reflect.DeepEqual(seen[0], daemon.RunAction{Run: "engine", Text: "Rename it."}) ||
+		!reflect.DeepEqual(seen[1], daemon.RunAction{Run: "engine", Check: 2, State: "later"}) ||
+		!reflect.DeepEqual(seen[2], daemon.RunAction{Run: "engine", Check: 2}) {
 		t.Errorf("requests %v %+v", methods, seen)
 	}
 }
 
-// The live connection reads a render through run.render, and a refusal reaches
-// the pane's failed state with its code.
+// The live connection reads a render through run.render and preserves the
+// missing-file code. Action formatting retains that code; viewers omit it.
 func TestDaemonRenderWire(t *testing.T) {
 	var _ renderReader = (*Daemon)(nil)
 	var methods []string
@@ -695,12 +719,12 @@ func TestDaemonRenderWire(t *testing.T) {
 	if !errors.As(err, &wire) || wire.Code != daemon.CodeNotFound {
 		t.Fatalf("a refused render: %v", err)
 	}
-	if got := actionError(err); got != "not_found: no render gone-80x24.txt for run engine" {
-		t.Errorf("the pane would show %q", got)
+	if got := actionError(err); got != daemon.CodeNotFound+": no render gone-80x24.txt for run engine" {
+		t.Errorf("action error %q", got)
 	}
 	if strings.Join(methods, " ") != "run.render run.render" ||
-		seen[0] != (daemon.RunAction{Run: "engine", Name: "x-80x24.txt"}) ||
-		seen[1] != (daemon.RunAction{Run: "engine", Name: "gone-80x24.txt"}) {
+		!reflect.DeepEqual(seen[0], daemon.RunAction{Run: "engine", Name: "x-80x24.txt"}) ||
+		!reflect.DeepEqual(seen[1], daemon.RunAction{Run: "engine", Name: "gone-80x24.txt"}) {
 		t.Errorf("requests %v %+v", methods, seen)
 	}
 }

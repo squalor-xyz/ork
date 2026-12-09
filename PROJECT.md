@@ -1,4 +1,4 @@
-# ork — dashboard and engine for parallel slice relays
+# ork - TUI and engine for parallel slice relays
 
 Status: in development, with a Go CLI, TUI and relay engine.
 License GPL-3.0-or-later (Squalor LLC).
@@ -7,7 +7,7 @@ This file says what ork is and why. How the three tools fit, and how one
 slice runs, is in [docs/how-it-works.md](docs/how-it-works.md). The relay
 engine is specified in
 [docs/design.md](docs/design.md), the screens in
-[docs/dashboard.md](docs/dashboard.md), ork's own files in
+[docs/tui.md](docs/tui.md), ork's own files in
 [docs/state.md](docs/state.md), ownership in
 [docs/boundaries.md](docs/boundaries.md), and terms in
 [docs/glossary.md](docs/glossary.md). Every owner decision is an adj record:
@@ -16,10 +16,10 @@ engine is specified in
 
 ## Summary
 
-ork is a terminal dashboard and a relay engine for several projects at
+ork is a terminal UI (TUI) and a relay engine for several projects at
 once:
 
-- The **dashboard** shows each registered project's roadmap, its decisions,
+- The **TUI** shows each registered project's roadmap, its decisions,
   and every running slice with each role's stage, live output, tokens, cost
   and test state.
 - The **engine** runs waves of slices in parallel. For each slice, ork does
@@ -29,9 +29,9 @@ once:
   commits the slice branch once the owner approves the result.
 
 ork replaces the outer Claude session's manual relay work and the agents
-repo's scripted orchestrator (N6, `orchestrate.sh`, `relay-call.sh`)
-(`boundary.agents-scripts`). It does not replace slicer or adjudicate. It
-reads and writes them only through their CLIs.
+repo's scripted orchestrator (N6, `orchestrate.sh`, `relay-call.sh`; deleted
+there on 2026-11-30) (`boundary.agents-scripts`). It does not replace slicer
+or adjudicate. It reads and writes them only through their CLIs.
 
 ## Motivation
 
@@ -41,20 +41,20 @@ reads and writes them only through their CLIs.
 - **The outer session runs the relay by hand and pays for it in context.**
   One session ran 10h46m at about 256k context and cost $83.98; a model
   cannot compact itself
-  (`agents/multi-agent-workflows/info/2026-10-15-nested-relay.md:24-33`).
+  (`agents@d7f869f:multi-agent-workflows/info/2026-10-15-nested-relay.md:24-33`).
 - **Agent-to-agent hand-offs are unreliable.** Hand-backs get misrouted or
   are not delivered, and keepalives are left running
-  (`agents/multi-agent-workflows/playbooks/slice-relay.md:113-145`). A
+  (`agents@d7f869f:multi-agent-workflows/playbooks/slice-relay.md:113-145`). A
   program that starts each role as a process and reads its report file has
   none of these failure modes.
 - **The relay's rules are copied and drift.** The agents-repo orchestrator
   role was a full v4 copy of the contract until slicer s373.
 - **Vendor fallback never worked.** The bash layer cannot classify a rate
-  limit (`agents/multi-agent-workflows/README.md:127-130`).
+  limit (`agents@d7f869f:multi-agent-workflows/README.md:127-130`).
 
 ## Users
 
-- **Owner.** Watches the dashboard, picks waves, approves at checkpoints,
+- **Owner.** Watches the TUI, picks waves, approves at checkpoints,
   and answers questions from roles.
 - **Role agents.** Headless vendor sessions that ork starts with a brief
   and that end by writing a report file.
@@ -63,14 +63,16 @@ reads and writes them only through their CLIs.
 
 ## v1 scope
 
-v1 is the monitoring dashboard plus launching and supervising slice waves
+v1 is the monitoring TUI plus launching and supervising slice waves
 (`scope.v1`). v1.0 includes filing a slice (S170), adding slice notes (S171),
 and answering or asking adj records (S172, S185), as decided in
-`scope.v1-ork-edits` (#173). Roadmap reordering and parking (S67, including S68) are in v1.1.
-The role matrix editor (S173) and spec drafting (S179) stay later.
+`scope.v1-ork-edits` (#173). Roadmap reordering and parking (S67, including S68) and the role matrix editor (S173, S226) are in
+v1.1. Spec drafting (S179) is in v1.2: `scope.spec-drafting` (owner decision
+2026-11-16) lets ork replace a section of a slice's spec with `slicer edit`,
+only after the owner approves that section.
 
 **In v1:**
-- Dashboard over 4 registered projects: slicer, adjudicate, DataBall and
+- TUI over 4 registered projects: slicer, adjudicate, DataBall and
   agents (`registry.initial`).
 - Roadmap and decision views, with slice filing, notes, and asking or answering
   adj records (`scope.v1-ork-edits`).
@@ -113,17 +115,23 @@ The role matrix editor (S173) and spec drafting (S179) stay later.
 
 **In v1.1:**
 - Reordering and parking roadmap items (S67, including S68).
+- The role matrix editor (S173, S226).
+- Changelog conflict resolution at landing (S180).
+
+**In v1.2:**
+- Spec drafting (S179): a read-only role proposes a slice's spec sections and
+  the owner approves each one before ork replaces it (`scope.spec-drafting`).
 
 **After v1:**
-- The role matrix editor (S173) and spec drafting (S179).
 - Decision editing beyond asking and answering adj records.
-- Batched landing and changelog conflict resolution.
-- agentbox sandboxing.
-- A web front end.
+- Batched landing.
+- Sandboxed agent runs (`launch.sandbox`). The agents repo's agentbox was
+  deleted on 2026-11-30, so this would be new work.
+- A web front end. One read-only web dashboard, `ork dashboard`, is in v1.4 (adj 859, 924).
 
 ## Goals
 
-1. One dashboard across projects showing roadmaps, decisions and live
+1. One TUI across projects showing roadmaps, decisions and live
    relays with every role's stage and progress.
 2. Run waves of slices in parallel across vendors with the owner attending
    at checkpoints, and no outer agent session.
@@ -136,7 +144,7 @@ The role matrix editor (S173) and spec drafting (S179) stay later.
    `slicer check`, read-only fingerprint, report shape) is checked by ork
    before a model is asked.
 7. After v1: edit roadmaps and manage the decision queue from the
-   dashboard, every change made through a slicer or adj CLI call.
+   TUI, every change made through a slicer or adj CLI call.
 
 ## Non-goals
 
@@ -162,7 +170,7 @@ The role matrix editor (S173) and spec drafting (S179) stay later.
 |---|---|
 | Three vendors and automatic fallback in v1 widen the surface a lot | A vendor capability spike first (design.md, Vendors); fallback on a rate-limited or error exit; auth, denials and unclassified exits stop for the owner (`vendor.fallback-trigger-v2`, decision 156; `vendor.ratelimit-detection`) |
 | ork's Go engine and slicer's prose contract drift | Accept only listed contract versions and refuse others; slicer item for machine-readable contract parts (`boundary.contract`) |
-| Embedded role prompts drift from the agents repo's copies | ork is canonical; the agents repo generates from `ork roles print` (`roles.prompts`) |
+| Embedded role prompts drift from copies elsewhere | ork is canonical and no other repo keeps copies; the agents repo deleted its role files on 2026-11-30 (`roles.prompts`) |
 | Host-run agents with scoped permissions can still do damage | Per-role allowlists, read-only fingerprint, worktree per slice, commit only on slice branches, owner checkpoints |
 | Split and slivers add parallelism inside a slice | Build them after single-implementer slices pass end to end (design.md, Build order) |
 | The daemon adds IPC and lifecycle work | Unix socket with JSON, started on demand, run records make every restart recoverable |

@@ -3,17 +3,56 @@
 package daemon
 
 import (
+	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
+
+func TestEngineRunRowCarriesReleaseTargetAndPlannedWave(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	var items []slicercli.Item
+	json.Unmarshal([]byte(`[{"id":"S1","fields":{"release_target":"v1.2","wave":2}},{"id":"S2","fields":{"pass":"v1.1"}}]`), &items)
+	src := d.cfg.Source.(*stubSource)
+	src.snaps = map[string]source.Snapshot{p.Name: {Items: source.Result[[]slicercli.Item]{Value: items}}}
+	for _, id := range []string{"S1", "S2", "missing"} {
+		if _, err := store.Create(runrec.Record{ID: id, Item: id, Project: p.Name, State: runrec.StatePaused}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, method := range []string{"snapshot", "status"} {
+		var rows []source.EngineRun
+		if method == "snapshot" {
+			rows = d.snapshotOf(context.Background(), p).EngineRuns
+		} else {
+			var out StatusResult
+			json.Unmarshal(request(t, d, "status", `{"project":"p"}`), &out)
+			rows = out.Projects[0].EngineRuns
+		}
+		got := map[string]string{}
+		for _, r := range rows {
+			b, _ := json.Marshal(r)
+			var fields map[string]json.RawMessage
+			json.Unmarshal(b, &fields)
+			got[r.Item] = string(fields["release_target"]) + "/" + string(fields["planned_wave"])
+		}
+		want := map[string]string{"S1": `"v1.2"/2`, "S2": `"v1.1"/`, "missing": "/"}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: %v, want %v", method, got, want)
+		}
+	}
+}
 
 func TestEngineSnapshotMatchesStatus(t *testing.T) {
 	d, store, p := runDaemon(t, nil)
@@ -40,6 +79,39 @@ func TestEngineSnapshotMatchesStatus(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestSnapshotReportsARunListError(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	for _, id := range []string{"bad", "good"} {
+		if _, err := store.Create(runrec.Record{ID: id, Project: p.Name, State: runrec.StateAwaitingApproval}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Healthy records first: no error key.
+	healthy := captureRunErrors(t, func() {
+		raw := request(t, d, "snapshot", `{"project":"p"}`)
+		if strings.Contains(string(raw), `"engine_runs_error"`) {
+			t.Errorf("healthy snapshot carries engine_runs_error: %s", raw)
+		}
+		settleCache(t, d, p)
+	})
+	if healthy != "" {
+		t.Errorf("healthy snapshot wrote to stderr: %q", healthy)
+	}
+	if err := os.WriteFile(filepath.Join(store.RunDir("bad"), "run.json"), []byte("broken"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	captureRunErrors(t, func() {
+		raw := request(t, d, "snapshot", `{"project":"p"}`)
+		if !strings.Contains(string(raw), `"engine_runs_error":"`) || !strings.Contains(string(raw), "run record") {
+			t.Errorf("snapshot lacks the list error: %s", raw)
+		}
+		if !strings.Contains(string(raw), `"id":"good"`) {
+			t.Errorf("snapshot lost the healthy run: %s", raw)
+		}
+		settleCache(t, d, p)
+	})
 }
 
 func TestEngineSnapshotAndStatusShowEachDenialsCommand(t *testing.T) {
@@ -129,6 +201,82 @@ func TestStatusCountsHeldItems(t *testing.T) {
 	b, _ := json.Marshal(ps)
 	if !strings.Contains(string(b), `"needs_you":1`) {
 		t.Fatalf("held item absent from needs_you: %s", b)
+	}
+}
+
+// statusSpecEntry is a spec cache entry made against the spec the fake slicer
+// shows for every item (S340).
+func statusSpecEntry(t *testing.T, e specEntry) specEntry {
+	t.Helper()
+	fp, err := engine.SpecFingerprint([]byte(`{"title":"Title","slice":{"sections":[{"heading":"Git","body":"One commit: \"S1: test\"."}]}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e.fingerprint == "" {
+		e.fingerprint = fp
+	}
+	return e
+}
+
+func statusOf(t *testing.T, d *Daemon) ProjectStatus {
+	t.Helper()
+	var out StatusResult
+	if err := json.Unmarshal(request(t, d, "status", `{"project":"p"}`), &out); err != nil {
+		t.Fatal(err)
+	}
+	return out.Projects[0]
+}
+
+// Open spec questions are needs-you, listed by item (S340, adj 475).
+func TestStatusCountsOpenSpecQuestions(t *testing.T) {
+	d, _, p := runDaemon(t, nil)
+	before := statusOf(t, d).NeedsYou
+	two := []engine.SpecQuestion{{Key: "a.b", Text: "one?"}, {Key: "c.d", Text: "two?"}}
+	d.runs.mu.Lock()
+	d.runs.specs[specKey(p.Name, "S1")] = statusSpecEntry(t, specEntry{questions: two})
+	d.runs.specs[specKey(p.Name, "S2")] = statusSpecEntry(t, specEntry{ready: true})
+	d.runs.specs[specKey(p.Name, "S3")] = statusSpecEntry(t, specEntry{fingerprint: "an older spec", questions: two})
+	d.runs.specs[specKey(p.Name, "S4")] = statusSpecEntry(t, specEntry{})
+	d.runs.specs[specKey("other", "S5")] = statusSpecEntry(t, specEntry{questions: two})
+	d.runs.mu.Unlock()
+	got := statusOf(t, d)
+	if got.NeedsYou != before+2 {
+		t.Fatalf("needs_you=%d, want %d", got.NeedsYou, before+2)
+	}
+	want := []SpecQuestions{{Item: "S1", Keys: []string{"a.b", "c.d"}, List: "ork wave start p S1 --questions"}}
+	if !reflect.DeepEqual(got.SpecQuestions, want) {
+		t.Fatalf("spec_questions=%+v, want %+v", got.SpecQuestions, want)
+	}
+	if b := request(t, d, "status", `{"project":"p"}`); !strings.Contains(string(b), `"spec_questions":[{"item":"S1","keys":["a.b","c.d"],"list":"ork wave start p S1 --questions"}]`) {
+		t.Fatalf("status JSON lacks spec_questions: %s", b)
+	}
+}
+
+// A question with no key is addressed by its place, as ork wave start does.
+func TestStatusSpecQuestionsNumberKeylessQuestions(t *testing.T) {
+	d, _, p := runDaemon(t, nil)
+	d.runs.mu.Lock()
+	d.runs.specs[specKey(p.Name, "S1")] = statusSpecEntry(t, specEntry{questions: []engine.SpecQuestion{{Text: "one?"}, {Key: "c.d", Text: "two?"}}})
+	d.runs.mu.Unlock()
+	got := statusOf(t, d).SpecQuestions
+	if len(got) != 1 || !reflect.DeepEqual(got[0].Keys, []string{"#1", "c.d"}) {
+		t.Fatalf("spec_questions=%+v, want keys #1 and c.d", got)
+	}
+}
+
+// An item held on an open adj record counts through that record (S340).
+func TestStatusSpecQuestionsWaitingOnAdjAreNotCounted(t *testing.T) {
+	d, _, p := runDaemon(t, nil)
+	before := statusOf(t, d).NeedsYou
+	d.runs.mu.Lock()
+	d.runs.specs[specKey(p.Name, "S1")] = statusSpecEntry(t, specEntry{waitsOn: []int{7}, questions: []engine.SpecQuestion{{Key: "a.b", Text: "one?"}}})
+	// The control: an item that waits on nothing is counted, so the test cannot
+	// pass for want of the field.
+	d.runs.specs[specKey(p.Name, "S2")] = statusSpecEntry(t, specEntry{questions: []engine.SpecQuestion{{Key: "e.f", Text: "two?"}}})
+	d.runs.mu.Unlock()
+	got := statusOf(t, d)
+	if got.NeedsYou != before+1 || len(got.SpecQuestions) != 1 || got.SpecQuestions[0].Item != "S2" {
+		t.Fatalf("needs_you=%d (was %d), spec_questions=%+v; want only S2: an item that waits on adj is not counted twice", got.NeedsYou, before, got.SpecQuestions)
 	}
 }
 

@@ -6,6 +6,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -18,6 +21,176 @@ import (
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
+
+const applyOutput = `{"dry_run":true,"changed":true,"steps":[{"op":"add","id":"r25","changed":true}],"rows":[{"id":"r25","agent":"Acme"},{"id":"r21","agent":"Grok"}],"rules":[],"extra":"preserved"}`
+const applyWarning = `r25: agent "Acme" has no ork adapter: a plan skips this row`
+
+func applyRequest(t *testing.T, d *Daemon, set string, dry bool) (json.RawMessage, []string) {
+	t.Helper()
+	var got struct {
+		Slicer   json.RawMessage `json:"slicer"`
+		Warnings []string        `json:"warnings"`
+	}
+	raw := fmt.Sprintf(`{"project":"p","set":%s,"dry_run":%t}`, set, dry)
+	if err := json.Unmarshal(request(t, d, "matrix.apply", raw), &got); err != nil {
+		t.Fatal(err)
+	}
+	return got.Slicer, got.Warnings
+}
+
+func TestMatrixApplyPassesTheSetAndReturnsSlicersResult(t *testing.T) {
+	d, store, p := runDaemon(t, nil, editRoute(applyOutput))
+	bin := filepath.Join(t.TempDir(), "capture")
+	script := fmt.Sprintf("#!/bin/sh\ncat > \"$0.stdin\"\nexec %q \"$@\"\n", lastFake.Bin("slicer"))
+	if err := os.WriteFile(bin, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.deps.Slicer.Bin = bin
+	set := `{ "expect": "abc", "ops": [] }`
+	got, _ := applyRequest(t, d, set, false)
+	if string(got) != applyOutput {
+		t.Fatalf("slicer %s; want %s", got, applyOutput)
+	}
+	input, err := os.ReadFile(bin + ".stdin")
+	if err != nil || string(input) != set {
+		t.Fatalf("stdin %q, %v", input, err)
+	}
+	calls := lastFake.CallsTo("slicer")
+	want := []string{"relay-roles", "apply", "--stdin", "--render", "--json", "--root", p.Path}
+	if len(calls) != 1 || !reflect.DeepEqual(calls[0].Args, want) {
+		t.Fatalf("calls %+v", calls)
+	}
+	if runs, err := store.List(); err != nil || len(runs) != 0 {
+		t.Fatalf("run records %v, %v", runs, err)
+	}
+}
+
+func TestMatrixApplyDryRunWritesNothingAndStillWarns(t *testing.T) {
+	d := readDaemon(t, editRoute(applyOutput))
+	_, warnings := applyRequest(t, d, `{"ops":[]}`, true)
+	if !reflect.DeepEqual(warnings, []string{applyWarning}) {
+		t.Fatalf("warnings %v", warnings)
+	}
+	calls := lastFake.CallsTo("slicer")
+	want := []string{"relay-roles", "apply", "--stdin", "--dry-run", "--json", "--root", waveRoot}
+	if len(calls) != 1 || !reflect.DeepEqual(calls[0].Args, want) {
+		t.Fatalf("dry-run calls %+v", calls)
+	}
+}
+
+func TestMatrixApplyWarnsOnlyForAddedOrChangedRows(t *testing.T) {
+	for _, tc := range []struct {
+		op      string
+		changed bool
+		agent   string
+		warn    bool
+	}{
+		{"add", true, "Acme", true}, {"set", true, "Acme", true},
+		{"set", false, "Acme", false}, {"move", true, "Acme", false},
+		{"remove", true, "Acme", false}, {"add", true, "CoDeX", false},
+	} {
+		t.Run(fmt.Sprintf("%s/%t/%s", tc.op, tc.changed, tc.agent), func(t *testing.T) {
+			output := fmt.Sprintf(`{"steps":[{"op":%q,"id":"r25","changed":%t}],"rows":[{"id":"r25","agent":%q},{"id":"r21","agent":"Other"}]}`, tc.op, tc.changed, tc.agent)
+			d := readDaemon(t, editRoute(output))
+			_, got := applyRequest(t, d, `{"ops":[]}`, false)
+			want := []string{}
+			if tc.warn {
+				want = append(want, applyWarning)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("warnings %v; want %v", got, want)
+			}
+		})
+	}
+}
+
+func TestMatrixApplyPassesSlicersRefusalThrough(t *testing.T) {
+	for _, code := range []string{"stale_revision", "unknown_role_row", "bad_role_field"} {
+		t.Run(code, func(t *testing.T) {
+			d, store, _ := runDaemon(t, nil, clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "apply"}, Prefix: true, Exit: 2, Stdout: fmt.Sprintf(`{"error":{"code":%q,"message":"exact slicer refusal"}}`, code)})
+			_, err := d.handle(context.Background(), "matrix.apply", json.RawMessage(`{"project":"p","set":{"ops":[]}}`))
+			if e := ipc.ErrorOf(err); e == nil || e.Code != code || e.Message != "exact slicer refusal" {
+				t.Fatalf("error %+v", e)
+			}
+			if runs, err := store.List(); err != nil || len(runs) != 0 {
+				t.Fatalf("runs %v, %v", runs, err)
+			}
+		})
+	}
+}
+
+func TestMatrixApplyOnAnOldSlicer(t *testing.T) {
+	d := readDaemon(t, clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "apply"}, Prefix: true, Exit: 2, Stderr: "argument command: invalid choice: 'apply' (choose from 'show', 'add')"})
+	_, err := d.handle(context.Background(), "matrix.apply", json.RawMessage(`{"project":"p","set":{"ops":[]}}`))
+	e := ipc.ErrorOf(err)
+	if e == nil || e.Code != "slicer_too_old" || e.Message != "slicer relay-roles apply is not available in this slicer; upgrade slicer (ork doctor --upgrade)" {
+		t.Fatalf("error %+v", e)
+	}
+}
+
+func TestMatrixApplyPassesAReplaceUnchanged(t *testing.T) {
+	d := readDaemon(t, editRoute(applyOutput))
+	bin := filepath.Join(t.TempDir(), "capture")
+	script := fmt.Sprintf("#!/bin/sh\ncat > \"$0.stdin\"\nexec %q \"$@\"\n", lastFake.Bin("slicer"))
+	if err := os.WriteFile(bin, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.deps.Slicer.Bin = bin
+	set := `{ "expect":"abc", "replace": { "rows": [], "rules": [] } }`
+	_, warnings := applyRequest(t, d, set, false)
+	input, err := os.ReadFile(bin + ".stdin")
+	if err != nil || string(input) != set {
+		t.Fatalf("replace stdin %q, %v", input, err)
+	}
+	if !reflect.DeepEqual(warnings, []string{applyWarning}) {
+		t.Fatalf("warnings %v", warnings)
+	}
+}
+
+func TestMatrixApplyReplaceOnASlicerWithoutReplace(t *testing.T) {
+	d := readDaemon(t, clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "apply"}, Prefix: true, Exit: 2, Stdout: `{"error":{"code":"usage","message":"unknown key: replace"}}`})
+	_, err := d.handle(context.Background(), "matrix.apply", json.RawMessage(`{"project":"p","set":{"replace":{"rows":[],"rules":[]}}}`))
+	if e := ipc.ErrorOf(err); e == nil || e.Code != "usage" || e.Message != "unknown key: replace" {
+		t.Fatalf("error %+v", e)
+	}
+}
+
+func TestMatrixApplyRefusesBadRequests(t *testing.T) {
+	for _, tc := range []struct{ raw, code string }{
+		{`{"set":{"ops":[]}}`, CodeBadParams},
+		{`{"project":"missing","set":{"ops":[]}}`, CodeNotFound},
+		{`{"project":"p"}`, CodeBadParams},
+		{`{"project":"p","set":null}`, CodeBadParams},
+		{`{"project":"p","set":[]}`, CodeBadParams},
+		{`{"project":"p","set":"x"}`, CodeBadParams},
+		{`{"project":"p","set":{}}`, CodeBadParams},
+		{`{"project":"p","set":{"ops":[],"replace":{}}}`, CodeBadParams},
+	} {
+		t.Run(tc.raw, func(t *testing.T) {
+			d := readDaemon(t, editRoute(applyOutput))
+			_, err := d.handle(context.Background(), "matrix.apply", json.RawMessage(tc.raw))
+			if e := ipc.ErrorOf(err); e == nil || e.Code != tc.code {
+				t.Fatalf("error %+v; want %s", e, tc.code)
+			}
+			if calls := lastFake.CallsTo("slicer"); len(calls) != 0 {
+				t.Fatalf("bad request called slicer: %+v", calls)
+			}
+		})
+	}
+}
+
+func TestMatrixApplyOverTheSocket(t *testing.T) {
+	e := newEnv(t)
+	e.writeRegistry(t, 0, registry.Project{Name: "p", Path: waveRoot})
+	fake := clitest.Install(t, editRoute(applyOutput))
+	e.deps = &engine.Deps{Slicer: slicercli.Client{Bin: fake.Bin("slicer")}}
+	e.start(t)
+	c := e.dial(t)
+	got, err := c.MatrixApply(context.Background(), MatrixApplyParams{Project: "p", Set: json.RawMessage(`{"ops":[]}`)})
+	if err != nil || string(got.Slicer) != applyOutput || !reflect.DeepEqual(got.Warnings, []string{applyWarning}) {
+		t.Fatalf("socket result %+v, %v", got, err)
+	}
+}
 
 func TestLocalMatrixRowsKeepTheirVendorIdentity(t *testing.T) {
 	for _, vendor := range []string{"claude-local", "codex-local", "grok-local"} {
@@ -37,7 +210,7 @@ func TestLocalMatrixUsePrintsTheLauncherName(t *testing.T) {
 	for _, vendor := range []string{"claude-local", "codex-local", "grok-local"} {
 		t.Run(vendor, func(t *testing.T) {
 			localLaunchers(t)
-			use := matrixUse(slicercli.Row{Role: engine.RoleReviewer, Agent: vendor}, "", nil, false)
+			use := matrixUse(slicercli.Row{Role: engine.RoleReviewer, Agent: vendor}, nil, nil, nil)
 			lines := FormatMatrix(&RolesMatrixResult{Rows: []MatrixRow{{ID: "r33", Role: engine.RoleReviewer, Use: use}}})
 			if !strings.Contains(strings.Join(lines, "\n"), "used as "+vendor) {
 				t.Fatalf("matrix text: %v", lines)
@@ -77,6 +250,28 @@ func TestLocalMissingLauncherNotesAreStableAcrossPlans(t *testing.T) {
 }
 
 const matrixText = "# Relay roles\n\n| ID | Role | Agent |\n| --- | --- | --- |\n| r1 | Implementer | Claude Code |\n"
+
+func TestMatrixLabelsOnlyReviewerRowsAsSpecCheckRows(t *testing.T) {
+	for _, role := range []string{engine.RoleImplementer, engine.RoleReviewer} {
+		t.Run(role, func(t *testing.T) {
+			got := matrixUse(slicercli.Row{ID: "r16", Role: role, Agent: "Claude Code"}, nil, []string{"r16"}, nil)
+			want := "used as claude"
+			if role == engine.RoleReviewer {
+				want = "Spec check row, " + want
+			}
+			if got != want {
+				t.Fatalf("matrix use %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestMatrixLabelsARowInBothListsAsTheSpecCheckRow(t *testing.T) {
+	got := matrixUse(slicercli.Row{ID: "r16", Role: engine.RoleReviewer, Agent: "Claude Code"}, []string{"r16"}, []string{"r16"}, nil)
+	if got != "Spec check row, used as claude" {
+		t.Fatalf("matrix use %q", got)
+	}
+}
 
 // matrixNote is the note of row r2 in matrixShow; the other rows have none.
 const matrixNote = "second opinion"
@@ -126,6 +321,43 @@ func matrixRoute(stdout string) clitest.Route {
 	return clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "show", "--json", "--root", waveRoot}, Stdout: stdout}
 }
 
+func TestMatrixUseLabelsAGateRow(t *testing.T) {
+	if got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "Claude Code"}, nil, nil, nil); got != "used as claude" {
+		t.Fatalf("claude gate: %q, want %q", got, "used as claude")
+	}
+	if got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "Acme Agent"}, nil, nil, nil); got != "skipped: no adapter for Acme Agent" {
+		t.Fatalf("acme gate: %q, want %q", got, "skipped: no adapter for Acme Agent")
+	}
+}
+
+func TestMatrixUseLabelsTheFixRoundGateRow(t *testing.T) {
+	m := &slicercli.Matrix{
+		Rows: []slicercli.Row{
+			{ID: "r38", Role: engine.RoleGate, Agent: "Claude Code"},
+			{ID: "r51", Role: engine.RoleGate, Agent: "Claude Code"},
+			{ID: "r51", Role: engine.RoleReviewer, Agent: "Claude Code"},
+		},
+		Rules: []slicercli.Rule{{ID: "u1", Text: gateFixRule}},
+	}
+	rows, _ := matrixRows(registry.Project{}, m)
+	for i, want := range []string{"used as claude", "Fix-round gate row, used as claude", "used as claude"} {
+		if rows[i].Use != want {
+			t.Errorf("%s %s use %q, want %q", rows[i].ID, rows[i].Role, rows[i].Use, want)
+		}
+	}
+	if got := matrixUse(m.Rows[1], nil, nil, []string{"r51"}); got != "Fix-round gate row, used as claude" {
+		t.Errorf("matrixUse of r51 = %q", got)
+	}
+}
+
+func TestMatrixUseNamesAMissingGateLauncher(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "claude-local"}, nil, nil, nil)
+	if got != "skipped: launcher claude-local is not on PATH" {
+		t.Fatalf("got %q, want the missing launcher reason", got)
+	}
+}
+
 func TestRolesMatrixMarksEachRow(t *testing.T) {
 	d := readDaemon(t, matrixRoute(matrixShow(t)))
 	var got RolesMatrixResult
@@ -144,7 +376,7 @@ func TestRolesMatrixMarksEachRow(t *testing.T) {
 		shownRow("r5", "reviewer", "Claude Code", "used as claude"),
 		shownRow("r14", "reviewer", "Claude Code", "UI pass row, used as claude"),
 		shownRow("r16", "reviewer", "codex", "Spec check row, used as codex"),
-		shownRow("r6", "gate", "Claude Code", "not used: the gate runs the reviewer's lineup"),
+		shownRow("r6", "gate", "Claude Code", "used as claude"),
 		shownRow("r7", "architect", "Codex", "used as codex"),
 		shownRow("r10", "orchestrator", "Claude Code", "not run by ork"),
 	}
@@ -282,7 +514,7 @@ func TestFormatMatrixPrintsSlicersTextThenTheOrkSection(t *testing.T) {
 		Markdown: "# Relay roles\n\nrow text\n",
 		Rows: []MatrixRow{
 			{ID: "r1", Role: "implementer", Agent: "Claude Code", Use: "used as claude"},
-			{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "not used: the gate runs the reviewer's lineup"},
+			{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "used as claude"},
 		},
 	})
 	want := []string{
@@ -292,7 +524,7 @@ func TestFormatMatrixPrintsSlicersTextThenTheOrkSection(t *testing.T) {
 		"",
 		"## ork",
 		"- r1 implementer: used as claude",
-		"- r6 gate: not used: the gate runs the reviewer's lineup",
+		"- r6 gate: used as claude",
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("lines\n got %q\nwant %q", got, want)
@@ -327,6 +559,20 @@ func TestFormatMatrixOrkFirstPutsTheOrkSectionAboveSlicersText(t *testing.T) {
 
 // Every row that the project's setting names, and the row of the rule, is a
 // spec check row; a row nothing names is not.
+func TestMatrixLabelsLocalCheckRows(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
+	body := `{"rows":[{"id":"r35","role":"reviewer","agent":"claude-local"},{"id":"r36","role":"reviewer","agent":"claude-local"}],"rules":[{"id":"u12","text":"` + localCheckRule + `"}]}`
+	d := readDaemon(t, matrixRoute(body))
+	var got RolesMatrixResult
+	if err := json.Unmarshal(request(t, d, "roles.matrix", `{"project":"p"}`), &got); err != nil {
+		t.Fatal(err)
+	}
+	want := []MatrixRow{{ID: "r35", Role: "reviewer", Agent: "claude-local", Use: "Spec check row, used as claude-local"}, {ID: "r36", Role: "reviewer", Agent: "claude-local", Use: "UI pass row, used as claude-local"}}
+	if !reflect.DeepEqual(got.Rows, want) {
+		t.Errorf("rows %+v, want %+v", got.Rows, want)
+	}
+}
+
 func TestMatrixLabelsEverySpecCheckRow(t *testing.T) {
 	row := func(id, role, agent string) map[string]any {
 		return map[string]any{"id": id, "role": role, "agent": agent, "vendor": "V", "model": "m", "reasoning": "high", "note": ""}

@@ -1,0 +1,39 @@
+{
+  "id": "S914",
+  "title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S839, project ork, item S839:\n\nin the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files\n\nEvidence: S839 Implement step 3 binds row field names to .scratch/relay-snapshot.py and .scratch/relay-page2.html"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/ignoredpaths.go` (new)\n- `internal/engine/ignoredpaths_test.go` (new)\n- `internal/engine/speccheck.go:447-525` (the per-slice findings loop and the advisory sections in `runSpecCheckOnce`)\n- `internal/engine/specfilechanges.go:71-99` (`filesChangedAfterSpec`, the pattern for a git call through `clirun.Run`)\n- `internal/engine/abspathcmds.go:52-71` (`absPathCommandsSection`, the pattern for the section)\n- `internal/engine/specfilechanges_test.go:86-132` (`filesChangedSpecCheckBrief`, the pattern for the brief test)\n- `docs/design.md:2701-2706` (after the S889 paragraph)\n- `landed-changed/S914.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSpecPathCandidates` (`internal/engine/ignoredpaths_test.go`, new): pure function `specPathCandidates(raw string) []string` over a slice JSON built with `sectionsSliceJSON`. It returns the relative path words of the Files, Implement, Failing tests and Check bodies, sorted, without repeats. Cases:\n  - Implement `` 1. Bind the field names to `.scratch/relay-snapshot.py` and .scratch/relay-page2.html. `` gives both paths (inside backticks or not; trailing `.`, `,`, `)` and `:N-M` anchors stripped).\n  - Files line `` `internal/x.go:10-20` `` gives `internal/x.go`.\n  - a word with no `/`, an absolute path, a URL (`https://x/y`), a flag (`-run`) and a path with `..` give nothing.\n- `TestIgnoredPathFindings` (`internal/engine/ignoredpaths_test.go`, new): pure function `ignoredPathFindings(candidates []string, ignored map[string]bool) []string` gives one `` - `PATH` is ignored by git, so a slice worktree does not have it. `` line per ignored candidate, in candidate order; nil when none is ignored.\n- `TestSpecCheckBriefListsIgnoredPaths` (`internal/engine/ignoredpaths_test.go`, new): a spec-check run whose S10 Implement cites `.scratch/relay-snapshot.py`, with a git route for `-C P check-ignore --` (Prefix) that prints `.scratch/relay-snapshot.py`, has a `## Paths a slice worktree lacks` section with a `- S10: ` line naming that path and the word advisory; the check-ignore call ends with `--` and the candidate paths. Subtests: the route exits 1 with no output (nothing ignored) gives no section; the route exits 128 gives no section and the spec check still runs."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests under Failing tests first and see them fail (compile error until step 2, then no section). Build the brief test on `filesChangedSpecCheckBrief` (`internal/engine/specfilechanges_test.go:77`) with a `check-ignore` route.\n\n2. Add `internal/engine/ignoredpaths.go` (SPDX header first):\n   - `specPathCandidates(raw string) []string`: for the bodies of Files, Implement, Failing tests and Check from `sliceChecklistSections(raw)`, split on whitespace; trim each word of backticks, quotes, `(`, `)`, `,`, `;`, and a trailing `.` or `:`; strip a line anchor with `lineAnchor`; keep it when it holds `/`, does not start with `-` or `/`, has no `://`, and `filepath.Clean` of it neither is `..` nor starts with `../`. Sorted, no repeats.\n   - `ignoredPathFindings(candidates []string, ignored map[string]bool) []string` as the test says.\n   - `gitIgnoredPaths(ctx context.Context, d Deps, root string, paths []string) map[string]bool`: one `clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: append([]string{\"-C\", root, \"check-ignore\", \"--\"}, paths...), Timeout: 30 * time.Second})`. Exit 0: each stdout line is an ignored path. A `*clirun.ExitError` with exit code 1: an empty map (git found none ignored). Any other error: nil. No paths: nil without a call.\n   - `ignoredPathsSection(findings map[string][]string) *BriefSection`, the shape of `absPathCommandsSection` (`internal/engine/abspathcmds.go:51`), title `Paths a slice worktree lacks`, ending with: \"git ignores these paths, so the slice's worktree, made by git worktree add, does not hold them, and no role can read them there. For each line above that a step relies on, write a Finding: line after the slice's Ready: put the facts the step needs in the slice text, or name a tracked file. This list is advisory.\" Comment it with S914.\n\n3. In `internal/engine/speccheck.go`: add `ignoredLines := map[string][]string{}` beside `changedLines` (about line 386); in the loop (about line 411) set `ignoredLines[id] = ignoredPathFindings(c, gitIgnoredPaths(ctx, d, root, c))` with `c := specPathCandidates(string(raw))`; append `ignoredPathsSection(ignoredLines)` after the `filesChangedSection` block (about line 449-451).\n\n4. `docs/design.md`: after the S889 paragraph that ends \"which ones the spec expects to be runnable.\" (about line 2658), add a paragraph starting `(S914, *proposed*):` saying the spec check brief lists under `## Paths a slice worktree lacks` each relative path in a slice's Files, Implement, Failing tests or Check text that `git check-ignore` reports as ignored in the project checkout (for example a `.scratch/` file), since a slice worktree does not carry ignored files; the list is advisory and a failed git call omits it.\n\n5. Run `go test ./internal/engine -run \"SpecPathCandidates|IgnoredPath\"`, then the full checks.\n\n6. Write the changelog entry: `slicer changelog add S914 --text 'The spec check brief lists paths a slice cites that git ignores, such as .scratch files, since a slice worktree does not have them.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a spec check brief names, per slice, each relative path in the slice text that git ignores in the project checkout, in an advisory section; when git ignores none of them, or the git call fails, there is no section and the spec check runs as before.\n\n- `go test -run TestSpecPathCandidates ./internal/engine`\n- `go test -run TestIgnoredPathFindings ./internal/engine`\n- `go test -run TestSpecCheckBriefListsIgnoredPaths ./internal/engine`\n- `go test -run \"TestSpecCheckBrief|TestFilesChanged\" ./internal/engine`\n- `rg -n \"S914\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

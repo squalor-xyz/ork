@@ -1,0 +1,39 @@
+{
+  "id": "S871",
+  "title": "do not treat a dotted filename in a spec as an adj key",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S669, project ork, item S669:\n\ndo not treat a dotted filename in a spec as an adj key\n\nEvidence: S669 Cited decisions lists zed.txt: not found; the slice uses zed.txt as the ls fixture name in the pipeline tests, not as a decision key."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

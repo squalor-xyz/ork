@@ -1,0 +1,39 @@
+{
+  "id": "S711",
+  "title": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261130-005643-8d40d0dc, project ork, item S695:\n\nAllow cp from the worktree into the role temp dir, as the brief's probe recipe says\n\nEvidence: the brief says \"You may copy a file from the worktree into your temp directory with cp\", but the cp was denied with no approval surface"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

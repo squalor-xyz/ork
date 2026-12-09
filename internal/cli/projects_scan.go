@@ -110,7 +110,7 @@ func (a *App) projectsScan(ctx context.Context, o *output, dir string, yes, name
 			case r.Blocked():
 				skipped = append(skipped, scanSkipped{r.Name, r.Path, r.Reason})
 			default:
-				skipped = append(skipped, scanSkipped{r.Name, r.Path, "plain git repo; add it with ork projects add PATH"})
+				skipped = append(skipped, scanSkipped{r.Name, r.Path, "plain git repo; add it with `ork projects add PATH`"})
 			}
 		}
 		if !o.json {
@@ -135,7 +135,7 @@ func (a *App) projectsScan(ctx context.Context, o *output, dir string, yes, name
 			}
 			tw.Flush()
 			if plainGit {
-				fmt.Fprintln(o.stdout, "  [ ] plain git repos are not added; use ork projects add PATH")
+				fmt.Fprintln(o.stdout, "  [ ] plain git repos are not added; use `ork projects add PATH`")
 			}
 			if found.Stopped {
 				fmt.Fprintln(o.stdout, stoppedLine(found))

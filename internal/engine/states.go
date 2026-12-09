@@ -9,12 +9,16 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	pathpkg "path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -24,9 +28,10 @@ import (
 // show as untracked files in the main checkout.
 const excludeLine = ".worktrees/"
 
-// setup creates the worktree and the ledger run. A failure here stops the
-// slice: nothing was started that a retry could take over. Once both exist, it
-// verifies the check command where the round check will run (S295,
+// setup creates the worktree and the ledger run. A tracking-commit failure
+// pauses at setup before the worktree exists; a retry runs setup again.
+// Exclude and worktree failures stop the slice. Once worktree and ledger both
+// exist, it verifies the check command where the round check will run (S295,
 // *proposed*); a command that cannot run pauses the run before round 1, at
 // implement, so that a retry does not begin the ledger run again.
 func (e *Engine) setup(ctx context.Context) error {
@@ -34,8 +39,24 @@ func (e *Engine) setup(ctx context.Context) error {
 	if err := e.ensureExclude(ctx); err != nil {
 		return e.stop(ctx, "setup: "+err.Error())
 	}
+	_, statErr := os.Stat(rec.Worktree)
+	reused := statErr == nil
+	if errors.Is(statErr, os.ErrNotExist) {
+		reason, err := e.launchTracking(ctx, rec.Item)
+		if err != nil {
+			return err
+		}
+		if reason != "" {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateSetup, Reason: reason})
+		}
+	}
 	if err := e.ensureWorktree(ctx, rec); err != nil {
 		return e.stop(ctx, "setup: git worktree add: "+err.Error())
+	}
+	if reused {
+		if reason := e.ffReusedWorktree(ctx, rec); reason != "" {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateSetup, Reason: reason})
+		}
 	}
 	e.beginRelay(ctx, rec)
 	if reason := e.checkCannotRun(ctx, rec); reason != "" {
@@ -43,6 +64,69 @@ func (e *Engine) setup(ctx context.Context) error {
 	}
 	e.checkVerified = true
 	return e.run.Update(func(r *runrec.Record) { r.State = runrec.StateImplement })
+}
+
+// ffReusedWorktree brings a checkout left by an earlier run up to the base
+// before roles read its spec (S1021). Like retry --merge-main (adj 738), it
+// fast-forwards only and leaves a refusal for the owner to resolve (adj 739).
+// When uncommitted changes block it, the pause suggests a stash or a restore,
+// never a commit, since a commit on the branch stops the fast-forward (S1361).
+func (e *Engine) ffReusedWorktree(ctx context.Context, rec runrec.Record) string {
+	out, err := e.gitRead(ctx, e.proj.Path, "symbolic-ref", "--short", "HEAD")
+	base := strings.TrimSpace(out)
+	if err != nil || base == "" {
+		return ""
+	}
+	has, err := e.isAncestor(ctx, rec.Worktree, base, "HEAD")
+	if err != nil || has {
+		return ""
+	}
+	if _, err := e.gitWrite(ctx, rec.Worktree, "merge", "--ff-only", base); err != nil {
+		text := err.Error()
+		var exit *clirun.ExitError
+		if errors.As(err, &exit) && strings.TrimSpace(string(exit.Result.Stderr)) != "" {
+			text = string(exit.Result.Stderr)
+		}
+		if paths := e.blockingLocalChanges(ctx, rec.Worktree, base); len(paths) > 0 {
+			quoted := make([]string, len(paths))
+			for i, p := range paths {
+				quoted[i] = ShellWord(p)
+			}
+			return oneLine(fmt.Sprintf("setup: the worktree %s is reused from an earlier run and holds uncommitted changes to %s that %s's newest commits also change, so git merge --ff-only %s refused; stash them (git -C %s stash push -- %s) or discard them (git -C %s restore -- %s); a commit on branch %s would stop it fast-forwarding, then ork retry %s", rec.Worktree, strings.Join(paths, ", "), base, base, ShellWord(rec.Worktree), strings.Join(quoted, " "), ShellWord(rec.Worktree), strings.Join(quoted, " "), rec.Branch, rec.ID))
+		}
+		return oneLine(fmt.Sprintf("setup: the worktree %s is reused from an earlier run and its branch %s lacks %s's newest commits; git merge --ff-only %s refused: %s; merge %s into %s by hand, or remove the worktree and the branch, then ork retry %s", rec.Worktree, rec.Branch, base, base, text, base, rec.Branch, rec.ID))
+	}
+	return ""
+}
+
+// blockingLocalChanges lists the paths with uncommitted changes in the
+// worktree dir that base's commits also change, sorted and each once (S1239).
+// The three-dot diff lists only what base changed since the merge base, so a
+// file only the branch changed is not named. Any git read error returns nil,
+// so the caller keeps its plain reason.
+func (e *Engine) blockingLocalChanges(ctx context.Context, dir, base string) []string {
+	local, err := e.gitRead(ctx, dir, "diff", "--name-only", "HEAD")
+	if err != nil {
+		return nil
+	}
+	moved, err := e.gitRead(ctx, dir, "diff", "--name-only", "HEAD..."+base)
+	if err != nil {
+		return nil
+	}
+	inBase := map[string]bool{}
+	for _, p := range strings.Split(moved, "\n") {
+		if p = strings.TrimSpace(p); p != "" {
+			inBase[p] = true
+		}
+	}
+	var paths []string
+	for _, p := range strings.Split(local, "\n") {
+		if p = strings.TrimSpace(p); p != "" && inBase[p] && !slices.Contains(paths, p) {
+			paths = append(paths, p)
+		}
+	}
+	slices.Sort(paths)
+	return paths
 }
 
 // checkCannotRun is the static check (VerifyCheck) of the commands the run
@@ -139,12 +223,21 @@ func appendFile(path, s string) error {
 // feedbackSection reads the file a fix round must act on.
 func (e *Engine) feedbackSection(fb *runrec.Feedback) BriefSection {
 	body := "(the file is gone)"
-	if b, err := os.ReadFile(filepath.Join(e.run.Dir(), fb.File)); err == nil {
+	if b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), fb.File)); err == nil {
 		body = string(b)
+		if fb.Kind != "checks" {
+			// A role's tool feedback is advisory and is not sent back (relay v12).
+			body, _ = splitToolFeedback("", body)
+		}
 	}
 	switch fb.Kind {
 	case "checks":
-		return BriefSection{Title: "Checks failed", Body: "The project checks are red. Fix the failures below. No review was spent on this diff.\n\n" + checkFailureBody(body, e.checkCommandFor(fb.File), e.checkAttempts(fb.File))}
+		notice := ""
+		if repeatedReplay(e.run.Snapshot(), fb.File) {
+			// S655, adj 718 (checks.replay-output, flag-in-brief).
+			notice = "Possible replay: this output is byte-identical to the previous round's, and ork ran the check again once before sending this round and got it again. It may be a replayed result and not a failure of your change. Run the failing test yourself and say in your report what you saw.\n\n"
+		}
+		return BriefSection{Title: "Checks failed", Body: notice + "The project checks are red. Fix the failures below. No review was spent on this diff.\n\n" + checkFailureBody(body, e.checkCommandFor(fb.File), e.checkAttempts(fb.File))}
 	case "findings":
 		if strings.HasPrefix(fb.File, "findings-") {
 			return BriefSection{Title: "Review findings", Body: "The reports below hold findings: the reviewer's, the UI pass's, or both. Apply only the findings in them; owner and later findings go to the owner, not to you. The UI pass gives suggested design edits for the screens this slice changes. If a finding is wrong, say so in your report with your evidence.\n\n" + body}
@@ -171,7 +264,6 @@ func (e *Engine) roundLimit(rec runrec.Record) int {
 // Missing fingerprints from older run records cannot prove no progress.
 func noProgress(rec runrec.Record) bool {
 	var trees [2]string
-	var logs [2]string
 	for i := len(rec.Roles) - 1; i >= 0; i-- {
 		r := rec.Roles[i]
 		d := rec.Round - r.Round
@@ -179,6 +271,14 @@ func noProgress(rec runrec.Record) bool {
 			trees[d] = r.TreeSHA256
 		}
 	}
+	return trees[0] != "" && trees[0] == trees[1] && sameCheckLog(rec)
+}
+
+// sameCheckLog says the newest round check log (checks-N.log) hashes the same
+// as the previous round's (S655). Both hashes must be present. Replay reruns
+// (checks-replay-N.log), the full check and other rows are not read.
+func sameCheckLog(rec runrec.Record) bool {
+	var logs [2]string
 	for i := len(rec.Checks) - 1; i >= 0; i-- {
 		c := rec.Checks[i]
 		d := rec.Round - c.Round
@@ -186,7 +286,33 @@ func noProgress(rec runrec.Record) bool {
 			logs[d] = c.LogSHA256
 		}
 	}
-	return trees[0] != "" && trees[0] == trees[1] && logs[0] != "" && logs[0] == logs[1]
+	return logs[0] != "" && logs[0] == logs[1]
+}
+
+// replayPrefix names the log of the replay rerun: checks-replay-ROUND.log.
+const replayPrefix = "checks-replay"
+
+// repeatedReplay says the replay rerun that wrote log (checks-replay-N.log)
+// is byte-identical to round N-1's check log (S655, adj 718). The rows say so;
+// the feedback record carries no flag of its own.
+func repeatedReplay(rec runrec.Record, log string) bool {
+	var round int
+	var hash string
+	for _, c := range rec.Checks {
+		if c.Log == log {
+			round, hash = c.Round, c.LogSHA256
+		}
+	}
+	if round < 2 || hash == "" || log != fmt.Sprintf("%s-%d.log", replayPrefix, round) {
+		return false
+	}
+	prev := fmt.Sprintf("checks-%d.log", round-1)
+	for i := len(rec.Checks) - 1; i >= 0; i-- {
+		if c := rec.Checks[i]; c.Log == prev {
+			return c.LogSHA256 == hash
+		}
+	}
+	return false
 }
 
 // bumpRound preserves feedback at a pause, before the next round starts.
@@ -194,7 +320,7 @@ func (e *Engine) bumpRound(ctx context.Context, fb runrec.Feedback, failure ...s
 	rec := e.run.Snapshot()
 	stalled := fb.Kind == "checks" && noProgress(rec)
 	if stalled || rec.Round >= e.roundLimit(rec) {
-		log, _ := os.ReadFile(filepath.Join(e.run.Dir(), fb.File))
+		log, _ := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), fb.File))
 		lines := strings.Split(strings.TrimSpace(string(log)), "\n")
 		last := strings.TrimSpace(lines[len(lines)-1])
 		if len(failure) > 0 {
@@ -235,20 +361,86 @@ func (e *Engine) implement(ctx context.Context) error {
 			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Reason: reason})
 		}
 	}
-	r := round{role: RoleImplementer, n: rec.Round, state: runrec.StateImplement, task: rec.Item + " implementer", resumeFrom: []string{RoleImplementer}}
+	// A split run's lead has the implementer's slot (S61, *proposed*). Its first
+	// round returned the parts list; when that list stands, the parts go on.
+	// A fix round's hand-back (owner decision, adj 385) that is not spent also
+	// goes on with its parts and does not run the lead's round again.
+	if rec.Split && len(rec.Parts) > 0 && (rec.Feedback == nil || pendingHandBack(rec)) {
+		done, err := e.runParts(ctx, pend)
+		if err != nil || !done {
+			return err
+		}
+		return e.endImplement(ctx, rec)
+	}
+	who := "implementer"
+	if rec.Split {
+		who = "lead"
+	}
+	r := round{role: RoleImplementer, lead: rec.Split, n: rec.Round, state: runrec.StateImplement, task: rec.Item + " " + who, resumeFrom: []string{RoleImplementer}}
 	if rec.Feedback == nil {
-		r.sections = []BriefSection{{Title: "Round", Body: "This is the first round. The slice is not started: run `slicer start " + rec.Item + " --render --strict` first."}}
+		status, leftover := e.leftoverChanges(ctx, rec)
+		r.sections = []BriefSection{{Title: "Round", Body: firstRoundBody(rec.Item, status, leftover)}}
 	} else {
-		r.task = fmt.Sprintf("%s implementer fix round %d", rec.Item, rec.Round-1)
+		r.task = fmt.Sprintf("%s %s fix round %d", rec.Item, who, rec.Round-1)
 		r.sections = []BriefSection{
 			{Title: "Round", Body: fmt.Sprintf("This is fix round %d. The slice is already started; do not start it again.", rec.Round-1)},
 			e.feedbackSection(rec.Feedback),
 		}
+		if rec.Split && len(rec.Parts) > 0 {
+			r.sections = append(r.sections, handBackSection(rec.Parts))
+		}
+	}
+	// S1553: name a missing changelog entry before the gate's check (S332) fails it.
+	if s := e.changelogSection(ctx, rec); s != nil {
+		r.sections = append(r.sections, *s)
 	}
 	out, err := e.runRound(ctx, r, pend)
 	if err != nil || !out.ok {
 		return err
 	}
+	if rec.Split && rec.Feedback != nil && len(rec.Parts) > 0 {
+		back, err := parseHandBack(out.text, rec.Parts)
+		if err != nil {
+			return e.pauseError(r, "hand back: "+err.Error())
+		}
+		if len(back) > 0 {
+			if err := e.run.Update(func(rr *runrec.Record) {
+				for i := range rr.Parts {
+					if text, ok := back[rr.Parts[i].ID]; ok {
+						rr.Parts[i].Done, rr.Parts[i].HandBack = false, text
+					}
+				}
+			}); err != nil {
+				return err
+			}
+			done, err := e.runParts(ctx, nil)
+			if err != nil || !done {
+				return err
+			}
+		}
+	}
+	if rec.Split && rec.Feedback == nil {
+		parts, err := e.planParts(ctx, rec, out.text)
+		if err != nil {
+			return e.pauseError(r, "parts list: "+err.Error())
+		}
+		if len(parts) > 0 {
+			if err := e.run.Update(func(rr *runrec.Record) { rr.Parts = parts }); err != nil {
+				return err
+			}
+			done, err := e.runParts(ctx, nil)
+			if err != nil || !done {
+				return err
+			}
+		}
+	}
+	return e.endImplement(ctx, rec)
+}
+
+// endImplement records the content fingerprint of the tree the implement state
+// left, on the implementer's (the lead's) record of the round, and moves to the
+// checks.
+func (e *Engine) endImplement(ctx context.Context, rec runrec.Record) error {
 	fingerprint, err := e.treeContent(ctx, rec.Worktree)
 	if err != nil {
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Reason: "worktree fingerprint: " + err.Error()})
@@ -273,6 +465,18 @@ func (e *Engine) checks(ctx context.Context) error {
 		return err
 	}
 	if !run.ok {
+		// S655: the tree changed but the whole log is byte-identical to the
+		// previous round's, which a real run would almost never print again. The
+		// check runs once more before another implementer round is spent on it.
+		// An unchanged tree with the same log pauses at once, in bumpRound.
+		if now := e.run.Snapshot(); !noProgress(now) && sameCheckLog(now) {
+			run, paused, err = e.runChecks(ctx, rec, runrec.StateChecks, replayPrefix, e.roundCommand())
+			if paused || err != nil {
+				return err
+			}
+		}
+	}
+	if !run.ok {
 		return e.bumpRound(ctx, runrec.Feedback{Kind: "checks", File: run.log}, run.failure)
 	}
 	if e.needsFullCheck() {
@@ -293,15 +497,38 @@ func (e *Engine) checks(ctx context.Context) error {
 			next = e.beforeGate(rec) // accepted reviewer findings are fixed before the architect
 		}
 	}
+	switch {
+	case batchedMid(rec):
+		next = runrec.StateGate // no reviewer, UI pass or architect (adj 1064)
+	case batchedLast(rec) && gateFailedSinceReview(rec):
+		next = runrec.StateReview // the fix is reviewed and gated again (adj 1065)
+	}
 	return e.run.Update(func(r *runrec.Record) { r.State = next })
+}
+
+// gateFailedSinceReview reports a gate FAIL that no reviewer has finished a
+// round after. It reads the gate's own record, not the implementer's GateFail:
+// that mark belongs to the vendor-chain walk, which a resume restarts.
+func gateFailedSinceReview(rec runrec.Record) bool {
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		switch r := rec.Roles[i]; {
+		case r.Role == RoleReviewer && r.Exit == string(ExitOK):
+			return false
+		case r.Role == RoleGate && r.VerdictFail:
+			return true
+		}
+	}
+	return false
 }
 
 // checkRun is the outcome of one run of the project's checks.
 type checkRun struct {
 	ok       bool
-	attempts int    // 2 when the project command was run again (S239)
-	log      string // the log's file name in the run directory
-	failure  string // last meaningful output line from the first failed check
+	cmdOK    bool     // the project command passed or did not run
+	problems []string // slicer check problems as strings, set only when they are the whole slicer red (S910)
+	attempts int      // 2 when the project command was run again (S239)
+	log      string   // the log's file name in the run directory
+	failure  string   // last meaningful output line from the first failed check
 }
 
 // checkAttempts is how many times the project command ran for the check log
@@ -438,6 +665,10 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	ok := true
 	failure := ""
 	attempts, flaky := 0, false
+	var flakyTests []string
+	var baseRed []string
+	var baseCommit, baseLog string
+	var treeKey string
 	var log strings.Builder
 	if cmd != "" {
 		// S293: the command runs in the project's own folder of the worktree.
@@ -450,6 +681,12 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		where := ""
 		if rel, err := filepath.Rel(rec.Worktree, dir); err == nil && rel != "." {
 			where = "(in " + filepath.ToSlash(rel) + ")\n"
+		}
+		// S1555 (*proposed*): the tree the command is about to run on, so a slice
+		// row can reuse the result. A run in a subfolder is never reused, and
+		// neither is one whose key cannot be read.
+		if dir == rec.Worktree {
+			treeKey, _ = e.checkTreeKey(ctx, rec.Worktree) // "" on an error
 		}
 		res, err := check(ctx, dir, cmd, timeout)
 		if err != nil {
@@ -467,12 +704,31 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			attempts, flaky = 2, again.OK
 			fmt.Fprintf(&log, "\n$ %s%s\n%s%s\n", cmd, rerunMarker, where, checkLogOutput(again.Output))
 			res = again
+			// S701: tests that failed in both runs, in packages the diff does not
+			// touch, run once alone. A pass alone makes the command green.
+			if !again.OK && !again.TimedOut && ctx.Err() == nil {
+				names, green, err := e.rerunAlone(ctx, rec, check, dir, where, cmd, timeout, again.Output, &log)
+				if err != nil {
+					return pauseWith("check command: " + err.Error())
+				}
+				if green {
+					res.OK, flaky, flakyTests = true, true, names
+				}
+			}
 		}
 		ok = res.OK
 		if !res.OK {
 			failure = checkFailureLine(res.Output)
 		}
+		// S865 (adj 878): a round check still red on tests whose files are
+		// outside the slice Files list runs them once on the merge base. The
+		// replay check and the landing re-check do not.
+		if !res.OK && !res.TimedOut && ctx.Err() == nil && state == runrec.StateChecks && prefix != replayPrefix {
+			baseRed, baseCommit, baseLog = e.baseRerun(ctx, rec, check, dir, cmd, timeout, res.Output)
+		}
 	}
+	cmdOK := ok
+	var problems []string
 	sres, err := e.d.Slicer.Check(ctx, rec.Worktree)
 	if err != nil {
 		return pauseWith("slicer check: " + err.Error())
@@ -480,6 +736,16 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	var base string
 	var deferred []string
 	if !sres.OK {
+		if state == runrec.StateLand && len(sres.Problems) > 0 && len(sres.StaleRender) == 0 && len(sres.StaleSync) == 0 && len(sres.OrphanRender) == 0 {
+			for _, raw := range sres.Problems {
+				var p string
+				if json.Unmarshal(raw, &p) != nil || strings.TrimSpace(string(raw)) == "null" {
+					problems = nil
+					break
+				}
+				problems = append(problems, p)
+			}
+		}
 		// Only a round check defers: the landing re-check, which runs after
 		// the merge, decides these problems.
 		if state == runrec.StateChecks {
@@ -495,6 +761,24 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	fmt.Fprintf(&log, "\n$ slicer check --json\n%s\n", tail(sres.Output, 30000))
 	for _, p := range deferred {
 		fmt.Fprintf(&log, "deferred to land (branch behind %s): %s\n", base, p)
+	}
+	// S1197, adj 979: the project's slicer_check_command runs in the worktree and
+	// its output is logged for the reviewer. It never changes ok, failure, cmdOK,
+	// problems or deferred, never pauses and is never rerun: the installed slicer
+	// check above stays the gate.
+	if sc := e.proj.SlicerCheckCommand; sc != "" {
+		fmt.Fprintf(&log, "\n$ %s%s\n", sc, slicerCheckMarker)
+		if res, err := check(ctx, rec.Worktree, sc, timeout); err != nil {
+			fmt.Fprintf(&log, "could not run: %v\n", err)
+		} else {
+			fmt.Fprintf(&log, "%s\n", tail(res.Output, 30000))
+			if !res.OK {
+				log.WriteString("exit: not zero\n")
+			}
+			if res.TimedOut {
+				log.WriteString("timed out\n")
+			}
+		}
 	}
 
 	logName := fmt.Sprintf("%s-%d.log", prefix, rec.Round)
@@ -512,16 +796,139 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	}
 	err = e.run.Update(func(r *runrec.Record) {
 		r.Pending = nil
-		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: int(e.d.now().Sub(start).Seconds()), Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky})
+		seconds := int(e.d.now().Sub(start).Seconds())
+		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: seconds, Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky, FlakyTests: flakyTests, BaseRed: baseRed, BaseCommit: baseCommit, BaseLog: baseLog, TreeSHA256: treeKey})
+		if flaky {
+			// The check's whole run time, retry included, is what the flake cost (S727).
+			r.AddFriction(FrictionFlakyRetry, e.d.now(), seconds)
+		}
 	})
-	return checkRun{ok: ok, attempts: attempts, log: logName, failure: failure}, false, err
+	return checkRun{ok: ok, cmdOK: cmdOK, problems: problems, attempts: attempts, log: logName, failure: failure}, false, err
+}
+
+// rerunAlone is the focused rerun of S701 and S746. output is the second full
+// run of the project command, which failed. It runs the failing tests alone
+// once, package by package, when cmd is a plain `go test`, every failure in
+// output is a plain test failure, the diff changed no go.mod, go.sum or
+// go.work, and the listing of each failing package (`go list -test -deps`)
+// names a directory of the worktree. Each run is written to log under the
+// aloneMarker heading. When a changed path lies in the directory of a failing
+// package or of a package it imports, each failing package then also runs whole
+// once, under the packageMarker heading (adj 785). green is true, with the tests
+// that passed alone, when every run passed; any other outcome leaves the round
+// as the second full run left it. A check that cannot run is returned as err.
+func (e *Engine) rerunAlone(ctx context.Context, rec runrec.Record, check CheckFunc, dir, where, cmd string, timeout time.Duration, output string, log *strings.Builder) (names []string, green bool, err error) {
+	pkgs, ok := failedTestsByPackage(output)
+	if !ok {
+		return nil, false, nil
+	}
+	focused := make([]string, len(pkgs))
+	whole := make([]string, len(pkgs))
+	for i, p := range pkgs {
+		if focused[i], ok = focusedCommand(cmd, p.Package, p.Tests); !ok {
+			return nil, false, nil
+		}
+		if whole[i], ok = packageCommand(cmd, p.Package); !ok {
+			return nil, false, nil
+		}
+	}
+	changed, gitErr := e.branchPaths(ctx, rec)
+	if gitErr != nil {
+		return nil, false, nil
+	}
+	for _, p := range changed {
+		switch filepath.Base(p) {
+		case "go.mod", "go.sum", "go.work":
+			return nil, false, nil
+		}
+	}
+	roots := []string{rec.Worktree}
+	if real, err := filepath.EvalSymlinks(rec.Worktree); err == nil && real != rec.Worktree {
+		roots = append(roots, real)
+	}
+	reachedAny := false
+	for _, p := range pkgs {
+		res, err := check(ctx, dir, "go list -test -deps -f '{{.Dir}}' "+p.Package, timeout)
+		if err != nil {
+			return nil, false, err
+		}
+		if !res.OK {
+			return nil, false, nil
+		}
+		inside, reached := packageReach(res.Output, roots, changed)
+		if !inside {
+			return nil, false, nil
+		}
+		reachedAny = reachedAny || reached
+	}
+	for i, command := range focused {
+		if ctx.Err() != nil {
+			return nil, false, nil
+		}
+		res, err := check(ctx, dir, command, timeout)
+		if err != nil {
+			return nil, false, err
+		}
+		fmt.Fprintf(log, "\n$ %s%s\n%s%s\n", command, aloneMarker, where, checkLogOutput(res.Output))
+		if !res.OK {
+			return nil, false, nil
+		}
+		names = append(names, pkgs[i].Tests...)
+	}
+	if !reachedAny {
+		return names, true, nil
+	}
+	// S746 (adj 785): the diff reaches a failing package, so each failing
+	// package also runs whole, alone, once. The round is green only when both
+	// the tests alone and the packages alone passed.
+	for _, command := range whole {
+		if ctx.Err() != nil {
+			return nil, false, nil
+		}
+		res, err := check(ctx, dir, command, timeout)
+		if err != nil {
+			return nil, false, err
+		}
+		fmt.Fprintf(log, "\n$ %s%s\n%s%s\n", command, packageMarker, where, checkLogOutput(res.Output))
+		if !res.OK {
+			return nil, false, nil
+		}
+	}
+	return names, true, nil
+}
+
+// packageReach reads the output of `go list -deps -f '{{.Dir}}'`, one
+// directory a line. inside is true when the listing names at least one
+// directory under a worktree root; a listing with none cannot be judged. reached
+// is true when a changed path (relative to a worktree root) lies in a listed
+// directory under a root.
+func packageReach(listing string, roots, changed []string) (inside, reached bool) {
+	for _, dir := range strings.Split(listing, "\n") {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		dir = filepath.Clean(dir)
+		for _, root := range roots {
+			if dir != root && !strings.HasPrefix(dir, root+string(filepath.Separator)) {
+				continue
+			}
+			inside = true
+			for _, p := range changed {
+				if abs := filepath.Join(root, p); strings.HasPrefix(abs, dir+string(filepath.Separator)) {
+					reached = true
+				}
+			}
+		}
+	}
+	return inside, reached
 }
 
 // latestReport returns the newest report of a role, with its name.
 func (e *Engine) latestReport(rec runrec.Record, role string) (name, text string) {
 	for i := len(rec.Roles) - 1; i >= 0; i-- {
 		if r := rec.Roles[i]; r.Role == role && r.Report != "" {
-			if b, err := os.ReadFile(filepath.Join(e.run.Dir(), r.Report)); err == nil {
+			if b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), r.Report)); err == nil {
 				return strings.TrimSuffix(r.Report, ".md"), string(b)
 			}
 		}
@@ -533,18 +940,62 @@ func (e *Engine) review(ctx context.Context) error {
 	pend := e.takePending()
 	rec := e.run.Snapshot()
 	rounds := []round{{role: RoleReviewer, n: rec.Round, state: runrec.StateReview, task: rec.Item + " reviewer",
-		sections: []BriefSection{{Title: "Review", Body: "Review the slice's diff in the worktree. Use `git status` and `git diff`; you may not change the tree. The implementer's report is under Earlier reports."}}}}
+		sections: []BriefSection{{Title: "Review", Body: "Review the slice's diff in the worktree. Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. You may not change the tree. The implementer's report is under Earlier reports."}}}}
 	if section := deferredSection(rec.Checks, false); section != nil {
 		rounds[0].sections = append(rounds[0].sections, *section)
 	}
+	rounds[0].sections = append(rounds[0].sections, e.directionSection(ctx, rec))
 	if _, ok := lineup(rec.Lineup, RoleUI); ok {
-		ui, err := e.touchesUI(ctx, rec)
+		ui, cliPaths, err := e.touchesUI(ctx, rec)
 		if err != nil {
 			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateReview, Reason: "slicer show: " + err.Error()})
 		}
+		// A diff that changes only internal/engine files and docs (brief or prompt
+		// text) changes no screen, so no UI round runs (S987, adj 921). A diff
+		// that cannot be read keeps the UI round.
+		var paths []string
+		var pathsErr error
 		if ui {
-			rounds = append(rounds, round{role: RoleUI, n: rec.Round, state: runrec.StateReview, task: rec.Item + " ui",
-				sections: []BriefSection{{Title: "UI pass", Body: "The slice touches the UI. Check the screens the diff adds or changes, beside the reviewer, who checks the rest of the diff (adj 165). Use `git status` and `git diff`; you may not change the tree. The implementer's report is under Earlier reports."}}})
+			paths, pathsErr = e.branchPaths(ctx, rec)
+			if pathsErr == nil && engineOnlyDiff(paths) {
+				ui = false
+			}
+		}
+		if ui {
+			sections := []BriefSection{{Title: "UI pass", Body: "The slice touches the UI. Check the screens the diff adds or changes, beside the reviewer, who checks the rest of the diff (adj 165). Use `git status` and `git diff`; you may not change the tree. The implementer's report is under Earlier reports."}}
+			cliRender, _ := renderTestsIn(rec.Worktree)
+			// A diff that cannot be read adds no section and does not pause: the
+			// round is built as it was before S584.
+			if pathsErr == nil {
+				switch {
+				case onlyTUITestFiles(paths):
+					sections = append(sections, BriefSection{Title: uiNoRendersTitle, Body: "The diff changes only `_test.go` files under `internal/tui`, so no view, golden file or doc changed.\n\nNo renders are expected: write no files in the renders directory.\n\nSay so in your report, naming the changed files, and write \"nothing\" for each empty section."})
+				case onlyCLITestAndDocFiles(paths):
+					sections = append(sections, BriefSection{Title: uiNoRendersCLITitle, Body: "The diff changes only `_test.go` files under `internal/cli` and docs, so no view or golden file changed.\n\nNo renders are expected: write no files in the renders directory.\n\nSay so in your report, naming the changed files, and write \"nothing\" for each empty section."})
+				case onlyTestAndDocFiles(paths):
+					sections = append(sections, BriefSection{Title: uiNoRendersTestsTitle, Body: "The diff changes only `_test.go` files under `internal/cli` and `internal/tui` and docs, so no view or golden file changed.\n\nNo renders are expected: write no files in the renders directory.\n\nSay so in your report, naming the changed files, and write \"nothing\" for each empty section."})
+				case cliOutputOnly(paths):
+					body := uiIdenticalRendersBody
+					if cliRender {
+						body = uiIdenticalRendersCLIBody
+					}
+					sections = append(sections, BriefSection{Title: uiIdenticalRendersTitle, Body: body})
+				}
+			}
+			// The slice's own CLI source files name the fixtures that print their
+			// output, whether or not the diff could be read (S678, adj 729). A diff
+			// that cannot be read leaves the zero cliChange (S737).
+			// The table comes from the worktree, so a fixture the slice maps is
+			// named for its files, and from ork's own build when it cannot be read
+			// (S1047, *proposed*).
+			if cliRender && len(cliPaths) > 0 {
+				table := worktreeCLIFixtureFiles(rec.Worktree)
+				if table == nil {
+					table = cliRenderFixtureFiles
+				}
+				sections = append(sections, cliFixturesSection(cliPaths, e.cliChangeFor(ctx, rec, cliPaths), table))
+			}
+			rounds = append(rounds, round{role: RoleUI, n: rec.Round, state: runrec.StateReview, task: rec.Item + " ui", sections: sections})
 		}
 	}
 
@@ -689,7 +1140,7 @@ func (e *Engine) roundReport(rec runrec.Record, role string) (name, text string)
 		if r.Role != role || r.Round != rec.Round {
 			continue
 		}
-		if b, err := os.ReadFile(filepath.Join(e.run.Dir(), r.Report)); err == nil && r.Report != "" {
+		if b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), r.Report)); err == nil && r.Report != "" {
 			return r.Report, string(b)
 		}
 		return "", ""
@@ -714,7 +1165,7 @@ func (e *Engine) reviewDone(rec runrec.Record, pend *runrec.Pending, role string
 		if r.Exit != string(ExitOK) || r.Report == "" {
 			return false
 		}
-		b, err := os.ReadFile(filepath.Join(e.run.Dir(), r.Report))
+		b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), r.Report))
 		if err != nil {
 			return false
 		}
@@ -729,17 +1180,36 @@ func (e *Engine) reviewDone(rec runrec.Record, pend *runrec.Pending, role string
 	return false
 }
 
-// touchesUI reports whether the slice's Files section names a UI path.
-func (e *Engine) touchesUI(ctx context.Context, rec runrec.Record) (bool, error) {
-	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
-	if err != nil {
-		return false, err
+// touchesUI reports whether the slice's Files section names a UI path, and
+// which internal/cli source files it names (S678). The last sliver of a batched
+// chain answers for the Files sections of every sliver, in chain order, as its
+// UI pass reads the combined diff (adj 1064).
+func (e *Engine) touchesUI(ctx context.Context, rec runrec.Record) (bool, []string, error) {
+	var ids []string
+	if batchedLast(rec) {
+		earlier, err := e.earlierSlivers(ctx, rec)
+		if err != nil {
+			return false, nil, err
+		}
+		for _, i := range earlier {
+			ids = append(ids, i.ID)
+		}
 	}
-	var detail slicercli.Detail
-	if err := json.Unmarshal(raw, &detail); err != nil {
-		return false, err
+	var sections []slicercli.Section
+	for _, id := range append(ids, rec.Item) {
+		raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, id)
+		if err != nil {
+			return false, nil, err
+		}
+		var detail slicercli.Detail
+		if err := json.Unmarshal(raw, &detail); err != nil {
+			return false, nil, err
+		}
+		if detail.Slice != nil {
+			sections = append(sections, detail.Slice.Sections...)
+		}
 	}
-	return detail.Slice != nil && sliceTouchesUI(detail.Slice.Sections), nil
+	return sliceTouchesUI(sections), sliceCLISourcePaths(sections), nil
 }
 
 var (
@@ -750,7 +1220,8 @@ var (
 
 // sliceTouchesUI applies the UI test of AGENTS.md and matrix rule u10 to the
 // slice's Files section: a path under internal/tui (its golden views are
-// there), docs/dashboard.md, a path under internal/cli (its output), or a
+// there), docs/tui.md (the TUI doc, S1099), the web dashboard doc
+// docs/dashboard.md (S1101), a path under internal/cli (its output), or a
 // ui.* adj key. Only a path or key in backticks counts, as the Files section
 // asks (AGENTS.md, Editing).
 func sliceTouchesUI(sections []slicercli.Section) bool {
@@ -760,7 +1231,8 @@ func sliceTouchesUI(sections []slicercli.Section) bool {
 		}
 		for _, m := range backticked.FindAllStringSubmatch(s.Body, -1) {
 			token := strings.TrimPrefix(lineAnchor.ReplaceAllString(strings.TrimSpace(m[1]), ""), "./")
-			if adjUIKey.MatchString(token) || token == "docs/dashboard.md" {
+			if adjUIKey.MatchString(token) || token == "docs/tui.md" ||
+				token == "docs/dashboard.md" { // the web dashboard doc (S1101)
 				return true
 			}
 			for _, dir := range []string{"internal/tui", "internal/cli"} {
@@ -771,6 +1243,131 @@ func sliceTouchesUI(sections []slicercli.Section) bool {
 		}
 	}
 	return false
+}
+
+// sliceCLISourcePaths returns the non-test .go paths under internal/cli that the
+// slice's Files section names in backticks, except those under
+// internal/cli/testdata. A line anchor and a leading ./ are dropped, a repeated
+// path appears once, and the order is the section's (S678).
+func sliceCLISourcePaths(sections []slicercli.Section) []string {
+	var paths []string
+	for _, s := range sections {
+		if !strings.EqualFold(s.Heading, "Files") {
+			continue
+		}
+		for _, m := range backticked.FindAllStringSubmatch(s.Body, -1) {
+			token := strings.TrimPrefix(lineAnchor.ReplaceAllString(strings.TrimSpace(m[1]), ""), "./")
+			if !strings.HasPrefix(token, "internal/cli/") || strings.HasPrefix(token, "internal/cli/testdata/") ||
+				!strings.HasSuffix(token, ".go") || strings.HasSuffix(token, "_test.go") {
+				continue
+			}
+			if !slices.Contains(paths, token) {
+				paths = append(paths, token)
+			}
+		}
+	}
+	return paths
+}
+
+// onlyTUITestFiles reports whether the changed paths are a diff that changes no
+// view, golden file or doc (S584). The run's own tracking paths, under `.slicer/`
+// and `landed-changed/`, are skipped (adj 600). At least one path must be left,
+// and every path left must be a _test.go file under internal/tui.
+func onlyTUITestFiles(paths []string) bool {
+	found := false
+	for _, p := range paths {
+		if strings.HasPrefix(p, ".slicer/") || strings.HasPrefix(p, "landed-changed/") {
+			continue
+		}
+		if !strings.HasPrefix(p, "internal/tui/") || !strings.HasSuffix(p, "_test.go") {
+			return false
+		}
+		found = true
+	}
+	return found
+}
+
+// onlyCLITestAndDocFiles recognizes CLI tests and direct docs/*.md paths,
+// ignoring the run's tracking paths (adj 600, adj 643).
+func onlyCLITestAndDocFiles(paths []string) bool {
+	found := false
+	for _, p := range paths {
+		if strings.HasPrefix(p, ".slicer/") || strings.HasPrefix(p, "landed-changed/") {
+			continue
+		}
+		if !(strings.HasPrefix(p, "internal/cli/") && strings.HasSuffix(p, "_test.go")) &&
+			!(strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")) {
+			return false
+		}
+		found = true
+	}
+	return found
+}
+
+// onlyTestAndDocFiles recognizes a diff whose paths, with the run's tracking
+// paths skipped, are all _test.go files under internal/cli or internal/tui or
+// direct docs/*.md paths, and at least one path is left (S774, adj 600,
+// adj 643).
+func onlyTestAndDocFiles(paths []string) bool {
+	found := false
+	for _, p := range paths {
+		if strings.HasPrefix(p, ".slicer/") || strings.HasPrefix(p, "landed-changed/") {
+			continue
+		}
+		isTest := (strings.HasPrefix(p, "internal/cli/") || strings.HasPrefix(p, "internal/tui/")) && strings.HasSuffix(p, "_test.go")
+		isDoc := strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")
+		if !isTest && !isDoc {
+			return false
+		}
+		found = true
+	}
+	return found
+}
+
+// cliOutputOnly requires a non-test CLI path and allows CLI tests and direct
+// docs/*.md paths alongside it, ignoring tracking paths (adj 600, adj 643).
+func cliOutputOnly(paths []string) bool {
+	found := false
+	for _, p := range paths {
+		if strings.HasPrefix(p, ".slicer/") || strings.HasPrefix(p, "landed-changed/") {
+			continue
+		}
+		if strings.HasPrefix(p, "internal/cli/") {
+			if !strings.HasSuffix(p, "_test.go") {
+				found = true
+			}
+			continue
+		}
+		if !(strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")) {
+			return false
+		}
+	}
+	return found
+}
+
+// engineOnlyDiff recognizes a diff whose paths, with the run's tracking paths
+// skipped, are all under internal/engine or direct docs/*.md paths other than
+// docs/tui.md and the web dashboard doc docs/dashboard.md (S1099, S1101), and
+// at least one is under internal/engine (S987, adj 921).
+// internal/engine holds no view, so such a diff (brief or prompt text) changes
+// no screen and runs no UI pass.
+func engineOnlyDiff(paths []string) bool {
+	found := false
+	for _, p := range paths {
+		if strings.HasPrefix(p, ".slicer/") || strings.HasPrefix(p, "landed-changed/") {
+			continue
+		}
+		if strings.HasPrefix(p, "internal/engine/") {
+			found = true
+			continue
+		}
+		isDoc := strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")
+		if !isDoc || p == "docs/tui.md" ||
+			p == "docs/dashboard.md" { // the web dashboard doc (S1101)
+			return false
+		}
+	}
+	return found
 }
 
 // beforeGate schedules the optional architect once, after accepted reviewer
@@ -792,6 +1389,7 @@ func (e *Engine) architect(ctx context.Context) error {
 	rec := e.run.Snapshot()
 	r := round{role: RoleArchitect, n: rec.Round, state: runrec.StateArchitect, task: rec.Item + " architect",
 		sections: []BriefSection{{Title: "Architect review", Body: "Review the slice's diff after accepted reviewer findings have been addressed and before the gate (adj 123). You are read-only. The implementer and reviewer reports are under Earlier reports. For each reviewer finding under Earlier reports, report whether it was fixed (CONFIRMED-FIXED, PARTIAL or NOT-FIXED) with evidence. Give change-now findings and later work separately."}}}
+	r.sections = append(r.sections, e.directionSection(ctx, rec))
 	out, err := e.runRound(ctx, r, pend)
 	if err != nil || !out.ok {
 		return err
@@ -804,14 +1402,75 @@ func (e *Engine) architect(ctx context.Context) error {
 const gateCriteria = "You are the gate. A small fix round is reviewed and gated in one pass: check the new diff against the earlier findings and decide. " +
 	"The first line of your report is exactly `VERDICT: PASS` or `VERDICT: FAIL`. " +
 	"A successful ork round check result is the tests-green evidence. You must accept it and must not run the suite. " +
-	"Cite ork's result separately and give only the counts of tests you actually ran on a `Tests: N passed, M failed` line."
+	"The slice's own Check rows are also required tests-green evidence; read every row's command, result and log. " +
+	"Cite ork's result separately and give only the counts of tests you actually ran on a `Tests: N passed, M failed` line, or use `Tests: relied on ork round results` when you ran no tests and relied on ork's round check."
 
 func (e *Engine) gate(ctx context.Context) error {
-	pend := e.takePending()
 	rec := e.run.Snapshot()
+	check, paused, err := e.runSliceChecks(ctx, rec, runrec.StateGate, "slice-checks", false)
+	if paused || err != nil {
+		return err
+	}
+	if !check.ok {
+		return e.bumpRound(ctx, runrec.Feedback{Kind: "checks", File: check.log}, check.failure)
+	}
+	// S332 (adj 404, adj 280): ork, not the gate role, checks the changelog entry.
+	// It is no gate FAIL: nothing is noted and fails is not counted.
+	entry, on, err := e.changelogEntry(ctx, rec)
+	if err != nil {
+		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateGate, Reason: "changelog entry check: " + err.Error()})
+	}
+	if on {
+		if info, err := os.Stat(filepath.Join(rec.Worktree, filepath.FromSlash(entry))); err != nil || !info.Mode().IsRegular() {
+			name := fmt.Sprintf("changelog-entry-%d.md", rec.Round)
+			dir := pathpkg.Dir(entry)
+			text := "VERDICT: FAIL\n\nThe changelog entry " + entry + " is missing. This project keeps one changelog entry per slice in " + dir + "/ (adj 404). " +
+				"Write it with `slicer changelog add " + rec.Item + " --text '...'`. Quote the text with single quotes and never double quotes: the shell reads a backtick inside double quotes as command substitution and the command is denied. Put no apostrophe in the text; reword it if it needs one. " +
+				"Add `--category NAME` when `slicer config changelog_categories` lists any. Do not edit CHANGELOG.md.\n"
+			if err := os.WriteFile(filepath.Join(e.run.Dir(), name), []byte(text), 0o600); err != nil {
+				return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateGate, Reason: "changelog entry file: " + err.Error()})
+			}
+			return e.bumpRound(ctx, runrec.Feedback{Kind: "fail", File: name}, "changelog entry "+entry+" is missing")
+		}
+	}
+	pend := e.takePending()
+	rec = e.run.Snapshot()
+	// A mid sliver of a batched chain passes on its code checks (adj 1064), and
+	// S1552 (*proposed*): a clean first round passes, with no gate role. A gate
+	// that was paused, for a question or an error, goes on with the role.
+	inCode := ""
+	switch {
+	case pend != nil:
+	case batchedMid(rec):
+		inCode = sliverInCodeReport
+	case e.cleanFirstRound(ctx, rec):
+		inCode = gateInCodeReport
+	}
+	if inCode != "" {
+		rep, err := e.passGateInCode(ctx, rec, inCode)
+		if err != nil {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateGate, Reason: "gate in code: " + err.Error()})
+		}
+		return e.gatePassed(ctx, rep, true)
+	}
 	r := round{role: RoleGate, n: rec.Round, state: runrec.StateGate, task: rec.Item + " gate",
 		resumeFrom: []string{RoleGate, RoleReviewer},
 		sections:   []BriefSection{{Title: "Gate", Body: gateCriteria}}}
+	var evidence strings.Builder
+	for _, c := range latestSliceChecks(rec.Checks) {
+		b, err := ReadReport(e.run.Dir(), c.Log)
+		if err != nil {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateGate, Reason: "slice check evidence: " + err.Error()})
+		}
+		status := fmt.Sprintf("%d", c.Exit)
+		if c.NotRun != "" {
+			status = c.NotRun
+		}
+		fmt.Fprintf(&evidence, "Round: %d\nCommand: %s\nCheck log: %s\nExit status: %s\nResult: %t\n\n%s\n%s\n%s\n\n", c.Round, c.Command, c.Log, status, c.OK, fenceFor(string(b)), b, fenceFor(string(b)))
+	}
+	if evidence.Len() > 0 {
+		r.sections = append(r.sections, BriefSection{Title: "Ork slice check results", Body: evidence.String()})
+	}
 	if len(rec.GateCriteria) > 0 {
 		r.sections[0].Body += "\nThe criteria from slicer are:\n- " + strings.Join(rec.GateCriteria, "\n- ")
 	}
@@ -842,38 +1501,10 @@ func (e *Engine) gate(ctx context.Context) error {
 		return err
 	}
 	if out.report.Verdict == "PASS" {
-		// An owner question answered in the ledger shows on the finding before
-		// the card is built (S223, proposed).
-		e.syncLedgerAnswers(ctx)
-		card := e.buildCard(ctx, e.run.Snapshot(), out.report)
-		// S331 (*proposed*; adj 281): a run that qualifies is approved here, with
-		// no approve call. Its human checks never block: each open one is marked
-		// later, and the landing adds them to the todo file.
-		auto := e.autoLandReady(e.run.Snapshot(), card)
-		if auto {
-			for i := range card.HumanChecks {
-				if !card.HumanChecks[i].Resolved() {
-					card.HumanChecks[i].State = runrec.CheckLater
-				}
-			}
-		}
-		err := e.run.Update(func(rr *runrec.Record) { rr.Card = card; rr.State = runrec.StateAwaitingApproval; rr.Reason = "" })
-		if err != nil {
-			return err
-		}
-		if auto {
-			if err := e.accept(ctx); err != nil {
-				// The run waits for the owner's approve, with the reason on it.
-				e.orchestratorPhase(ctx, "wait", "approval")
-				return e.run.Update(func(rr *runrec.Record) { rr.Reason = "automatic approval failed: " + err.Error() })
-			}
-			return nil
-		}
-		e.orchestratorPhase(ctx, "wait", "approval")
-		return nil
+		return e.gatePassed(ctx, out.report, false)
 	}
 	// FAIL: record it on the item, then back to the implementer.
-	if err := e.run.Update(func(rr *runrec.Record) { rr.Fails++ }); err != nil {
+	if err := e.run.Update(func(rr *runrec.Record) { rr.Fails++; markGateFail(rr); markVerdictFail(rr) }); err != nil {
 		return err
 	}
 	rec = e.run.Snapshot()
@@ -882,8 +1513,10 @@ func (e *Engine) gate(ctx context.Context) error {
 		summary = out.triage.Fix
 	}
 	e.d.Slicer.Note(ctx, e.wr, rec.Worktree, rec.Item, "Review FAIL: "+failSummary(summary))
-	if rec.Fails >= 3 {
-		return e.stop(ctx, fmt.Sprintf("the slice failed its gate %d times", rec.Fails))
+	// Each implementer row gets two FAILs; the run stops when no row is left
+	// (S1530, adj 1058).
+	if currentEntry(rec, RoleImplementer, r.n) >= len(rec.Lineup[RoleImplementer]) {
+		return e.stop(ctx, fmt.Sprintf("the slice failed its gate %d times; no implementer row is left: %s", rec.Fails, fallbackReasons(rec, RoleImplementer)))
 	}
 	// Only the gate's fix findings go back; its owner and later findings
 	// were kept, or asked, when the report was read.
@@ -895,6 +1528,452 @@ func (e *Engine) gate(ctx context.Context) error {
 		}
 	}
 	return e.bumpRound(ctx, runrec.Feedback{Kind: "fail", File: file})
+}
+
+// markGateFail sets GateFail on the implementer record whose diff the gate
+// judged: the last ok one of the current chain. A chain with none, as after a
+// resume into the checks, marks nothing (S1530, adj 1058).
+func markGateFail(rec *runrec.Record) {
+	for i := len(rec.Roles) - 1; i >= max(rec.ChainFrom, 0); i-- {
+		if r := &rec.Roles[i]; r.Role == RoleImplementer && r.Exit == string(ExitOK) {
+			r.GateFail = true
+			return
+		}
+	}
+}
+
+// markVerdictFail sets VerdictFail on the newest gate record, the one whose
+// report gave the FAIL (adj 1065).
+func markVerdictFail(rec *runrec.Record) {
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		if rec.Roles[i].Role == RoleGate {
+			rec.Roles[i].VerdictFail = true
+			return
+		}
+	}
+}
+
+// gatePassed builds the approval card after a gate PASS, and approves the run
+// or waits for the owner. inCode marks a pass that no role gave (S1552).
+func (e *Engine) gatePassed(ctx context.Context, rep *Report, inCode bool) error {
+	// An owner question answered in the ledger shows on the finding before
+	// the card is built (S223, proposed).
+	e.syncLedgerAnswers(ctx)
+	card := e.buildCard(ctx, e.run.Snapshot(), rep)
+	card.GateInCode = inCode
+	// S331 (*proposed*; adj 281): a run that qualifies is approved here, with
+	// no approve call. Its human checks never block: each open one is marked
+	// later, and the landing adds them to the todo file.
+	auto := chainMid(e.run.Snapshot()) || e.autoLandReady(e.run.Snapshot(), card) // a mid sliver of a chain is accepted here whatever the auto-land setting (S62)
+	if auto {
+		for i := range card.HumanChecks {
+			if !card.HumanChecks[i].Resolved() {
+				card.HumanChecks[i].State = runrec.CheckLater
+			}
+		}
+	}
+	err := e.run.Update(func(rr *runrec.Record) { rr.Card = card; rr.State = runrec.StateAwaitingApproval; rr.Reason = "" })
+	if err != nil {
+		return err
+	}
+	if auto {
+		if err := e.accept(ctx); err != nil {
+			// The run waits for the owner's approve, with the reason on it.
+			e.orchestratorPhase(ctx, "wait", "approval")
+			return e.run.Update(func(rr *runrec.Record) { rr.Reason = "automatic approval failed: " + err.Error() })
+		}
+		return nil
+	}
+	e.orchestratorPhase(ctx, "wait", "approval")
+	return nil
+}
+
+// productContent ignores documentation and tracking, but includes untracked
+// file contents, so edits to a new product file invalidate earlier evidence.
+func (e *Engine) productContent(ctx context.Context, worktree string) (string, error) {
+	names, err := e.gitRead(ctx, worktree, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
+	if err != nil {
+		return "", err
+	}
+	h := sha256.New()
+	for _, name := range strings.Split(names, "\x00") {
+		if name == "" || name == "docs" || strings.HasPrefix(name, "docs/") || strings.HasPrefix(name, ".slicer/") {
+			continue
+		}
+		path := filepath.Join(worktree, name)
+		info, err := os.Lstat(path)
+		if errors.Is(err, os.ErrNotExist) {
+			fmt.Fprintf(h, "%s\x00deleted\x00", name)
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		var data []byte
+		if info.Mode()&os.ModeSymlink != 0 {
+			target, err := os.Readlink(path)
+			if err != nil {
+				return "", err
+			}
+			data = []byte(target)
+		} else if info.Mode().IsRegular() {
+			data, err = os.ReadFile(path)
+			if err != nil {
+				return "", err
+			}
+		}
+		fmt.Fprintf(h, "%s\x00%s\x00", name, info.Mode())
+		h.Write(data)
+		h.Write([]byte{0})
+	}
+	return fmt.Sprintf("%x", h.Sum(nil)), nil
+}
+
+// sliceCheckMinute is the minute of CheckMinutes for slice checks, and
+// sliceCheckNow is the clock of a pipeline's shared deadline. Tests shorten
+// the minute and move the clock (S669).
+var (
+	sliceCheckMinute = time.Minute
+	sliceCheckNow    = time.Now
+)
+
+// runSliceChecks executes plain commands and read-only pipelines outside role sandboxes.
+// Each row has its own deadline and log. Landing always forces a fresh batch; a
+// plain row may still reuse a project check of the same tree (S1555).
+func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, prefix string, force bool) (checkRun, bool, error) {
+	pause := func(err error) (checkRun, bool, error) {
+		if ctx.Err() != nil {
+			return checkRun{}, false, ctx.Err()
+		}
+		return checkRun{}, true, e.pause(runrec.Pending{Kind: runrec.PendingError, State: state, Reason: "slice checks: " + err.Error()})
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	if err != nil {
+		return pause(err)
+	}
+	if !json.Valid(raw) {
+		return pause(errors.New("invalid slicer show JSON"))
+	}
+	rows := sliceChecks(string(raw), rec.Worktree)
+	if len(rows) == 0 {
+		return checkRun{ok: true}, false, nil
+	}
+	fingerprint, err := e.productContent(ctx, rec.Worktree)
+	if err != nil {
+		return pause(err)
+	}
+	fingerprint = fmt.Sprintf("%x", sha256.Sum256([]byte(fingerprint+"\x00"+sliceChecklistSections(string(raw))["Check"])))
+	// Reuse complete batches when product and Check spec are unchanged.
+	// Red evidence stays red until a product change invalidates it or an owner
+	// retry asks for a rerun, so a flake cannot pin a run (S545, adj
+	// checks.red-evidence-retry). A green batch stays cached after a retry.
+	if !force {
+		var previous []runrec.CheckRecord
+		for _, c := range rec.Checks {
+			if c.Slice {
+				previous = append(previous, c)
+			}
+		}
+		if len(previous) >= len(rows) {
+			previous = previous[len(previous)-len(rows):]
+			match := true
+			for i, c := range previous {
+				match = match && c.Command == rows[i].command && c.ProductSHA256 == fingerprint
+			}
+			if match {
+				red := ""
+				for _, c := range previous {
+					if !c.OK && c.NotRun == "" {
+						red = c.Log
+						break
+					}
+				}
+				if red != "" && !rec.RecheckSlice {
+					return checkRun{log: red, failure: "slice check remains red; product unchanged"}, false, nil
+				}
+				if red == "" {
+					if err := e.spendRecheck(rec); err != nil {
+						return checkRun{}, false, err
+					}
+					return checkRun{ok: true}, false, nil
+				}
+			}
+		}
+	}
+	if err := e.spendRecheck(rec); err != nil {
+		return checkRun{}, false, err
+	}
+	defer e.beginWork(prefix, nil)()
+	timeout := time.Duration(e.proj.CheckMinutes) * sliceCheckMinute
+	if timeout <= 0 {
+		timeout = 10 * time.Minute
+	}
+	// S1555 (*proposed*): the tree key is read when a row may be reused, and
+	// again after a row ran, since a row can write files. No key, no reuse.
+	treeKey, stale := "", true
+	failed := checkRun{ok: true}
+	brokenChains := map[int]bool{} // && chains with a failed part: the rest are not run (S406)
+	for i, row := range rows {
+		start := e.d.now()
+		notRun := row.notRun
+		if notRun == "" && brokenChains[row.chain] {
+			notRun = notRunChainFailed
+		}
+		c := runrec.CheckRecord{Slice: true, Round: rec.Round, Command: row.command, NotRun: notRun, ProductSHA256: fingerprint}
+		log := "$ " + row.command + "\n"
+		// S1555: only a plain row that expects exit 0 reuses a green result.
+		var source runrec.CheckRecord
+		reused := false
+		if notRun == "" && len(row.env) == 0 && len(row.pipe) == 0 && !row.empty && !row.nonzero && row.exit == 0 && row.runPattern == "" {
+			if stale {
+				treeKey, _ = e.checkTreeKey(ctx, rec.Worktree) // "" on an error
+				stale = false
+			}
+			source, reused = reusableCheck(rec.Checks, rec.Round, treeKey, row.command)
+		}
+		if reused {
+			c.OK, c.ReusedLog = true, source.Log
+			log += "reused: passed in " + source.Log + " on the same tree (S1555)\n"
+		} else if notRun != "" {
+			log += notRun + "\n"
+		} else {
+			stale = true
+			var res clirun.Result
+			var runErr error
+			var stderr []byte
+			var stdin []byte
+			deadline := sliceCheckNow().Add(timeout)
+			stages := append([][]string{row.argv}, row.pipe...)
+			for _, argv := range stages {
+				left := deadline.Sub(sliceCheckNow())
+				if left <= 0 {
+					runErr = &clirun.TimeoutError{Call: clirun.Call{Timeout: timeout}, Result: res}
+					break
+				}
+				res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: append(os.Environ(), row.env...), Dir: rec.Worktree, Stdin: stdin, Timeout: left})
+				stderr = append(stderr, res.Stderr...)
+				var stageExit *clirun.ExitError
+				if runErr != nil && !errors.As(runErr, &stageExit) {
+					break
+				}
+				// Even empty stdout supplies EOF to the following stage.
+				stdin = append([]byte{}, res.Stdout...)
+			}
+			if ctx.Err() != nil {
+				return checkRun{}, false, ctx.Err()
+			}
+			var exitErr *clirun.ExitError
+			var timeoutErr *clirun.TimeoutError
+			if runErr != nil && !errors.As(runErr, &exitErr) && !errors.As(runErr, &timeoutErr) {
+				return pause(runErr)
+			}
+			output := string(res.Stdout) + string(res.Stderr)
+			if len(row.pipe) != 0 {
+				output = string(stderr) + string(res.Stdout)
+			}
+			log += output
+			c.Exit = res.ExitCode
+			if row.empty {
+				// A timeout is never ok, whatever exit code it reports.
+				c.OK = timeoutErr == nil && printsNothingOK(row.command, c.Exit, output)
+			} else if row.nonzero {
+				// S1315 (checks.expected-exit): the line expects any exit but 0.
+				c.OK = timeoutErr == nil && exitErr != nil
+			} else if row.exit != 0 {
+				// S1315 (checks.expected-exit): the line expects exit N.
+				c.OK = timeoutErr == nil && exitErr != nil && c.Exit == row.exit
+			} else {
+				c.OK = runErr == nil
+				// S1481: go test exits 0 when -run selects no test or subtest, so
+				// a row such as "-run TestParity/merge" passed with no merge
+				// scenario at all (S30 of slicer-go).
+				if c.OK && row.runPattern != "" && !goTestRunMatched(row.runPattern, output) {
+					c.OK = false
+					log += "\ncheck ran no test that matches -run " + row.runPattern + "\n"
+				}
+			}
+			if runErr != nil {
+				log += "\n" + runErr.Error() + "\n"
+				if c.Exit == 0 {
+					c.Exit = -1
+				}
+			}
+			if row.empty && !c.OK && strings.TrimSpace(output) != "" {
+				log += "\ncheck must print nothing\n"
+			}
+			if !row.empty && !c.OK {
+				if row.nonzero {
+					log += "\ncheck expects a nonzero exit\n"
+				} else if row.exit != 0 {
+					log += fmt.Sprintf("\ncheck expects exit %d\n", row.exit)
+				}
+			}
+		}
+		c.Log = fmt.Sprintf("%s-%d-%d.log", prefix, rec.Round, i+1)
+		if !reused {
+			c.Seconds = int(e.d.now().Sub(start).Seconds())
+		}
+		c.LogSHA256 = fmt.Sprintf("%x", sha256.Sum256([]byte(log)))
+		if err := os.WriteFile(filepath.Join(e.run.Dir(), c.Log), []byte(log), 0o600); err != nil {
+			return pause(err)
+		}
+		if err := e.run.Update(func(r *runrec.Record) { r.Checks = append(r.Checks, c) }); err != nil {
+			return checkRun{}, false, err
+		}
+		if !c.OK && c.NotRun == "" && failed.ok {
+			failed = checkRun{log: c.Log, failure: checkFailureLine(log)}
+		}
+		if row.chain != 0 && !c.OK {
+			brokenChains[row.chain] = true
+		}
+	}
+	return failed, false, nil
+}
+
+// goTestRunMatched reports whether one "=== RUN" line of go test -v output
+// names a test that matches every level of pattern (S1481). It reads the
+// pattern as package testing does (splitRegexp, rewrite): "|" outside brackets
+// separates alternatives, "/" outside brackets separates levels, and a space
+// is "_". A level that does not compile counts as matched, because go test
+// reports that error itself.
+func goTestRunMatched(pattern, output string) bool {
+	var alternatives [][]*regexp.Regexp
+	var levels []*regexp.Regexp
+	level := func(text string) bool {
+		re, err := regexp.Compile(strings.Map(func(r rune) rune {
+			if unicode.IsSpace(r) {
+				return '_'
+			}
+			return r
+		}, text))
+		levels = append(levels, re)
+		return err == nil
+	}
+	square, paren, start := 0, 0, 0
+	for i := 0; i < len(pattern); i++ {
+		switch c := pattern[i]; c {
+		case '[':
+			square++
+		case ']':
+			square = max(square-1, 0)
+		case '(':
+			if square == 0 {
+				paren++
+			}
+		case ')':
+			if square == 0 {
+				paren--
+			}
+		case '\\':
+			i++
+		case '/', '|':
+			if square != 0 || paren != 0 {
+				continue
+			}
+			if !level(pattern[start:i]) {
+				return true
+			}
+			start = i + 1
+			if c == '|' {
+				alternatives, levels = append(alternatives, levels), nil
+			}
+		}
+	}
+	if !level(pattern[start:]) {
+		return true
+	}
+	alternatives = append(alternatives, levels)
+	for line := range strings.SplitSeq(output, "\n") {
+		rest, ok := strings.CutPrefix(line, "=== RUN")
+		if !ok {
+			continue
+		}
+		name := strings.Split(strings.TrimSpace(rest), "/")
+		for _, want := range alternatives {
+			matched := len(name) >= len(want)
+			for i := 0; matched && i < len(want); i++ {
+				matched = want[i].MatchString(name[i])
+			}
+			if matched {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// spendRecheck clears the retry mark once a slice check has seen it (S545).
+func (e *Engine) spendRecheck(rec runrec.Record) error {
+	if !rec.RecheckSlice {
+		return nil
+	}
+	return e.run.Update(func(r *runrec.Record) { r.RecheckSlice = false })
+}
+
+// printsNothingOK judges a Check line that prints nothing (adj 468,
+// checks.prints-nothing-exit). It is ok when the output is empty and the exit is
+// 0, or 1 from rg, grep or git grep, whose exit 1 is "no match". The command that
+// counts is the last of a pipeline. Any output, an exit of 2 or more, or exit 1
+// from another command is not ok.
+func printsNothingOK(command string, exit int, output string) bool {
+	if strings.TrimSpace(output) != "" {
+		return false
+	}
+	return exit == 0 || (exit == 1 && noMatchExit1(lastPipedCommand(command)))
+}
+
+// noMatchExit1 reports whether command is an rg, grep or git grep call. Leading
+// VAR=value words are skipped.
+func noMatchExit1(command string) bool {
+	words := strings.Fields(command)
+	for len(words) > 0 && regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`).MatchString(words[0]) {
+		words = words[1:]
+	}
+	switch {
+	case len(words) == 0:
+		return false
+	case words[0] == "rg", words[0] == "grep":
+		return true
+	default:
+		return words[0] == "git" && len(words) > 1 && words[1] == "grep"
+	}
+}
+
+// lastPipedCommand is command after its last | outside quotes, with the quote
+// rules of shellSyntaxOutsideQuotes. A command without a pipe comes back whole.
+func lastPipedCommand(command string) string {
+	var quote byte
+	start := 0
+	for i := 0; i < len(command); i++ {
+		c := command[i]
+		switch {
+		case c == '\\' && quote != '\'':
+			i++
+		case c == quote:
+			quote = 0
+		case quote != 0:
+		case c == '\'' || c == '"':
+			quote = c
+		case c == '|':
+			start = i + 1
+		}
+	}
+	return strings.TrimSpace(command[start:])
+}
+
+func latestSliceChecks(checks []runrec.CheckRecord) []runrec.CheckRecord {
+	end := len(checks)
+	for end > 0 && !checks[end-1].Slice {
+		end--
+	}
+	if end == 0 {
+		return nil
+	}
+	start := end - 1
+	for start > 0 && !strings.HasSuffix(checks[start].Log, "-1.log") && checks[start-1].Slice {
+		start--
+	}
+	return checks[start:end]
 }
 
 // failSummary is a gate FAIL report as one line for a note: the text after the
@@ -911,7 +1990,7 @@ func failSummary(report string) string {
 	return s
 }
 
-// commit commits the approved slice in its worktree with the title of the
+// commit commits the approved slice in its worktree with the quoted title of the
 // slice's Git section, falling back to "ID: title", and no attribution
 // (git.commit). The run stops here for stop_after commit; otherwise landing follows.
 func (e *Engine) commit(ctx context.Context) error {
@@ -958,7 +2037,8 @@ func (e *Engine) commit(ctx context.Context) error {
 		r.Pending = nil
 		r.Commit = &runrec.Commit{SHA: strings.TrimSpace(sha), Title: title, At: e.d.now()}
 		r.State = runrec.StateLand
-		if r.StopAfter == runrec.StopAfterCommit {
+		// A mid sliver of a chain is committed and does not land (S62).
+		if r.StopAfter == runrec.StopAfterCommit || chainMid(*r) {
 			r.State = runrec.StateCommitted
 		}
 	})
@@ -986,13 +2066,27 @@ func (e *Engine) finish(ctx context.Context) error {
 	default:
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateFinish, Reason: fmt.Sprintf("implement_finish is %q; ork knows done and handoff", mode)})
 	}
-	body := fmt.Sprintf("The gate returned `VERDICT: PASS`, the owner approved, and the finish step must precede ork's commit (adj #81). The slice is final. "+
+	// A plain v13 run whose accepted reports hold no Outcome line (it began on
+	// an ork build from before S384) has no closing note for ork to write; it
+	// keeps the implementer's finish round below.
+	if outcome := e.lastOutcome(rec); orkFinishes(rec) && outcome != "" {
+		return e.finishInOrk(ctx, rec, mode, outcome)
+	}
+	approved := "the owner approved"
+	if chainMid(rec) {
+		approved = "this sliver passed with no owner stop (the owner approves once, after the last sliver of the chain)"
+	}
+	body := fmt.Sprintf("The gate returned `VERDICT: PASS`, "+approved+", and the finish step must precede ork's commit (adj #81). The slice is final. "+
 		"Run the closing note, then the finish step, and nothing else:\n\n"+
 		"1. `slicer note %s --text \"Describe the verified outcome\" --render`\n"+
 		"2. %s\n\n"+
 		"Replace \"Describe the verified outcome\" with the outcome you verified. Do not commit. "+
 		"Your report needs no Tests line; end it with `## Owner needed`.", rec.Item, step)
-	r := round{role: RoleImplementer, n: rec.Round + 1, state: runrec.StateFinish, task: rec.Item + " implementer finish step", finish: true,
+	who := "implementer"
+	if rec.Split {
+		who = "lead"
+	}
+	r := round{role: RoleImplementer, lead: rec.Split, n: rec.Round + 1, state: runrec.StateFinish, task: rec.Item + " " + who + " finish step", finish: true,
 		resumeFrom: []string{RoleImplementer}, sections: []BriefSection{{Title: "Finish step", Body: body}}}
 	if section := deferredSection(rec.Checks, true); section != nil {
 		r.sections = append(r.sections, *section)
@@ -1001,6 +2095,94 @@ func (e *Engine) finish(ctx context.Context) error {
 	if err != nil || !out.ok {
 		return err
 	}
+	return e.finishDone(ctx)
+}
+
+// finishInOrk is the finish step of a plain relay v13 run (orkFinishes): ork
+// writes the closing note, the Outcome line of the last accepted implementer
+// report, and runs `slicer done` or `slicer handoff` itself, in the worktree,
+// under the item's claim owner. A failed call pauses the run on this step;
+// ork retry runs it again, and a closing note already on the item is not
+// written twice. `slicer done` exits 1 when it landed but the tracking check
+// failed, so a retry that finds the item already finished (done, or review
+// for handoff) does not run the finish call again: it runs `slicer check`
+// (S384, adj 407 engine.finish-runner).
+func (e *Engine) finishInOrk(ctx context.Context, rec runrec.Record, mode, outcome string) error {
+	pauseWith := func(reason string) error {
+		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateFinish, Reason: reason})
+	}
+	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	if err != nil {
+		return pauseWith("slicer show: " + err.Error())
+	}
+	var detail slicercli.Detail
+	if err := json.Unmarshal(raw, &detail); err != nil {
+		return pauseWith("slicer show: " + err.Error())
+	}
+	owner := ""
+	if detail.Claim != nil {
+		owner = detail.Claim.Owner
+	}
+	noted := slices.ContainsFunc(detail.Notes, func(n string) bool { return strings.Contains(n, outcome) })
+	if !noted {
+		if err := e.d.Slicer.NoteBy(ctx, e.wr, rec.Worktree, rec.Item, outcome, owner); err != nil {
+			return pauseWith("slicer note: " + err.Error())
+		}
+	}
+	if detail.Status == finishedStatus(mode) {
+		res, err := e.d.Slicer.Check(ctx, rec.Worktree)
+		if err != nil {
+			return pauseWith("slicer check: " + err.Error())
+		}
+		if !res.OK {
+			return pauseWith(fmt.Sprintf("slicer %s landed (the item is %s) but slicer check fails: %s", mode, detail.Status, strings.Join(strings.Fields(res.Output), " ")))
+		}
+		return e.finishDone(ctx)
+	}
+	switch mode {
+	case "done":
+		err = e.d.Slicer.Done(ctx, e.wr, rec.Worktree, rec.Item, outcome, owner)
+	case "handoff":
+		err = e.d.Slicer.Handoff(ctx, e.wr, rec.Worktree, rec.Item, owner)
+	}
+	if err != nil {
+		return pauseWith("slicer " + mode + ": " + err.Error())
+	}
+	return e.finishDone(ctx)
+}
+
+// finishedStatus is the status of an item after the finish call of mode: done
+// for `slicer done`, review for `slicer handoff`.
+func finishedStatus(mode string) string {
+	if mode == "handoff" {
+		return "review"
+	}
+	return "done"
+}
+
+// lastOutcome is the Outcome line of the last implementer report that the
+// plain v13 shape accepts, or empty when none has one. A report that was
+// refused for its shape does not count.
+func (e *Engine) lastOutcome(rec runrec.Record) string {
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		r := rec.Roles[i]
+		if r.Role != RoleImplementer || r.Report == "" || r.Exit != string(ExitOK) {
+			continue
+		}
+		b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), r.Report))
+		if err != nil {
+			continue
+		}
+		if rep, err := CheckReport(RoleImplementer, false, string(b), true); err == nil && rep.Outcome != "" {
+			return rep.Outcome
+		}
+	}
+	return ""
+}
+
+// finishDone moves a run whose finish step passed on to its commit and ends
+// the ledger run once.
+func (e *Engine) finishDone(ctx context.Context) error {
 	// A finish step that follows a blocked landing finds the ledger run ended.
 	first := e.run.Snapshot().Commit == nil
 	if err := e.run.Update(func(rr *runrec.Record) { rr.State = runrec.StateCommit; rr.Reason = "" }); err != nil {

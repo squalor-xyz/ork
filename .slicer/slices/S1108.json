@@ -1,0 +1,39 @@
+{
+  "id": "S1108",
+  "title": "Let the Grok reviewer run the brief's go test -run and base-overlay commands without an approval prompt, as git diff already is.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-141911-6b517227, project ork, item S1089:\n\nLet the Grok reviewer run the brief's go test -run and base-overlay commands without an approval prompt, as git diff already is.\n\nEvidence: Done when says test commands stay unverified in Grok plan mode, and an approval prompt ends the run, so the replyseq.go revert overlay was traced at internal/engine/replyseq.go:135 and not executed. S1084 already names this permission gap."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

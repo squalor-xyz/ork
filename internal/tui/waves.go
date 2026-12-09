@@ -45,7 +45,8 @@ type wavesState struct {
 	list           *savedList
 	listRequest    uint64
 	loaded         *loadedWave
-	planQueue      []string // loaded items still to plan, one after another
+	planQueue      []string        // loaded items still to plan, one after another
+	replanning     map[string]bool // items whose plan is made again for the slivers a check carved (S359)
 	specState
 }
 
@@ -280,7 +281,7 @@ func (m *Model) waveLaunchRefusal() (status string, refused bool) {
 	if a, ok := m.waveFlights[w.project]; ok {
 		return a.command() + " is pending", true
 	}
-	if w.planning != "" {
+	if w.planning != "" || len(w.replanning) > 0 {
 		return "A plan is pending; wait before launching", true
 	}
 	if w.checking {
@@ -309,6 +310,12 @@ func (m *Model) confirmWave() tea.Cmd {
 		return nil
 	}
 	m.actionStatus = ""
+	for _, p := range m.waves.items() {
+		if p.Expected.CheckCommand == "" {
+			m.confirm = &runAction{verb: "wave", project: m.waves.project, items: m.waves.items(), plan: p.Expected}
+			return nil
+		}
+	}
 	return m.startSpecCheck(m.waves.items())
 }
 
@@ -388,7 +395,7 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 		if w != nil && w.request == msg.request {
 			w.starting = false
 			if msg.err == nil {
-				// Ticked items that were not in the call wait on spec questions.
+				// Ticked items that were not in the call retain their spec holds.
 				var waiting []string
 				for _, p := range w.items() {
 					if !slices.ContainsFunc(msg.action.items, func(a daemon.RunParams) bool { return a.Item == p.Item }) {
@@ -396,11 +403,7 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 					}
 				}
 				if len(waiting) > 0 {
-					verb := "waits"
-					if len(waiting) > 1 {
-						verb = "wait"
-					}
-					status += "; " + strings.Join(waiting, ", ") + " " + verb + " on spec questions"
+					status += "; " + strings.Join(w.heldNotes(waiting), "; ")
 				}
 				kept := map[string]daemon.RunParams{}
 				for _, id := range waiting {
@@ -438,6 +441,8 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 	switch msg.kind {
 	case "check":
 		return m.applyCheck(msg)
+	case "carved":
+		return m.applyCarvedPlan(msg)
 	case "detail":
 		if w.pane != nil && w.paneRequest == msg.sequence && w.pane.id == msg.item {
 			w.pane.pending = false
@@ -497,6 +502,15 @@ func (m *Model) wavesBody(width int) overviewView {
 
 // wavesParts returns the scrolling body. Keys live in the common hint line.
 func (m *Model) wavesParts(width int) (overviewView, []string) {
+	if m.confirm != nil && m.confirm.verb == "wave" && m.confirm.noCheck() {
+		// Share the launch plan's refusal and fixes, before any spec role runs.
+		preview := *m
+		preview.launch = &launchState{stage: launchConfirm, plan: m.confirm.plan}
+		out := preview.launchView(width)
+		out.scrolls = false // up and down belong to the launch confirm only
+		out.body[0] = m.cfg.Theme.Heading.Render("Wave launch refused")
+		return out, nil
+	}
 	out := overviewView{sel: -1}
 	th := m.cfg.Theme
 	w := m.waves
@@ -507,7 +521,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		return m.savedListBody(width), nil
 	}
 	if w != nil && w.sitting != nil {
-		return m.sittingParts(&w.specState, width)
+		return m.sittingParts(&w.specState, width, m.specCheckBodyLines(width))
 	}
 	add := func(text string) {
 		for _, line := range wrapText(text, max(width-2, 1)) {
@@ -533,6 +547,20 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 	}
 	// Reserve the key columns before giving the remaining width to titles.
 	rows := w.rows()
+	targetText := func(it slicercli.ParallelItem) string {
+		text := it.ReleaseTarget
+		if text != "" && it.PlannedWave != 0 {
+			text += fmt.Sprintf(" w%d", it.PlannedWave)
+		}
+		return text
+	}
+	targetWidth := 0
+	for _, it := range rows {
+		if it.ReleaseTarget != "" {
+			targetWidth = max(targetWidth, len("Target"), lipgloss.Width(targetText(it)))
+		}
+	}
+	targetWidth = min(targetWidth, max((width-2)/4, 1))
 	idWidth, sharesWidth := 1, len("Shares")
 	for _, it := range rows {
 		idWidth = max(idWidth, lipgloss.Width(it.ID))
@@ -557,6 +585,11 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 	if showLineup {
 		titleWidth = max(titleWidth-lineupWidth-2, 1)
 	}
+	if targetWidth > 0 {
+		// Reserve Lineup first, and leave room for clip's three-dot title.
+		targetWidth = min(targetWidth, max(titleWidth-5, 3))
+		titleWidth = max(titleWidth-targetWidth-2, 3)
+	}
 	titleCol := len(indent) + 4 + idWidth + 2
 	// cell pads text to n columns. A dim cell is dimmed on its text alone, so
 	// the style survives the resets that end every other cell.
@@ -577,8 +610,13 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		}
 		return text + gap
 	}
-	columns := func(left, title, shares, lineup string, dimShares, dimAll, selected bool) string {
+	// dimTarget dims the target cell on item rows. The header leaves it plain:
+	// a dim cell would end the heading style for the cells after it.
+	columns := func(left, title, target, shares, lineup string, dimTarget, dimShares, dimAll, selected bool) string {
 		line := cell(indent+left, titleCol, dimAll, selected) + cell(clip(title, titleWidth), titleWidth, dimAll, selected) + cell("", 2, false, selected)
+		if targetWidth > 0 {
+			line += cell(clip(target, targetWidth), targetWidth, dimTarget, selected) + cell("", 2, false, selected)
+		}
 		line += cell(shares, sharesWidth, dimAll || (dimShares && !selected), selected)
 		if showLineup {
 			line += cell("", 2, false, selected) + cell(clip(lineup, lineupWidth), lineupWidth, dimAll, selected)
@@ -594,7 +632,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 			out.body = append(out.body, strings.Repeat(" ", titleCol)+line)
 		}
 	}
-	header := columns("", "Items", "Shares", "Lineup (* edited)", false, false, false)
+	header := columns("", "Items", "Target", "Shares", "Lineup (* edited)", false, false, false, false)
 	out.body = append(out.body, th.Heading.Render(header))
 	rule := func(label string, count int) {
 		_, h := th.rules(m.cfg.ASCII)
@@ -605,6 +643,12 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		prefix := h + h + " " + label + " "
 		suffix := fmt.Sprintf(" %d %s", count, noun)
 		out.body = append(out.body, th.Group.Render(prefix+strings.Repeat(h, max(width-lipgloss.Width(prefix)-len(suffix), 1))+suffix))
+	}
+	// A compact note spans the title, Target and Shares columns, so the Lineup
+	// lines beside it stay in the Lineup column.
+	noteWidth := titleWidth + 2 + sharesWidth
+	if targetWidth > 0 {
+		noteWidth += targetWidth + 2
 	}
 	row := 0
 	draw := func(it slicercli.ParallelItem) {
@@ -649,7 +693,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		if selected {
 			out.sel = len(out.body)
 		}
-		out.body = append(out.body, columns(tick+" "+it.ID, title, shares, first, true, run != "", selected))
+		out.body = append(out.body, columns(tick+" "+it.ID, title, targetText(it), shares, first, true, true, run != "", selected))
 		if reasonBelow {
 			addAt(waveReason(it.Reason), true)
 		}
@@ -659,7 +703,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		}
 		var noteParts []string
 		if compactNote {
-			noteParts = wrapText(note, max(titleWidth+2+sharesWidth, 1))
+			noteParts = wrapText(note, max(noteWidth, 1))
 		}
 		noteRow := 0
 		// Wrap the compact role summaries within their column.
@@ -671,11 +715,11 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 			for _, part := range parts {
 				fallback := strings.HasPrefix(strings.TrimSpace(part), "+")
 				if noteRow < len(noteParts) {
-					line := cell(indent, titleCol, false, selected) + cell(noteParts[noteRow], titleWidth+2+sharesWidth, !selected, selected) + cell("", 2, false, selected) + cell(part, lineupWidth, fallback, selected)
+					line := cell(indent, titleCol, false, selected) + cell(noteParts[noteRow], noteWidth, !selected, selected) + cell("", 2, false, selected) + cell(part, lineupWidth, fallback, selected)
 					out.body = append(out.body, line)
 					noteRow++
 				} else {
-					out.body = append(out.body, columns("", "", "", part, false, fallback, selected))
+					out.body = append(out.body, columns("", "", "", "", part, true, false, fallback, selected))
 				}
 			}
 		}
@@ -730,7 +774,14 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 	if w.overlap != nil {
 		for _, pair := range w.overlap.Overlap {
 			for _, path := range pair.Shared {
-				add("! " + pair.A + " and " + pair.B + " both touch " + path)
+				// Continuations hang like the engine-conflict marker (adj 419).
+				for i, line := range wrapText("! "+pair.A+" and "+pair.B+" both touch "+path, max(width-2-2, 1)) {
+					prefix := indent
+					if i > 0 {
+						prefix += indent
+					}
+					out.body = append(out.body, prefix+line)
+				}
 			}
 		}
 	}
@@ -789,6 +840,11 @@ func waveLineup(p daemon.RunParams) []string {
 			// Fallbacks sit under the values, past the label column.
 			lines = append(lines, fmt.Sprintf("%6s +%d fallbacks", "", len(chain)-1))
 		}
+	}
+	// A carved chain (S359, *proposed*): the plan lists the slivers the owner
+	// approves with the item.
+	if n := len(p.Expected.Slivers); n > 0 {
+		lines = append(lines, fmt.Sprintf("slivers: %d", n))
 	}
 	if p.StopAfter != "" {
 		lines = append(lines, "stop*: "+p.Expected.StopAfter)
@@ -885,7 +941,7 @@ func (m *Model) waveItemKey(msg tea.KeyPressMsg) tea.Cmd {
 	case "pgdown", "pgup":
 		width, height, side := m.layoutSize()
 		headerLines := len(wrapText("Item "+m.waves.pane.id+"  (esc returns)", max(width-side, 1)))
-		step := max(height-4-headerLines, 1)
+		step := max(height-5-headerLines, 1)
 		if msg.String() == "pgup" {
 			step = -step
 		}

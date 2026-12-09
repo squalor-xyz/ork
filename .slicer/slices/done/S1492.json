@@ -1,0 +1,39 @@
+{
+  "id": "S1492",
+  "title": "let a Files note with several backticked symbols resolve every one of them as a passage",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1031 was decided to file it:\n\nProposal: let a Files note with several backticked symbols resolve every one of them as a passage\nRole: implementer\nRun: ork-20261207-120208-6b93d6ac\nProject: ork\nItem: S1482\nEvidence: codemap.NamedTarget stops at the first identifier (internal/codemap/codemap.go:176-181)"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/codemap/codemap.go` (`NamedTarget`; new `NamedTargets`, `Target`)\n- `internal/codemap/codemap_test.go` (`TestNamedTarget`; new `TestNamedTargets`)\n- `internal/engine/specfilechanges.go` (`filesPassages`)\n- `internal/engine/anchordrift.go` (`namedTargetFunc`, `anchorDriftFindings`, `fileAnchorDrift`)\n- `internal/engine/anchordrift_test.go` (`TestAnchorDriftFindingsSplitsTheNotePerAnchor`, `TestAnchorDriftFindingsNamesTheTarget`; new `TestAnchorDriftFindingsNamesEveryTarget`)\n- `internal/engine/specfilechanges_test.go` (`TestFilesPassages`, read only: it must keep passing)\n- `docs/design.md` (the S1042 paragraph, \"*Proposed (S1042):* when the Files bullet names a Go symbol in backticks\")\n- `landed-changed/S1492.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/codemap/codemap_test.go`:\n\n- `TestNamedTargets` (new): the same fixture as `TestNamedTarget`. Note \"(`not an identifier`, `F`, `V`)\" on a.go gives two targets in note order: func F 3-9, then var V 10-10. Note \"(new `Missing`; `V`)\" gives only var V 10-10 (an unknown name hides no later one). Note \"(`F`, `F`)\" gives F once. d.md with \"(Slice state machine)\" gives the one h2 target 1-4 (a Markdown note is read whole, as today). dup.go \"(`F`)\", a.txt, missing.go and ../a.go give none (nil or empty). Fails now: no such function.\n- `TestNamedTarget` stays as it is and keeps passing (\"first identifier\" still gives F only).\n\nIn `internal/engine/anchordrift_test.go`:\n\n- `TestAnchorDriftFindingsNamesEveryTarget` (new): Files line \"- `a/x.go:50-55` (`F`, `G`)\", diff \"@@ -10,0 +11,3 @@\" (moved down 3 to 53-58). The lookup returns func F 53-60 and func G 70-72. Want one finding: the moved sentence, then \" The bullet names func `F`, now at `a/x.go:53-60`; the moved range does not hold all of it. The bullet names func `G`, now at `a/x.go:70-72`; the moved range does not hold all of it.\" A target held by the moved range (G at 54-57) adds no sentence. Fails now: the lookup gives one target.\n- `TestAnchorDriftFindingsNamesTheTarget` and `TestAnchorDriftFindingsSplitsTheNotePerAnchor` change only their lookup to the new list type (one target, or none when not found); their wanted strings stay the same."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/codemap/codemap.go`: add `type Target struct { Kind, Name string; Start, End int }` and `NamedTargets(root, path, note string) []Target` (S1492, *proposed*). For a `.go` path it resolves every backticked span of note that matches `bulletIdentifier`, in note order, with `namedItem` over the same items `NamedTarget` reads; a span that does not resolve is skipped, and a target already in the list is not added again. For a `.md` path it returns the one heading or paragraph `NamedTarget` finds today, or none. Missing, outside, non-regular and unsupported paths give none. Rewrite `NamedTarget` to return the first entry of `NamedTargets` for a `.md` path and, for `.go`, keep today's rule (the first identifier span only; ok false when it does not resolve), so `TestNamedTarget` is unchanged. Read the file once per call, as today.\n\n3. `internal/engine/specfilechanges.go`, `filesPassages`: replace the per-span loop (the \"NamedTarget takes one symbol from a Go note, so ask once per span\" block) with one `codemap.NamedTargets(root, e.path, note)` call and append each target's range. Update the function comment. `TestFilesPassages` must keep passing unchanged.\n\n4. `internal/engine/anchordrift.go`: change `namedTargetFunc` to `func(path, note string) []codemap.Target`; `fileAnchorDrift` passes `codemap.NamedTargets`. In `anchorDriftFindings`, build targetNote from every target in order that qualifies under today's rule (changed, or s < a or e > b): one sentence each, \" The bullet names KIND `NAME`, now at `ANCHOR`\", plus \"; the moved range does not hold all of it\" when not changed, then \".\". With one target the text is byte for byte today's.\n\n5. `docs/design.md`: in the S1042 paragraph change \"when the Files bullet names a Go symbol in backticks,\" in place to \"when the Files bullet names Go symbols in backticks (every one since S1492, *proposed*),\" and rewrap that paragraph's lines as needed; do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S1492 --text 'A Files note that names several Go symbols in backticks now resolves every one of them, in the moved-anchors section as well as in Files changed after the spec.'`\n\nNot in this slice: the `name` that `ork api files` (`ResolveFiles`, `parseFileBullets`) records per anchor stays the first identifier, since its JSON holds one name; Markdown notes still name one target."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- codemap.NamedTargets returns every backticked Go identifier in a Files note that resolves in the file, in note order and without repeats; an unknown name does not hide a later one.\n- codemap.NamedTarget gives the same results as before (TestNamedTarget unchanged).\n- In the \"Files anchors moved after the spec\" section, a bullet that names several symbols gives a sentence for each symbol the moved or changed range does not hold; a bullet with one symbol reads exactly as before.\n- filesPassages uses NamedTargets and its test results are unchanged.\n- docs/design.md states the S1492 rule in the S1042 paragraph.\n\nCommands:\n- `go test -count=1 -run 'TestNamedTarget|TestNamedTargets' ./internal/codemap` exits 0.\n- `go test -count=1 -run 'TestAnchorDrift|TestFileAnchorDrift|TestFilesPassages|TestFilesChangedFindings' ./internal/engine` exits 0.\n- `rg -n S1492 docs/design.md internal/codemap/codemap.go` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1492: resolve every backticked symbol in a Files note\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

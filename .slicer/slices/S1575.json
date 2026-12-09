@@ -1,0 +1,39 @@
+{
+  "id": "S1575",
+  "title": "Keep the in-code gate out of the dashboard's vendor rows",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261208-001820-60797d43 for S1552 (discovered from S1552):\n\nKeep the in-code gate out of the dashboard's vendor rows\n`dashboardVendorRows` adds every role record's vendor (`internal/relayreport/dashboard.go:358-363`). After an in-code pass, the rows for the last 24 hours include a `dash_vendor` row `ork` and a `dash_usage` row `ork in-code`, though ork is not a vendor that can run out. CONFIRMED by reading for the rows; the page was not rendered with such a record. Either leave vendor `ork` out of these rows or label it as ork's own step. The `dash_model` rows can keep it, so the saving is still counted.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1024",
+  "title": "name every commit in Files changed after the spec instead of ending the list with \"and 1 more\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S956, project ork, item S956:\n\nname every commit in Files changed after the spec instead of ending the list with \"and 1 more\"\n\nEvidence: S956 listed 8864d160, 2b6bfb39 and 8b3a2d05 for docs/design.md, then \"and 1 more\" with no hash"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

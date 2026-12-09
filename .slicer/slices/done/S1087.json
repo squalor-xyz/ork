@@ -1,0 +1,39 @@
+{
+  "id": "S1087",
+  "title": "when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261204-114001-8bd49032, project ork, item S964: when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly).\n\nStill true in the checkout. `codexRunner.Run` (`internal/daemon/runner.go`) moves a UI pass into the renders directory only when `Request.ReadOnly` is set, and `claudeRunner.Run` sets the UI write directory under the same term. Three conditions in `BuildBrief` and `doneWhen` (`internal/engine/brief.go`) copy those grants without `BriefInput.ReadOnly`: the Codex Helpers text, the UI renders directory exception and the cloud Claude UI \"Allowed forms\" item. `ResolvePermission` (`internal/engine/perm.go`) makes every UI pass read-only, so no run gets a wrong brief today. The gap is that nothing would notice when the two sides drift.\n\nThe existing lint, `briefGrantPairs` (`internal/engine/brief_lint_test.go`), builds its UI and temp-write cases with `BriefInput.ReadOnly` true only, has no row for the Helpers text, and cannot see the runner. This slice adds a test in `internal/daemon`, which can call both sides. It runs each runner with a fake vendor call and compares what the runner grants with what the brief says, so the runner's condition is observed and not copied a second time."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/briefrunner_test.go` (new)\n- `internal/daemon/runner.go:59-84` (`claudeRunner.Run`, the UI write directory and the temp write; read only)\n- `internal/daemon/runner.go:350-362` (`codexRunner.Run`, the renders start directory; read only)\n- `internal/engine/brief.go:364-367` (the Codex UI Helpers text in `BuildBrief`)\n- `internal/engine/brief.go:436-442` (the UI renders directory exception in `BuildBrief`)\n- `internal/engine/brief.go:675-679` (the cloud UI \"Allowed forms\" item in `doneWhen`)\n- `internal/engine/brief_test.go:2326-2339` (`TestUIPassBriefCodexRendersUseGoDashC`)\n- `internal/engine/brief_test.go:3124-3150` (`TestClaudeAndCodexReadOnlyDoneWhen`)\n- `landed-changed/S1087.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBriefClaimsMatchWhatTheRunnerGrants` (`internal/daemon/briefrunner_test.go`, new). It covers every combination of:\n  - role: implementer, part, reviewer, gate, architect, UI, spec check, spec draft;\n  - vendor: claude, claude-local, codex, codex-local;\n  - read-only: true and false;\n  - process temp directory: set and empty.\n\n  For each one it builds the brief with `engine.BuildBrief`, runs the vendor's runner on an `engine.Request` with the same values and a fake `round` that keeps the vendor spec, and asserts that each sentence below is in the brief exactly when the runner does the matching thing:\n  - \"The UI renders directory\": on Claude, `Spec.WriteDir` is not empty; on Codex, `Spec.Dir` is the renders directory under the run temp directory.\n  - \"This run starts in your renders directory\": `Spec.Dir` is not the worktree.\n  - \"You may create and change files under your temp directory with Edit or Write\": on Claude, `Spec.WriteTMP` is true; on Codex, never.\n  - \"; Edit and Write under \": the vendor is `claude` and `Spec.WriteDir` is not empty (only the cloud pass is told its allowed forms, S416).\n\n  A failure names the role, vendor, read-only value, temp directory value and sentence. Fails now, only for the UI role with read-only false: the renders directory sentence (all four vendors), the Helpers sentence (codex, codex-local) and the allowed forms sentence (claude).\n- Existing `TestUIPassBriefCodexRendersUseGoDashC` and `TestClaudeAndCodexReadOnlyDoneWhen` build a UI brief without read-only and expect the read-only text. Both must set `BriefInput.ReadOnly` for the UI case, as a real run does.\n- Existing `TestCloudImplementerByteBaseline` keeps its hashes."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `internal/daemon/briefrunner_test.go` with `TestBriefClaimsMatchWhatTheRunnerGrants` (see Failing tests); see it fail. Start the file with the SPDX line.\n   - Use the `round` field of `claudeRunner` and `codexRunner` as the fake, as `internal/daemon/runner_test.go` does. The Claude fake returns class `claude.ClassOK`; the Codex fake returns exit `codex.ExitOK`.\n   - Use a fresh `t.TempDir()` as the run temp directory of each case, because the runners write under it.\n   - Give the brief a non-empty slice id, worktree, run temp directory, report path and slice JSON, which `BuildBrief` requires. An empty run temp directory is therefore not a case.\n   - Keep the sentences and their runner predicates in one table, with a comment that a new brief sentence about a runner grant gets a row there.\n2. `internal/engine/brief.go`, `BuildBrief`, the S964 Helpers condition: add `in.ReadOnly`.\n3. `internal/engine/brief.go`, `BuildBrief`, the `RoleUI` block: print the renders directory exception only when `in.ReadOnly` is also true. Leave `codexRenders` and the render command forms as they are.\n4. `internal/engine/brief.go`, `doneWhen`, the S416 \"Allowed forms\" condition: add `in.ReadOnly`.\n5. `internal/engine/brief_test.go`: in `TestUIPassBriefCodexRendersUseGoDashC` set `in.ReadOnly` to true. In `TestClaudeAndCodexReadOnlyDoneWhen` set it for the UI role only, so the other roles' expected text is built as before.\n6. Run the Check commands. Write the changelog entry with `slicer changelog add S1087 --text 'A test now compares the role brief with what each runner grants, and three UI pass brief conditions check read-only as the runners do.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the owner sees a daemon test that fails when a brief sentence about a runner grant drops a term the runner checks, and it passes with the three UI pass conditions fixed while read-only UI briefs and implementer briefs stay as they were.\n\n- `go -C DIR test -run TestBriefClaimsMatchWhatTheRunnerGrants ./internal/daemon` exits 0.\n- `go -C DIR test -run TestUIPassBriefCodexRendersUseGoDashC ./internal/engine` exits 0.\n- `go -C DIR test -run TestClaudeAndCodexReadOnlyDoneWhen ./internal/engine` exits 0.\n- `go -C DIR test -run TestCodexUIBriefSaysHelpersCannotReadTheWorktree ./internal/engine` exits 0.\n- `go -C DIR test -run TestBriefRoleGatedSentencesMatchVendorGatedGrants ./internal/engine` exits 0.\n- `go -C DIR test -run TestCloudImplementerByteBaseline ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

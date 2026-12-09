@@ -1,0 +1,39 @@
+{
+  "id": "S1512",
+  "title": "count a Files line as a new file only when (new) follows the path itself, not a symbol inside its parentheses",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1498, project ork, item S1498:\n\ncount a Files line as a new file only when (new) follows the path itself, not a symbol inside its parentheses\n\nEvidence: the brief listed internal/relayreport/report.go as marked (new), but the Files line puts (new) after the symbols StaticPage and WriteStatic"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

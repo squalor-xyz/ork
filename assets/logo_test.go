@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Package assets tests the ork logo files, logo.svg and logo-square.svg,
-// and the README header that shows them. The package has no code of its
-// own. The tests read the files by their paths relative to this directory.
+// and the README header that shows them. The package's only code embeds
+// logo.svg (adj 1035). The tests read the files by their paths relative to
+// this directory.
 //
 // The SVG checks parse each file as XML and follow fill and stroke through
 // the element tree: an element's paint is its own attribute, or else its

@@ -25,6 +25,152 @@ import (
 
 const u11 = "The spec check before a wave runs the Spec check row (r16): one read-only pass."
 
+func TestNoSpecCheckRowQuotesTheProjectName(t *testing.T) {
+	for _, rows := range [][]string{nil, {"r16"}} {
+		t.Run(fmt.Sprint(rows), func(t *testing.T) {
+			err := noSpecCheckRow(registry.Project{Name: "my proj", SpecCheckRows: rows}, "no row", true, []string{"r5"})
+			for _, line := range strings.Split(err.Error(), "\n") {
+				if strings.Contains(line, "ork projects set") && !strings.Contains(line, "ork projects set 'my proj' ") {
+					t.Errorf("unquoted fix: %s", line)
+				}
+			}
+		})
+	}
+}
+
+const overrideCheck = `{"project":"p","items":["S1"],"lineups":{"S1":{"implementer":[{"vendor":"claude-local","model":"qwen3.8-27b","effort":"low"}]}}}`
+
+func overrideSpecRig(t *testing.T) *specRig {
+	t.Helper()
+	rig := newSpecRig(t, rulesJSON(u11))
+	rig.report = "## Slice S1\nReady\n\n## Owner needed\nnone\n\n## Orientation S1\nquoted source and test\n"
+	return rig
+}
+
+func TestSpecCheckUsesRunLineupOverride(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
+	rig := overrideSpecRig(t)
+	request(t, rig.d, MethodSpecCheck, overrideCheck)
+	if !strings.Contains(rig.requests()[0].Brief, "Write `## Orientation S1`") {
+		t.Error("local override did not request Orientation S1")
+	}
+	pack, err := os.ReadFile(filepath.Join(rig.d.specDir("p", "S1"), "orientation.md"))
+	if err != nil || string(pack) != "quoted source and test" {
+		t.Errorf("override spec pack: %q, %v", pack, err)
+	}
+}
+
+func TestPollerSpecCheckUsesMatrixLineup(t *testing.T) {
+	rig := overrideSpecRig(t)
+	rig.check(t, "S1")
+	if strings.Contains(rig.requests()[0].Brief, "Write `## Orientation S1`") {
+		t.Error("cloud matrix requested Orientation S1")
+	}
+	pack, err := os.ReadFile(filepath.Join(rig.d.specDir("p", "S1"), "orientation.md"))
+	if !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("cloud matrix saved pack: %q, %v", pack, err)
+	}
+}
+
+func TestLocalRunCopiesPackFromOverrideCheck(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
+	rig := overrideSpecRig(t)
+	request(t, rig.d, MethodSpecCheck, overrideCheck)
+	rec, err := rig.d.startRun(context.Background(), RunParams{Project: "p", Item: "S1", Lineup: map[string][]runrec.LineupEntry{engine.RoleImplementer: {{Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "low"}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitIdle(t, rig.d, rec.ID)
+	pack, err := os.ReadFile(filepath.Join(rig.store.RunDir(rec.ID), "orientation.md"))
+	if err != nil || string(pack) != "quoted source and test" {
+		t.Errorf("override run pack: %q, %v", pack, err)
+	}
+}
+
+func TestLocalOverrideRechecksCachedVerdictWithoutPack(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
+	rig := overrideSpecRig(t)
+	rig.check(t, "S1")
+	request(t, rig.d, MethodSpecCheck, overrideCheck)
+	pack, err := os.ReadFile(filepath.Join(rig.d.specDir("p", "S1"), "orientation.md"))
+	if err != nil || string(pack) != "quoted source and test" {
+		t.Errorf("cached cloud verdict did not regenerate local pack: %q, %v", pack, err)
+	}
+}
+
+func TestLocalRunWithoutPackAfterSkippedOrFailedCheck(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
+	for _, failed := range []bool{false, true} {
+		t.Run(fmt.Sprint(failed), func(t *testing.T) {
+			rig := newSpecRig(t, rulesJSON(u11))
+			if failed {
+				dir := rig.d.specDir("p", "S1")
+				if err := os.MkdirAll(dir, 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "orientation.md"), []byte("stale pack"), 0600); err != nil {
+					t.Fatal(err)
+				}
+				rig.report = "malformed"
+				_, err := rig.d.specCheck(context.Background(), SpecCheckParams{Project: "p", Items: []string{"S1"}})
+				if err == nil {
+					t.Fatal("malformed fake spec check unexpectedly succeeded")
+				}
+			}
+			rec, err := rig.d.startRun(context.Background(), RunParams{Project: "p", Item: "S1", Lineup: map[string][]runrec.LineupEntry{engine.RoleImplementer: {{Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "medium"}}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			waitIdle(t, rig.d, rec.ID)
+			for _, req := range rig.roleRequests() {
+				if strings.Contains(req.Brief, "## Orientation") {
+					t.Error("skipped or failed spec check supplied an orientation")
+				}
+			}
+		})
+	}
+}
+
+func TestOrientationSpecToRun(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
+	for _, local := range []bool{false, true} {
+		t.Run(fmt.Sprint(local), func(t *testing.T) {
+			agent := "Claude Code"
+			if local {
+				agent = "claude-local"
+			}
+			recommend := fmt.Sprintf(`{"roles":[{"role":"implementer","row":{"agent":%q,"model":"qwen3.8-27b","reasoning":"medium"}},{"role":"reviewer","row":{"id":"r5","agent":"Claude Code","model":"opus","reasoning":"medium"},"alternatives":[{"id":"r16","agent":"Claude Code","model":"sonnet","reasoning":"medium"}]}]}`, agent)
+			rig := newSpecRig(t, rulesJSON(u11), clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: recommend})
+			rig.report = "## Slice S1\nReady\n\n## Owner needed\nnone\n\n## Orientation S1\nquoted source and test\n"
+			rig.check(t, "S1")
+			if strings.Contains(rig.requests()[0].Brief, "Write `## Orientation S1`") != local {
+				t.Error("spec prompt ignored planned implementer")
+			}
+			pack, err := os.ReadFile(filepath.Join(rig.d.specDir("p", "S1"), "orientation.md"))
+			if local {
+				if err != nil || string(pack) != "quoted source and test" {
+					t.Errorf("saved spec pack: %q, %v", pack, err)
+				}
+			} else if !errors.Is(err, os.ErrNotExist) {
+				t.Errorf("cloud spec pack: %q, %v", pack, err)
+			}
+			rec, err := rig.d.startRun(context.Background(), RunParams{Project: "p", Item: "S1"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			waitIdle(t, rig.d, rec.ID)
+			pack, err = os.ReadFile(filepath.Join(rig.store.RunDir(rec.ID), "orientation.md"))
+			if local {
+				if err != nil || string(pack) != "quoted source and test" {
+					t.Errorf("saved run pack: %q, %v", pack, err)
+				}
+			} else if !errors.Is(err, os.ErrNotExist) {
+				t.Errorf("cloud run pack: %q, %v", pack, err)
+			}
+		})
+	}
+}
+
 const specQuestionsReport = `## Slice S2
 Question: Which store holds the index?
 Options:
@@ -40,19 +186,139 @@ Options:
 Recommend: 2 - flags are spelled out
 `
 
+func TestSpecCheckReusesAdjDecision(t *testing.T) {
+	for _, tc := range []struct {
+		name, output, notice string
+		exit                 int
+		ready, waiting       bool
+	}{
+		{"decided", `{"decided":[{"id":42,"key":"cache.index-store","decision":"memory","options":[{"label":"memory","summary":"rebuilt at each start"}],"decided_at":"2026-11-09"}]}`, "", 0, true, false},
+		{"open", `{"open":[{"id":42,"key":"cache.index-store"}]}`, "", 0, false, true},
+		{"not found", `{"result":"not found"}`, "", 0, false, false},
+		{"near key", `{"decided":[{"id":42,"key":"cache.index-store-other","decision":"memory","options":[{"label":"memory","summary":"rebuilt at each start"}]}]}`, "", 0, false, false},
+		{"stale", `{"decided":[{"id":42,"key":"cache.index-store","decision":"disk","options":[{"label":"disk","summary":"old store"}],"decided_at":"2026-11-09"}]}`, "decided as disk: old store on 2026-11-09", 0, false, false},
+		{"failure", "", "lookup unavailable", 1, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			route := clitest.Route{Tool: "adj", Args: []string{"check", "cache.index-store", "--json"}, Prefix: true, Stdout: tc.output, Stderr: "lookup unavailable", Exit: tc.exit}
+			if tc.waiting {
+				route.Seq = []clitest.Reply{{Stdout: tc.output}, {Stdout: `{"decided":[{"id":42,"key":"cache.index-store","decision":"memory","options":[{"label":"memory","summary":"rebuilt at each start"}]}]}`}}
+			}
+			rig := newSpecRig(t, rulesJSON(u11),
+				clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+				route)
+			reg, err := registry.Load(rig.d.cfg.RegistryPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			reg.Projects[0].Adj = true
+			if err := registry.Save(rig.d.cfg.RegistryPath, reg); err != nil {
+				t.Fatal(err)
+			}
+			rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+			first, _, _ := strings.Cut(specQuestionsReport, "\n\nQuestion: What")
+			rig.report = first + "\n\n## Owner needed\nnone\n"
+			result := rig.check(t, "S2")
+			item := rig.item(result, "S2")
+			if item.Ready != tc.ready {
+				t.Errorf("ready = %v, want %v", item.Ready, tc.ready)
+			}
+			wantQuestions := 1
+			if tc.ready || tc.waiting {
+				wantQuestions = 0
+			}
+			if len(item.Questions) != wantQuestions {
+				t.Errorf("questions = %d, want %d", len(item.Questions), wantQuestions)
+			}
+			raw, _ := json.Marshal(item)
+			if tc.waiting && !strings.Contains(string(raw), `"waits_on":[42]`) {
+				t.Errorf("missing open hold: %s", raw)
+			}
+			if tc.notice != "" && !strings.Contains(string(raw), tc.notice) {
+				t.Errorf("missing notice %q: %s", tc.notice, raw)
+			}
+			if tc.name == "failure" && strings.Count(string(raw), "lookup unavailable") != 1 {
+				t.Errorf("lookup notice must appear once: %s", raw)
+			}
+			calls := rig.fake.CallsTo("adj")
+			if len(calls) != 1 || calls[0].Args[0] != "check" {
+				t.Errorf("expected read-only exact lookup: %+v", calls)
+			}
+			if tc.ready {
+				var paragraphs []string
+				for _, call := range rig.fake.CallsTo("slicer") {
+					if len(call.Args) > 1 && call.Args[0] == "edit" {
+						paragraphs = append(paragraphs, strings.Join(call.Args, " "))
+					}
+				}
+				if len(paragraphs) != 1 || !strings.Contains(paragraphs[0], "-> memory: rebuilt at each start [cache.index-store, adj 42]") {
+					t.Errorf("missing reused decision: %v", paragraphs)
+				}
+			}
+			if tc.ready || tc.waiting {
+				err := rig.d.specGate(context.Background(), "p", "S2")
+				if (err != nil) != tc.waiting {
+					t.Errorf("launch guard: %v", err)
+				}
+				if tc.waiting && (err == nil || !strings.Contains(err.Error(), "waits on adj 42")) {
+					t.Errorf("hold reason: %v", err)
+				}
+			}
+			if tc.ready {
+				b := request(t, rig.d, MethodWaveStart, `{"items":[{"project":"p","item":"S2"}]}`)
+				if !strings.Contains(string(b), `"run"`) {
+					t.Fatalf("reused decision did not permit launch: %s", b)
+				}
+				deadline := time.Now().Add(5 * time.Second)
+				for len(rig.roleRequests()) == 0 && time.Now().Before(deadline) {
+					time.Sleep(time.Millisecond)
+				}
+				reqs := rig.roleRequests()
+				if len(reqs) == 0 || !strings.Contains(reqs[0].Brief, "-> memory: rebuilt at each start [cache.index-store, adj 42]") {
+					t.Fatalf("reused decision missing from implementer brief: %+v", reqs)
+				}
+			}
+			if tc.waiting {
+				after := rig.check(t, "S2")
+				if !after.Items[0].Ready || len(after.Items[0].Questions) > 0 || len(rig.requests()) != 1 {
+					t.Fatalf("decided pending record did not release cached hold: %+v", after)
+				}
+				body, err := os.ReadFile(filepath.Join(rig.d.specDir("p", "S2"), "answers.json"))
+				var stored storedSpecAnswers
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := json.Unmarshal(body, &stored); err != nil {
+					t.Fatal(err)
+				}
+				if !strings.Contains(stored.Decisions, "-> memory: rebuilt at each start [cache.index-store, adj 42]") {
+					t.Fatalf("resolved hold lost saved answer: %s", body)
+				}
+			}
+		})
+	}
+}
+
 // specRig is a daemon whose matrix has a spec check row and whose spec check
 // role answers with the report in rig.report. S1 and S2 are the project's
 // slices; their `slicer show` output is in files the test can rewrite.
 type specRig struct {
-	d      *Daemon
-	store  *runrec.Store
-	fake   *clitest.Fake
-	mu     sync.Mutex
-	report string
-	reqs   []engine.Request
-	others []engine.Request // the rounds of the runs that start afterwards
-	gate   chan struct{}    // when set, the role waits for it
-	root   string
+	d           *Daemon
+	store       *runrec.Store
+	fake        *clitest.Fake
+	mu          sync.Mutex
+	report      string
+	readyReport bool   // generate Ready for exactly the requested batch
+	carve       string // when set, the answer to a carve round (S359); the other rounds answer report
+	// onCarve runs when a carve round starts, before it answers (S359): a test
+	// uses it to change what `slicer list` finds afterwards.
+	onCarve func()
+	reqs    []engine.Request
+	others  []engine.Request // the rounds of the runs that start afterwards
+	gate    chan struct{}    // when set, the role waits for it
+	root    string
+	draft   string           // the report of the spec-draft role (S179)
+	drafts  []engine.Request // the rounds the spec-draft role was asked for
 }
 
 func (r *specRig) requests() []engine.Request {
@@ -92,8 +358,16 @@ func newSpecRig(t *testing.T, rules string, extra ...clitest.Route) *specRig {
 		clitest.Route{Tool: "slicer", Args: []string{"show", "S1"}, Prefix: true, File: filepath.Join(rig.root, "S1.json")},
 		clitest.Route{Tool: "slicer", Args: []string{"show", "S2"}, Prefix: true, File: filepath.Join(rig.root, "S2.json")},
 		clitest.Route{Tool: "slicer", Args: []string{"edit", "S2"}, Prefix: true, Stdout: `{"id":"S2"}`},
+		clitest.Route{Tool: "slicer", Args: []string{"edit", "S1"}, Prefix: true, Stdout: `{"id":"S1"}`},
 	)
 	rig.d, rig.store, _ = runDaemon(t, func(ctx context.Context, r engine.Request) (engine.Result, error) {
+		if r.Role == engine.RoleSpecDraft {
+			rig.mu.Lock()
+			rig.drafts = append(rig.drafts, r)
+			report := rig.draft
+			rig.mu.Unlock()
+			return engine.Result{Exit: engine.ExitOK, Report: report}, nil
+		}
 		if r.Role != engine.RoleSpecCheck {
 			rig.mu.Lock()
 			rig.others = append(rig.others, r)
@@ -103,7 +377,23 @@ func newSpecRig(t *testing.T, rules string, extra ...clitest.Route) *specRig {
 		rig.mu.Lock()
 		rig.reqs = append(rig.reqs, r)
 		report, gate := rig.report, rig.gate
+		if rig.readyReport {
+			report = ""
+			for _, item := range r.SpecItems {
+				report += "## Slice " + item + "\nReady\n\n"
+			}
+			report += "## Owner needed\nnone\n"
+		}
+		onCarve := rig.onCarve
+		if rig.carve != "" && strings.Contains(r.Brief, "Role: carve.") {
+			report = rig.carve
+		} else {
+			onCarve = nil
+		}
 		rig.mu.Unlock()
+		if onCarve != nil {
+			onCarve()
+		}
 		if gate != nil {
 			select {
 			case <-gate:
@@ -144,6 +434,248 @@ func (r *specRig) item(res SpecCheckResult, id string) SpecItemResult {
 	return SpecItemResult{}
 }
 
+func TestSpecCheckReportsNotReadyForAMissingCheckPathArgument(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	rig.readyReport = true
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`gofmt -l ./roles`" + `"}]}}`
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res := rig.check(t, "S1")
+	held := rig.item(res, "S1")
+	if held.Ready || len(held.Findings) != 1 || !strings.Contains(held.Findings[0], "./roles") || len(held.Questions) != 0 {
+		t.Errorf("bad item: %+v", held)
+	}
+	for _, req := range rig.requests() {
+		if strings.Contains(req.Brief, "gofmt -l ./roles") {
+			t.Error("role ran for missing path")
+		}
+	}
+	if _, ok := rig.d.runs.specs[specKey("p", "S1")]; ok {
+		t.Error("finding cached as role result")
+	}
+	if err := os.MkdirAll(filepath.Join(proj.Path, "roles"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if res := rig.check(t, "S1"); !rig.item(res, "S1").Ready {
+		t.Fatalf("existing path still held: %+v", res)
+	}
+}
+
+func TestSpecCheckAllowsAMissingRendersPath(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	rig.readyReport = true
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(proj.Path, "internal", "tui"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	command := "go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait"
+	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`" + command + "`" + `"}]}}`
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	held := rig.item(rig.check(t, "S1"), "S1")
+	if !held.Ready || strings.Contains(strings.Join(held.Findings, "\n"), "DIR/.scratch/renders") {
+		t.Fatalf("item %+v, want Ready with no renders-path finding", held)
+	}
+}
+
+func TestSpecCheckReportsNotReadyForANonCommandCheckEntry(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	rig.readyReport = true
+	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`q quit`" + `"}]}}`
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res := rig.check(t, "S1", "S2")
+	// Decode the public wire shape so this test fails behaviorally before the field exists.
+	b, _ := json.Marshal(rig.item(res, "S1"))
+	var held struct {
+		Ready     bool
+		Findings  []string
+		Questions []engine.SpecQuestion
+	}
+	if err := json.Unmarshal(b, &held); err != nil {
+		t.Fatal(err)
+	}
+	if held.Ready || len(held.Findings) != 1 || !strings.Contains(held.Findings[0], "q quit") || len(held.Questions) != 0 {
+		t.Errorf("bad item: %s", b)
+	}
+	if !rig.item(res, "S2").Ready {
+		t.Errorf("good item held: %+v", res)
+	}
+	for _, req := range rig.requests() {
+		if strings.Contains(req.Brief, "q quit") {
+			t.Error("role ran for bad Check")
+		}
+	}
+	if _, ok := rig.d.runs.specs[specKey("p", "S1")]; ok {
+		t.Error("finding cached as role result")
+	}
+	rig.setSpec(t, "S1", "fixed")
+	rig.report = "## Slice S1\nReady\n\n## Owner needed\nnone\n"
+	if res := rig.check(t, "S1"); !rig.item(res, "S1").Ready {
+		t.Fatalf("fixed item still held: %+v", res)
+	}
+}
+
+func TestSpecCheckHoldsACheckEntryThatNamesASecondCommand(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	rig.readyReport = true
+	write := func(body string) {
+		t.Helper()
+		raw, err := json.Marshal(map[string]any{"id": "S1", "slice": map[string]any{"id": "S1", "sections": []map[string]string{{"heading": "Check", "body": body}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), raw, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("- `go test ./...` exits 0, go vet ./... prints nothing")
+	res := rig.check(t, "S1", "S2")
+	b, _ := json.Marshal(rig.item(res, "S1"))
+	var held struct {
+		Ready     bool
+		Findings  []string
+		Questions []engine.SpecQuestion
+	}
+	if err := json.Unmarshal(b, &held); err != nil {
+		t.Fatal(err)
+	}
+	if held.Ready || len(held.Findings) != 1 || !strings.Contains(held.Findings[0], `"go vet"`) || len(held.Questions) != 0 {
+		t.Errorf("bad item: %s", b)
+	}
+	if !rig.item(res, "S2").Ready {
+		t.Errorf("good item held: %+v", res)
+	}
+	for _, req := range rig.requests() {
+		if strings.Contains(req.Brief, "go vet ./... prints nothing") {
+			t.Error("role ran for bad Check")
+		}
+	}
+	if _, ok := rig.d.runs.specs[specKey("p", "S1")]; ok {
+		t.Error("finding cached as role result")
+	}
+	write("- `go test ./...` exits 0\n- `go vet ./...` prints nothing")
+	rig.report = "## Slice S1\nReady\n\n## Owner needed\nnone\n"
+	if res := rig.check(t, "S1"); !rig.item(res, "S1").Ready {
+		t.Fatalf("fixed item still held: %+v", res)
+	}
+}
+
+func writeImplementSlice(t *testing.T, rig *specRig, id, implement, check string) {
+	t.Helper()
+	var sections []map[string]string
+	if implement != "" {
+		sections = append(sections, map[string]string{"heading": "Implement", "body": implement})
+	}
+	if check != "" {
+		sections = append(sections, map[string]string{"heading": "Check", "body": check})
+	}
+	raw, err := json.Marshal(map[string]any{"id": id, "slice": map[string]any{"id": id, "sections": sections}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(rig.root, id+".json"), raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func proposedUntilRig(t *testing.T, adj bool) *specRig {
+	t.Helper()
+	const key = "draft.taken-key"
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11),
+		clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+		clitest.Route{Tool: "adj", Args: []string{"check", key, "--json"}, Prefix: true, Stdout: fmt.Sprintf(`{"decided":[{"id":748,"key":%q}],"open":[],"closed":[]}`, key)})
+	if adj {
+		editProject(t, rig.d, func(p *registry.Project) { p.Adj = true })
+	}
+	rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+	rig.readyReport = true
+	return rig
+}
+
+func TestSpecCheckHoldsAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, true)
+	writeImplementSlice(t, rig, "S1", line, "")
+	res := rig.check(t, "S1", "S2")
+	held := rig.item(res, "S1")
+	want := "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line
+	if held.Ready || len(held.Findings) != 1 || held.Findings[0] != want || len(held.Questions) != 0 {
+		t.Fatalf("held item: %+v", held)
+	}
+	if !rig.item(res, "S2").Ready {
+		t.Fatalf("other item: %+v", res)
+	}
+	for _, req := range rig.requests() {
+		for _, item := range req.SpecItems {
+			if item == "S1" {
+				t.Fatal("spec-check role ran for the held item")
+			}
+		}
+	}
+	if _, ok := rig.d.runs.specs[specKey("p", "S1")]; ok {
+		t.Fatal("finding stored as a role result")
+	}
+	writeImplementSlice(t, rig, "S1", "1. Do the work.", "")
+	before := len(rig.requests())
+	res = rig.check(t, "S1")
+	if !rig.item(res, "S1").Ready || len(rig.item(res, "S1").Findings) != 0 {
+		t.Fatalf("rewritten item: %+v", res)
+	}
+	saw := false
+	for _, req := range rig.requests()[before:] {
+		for _, item := range req.SpecItems {
+			if item == "S1" {
+				saw = true
+			}
+		}
+	}
+	if !saw {
+		t.Fatal("spec-check role did not run after the step was rewritten")
+	}
+}
+
+func TestSpecCheckAppendsAProposedFindingAfterCheckWarnings(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, true)
+	writeImplementSlice(t, rig, "S1", line, "- `q quit`")
+	held := rig.item(rig.check(t, "S1"), "S1")
+	wantCheck := `Check entry "q quit": first word "q" is not a runnable command`
+	wantProposed := "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line
+	if held.Ready || len(held.Questions) != 0 || !reflect.DeepEqual(held.Findings, []string{wantCheck, wantProposed}) {
+		t.Fatalf("findings %+v, ready %t", held.Findings, held.Ready)
+	}
+	if len(rig.requests()) != 0 {
+		t.Fatal("spec-check role ran")
+	}
+}
+
+func TestSpecCheckSkipsProposedUntilWhenTheProjectHasNoAdj(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, false)
+	writeImplementSlice(t, rig, "S1", line, "")
+	held := rig.item(rig.check(t, "S1"), "S1")
+	if !held.Ready || len(held.Findings) != 0 {
+		t.Fatalf("item %+v, want Ready with no finding", held)
+	}
+	if len(rig.requests()) != 1 {
+		t.Fatalf("%d spec-check rounds, want 1", len(rig.requests()))
+	}
+	if n := len(rig.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls with adj off", n)
+	}
+}
+
 func TestSpecCheckRunsTheSpecCheckRowReadOnly(t *testing.T) {
 	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
 	res := rig.check(t, "S1", "S2")
@@ -163,6 +695,38 @@ func TestSpecCheckRunsTheSpecCheckRowReadOnly(t *testing.T) {
 	}
 	if rs, err := rig.store.List(); err != nil || len(rs) != 0 {
 		t.Errorf("a spec check is not a run: %v %v", rs, err)
+	}
+}
+
+func TestSpecCheckShowsAReadyFindingAsANotice(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON(u11))
+	rig.report = "## Slice S1\nReady\nFinding: anchor :40 is now :41\n\n## Owner needed\n\nnone\n"
+	for i := 0; i < 2; i++ {
+		res := rig.check(t, "S1")
+		item := rig.item(res, "S1")
+		if !item.Ready || !reflect.DeepEqual(item.Notices, []string{"S1 spec check finding: anchor :40 is now :41"}) || len(item.Findings) != 0 {
+			t.Fatalf("check %d: %+v", i, item)
+		}
+		if n := len(rig.requests()); n != 1 {
+			t.Fatalf("check %d: %d role rounds, want 1", i, n)
+		}
+	}
+}
+
+// A slice with an open question reads adj again on every check, which must
+// neither drop nor repeat its finding notices (S1598).
+func TestSpecCheckShowsAFindingUnderAQuestionAsANotice(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON(u11))
+	rig.report = "## Slice S1\nQuestion: Which store?\nOptions:\n1. file: one file\n2. memory: rebuilt\nRecommend: 1 - it lasts\nFinding: anchor :40 is now :41\n\n## Owner needed\n\nnone\n"
+	for i := 0; i < 2; i++ {
+		res := rig.check(t, "S1")
+		item := rig.item(res, "S1")
+		if item.Ready || len(item.Questions) != 1 || !reflect.DeepEqual(item.Notices, []string{"S1 spec check finding: anchor :40 is now :41"}) {
+			t.Fatalf("check %d: %+v", i, item)
+		}
+		if n := len(rig.requests()); n != 1 {
+			t.Fatalf("check %d: %d role rounds, want 1", i, n)
+		}
 	}
 }
 
@@ -190,6 +754,109 @@ func TestSpecCheckAsksAgainOnlyForAChangedSpec(t *testing.T) {
 	}
 	if !rig.item(res, "S1").Ready || !rig.item(res, "S2").Ready {
 		t.Errorf("result: %+v", res)
+	}
+}
+
+func TestSpecCheckRerunsACachedVerdictWhenANoteIsRecordedAfterTheSpec(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON(u11), clitest.Route{Tool: "slicer", Args: []string{"log"}, Prefix: true, Stdout: `[{"when":"2026-11-26T02:00:00Z"}]`})
+	rig.readyReport = true
+	if res := rig.check(t, "S1"); !rig.item(res, "S1").Ready || len(rig.requests()) != 1 {
+		t.Fatalf("first check: %+v", res)
+	}
+	path := filepath.Join(rig.root, "S1.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw = []byte(strings.TrimSuffix(string(raw), "}") + `,"note_records":[{"id":"new-note","created_at":"2026-11-26T03:00:00Z","text":"list each path"}]}`)
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	res := rig.check(t, "S1")
+	reqs := rig.requests()
+	if len(reqs) != 2 {
+		t.Fatalf("%d role requests; want 2 after new note", len(reqs))
+	}
+	if !rig.item(res, "S1").Ready {
+		t.Fatalf("second check: %+v", res)
+	}
+	_, body, _ := strings.Cut(reqs[1].Brief, "## Notes recorded after the spec\n")
+	if !strings.Contains(body, "new-note") || !strings.Contains(body, "list each path") {
+		t.Fatalf("second brief lacks flagged note: %s", body)
+	}
+	rig.check(t, "S1")
+	if len(rig.requests()) != 2 {
+		t.Fatal("unchanged flagged note was not cached")
+	}
+}
+
+func specRigWithFlaggedNote(t *testing.T) *specRig {
+	t.Helper()
+	rig := newSpecRig(t, rulesJSON(u11), clitest.Route{Tool: "slicer", Args: []string{"log"}, Prefix: true, Stdout: `[{"when":"2026-11-26T02:00:00Z"}]`})
+	path := filepath.Join(rig.root, "S1.json")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw = []byte(strings.TrimSuffix(string(raw), "}") + `,"note_records":[{"id":"later-note","created_at":"2026-11-26T03:00:00Z","text":"list each path"}]}`)
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	return rig
+}
+
+func TestStatusKeepsSpecQuestionsWithFlaggedNotes(t *testing.T) {
+	rig := specRigWithFlaggedNote(t)
+	before := statusOf(t, rig.d).NeedsYou
+	rig.report = "## Slice S1\nQuestion: Follow the note?\nOptions:\n1. note: follow the note\n2. spec: follow the spec\nRecommend: 1 - carry out the note\n\n## Owner needed\nnone\n"
+	rig.check(t, "S1")
+	got := statusOf(t, rig.d)
+	want := []SpecQuestions{{Item: "S1", Keys: []string{"#1"}, List: "ork wave start p S1 --questions"}}
+	if !reflect.DeepEqual(got.SpecQuestions, want) {
+		t.Errorf("flagged-note spec questions = %+v; want %+v", got.SpecQuestions, want)
+	}
+	if got.NeedsYou != before+1 {
+		t.Errorf("flagged-note needs_you = %d; want %d", got.NeedsYou, before+1)
+	}
+}
+
+func TestRestoreRunSpecAnswersKeepsFlaggedNoteFingerprint(t *testing.T) {
+	rig := specRigWithFlaggedNote(t)
+	p, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(rig.root, "S1.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fp, err := engine.SpecFingerprintWithNotes(context.Background(), rig.d.runDeps(p), p.Path, "S1", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := storedSpecAnswers{Fingerprint: fp, Decisions: "Owner decisions: follow the note."}
+	path := filepath.Join(rig.d.specDir("p", "S1"), "answers.json")
+	if err := writeSpecJSON(path, stored); err != nil {
+		t.Fatal(err)
+	}
+	if err := rig.d.restoreRunSpecAnswers(context.Background(), p, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	want, err := json.Marshal(stored)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil || string(got) != string(want) {
+		t.Errorf("flagged-note stored answers changed: %s, %v; want %s", got, err, want)
+	}
+	rec, err := rig.d.startRun(context.Background(), RunParams{Project: "p", Item: "S1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitIdle(t, rig.d, rec.ID)
+	if rec.Decisions != stored.Decisions {
+		t.Errorf("restored run decisions = %q; want %q", rec.Decisions, stored.Decisions)
 	}
 }
 
@@ -303,7 +970,7 @@ func TestSpecAnswerRecordsTheAnswersAndReleasesTheItem(t *testing.T) {
 			edits = append(edits, c.Args)
 		}
 	}
-	if len(edits) != 1 || edits[0][3] != "Implement" || !strings.Contains(strings.Join(edits[0], " "), "Which store holds the index? -> memory: rebuilt at each start [cache.index-store]. What names the flag? -> long: --extra.") {
+	if len(edits) != 1 || edits[0][3] != "Implement" || !strings.Contains(strings.Join(edits[0], " "), "Which store holds the index? -> memory: rebuilt at each start [cache.index-store].\nWhat names the flag? -> long: --extra.") {
 		t.Fatalf("edits: %v", edits)
 	}
 	res := rig.check(t, "S2")
@@ -376,8 +1043,9 @@ func TestSpecCheckBadParams(t *testing.T) {
 }
 
 func TestSpecCheckStopsWhenTheRoleChangedTheTree(t *testing.T) {
-	// Script the status reads; HEAD stays unchanged.
-	rig := newSpecRig(t, rulesJSON(u11), clitest.Route{Tool: "git", Args: []string{"-C"}, Prefix: true, Seq: []clitest.Reply{{}, {}, {}, {Stdout: " M a.go\n"}, {}, {}, {}, {}, {}, {}}})
+	// Script the git reads (HEAD, the project prefix, then the status reads);
+	// HEAD stays unchanged.
+	rig := newSpecRig(t, rulesJSON(u11), clitest.Route{Tool: "git", Args: []string{"-C"}, Prefix: true, Seq: []clitest.Reply{{}, {}, {}, {}, {Stdout: " M a.go\n"}, {}, {}, {}, {}, {}, {}}})
 	_, err := rig.d.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1","S2"]}`))
 	if err == nil || !strings.Contains(err.Error(), "changed the tree") {
 		t.Fatalf("error %v", err)
@@ -455,14 +1123,14 @@ func TestSpecAnswerFilesKeyedQuestionsInAdjOnlyWhenTheProjectHasAdj(t *testing.T
 			rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
 			rig.report = specQuestionsReport + "\n## Owner needed\n\nnone\n"
 			rig.check(t, "S2")
-			b := request(t, rig.d, MethodSpecAnswer, `{"project":"p","item":"S2","answers":["memory: rebuilt","long: --extra"],"adj":true,"by":"jon"}`)
+			b := request(t, rig.d, MethodSpecAnswer, `{"project":"p","item":"S2","answers":["memory: rebuilt at each start","long: --extra"],"adj":true,"by":"jon"}`)
 			var ans SpecAnswerResult
 			if err := json.Unmarshal(b, &ans); err != nil || !ans.Ready || len(ans.Notices) != 1 {
 				t.Fatalf("answer: %s %v", b, err)
 			}
 			calls := rig.fake.CallsTo("adj")
 			if hasAdj {
-				if len(calls) != 3 || !strings.Contains(ans.Notices[0], "decided in adj as #42") {
+				if len(calls) != 4 || ans.Notices[0] != "filed in adj: cache.index-store (adj 42)" {
 					t.Errorf("adj calls %+v, notices %v", calls, ans.Notices)
 				}
 			} else if len(calls) != 0 || !strings.Contains(ans.Notices[0], "no adj in this project") {
@@ -470,6 +1138,115 @@ func TestSpecAnswerFilesKeyedQuestionsInAdjOnlyWhenTheProjectHasAdj(t *testing.T
 			}
 		})
 	}
+}
+
+// ownerRig is a spec rig whose project has adj and whose registry holds the
+// owner settings. The adj client is the rig's fake: no test reaches a real
+// adj store.
+func ownerRig(t *testing.T, owner string, fileAnswers *bool) *specRig {
+	t.Helper()
+	rig := newSpecRig(t, rulesJSON(u11),
+		clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: `{"result":"not found"}`},
+		clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "42\n"},
+		clitest.Route{Tool: "adj", Args: []string{"decide"}, Prefix: true, Stdout: "42\n"})
+	f, err := registry.Load(rig.d.cfg.RegistryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Projects[0].Adj = true
+	f.Owner, f.FileAnswers = owner, fileAnswers
+	if err := registry.Save(rig.d.cfg.RegistryPath, f); err != nil {
+		t.Fatal(err)
+	}
+	rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+	rig.report = specQuestionsReport + "\n## Owner needed\n\nnone\n"
+	rig.check(t, "S2")
+	return rig
+}
+
+func ownerAnswer(t *testing.T, rig *specRig, by string) SpecAnswerResult {
+	t.Helper()
+	params := `{"project":"p","item":"S2","answers":["memory: rebuilt at each start","long: --extra"],"adj":true`
+	if by != "" {
+		params += `,"by":"` + by + `"`
+	}
+	b := request(t, rig.d, MethodSpecAnswer, params+`}`)
+	var ans SpecAnswerResult
+	if err := json.Unmarshal(b, &ans); err != nil || !ans.Ready {
+		t.Fatalf("answer: %s %v", b, err)
+	}
+	return ans
+}
+
+func decideCall(t *testing.T, rig *specRig) string {
+	t.Helper()
+	for _, c := range rig.fake.CallsTo("adj") {
+		if c.Args[0] == "decide" {
+			return strings.Join(c.Args, " ")
+		}
+	}
+	t.Fatalf("no adj decide call: %+v", rig.fake.CallsTo("adj"))
+	return ""
+}
+
+// With the owner in ork's settings and no ADJ_DECIDED_BY in the caller, the
+// daemon files the answer as the owner (S314, *proposed*).
+func TestSpecAnswerFilesAsTheOwnerInTheSettingsWhenTheCallerHasNoName(t *testing.T) {
+	rig := ownerRig(t, "Jon Setting", nil)
+	ans := ownerAnswer(t, rig, "")
+	if len(ans.Notices) != 1 || ans.Notices[0] != "filed in adj: cache.index-store (adj 42)" {
+		t.Fatalf("notices: %q", ans.Notices)
+	}
+	decide := decideCall(t, rig)
+	if !strings.Contains(decide, "--by Jon Setting") || !strings.Contains(decide, "--why Answered in ork on ") || !strings.Contains(decide, "(S2)") {
+		t.Errorf("decide: %s", decide)
+	}
+}
+
+func TestSpecAnswerPrefersTheCallersNameOverTheSetting(t *testing.T) {
+	rig := ownerRig(t, "Jon Setting", nil)
+	ownerAnswer(t, rig, "Jon Env")
+	if decide := decideCall(t, rig); !strings.Contains(decide, "--by Jon Env") || strings.Contains(decide, "Jon Setting") {
+		t.Errorf("decide: %s", decide)
+	}
+}
+
+func TestSpecAnswerWithNoOwnerFilesNothingAndSaysHowToSetOne(t *testing.T) {
+	rig := ownerRig(t, "", nil)
+	ans := ownerAnswer(t, rig, "")
+	if len(ans.Notices) != 1 || !strings.Contains(ans.Notices[0], "no owner set; run ork settings set --owner NAME") {
+		t.Fatalf("notices: %q", ans.Notices)
+	}
+	if calls := rig.fake.CallsTo("adj"); len(calls) != 1 || calls[0].Args[0] != "check" {
+		t.Errorf("expected only the spec lookup without an owner: %+v", calls)
+	}
+	// The answer is recorded in the slice all the same.
+	if edits := rig.fake.CallsTo("slicer"); len(edits) == 0 {
+		t.Error("no slicer call")
+	}
+	if got := ownerStored(t, rig); !strings.Contains(got, "memory: rebuilt at each start") {
+		t.Errorf("the answers are not kept for the run: %q", got)
+	}
+}
+
+func TestSpecAnswerFilesNothingWhenFileAnswersIsOff(t *testing.T) {
+	off := false
+	rig := ownerRig(t, "Jon Setting", &off)
+	ans := ownerAnswer(t, rig, "Jon Env")
+	if calls := rig.fake.CallsTo("adj"); len(calls) != 1 || calls[0].Args[0] != "check" {
+		t.Errorf("expected only the spec lookup with file-answers off: %+v", calls)
+	}
+	if len(ans.Notices) != 0 {
+		t.Errorf("notices: %q", ans.Notices)
+	}
+}
+
+// ownerStored returns the decisions paragraph the daemon keeps for S2.
+func ownerStored(t *testing.T, rig *specRig) string {
+	t.Helper()
+	rig.d.runs.mu.Lock()
+	defer rig.d.runs.mu.Unlock()
+	return rig.d.runs.specs[specKey("p", "S2")].decisions
 }
 
 // An answered question reaches the implementer: the run's worktree has its own
@@ -509,7 +1286,7 @@ func TestAnsweredSpecQuestionsReachTheImplementerBrief(t *testing.T) {
 	if len(s2) == 0 || len(s1) == 0 {
 		t.Fatalf("roles did not start: %d for S2, %d for S1", len(s2), len(s1))
 	}
-	want := "Which store holds the index? -> memory: rebuilt at each start [cache.index-store]. What names the flag? -> long: --extra."
+	want := "Which store holds the index? -> memory: rebuilt at each start [cache.index-store].\nWhat names the flag? -> long: --extra."
 	if r := s2[0]; r.Role != engine.RoleImplementer || !strings.Contains(r.Brief, "## Owner decisions\n\n"+para) || !strings.Contains(r.Brief, want) {
 		t.Errorf("S2 implementer brief lacks the decisions:\n%s", r.Brief)
 	}
@@ -713,6 +1490,54 @@ func TestSittingDoesNotFreezeWhileAnAnswerWaitsOnSpecMu(t *testing.T) {
 		<-projects
 		t.Fatal("sitting connection froze behind the answer waiting on specMu")
 	}
+}
+
+// TestSpecCheckReleasesTheSpecLockWhenItsClientLeaves checks that a spec
+// check ends, and releases specMu, when the ork command that asked for it
+// closes its connection while the role still runs (S1261).
+func TestSpecCheckReleasesTheSpecLockWhenItsClientLeaves(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON(u11))
+	rig.gate = make(chan struct{})
+	t.Cleanup(func() { close(rig.gate) })
+	socket := filepath.Join(shortDir(t), "s")
+	ln, err := ipc.Listen(socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := &ipc.Server{Handler: rig.d.handle}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(ctx, ln) }()
+	t.Cleanup(func() { cancel(); <-done })
+	client, err := Dial(ctx, socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { client.Close() })
+	callCtx, callCancel := context.WithCancel(context.Background())
+	defer callCancel()
+	checked := make(chan error, 1)
+	go func() {
+		_, err := client.SpecCheck(callCtx, "p", []string{"S1"}, nil)
+		checked <- err
+	}()
+	deadline := time.Now().Add(5 * time.Second)
+	for len(rig.requests()) < 1 {
+		if time.Now().After(deadline) {
+			t.Fatal("the spec check role did not start")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	callCancel()
+	<-checked
+	deadline = time.Now().Add(5 * time.Second)
+	for !rig.d.runs.specMu.TryLock() {
+		if time.Now().After(deadline) {
+			t.Fatal("specMu is still held 5s after the client left")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	rig.d.runs.specMu.Unlock()
 }
 
 func TestSpecCheckDirRemovedWhenTheRunLands(t *testing.T) {
@@ -1012,7 +1837,7 @@ func TestSingleRunCarriesSpecAnswersIntoTheBrief(t *testing.T) {
 	if err := json.Unmarshal(b, &rec); err != nil {
 		t.Fatal(err)
 	}
-	want := "Which store holds the index? -> memory [cache.index-store]. What names the flag? -> long."
+	want := "Which store holds the index? -> memory [cache.index-store].\nWhat names the flag? -> long."
 	deadline := time.Now().Add(5 * time.Second)
 	for len(rig.roleRequests()) == 0 && time.Now().Before(deadline) {
 		time.Sleep(time.Millisecond)
@@ -1071,6 +1896,132 @@ func TestSpecChainUsesTheProjectSetting(t *testing.T) {
 	rig.check(t, "S1")
 	if reqs := rig.requests(); len(reqs) != 1 || reqs[0].Model != "grok-spec" || reqs[0].Effort != "medium" {
 		t.Fatalf("the spec check ran on %+v, want the first listed row", reqs)
+	}
+}
+
+// claudeLocalOnPATH writes a stub executable named claude-local into a temp
+// dir and makes that dir the whole PATH, as the run plan tests do.
+func claudeLocalOnPATH(t *testing.T) {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "claude-local"), []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+}
+
+// stubCommandsOnPATH writes a stub executable for each name into a temp dir
+// and puts that dir before the rest of PATH, so a test does not need the real
+// launcher or tool on the machine (S967).
+func stubCommandsOnPATH(t *testing.T, names ...string) {
+	t.Helper()
+	dir := t.TempDir()
+	for _, name := range names {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
+// localFirstSpecRig is a project whose spec check rows are r35 (claude-local)
+// then r16 (claude).
+func localFirstSpecRig(t *testing.T) *specRig {
+	t.Helper()
+	recommend := `{"roles":[{"role":"reviewer","row":` + localCheckRow("r35") + `,"alternatives":[` + matrixRow("r16", "sonnet-spec", "low") + `]}]}`
+	rig := newSpecRig(t, rulesJSON(u11, localCheckRule), clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: recommend})
+	setSpecCheckRows(t, rig.d, "r35", "r16")
+	return rig
+}
+
+// A local row whose launcher is not on PATH is dropped, as a run plan drops it
+// (S324, adj 713): the next row runs.
+func TestSpecChainSkipsAMissingLocalLauncher(t *testing.T) {
+	rig := localFirstSpecRig(t)
+	t.Setenv("PATH", t.TempDir())
+	chain, err := specChainOf(t, rig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet-spec", Effort: "low"}}; !reflect.DeepEqual(chain, want) {
+		t.Fatalf("chain %+v, want %+v", chain, want)
+	}
+	rig.report = "## Slice S1\nReady\n\n## Owner needed\n\nnone\n"
+	res := rig.check(t, "S1")
+	if !rig.item(res, "S1").Ready {
+		t.Errorf("result %+v", res)
+	}
+	if reqs := rig.requests(); len(reqs) != 1 || reqs[0].Vendor != "claude" || reqs[0].Model != "sonnet-spec" {
+		t.Fatalf("the spec check ran %+v, want one round on claude", reqs)
+	}
+}
+
+func TestSpecChainKeepsALocalLauncherOnPATH(t *testing.T) {
+	rig := localFirstSpecRig(t)
+	claudeLocalOnPATH(t)
+	chain, err := specChainOf(t, rig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []runrec.LineupEntry{{Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "medium"}, {Vendor: "claude", Model: "sonnet-spec", Effort: "low"}}
+	if !reflect.DeepEqual(chain, want) {
+		t.Fatalf("chain %+v, want %+v", chain, want)
+	}
+}
+
+// When every row's launcher is missing, the check refuses with the PATH
+// reason; the rows are valid, so the code is not no_spec_check_row.
+func TestSpecChainAllLaunchersMissingIsAnError(t *testing.T) {
+	recommend := `{"roles":[{"role":"reviewer","row":` + localCheckRow("r35") + `,"alternatives":[` + localCheckRow("r36") + `]}]}`
+	rig := newSpecRig(t, rulesJSON(localCheckRule), clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: recommend})
+	setSpecCheckRows(t, rig.d, "r35", "r36")
+	t.Setenv("PATH", t.TempDir())
+	_, err := specChainOf(t, rig)
+	if err == nil || !strings.Contains(err.Error(), "launcher claude-local is not on PATH") {
+		t.Fatalf("error %v, want the missing launcher reason", err)
+	}
+	if got := ipc.ErrorOf(err); got.Code == CodeNoSpecCheckRow {
+		t.Errorf("error code %q, want not %s", got.Code, CodeNoSpecCheckRow)
+	}
+	if strings.Count(err.Error(), "claude-local") != 1 {
+		t.Errorf("the vendor is named more than once: %v", err)
+	}
+	if _, err := rig.d.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1"]}`)); err == nil {
+		t.Error("the spec check ran with no launcher")
+	}
+	if n := len(rig.requests()); n != 0 {
+		t.Errorf("%d roles ran with no launcher", n)
+	}
+}
+
+func TestSpecCheckLocalFirstFallsBackToCloud(t *testing.T) {
+	rig := localFirstSpecRig(t)
+	claudeLocalOnPATH(t)
+	localFailed := false
+	rig.d.runs.deps.Runner = roundRunner(func(_ context.Context, req engine.Request) (engine.Result, error) {
+		rig.mu.Lock()
+		defer rig.mu.Unlock()
+		if req.Vendor == "claude-local" {
+			localFailed = true
+			return engine.Result{Exit: engine.ExitRateLimited}, nil
+		}
+		// The fallback report proves that the failed local row ran first.
+		if !localFailed {
+			return engine.Result{Exit: engine.ExitUnclassified}, nil
+		}
+		return engine.Result{Exit: engine.ExitOK, Report: "## Slice S1\nReady\n\n## Owner needed\n\nnone\n"}, nil
+	})
+	chain, err := specChainOf(t, rig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []runrec.LineupEntry{{Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "medium"}, {Vendor: "claude", Model: "sonnet-spec", Effort: "low"}}
+	if !reflect.DeepEqual(chain, want) {
+		t.Errorf("chain %+v, want %+v", chain, want)
+	}
+	res := rig.check(t, "S1")
+	if !rig.item(res, "S1").Ready {
+		t.Errorf("fallback result %+v", res)
 	}
 }
 
@@ -1191,6 +2142,195 @@ func TestSpecChainWithoutASettingUsesEveryRuleRowInOrder(t *testing.T) {
 	want := []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet-spec", Effort: "low"}, {Vendor: "claude", Model: "grok-spec", Effort: "medium"}}
 	if !reflect.DeepEqual(chain, want) {
 		t.Fatalf("chain %+v, want %+v", chain, want)
+	}
+}
+
+// grokFirstRig is a project whose spec check rows are r24 (grok) then r16
+// (claude), as in the S379 finding.
+func grokFirstRig(t *testing.T) *specRig {
+	t.Helper()
+	grok := `{"id":"r24","agent":"Grok","vendor":"xAI","model":"grok-4.7","reasoning":"medium"}`
+	recommend := `{"roles":[{"role":"reviewer","row":` + grok + `,"alternatives":[` + matrixRow("r16", "sonnet-spec", "low") + `]}]}`
+	rig := newSpecRig(t, rulesJSON(u11), clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: recommend})
+	setSpecCheckRows(t, rig.d, "r24", "r16")
+	rig.report = "## Slice S1\nReady\n\n## Owner needed\n\nnone\n"
+	return rig
+}
+
+// A vendor marked out is skipped by the spec check, as run admission skips it
+// (S379, *proposed*).
+func TestSpecChainSkipsAVendorMarkedOut(t *testing.T) {
+	rig := grokFirstRig(t)
+	if err := rig.d.runs.deps.Vendors.MarkOutOwnerUntil("grok", "marked out by the owner", time.Now(), time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	chain, err := specChainOf(t, rig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet-spec", Effort: "low"}}; !reflect.DeepEqual(chain, want) {
+		t.Fatalf("chain %+v, want %+v", chain, want)
+	}
+	if res := rig.check(t, "S1"); !rig.item(res, "S1").Ready {
+		t.Fatalf("result %+v", res)
+	}
+	if reqs := rig.requests(); len(reqs) != 1 || reqs[0].Vendor != "claude" || reqs[0].Model != "sonnet-spec" {
+		t.Fatalf("the spec check ran %+v, want one round on r16", reqs)
+	}
+}
+
+// A spec-check role that exits with the out class marks its vendor out and the
+// check moves to the next row (S379, *proposed*).
+func TestSpecCheckFallsBackOnAnOutExit(t *testing.T) {
+	for _, class := range []engine.ExitClass{engine.ExitOutOfCredits, engine.ExitRateLimited} {
+		t.Run(string(class), func(t *testing.T) {
+			rig := grokFirstRig(t)
+			var mu sync.Mutex
+			var vendors []string
+			rig.d.runs.deps.Runner = roundRunner(func(_ context.Context, req engine.Request) (engine.Result, error) {
+				mu.Lock()
+				defer mu.Unlock()
+				vendors = append(vendors, req.Vendor)
+				if req.Vendor == "grok" {
+					return engine.Result{Exit: class, Reason: "grok is out"}, nil
+				}
+				return engine.Result{Exit: engine.ExitOK, Report: rig.report}, nil
+			})
+			res := rig.check(t, "S1")
+			if !rig.item(res, "S1").Ready {
+				t.Fatalf("result %+v", res)
+			}
+			mu.Lock()
+			defer mu.Unlock()
+			if !reflect.DeepEqual(vendors, []string{"grok", "claude"}) {
+				t.Errorf("rounds on %v, want grok then claude", vendors)
+			}
+			if !rig.d.runs.deps.Vendors.IsOut("grok") {
+				t.Error("grok was not marked out")
+			}
+			if rig.d.runs.deps.Vendors.IsOut("claude") {
+				t.Error("claude was marked out")
+			}
+		})
+	}
+}
+
+// After a rate limit the check skips the vendor's other rows too: grok is out
+// now, so r16 runs and not a second grok row (S379, *proposed*).
+func TestSpecCheckSkipsTheOutVendorsOtherRowsAfterARateLimit(t *testing.T) {
+	grok := func(id string) string {
+		return `{"id":"` + id + `","agent":"Grok","vendor":"xAI","model":"grok-` + id + `","reasoning":"medium"}`
+	}
+	recommend := `{"roles":[{"role":"reviewer","row":` + grok("r24") + `,"alternatives":[` + grok("r25") + `,` + matrixRow("r16", "sonnet-spec", "low") + `]}]}`
+	rig := newSpecRig(t, rulesJSON(u11), clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: recommend})
+	setSpecCheckRows(t, rig.d, "r24", "r25", "r16")
+	var mu sync.Mutex
+	var models []string
+	rig.d.runs.deps.Runner = roundRunner(func(_ context.Context, req engine.Request) (engine.Result, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		models = append(models, req.Model)
+		if req.Vendor == "grok" {
+			return engine.Result{Exit: engine.ExitRateLimited}, nil
+		}
+		return engine.Result{Exit: engine.ExitOK, Report: "## Slice S1\nReady\n\n## Owner needed\n\nnone\n"}, nil
+	})
+	if res := rig.check(t, "S1"); !rig.item(res, "S1").Ready {
+		t.Fatalf("result %+v", res)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if want := []string{"grok-r24", "sonnet-spec"}; !reflect.DeepEqual(models, want) {
+		t.Errorf("rounds on %v, want %v", models, want)
+	}
+}
+
+// When every spec check row is on a vendor that is out, the check is refused
+// and the message names the vendors and when each one ends (S379, *proposed*).
+func TestSpecCheckAllRowsOutRefuses(t *testing.T) {
+	rig := grokFirstRig(t)
+	now := time.Now()
+	// grok ends within the hour, another day only near midnight. claude ends
+	// two days later, so its end always names the day (S299).
+	grokUntil, claudeUntil := now.Add(time.Hour), now.Add(48*time.Hour)
+	vendors := rig.d.runs.deps.Vendors
+	if err := vendors.MarkOutOwnerUntil("grok", "marked out by the owner", now, grokUntil); err != nil {
+		t.Fatal(err)
+	}
+	if err := vendors.MarkOutOwnerUntil("claude", "marked out by the owner", now, claudeUntil); err != nil {
+		t.Fatal(err)
+	}
+	_, err := rig.d.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1"]}`))
+	if err == nil {
+		t.Fatal("the check ran with every row out")
+	}
+	got := ipc.ErrorOf(err)
+	if got.Code != CodeRefused {
+		t.Fatalf("error %v, want code %s", err, CodeRefused)
+	}
+	for _, want := range []string{"grok is out until " + vendorUntilText(now, grokUntil), "claude is out until " + vendorUntilText(now, claudeUntil)} {
+		if !strings.Contains(got.Message, want) {
+			t.Errorf("message lacks %q:\n%s", want, got.Message)
+		}
+	}
+	// With no missing launcher the first line is the unchanged vendors-only
+	// form and no line names a launcher or PATH (S708).
+	const wantFirst = "every spec check row is on a vendor that is out, so the check cannot run:"
+	if first, _, _ := strings.Cut(got.Message, "\n"); first != wantFirst {
+		t.Errorf("first line %q, want %q", first, wantFirst)
+	}
+	for _, bad := range []string{"launcher", "PATH"} {
+		if strings.Contains(got.Message, bad) {
+			t.Errorf("message names %q with no missing launcher:\n%s", bad, got.Message)
+		}
+	}
+	if len(rig.requests()) != 0 {
+		t.Error("a role ran with every row out")
+	}
+}
+
+// When some rows are left out because their vendor is out and the rest because
+// their local launcher is not on PATH, the refusal names both, so `ork vendor
+// back` does not lead to a second refusal for a cause the first never named.
+func TestSpecCheckOutVendorRefusalNamesMissingLaunchers(t *testing.T) {
+	rig := localFirstSpecRig(t)
+	t.Setenv("PATH", t.TempDir())
+	now := time.Now()
+	claudeUntil := now.Add(48 * time.Hour)
+	if err := rig.d.runs.deps.Vendors.MarkOutOwnerUntil("claude", "marked out by the owner", now, claudeUntil); err != nil {
+		t.Fatal(err)
+	}
+	_, err := specChainOf(t, rig)
+	if err == nil {
+		t.Fatal("the spec check lineup was found with every row left out")
+	}
+	got := ipc.ErrorOf(err)
+	if got.Code != CodeRefused {
+		t.Fatalf("error %v, want code %s", err, CodeRefused)
+	}
+	for _, want := range []string{
+		"claude is out until " + vendorUntilText(now, claudeUntil),
+		"launcher claude-local is not on PATH",
+		"ork vendor back",
+	} {
+		if !strings.Contains(got.Message, want) {
+			t.Errorf("message lacks %q:\n%s", want, got.Message)
+		}
+	}
+	if n := strings.Count(got.Message, "claude-local"); n != 1 {
+		t.Errorf("claude-local is named %d times, want once:\n%s", n, got.Message)
+	}
+	if first, _, _ := strings.Cut(got.Message, "\n"); !strings.Contains(first, "out or has no launcher on PATH") {
+		t.Errorf("the first line does not name both causes: %q", first)
+	}
+	if !strings.HasSuffix(got.Message, "end one with: ork vendor back VENDOR") {
+		t.Errorf("the vendor back hint is not last:\n%s", got.Message)
+	}
+	if _, err := rig.d.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1"]}`)); ipc.ErrorOf(err).Code != CodeRefused {
+		t.Errorf("spec check error %v, want code %s", err, CodeRefused)
+	}
+	if n := len(rig.requests()); n != 0 {
+		t.Errorf("%d roles ran with every row left out", n)
 	}
 }
 

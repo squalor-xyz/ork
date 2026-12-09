@@ -1,0 +1,39 @@
+{
+  "id": "S1082",
+  "title": "in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** codex and grok briefs; listing every allowed command form in read-only briefs (option B).",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1080, project ork, item S1080:\n\nin the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run.\n\nEvidence: I verified the Helpers text in internal/engine/brief.go lines 259-263 by hand with Grep and Read, and did not use the ork api helpers.\n\nSpec check 2026-12-04: still true on main. A read-only Claude brief's Done when list holds `deniedCommandForms` and `grepToolLine` (\"`git grep`, `rg` and `grep` are denied in the shell\") (`internal/engine/brief.go`, `BuildBrief`), and its Helpers section names the ork api commands without saying they are allowed. They are: the daemon runs every read-only claude and claude-local role on `LocalReadOnlyAllowlist` (`internal/daemon/runner.go`, `claudeRunner.Run`), and a UI pass on `CloudUIAllowlist`, which extends it; both hold `Bash(ork api *)` (`internal/engine/perm.go`, `LocalReadOnlyAllowlist`). So a read-only Claude role that reads both sections can take the ban to cover the helpers and skip them, as this role did.\n\nDesign choice (no adj record): A (recommended, specced here): the Helpers text of a read-only claude or claude-local role adds one sentence that the allowlist admits each ork api command as one plain command, so the Done when bans do not cover them. B: list every allowed command form in the read-only brief, as the cloud UI pass does; that is long and repeats the allowlist, so it is not specced. Codex and grok read-only roles are left out: a Grok plan brief already says not to run ork api (S1080), and no codex brief has the grep ban line."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:166-491` (`BuildBrief`; Helpers section)\n- `internal/engine/perm.go:22-67` (`LocalReadOnlyAllowlist`; read only)\n- `internal/engine/perm.go:280-282` (`readOnlyRole`; reuse)\n- `internal/engine/brief_test.go:559-566` (`baseBrief`; reuse)\n- `internal/engine/helpersallowed_test.go` (new)\n- `docs/design.md:3338-3340` (the S994 paragraph)\n- `landed-changed/S1082.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestReadOnlyClaudeHelpersSayOrkAPIIsAllowed` (`internal/engine/helpersallowed_test.go`, new): from `baseBrief()`, set `Role`, `Vendor` and `ReadOnly`, call `BuildBrief`, and read the `## Helpers` section with `section`. For each of `RoleReviewer`, `RoleGate`, `RoleArchitect`, `RoleUI`, `RoleSpecCheck` and `RoleSpecDraft`, with each vendor `claude` and `claude-local`, the section contains `readOnlyHelpersAllowed` exactly once. Exercise both `ReadOnly` true and false to cover explicit and role-derived read-only status. Fails now: `readOnlyHelpersAllowed` does not exist.\n- `TestClaudeHelpersExcluded` (`internal/engine/helpersallowed_test.go`, new): the Helpers section excludes the sentence for a writable Claude implementer and read-only codex and grok reviewers. Guard passes on base by design (`// ork:passes-on-base`).\n- Existing `TestCloudImplementerByteBaseline` keeps its hashes: an implementer brief is unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the test (Failing tests); see it fail.\n\n2. `internal/engine/brief.go`: add a package constant with a doc comment naming S1082:\n   `const readOnlyHelpersAllowed = \"This run's shell allowlist admits each ork api command named here (Bash(ork api *)) as one plain command, so the Done when rules that ban pipes, chains, rg and grep do not stop you from running them.\"`\n   In the Helpers section of `BuildBrief`, after the `ork api tests` block and before the S994 block, when `(in.ReadOnly || readOnlyRole(in.Role)) && (in.Vendor == \"claude\" || in.Vendor == \"claude-local\")`, append `\" \" + readOnlyHelpersAllowed` to `helpers`. Add a comment naming S1082 and `LocalReadOnlyAllowlist`. The S994 and Grok plan replacements stay after it.\n\n3. `docs/design.md`, after the S994 paragraph: add a new paragraph, with a blank line before it, in the same indent and width: `*Proposed (S1082):* the Helpers section of a read-only claude or claude-local role also says that its allowlist admits each ork api command as one plain command, so the Done when bans on pipes, chains, rg and grep do not cover them.`\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S1082 --text 'Read-only Claude briefs say the ork api helpers are allowed, so the shell bans in Done when do not keep a role from them.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the Helpers section of every read-only claude and claude-local role brief says once that its allowlist admits the ork api commands as plain commands, so the Done when bans do not cover them.\n- Acceptance: implementer, codex and grok briefs do not get the sentence; the cloud implementer byte baseline is unchanged; the design doc says so.\n\n- `go test -run TestReadOnlyClaudeHelpersSayOrkAPIIsAllowed ./internal/engine`\n- `go test -run TestCloudImplementerByteBaseline ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

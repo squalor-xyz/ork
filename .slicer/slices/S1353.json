@@ -1,0 +1,39 @@
+{
+  "id": "S1353",
+  "title": "add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #991 was decided to file it:\n\nProposal: add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record\nRole: ui\nRun: ork-20261205-161338-693126c7\nProject: ork\nItem: S1291\nEvidence: dashboard-html.txt is 88241 bytes of page source over the 64 KiB card limit, and the JS-drawn run detail cannot be seen in any render"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

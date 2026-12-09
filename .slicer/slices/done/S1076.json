@@ -1,0 +1,39 @@
+{
+  "id": "S1076",
+  "title": "support --match on `ork api refs` (or say in the Helpers text that it is outline only)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** matching on the path (option B); --match on sym; a --root flag (adj 862).",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1031, project ork, item S1031:\n\nsupport --match on `ork api refs` (or say in the Helpers text that it is outline only)\n\nEvidence: `ork api refs calls --match x` -> \"ork: api refs: flag provided but not defined: -match\"\n\nSpec check 2026-12-04: the second half is done. The Helpers paragraph already says \"--match works with outline only\" (`internal/engine/brief.go`, `BuildBrief`; S826, adj 862). The first half is left: `ork api refs` still defines no `--match` flag (`internal/cli/api.go`, `api`, registers it for outline only), so a role that wants the uses of a common name inside one function must read up to 150 lines or name a PATH.\n\nDesign choice (no adj record): A (recommended, specced here): `--match TEXT` keeps the uses whose enclosing name (the third column, the `in` field of the JSON) contains TEXT, case-sensitive, as outline's `--match` keeps item names. B: match the path instead; PATH arguments already narrow by file, so B adds little.\n\nadj 862 (`api.root-flag`, decided brief-cwd) is about a --root flag; its option text says \"--match is for outline only\" as the fact at the time. This slice adds no root flag, and `Bash(ork api *)` already admits `--match` (`internal/engine/perm.go`, `LocalReadOnlyAllowlist` doc comment), so no permission changes. Recommendation: no new adj record; the Helpers sentence is updated to the new fact."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/codemap/codemap.go:583-623` (`Refs`, `RefsValue`; add the match filter)\n- `internal/codemap/codemap.go:717-754` (`renderRefs`; read only)\n- `internal/codemap/codemap_test.go:1198-1231` (`TestRefsIsBounded`; its one `RefsValue` call gains the new argument)\n- `internal/codemap/refsmatch_test.go` (new)\n- `internal/cli/api.go:28-122` (`api`; register `--match` for refs and pass it to `RefsValue`)\n- `internal/cli/cli.go:396` (the refs usage line in `usageTemplate`)\n- `internal/cli/api_test.go:130-159` (`TestAPIRefsUsage`; it asserts the usage line)\n- `internal/cli/apirefsmatch_test.go` (new)\n- `internal/engine/brief.go:269-270` (`BuildBrief`; the Helpers sentences)\n- `internal/engine/brief_test.go:3814-3844` (`TestBriefHelpersSayNoRoot`; its phrase)\n- `docs/guide.md:1605` (the refs synopsis line)\n- `docs/guide.md:1619-1621` (the S971 paragraph)\n- `docs/design.md:3432-3434` (the S971 paragraph)\n- `landed-changed/S1076.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRefsMatchKeepsEnclosingNames` (`internal/codemap/refsmatch_test.go`, new): a temp root with `a.go` (`package p`) that declares `func Draw() {}`, `func UseOne() { Draw() }`, `func UseTwo() { Draw() }` and `func Other() { Draw() }`, one per line.\n  1. `RefsValue(root, \"Draw\", nil, \"Use\")` gives exit 0 and the text of exactly the `UseOne` and `UseTwo` lines; its `refsDoc` has two items and `Cut` 0.\n  2. `RefsValue(root, \"Draw\", nil, \"\")` lists all three uses (no filter).\n  3. `RefsValue(root, \"Draw\", nil, \"Nope\")` gives exit 1, a nil value and the text `no use of Draw in a name containing Nope` with a newline.\n  Fails now: `RefsValue` takes three arguments.\n- `TestAPIRefsMatch` (`internal/cli/apirefsmatch_test.go`, new): with `apiFixture` and a `use.go` as `TestAPIRefsTextAndJSON` writes, plus a second function `Other` that calls `Draw`, `ork api refs Draw --match Use` exits 0 and prints exactly `use.go:4  Use` and a newline; `--json` with `--match Use` gives one item. Fails now: \"flag provided but not defined: -match\".\n- `TestAPIRefsUsage` (existing) is updated to the new usage line `ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]`.\n- `TestBriefHelpersSayNoRoot` (existing) is updated to the new phrase ending \"--match works with outline and refs.\""
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the tests (Failing tests); see them fail.\n\n2. `internal/codemap/codemap.go`: give `RefsValue` a fourth parameter, `match string`. After the uses are collected and before `renderRefs`, when `match` is not empty, keep only the uses whose `in` contains `match` (`strings.Contains`, case-sensitive); when none is kept and there were uses before, return `nil`, `\"no use of \" + name + \" in a name containing \" + match + \"\\n\"` and 1. `Refs` keeps its three parameters and passes `\"\"`. Update both doc comments (S1076). Update the one `RefsValue` call in `TestRefsIsBounded` to pass `\"\"`.\n\n3. `internal/cli/api.go`, `api`: register `--match` for `sub == \"outline\" || sub == \"refs\"`; for refs the help text is \"keep uses whose enclosing name contains TEXT\". Pass `match` as the fourth argument of `codemap.RefsValue`. Update the doc comment.\n\n4. `internal/cli/cli.go`: the refs usage line becomes `  ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]`; keep the description lines under it as they are. Update `TestAPIRefsUsage` to that line.\n\n5. `internal/engine/brief.go`, the Helpers section of `BuildBrief`: after the refs sentence (\"It prints at most 150 lines.\"), add \" `ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT.\"; change \"--match works with outline only.\" to \"--match works with outline and refs.\". Update the phrase in `TestBriefHelpersSayNoRoot`. The implementer byte baseline is not affected (its allowlist admits no ork api, so its Helpers text is the S994 sentence).\n\n6. `docs/guide.md`: the synopsis line becomes `    ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]`; after the S971 paragraph add a new paragraph, with a blank line before it, that reads: *Proposed (S1076):* then \"`ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT, case-sensitive, as outline's `--match` does.\" `docs/design.md`: after the S971 paragraph add the same sentences as a new paragraph in that paragraph's indent and width, with a blank line before it, ending \"The Helpers paragraph says --match works with outline and refs.\"\n\n7. Run the Check commands. Write the changelog entry with `slicer changelog add S1076 --text 'ork api refs takes --match TEXT to keep the uses inside functions whose name contains TEXT.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: ork api refs NAME --match TEXT lists only the uses whose enclosing name contains TEXT, in text and JSON, and says so when none is left (exit 1); without --match the output is unchanged.\n- Acceptance: the usage line, the role Helpers text, the guide and the design doc name --match for refs; the implementer byte baseline is unchanged.\n\n- `go test -run TestRefsMatchKeepsEnclosingNames ./internal/codemap`\n- `go test -run TestAPIRefsMatch ./internal/cli`\n- `go test -run TestAPIRefsUsage ./internal/cli`\n- `go test -run TestBriefHelpersSayNoRoot ./internal/engine`\n- `go test -run TestCloudImplementerByteBaseline ./internal/engine`\n- `go test ./internal/codemap`\n- `go test ./internal/cli`\n- `go test ./internal/engine`\n- `go test ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

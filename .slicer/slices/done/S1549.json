@@ -1,0 +1,43 @@
+{
+  "id": "S1549",
+  "title": "Dashboard Runs table: keep the Project column visible on a phone (adj 1047)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S1500 marked the Project column of the Runs table `opt`, so the phone rule (`.opt{display:none}` in the `@media (max-width:600px)` block of both dashboard pages) hides it at 600 px or less. With Run hidden too, a row shows only Slice, State, Updated and Fix rounds, and the same slice id in two projects looks the same. The static page has no project filter to tell them apart.\n\nAdj 1047 (`ui.dashboard-phone-runs-project`, decided show-project) keeps Project visible on a phone on the all-projects pages and hides only Run there. Run stays reachable through the Slice button (adj 1046).\n\nThree places draw the Runs table: the server-rendered table of `internal/relayreport/dashboard.html` (`id=\"run-rows\"`), the table of `internal/relayreport/dashboard_static.html`, and `drawRuns` in `internal/relayreport/dashboard.js`, which redraws the rows. Each marks Project `opt` today. The S1500 tests in `internal/relayreport/dashboard_test.go` (`TestDashboardPageOptionalColumns`, `TestDashboardScriptOptionalColumns`, `TestDashboardPageSliceButton` and the Runs row strings) expect it hidden, and docs/dashboard.md lists Project among the hidden columns.\n\nNot in this slice: the other hidden columns of Runs, and the Runs in progress table, whose Project column is already shown."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/dashboard.html` (Runs: the Project `th` and `td`)\n- `internal/relayreport/dashboard_static.html` (Runs: the Project `th` and `td`)\n- `internal/relayreport/dashboard.js` (`drawRuns`: the project cell)\n- `internal/relayreport/dashboard_test.go` (`TestDashboardPageOptionalColumns`, `TestDashboardScriptOptionalColumns`, `TestDashboardPageSliceButton`, and the Runs row strings that expect `<td class=\"opt\">alpha</td>`)\n- `docs/dashboard.md` (the S1500 phone paragraph)\n- `landed-changed/S1549.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/relayreport/dashboard_test.go`, `TestDashboardPageOptionalColumns`: the Runs columns that carry `opt` are `Run, Started, Steps, Gate runs, Tokens, Cost` on the interactive and live pages and `Gate runs, Cost` on the static page. Before the fix `optColumns` still finds Project.\n- `TestDashboardScriptOptionalColumns`: the `drawRuns` case expects `opt` on columns 2, 4, 6, 8, 9 and 10 only, so column 0 (the project cell) has no `\"opt\"`. Before the fix column 0 is opt.\n- The tests whose expected markup holds the Runs project cell as `<td class=\"opt\">alpha</td>` or `<td class=\"opt\">beta</td>` expect `<td>alpha</td>` and `<td>beta</td>` (Implement step 4). The other tables keep their expected markup."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n\n2. `internal/relayreport/dashboard.html`, the Runs section (`id=\"run-rows\"`): the Project header becomes `<th><button type=\"button\">Project</button></th>` and the row's first cell `<td>{{.Project}}</td>`. `internal/relayreport/dashboard_static.html`, the Runs section: `<th>Project</th>` and `<td>{{.Project}}</td>`. Change no other column.\n\n3. `internal/relayreport/dashboard.js`, `drawRuns`: the project cell becomes `modelCell(r.project, false)`, without the `\"opt\"` argument. The other cells and the run cell's `runCell.className = \"opt\"` stay.\n\n4. `internal/relayreport/dashboard_test.go`: in `TestDashboardPageOptionalColumns`, drop \"Project\" from the `runs` lists of the three pages; in `TestDashboardScriptOptionalColumns`, the `drawRuns` opt list is `[]int{2, 4, 6, 8, 9, 10}`; in the expected Runs rows (the static Runs row string, the newest-15 regexp and its `strings.Count`, the interactive Runs row strings and the two `TestDashboardPageSliceButton` rows), `<td class=\"opt\">alpha</td>` and `<td class=\"opt\">beta</td>` become `<td>alpha</td>` and `<td>beta</td>`. Only Runs strings change; `rg -n 'class=\"opt\">(alpha|beta)' internal/relayreport` finds the lines.\n\n5. `docs/dashboard.md`, the paragraph that begins \"*Proposed (S1500):* on a screen 600 px wide or less\": change its lines so the Runs list reads \"Run, Started, Steps, Gate runs, Tokens and Cost of Runs (the static page's Runs has Gate runs and Cost of these), whose Project column stays shown so a row names its project (adj 1047, S1549)\". Change existing lines only (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S1549 --text 'On a phone the dashboard Runs table keeps its Project column, so the same slice in two projects can be told apart (adj 1047).'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- At 600 px or less, the Runs table of the interactive, live and static dashboard pages shows its Project column; Run and the other columns S1500 hides stay hidden there.\n- The rows `drawRuns` draws carry the same classes as the server-rendered rows: no `opt` on the project cell, `opt` on the run cell.\n- The other tables hide the same columns as before.\n- docs/dashboard.md says Project of Runs stays shown on a phone (adj 1047, S1549).\n\nCommands:\n- `go test -count=1 -run 'TestDashboardPage|TestDashboardScript|TestDashboardStatic' ./internal/relayreport` exits 0.\n- `go test -count=1 ./internal/relayreport` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `rg -n 'modelCell\\(r.project, false, null, \"opt\"\\)' internal/relayreport/dashboard.js` prints nothing.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "S1500 landed with the Project column of the Runs table marked `opt`, so it hides at 600 px or less. adj 1047 decided to keep Project visible on a phone on the all-projects pages and hide only Run. Remove `opt` from the Project `th` and `td` of Runs in `internal/relayreport/dashboard.html`, `internal/relayreport/dashboard_static.html` and `drawRuns` in `internal/relayreport/dashboard.js`, and update the S1500 tests and `docs/dashboard.md` to match."
+    }
+  ],
+  "notes": []
+}

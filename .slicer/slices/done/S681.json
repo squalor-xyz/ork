@@ -1,0 +1,39 @@
+{
+  "id": "S681",
+  "title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S192 changed two lines of CLI text. Neither is shown by a render fixture, so the approval card cannot show them and only unit tests cover them:\n- An emptied vendor prints `vendor_env=VENDOR:(no keys)`. The printer is `internal/cli/daemoncmds.go:865`.\n- A `projects set` refusal about a role starts with `permissions.ROLE: `. An unknown role also lists the valid roles. The daemon builds this text in `internal/daemon/settings.go:71-73`.\n\n`renderProjectsSet` never unsets a vendor key. `renderProjectsSetRefusals` has no daemon refusal for a role. This slice adds one step to each fixture, in `internal/cli/render_test.go`, and one named test for each new view. The change is test code only, and the CLI output does not change."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/render_test.go:271-289`\n- `internal/cli/render_test.go:294-324`\n- `internal/cli/render_test.go:725-733`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestRenderProjectsSetFixtureNoKeysLabel (`internal/cli/render_test.go`): `renderViewText(t, \"projects-set\")` contains the header line `$ ork projects set demo --unset-vendor-env 'codex:K'` and the output line `updated demo: vendor_env=codex:(no keys)`. It fails now because the fixture has no `--unset-vendor-env` step.\n- TestRenderProjectsSetRefusalsFixturePermissionsKey (`internal/cli/render_test.go`): `renderViewText(t, \"projects-set-refusals\")` contains the header line `$ ork projects set demo --allow 'bogus=Read' (exit 1)`. It also contains the stderr line `ork: permissions.bogus: unknown role \"bogus\" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui)`. It fails now because the fixture has no `--allow bogus=Read` step."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Tests first. In `internal/cli/render_test.go`, next to `TestRenderProjectsSetFixture` and `TestRenderProjectsSetRefusalsFixture`, add the two tests above. Each uses `assertRenderLine` for each line it names. Run both and see them fail.\n2. In `renderProjectsSet`, add a third step after the `cleared` step: `renderStep{reply(cleared), []string{\"projects\", \"set\", \"demo\", \"--unset-vendor-env\", \"codex:K\"}}`.\n   - `cleared` is a project with no `VendorEnv`, so the real printer in `internal/cli/daemoncmds.go` prints the `(no keys)` label.\n   - The existing steps and their assertions are unchanged.\n3. In `renderProjectsSetRefusals`, add a daemon refusal for a role.\n   - Build `badRole := fakeReplyApp(nil, map[string]error{daemon.MethodProjectsSet: &ipc.Error{Code: daemon.CodeBadParams, Message: ...}})`.\n   - Make the message `\"permissions.bogus: \" + err.Error()`, where `_, err := engine.ResolvePermission(registry.Project{}, \"bogus\")`. The role list then follows the engine and cannot drift from it.\n   - Add `renderStep{badRole, []string{\"projects\", \"set\", \"demo\", \"--allow\", \"bogus=Read\"}}` after the `round-check` step, before the `nope` step.\n   - Use `CodeBadParams`, as the daemon does for this error (`internal/daemon/settings.go:72`). `CodeRefused` would be wrong: the CLI would then print it without the command prefix, and the daemon never uses that code here.\n4. Update the doc comment on `renderProjectsSetRefusals` so it also names the role refusal.\n5. Run the Check commands and read the rendered text."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- projects-set shows a --unset-vendor-env call and the line updated demo: vendor_env=codex:(no keys).\n- projects-set-refusals shows an --allow bogus=Read call exiting 1 and a stderr line that starts ork: permissions.bogus: , names the unknown role and lists the valid roles.\n- The existing fixture lines and tests still pass. No file outside internal/cli/render_test.go changes.\n\n- `go test -run TestRenderProjectsSetFixtureNoKeysLabel ./internal/cli`\n- `go test -run TestRenderProjectsSetRefusalsFixturePermissionsKey ./internal/cli`\n- `go test -run TestRenderStepHeaderQuotesArguments ./internal/cli`\n- `go test -run TestRenderCLIViewsWritesFiles ./internal/cli`\n- `go test ./internal/cli`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] Run go -C /home/jon/code/squalor-xyz/ork test -run TestRenderCLIViews ./internal/cli -renders DIR -render-fixture projects-set,projects-set-refusals for a scratch DIR. In projects-set.txt you should see $ ork projects set demo --unset-vendor-env 'codex:K' followed by updated demo: vendor_env=codex:(no keys). In projects-set-refusals.txt you should see $ ork projects set demo --allow 'bogus=Read' (exit 1) followed by ork: permissions.bogus: unknown role \"bogus\" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui)."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1501",
+  "title": "Relay report charts: runs per day, rounds per run, local trial, fallback paths",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Adj 946 and 947 decided that the dashboard shows its history as charts drawn as inline SVG. The relay report (`internal/relayreport/report.html`) still shows these as bare tables:\n- Runs per day: a table of every UTC end day, 28 rows on 2026-12-07.\n- Rounds per run.\n- Local trial: an 8-measure table. On 2026-12-07, local was 25.6% OK with 2 of 23 runs landed, and cloud was 79.4% OK with 66 of 69 landed.\n- Fallback: a list of paths.\n\nOn a phone, numbers in tables are slow to compare. Jon follows the local-model trial and fallbacks closely. This slice draws them as charts with S1497's Go bar helper (`internal/relayreport/svgbars.go`), so the pages need no script (adj 1033).\n\nThe tables are replaced, not kept beside the charts:\n- every bar part has a `<title>` with its value, and totals are written above bars;\n- `relay-report.json` keeps every row.\n\nThe exception is the Local trial table: it holds medians that no chart here shows, so it stays under its charts.\n\nNot in this slice: vendor outages (S1502), new metrics (S1504, S1506), and the page's time zone (S1203: days stay as the page labels them)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/svgbars.go` (`barChart`: category labels besides days; a horizontal `meterRows` helper)\n- `internal/relayreport/svgbars_test.go`\n- `internal/relayreport/report.go` (`renderPage`: the chart view fields)\n- `internal/relayreport/report.html` (Runs per day, Rounds per run, Local trial, Fallback)\n- `internal/relayreport/report_test.go`\n- `docs/guide.md` (the relay report paragraphs)\n- `landed-changed/S1501.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/relayreport/svgbars_test.go`:\n\n- `TestBarChartCategories`: a `barChart` with `Categories` `[\"0\",\"1\",\"2\"]` and no `Days` labels every slot with its category text as given.\n- `TestMeterRows`: `meterRows` of `[{Label:\"a -> b\", N:5}, {Label:\"c -> d\", N:4}]` gives one row per item, each with its label, the count as text, and a bar `<span class=\"meter-bar\" style=\"width:100%\">` and `style=\"width:80%\"`. The width is relative to the largest count. Labels are escaped.\n\nIn `internal/relayreport/report_test.go`:\n\n- `TestReportRunsPerDayChart`: with `day` rows on 20 days, Runs per day is one `<svg role=\"img\" aria-label=\"Runs per day, committed and other\">`. It covers the newest 14 days, stacked committed (fill 0) and other (fill 1), with a legend. The section has no `<table>`.\n- `TestReportRoundsChart`: Rounds per run is an `<svg>` with one bar per `rounds` row, labelled by round count, and no table.\n- `TestReportTrialCharts`: Local trial has two charts, \"OK share of implementer attempts\" and \"Landed share of runs\". Each has the categories `local` and `cloud` and values in whole percent, written as `26%` and `79%` above the bars. The existing table follows them.\n- `TestReportFallbackMeters`: Fallback shows the summary line as today and one meter row per path, largest first. \"No fallbacks.\" still shows when there is none.\n\nUpdate any existing test that pinned the replaced tables: `TestReportHTMLShowsRunSections` and the `report-html` and `report-live` render checks, where they name `<th>UTC end day</th>` or `<th>Implementer rounds</th>`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n\n2. `internal/relayreport/svgbars.go`:\n   - Add `Categories []string` to `barChart`. When it is set, slots are labelled with it verbatim (escaped) and day logic is skipped.\n   - Add a value suffix option `Suffix string` (for `%`), used in totals and titles.\n   - Add `meterRows(items []meterItem) template.HTML`, with `meterItem{Label string; N int}`. It renders `<div class=\"meter\"><span class=\"meter-label\">LABEL</span><span class=\"meter-n\">N</span><span class=\"meter-track\"><span class=\"meter-bar\" style=\"width:P%\"></span></span></div>`, where P is `100*N/max` rounded.\n\n3. `internal/relayreport/report.go`, `renderPage`: build the view fields `RunsPerDay`, `RoundsChart`, `TrialOK`, `TrialLanded` (`template.HTML`) and `FallbackMeters`:\n   - Runs per day: the newest 14 `day` rows, zero-filled.\n   - Rounds: the `rounds` rows in order.\n   - Trial: from the `trial` rows. OK share is `ok_pct`; landed share is `100*landed/runs`, rounded half up.\n   - Fallback: from the decoded `paths`, sorted by count descending.\n\n4. `internal/relayreport/report.html`:\n   - In Runs per day and Rounds per run, replace the tables with the charts and keep each section's note.\n   - In Local trial, put the two charts, under `.label` headings, above the existing table.\n   - In Fallback, replace the `<ul>` of paths with the meters.\n\n   Add the CSS (palette variables from S1499): `.meter{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0}.meter-track{grid-column:1/-1;height:8px;background:var(--surface2);border-radius:4px}.meter-bar{display:block;height:8px;background:var(--teal);border-radius:4px}`, plus the `.p0`-`.p7` fills and `.swatch` of `dashboard.html`, using `dashboardSeries`.\n\n5. `docs/guide.md`: in the relay report paragraphs, change existing lines to say (*proposed*, S1501; adj 946, 947) that the page draws Runs per day (the newest 14 days) and Rounds per run as bar charts, Local trial as OK-share and landed-share charts above its table, and Fallback paths as bars. The data file is unchanged. Do not insert bare lines into a paragraph (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S1501 --text 'The relay report page draws runs per day, rounds per run, the local trial and fallback paths as charts, with no script.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- On every relay report page (refreshing, live, static), Runs per day (newest 14 days, committed and other stacked) and Rounds per run are SVG bar charts, not tables.\n- Local trial shows OK share and landed share for local and cloud as two bar charts, with percentages written above the bars, and keeps its table under them.\n- Fallback shows one bar row per path, largest first, with its count.\n- Every bar has a title with its value, and the pages still have no script beyond what they had. relay-report.json is unchanged.\n- docs/guide.md describes the charts as proposed with this slice.\n\nCommands:\n- `go test -count=1 -run 'TestBarChart|TestMeterRows|TestReport|TestLivePage' ./internal/relayreport` exits 0.\n- `go test -count=1 -run TestRenderCLIViews ./internal/cli` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

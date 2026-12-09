@@ -1,0 +1,39 @@
+{
+  "id": "S881",
+  "title": "flag a spec Implement step that asks for a *Proposed* marker while citing a record the brief lists as decided",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer of S838 (run ork-20261202-200436-cdcdea26) reported this as tool feedback. S838's Implement step 5 asked for a docs paragraph marked `*Proposed (S838, adj 861 ...)*`, while the implementer brief listed adj 861 as decided with the reminder not to mark decided text proposed (`proposedReminderLine`, `internal/engine/citeddecisions.go:18`). The spec contradicted the brief, and the implementer had to choose. AGENTS.md says to mark text *proposed* only until an adj record decides it.\n\nThe reviewer already gets a deterministic check for this on the diff (`Proposed text cites a decided record`, `proposedDecidedSection`, `internal/engine/proposeddecided.go:66`, S738). The spec draft and spec check briefs get none, so the contradiction reaches the implementer. This slice adds the same check to the spec briefs' `## Cited decisions` section (`SpecCitedDecisions`, S805): an Implement line of a slice that says proposed and cites a record the section lists as decided gets one advisory line, so the spec check can raise it before the run. It reuses `proposedCitedLines` and the records `resolveSpecCites` already read, so it makes no new adj call."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/citeddecisions.go:115-142` (`SpecView`, `specResolved`; brief resolution: no symbol)\n- `internal/engine/citeddecisions.go:236-253` (`specResolved.section`; brief resolution: no symbol)\n- `internal/engine/citeddecisions.go:304-399` (`resolveSpecCites`; brief resolution: no symbol)\n- `internal/engine/proposeddecided.go:39-64` (`proposedCitedLines`)\n- `internal/engine/citekeys_test.go:64-143` (brief resolution: no symbol)\n- `internal/roles/prompts/spec-check.md:34-92` (Spec check)\n- `internal/roles/roles_test.go`\n- `docs/design.md:2264-3327` (Roles)\n- `landed-changed/S881.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All new engine tests go in `internal/engine/citekeys_test.go` and use `citeKeysFakes`. Build slice JSON with `citeKeysSliceWith(t, sections ...slicercli.Section)`.\n\n- `TestSpecCitedDecisionsFlagsProposedForADecidedRecord`: Implement body `1. Write the test.\\n5. In docs/design.md add a paragraph starting *Proposed (S1, adj 12):* that says X.` The body contains exactly once `- Proposed text cites decided adj 12 (key changelog.correct-entry) in S1 Implement: 5. In docs/design.md add a paragraph starting *Proposed (S1, adj 12):* that says X.` SpecViewOf returns the same line without the bullet in ProposedDecided, serialized as proposed_decided. Each call shows only record 12 once.\n- `TestSpecCitedDecisionsFlagsProposedForADecidedKey`: Why cites `changelog.correct-entry` so resolveSpecCites reads the record; Implement says `Mark it *proposed* (adj changelog.correct-entry).` The body contains `- Proposed text cites decided adj 12 (key changelog.correct-entry) in S1 Implement: Mark it *proposed* (adj changelog.correct-entry).`\n- `TestSpecCitedDecisionsNoProposedFlagForAnOpenRecord`: positive decided control, then change only record status to open; no Proposed text cites decided line.\n- `TestSpecCitedDecisionsProposedFlagOnlyInImplement`: positive Implement control, then move the line to Why only; no Proposed text cites decided line.\n- Existing `TestSpecCitedDecisionsSkipsCodeNames` and `TestSpecCitedDecisionsKeepsAFoundWireName` still pass.\n- `TestSpecCheckPromptNamesProposedDecidedLines` in `internal/roles/roles_test.go`: prompt contains `A \"Proposed text cites decided\" line under Cited decisions is a finding for that slice`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests in Failing tests first and see the new ones fail.\n\n2. In `internal/engine/citeddecisions.go`:\n   - Add `proposedDecided []string` to `specResolved` and `ProposedDecided []string `json:\"proposed_decided,omitempty\"`` to `SpecView` (after `Unreadable`), with a comment naming S881.\n   - At the end of `resolveSpecCites`, after `keys` is built and before the return, scan each detail whose `Slice` is not nil: for each section whose `Heading` is `Implement`, split the body on `\\n` and build `[]decisionLine{{path: detail.Slice.ID + \" Implement\", text: strings.TrimSpace(line)}}` for each non-empty line. Call `proposedCitedLines(lines)`. For each cite, for each id in `cite.ids`: when `entries[id].Status == \"decided\"`, flag it with that entry's key; for each key in `cite.keys`: when an entry has `Key == key` and `Status == \"decided\"`, flag it with that entry's id. Use a set so a line flags each record at most once. For each flag append `fmt.Sprintf(\"Proposed text cites decided adj %d (key %s) in %s: %s\", id, key, cite.path, text)`, where text is the line cut to 200 runes (append `...` when cut); when the key is empty write `(no key)` in place of `(key ...)`. Keep text order.\n   - Return `proposedDecided` in the `specResolved` value, and set `ProposedDecided: resolved.proposedDecided` in `SpecViewOf`.\n   - In `specResolved.section` (lines 236-253): count the new lines in the empty check (a section with only proposed lines is still returned) and append each as `\"- \" + line` after the `not found` lines.\n\n3. In `internal/roles/prompts/spec-check.md`, at the end of step 1 (line 39), add the sentence: `A \"Proposed text cites decided\" line under Cited decisions is a finding for that slice: its Implement asks for a *Proposed* marker on text that cites a decided record; propose dropping the marker. It is not an owner question.` Add `TestSpecCheckPromptNamesProposedDecidedLines` to `internal/roles/roles_test.go` next to the other spec-check prompt tests.\n\n4. `docs/design.md`, after the S805 paragraph at 2563-2567, add: `*Proposed (S881):* the spec draft and spec check Cited decisions section, and ork api spec, also list each Implement line that says proposed and cites a record the section lists as decided, as Proposed text cites decided adj N (key K) in ID Implement: LINE. ork reads no record for it beyond those already listed.`\n\n5. Run `go test ./internal/engine -run \"TestSpecCitedDecisions|TestSpecView\"` and `go test ./internal/roles`.\n\n6. Write the changelog entry: `slicer changelog add S881 --text 'Spec checks now see a line under Cited decisions when a slice Implement step asks for a Proposed marker on text that cites a decided record.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the spec check and spec draft briefs and ork api spec list each Implement line that asks for a proposed marker while citing a decided adj record, with the record id, key, slice and line; an open record or a line outside Implement gets no such line, and no extra adj call is made.\n\n- `go test ./internal/engine -run \"TestSpecCitedDecisionsFlagsProposedForADecidedRecord|TestSpecCitedDecisionsFlagsProposedForADecidedKey\"`\n- `go test ./internal/engine -run \"TestSpecCitedDecisionsNoProposedFlagForAnOpenRecord|TestSpecCitedDecisionsProposedFlagOnlyInImplement\"`\n- `go test ./internal/engine -run TestSpecCitedDecisions`\n- `go test ./internal/roles -run TestSpecCheckPromptNamesProposedDecidedLines`\n- `rg -n \"S881\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

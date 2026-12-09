@@ -1,0 +1,39 @@
+{
+  "id": "S798",
+  "title": "allow adj check and slicer show --json --lean in a spec-check without an approval prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S715, project ork, item S715:\n\nallow adj check and slicer show --json --lean in a spec-check without an approval prompt\n\nEvidence: Done when says rg, slicer and test commands are unverified and that an approval-needing command ends the run, so this check read decisions/0618-how-does-ork-say-a-base-overlay-passes-the-whole-package-and.md instead of running adj check reviewer.overlay-pass-note."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

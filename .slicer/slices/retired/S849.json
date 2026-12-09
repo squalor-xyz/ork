@@ -1,0 +1,39 @@
+{
+  "id": "S849",
+  "title": "Do not list a Go method call as an adj key when a slice names it in backticks",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S841, project ork, item S841:\n\nDo not list a Go method call as an adj key when a slice names it in backticks\n\nEvidence: S841 cited decisions include \"e.stop: not found\" for the Engine.stop call in Implement step 4; the method is internal/engine/engine.go stop."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1324",
+  "title": "Fix flaky TestPartsRunInParallelOnlyWhenFilesAreDisjoint (internal/engine/split_test.go): it asserts two parts overlap in time, which fails on a loaded CI runner when P1 ends before P2 starts",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "CI runs 47345255751 (overlapping_parts_run_one_after_another: 'at most 1 parts ran at once, want 2 ... [start P1 end P1 start P2 end P2 start P3 end P3]', split_test.go:217) and 47501882980 (disjoint_parts_run_at_the_same_time) failed on timing, not on code.\n\nThe test's fake part (`internal/engine/split_test.go`, `splitRun.enter`) sleeps `hold` (150ms) and the test asserts that parts overlapped (`run.most`). On a loaded runner one part can end before the next starts, so the overlap is not seen. Measured on main 2026-12-05: with `hold` set to 0 (an overlay copy of the test, no repo edit), the three overlap subtests failed 30 of 30 runs (`-count=10`). The fix makes the fake parts that may overlap wait for each other (a barrier with a timeout), so the assertion depends on ork's scheduling only, not on a sleep. Test-only change; no product code changes."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/split_test.go` (`splitRun`, `splitRun.enter`, `TestPartsRunInParallelOnlyWhenFilesAreDisjoint`)\n- `landed-changed/S1324.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/split_test.go`, `TestPartsRunInParallelOnlyWhenFilesAreDisjoint` (existing, rewritten): the subtests \"disjoint parts run at the same time\", \"at most three at once\" and \"overlapping parts run one after another\" call `run.meet(...)` on the parts that must run together, which also sets `run.hold` to 0. Their assertions stay as today (`run.most` is 3, 3 and 2; P4 starts after a part of the first batch ends; P3 starts after P1 ends).\n\nFails on main: `meet` does not exist; and with `hold` 0 and no barrier the same assertions fail every time (30 of 30 subtest runs, measured with an overlay copy on 2026-12-05). Passes after the fix with `-race -count=30` (measured with an overlay copy: ok, and the test takes 0.6s instead of 1.4s)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/engine/split_test.go`, `splitRun`: add three fields: `together map[string]bool` (parts that must all start before any of them ends), `started int` (how many of them have started) and `allStarted chan struct{}` (closed when all have started). Add a method `meet(ids ...string)` that sets `together` to those ids, makes `allStarted`, and sets `hold` to 0. Add `const meetTimeout = 10 * time.Second`. Comment both with S1324.\n\n2. `splitRun.enter`: after it appends \"start \"+id and before it unlocks, read `wait := s.together[id]`; when `wait`, increment `started` and close `allStarted` when `started == len(s.together)`. After the unlock, when `wait`, block on `select { case <-s.allStarted: case <-time.After(meetTimeout): }`. Then sleep `hold` and record the end as today. A part outside `together` behaves as today. If ork ran the group one at a time, the first part waits `meetTimeout`, ends, and the assertion fails as it should.\n\n3. `TestPartsRunInParallelOnlyWhenFilesAreDisjoint`: right after each `splitHarness` call and before `h.start()`, add `run.meet(\"P1\", \"P2\", \"P3\")` in \"disjoint parts run at the same time\" and in \"at most three at once\", and `run.meet(\"P1\", \"P2\")` in \"overlapping parts run one after another\". Leave \"a directory overlaps the files under it\" unchanged (it asserts order only). Do not change any assertion or the default `hold` in `splitHarnessStatus` (other tests, such as `internal/engine/fallback_test.go`, set `run.hold`).\n\n4. Changelog: `slicer changelog add S1324 --text 'TestPartsRunInParallelOnlyWhenFilesAreDisjoint no longer depends on sleep timing: parts that may overlap wait for each other before they end.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- The overlap subtests pass with the fake parts' sleep at 0, because the parts that ork may run together wait for each other before they end; a schedule that ran them one at a time still fails the test.\n- Only `internal/engine/split_test.go` changes among Go files; no product code changes.\n\nCommands:\n- `go test -race -count=30 -run TestPartsRunInParallelOnlyWhenFilesAreDisjoint ./internal/engine` exits 0.\n- `go test -count=1 -run 'TestSplit|TestPart' ./internal/engine` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1324: make the split parts overlap test wait on a barrier, not a sleep\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

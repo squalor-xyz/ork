@@ -1,0 +1,39 @@
+{
+  "id": "S1462",
+  "title": "spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-210414-c6a60efa, project ork, item S1431:\n\nspec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture\n\nEvidence: S1431 Files listed neither; TestRenderFixtureDocsListEveryFixture and two TestUIPassBrief tests failed until both were edited"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

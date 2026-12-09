@@ -108,7 +108,15 @@ func (m *Model) approvalBlock(project, run string, inPane bool) string {
 func (m *Model) cardSummary(card *runrec.ApprovalCard, width int) []string {
 	th := m.cfg.Theme
 	var lines []string
-	for _, l := range wrapText(fmt.Sprintf("Gate %s (round %d)  Tests: %d passed, %d failed", card.Verdict, card.Round, card.Passed, card.Failed), width) {
+	summary := fmt.Sprintf("Gate %s (round %d)  Tests: %d passed, %d failed", card.Verdict, card.Round, card.Passed, card.Failed)
+	if card.RelianceOnRound {
+		summary = fmt.Sprintf("Gate %s (round %d)  Tests: relied on ork round results", card.Verdict, card.Round)
+	}
+	// S1552 (*proposed*): ork passed this gate itself, with no model call.
+	if card.GateInCode {
+		summary = fmt.Sprintf("Gate %s in code (round %d)  Tests: relied on ork round results", card.Verdict, card.Round)
+	}
+	for _, l := range wrapText(summary, width) {
 		lines = append(lines, th.Heading.Render(l))
 	}
 	diff := diffLine(card.DiffStat)
@@ -264,7 +272,7 @@ func (m *Model) renderArrived(msg renderMsg) {
 	}
 	f := renderFetch{done: true, text: msg.text, seq: msg.seq}
 	if msg.err != nil {
-		f.err = actionError(msg.err)
+		f.err = viewerError(msg.err)
 	}
 	m.pane.fetched[k] = f
 }
@@ -660,6 +668,9 @@ func (a runAction) pendingText() string {
 		}
 		return fmt.Sprintf("marking check %d %s", a.check, markWord(a.state))
 	}
+	if a.verb == "approve-wave" {
+		return "approving " + a.wave + ": " + strings.Join(a.waveItems, ", ") + ": pending"
+	}
 	if a.verb == "approve" && a.item != "" {
 		if a.stopAfter == runrec.StopAfterCommit {
 			return "committing " + a.item + ": pending"
@@ -717,6 +728,9 @@ func (a runAction) doneText() string {
 		case "committed":
 			return "committed " + a.item + "; ready to land"
 		case "landed":
+			if a.rebuild {
+				return "landed " + a.item + "; ork daemon restart --rebuild"
+			}
 			return "landed " + a.item
 		case "fix round":
 			return "landing " + a.item + " blocked; fix round done, awaiting approval"

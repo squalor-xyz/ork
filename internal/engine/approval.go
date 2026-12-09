@@ -97,7 +97,9 @@ func appendHumanChecksTodo(path, item, run, date string, lines []string) (err er
 // owner finding is still open. It is read when the gate has passed, so the
 // verdict is PASS.
 func (e *Engine) autoLandReady(rec runrec.Record, card *runrec.ApprovalCard) bool {
-	if !e.proj.AutoLandOn() || rec.StopAfter == runrec.StopAfterCommit || card.ChecksError != "" {
+	// A mid sliver of a chain is accepted at its gate and does not land (S62);
+	// the gate code handles it before this is asked.
+	if !e.proj.AutoLandOn() || rec.StopAfter == runrec.StopAfterCommit || card.ChecksError != "" || chainMid(rec) {
 		return false
 	}
 	if n := len(rec.Checks); n == 0 || !rec.Checks[n-1].OK {
@@ -164,7 +166,7 @@ func humanCheckTexts(sections []slicercli.Section) []humanCheckItem {
 // on a check with the same text carry over. A diff stat that cannot be read
 // is left empty; human checks that cannot be read are named on the card.
 func (e *Engine) buildCard(ctx context.Context, rec runrec.Record, rep *Report) *runrec.ApprovalCard {
-	card := &runrec.ApprovalCard{Round: rec.Round, Verdict: rep.Verdict, Passed: rep.Passed, Failed: rep.Failed, Deviations: roleSwitches(rec)}
+	card := &runrec.ApprovalCard{Round: rec.Round, Verdict: rep.Verdict, Passed: rep.Passed, Failed: rep.Failed, RelianceOnRound: rep.RelianceOnRound, Deviations: roleSwitches(rec)}
 	if out, err := e.gitRead(ctx, rec.Worktree, "diff", "--stat", "HEAD"); err == nil {
 		card.DiffStat = strings.TrimSpace(out)
 	}
@@ -290,6 +292,77 @@ func (e *Engine) MarkCheck(n int, state string) error {
 	return e.run.Update(func(r *runrec.Record) { r.Card.HumanChecks[n-1].State = state })
 }
 
+// deferredTextLimit is how many characters of a check's text MarkOpenLater names.
+const deferredTextLimit = 80
+
+// deferOpenChecks marks every open human check later, as MarkCheck does for one
+// (S316, *proposed*; adj 233). A ticked check and a check already marked later
+// are left as they are. It returns the checks it deferred as "N. text", the text
+// cut to its first 80 characters, and the one-based numbers it changed. The
+// caller holds e.mu.
+func (e *Engine) deferOpenChecks() (lines []string, changed []int, err error) {
+	rec := e.run.Snapshot()
+	if rec.State != runrec.StateAwaitingApproval {
+		return nil, nil, refusef("the slice is %s, not awaiting approval", rec.State)
+	}
+	if rec.Card == nil {
+		return nil, nil, nil
+	}
+	for i, c := range rec.Card.HumanChecks {
+		if c.Resolved() {
+			continue
+		}
+		text := c.Text
+		if r := []rune(text); len(r) > deferredTextLimit {
+			text = string(r[:deferredTextLimit]) + "..."
+		}
+		lines = append(lines, fmt.Sprintf("%d. %s", i+1, text))
+		changed = append(changed, i+1)
+	}
+	if len(changed) == 0 {
+		return nil, nil, nil
+	}
+	err = e.run.Update(func(r *runrec.Record) {
+		for _, n := range changed {
+			r.Card.HumanChecks[n-1].State = runrec.CheckLater
+		}
+	})
+	return lines, changed, err
+}
+
+// MarkOpenLater marks every open human check of the approval card later and
+// returns what it deferred as "N. text" (S316, *proposed*). It does not approve.
+func (e *Engine) MarkOpenLater() ([]string, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	lines, _, err := e.deferOpenChecks()
+	return lines, err
+}
+
+// ApproveLater defers every open human check, then approves, in one call
+// (S316, *proposed*). It returns what it deferred. When the approval fails the
+// checks it deferred are open again: the owner has not seen the list.
+func (e *Engine) ApproveLater(ctx context.Context) ([]string, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	lines, changed, err := e.deferOpenChecks()
+	if err != nil {
+		return nil, err
+	}
+	if err := e.accept(ctx); err != nil {
+		if len(changed) > 0 {
+			err = errors.Join(err, e.run.Update(func(r *runrec.Record) {
+				for _, n := range changed {
+					r.Card.HumanChecks[n-1].State = ""
+				}
+			}))
+		}
+		return nil, err
+	}
+	e.orchestratorPhase(ctx, "start", "")
+	return lines, e.advance(ctx)
+}
+
 // Fix sends the owner's note from the approval card to a fix round: the
 // implementer, resumed, acts on the note; then the checks and the gate run,
 // and the slice returns to awaiting approval. No review runs in between.
@@ -330,7 +403,7 @@ func (e *Engine) Fix(ctx context.Context, note string) error {
 const (
 	rendersDir     = "renders" // in the UI pass's temp directory
 	maxRenders     = 24        // files kept; the rest are counted
-	maxRenderBytes = 24 << 10  // bytes kept of one render
+	maxRenderBytes = 64 << 10  // bytes kept of one render
 )
 
 // rendersPath is where the UI pass of a round writes its renders, under the
@@ -416,7 +489,7 @@ var ErrNoRender = errors.New("no such render")
 // listed it (the daemon's run.render, S121, *proposed*). The name must be a
 // regular .txt file of the round's renders directory; a link, a directory, a
 // path, or a file that is not there is ErrNoRender. The text is plain text of
-// at most 24 KiB.
+// at most 64 KiB.
 func ReadRender(runDir string, round int, name string) (string, error) {
 	dir := rendersPath(runDir, round)
 	ents, _ := listRenders(dir) // a directory that cannot be read lists nothing
@@ -465,7 +538,7 @@ func readRender(dir string, ent fs.DirEntry) (string, error) {
 		if i := strings.LastIndex(text, "\n"); i >= 0 {
 			text = text[:i]
 		}
-		text += "\n(cut: over 24 KiB)"
+		text += fmt.Sprintf("\n(cut: over %d KiB)", maxRenderBytes>>10)
 	}
 	return text, nil
 }
@@ -487,7 +560,7 @@ func renderParts(name string) (view string, rank int, ok bool) {
 
 // sortRenders orders the renders as the card lists them: each view's
 // 80x24, 120x40 and ascii files, the views by name, then every other file by
-// name (docs/dashboard.md).
+// name (docs/tui.md).
 func sortRenders(ents []fs.DirEntry) {
 	sort.SliceStable(ents, func(i, j int) bool {
 		vi, ri, oki := renderParts(ents[i].Name())
@@ -504,15 +577,38 @@ func sortRenders(ents []fs.DirEntry) {
 	})
 }
 
-// roleSwitches names each fallback on the approval card. A row's vendor, model
-// and effort identify it in ork's recorded lineup.
+// implementerRow is a row of the lineup: vendor, model and effort.
+type implementerRow struct {
+	vendor, model, effort string
+}
+
+func rowOf(r runrec.RoleRecord) implementerRow {
+	return implementerRow{vendor: r.Vendor, model: r.Model, effort: r.Effort}
+}
+
+// roleSwitches names each fallback on the approval card, and each gate-FAIL
+// escalation of the implementer: a move to another row after two GateFail
+// records on the previous row (S1596). A row's vendor, model and effort
+// identify it in ork's recorded lineup.
 func roleSwitches(rec runrec.Record) []string {
 	var out []string
 	pending := map[string]runrec.RoleRecord{}
+	var lastImpl runrec.RoleRecord
+	hasLastImpl := false
+	gateFails := map[implementerRow]int{}
 	for _, r := range rec.Roles {
 		if prev, ok := pending[r.Role]; ok {
 			out = append(out, fmt.Sprintf("role switched: %s %s %s %s to %s %s %s (%s)", r.Role, prev.Vendor, prev.Model, prev.Effort, r.Vendor, r.Model, r.Effort, switchReason(prev.Exit)))
 			delete(pending, r.Role)
+		}
+		if r.Role == RoleImplementer {
+			if hasLastImpl && rowOf(lastImpl) != rowOf(r) && !fallbackExit(ExitClass(lastImpl.Exit)) && gateFails[rowOf(lastImpl)] >= 2 {
+				out = append(out, fmt.Sprintf("role switched: implementer %s %s %s to %s %s %s (gate FAIL twice)", lastImpl.Vendor, lastImpl.Model, lastImpl.Effort, r.Vendor, r.Model, r.Effort))
+			}
+			if r.GateFail {
+				gateFails[rowOf(r)]++
+			}
+			lastImpl, hasLastImpl = r, true
 		}
 		if fallbackExit(ExitClass(r.Exit)) {
 			pending[r.Role] = r

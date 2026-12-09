@@ -1,0 +1,43 @@
+{
+  "id": "S1538",
+  "title": "let `ork api outline` read .js files (adj 1038)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec check of S1500 ran `ork api outline internal/relayreport/dashboard.js` and it exited 2 with \"outline reads a .go, .py or .md file\" (adj 1038, decided file 2026-12-07). Specs for the dashboard cite functions in `internal/relayreport/dashboard.js` (for example `drawTrend` and `dayLabels`, which S1537 cites), so every role that reads that file falls back to full reads.\n\nToday (`internal/codemap/codemap.go`): `OutlineValueShown` refuses any file that is not `.go`, `.py` or `.md`, and `itemsOf` picks `mdItems`, `pyItems` or `goDecls` by extension. S969 added Python with a line scanner (`pyItems`, `pyScan`), not a parser, so ork added no dependency. This slice does the same for JavaScript.\n\nRoutine design choices made in this spec (no owner call), following S969: a line scanner, not a JavaScript parser; it lists every named function at any depth, because `dashboard.js` wraps all its code in one `(function () { ... })();` and its functions are all one level in; kinds are all `func`, named by their plain name. A function counts when a line has `function NAME(` (with or without `async`), or `var`, `let` or `const NAME =` followed by `function`, `async function` or an arrow `(...) =>` with a `{` body. Its range runs from that line to the line that closes the first `{` after it, counting braces outside strings ('...', \"...\", and template literals with no `${`) and comments (`//` and `/* */`). A regex literal with an unbalanced brace, a template literal with `${`, a method in a class or object literal and a one-expression arrow (no `{`) are not handled or not listed; the outline is a reading aid, and these do not occur in `dashboard.js` today.\n\nNot in this slice: `ork api sym` and `ork api refs` for `.js` (they stay Go and Python, and Go); Files resolution and `ork api changed` for `.js`; `.mjs`, `.ts` and other extensions."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/codemap/codemap.go` (`OutlineValueShown`, `itemsOf`; new `jsItems`)\n- `internal/codemap/jsoutline_test.go` (new)\n- `internal/codemap/codemap_test.go` (`TestOutlineOtherFile`: the refusal text changes)\n- `internal/cli/cli.go` (the `ork api outline` usage line in `usageTemplate`)\n- `docs/guide.md` (after the *Proposed (S969):* paragraph on `ork api outline`)\n- `docs/design.md` (after the *Proposed (S969):* paragraph on `ork api outline`)\n- `landed-changed/S1538.md` (new, written by `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All new tests are in `internal/codemap/jsoutline_test.go` (new) and use the `writeFile` helper of `internal/codemap/codemap_test.go`. The fixture `a.js`, one string in the test file, 22 lines:\n\n```js\n// SPDX-License-Identifier: GPL-3.0-or-later   // 1\n(function () {                                  // 2\n  \"use strict\";                                 // 3\n  var s = \"function fake() {\";                  // 4\n  function fmt(n) { return String(n); }         // 5\n                                                // 6\n  // function commented() {                     // 7\n  function draw(svg, days) {                    // 8\n    var pointAt = function (event) {            // 9\n      return \"}\" + event.x;                     // 10\n    };                                          // 11\n    /* { */                                     // 12\n    return pointAt;                             // 13\n  }                                             // 14\n                                                // 15\n  async function load() {                       // 16\n    await 1;                                    // 17\n  }                                             // 18\n  const short = (a) => {                        // 19\n    return a;                                   // 20\n  };                                            // 21\n})();                                           // 22\n```\n\n(Write it without the trailing `// N` comments; they only show the line numbers.)\n\n- `TestJSItemsOutlineShape`: `jsItems(src)` gives, in order, `{func fmt 5-5}`, `{func draw 8-14}`, `{func pointAt 9-11}`, `{func load 16-18}`, `{func short 19-21}` (Kind, Name, Start-End), each with `Bare` equal to `Name`; `fake`, `commented` and the anonymous wrapper are not listed. Fails now: `jsItems` does not exist.\n- `TestOutlineJSFile`: `Outline(root, \"a.js\", \"\")` exits 0 and prints `a.js  22 lines` followed by `5-5  func  fmt`, `8-14  func  draw`, `9-11  func  pointAt`, `16-18  func  load`, `19-21  func  short`; with match `d` only `draw` and `load`. Fails now: exit 2 with the refusal.\n- `TestOutlineOtherFile` in `internal/codemap/codemap_test.go` expects the new refusal text `outline reads a .go, .js, .py or .md file` for `a.txt`. Fails now: the text has no `.js`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests first and see them fail.\n2. In `internal/codemap/codemap.go`, `OutlineValueShown` accepts `.js` as well, and its refusal text becomes `outline reads a .go, .js, .py or .md file`. `itemsOf` sends a `.js` file to a new `jsItems(src string) []item`.\n3. Add `jsItems` beside `pyItems`, with a doc comment that names S1538 and adj 1038 and states the limits in Why. It scans the lines once, keeping the state across lines for a `/* */` comment and a template literal. Outside strings and comments it counts `{` and `}`. A line that matches the function shapes in Why opens an item at that line; the item ends on the line where the brace depth falls back below the depth of the first `{` after the match. Sort items by start line (the scan already yields that order). Use only the standard library.\n4. In `internal/cli/cli.go`, the `ork api outline` usage line in `usageTemplate` says `print a Go, JavaScript, Python or Markdown outline;` (rewrap the continuation lines to the column the block uses). Run `go test ./internal/cli -update` only if a golden holds the usage text, and review the diff.\n5. In `docs/guide.md` and `docs/design.md`, add a new paragraph after the *Proposed (S969):* paragraph, with a blank line before and after it: *Proposed (S1538):* `ork api outline` also reads a JavaScript file: every named function, as `function NAME(` or a `var`, `let` or `const` set to a function or a braced arrow, at any depth. It is a line scanner in `internal/codemap` (`jsItems`); `ork api sym` and `ork api refs` do not read `.js`.\n6. Add the changelog entry: `slicer changelog add S1538 --text 'ork api outline reads a JavaScript file and lists its named functions.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Acceptance: `ork api outline internal/relayreport/dashboard.js` exits 0 and lists the named functions of the dashboard script with their line ranges (for example `drawTrend` and `dayLabels`), and `--match` narrows the list as it does for a Go file; a `.txt` file is still refused, with the new text.\n\nCommands:\n- `go -C DIR test -run 'TestJSItemsOutlineShape|TestOutlineJSFile|TestOutlineOtherFile' ./internal/codemap` exits 0\n- `go -C DIR run ./cmd/ork api outline internal/relayreport/dashboard.js --match drawTrend` exits 0 and prints a line ending in `func  drawTrend`\n- `go test ./internal/codemap ./internal/cli` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0\n- `adj lint` exits 0"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "let `ork api outline` read .js files, since specs cite functions in dashboard.js (adj 1038, decided file 2026-12-07); unspecced."
+    }
+  ],
+  "notes": []
+}

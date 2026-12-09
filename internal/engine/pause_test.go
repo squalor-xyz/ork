@@ -22,7 +22,7 @@ func withQuestion(report string) string {
 func TestANonEmptyOwnerNeededPausesTheSliceAndAnAnswerResumesTheRole(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
-		if n == 0 {
+		if n < 2 {
 			return Result{Exit: ExitOK, Session: "sess-implementer", Report: withQuestion(implReport)}, nil
 		}
 		return Result{}, nil
@@ -36,7 +36,7 @@ func TestANonEmptyOwnerNeededPausesTheSliceAndAnAnswerResumesTheRole(t *testing.
 	if len(rec.Questions) != 1 || rec.Questions[0].Text != question || rec.Questions[0].Role != RoleImplementer || rec.Questions[0].At.IsZero() || rec.Questions[0].Answer != "" {
 		t.Fatalf("questions: %+v", rec.Questions)
 	}
-	if len(h.checks.calls) != 0 || len(h.runner.requests()) != 1 {
+	if len(h.checks.calls) != 0 || len(h.runner.requests()) != 2 {
 		t.Fatalf("a paused slice runs nothing: checks %v, roles %v", h.checks.calls, h.runner.roles())
 	}
 	if st := h.steps(); st[len(st)-1].Phase != "wait" {
@@ -56,7 +56,7 @@ func TestANonEmptyOwnerNeededPausesTheSliceAndAnAnswerResumesTheRole(t *testing.
 	if rec.Questions[0].Answer != "8" || rec.Questions[0].AnsweredAt.IsZero() {
 		t.Errorf("answer not recorded: %+v", rec.Questions[0])
 	}
-	resumed := h.runner.requests()[1]
+	resumed := h.runner.requests()[2]
 	if resumed.Role != RoleImplementer || resumed.Round != 1 || resumed.Resume != "sess-implementer" {
 		t.Errorf("the role must be resumed with its session: %+v", resumed)
 	}
@@ -68,10 +68,10 @@ func TestANonEmptyOwnerNeededPausesTheSliceAndAnAnswerResumesTheRole(t *testing.
 func TestOwnerQuestionsFromReviewerAndGateResumeThatRole(t *testing.T) {
 	for role, stateWant := range map[string]string{RoleReviewer: runrec.StateReview, RoleGate: runrec.StateGate} {
 		h := newHarness(t)
-		asked := false
+		asked := 0
 		h.runner.script = func(req Request, n int) (Result, error) {
-			if req.Role == role && !asked {
-				asked = true
+			if req.Role == role && asked < 2 {
+				asked++
 				res := defaultResult(req)
 				res.Report = withQuestion(res.Report)
 				return res, nil
@@ -137,7 +137,7 @@ func TestAReportThatBreaksTheShapePausesWithTheProblemsAndRetryResumesTheRole(t 
 	}{
 		"gate first line": {RoleGate, "Looks good.\nTests: 1 passed, 0 failed\n\n## Owner needed\nnone\n", "VERDICT"},
 		"no tests line":   {RoleImplementer, "Done.\n\n## Owner needed\n\nnone\n", "Tests:"},
-		"no owner needed": {RoleReviewer, review("nothing", "nothing", "nothing", "nothing")[:strings.Index(review("nothing", "nothing", "nothing", "nothing"), "## Owner needed")], "Owner needed"},
+		"no owner needed": {RoleReviewer, strings.TrimSuffix(review("nothing", "nothing", "nothing", "nothing"), "## Owner needed\n\nnone\n"), "Owner needed"},
 		"no sections":     {RoleReviewer, "Looks fine.\n\n## Owner needed\n\nnone\n", "section (A)"},
 	}
 	for name, tc := range cases {
@@ -199,7 +199,8 @@ func TestAWorktreeStatusFailurePausesBeforeTheReadOnlyRole(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"},
-				Seq: []clitest.Reply{{Stderr: "fatal: not a git repository\n", Exit: 128}, {}}}}
+				// Call 0 is the implementer's brief (S1031); call 1 is the reviewer's fingerprint.
+				Seq: []clitest.Reply{{}, {Stderr: "fatal: not a git repository\n", Exit: 128}, {}}}}
 		}
 	})
 	e := h.start()
@@ -304,7 +305,7 @@ func waitFired(t *testing.T, p *hookProbe) {
 func TestAnswerCallsTheAppliedHookBeforeTheRoleRuns(t *testing.T) {
 	h := newHarness(t)
 	g := gate(h, func(req Request, n int) (Result, error) {
-		if n == 0 {
+		if n < 2 {
 			return Result{Exit: ExitOK, Session: "sess-implementer", Report: withQuestion(implReport)}, nil
 		}
 		return Result{}, nil
@@ -372,7 +373,7 @@ func TestAppliedHookIsNotCalledOnARefusal(t *testing.T) {
 func TestAnswerWithoutAHookBehavesAsBefore(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
-		if n == 0 {
+		if n < 2 {
 			return Result{Exit: ExitOK, Session: "s", Report: withQuestion(implReport)}, nil
 		}
 		return Result{}, nil

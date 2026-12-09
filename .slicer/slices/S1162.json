@@ -1,0 +1,39 @@
+{
+  "id": "S1162",
+  "title": "brief should say whether the Python reference checkout is a permitted read-only path for spec-check, since slices cite it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S45, project slicer-go, item S45:\n\nbrief should say whether the Python reference checkout is a permitted read-only path for spec-check, since slices cite it\n\nEvidence: S45 Implement cites src/slicer/jsonio.py:91-131 while the brief's Workspace limit allows only the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

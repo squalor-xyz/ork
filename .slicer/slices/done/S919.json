@@ -1,0 +1,39 @@
+{
+  "id": "S919",
+  "title": "Make the docs paragraph-insertion check recognize Markdown table rows",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261203-045711-02833c06, project ork, item S839:\n\nMake the docs paragraph-insertion check recognize Markdown table rows\n\nEvidence: TestDocsInsertionsKeepParagraphsApart rejected the inserted state-file table row; a separate valid table passed without changing the checker."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/docscheck/blankline_test.go:113-130` (`checkInsertion`)\n- `internal/docscheck/blankline_test.go:72-111` (`codeBlocks`)\n- `internal/docscheck/blankline_test.go:264-293`\n- `landed-changed/S919.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestInsertionInsideTableKeepsRowsTogether` (`internal/docscheck/blankline_test.go`, new, table test of `checkInsertion`). Each case passes (nil error):\n  - a row inserted between two rows: lines `intro`, ``, `| a | b |`, `| --- | --- |`, `| x | 1 |`, `| new | 2 |`, `| y | 3 |`, ``, `next`; insertion 6-6.\n  - a row appended after the last row: same table with `| new | 2 |` as the last row before the blank line; insertion at that line.\n  - a row inserted right after the separator row.\n  - a row indented by two spaces inside a list item (`  | x | 1 |` rows).\n  Fails now: each reports `inserted lines touch unchanged line N`.\n- `TestInsertionTouchingTableFromProseStillFlagged` (same file, new): a prose line inserted right after the last table row (lines `| a |`, `| - |`, `| x |`, `new prose`, ``, `next`; insertion 4-4) still returns `docs/a.md:4-4: inserted lines touch unchanged line 3; put a blank line between paragraphs`; and a table row inserted right after a prose line (`para`, `| new |`, ``, `x`; insertion 2-2) still reports line 1. Passes before and after (guards the rule).\n- `TestDocInsertionCheckAllowsARowInsideATable` (same file, new, git repo like `TestDocInsertionCheckAllowsALineInsideACommandList`): base `intro\\n\\n| a | b |\\n| --- | --- |\\n| x | 1 |\\n\\nnext\\n`, edit inserts `| new | 2 |` after `| x | 1 |`; `docInsertionErrors` returns no error. Fails now.\n- Existing tests in `internal/docscheck` stay green, including `TestDocsInsertionsKeepParagraphsApart`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests named under Failing tests first in `internal/docscheck/blankline_test.go` and see `TestInsertionInsideTableKeepsRowsTogether` and `TestDocInsertionCheckAllowsARowInsideATable` fail with `inserted lines touch unchanged line N`.\n\n2. In `internal/docscheck/blankline_test.go`, after `codeBlocks` (`blankline_test.go:72-111`), add `func tableRow(line string) bool`: true when `strings.TrimSpace(line)` starts with `|`. Comment it: a Markdown table row; two adjacent rows are one block, like two lines of one code block (S919).\n\n3. In `checkInsertion` (`blankline_test.go:113-130`), widen the `sameBlock` closure: two lines are one block when they share a code block id (as today) or when both are table rows and neither is inside a code block (`ids[a-1] == 0 && ids[b-1] == 0 && tableRow(lines[a-1]) && tableRow(lines[b-1])`). Update the function comment: two adjacent table rows never count as touching paragraphs (S919). A prose line next to a table row still counts.\n\n4. Run `go test ./internal/docscheck`, then the full checks.\n\n5. Write the changelog entry with `slicer changelog add S919 --text 'The docs blank-line check accepts a table row inserted next to another row of the same Markdown table.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a pure insertion of a Markdown table row next to another table row passes the docs blank-line check, while a prose line inserted against a table row, or a table row inserted against prose, is still flagged.\n\n- `go test -run \"TestInsertionInsideTableKeepsRowsTogether|TestInsertionTouchingTableFromProseStillFlagged|TestDocInsertionCheckAllowsARowInsideATable\" ./internal/docscheck`\n- `go test ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1279",
+  "title": "Do not narrow the range when the brush is only clicked",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** a click that resets the range to the whole history (\"Whole history\" does that); keyboard control of the brush; the date inputs.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-090122-db6e561c for S1210 (discovered from S1210):\n\nDo not narrow the range when the brush is only clicked\nA click with no drag fires pointerdown and pointerup on the same day (`dashboard.js:680-687`). That sets from equal to to, so all five charts shrink to one day. This can surprise an owner who clicks the strip to reset it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/dashboard.js` (the brush `pointerup` listener, a new `brushRange`)\n- `internal/relayreport/dashboard_test.go`\n- `docs/dashboard.md` (Trends, the Range bullet)\n- `landed-changed/S1279.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/relayreport/dashboard_test.go`, from `dashboardHistoryFixture()`:\n- `TestDashboardPageTrendsBrushClick`: the page's script holds a named function `brushRange(a, b)`, the check `a === b` inside it, and the `pointerup` listener calls `brushRange(`.\nFails now: `pointerup` sets `state.from` and `state.to` from any two indexes, so a click with no drag picks one day."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the test (Failing tests); see it fail.\n\n2. `internal/relayreport/dashboard.js`: add `brushRange(a, b)`, which returns `null` when `a === b` (a click, or a drag that ends on the day it started) and otherwise `{ from: trendDays[Math.min(a, b)], to: trendDays[Math.max(a, b)] }`.\n\n3. The brush `pointerup` listener: call `brushRange(a, b)`. With `null`, leave `state.from` and `state.to` as they are and call `render()`, so the brush selection is drawn back to the current range (as `pointercancel` does). Otherwise set `state.from` and `state.to` from it and call `writeHash()` as now.\n\n4. Docs, *Proposed (S1279)*: in `docs/dashboard.md`, Trends, extend the Range bullet's first sentence (rewrap the bullet, do not insert a bare line): a click on the brush without a drag leaves the range as it was; a one-day range is set with the two date inputs.\n\n5. Run the Check commands. `slicer changelog add S1279 --text 'A click on the Trends brush without a drag no longer narrows the dashboard charts to one day.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a click on the brush with no drag leaves the range (from and to in the URL hash) and the five charts unchanged, and the brush selection shows the current range again; a drag across two or more days still sets the range.\n- Acceptance: no test needs claude, codex, grok, slicer, adj, rg or a browser on PATH.\n\n- `go test ./internal/relayreport -run TestDashboardPageTrendsBrushClick -count=1`\n- `go test ./internal/relayreport -run TestDashboardPageTrends -count=1`\n- `go test ./internal/relayreport ./internal/cli ./internal/docscheck -count=1`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] On the page from `ork dashboard --html --out DIR` with real history, drag a range on the brush, then click once on the brush: the charts keep the dragged range."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1066",
+  "title": "correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec check of S977 reported this as friction on ork: \"correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range\". Its evidence: S977 cited `docs/design.md:5105` for \"at most 24 KiB\", the text was by then at line 5132, and the brief's shifted range 5128-5131 did not contain it.\n\nThe Files anchors moved section only shifts the ranges of the Files section (`internal/engine/anchordrift.go`, `anchorDriftFindings`). The check that finds the line a quoted text is on now (`internal/engine/anchorquotes.go`, `anchorQuoteFindings`) does not read the form S977's Implement uses: a path, then a double-quoted text followed by its own line number, as in `in docs/design.md change \"24 KiB of each\" (line 2297) and \"at most 24 KiB\" (line 5137)` (S977's current text, where the path is in backticks). Neither `anchorSpan` nor `anchorParen` matches it, so these checks do not name the line that holds the text. This slice reads that form, so the existing Citation anchors and Implement anchors sections give the corrected line."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/anchorquotes.go:15-120` (`anchorQuoteFindings`, the anchor patterns)\n- `internal/engine/anchorquotes_test.go:53-86` (`writeAnchorFixture`; add the two new tests in this file)\n- `docs/design.md:2846-2850` (the Citation anchors paragraph)\n- `landed-changed/S1066.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAnchorQuoteLineFindings` (`internal/engine/anchorquotes_test.go`, new), using the file `writeAnchorFixture` writes:\n  - A step that names `docs/a.md` in backticks, then says change \"gate uses\" (line 3) and \"line 9\" (line 2), gives two findings in that order: `docs/a.md:3` does not hold `gate uses`, it is at line 5; and `docs/a.md:2` does not hold `line 9`, it is at line 9. Each uses the existing finding text.\n  - \"A rule that wraps two lines.\" (lines 1-2) gives a finding for `docs/a.md:1-2` that says it is at lines 7-8.\n  - \"gate uses\" (line 5) and \"A rule that wraps two lines.\" (lines 7-8) give no finding.\n  - A backticked `maxRenderBytes` between the path and the quote does not replace the path: the finding still names `docs/a.md`.\n  - A path written as a backticked `docs/a.md:9` anchor serves as the path, and the quote's own line number is the one checked.\n  - A line with no backticked file path before the quote, and a line that starts with Why:, give no finding.\n  - When the Files text holds the same `path:N` anchor, the finding ends with the existing sentence that the Files line has the same anchor.\n- `TestAnchorQuoteLineNotClaimedByEarlierAnchor` (`internal/engine/anchorquotes_test.go`, new): a step that cites `docs/a.md:3` and then says replace \"gate uses\" (line 5) gives no finding, because the quote carries its own line and that line holds it."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Add the two tests and see them fail.\n2. In `internal/engine/anchorquotes.go`, add a pattern next to `anchorParen` for a double-quoted text directly followed by `(line N)`, `(lines N-M)` or `(line N-M)`. Only double quotes count: a backticked span before `(line N)` stays the form `anchorParen` reads.\n3. In `anchorQuoteFindings`, give the local `citation` type a field for a quote the citation already carries. For each match of the new pattern, the path is the last backticked span before the quote on the same line that, with any `:N` or `:N-M` suffix removed, is a regular file under `root`. Skip an absolute path or one that leaves the checkout. With no such span, add nothing.\n4. Add these citations to `cites` before the sort and the overlap filter, with the citation starting at the opening quote. The clause of an earlier anchor then ends before the quote, so that anchor does not claim a text that has its own line number.\n5. For a citation that carries its quote, skip the `anchorVerbQuote` and `anchorNamedQuote` search and call `anchorFinding` with that quote and `named` false. Keep the Files line suffix. Do not change `anchorFinding`, the section texts or `internal/engine/anchordrift.go`.\n6. Extend the doc comment of `anchorQuoteFindings` with S1066.\n7. In `docs/design.md`, extend the Citation anchors paragraph (the one with S1062 and S1002) with a *Proposed (S1066)* sentence: a double-quoted text followed by its own line number is checked against the last file path named before it on the line. Change an existing line or rewrap the paragraph; insert no bare line. Cite no line number.\n8. Write the changelog entry with `slicer changelog add S1066 --text 'The anchor checks in spec-check and worker briefs now read a quoted text followed by its line number, and name the line that holds the text when it has moved.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when an Implement step quotes a text with a line number that no longer holds it, the spec check brief and the worker briefs name the line where the text is now.\n\n- `go -C DIR test -run TestAnchorQuoteLineFindings ./internal/engine` passes.\n- `go -C DIR test -run TestAnchorQuoteLineNotClaimedByEarlierAnchor ./internal/engine` passes.\n- `go -C DIR test -run TestDocsInsertionsKeepParagraphsApart ./internal/docscheck` passes.\n- `go test ./...` passes.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

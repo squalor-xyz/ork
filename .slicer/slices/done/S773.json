@@ -1,0 +1,39 @@
+{
+  "id": "S773",
+  "title": "keep a flag table for gofmt (-w writes in place; -cpuprofile writes any path) so the Bash glob grant check can compare the residual-risk comment by itself",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The S760 reviewer brief told the reviewer to list gofmt flags by hand with `go doc cmd/gofmt`, because the Bash glob grants section had no gofmt entry (ork run ork-20261130-144923-65ecbb58, on S760). The trailing `*` of `Bash(gofmt -d*)` and of `Bash(gofmt -l*)` in `LocalReadOnlyAllowlist` admits a later `-w`, which formats the file in place, and `-cpuprofile`, which writes a CPU profile to any path. The comment on `LocalReadOnlyAllowlist` already names both.\n\n`roles.glob-grant-flag-list` (adj 744, option brief-section) keeps that list in `globFlagRisks`. This slice adds the gofmt entry, `-w` then `-cpuprofile`, so a new gofmt glob grant makes the reviewer brief list those flags and their effects, and the comment test compares the `LocalReadOnlyAllowlist` comment with that entry. The allowlist strings stay the S760 entries."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/globflags.go:31-37`\n- `internal/engine/globflags_test.go`\n- `internal/engine/perm.go:32-37`\n- `internal/engine/perm_test.go`\n- `docs/design.md:3433-3443`\n- `landed-changed/S773.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestGlobFlagRisksListGofmtFlags: `globFlagsFor(\"gofmt\")` returns two risks, in order. The first flag list is exactly `-w` and its effect is `formats the file in place`. The second flag list is exactly `-cpuprofile` and its effect is `writes a CPU profile to any path`.\n- TestGlobGrantSectionListsGofmtFlags: a non-test Go file that adds a `\"Bash(gofmt -d*)\"` literal absent from the base puts a Bash glob grants section on the reviewer brief. The section names `-w` and `-cpuprofile` and both effect strings, contains `no flag table for gofmt` nowhere, and the run stays at awaiting approval with no pending question.\n- TestLocalReadOnlyAllowlistCommentNamesEveryGofmtFlag: the comment immediately above `LocalReadOnlyAllowlist` names every flag from `globFlagsFor(\"gofmt\")` as a whole word, using the same extraction and boundary regexp as `TestReviewerTempCopiesCommentNamesEveryAdmittedFlag`, and the comment contains `globFlagRisks`. An empty gofmt table fails the test."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Add `TestGlobFlagRisksListGofmtFlags` in `internal/engine/globflags_test.go`. It calls `globFlagsFor(\"gofmt\")` and requires the two risks and the two effect strings in the Failing tests section, in that order.\n2. Add `TestGlobGrantSectionListsGofmtFlags` in `internal/engine/globflags_test.go`. Reuse `globGrantHarness`, `globGrantPath`, and `globGrantBody`. The new file holds a `\"Bash(gofmt -d*)\"` literal, and the base route reports the file absent. Assert the brief body from the Failing tests section. Leave the `zzz` subtest of `TestGlobGrantSectionListsNewGrant` as it is.\n3. Add `TestLocalReadOnlyAllowlistCommentNamesEveryGofmtFlag` in `internal/engine/perm_test.go`. Copy the comment extraction and the whole-word regexp from `TestReviewerTempCopiesCommentNamesEveryAdmittedFlag`, pointed at `func LocalReadOnlyAllowlist(`. Require a non-empty `globFlagsFor(\"gofmt\")`, every flag of that result as a whole word in the comment, and the text `globFlagRisks` in the comment.\n4. In `globFlagRisks` in `internal/engine/globflags.go`, add the key `gofmt` with two `globFlagRisk` values in this order. The first has `Flags: []string{\"-w\"}` and `Effect: \"formats the file in place\"`. The second has `Flags: []string{\"-cpuprofile\"}` and `Effect: \"writes a CPU profile to any path\"`. These are the two spellings the `LocalReadOnlyAllowlist` comment and `go doc cmd/gofmt` already use. Leave the `cp` entry as it is.\n5. On the `LocalReadOnlyAllowlist` comment in `internal/engine/perm.go`, keep the existing residual-risk sentences. Add that the flags the `*` admits that widen the grant are the gofmt entry of `globFlagRisks` in `globflags.go`, and that the reviewer brief lists them (S773, adj 744). Leave the returned allowlist strings, including `Bash(gofmt -l*)`, `Bash(gofmt -d*)`, and the implementer `Bash(gofmt *)`, as they are.\n6. In `docs/design.md`, after the permissions sentence that names `gofmt -l` and `gofmt -d`, add that the trailing `*` of those entries admits a later `-w`, which formats the file in place, and `-cpuprofile`, which writes a CPU profile to any path (S773). In the `globFlagRisks` paragraph beside the `cp` comment test (about line 3433), add that the gofmt entry is `-w` and `-cpuprofile` with those effects, that the `LocalReadOnlyAllowlist` comment names each, and that a test fails when the entry lists a flag the comment does not name (S773, adj 744).\n7. Write this slice's changelog entry with `slicer changelog add S773 --text '...'` into `landed-changed/S773.md`. Single quotes, no apostrophe. Text: The gofmt entry of the Bash glob flag table lists -w, which formats the file in place, and -cpuprofile, which writes a CPU profile to any path. A new gofmt glob grant lists those flags in the reviewer brief, and the read-only allowlist comment names each one."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a new gofmt Bash glob grant lists -w and -cpuprofile with their effects in the reviewer brief, and the LocalReadOnlyAllowlist comment names both flags from the gofmt flag table.\n\n- `go -C DIR test -run TestGlobFlagRisksListGofmtFlags ./internal/engine`\n- `go -C DIR test -run TestGlobGrantSectionListsGofmtFlags ./internal/engine`\n- `go -C DIR test -run TestLocalReadOnlyAllowlistCommentNamesEveryGofmtFlag ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

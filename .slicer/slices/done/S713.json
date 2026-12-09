@@ -1,0 +1,39 @@
+{
+  "id": "S713",
+  "title": "Help does not say that `--merge-main` takes no TEXT at a rounds pause",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-005643-8d40d0dc for S695 (discovered from S695). At a rounds pause, `ork retry RUN --merge-main` with a note is refused (`checkMergeMain` in `internal/engine/engine.go:840-843`). The retry help (`internal/cli/cli.go:183-185`) and the agent guide (`internal/cli/ai_instructions.md:52-57`) do not say so. The owner only learns the rule when the refusal fires. (The finding cited `help.txt:116-120` and `ai_instructions.md:49-52`. `help.txt` is a stale scratch file, and the real help text is in `internal/cli/cli.go`.)\n\nThe refusal stays. It is documented in `docs/design.md:3058` (\"A note is refused at a `rounds` pause, because no implementer round follows\"). It follows from adj 740 (`retry.merge-main-checks-first`, decided: checks-first), because the checks run before the implementer's next round, which is where a note goes. `TestRetryMergeMainTakesNoNoteAtARoundsPause` in `internal/engine/retrymergemain_test.go:275` already covers it. This slice only adds a few words to the help and to the agent guide. It changes no behavior."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/cli.go:176-188`\n- `internal/cli/ai_instructions.md:49-57`\n- `internal/cli/retry_test.go:120-153`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestRetryHelpSaysMergeMainTakesNoTextAtARoundsPause (in `internal/cli/retry_test.go`): with whitespace collapsed, the `ork help` output contains \"takes no TEXT at a rounds pause\", and the embedded guide `aiGuide` contains the same phrase. It fails today because neither text has it.\n- TestRetryFlagMergeMainSendsIt (already in `internal/cli/retry_test.go:122`) must keep passing. It requires every help line that names `--merge-main` to be at most 80 columns."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cli/cli.go`, reword the `--merge-main` sentence in the `ork retry` usage block (lines 183-185). It must say that `--merge-main` takes no TEXT at a rounds pause, where the checks run before the next implementer round. For example: \"--merge-main fast-forwards the run's branch to main; at a rounds pause it takes no TEXT and the checks run before the next implementer round\". Keep the text plain ASCII. Keep every line that names `--merge-main` within 80 columns, and re-wrap the following lines in the same column layout. The phrase \"takes no TEXT at a rounds pause\" may wrap across lines.\n2. In `internal/cli/ai_instructions.md`, in the `ork retry RUN --merge-main` bullet (lines 52-57), change \"At a rounds pause the checks then run before the next implementer round\" to say that `--merge-main` takes no TEXT at a rounds pause, because the checks run before the next implementer round and the note goes with a later retry. Keep the file plain ASCII. `TestAIGuideCommandsAreInUsage` and `TestAIGuideIsPlainASCII` must still pass.\n3. In `internal/cli/retry_test.go`, add `TestRetryHelpSaysMergeMainTakesNoTextAtARoundsPause`. Run `help` through `(&App{}).Run`, as `TestRetryFlagMergeMainSendsIt` does. Collapse whitespace with `strings.Join(strings.Fields(...), \" \")` on both the help output and `aiGuide`. Assert that each contains \"takes no TEXT at a rounds pause\". Write the test first and watch it fail.\n4. Change no engine code and no `docs/design.md`; the refusal and its text stay as they are."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: ork help and ork ai instructions both say that ork retry RUN --merge-main takes no TEXT at a rounds pause. The refusal itself is unchanged.\n\n- `go -C DIR test -run TestRetryHelpSaysMergeMainTakesNoTextAtARoundsPause ./internal/cli`\n- `go -C DIR test -run TestRetryFlagMergeMainSendsIt ./internal/cli`\n- `go -C DIR test -run TestAIGuideCommandsAreInUsage ./internal/cli`\n- `go -C DIR test -run TestAIGuideIsPlainASCII ./internal/cli`\n- `go -C DIR test -run TestRetryMergeMainTakesNoNoteAtARoundsPause ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

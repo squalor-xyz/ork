@@ -1,0 +1,39 @@
+{
+  "id": "S1600",
+  "title": "an `ork api mutate` that applies one edit, runs one test and always restores the file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261208-133753-f2bc9b4f, project ork, item S1590:\n\nan `ork api mutate` that applies one edit, runs one test and always restores the file\n\nEvidence: mutation checks are hand edit and revert pairs, and three mutations were still live when this session's context was compacted"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

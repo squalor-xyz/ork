@@ -1,0 +1,39 @@
+{
+  "id": "S795",
+  "title": "Let a plan-mode reviewer run the brief's go test -overlay -run lines without an approval prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261201-013544-6f89d041, project ork, item S791:\n\nLet a plan-mode reviewer run the brief's go test -overlay -run lines without an approval prompt\n\nEvidence: S791 review did not run overlay-1.json reverts of TestHeardCellOfARebuildWaitIsDimWithNoCue, TestRunningEntryHeardCellOfARebuildWaitCarriesNoCue, or TestRenderRunningLandingWaitFixtureDropsTheHeardCue because Done when says test commands stay unverified and an approval ends the run."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

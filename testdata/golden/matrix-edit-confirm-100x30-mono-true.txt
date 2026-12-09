@@ -4,7 +4,7 @@
 [1;7m1>ork                      [m│  [1m## ork[m
 [2m2[m other                    │  - r5 implementer: [2mused as codex[m
                            │  - r2 reviewer: [2mused as claude[m
-                           │  - r7 gate: [2mnot used: the gate runs the reviewer's lineup[m
+                           │  - r7 gate: [2mused as claude[m
                            │  
                            │  [1m# Relay roles[m
                            │  

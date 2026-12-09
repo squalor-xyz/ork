@@ -1,0 +1,39 @@
+{
+  "id": "S933",
+  "title": "let a spec check ignore tracking and adj files that change on main while it runs, instead of failing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nlet a spec check ignore tracking and adj files that change on main while it runs, instead of failing\n\nEvidence: 2026-12-02: spec check failed 'spec-check changed the tree ... decisions/0873' and 'main moved during the check' on S846, S852, S867, S869, S887, S839"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/speccheck.go:102-123` (`specStatusAt`)\n- `internal/engine/speccheck.go:349-646` (`runSpecCheckOnce`: head, baseline, `specs`, and the HEAD and fingerprint checks after a round)\n- `internal/engine/tracking.go:63-85` (`adjStore`)\n- `internal/engine/tracking.go:87-91` (`commitPath`)\n- `internal/engine/speccheck_test.go:366-389` (`specRepoHarness`)\n- `internal/engine/speccheck_test.go:597-643` (the adj 476 tests)\n- `docs/design.md:383-398`\n- `landed-changed/S933.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSpecCheckIgnoresProjectAdjStoreChanges` (`internal/engine/speccheck_test.go`, new). `specRepoHarness(t, \"b\")` with `b/.adjudicate.json` holding `{\"store\":\"decisions\"}` committed; the role script writes `b/decisions/0873-x.md`. `RunSpecCheck` returns a result and no error, with one role round. Fails now: `spec-check changed the tree, and it is a read-only role: changed b/decisions/0873-x.md`.\n- `TestSpecCheckIgnoresATrackingOnlyCommitOnMain` (same file, new). Same harness; the role script writes `b/.slicer/log.jsonl` and `b/decisions/0874-y.md` and commits both with git. `RunSpecCheck` returns a result, no error, one role round. Fails now: `main moved during the spec check`, then a second round.\n- `TestSpecCheckStillRetriesACommitOutsideTracking` (same file, new). The role script commits `b/src/a.go` on the first round only: two role rounds, the check passes on the retry (the existing retry rule), and a commit of `b/src/a.go` on both rounds still ends in the `main moved during the check of S10 and again on its retry` error.\n- `TestSpecCheckRetriesWhenATrackingCommitChangesACheckedSpec` (same file, new). A tracking-only commit during the round after which `slicer show S10` returns a different spec (a `Seq` route): two role rounds, as a main move does now.\n- Existing `TestSpecCheckIgnoresProjectSlicerChanges`, `TestSpecCheckFingerprintKeepsOtherSlicerDirs`, `TestSpecCheckNonTrackingChangeStillFails`, `TestCheckRerunsOnceWhenMainMovesDuringTheCheck` and `TestSpecCheckDoesNotResumeWhileMainMoves` stay green."
+    },
+    {
+      "heading": "Implement",
+      "body": "Held: this slice waits on the adj question filed for it (`specs.readonly-adj-and-head-change`). It is written on the recommendation (option `both`); if the owner picks another option, rewrite steps 3 and 4 to match before it runs.\n\nWhy: on 2026-12-02 the spec checks of S846, S852, S867, S869, S887 and S839 failed with `spec-check changed the tree ... decisions/0873` and `main moved during the check`. adj 476 (`specs.readonly-tracking-change` = ignore) leaves only the project's `.slicer/` out of the fingerprint (`specStatusAt`); the adj store folder is still in it, so an owner decision recorded with `adj decide` while a check runs fails the check at once. A tracking commit on main (`ork tracking commit`, a landing's tracking commit) moves HEAD, which `runSpecCheckOnce` treats as main moved (`internal/engine/speccheck.go:561-563`), retried once and then failed.\n\n1. Write the four tests named under Failing tests first and see the first two fail.\n\n2. Add `trackingPrefixes(P, prefix string) ([]string, error)` in `internal/engine/speccheck.go`: `prefix + \".slicer/\"`, plus `prefix + store + \"/\"` when `adjStore(P)` names a store. `specStatusAt` drops porcelain lines whose path starts with any of them (read the store once per check and pass the prefixes in, rather than reading `.adjudicate.json` on every status read). Update its comment: the adj store folder is left out too (S933, the adj record filed for it).\n\n3. Add `trackingOnlyMove(ctx, d, root, prefixes, from, to string) (bool, error)`: `git -C root diff --name-only from to`; true when every path starts with one of the prefixes (paths are repository-relative, as the prefixes are).\n\n4. In `runSpecCheckOnce`, where `afterHead != head` returns `errSpecMainMoved` (`internal/engine/speccheck.go:561-563`): when `trackingOnlyMove` is true, re-read each checked item with `d.Slicer.ShowRaw` and `SpecFingerprint`; when none differs from `specs[id]`'s spec part, go on as if HEAD had not moved (set `head = afterHead`, so a later round compares against it). Otherwise return `errSpecMainMoved` as now. Apply the same rule to the resume guard at `internal/engine/speccheck.go:550` (`afterHead == head`). A diff error returns `errSpecMainMoved`.\n\n5. Leave the spec draft and the carve as they are: they keep `.slicer/` in their fingerprint (`docs/design.md:396-397`).\n\n6. `docs/design.md:383-398`: extend the paragraph's last line (\"A dirty tree that does not change passes.\", line 398) with ` *Proposed (S933):* the project's adj store folder (from `.adjudicate.json`) is left out of the fingerprint too, and a HEAD move whose new commits touch only the project's `.slicer/` and adj store files does not count as main moving, unless a checked item's spec changed with it.`\n\n7. Run `go test ./internal/engine -run \"TestSpecCheck|TestCheckRerunsOnce|TestMovingMain\"`, then the full checks.\n\n8. Write the changelog entry with `slicer changelog add S933 --text 'A spec check no longer fails when an adj record is written or a tracking-only commit lands on main while it runs.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a spec check passes in one round when the project's adj store files change or a commit that touches only the project's tracking files lands on main while it runs, and still fails or retries as before for any other change, or when a tracking commit changed a checked item's spec.\n\n- `go test -run \"TestSpecCheckIgnoresProjectAdjStoreChanges|TestSpecCheckIgnoresATrackingOnlyCommitOnMain|TestSpecCheckStillRetriesACommitOutsideTracking|TestSpecCheckRetriesWhenATrackingCommitChangesACheckedSpec\" ./internal/engine`\n- `go test -run \"TestSpecCheck|TestCheckRerunsOnceWhenMainMovesDuringTheCheck|TestMovingMainDoesNotRetryAPermissionDenial\" ./internal/engine`\n- `rg -n \"S933\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

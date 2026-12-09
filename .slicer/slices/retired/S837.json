@@ -1,0 +1,39 @@
+{
+  "id": "S837",
+  "title": "add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #824 was decided to file it:\n\nProposal: add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden\nRole: ui\nRun: ork-20261201-114126-f8f0c2c4\nProject: ork\nItem: S805\nEvidence: brief says \"internal/cli/api.go: none. No fixture prints this file's output\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

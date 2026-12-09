@@ -1,0 +1,39 @@
+{
+  "id": "S800",
+  "title": "Update the human check that still names the old `drafts (file or drop)` heading.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261201-024503-d9d72b74 for S764 (discovered from S764):\n\nUpdate the human check that still names the old `drafts (file or drop)` heading.\n`human-checks-todo.md:498` tells the owner to look for `drafts (file or drop)` in the stats-friction render. That heading is now `drafts`, followed by `state:` and `where:` lines. The file is not in this slice's Files, so it was left alone. The implementer noted the same thing. CONFIRMED by Grep.\nImportance: 1\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `human-checks-todo.md:498`\n- `landed-changed/S800.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `human-checks-todo.md:498` (the S768 check), replace `then drafts (file or drop) with a tool feedback: 1. ork | ... line and a key: line.` with `then a drafts heading with a tool feedback: 1. ork | ... line, a key: line, a state: line and, when the draft has a place, a where: line.` Keep the rest of the line, the checkbox and the S768 heading as they are. This matches what `statsFriction` prints today (`internal/cli/stats.go:159-166`) and what TestStatsFrictionText expects (`internal/cli/stats_test.go:101-105`).\n2. Search the file for any other `drafts (file or drop)` text with `rg -n \"file or drop\" human-checks-todo.md`; the only hit should be gone. Do not change any other check, and do not tick any box.\n3. Add the changelog entry with `slicer changelog add S800 --text 'The S768 human check names the stats friction drafts heading and its state and where lines as ork prints them.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the human-checks-todo.md file no longer names the old heading \"drafts (file or drop)\"; the S768 check describes the \"drafts\" heading followed by the tool feedback, key, state and where lines that \"ork stats --friction\" prints.\n\n- `rg -n \"drafts \\(file or drop\\)\" human-checks-todo.md` prints nothing\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

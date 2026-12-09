@@ -1,0 +1,39 @@
+{
+  "id": "S318",
+  "title": "ork status --summary: running, waiting on you, blocked, and next, in one view",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "*Proposed.* \"What is running, what is left, how is it going\" took four commands and a manual read on 2026-11-09: `ork status` (runs and open questions), `slicer list --pass v1.1`, `slicer status` (next and blocked), and the run records for per-role progress. Each source is right; none shows the whole picture, and a blocked slice is blocked on one of three things that look the same in the list: a slicer dependency, an owner question, or an owner action outside ork (S301 and the local launchers; S244 and the Grok matrix edit).\n\nSlicer already provides the dependency view: `slicer status` prints Next, Progress and \"S245 waits on S244\" (checked 2026-11-09), so this slice does not recompute dependencies. It adds the parts only ork knows:\n- Running: each live run with item, state, current role and vendor, round, and time in state (`engineRuns`, `internal/source/source.go`, and the `working: implementer round 1, 5m` line already in `ork show`).\n- Needs you: open adj questions, open spec-check questions, awaiting-approval runs, paused runs, and human checks marked `later` (counts and the one command for each).\n- Blocked: slicer's blocked list, plus the owner actions recorded as open (an item with the `needs-owner` flag, `ps.Held`, `internal/daemon/handlers.go:403`).\n- Next (adj 516, slicer-order): slicer's `next` from `slicer status --json`, then the next unblocked items in the order slicer's own output gives; an item that already has open spec-check questions gets the existing `waits on N spec questions` note. ork computes no score and predicts nothing.\n\nOpen questions:\n- Q1 where. (a) `ork status --summary` for one project, default for the current project (recommended; plain text plus `--json`). (b) a new command `ork summary`. (c) a TUI view only.\n- Q2 depth. (a) at most 5 lines per section with \"+N more\" (recommended). (b) unlimited.\n- Q3 the \"waiting on an owner action outside ork\" source. (a) the `needs-owner` item flag only (recommended; exists today). (b) a free-text note convention."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/daemoncmds.go:30` (`App.status`)\n- `internal/cli/status_summary.go:42` and `internal/cli/status_summary_test.go` (summary, review regressions, wrapping)\n- `internal/cli/cli.go:179` (status help)\n- `internal/cli/render_test.go` (CLI and long summary render fixtures)\n- `internal/cli/prompt.go:28` (`wrapLines`, reuse only)\n- `internal/cli/wave.go:832` (`plural`, reuse only)\n- `internal/daemon/handlers.go:508` (`projectStatus`, existing sources)\n- `internal/daemon/wire.go:114` (`ProjectStatus`)\n- `internal/daemon/runs.go:3005` (`engineRuns`)\n- `internal/daemon/approval_test.go` (human-check wire test)\n- `internal/source/source.go:406` (`EngineRun`)\n- `internal/slicercli` (status adapter and tests)\n- `docs/guide.md:632`\n- `docs/design.md:3654` (summary paragraph before output introduction)\n- `internal/cli/upgrade_test.go:587` and `internal/cli/upgrade_test.go:823` (existing width guards)\n- `landed-changed/S318.md` (via slicer changelog add)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/cli/status_summary_test.go`: retain populated, capped, empty, JSON parity and daemon-error checks.\n- Review regressions in `internal/cli/status_summary_test.go`: held deps items never enter Next; paused, error, shape and stopped needs-you runs point to show; only items/open source errors are fatal; question nouns agree with counts.\n- UI regressions in `internal/cli/status_summary_test.go`: long text rows fit 80 columns with two-space first and four-space continuation indents; unfolding text preserves whole JSON rows; help retains needs-you counts.\n- `internal/cli/render_test.go`: render the long summary fixture as a real CLI artifact.\n- `internal/slicercli/status_test.go`: preserve slicer status argv and blockers.\n- `internal/daemon/approval_test.go`: preserve human checks after approval.\n- `internal/cli/upgrade_test.go`: retain CLI/design usage width guards."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Add a `status.summary` daemon read (or build it in the CLI from `status` plus a `slicer status --json` call; prefer the CLI to keep the daemon surface small).\n2. Format the four sections; reuse the status line helpers for the Running rows.\n3. Add the flag and the usage line; docs and CHANGELOG, marked *proposed*.\n\nOwner decisions (2026-11-09, accepted the recommended answers): where -> (a) `ork status --summary` for one project, default for the current project (recommended; plain text plus `--json`) [status.summary-where, adj 239]. depth -> (a) at most 5 lines per section with \"+N more\" (recommended) [status.summary-depth, adj 240]. the \"waiting on an owner action outside ork\" source -> (a) the `needs-owner` item flag only (recommended; exists today) [status.summary-owner-source, adj 241]."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- ork status --summary prints Running, Waiting on you, Blocked and Next sections; Next follows slicer's order (adj 516); text rows wrap at 80 columns with a 4-space continuation indent (adj 518).\n- The slice changes internal/cli output, so it gets a UI pass (rule u10).\n\nCommands:\n- `go vet ./...`\n- `go test ./...`\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

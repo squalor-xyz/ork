@@ -1,0 +1,542 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/runrec"
+)
+
+// citedTree is a fake host: a project with its worktree, a sibling repo, a home
+// dir and ork's run store, all under one temp dir.
+type citedTree struct{ root, projects, P, W, sib, home, store string }
+
+func newCitedTree(t *testing.T) citedTree {
+	t.Helper()
+	root := t.TempDir()
+	projects := filepath.Join(root, "projects")
+	c := citedTree{root: root, projects: projects,
+		P: filepath.Join(projects, "ork"), W: filepath.Join(projects, "ork", ".worktrees", "S04"),
+		sib: filepath.Join(projects, "sib"), home: filepath.Join(root, "users", "dev"), store: filepath.Join(root, "state")}
+	for _, dir := range []string{c.W, c.sib, c.home, c.store} {
+		citedMkdir(t, dir)
+	}
+	return c
+}
+
+func citedMkdir(t *testing.T, dir string) string {
+	t.Helper()
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+func citedFile(t *testing.T, path string) string {
+	t.Helper()
+	citedMkdir(t, filepath.Dir(path))
+	if err := os.WriteFile(path, []byte("x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// spans is each word in backticks, one per line.
+func spans(words ...string) string {
+	var b strings.Builder
+	for _, w := range words {
+		b.WriteString("- `" + w + "`\n")
+	}
+	return b.String()
+}
+
+func (c citedTree) cited(t *testing.T, sections ...[2]string) (granted, missing []string) {
+	t.Helper()
+	return citedPaths([]byte(sectionsSliceJSON(t, "S04", sections...)), c.P, c.W, c.home, c.store)
+}
+
+func TestCitedPathsFinds(t *testing.T) {
+	c := newCitedTree(t)
+	doc := citedFile(t, filepath.Join(c.sib, "docs", "tui.md"))
+	dir := citedMkdir(t, filepath.Join(c.sib, "assets"))
+	one := citedFile(t, filepath.Join(c.sib, "src", "one.go"))
+	two := citedFile(t, filepath.Join(c.sib, "src", "two.go"))
+	dot := citedFile(t, filepath.Join(c.sib, "src", "dot.go"))
+	comma := citedFile(t, filepath.Join(c.sib, "src", "comma.go"))
+	env := citedMkdir(t, filepath.Join(c.sib, "envsrc"))
+	// Each of these exists, so only the rule under test can leave it out.
+	inW := citedFile(t, filepath.Join(c.W, "internal", "in.go"))
+	scratch := citedFile(t, filepath.Join(c.P, ".scratch", "note", "n.md"))
+	after := citedFile(t, filepath.Join(c.sib, "after", "after.md"))
+	prose := citedFile(t, filepath.Join(c.sib, "prose", "prose.md"))
+
+	for _, tc := range []struct {
+		name     string
+		sections [][2]string
+		want     []string
+	}{
+		{"sibling relative to the project root", [][2]string{{"Why", spans("../sib/docs/tui.md")}}, []string{doc}},
+		{"absolute dir", [][2]string{{"Why", spans(dir)}}, []string{dir}},
+		{"line anchors", [][2]string{{"Files", spans(one+":12", two+":3-9")}}, []string{one, two}},
+		{"trailing punctuation", [][2]string{{"Why", spans("see "+dot+".", "see "+comma+", then")}}, []string{comma, dot}},
+		{"quoted and unclean", [][2]string{{"Why", spans(`cat "` + c.sib + `/docs/../assets/"`)}}, []string{dir}},
+		{"check line env value", [][2]string{{"Check", spans("SIB_SRC=" + env + " go test ./parity/ -run TestParity/version")}}, []string{env}},
+		{"each path once", [][2]string{{"Why", spans(dir, dir+"/")}, {"Check", spans("SIB_SRC=" + dir + " go test ./...")}}, []string{dir}},
+		{"quoted env value", [][2]string{{"Check", spans(`SIB_SRC="` + env + `" go test ./...`)}}, []string{env}},
+		// Only the Check row, with DIR as the worktree, names this path.
+		{"check line DIR placeholder", [][2]string{{"Check", spans("ls DIR/../../../sib/assets")}}, []string{dir}},
+		{"not cited", [][2]string{
+			{"Why", spans(inW, c.W, scratch, c.sib+"/*.md", c.sib+"/?.md", c.sib+"/{a}.md", "$HOME/x", c.sib+"/$X", "~/x", "/", "go test ./...", "run // "+after) +
+				"- prose names " + prose + " with no backticks\n"},
+		}, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			granted, missing := c.cited(t, tc.sections...)
+			want := slices.Clone(tc.want)
+			slices.Sort(want)
+			if !slices.Equal(granted, want) || len(missing) != 0 {
+				t.Fatalf("granted %q missing %q, want granted %q and no missing", granted, missing, want)
+			}
+		})
+	}
+}
+
+func TestCitedPathsMissing(t *testing.T) {
+	c := newCitedTree(t)
+	abs := filepath.Join(c.root, "gone", "dir")
+	granted, missing := c.cited(t, [2]string{"Why", spans("../sib/nope.md", abs, abs+":4", c.sib)})
+	want := []string{filepath.Join(c.sib, "nope.md"), abs}
+	slices.Sort(want)
+	if !slices.Equal(missing, want) || !slices.Equal(granted, []string{c.sib}) {
+		t.Fatalf("granted %q missing %q, want granted %q missing %q", granted, missing, c.sib, want)
+	}
+}
+
+func TestCitedPathsNeverGrantsHomeSecrets(t *testing.T) {
+	c := newCitedTree(t)
+	ssh := citedFile(t, filepath.Join(c.home, ".ssh", "id_ed25519"))
+	claudeFile := citedFile(t, filepath.Join(c.home, ".claude", "settings.json"))
+	codex := citedFile(t, filepath.Join(c.home, ".codex", "auth.json"))
+	grok := citedMkdir(t, filepath.Join(c.home, ".grok"))
+	config := citedMkdir(t, filepath.Join(c.home, ".config"))
+	ok := citedMkdir(t, filepath.Join(c.home, "code", "sib"))
+	link := filepath.Join(c.home, "code", "link")
+	if err := os.Symlink(filepath.Join(c.home, ".ssh"), link); err != nil {
+		t.Fatal(err)
+	}
+	run := citedFile(t, filepath.Join(c.store, "runs", "r1", "run.json"))
+	denied := []string{ssh, filepath.Dir(ssh), claudeFile, codex, grok, config, c.home, filepath.Dir(c.home), "/", link, filepath.Join(link, "id_ed25519"), c.store, run,
+		// A denied path that does not exist is not reported either.
+		filepath.Join(c.home, ".aws", "credentials"), filepath.Join(c.store, "runs", "gone")}
+	granted, missing := c.cited(t, [2]string{"Why", spans(denied...) + spans(ok)})
+	if !slices.Equal(granted, []string{ok}) || len(missing) != 0 {
+		t.Fatalf("granted %q missing %q, want only %q granted", granted, missing, ok)
+	}
+	// A home dir named through a symlink still covers a link into it.
+	alias := filepath.Join(c.root, "alias")
+	if err := os.Symlink(c.home, alias); err != nil {
+		t.Fatal(err)
+	}
+	secrets := filepath.Join(c.sib, "secrets")
+	if err := os.Symlink(filepath.Join(c.home, ".ssh"), secrets); err != nil {
+		t.Fatal(err)
+	}
+	c.home = alias
+	if granted, missing := c.cited(t, [2]string{"Why", spans(secrets)}); len(granted) != 0 || len(missing) != 0 {
+		t.Fatalf("through a symlinked home: granted %q missing %q, want nothing", granted, missing)
+	}
+	// So does a run store named through a symlink.
+	storeAlias := filepath.Join(c.root, "state-alias")
+	if err := os.Symlink(c.store, storeAlias); err != nil {
+		t.Fatal(err)
+	}
+	runs := filepath.Join(c.sib, "runs")
+	if err := os.Symlink(filepath.Dir(run), runs); err != nil {
+		t.Fatal(err)
+	}
+	c.store = storeAlias
+	if granted, missing := c.cited(t, [2]string{"Why", spans(runs)}); len(granted) != 0 || len(missing) != 0 {
+		t.Fatalf("through a symlinked store: granted %q missing %q, want nothing", granted, missing)
+	}
+}
+
+// A run store outside the home dir, as XDG_STATE_HOME can place it: a grant of
+// an ancestor would hold every run record.
+func TestCitedPathsNeverGrantsRunStoreAncestor(t *testing.T) {
+	c := newCitedTree(t)
+	data := filepath.Join(c.root, "data")
+	c.store = citedMkdir(t, filepath.Join(data, "ork"))
+	beside := citedFile(t, filepath.Join(data, "n.md")) // its parent holds the store
+	other := citedFile(t, filepath.Join(data, "other", "ok.md"))
+	link := filepath.Join(c.sib, "data")
+	if err := os.Symlink(data, link); err != nil {
+		t.Fatal(err)
+	}
+	granted, missing := c.cited(t, [2]string{"Why", spans(data, beside, link, filepath.Join(link, "n.md"), other)})
+	if !slices.Equal(granted, []string{other}) || len(missing) != 0 {
+		t.Fatalf("granted %q missing %q, want only %q granted", granted, missing, other)
+	}
+}
+
+// adj 1036, roles.cited-system-paths.
+func TestCitedPathsNeverGrantsSystemDirs(t *testing.T) {
+	c := newCitedTree(t)
+	ok := citedMkdir(t, filepath.Join(c.sib, "src"))
+	link := filepath.Join(c.sib, "etc")
+	if err := os.Symlink("/etc", link); err != nil {
+		t.Fatal(err)
+	}
+	denied := []string{"/etc/passwd", "/dev/null", "/usr", link}
+	for _, dir := range []string{"/etc", "/dev", "/proc", "/sys", "/usr", "/bin", "/sbin", "/run", "/boot", "/root", "/System", "/Library", "/var", "/private"} {
+		denied = append(denied, dir+"/ork-none")
+	}
+	// A name that only starts like a system dir is not one.
+	like := "/etcetera/ork-none"
+	granted, missing := c.cited(t, [2]string{"Why", spans(denied...) + spans(like, ok)})
+	if !slices.Equal(granted, []string{ok}) || !slices.Equal(missing, []string{like}) {
+		t.Fatalf("granted %q missing %q, want granted %q missing %q", granted, missing, ok, like)
+	}
+	// The temp dir is the one exception, and only under /var and /private.
+	for _, tc := range []struct {
+		temp     string
+		reported bool
+	}{
+		{"/var/folders/x", true},
+		{"/private/tmp/x", true},
+		{"/etc/x", false},
+	} {
+		t.Setenv("TMPDIR", tc.temp)
+		var want []string
+		if tc.reported {
+			want = []string{tc.temp + "/gone"}
+		}
+		granted, missing := c.cited(t, [2]string{"Why", spans(tc.temp+"/gone", "/var/other/x", "/private/other/x")})
+		if len(granted) != 0 || !slices.Equal(missing, want) {
+			t.Errorf("temp dir %s: granted %q missing %q, want missing %q", tc.temp, granted, missing, want)
+		}
+	}
+	// A link's target is judged against the resolved temp dir, as /var/folders
+	// needs on macOS. A "private" dir of the tree stands for /private.
+	saved := tempDirRoots
+	t.Cleanup(func() { tempDirRoots = saved })
+	private := filepath.Join(c.root, "private")
+	tempDirRoots = append(slices.Clone(saved), private)
+	target := citedMkdir(t, filepath.Join(private, "tmp", "sib"))
+	alias := filepath.Join(c.root, "tmp")
+	if err := os.Symlink(filepath.Dir(target), alias); err != nil {
+		t.Fatal(err)
+	}
+	cited := filepath.Join(alias, "sib")
+	for temp, want := range map[string][]string{alias: {cited}, "/var/folders/x": nil} {
+		t.Setenv("TMPDIR", temp)
+		if granted, missing := c.cited(t, [2]string{"Why", spans(cited)}); !slices.Equal(granted, want) || len(missing) != 0 {
+			t.Errorf("temp dir %s: granted %q missing %q, want granted %q", temp, granted, missing, want)
+		}
+	}
+}
+
+// adj 1030, roles.cited-grant-bounds.
+func TestCitedPathsBoundsGrant(t *testing.T) {
+	c := newCitedTree(t)
+	inHome := citedFile(t, filepath.Join(c.home, "notes.md"))
+	beside := citedFile(t, filepath.Join(c.projects, "beside.md")) // parent is an ancestor of the project root
+	inProject := citedFile(t, filepath.Join(c.P, "go.mod"))        // parent is the project root
+	linkHome := filepath.Join(c.sib, "to-home-file")
+	if err := os.Symlink(inHome, linkHome); err != nil {
+		t.Fatal(err)
+	}
+	linkProject := filepath.Join(c.sib, "to-project")
+	if err := os.Symlink(c.P, linkProject); err != nil {
+		t.Fatal(err)
+	}
+	sibFile := citedFile(t, filepath.Join(c.sib, "ok.md"))
+	homeFile := citedFile(t, filepath.Join(c.home, "code", "ok.md"))
+	granted, missing := c.cited(t, [2]string{"Why", spans(inHome, "../", c.P, c.projects, c.root, beside, inProject, linkHome, linkProject, sibFile, homeFile)})
+	want := []string{sibFile, homeFile}
+	slices.Sort(want)
+	if !slices.Equal(granted, want) || len(missing) != 0 {
+		t.Fatalf("granted %q missing %q, want granted %q and no missing", granted, missing, want)
+	}
+	// A project root named through a symlink still covers a link to it.
+	alias := filepath.Join(c.root, "project-alias")
+	if err := os.Symlink(c.P, alias); err != nil {
+		t.Fatal(err)
+	}
+	c.P = alias
+	if granted, missing := c.cited(t, [2]string{"Why", spans(linkProject)}); len(granted) != 0 || len(missing) != 0 {
+		t.Fatalf("through a symlinked project: granted %q missing %q, want nothing", granted, missing)
+	}
+}
+
+func TestCitedPathsAdmitsCheckLines(t *testing.T) {
+	c := newCitedTree(t)
+	abs := citedMkdir(t, filepath.Join(c.sib, "src"))
+	allow := PinGitC(DefaultImplementerAllowlist(""), c.W)
+	const run = " go test ./parity/ -run TestParity/version"
+	good := "SIB_SRC=" + abs + run
+	under := "SIB_SRC=" + abs + "/sub OTHER=" + abs + run
+	type tc struct {
+		name, line string
+		want       bool
+	}
+	cases := []tc{
+		{"granted env value", good, true},
+		{"under a granted path, two env words", under, true},
+		{"value not granted", "SIB_SRC=" + c.sib + run, false},
+		{"second value not granted", "SIB_SRC=" + abs + " B=" + c.sib + run, false},
+		{"value climbs out", "SIB_SRC=" + abs + "/../x" + run, false},
+		{"relative value", "SIB_SRC=src" + run, false},
+		{"rest not allowed", "SIB_SRC=" + abs + " curl x", false},
+		{"rest with an outside absolute path", "SIB_SRC=" + abs + " go test " + c.sib, false},
+		{"comma", "SIB_SRC=" + abs + " go test -tags a,b ./x", false},
+		{"parenthesis", "SIB_SRC=" + abs + " go test -run 'Test(A)' ./x", false},
+		{"open parenthesis", "SIB_SRC=" + abs + " go test -run 'Test(' ./x", false},
+		{"close parenthesis", "SIB_SRC=" + abs + " go test -run 'Test)' ./x", false},
+		{"a star would make the entry a pattern", "SIB_SRC=" + abs + " go test -run 'Test*' ./x", false},
+		{"variable in a value", "SIB_SRC=" + abs + "/$X" + run, false},
+		{"quoted env word is a program name", `"SIB_SRC=` + abs + `"` + run, false},
+		{"no env prefix", "go test ./parity/", false},
+		// checkCommandRunnable alone passes a relative path out of the worktree.
+		{"rest checkStage does not run", "SIB_SRC=" + abs + " go test ../other", false},
+	}
+	for _, name := range []string{"PATH", "HOME", "BASH_ENV", "ENV", "IFS", "GOFLAGS", "GOTOOLCHAIN", "GOROOT", "GOPATH", "GOCACHE", "LD_PRELOAD", "DYLD_LIBRARY_PATH", "GIT_DIR"} {
+		cases = append(cases, tc{"name " + name, name + "=" + abs + run, false})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			rows := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(tc.line)}), c.W)
+			if len(rows) != 1 || rows[0].command != tc.line {
+				t.Fatalf("rows %+v, want one row %q", rows, tc.line)
+			}
+			var want []string
+			if tc.want {
+				want = []string{"Bash(" + tc.line + ")"}
+			}
+			if got := admittedCheckLines(rows, []string{abs}, c.W, allow); !slices.Equal(got, want) {
+				t.Fatalf("admitted %q, want %q", got, want)
+			}
+		})
+	}
+	twice := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(good, good)}), c.W)
+	if got := admittedCheckLines(twice, []string{abs}, c.W, allow); len(twice) != 2 || !slices.Equal(got, []string{"Bash(" + good + ")"}) {
+		t.Fatalf("%d rows of one line admitted %q, want one entry", len(twice), got)
+	}
+}
+
+func TestCitedPathsCheckCommandRunnable(t *testing.T) {
+	const command = "SIB_SRC=/srv/sib go test ./parity/"
+	if !checkCommandRunnable(command, "/w", []string{"Bash(go test*)", "Bash(" + command + ")"}) {
+		t.Errorf("an exact entry does not make %q runnable", command)
+	}
+	if checkCommandRunnable(command, "/w", []string{"Bash(go test*)"}) {
+		t.Errorf("%q is runnable with no exact entry", command)
+	}
+}
+
+// The Workspace limit names the cited paths in both its forms, and the
+// Reference copies section then denies only the other originals (step 4).
+func TestCitedPathsBriefSentences(t *testing.T) {
+	const words = " You may also read, but not change, these paths the slice cites (adj 1029): `/srv/a`, `/srv/b/f.md`."
+	const original = "Do not read the original files in sibling repositories: the sandbox denies those paths."
+	const narrowed = "Do not read other original files in sibling repositories: the sandbox denies every path outside the worktree except the cited paths above."
+	for name, in := range refsBriefInputs() {
+		for _, cited := range []bool{false, true} {
+			t.Run(name+map[bool]string{false: " none", true: " cited"}[cited], func(t *testing.T) {
+				in := in
+				in.RefsDir, in.RefFiles = testRefsDir, []string{"python-ref/ids.py"}
+				if cited {
+					in.CitedPaths = []string{"/srv/a", "/srv/b/f.md"}
+				}
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				_, limit, found := strings.Cut(got, "## Workspace limit\n\n")
+				if !found {
+					t.Fatal("no Workspace limit")
+				}
+				limit, _, _ = strings.Cut(limit, "\n")
+				if strings.HasSuffix(limit, words) != cited {
+					t.Errorf("Workspace limit %q; ends with the cited paths: want %v", limit, cited)
+				}
+				if strings.Contains(got, narrowed) != cited || strings.Contains(got, original) == cited {
+					t.Errorf("Reference copies sentence is wrong for cited=%v", cited)
+				}
+			})
+		}
+	}
+	// With no reference copies the limit still names the cited paths.
+	in := baseBrief()
+	in.CitedPaths = []string{"/srv/a", "/srv/b/f.md"}
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got, words+"\n") || strings.Contains(got, "## Reference copies") {
+		t.Error("a brief with no reference copies does not end its Workspace limit with the cited paths")
+	}
+}
+
+// pathsSliceJSON is the harness slice with more sections.
+func pathsSliceJSON(t *testing.T, sections ...[2]string) string {
+	t.Helper()
+	var spec map[string]any
+	if err := json.Unmarshal([]byte(sliceJSON()), &spec); err != nil {
+		t.Fatal(err)
+	}
+	s := spec["slice"].(map[string]any)
+	for _, section := range sections {
+		s["sections"] = append(s["sections"].([]any), map[string]string{"heading": section[0], "body": section[1]})
+	}
+	b, err := json.Marshal(spec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// pathsHarness answers `slicer show` on the project root with root and on the
+// worktree with branch.
+func pathsHarness(t *testing.T, root, branch string) *harness {
+	t.Helper()
+	t.Setenv("HOME", t.TempDir())
+	return newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Stdout: root},
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: branch},
+			}
+		}
+	})
+}
+
+func TestCitedPathsLaunchFailsOnMissing(t *testing.T) {
+	gone := t.TempDir()
+	a, b := filepath.Join(gone, "a.md"), filepath.Join(gone, "b.md")
+	raw := pathsSliceJSON(t, [2]string{"Implement", spans(b, a)})
+	h := pathsHarness(t, raw, sliceJSON())
+	_, err := New(context.Background(), h.deps, h.cfg)
+	want := "slice S04 cites paths that do not exist: " + a + ", " + b + "; fix the slice text or create them (adj 1029)"
+	if err == nil || err.Error() != want {
+		t.Fatalf("New: %v, want %q", err, want)
+	}
+	runs, lerr := h.store.List()
+	if lerr != nil || len(runs) != 0 {
+		t.Fatalf("store holds %d runs (%v), want none", len(runs), lerr)
+	}
+	if entries, _ := os.ReadDir(h.store.Dir); len(entries) != 0 {
+		t.Fatalf("run dir left behind: %v", entries)
+	}
+}
+
+func TestCitedPathsRoundGrantsClaudeRoles(t *testing.T) {
+	for _, tc := range []struct {
+		implementer, reviewer             string
+		implementerClaude, reviewerClaude bool
+	}{
+		{"claude", "claude-local", true, true},
+		{"codex", "grok", false, false},
+		// The runnable list follows the implementer's vendor, not the reader's.
+		{"claude", "codex", true, false},
+		{"codex", "claude", false, true},
+	} {
+		t.Run(tc.implementer+" and "+tc.reviewer, func(t *testing.T) {
+			d, e := t.TempDir(), t.TempDir()
+			line := "SIB_SRC=" + d + " go test ./parity/ -run TestParity/version"
+			entry := "Bash(" + line + ")"
+			rootRaw := pathsSliceJSON(t, [2]string{"Why", spans(d)}, [2]string{"Check", spans(line)})
+			branchRaw := pathsSliceJSON(t, [2]string{"Why", spans(d, e)}, [2]string{"Check", spans(line)})
+			h := pathsHarness(t, rootRaw, branchRaw)
+			h.cfg.Lineup[RoleImplementer][0].Vendor = tc.implementer
+			h.cfg.Lineup[RoleReviewer][0].Vendor = tc.reviewer
+			h.start()
+			sentence := "these paths the slice cites (adj 1029): `" + d + "`."
+			seen := map[string]bool{}
+			for _, req := range h.runner.requests() {
+				seen[req.Role] = true
+				claude := tc.reviewerClaude
+				if req.Role == RoleImplementer {
+					claude = tc.implementerClaude
+				}
+				var want []string
+				if claude {
+					want = []string{d}
+				}
+				if !reflect.DeepEqual(req.CitedPaths, want) {
+					t.Errorf("%s CitedPaths %q, want %q", req.Role, req.CitedPaths, want)
+				}
+				_, limit, _ := strings.Cut(req.Brief, "## Workspace limit\n\n")
+				limit, _, _ = strings.Cut(limit, "\n")
+				if got := strings.Contains(limit, "read, but not change") && strings.HasSuffix(limit, sentence); got != claude {
+					t.Errorf("%s Workspace limit names the cited path: %v, want %v: %q", req.Role, got, claude, limit)
+				}
+				switch req.Role {
+				case RoleImplementer:
+					if got := slices.Contains(req.Allowlist, entry); got != claude {
+						t.Errorf("implementer allowlist holds the Check entry: %v, want %v: %q", got, claude, req.Allowlist)
+					}
+					if got := strings.Contains(req.Brief, entry); got != claude {
+						t.Errorf("implementer brief names the entry: %v, want %v", got, claude)
+					}
+				default:
+					_, runnable, _ := strings.Cut(req.Brief, "## Implementer-runnable Check commands\n")
+					runnable, _, _ = strings.Cut(runnable, "\n## ")
+					if got := strings.Contains(runnable, line); got != tc.implementerClaude {
+						t.Errorf("%s brief lists the line as runnable: %v, want %v: %q", req.Role, got, tc.implementerClaude, runnable)
+					}
+				}
+			}
+			if !seen[RoleImplementer] || !seen[RoleReviewer] {
+				t.Fatalf("roles run: %v", seen)
+			}
+		})
+	}
+}
+
+// A fallback row or a part may change the vendor between rounds: the newest
+// implementing round is the one whose commands a later brief lists.
+func TestCitedPathsImplementedBy(t *testing.T) {
+	rec := runrec.Record{Roles: []runrec.RoleRecord{
+		{Role: RoleImplementer, Vendor: "codex"},
+		{Role: RolePart, Vendor: "claude"},
+		{Role: RoleReviewer, Vendor: "grok"},
+	}}
+	if got := implementedBy(rec); got != "claude" {
+		t.Errorf("implementedBy %q, want the newest part round's claude", got)
+	}
+	if got := implementedBy(runrec.Record{}); got != "" {
+		t.Errorf("implementedBy %q with no round, want empty", got)
+	}
+}
+
+func TestCitedPathsRoundPausesOnMissing(t *testing.T) {
+	d := filepath.Join(t.TempDir(), "sib")
+	citedMkdir(t, d)
+	h := pathsHarness(t, pathsSliceJSON(t, [2]string{"Why", spans(d)}), sliceJSON())
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(d); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rec := requireState(t, e, runrec.StatePaused)
+	if !strings.Contains(rec.Reason, d) || !strings.Contains(rec.Reason, "cited paths") {
+		t.Errorf("pause reason %q does not name %s", rec.Reason, d)
+	}
+	if got := h.runner.roles(); len(got) != 0 {
+		t.Errorf("roles started: %v", got)
+	}
+}

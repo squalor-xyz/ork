@@ -1,0 +1,39 @@
+{
+  "id": "S669",
+  "title": "Cover pipeline timeouts and a later stage that cannot start in `runSliceChecks`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261128-034159-7b668596 for S524 (discovered from S524):\n\nCover pipeline timeouts and a later stage that cannot start in `runSliceChecks`\nNo test reaches these branches at states.go:1221-1224 and 1229-1230:\n- the shared time running out between stages;\n- a stage timing out mid-pipeline;\n- a later stage, such as a missing `rg`, failing to start, which should pause the run.\n\nThe spec's failing-test list did not ask for these tests, so this is not a fix for this slice.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/states.go:1439-1484`\n- `internal/engine/slicechecks_test.go:779-828`\n- `landed-changed/S669.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "These are coverage tests for existing branches of `runSliceChecks` (`internal/engine/states.go:1462-1484`). Each must go red when its branch is removed (mutation check in Implement step 5).\n\n- `TestSliceChecksPipelineDeadlinePassesBetweenStages`: the check line `ls docs | rg zed`. `sliceCheckNow` returns a fixed time on its first call and that time plus 11 minutes on every later call (the harness project has `CheckMinutes: 10`). The `ls` stage prints `zed.txt` and exits 0; the `rg` stage appends a line to a trace file. Result: `runSliceChecks` returns no error and does not pause; the one slice row has `OK` false, `Exit` -1 and an empty `NotRun`; its log contains `timed out after`; the trace file does not exist (the second stage never ran).\n- `TestSliceChecksPipelineStageTimesOut`: the same line, with `sliceCheckMinute` set to 100 ms, so the shared timeout is 1 s. The `ls` stage runs `sleep 5`; the `rg` stage writes the trace file. Result: no error, no pause; the row has `OK` false, `Exit` -1, an empty `NotRun` and a log that contains `timed out after`; the trace file does not exist; the call returns in under 4 s.\n- `TestSliceChecksPipelineLaterStageCannotStartPauses`: the same line. The `ls` stage prints `zed.txt`; the `rg` tool in the worktree is an executable file whose first line is `#!/no/such/interpreter`, so starting it fails. Result: `runSliceChecks` returns paused true and a nil error; the run's `Pending` has `Kind` `runrec.PendingError`, `State` `runrec.StateGate`, and a `Reason` that starts with `slice checks: `; no slice row is recorded."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Add the three tests to `internal/engine/slicechecks_test.go` after `TestSliceChecksPipelineStageErrorOutputFailsAnEmptyCheck`. Build each harness with the same `sliceChecksHarness` body and `writeCheckTool` calls as `pipelineCheck` (`slicechecks_test.go:779-800`); do not reuse `pipelineCheck` itself, since it fails the test on a pause. Read the rows with `sliceCheckRows(e)` and the pause with `e.Snapshot().Pending`. For the third test, write the `rg` file with `writeFile` and `os.Chmod(p, 0o755)` so it is found first on the harness PATH (`slicechecks_test.go:46`) and fails at exec. Each test that changes `sliceCheckMinute` or `sliceCheckNow` restores it with `t.Cleanup`; none of these tests calls `t.Parallel`.\n2. In `internal/engine/states.go`, just above `runSliceChecks`, add the two package variables, with a comment saying they are the minute of `CheckMinutes` for slice checks and the clock of a pipeline's shared deadline, which tests shorten and move (S669):\n   `var (sliceCheckMinute = time.Minute; sliceCheckNow = time.Now)` (written as a normal two-line var block).\n3. In `runSliceChecks`, change `timeout := time.Duration(e.proj.CheckMinutes) * time.Minute` (`states.go:1439`) to multiply by `sliceCheckMinute`. Change `deadline := time.Now().Add(timeout)` (`states.go:1460`) to `deadline := sliceCheckNow().Add(timeout)` and `left := time.Until(deadline)` (`states.go:1463`) to `left := deadline.Sub(sliceCheckNow())`. Change nothing else: the land check (`land.go:258`) and the round check (`states.go:559`) keep `time.Minute`, and the 10 minute default stays.\n4. Run the three tests green and the whole package.\n5. Mutation check, reverted after: (a) delete the `if left <= 0 { ... break }` block and confirm `TestSliceChecksPipelineDeadlinePassesBetweenStages` goes red; (b) change the `!errors.As(runErr, &timeoutErr)` test at `states.go:1482` to treat a timeout as a start error and confirm `TestSliceChecksPipelineStageTimesOut` goes red; (c) change `return pause(runErr)` at `states.go:1483` to `break` and confirm `TestSliceChecksPipelineLaterStageCannotStartPauses` goes red. Report each in the handoff.\n6. Add the changelog entry with `slicer changelog add S669 --text 'Tests cover a slice-check pipeline whose time runs out between stages, a stage that times out, and a later stage that cannot start.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "\n- Acceptance: tests cover the three untested pipeline branches of runSliceChecks: the shared deadline passing between stages and a stage timing out each record a red row with a timeout in its log and run no later stage, and a later stage that cannot start pauses the run with a slice checks:  error; each test goes red when its branch is removed; slice-check behavior is otherwise unchanged.\n\n- `go -C DIR test -run TestSliceChecksPipelineDeadlinePassesBetweenStages ./internal/engine`\n- `go -C DIR test -run TestSliceChecksPipelineStageTimesOut ./internal/engine`\n- `go -C DIR test -run TestSliceChecksPipelineLaterStageCannotStartPauses ./internal/engine`\n- `go -C DIR test -run TestSliceChecks ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

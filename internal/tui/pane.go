@@ -49,6 +49,19 @@ func hangLines(first, rest, text string, width int) []string {
 	return lines
 }
 
+// hangDetail wraps one line of a tool input at width. A line that wraps
+// continues under a two-space hanging indent, so it reads as a wrap and not as
+// a new line of the input (S373, adj 378). Only the first line may use the
+// whole width: the rest is wrapped again at the width the indent leaves.
+func hangDetail(line string, width int) []string {
+	first := wrapText(line, width)[0]
+	if len(first) >= len(line) {
+		return []string{line}
+	}
+	rest := strings.TrimLeft(line[len(first):], " ")
+	return append([]string{first}, hangLines("  ", "  ", rest, width)...)
+}
+
 // gapPriority is the drop priority of the blank lines between the card's
 // blocks: above every other footer line, so they go first (S141).
 const gapPriority = 9
@@ -58,6 +71,11 @@ const gapPriority = 9
 const minBodyRoom = 8
 
 // runPane keeps its run target while snapshots reorder Overview rows.
+//
+// One mode's write to a field can change what another mode reads as its
+// starting value (S355). A new field must be added to paneFieldWriters in
+// panefields_test.go, and so must each new function that writes a field;
+// TestPaneFieldWritersAreListed fails until it is listed.
 type runPane struct {
 	landCheck                 engine.LandCheck
 	landSeq                   uint64
@@ -67,6 +85,7 @@ type runPane struct {
 	finding                   int                    // one-based non-blocking owner finding being answered
 	run, project              string
 	answered, answerDone      bool
+	answerPermission          bool // the answer grants one tool call without resuming a role
 	answerState, answerNotice string
 	answerStatus              string // the status text answer tracking wrote last (S134)
 	answerWait, answerKey     string // the run's wait text and decision key when the answer was sent
@@ -76,7 +95,8 @@ type runPane struct {
 	render                    int                    // the card's render on show, one-based; 0 shows the card (S121, proposed)
 	renderRound               int                    // the card round that render was opened on
 	fetched                   map[string]renderFetch // run.render answers, by card round and name
-	adj                       bool
+	adj                       bool                   // run question: file the answer in adj; starts on, ctrl+a flips it (S355)
+	findingAdj                bool                   // finding answer: the finding has a decision key; kept apart from adj so finding mode leaves ctrl+a's setting alone
 	ledger                    bool
 	input                     textField
 	offset                    int
@@ -86,7 +106,10 @@ type runPane struct {
 }
 
 func (m *Model) openPane(r ovRow) tea.Cmd {
-	m.pane = &runPane{run: r.engineID, project: r.name}
+	// Filing the answer in adj starts on: the daemon files it when an owner is
+	// known, and ctrl+a turns it off for this pane (S355, *proposed*; adj 524,
+	// adj 525).
+	m.pane = &runPane{run: r.engineID, project: r.name, adj: true}
 	if r.ledgerID != "" {
 		m.pane.run, m.pane.ledger = r.ledgerID, true
 	}
@@ -282,7 +305,15 @@ func (m *Model) actionRow() (ovRow, bool) {
 
 func (m *Model) paneQuestion() bool {
 	r, _, ok := m.paneRow()
-	return ok && !r.unavailable && !m.pane.ledger && (m.pane.finding > 0 || (r.state == "paused" && r.pending == "question" && !r.resumeWaiting))
+	return ok && !r.unavailable && !m.pane.ledger && (m.pane.finding > 0 || r.pending == "permission" || (r.state == "paused" && r.pending == "question" && !r.resumeWaiting))
+}
+
+func (m *Model) panePermission() bool {
+	if m.pane == nil || m.pane.finding != 0 || m.pane.ledger {
+		return false
+	}
+	r, _, ok := m.paneRow()
+	return ok && r.pending == "permission"
 }
 
 // halfPage is the step of ctrl+d and ctrl+u in a pane that shows room lines
@@ -368,6 +399,9 @@ func (m *Model) paneKey(msg tea.KeyPressMsg) tea.Cmd {
 		}
 		if ask := m.paneAsk(); ask != nil && !m.pane.freeText {
 			if msg.String() == "t" {
+				if m.panePermission() {
+					return nil
+				}
 				m.pane.freeText = true
 				m.pane.input = textField{}
 				m.actionStatus = ""
@@ -400,7 +434,7 @@ func (m *Model) paneKey(msg tea.KeyPressMsg) tea.Cmd {
 	if key.Matches(msg, m.keys.Owner) {
 		if f := m.paneOwner(); f != nil && m.cfg.Live != nil {
 			m.pane.finding = f.N
-			m.pane.adj = f.Key != ""
+			m.pane.findingAdj = f.Key != ""
 			m.pane.input = textField{}
 			m.pane.freeText = false
 		}
@@ -421,6 +455,8 @@ func (m *Model) paneKey(msg tea.KeyPressMsg) tea.Cmd {
 	switch {
 	case key.Matches(msg, m.keys.Approve):
 		return m.requestAction("approve")
+	case key.Matches(msg, m.keys.ApproveWave):
+		return m.requestAction("approve-wave")
 	case key.Matches(msg, m.keys.Stop):
 		return m.requestAction("stop")
 	case key.Matches(msg, m.keys.Retry):
@@ -495,6 +531,8 @@ func (m *Model) paneLinesAs(w, h int, status string, inline bool) []string {
 	// An option is one group that drops whole; optionGroups remembers them so the
 	// marker can count the ones that went (S132, *proposed*).
 	var optionGroups []int
+	// The group and the line count of a permission question's detail (S373).
+	detailGroup, detailRows := 0, 0
 	addOption := func(lines []string) {
 		addGroup(lines, 0, true)
 		optionGroups = append(optionGroups, nextGroup)
@@ -571,6 +609,19 @@ func (m *Model) paneLinesAs(w, h int, status string, inline bool) []string {
 				title[i] = m.cfg.Theme.Heading.Render(title[i])
 			}
 			addFooter(title, 0)
+			if ask.Detail != "" {
+				// The whole tool input of a permission call (S373): an allow depends
+				// on every token, so every token is shown, wrapped. A tab is four
+				// spaces so the width holds. It drops whole, with a marker that says
+				// so, after the status, Why and adj lines.
+				detail := strings.NewReplacer("\r\n", "\n", "\r", "\n", "\t", "    ").Replace(ask.Detail)
+				var rows []string
+				for _, line := range strings.Split(detail, "\n") {
+					rows = append(rows, hangDetail(line, width)...)
+				}
+				addGroup(rows, 1, true)
+				detailGroup, detailRows = nextGroup, len(rows)
+			}
 			for i, option := range ask.Options {
 				text := optionText(option.Label, option.Summary)
 				if i+1 == ask.Recommend {
@@ -612,7 +663,10 @@ func (m *Model) paneLinesAs(w, h int, status string, inline bool) []string {
 			}
 		}
 		warningAt := len(toggle)
-		if on && strings.TrimSpace(os.Getenv("ADJ_DECIDED_BY")) == "" {
+		// A run question's owner may come from ork's settings, which the pane
+		// does not read; the daemon's notice says when none is known (S355). A
+		// finding answer still needs the caller's ADJ_DECIDED_BY.
+		if on && m.pane.finding > 0 && strings.TrimSpace(os.Getenv("ADJ_DECIDED_BY")) == "" {
 			toggle += "  ADJ_DECIDED_BY unset"
 			warningAt += 2
 		}
@@ -711,10 +765,33 @@ func (m *Model) paneLinesAs(w, h int, status string, inline bool) []string {
 		}
 		return n
 	}
-	if hiddenOptions() > 0 && limit > 0 {
-		for len(footer) >= limit {
+	// A detail that dropped is not silent either (S373): a line says how many of
+	// its lines are hidden, and where the whole input is.
+	hiddenDetail := detailGroup != 0 && !slices.Contains(groups, detailGroup)
+	markers := func() int {
+		n := 0
+		if hiddenDetail {
+			n++
+		}
+		if hiddenOptions() > 0 {
+			n++
+		}
+		return n
+	}
+	if limit > 0 && markers() > 0 {
+		for len(footer)+markers() > limit && len(footer) > 0 {
 			dropOne()
 		}
+		if hiddenDetail {
+			word := "lines"
+			if detailRows == 1 {
+				word = "line"
+			}
+			marker := m.cfg.Theme.Dim.Render(fmt.Sprintf("+%d detail %s hidden; ork show %s", detailRows, word, r.engineID))
+			footer, priorities, groups = append(footer, marker), append(priorities, 0), append(groups, 0)
+		}
+	}
+	if hiddenOptions() > 0 && limit > 0 {
 		word := "options"
 		if n := hiddenOptions(); n == 1 {
 			word = "option"
@@ -754,7 +831,8 @@ func (m *Model) paneLinesAs(w, h int, status string, inline bool) []string {
 		}
 		steps := m.paneSteps()
 		lines = append(lines, m.boardLines(steps, width)...)
-		roleWidth := treeRoleWidth(steps)
+		tree := m.paneTreeSteps(steps)
+		roleWidth := treeRoleWidth(tree)
 		if boardLive(m.paneBoardRun().State) {
 			for _, role := range pipelineRoles(steps) {
 				roleWidth = max(roleWidth, len(role))
@@ -765,8 +843,8 @@ func (m *Model) paneLinesAs(w, h int, status string, inline bool) []string {
 		if !boardLive(m.paneBoardRun().State) {
 			frame = 0
 		}
-		lines = append(lines, m.runTreeLinesWithRoleWidth(steps, width, frame, roleWidth)...)
-		lines = append(lines, m.boardTail(steps, width, roleWidth)...)
+		lines = append(lines, m.runTreeLinesWithRoleWidth(tree, width, frame, roleWidth)...)
+		lines = append(lines, m.boardTail(steps, width, roleWidth, len(tree) > len(steps))...)
 	}
 	if len(lines) == 0 {
 		lines = wrapText(reason, width)
@@ -814,7 +892,7 @@ func (m *Model) paneLinesAs(w, h int, status string, inline bool) []string {
 	if room == 0 {
 		lines = nil
 	} else if len(lines) > room {
-		lines = window(lines, m.pane.offset, room, m.cfg.Theme)
+		lines = window(lines, m.pane.offset, room, m.cfg.Theme, "")
 	}
 	out := append(header, lines...)
 	if len(out)+len(footer) < h {
@@ -906,7 +984,7 @@ func (m *Model) refreshAnswerStatus() {
 		}
 		// A wait that reads "resume waits for a slot" is this answer waiting, not a
 		// new question (S274).
-		if p.answerState != "" && r.State != p.answerState || p.answerState == "" && r.State == "paused" && !r.ResumeWaiting && (r.Wait != p.answerWait || r.Key != p.answerKey) {
+		if p.answerState != "" && r.State != p.answerState || (r.Pending == "permission" || p.answerState == "" && r.State == "paused" && !r.ResumeWaiting) && (r.Wait != p.answerWait || r.Key != p.answerKey) {
 			p.answered = false
 			write("")
 			return
@@ -918,7 +996,7 @@ func (m *Model) refreshAnswerStatus() {
 		if r.State != "paused" {
 			p.answerState = r.State
 			text = "answered"
-			for i := len(r.Roles) - 1; i >= 0; i-- {
+			for i := len(r.Roles) - 1; !p.answerPermission && i >= 0; i-- {
 				role := r.Roles[i]
 				if role.EndedAt.IsZero() && role.Round > 0 {
 					text += fmt.Sprintf("; %s resumed (round %d)", role.Role, role.Round)

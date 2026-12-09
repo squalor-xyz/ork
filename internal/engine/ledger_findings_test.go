@@ -18,11 +18,11 @@ import (
 
 const keyedOwnerFinding = ownerFinding + "\n  Decision key: cache.scope"
 
-// ledgerHarness is a v11 harness; routes answer before the defaults.
+// ledgerHarness is a v12 harness; routes answer before the defaults.
 func ledgerHarness(t *testing.T, routes ...clitest.Route) *harness {
 	t.Helper()
 	return newHarness(t, func(o *harnessOpts) {
-		o.contract = 11
+		o.contract = 12
 		o.routes = append(o.routes, routes...)
 	})
 }
@@ -76,8 +76,8 @@ func TestNonBlockingOwnerFindingIsAskedInTheLedgerWithoutBlocker(t *testing.T) {
 			if len(asks) != 1 {
 				t.Fatalf("relay-run ask calls: %q", asks)
 			}
-			want := []string{"relay-run", "ask", "run-1", "--step", rec.OrchestratorStep, "--title", "Should the cache be shared across projects?",
-				"--option", "shared:one cache for all", "--option", "per-project:one cache each", "--recommend", "per-project"}
+			want := []string{"relay-run", "ask", "run-1", "--step", rec.OrchestratorStep, "--title=Should the cache be shared across projects?",
+				"--option=shared:one cache for all", "--option=per-project:one cache each", "--recommend", "per-project"}
 			if tc.key != "" {
 				want = append(want, "--key", tc.key)
 			}
@@ -189,8 +189,8 @@ func TestPausedQuestionStillAsksWithBlocker(t *testing.T) {
 	if len(asks) != 1 {
 		t.Fatalf("ask calls %q", asks)
 	}
-	i := slices.Index(asks[0], "--title")
-	if i < 0 || i+2 >= len(asks[0]) || asks[0][i+2] != "--blocker" {
+	i := slices.Index(asks[0], "--title=Which cap?")
+	if i < 0 || i+1 >= len(asks[0]) || asks[0][i+1] != "--blocker" {
 		t.Errorf("a paused question is asked with --blocker right after --title: %q", asks[0])
 	}
 }
@@ -414,13 +414,14 @@ func TestLedgerAnswerNeverOverwritesTheOwnersAnswer(t *testing.T) {
 
 func TestAnswerFromTheLedgerIsNotFiledInAdj(t *testing.T) {
 	adjRoutes := []clitest.Route{
+		{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
 		{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: `{}`},
 		{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "42\n"},
 		{Tool: "adj", Args: []string{"decide"}, Prefix: true},
 	}
 	build := func(t *testing.T, ledger string) (*harness, *Engine) {
 		h := newHarness(t, func(o *harnessOpts) {
-			o.contract = 11
+			o.contract = 12
 			o.project = func(p *registry.Project) { p.Adj = true }
 			o.routes = append(o.routes, getRoute(reply(ledger)))
 			o.routes = append(o.routes, adjRoutes...)
@@ -436,7 +437,7 @@ func TestAnswerFromTheLedgerIsNotFiledInAdj(t *testing.T) {
 	if f := e.Snapshot().Findings[0]; f.Key != "cache.scope" || f.Answer != "keep" {
 		t.Fatalf("finding %+v", f)
 	}
-	if calls := h.fake.CallsTo("adj"); len(calls) != 0 {
+	if calls := h.fake.CallsTo("adj"); len(calls) != 1 || calls[0].Args[0] != "contract" {
 		t.Errorf("a ledger answer was filed in adj: %q", calls)
 	}
 
@@ -449,7 +450,7 @@ func TestAnswerFromTheLedgerIsNotFiledInAdj(t *testing.T) {
 	for _, c := range h.fake.CallsTo("adj") {
 		verbs = append(verbs, c.Args[0])
 	}
-	if !reflect.DeepEqual(verbs, []string{"check", "ask", "decide"}) {
+	if !reflect.DeepEqual(verbs, []string{"contract", "check", "ask", "decide"}) {
 		t.Errorf("adj calls %v", verbs)
 	}
 }

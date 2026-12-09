@@ -1,0 +1,39 @@
+{
+  "id": "S1571",
+  "title": "mark a Files entry as existing when the file is already in the worktree, not as new",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-235555-4da8c535, project ork, item S1553:\n\nmark a Files entry as existing when the file is already in the worktree, not as new\n\nEvidence: Files resolution listed internal/engine/changelog.go as (new), but ork api outline on that path returned 292 lines."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S842",
+  "title": "check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The usage text in `usageTemplate` (`internal/cli/cli.go:62-400`) lays each entry out as `  ork COMMAND ARGS`, with the description starting at column 30 (0-based index 30) on the same line or on the following lines, which are indented 30 spaces. The UI pass on S812 found an entry whose description started at index 29 while its wrapped lines used 30, and no test caught it. `usageBlocks` in `internal/cli/help_test.go:40-66` already assumes column 30 to split the command words, but it only reads the first 30 bytes of a line, so a description one column early passes.\n\nThe entries are aligned on main today (checked 2026-12-02), so this slice adds the check only. It is a test, not a change to the help text or its output."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/help_test.go:30-66`\n- `internal/cli/cli.go:62-400`\n- `landed-changed/S842.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestUsageColumnProblemsFindsAMisalignedEntry` (`internal/cli/help_test.go`, new; table test of `usageColumnProblems`): text built as `\"  ork a\" + strings.Repeat(\" \", 23) + \"one\\n\" + strings.Repeat(\" \", 30) + \"two\\n\"` (description at index 30, wrapped line indented 30) gives no problem. The same with the description at index 29 gives one problem naming line 1 and `column 29`. A wrapped line indented 31 spaces gives one problem naming its line and `indent 31`. A line `  ork ai skill [--output PATH | --install] [--force]` with no description gives no problem. A line that is not a usage entry (`RUN is the ork- id ...`) gives no problem. Write this test first; it fails to compile until the helper exists.\n- `TestUsageDescriptionsStartAtColumn30` (`internal/cli/help_test.go`, new): `usageColumnProblems(usageTemplate)` returns no problems. It passes on today's text. Show it is not vacuous by running it once with one entry's description shifted one column left and seeing it fail; restore the text before handoff."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestUsageColumnProblemsFindsAMisalignedEntry` first.\n\n2. In `internal/cli/help_test.go`, add `func usageColumnProblems(text string) []string`. It splits `text` on newlines and numbers lines from 1. For each line:\n   - A line that starts with `  ork ` is an entry line. Search it from index 6 for the first run of two or more spaces that is followed by a non-space byte. If there is none, the entry has no description on that line: no problem. Otherwise the index of that non-space byte must be 30; any other index adds `line N: description starts at column C, want 30`.\n   - A line that starts with at least 20 spaces and has a non-space byte is a wrapped description line. Its count of leading spaces must be 30; any other count adds `line N: wrapped line has indent C, want 30`.\n   - Every other line, including blank ones, is skipped.\n\n3. Add `TestUsageDescriptionsStartAtColumn30`, which fails with the joined problems when `usageColumnProblems(usageTemplate)` returns any.\n\n4. If the new test finds a misaligned entry on the branch, fix that entry's spacing in `internal/cli/cli.go` only (no wording change), and note it in the report.\n\n5. Write the changelog entry with `slicer changelog add S842 --text 'A test checks that every ork usage entry starts its description, and each wrapped line, at column 30.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "\n- Acceptance: a test fails when any usageTemplate entry starts its description, or a wrapped description line, anywhere other than column 30; it passes on the current text, and the help output does not change.\n\n- `go -C DIR test -run TestUsageColumnProblemsFindsAMisalignedEntry ./internal/cli`\n- `go -C DIR test -run TestUsageDescriptionsStartAtColumn30 ./internal/cli`\n- `go -C DIR test -run TestEveryCommandPrintsItsOwnHelp ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- UI pass (AGENTS.md, rule u10): test-only change in internal/cli; the help text does not change, so the help render is expected to be identical."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

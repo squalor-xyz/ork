@@ -1,0 +1,39 @@
+{
+  "id": "S1616",
+  "title": "Skip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261208-171540-fb38816a for S1605 (discovered from S1605):\n\nSkip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check\nCONFIRMED by reading; I did not run a probe. The pattern at `internal/engine/wiremethodfiles.go:17` also matches after a dot. A slice whose Implement names `http.MethodGet` (used at `internal/cli/statsserve.go:171`) would be told it is a new daemon Method constant. The slice prescribes this pattern and the list is advisory, so it is not a defect here. A follow-up could accept only bare names and `daemon.` names.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

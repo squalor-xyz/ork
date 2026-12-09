@@ -1,0 +1,39 @@
+{
+  "id": "S745",
+  "title": "say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer filed this as tool feedback on ork (run ork-20261130-051340-54b18fd7, item S730). A `-run A|B|C` pattern for `./internal/engine` was denied as multiple operations. The read-only Done-when list already says \"no pipes\", but a reviewer reads that as shell pipes, not as the `|` inside a `-run` regex. That is why the reviewer had to find out one test per command only after a denial.\n\n`deniedCommandForms` in `internal/engine/brief.go:133` is the one shared sentence. It already tells the role the `$` anchor is denied (S610). This slice adds one sentence to it: a `-run` pattern must not join test names with `|`, because the command is denied, and the role runs one test per command."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:133`\n- `internal/engine/brief_test.go:218-235`\n- `internal/engine/brief_test.go:288-310`\n- `internal/engine/brief_test.go:2496`\n- `docs/design.md:3305-3312`\n- `landed-changed/S745.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestReadOnlyBriefsNameTheRunPipeRule (new, in `internal/engine/brief_test.go`): for vendors claude, claude-local, codex and grok and for roles reviewer, gate, architect, spec-check, spec-draft and ui, a read-only brief contains the new sentence exactly once. The sentence says a `go test -run` pattern must not join test names with `|` and that each test runs in its own command. It fails now because the sentence does not exist.\n- TestReadOnlyBriefsNameTheDeniedForms (`internal/engine/brief_test.go`): its `want` constant is updated to the full new `deniedCommandForms` text, and it still asserts the line appears exactly once. It fails after the code change until `want` is updated.\n- TestClaudeAndCodexReadOnlyDoneWhen (`internal/engine/brief_test.go`): the `deniedForms` item is updated to the new text, so the checklist stays an exact match for every vendor and role. It fails after the code change until the item is updated.\n- TestReadOnlyBriefsNameTheRunAnchorRule (`internal/engine/brief_test.go`): unchanged and must stay green. Its `anchoredExample` regex matches a backtick span that contains `-run` and ends in `$`, so the new sentence must put no `$` in a backtick span that has `-run`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/brief.go`, extend `deniedCommandForms` by one sentence placed after \"...starts with NAME.\": \"Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command.\" Keep it a single constant so the one shared line stays one item in `doneWhen` (`brief.go:410`) and in the local implementer's Tool rules (`brief.go:179`). Add no new item.\n2. In `internal/engine/brief_test.go`, add TestReadOnlyBriefsNameTheRunPipeRule next to TestReadOnlyBriefsNameTheRunAnchorRule. It builds each vendor and role read-only brief as that test does and counts the new sentence, which must appear once.\n3. In `internal/engine/brief_test.go`, update the `want` constant of TestReadOnlyBriefsNameTheDeniedForms (line 219) and the `deniedForms` string in TestClaudeAndCodexReadOnlyDoneWhen (line 2496) to the full new text.\n4. In `docs/design.md` (the denied-forms paragraph, lines 3305-3312), add that the line also says a `-run` pattern must not join test names with `|` and that each test runs in its own command (S745, from tool feedback). Match the S610 wording style.\n5. Run the checks. After the change, do not rewrite any golden file; no TUI or CLI output changes."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a read-only role's Done-when list says a go test -run pattern joined with | is denied and that each test runs in its own command, so the reviewer runs one test per command from the start.\n\n- `go -C DIR test -run TestReadOnlyBriefsNameTheRunPipeRule ./internal/engine`\n- `go -C DIR test -run TestReadOnlyBriefsNameTheDeniedForms ./internal/engine`\n- `go -C DIR test -run TestClaudeAndCodexReadOnlyDoneWhen ./internal/engine`\n- `go -C DIR test -run TestReadOnlyBriefsNameTheRunAnchorRule ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

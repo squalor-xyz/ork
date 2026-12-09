@@ -1,0 +1,39 @@
+{
+  "id": "S1598",
+  "title": "show Finding lines for a slice that also has a question",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "Not in this slice: `ParseOwnerQuestions` itself and the `## Owner needed` section, which keep their rules; the shape of a `Ready` section; the TUI spec pane, which already shows notices.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1586, project ork, item S1586:\n\nshow Finding lines for a slice that also has a question\n\nEvidence: the report format allows Finding lines only after Ready; other lines in a question block are filed with the adj record but not shown"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/speccheck.go` (`ParseSpecCheck`, the question case; `specShapeNudge`; `specDenialNudge`)\n- `internal/engine/speccheck_test.go`\n- `internal/daemon/speccheck.go` (`specEntry`; `reuseSpecAnswers`; `runSpecCheck`)\n- `internal/daemon/speccheck_test.go`\n- `internal/roles/prompts/spec-check.md` (the paragraph that opens \"A slice that is not ready has one or more question blocks\")\n- `internal/roles/roles_test.go` (`TestSpecCheckPromptNamesFindingLines`)\n- `docs/design.md` (the *Proposed (S893)* sentence on `Finding:` lines in the spec check report)\n- `landed-changed/S1598.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/engine/speccheck_test.go`, new `TestParseSpecCheckKeepsFindingsUnderQuestions` (table test, report built as in `TestParseSpecCheckKeepsFindingsUnderReady`):\n  - a section with one question block followed by `Finding: anchor :40 is now :41` gives a verdict with `Ready` false, one question, and `Findings` equal to `[\"anchor :40 is now :41\"]`;\n  - `- Finding: x` and `* Finding: y` inside or after a block are both kept, in report order, with the marker and spaces trimmed;\n  - the question's `Text` does not hold the `Finding:` lines, and its `Ask` (title, options, recommendation, key) is the same as for the block without them;\n  - two question blocks with a `Finding:` line between them give two questions and one finding;\n  - an empty `Finding:` line (nothing after the colon) stays in the block text as before and is not a finding.\n- `internal/roles/roles_test.go`, `TestSpecCheckPromptNamesFindingLines`: the spec-check prompt also says \"A `Finding:` line under a slice's question blocks is not part of a question\".\n- `internal/engine/speccheck_test.go`, new `TestSpecNudgesSayFindingLinesFollowQuestionBlocks`: both nudges say `Finding:` lines may follow question blocks (Implement step 3).\n- `internal/daemon/speccheck_test.go`, new `TestSpecCheckShowsAFindingUnderAQuestionAsANotice`: a slice with a question and a `Finding:` line shows the finding notice once on each of two checks; the adj re-read of open questions neither drops nor repeats it."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n\n2. `internal/engine/speccheck.go`, `ParseSpecCheck`, the `strings.HasPrefix(body, \"Question:\")` case:\n   - Before calling `ParseOwnerQuestions`, walk the section's lines. A line whose trimmed text, after an optional leading `- ` or `* `, starts with `Finding:` and has text after the colon is a finding: add the trimmed text after `Finding:` to a `findings` list and leave the line out of the body that is parsed. Use the same trimming as the `ready` case, so both read a finding line alike.\n   - Pass the remaining lines, joined with `\\n`, to `ParseOwnerQuestions`.\n   - Set `Findings: findings` on the `SpecVerdict` with the questions.\n   - Update the `Findings` field comment on `SpecVerdict` (now \"non-question findings of a slice, under Ready or its question blocks (S893, S1598)\").\n   - The daemon already turns `v.Findings` into notices for every verdict (`internal/daemon/speccheck.go`, `specFindingNotices`), so no daemon change is needed.\n\n3. Same file, `specShapeNudge` and `specDenialNudge`: say that `Finding:` lines may also follow question blocks. In `specShapeNudge`, after \"or one or more question blocks that each start with `Question:` (...)\", add \", optionally followed by `Finding:` lines\". In `specDenialNudge`, change \"or question blocks that start with `Question:`\" to \"or question blocks that start with `Question:` (either optionally followed by `Finding:` lines)\".\n\n4. `internal/roles/prompts/spec-check.md`: after the sentence that ends \"but does not show it (the optional Decision key line is allowed).\", add: \"A `Finding:` line under a slice's question blocks is not part of a question: ork shows it to the owner as it does under `Ready`, and does not file it with the adj record.\" Keep every sentence `TestSpecCheckPromptNamesFindingLines` and the Owner needed block test already pin.\n\n5. `docs/design.md`: extend the *Proposed (S893)* sentence (\"a `Ready` may be followed by `Finding:` lines ...\") by changing its lines, not by inserting a bare line: add \"*Proposed (S1598):* a slice's question blocks may carry `Finding:` lines too; ork takes them out of the question text, so they are not filed in adj, and shows each as the same notice.\" Rewrap the paragraph as needed.\n\n6. Changelog: `slicer changelog add S1598 --text 'The spec check now shows Finding lines written under a slice that also has an owner question.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A spec check report whose slice section holds question blocks and `Finding:` lines parses: the verdict has the questions and the findings, and the slice stays not ready.\n- Each such finding is shown to the owner as `ID spec check finding: TEXT`, as a finding under `Ready` is.\n- A `Finding:` line is not part of any question's text, so it is not filed with the adj record; the question itself parses as before.\n- An empty `Finding:` line under a question changes nothing from today.\n- The spec-check prompt and both nudges say `Finding:` lines may follow question blocks. docs/design.md describes it as proposed with S1598.\n\nCommands:\n- `go test -count=1 -run 'TestParseSpecCheck' ./internal/engine` exits 0.\n- `go test -count=1 -run 'TestSpecCheckPromptNamesFindingLines|OwnerNeeded' ./internal/roles` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

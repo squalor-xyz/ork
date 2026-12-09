@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -55,6 +56,64 @@ func sortedRoles(h *harness) []string {
 		got[1], got[2] = got[2], got[1]
 	}
 	return got
+}
+
+func TestUIPassBriefDetectsWorktreeRenderTests(t *testing.T) {
+	for _, pkg := range []string{"cli", "tui"} {
+		t.Run(pkg, func(t *testing.T) {
+			h := uiHarness(t, tuiFiles)
+			dir := filepath.Join(h.W, "internal", pkg)
+			name, heading := "TestRenderCLIViews", "CLI text renders"
+			if pkg == "tui" {
+				name, heading = "TestRenderTUIViews", "TUI renders"
+			}
+			h.runner.script = func(req Request, _ int) (Result, error) {
+				if req.Role == RoleImplementer {
+					if err := os.MkdirAll(dir, 0755); err != nil {
+						return Result{}, err
+					}
+					if err := os.WriteFile(filepath.Join(dir, "render_test.go"), []byte("func "+name+"("), 0644); err != nil {
+						return Result{}, err
+					}
+				}
+				return Result{}, nil
+			}
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			for _, req := range h.runner.requests() {
+				if req.Role != RoleUI {
+					continue
+				}
+				_, body, _ := strings.Cut(req.Brief, "\n# Brief\n")
+				if !strings.Contains(body, "\n## "+heading+"\n") {
+					t.Errorf("UI round did not detect %s", name)
+				}
+			}
+		})
+	}
+}
+
+func TestUIPassBriefHasFallbackRendersWithoutRenderTests(t *testing.T) {
+	h := uiHarness(t, tuiFiles)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	saw := false
+	for _, req := range h.runner.requests() {
+		if req.Role != RoleUI {
+			continue
+		}
+		saw = true
+		_, body, _ := strings.Cut(req.Brief, "\n# Brief\n")
+		if !strings.Contains(body, "\n## Renders\n") {
+			t.Error("UI round brief lacks fallback")
+		}
+		for _, name := range []string{"CLI text renders", "TUI renders"} {
+			if strings.Contains(body, "\n## "+name+"\n") {
+				t.Errorf("UI round brief contains %s", name)
+			}
+		}
+	}
+	if !saw {
+		t.Fatal("no UI request")
+	}
 }
 
 func TestUIPassRunsWithReviewerOnUISlice(t *testing.T) {
@@ -344,6 +403,7 @@ func TestSliceTouchesUI(t *testing.T) {
 		"tui directory":     {"- `internal/tui`", true},
 		"tui golden":        {"- `internal/tui/testdata/golden/x.txt`", true},
 		"dashboard doc":     {"- `docs/dashboard.md:12`", true},
+		"tui doc":           {"- `docs/tui.md:12`", true},
 		"cli output":        {"- `internal/cli/run.go`", true},
 		"adj ui key":        {"- the key `ui.pane-scroll`", true},
 		"engine":            {"- `internal/engine/states.go`", false},
@@ -593,16 +653,14 @@ func TestParallelRoundsKeepSeparateActivity(t *testing.T) {
 			req.OnLive(Live{Tokens: 3, Text: "reviewer"})
 			close(reviewerStarted)
 			<-uiStarted
-			for deadline := time.Now().Add(2 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-				rec := e.Snapshot()
-				ended := false
-				for _, r := range rec.Roles {
-					if r.Role == RoleUI && !r.Running() {
-						ended = true
-					}
-				}
-				if ended {
-					break
+			// Wait on the UI ring, not on Running(): runRound sets EndedAt
+			// (round.go) before endActivity(), so the record can show the
+			// role ended while its ring is still active (S758). The deadline
+			// only bounds a hang; the pass condition is the ring going inactive.
+			for deadline := time.Now().Add(30 * time.Second); e.Activity(now, RoleUI) != nil; time.Sleep(time.Millisecond) {
+				if time.Now().After(deadline) {
+					t.Errorf("UI ring still active")
+					return Result{}, nil
 				}
 			}
 			got := e.Activity(now)
@@ -644,6 +702,32 @@ func TestLostPauseNamesEveryLostRole(t *testing.T) {
 	}
 }
 
+func TestRestartLostSiblingsBothGetTheLostBriefOnRetry(t *testing.T) {
+	h := uiHarness(t, tuiFiles)
+	h.seed("parallel-lost", runrec.StateReview, runningRole(RoleReviewer, 111, "2"), runningRole(RoleUI, 222, "3"))
+	h.proc.alive[111] = true
+	e := h.recover()["parallel-lost"]
+	requireState(t, e, runrec.StatePaused)
+	if err := e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, req := range h.runner.requests() {
+		if req.Role != RoleReviewer && req.Role != RoleUI {
+			continue
+		}
+		seen[req.Role] = true
+		for _, want := range []string{"## Earlier process lost", "reviewer round 1 lost", "ui round 1 lost"} {
+			if !strings.Contains(req.Brief, want) {
+				t.Errorf("the retry brief of the %s lacks %q", req.Role, want)
+			}
+		}
+	}
+	if !seen[RoleReviewer] || !seen[RoleUI] {
+		t.Errorf("retry ran the roles %v, want the reviewer and the UI pass", seen)
+	}
+}
+
 func TestSiblingOwnerQuestionKept(t *testing.T) {
 	for _, first := range []string{RoleReviewer, RoleUI} {
 		t.Run(first, func(t *testing.T) {
@@ -669,7 +753,7 @@ func TestSiblingOwnerQuestionKept(t *testing.T) {
 						}
 					}
 				}
-				return Result{Exit: ExitOK, Session: "sess-" + req.Role, Report: strings.Replace(cleanReview, "none", "question-"+req.Role, 1)}, nil
+				return Result{Exit: ExitOK, Session: "sess-" + req.Role, Report: strings.Replace(cleanReview, "none", queuedQuestion("question-"+req.Role), 1)}, nil
 			}
 			if err := e.Run(context.Background()); err != nil {
 				t.Fatal(err)
@@ -834,6 +918,759 @@ func TestUIPassBriefCarriesTheRegistryUIDoc(t *testing.T) {
 	}
 	if seen != 1 {
 		t.Fatalf("the UI pass ran %d times", seen)
+	}
+}
+
+func TestOnlyTUITestFiles(t *testing.T) {
+	for name, tc := range map[string]struct {
+		paths []string
+		want  bool
+	}{
+		"one tui test":         {[]string{"internal/tui/x_test.go"}, true},
+		"two tui tests":        {[]string{"internal/tui/x_test.go", "internal/tui/y_test.go"}, true},
+		"tui subfolder test":   {[]string{"internal/tui/sub/x_test.go"}, true},
+		"empty list":           {nil, false},
+		"tui source":           {[]string{"internal/tui/model.go"}, false},
+		"tui golden":           {[]string{"internal/tui/testdata/golden/x.txt"}, false},
+		"engine test":          {[]string{"internal/engine/x_test.go"}, false},
+		"cli test":             {[]string{"internal/cli/x_test.go"}, false},
+		"lookalike prefix":     {[]string{"internal/tui2/x_test.go"}, false},
+		"test mixed with code": {[]string{"internal/tui/x_test.go", "internal/tui/model.go"}, false},
+		// adj 600: the run's own tracking paths do not count.
+		"test with tracking paths":    {[]string{".slicer/index.json", "landed-changed/S1.md", "internal/tui/x_test.go"}, true},
+		"tracking paths only":         {[]string{".slicer/index.json", "landed-changed/S1.md"}, false},
+		"tracking paths with source":  {[]string{".slicer/index.json", "internal/tui/model.go"}, false},
+		"lookalike tracking prefixes": {[]string{".slicerx/a.json", "internal/tui/x_test.go"}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := onlyTUITestFiles(tc.paths); got != tc.want {
+				t.Fatalf("onlyTUITestFiles(%q) = %v, want %v", tc.paths, got, tc.want)
+			}
+		})
+	}
+}
+
+// noRendersHarness is a UI harness whose routed diff lists the run's tracking
+// paths, then the given paths, or exits 1 when no paths are given.
+func noRendersHarness(t *testing.T, files string, changed ...string) *harness {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			diff := diffRoute(W, "base", changed...)
+			if len(changed) == 0 {
+				diff.Stdout, diff.Exit = "", 1
+			}
+			return []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: uiSliceJSON(files)},
+				{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+				diff,
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
+			}
+		}
+	})
+	h.cfg.Lineup[RoleUI] = []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
+	return h
+}
+
+// briefsOf returns the briefs of the reviewer and the UI pass, and how many
+// UI rounds ran.
+func briefsOf(h *harness) (reviewer, ui string, uiRuns int) {
+	for _, req := range h.runner.requests() {
+		switch req.Role {
+		case RoleReviewer:
+			reviewer = req.Brief
+		case RoleUI:
+			ui = req.Brief
+			uiRuns++
+		}
+	}
+	return reviewer, ui, uiRuns
+}
+
+func TestUIPassBriefSaysNoRendersWhenOnlyTUITestsChanged(t *testing.T) {
+	// The harness supplies the run's tracking paths alongside the test (adj 600).
+	h := noRendersHarness(t, "- `internal/tui/scroll_sweep_test.go`", "internal/tui/scroll_sweep_test.go")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reviewer, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, want := range []string{"## No renders expected", "No renders are expected: the diff changes only test files under internal/tui. Write no render files and say so in your report.", "internal/tui"} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("UI brief lacks %q:\n%s", want, ui)
+		}
+	}
+	if strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief still asks for renders")
+	}
+	if !strings.Contains(ui, "Complete sections (A)-(D)") {
+		t.Error("UI brief lost the rest of the Done-when item")
+	}
+	for _, text := range []string{"No renders expected", "No renders are expected"} {
+		if strings.Contains(reviewer, text) {
+			t.Errorf("reviewer brief holds %q", text)
+		}
+	}
+}
+
+func TestUIPassBriefKeepsRendersWhenAViewChanged(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/tui/x_test.go`\n- `internal/tui/model.go`", "internal/tui/x_test.go", "internal/tui/model.go")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	_, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	if strings.Contains(ui, "No renders expected") || strings.Contains(ui, "No renders are expected") {
+		t.Errorf("UI brief says no renders are expected:\n%s", ui)
+	}
+	if !strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief lost the renders Done-when item")
+	}
+}
+
+func TestUIPassBriefHasNoRendersNoteWhenTheDiffCannotBeRead(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/tui/scroll_sweep_test.go`")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	_, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	if strings.Contains(ui, "No renders expected") || strings.Contains(ui, "No renders are expected") {
+		t.Errorf("UI brief says no renders are expected:\n%s", ui)
+	}
+	if !strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief lost the renders Done-when item")
+	}
+}
+
+func TestOnlyCLITestAndDocFiles(t *testing.T) {
+	for name, tc := range map[string]struct {
+		paths []string
+		want  bool
+	}{
+		"cli test":          {[]string{"internal/cli/x_test.go"}, true},
+		"nested cli test":   {[]string{"internal/cli/sub/x_test.go"}, true},
+		"doc":               {[]string{"docs/design.md"}, true},
+		"test and doc":      {[]string{"internal/cli/x_test.go", "docs/design.md"}, true},
+		"tracking and test": {[]string{".slicer/index.json", "landed-changed/S1.md", "internal/cli/x_test.go"}, true},
+		"empty":             {nil, false},
+		"tracking only":     {[]string{".slicer/index.json", "landed-changed/S1.md"}, false},
+		"source":            {[]string{"internal/cli/status.go"}, false},
+		"golden":            {[]string{"internal/cli/testdata/golden/x.txt"}, false},
+		"tui test":          {[]string{"internal/tui/x_test.go"}, false},
+		"engine test":       {[]string{"internal/engine/x_test.go"}, false},
+		"lookalike cli":     {[]string{"internal/cli2/x_test.go"}, false},
+		"nested doc":        {[]string{"docs/sub/x.md"}, false},
+		"readme":            {[]string{"README.md"}, false},
+		"test and source":   {[]string{"internal/cli/x_test.go", "internal/cli/status.go"}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := onlyCLITestAndDocFiles(tc.paths); got != tc.want {
+				t.Fatalf("onlyCLITestAndDocFiles(%q) = %v, want %v", tc.paths, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCLIOutputOnly(t *testing.T) {
+	for name, tc := range map[string]struct {
+		paths []string
+		want  bool
+	}{
+		"source":              {[]string{"internal/cli/status.go"}, true},
+		"golden":              {[]string{"internal/cli/testdata/golden/x.txt"}, true},
+		"source and test":     {[]string{"internal/cli/status.go", "internal/cli/x_test.go"}, true},
+		"source and doc":      {[]string{"internal/cli/status.go", "docs/design.md"}, true},
+		"source doc tracking": {[]string{"internal/cli/status.go", "docs/design.md", ".slicer/index.json", "landed-changed/S1.md"}, true},
+		"empty":               {nil, false},
+		"tracking only":       {[]string{".slicer/index.json", "landed-changed/S1.md"}, false},
+		"test only":           {[]string{"internal/cli/x_test.go"}, false},
+		"doc only":            {[]string{"docs/design.md"}, false},
+		"cli and tui":         {[]string{"internal/cli/status.go", "internal/tui/model.go"}, false},
+		"cli and engine":      {[]string{"internal/cli/status.go", "internal/engine/x.go"}, false},
+		"lookalike cli":       {[]string{"internal/cli2/status.go"}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := cliOutputOnly(tc.paths); got != tc.want {
+				t.Fatalf("cliOutputOnly(%q) = %v, want %v", tc.paths, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestUIPassBriefSaysNoRendersWhenOnlyCLITestsAndDocsChanged(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/cli/x_test.go`\n- `docs/design.md`", "internal/cli/x_test.go", "docs/design.md")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reviewer, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, want := range []string{
+		"## No renders expected for CLI tests and docs",
+		"No renders are expected: the diff changes only CLI test files and docs. Write no render files and say so in your report.",
+		"Complete sections (A)-(D)",
+	} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("UI brief lacks %q", want)
+		}
+	}
+	if strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief still asks for renders")
+	}
+	for _, text := range []string{"No renders expected", "No renders are expected", "Renders are identical at every size"} {
+		if strings.Contains(reviewer, text) {
+			t.Errorf("reviewer brief holds %q", text)
+		}
+	}
+}
+
+func TestUIPassBriefSaysRendersAreIdenticalWhenOnlyCLIOutputChanged(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/cli/status.go`\n- `internal/cli/testdata/golden/status.txt`", "internal/cli/status.go", "internal/cli/testdata/golden/status.txt", "internal/cli/status_test.go")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reviewer, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, want := range []string{
+		"## Renders are identical at every size",
+		"80x24, 120x40 and ascii renders of a view are identical",
+		"Write one file per view, `VIEW-80x24.txt`, and no `VIEW-120x40.txt` or `VIEW-ascii.txt`.",
+		"Produce the required renders",
+	} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("UI brief lacks %q", want)
+		}
+	}
+	if strings.Contains(ui, "No renders expected") {
+		t.Error("UI brief says no renders expected")
+	}
+	for _, text := range []string{"No renders expected", "No renders are expected", "Renders are identical at every size"} {
+		if strings.Contains(reviewer, text) {
+			t.Errorf("reviewer brief holds %q", text)
+		}
+	}
+}
+
+func TestUIPassBriefKeepsRendersWhenCLIAndTUIChanged(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/cli/status.go`\n- `internal/tui/model.go`", "internal/cli/status.go", "internal/tui/model.go")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	_, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, text := range []string{"No renders expected", "Renders are identical at every size"} {
+		if strings.Contains(ui, text) {
+			t.Errorf("UI brief holds %q", text)
+		}
+	}
+	if !strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief lost the renders Done-when item")
+	}
+}
+
+func TestUIPassBriefHasNoCLISectionsWhenTheDiffCannotBeRead(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/cli/x_test.go`")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	_, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, text := range []string{"No renders expected", "Renders are identical at every size"} {
+		if strings.Contains(ui, text) {
+			t.Errorf("UI brief holds %q", text)
+		}
+	}
+	if !strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief lost the renders Done-when item")
+	}
+}
+
+func TestOnlyTestAndDocFiles(t *testing.T) {
+	s770 := []string{"internal/cli/render_test.go", "internal/tui/render_views_test.go", "docs/guide.md", "docs/design.md"}
+	for name, tc := range map[string]struct {
+		paths []string
+		want  bool
+	}{
+		"tui test and doc":        {[]string{"internal/tui/x_test.go", "docs/design.md"}, true},
+		"cli test and tui test":   {[]string{"internal/cli/x_test.go", "internal/tui/x_test.go"}, true},
+		"s770 diff":               {s770, true},
+		"s770 diff with tracking": {append([]string{".slicer/index.json", "landed-changed/S1.md"}, s770...), true},
+		"tui subfolder test":      {[]string{"internal/tui/sub/x_test.go"}, true},
+		"empty":                   {nil, false},
+		"tracking only":           {[]string{".slicer/index.json", "landed-changed/S1.md"}, false},
+		"tui source":              {[]string{"internal/tui/model.go"}, false},
+		"cli source":              {[]string{"internal/cli/status.go"}, false},
+		"cli golden":              {[]string{"internal/cli/testdata/golden/x.txt"}, false},
+		"tui golden":              {[]string{"internal/tui/testdata/golden/x.txt"}, false},
+		"engine test":             {[]string{"internal/engine/x_test.go"}, false},
+		"lookalike tui":           {[]string{"internal/tui2/x_test.go"}, false},
+		"lookalike cli":           {[]string{"internal/cli2/x_test.go"}, false},
+		"nested doc":              {[]string{"docs/sub/x.md"}, false},
+		"readme":                  {[]string{"README.md"}, false},
+		"tui test with tui code":  {[]string{"internal/tui/x_test.go", "internal/tui/model.go"}, false},
+		"cli test with engine":    {[]string{"internal/cli/x_test.go", "internal/engine/x.go"}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := onlyTestAndDocFiles(tc.paths); got != tc.want {
+				t.Fatalf("onlyTestAndDocFiles(%q) = %v, want %v", tc.paths, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestUIPassBriefSaysNoRendersWhenCLIAndTUITestsAndDocsChanged(t *testing.T) {
+	files := "- `internal/cli/render_test.go`\n- `internal/tui/render_views_test.go`\n- `docs/guide.md`\n- `docs/design.md`"
+	h := noRendersHarness(t, files, "internal/cli/render_test.go", "internal/tui/render_views_test.go", "docs/guide.md", "docs/design.md")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reviewer, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, want := range []string{
+		"## No renders expected for tests and docs",
+		"No renders are expected: the diff changes only CLI and TUI test files and docs. Write no render files and say so in your report.",
+		"Complete sections (A)-(D)",
+	} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("UI brief lacks %q", want)
+		}
+	}
+	if strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief still asks for renders")
+	}
+	for _, text := range []string{"## No renders expected for CLI tests and docs", "## Renders are identical at every size"} {
+		if strings.Contains(ui, text) {
+			t.Errorf("UI brief holds %q", text)
+		}
+	}
+	for _, text := range []string{"No renders expected", "No renders are expected", "Renders are identical at every size"} {
+		if strings.Contains(reviewer, text) {
+			t.Errorf("reviewer brief holds %q", text)
+		}
+	}
+}
+
+func TestUIPassBriefSaysNoRendersWhenTUITestsAndDocsChanged(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/tui/x_test.go`\n- `docs/design.md`", "internal/tui/x_test.go", "docs/design.md")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reviewer, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, want := range []string{
+		"## No renders expected for tests and docs",
+		"No renders are expected: the diff changes only CLI and TUI test files and docs. Write no render files and say so in your report.",
+	} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("UI brief lacks %q", want)
+		}
+	}
+	for _, text := range []string{"No renders expected", "No renders are expected"} {
+		if strings.Contains(reviewer, text) {
+			t.Errorf("reviewer brief holds %q", text)
+		}
+	}
+}
+
+func TestUIPassBriefKeepsRendersWhenATUITestMixesWithCLISource(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/tui/x_test.go`\n- `internal/cli/status.go`", "internal/tui/x_test.go", "internal/cli/status.go")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	_, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, text := range []string{"No renders expected", "No renders are expected", "Renders are identical at every size"} {
+		if strings.Contains(ui, text) {
+			t.Errorf("UI brief holds %q", text)
+		}
+	}
+	if !strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief lost the renders Done-when item")
+	}
+}
+
+func TestSliceCLISourcePaths(t *testing.T) {
+	files := strings.Join([]string{
+		"- `internal/cli/status.go:40-60` (the rows)",
+		"- `./internal/cli/run.go`",
+		"- `internal/cli/status.go:12`: again",
+		"- `internal/cli/status_test.go`",
+		"- `internal/cli/testdata/golden/status.txt`",
+		"- `internal/cli/testdata/golden/helper.go`",
+		"- `internal/cli/sub/deep.go`",
+		"- `internal/cli/ai_instructions.md`",
+		"- `internal/cli2/other.go`",
+		"- `internal/tui/model.go`",
+		"- `internal/engine/states.go`",
+		"- `docs/design.md`",
+		"- internal/cli/unticked.go without backticks",
+	}, "\n")
+	sections := []slicercli.Section{
+		{Heading: "Why", Body: "`internal/cli/why.go` is named here only."},
+		{Heading: "Files", Body: files},
+		{Heading: "Implement", Body: "`internal/cli/implement.go`"},
+	}
+	want := []string{"internal/cli/status.go", "internal/cli/run.go", "internal/cli/sub/deep.go"}
+	if got := sliceCLISourcePaths(sections); !reflect.DeepEqual(got, want) {
+		t.Fatalf("sliceCLISourcePaths = %v, want %v", got, want)
+	}
+	if got := sliceCLISourcePaths([]slicercli.Section{{Heading: "Why", Body: "`internal/cli/why.go`"}}); len(got) != 0 {
+		t.Errorf("a path outside the Files section was returned: %v", got)
+	}
+	if got := sliceCLISourcePaths(nil); len(got) != 0 {
+		t.Errorf("no sections gave %v", got)
+	}
+}
+
+const cliFixturesTitleForTest = "CLI render fixtures for the changed output"
+
+// cliFixtureHarness is a UI harness whose Files section is files. When
+// renderTest is true the implementer writes a file with TestRenderCLIViews
+// into the worktree before the review.
+func cliFixtureHarness(t *testing.T, files string, renderTest bool) *harness {
+	t.Helper()
+	h := uiHarness(t, files)
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if renderTest && req.Role == RoleImplementer {
+			dir := filepath.Join(h.W, "internal", "cli")
+			if err := os.MkdirAll(dir, 0755); err != nil {
+				return Result{}, err
+			}
+			if err := os.WriteFile(filepath.Join(dir, "render_test.go"), []byte("func TestRenderCLIViews("), 0644); err != nil {
+				return Result{}, err
+			}
+		}
+		return Result{}, nil
+	}
+	return h
+}
+
+// cliFixtureBriefs returns the UI pass brief after its "# Brief" line, and the
+// reviewer's.
+func cliFixtureBriefs(t *testing.T, h *harness) (ui, reviewer string) {
+	t.Helper()
+	rev, uiBrief, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	_, ui, _ = strings.Cut(uiBrief, "\n# Brief\n")
+	_, reviewer, _ = strings.Cut(rev, "\n# Brief\n")
+	return ui, reviewer
+}
+
+func TestUIPassBriefNamesCLIFixturesForTheChangedOutput(t *testing.T) {
+	h := cliFixtureHarness(t, "- `internal/cli/status_summary.go:42-60`\n- `internal/cli/wait.go`\n- `internal/cli/status_summary_test.go`", true)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, reviewer := cliFixtureBriefs(t, h)
+	heading := "\n## " + cliFixturesTitleForTest + "\n"
+	if !strings.Contains(ui, heading) {
+		t.Fatalf("UI brief lacks the section:\n%s", ui)
+	}
+	_, section, _ := strings.Cut(ui, heading)
+	section, _, _ = strings.Cut(section, "\n## ")
+	for _, path := range []string{"internal/cli/status_summary.go", "internal/cli/wait.go"} {
+		names := cliFixturesFor(cliRenderFixtureFiles, path)
+		if len(names) == 0 {
+			t.Fatalf("the table maps no fixture to %s", path)
+		}
+		if line := "- `" + path + "`: " + strings.Join(names, ","); !slices.Contains(strings.Split(section, "\n"), line) {
+			t.Errorf("section lacks the line %q:\n%s", line, section)
+		}
+	}
+	// A fixture line pastes into -render-fixture, so it holds no ", ".
+	for _, l := range strings.Split(section, "\n") {
+		if strings.HasPrefix(l, "- `") && strings.Contains(l, ", ") {
+			t.Errorf("fixture line holds a comma and a space: %q", l)
+		}
+	}
+	for _, text := range []string{"-render-fixture NAME[,NAME...]", "changed file", "changed output line"} {
+		if !strings.Contains(section, text) {
+			t.Errorf("section lacks %q:\n%s", text, section)
+		}
+	}
+	// A test file is not an output path.
+	if strings.Contains(section, "status_summary_test.go") {
+		t.Errorf("section names a test file:\n%s", section)
+	}
+	if !strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief lost the renders Done-when item")
+	}
+	if strings.Contains(reviewer, cliFixturesTitleForTest) {
+		t.Errorf("reviewer brief holds the section:\n%s", reviewer)
+	}
+}
+
+func TestUIPassBriefFlagsACLIPathNoFixtureShows(t *testing.T) {
+	h := cliFixtureHarness(t, "- `internal/cli/status_summary.go`\n- `internal/cli/unmapped.go`", true)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, reviewer := cliFixtureBriefs(t, h)
+	_, section, ok := strings.Cut(ui, "\n## "+cliFixturesTitleForTest+"\n")
+	if !ok {
+		t.Fatalf("UI brief lacks the section:\n%s", ui)
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	var line string
+	for _, l := range strings.Split(section, "\n") {
+		if strings.HasPrefix(l, "- `internal/cli/unmapped.go`") {
+			line = l
+		}
+	}
+	if line == "" {
+		t.Fatalf("section has no line for the unmapped path:\n%s", section)
+	}
+	for _, want := range []string{"`internal/cli/unmapped.go`: none", "No fixture prints this file's output", "names the changed output lines that no render shows in its report", "writes no render for them"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("line lacks %q: %s", want, line)
+		}
+	}
+	// The mapped path beside it keeps its fixtures.
+	if mapped := "- `internal/cli/status_summary.go`: " + strings.Join(cliFixturesFor(cliRenderFixtureFiles, "internal/cli/status_summary.go"), ","); !strings.Contains(section, mapped) {
+		t.Errorf("section lacks %q:\n%s", mapped, section)
+	}
+	if !strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief lost the renders Done-when item")
+	}
+	if strings.Contains(reviewer, cliFixturesTitleForTest) {
+		t.Error("reviewer brief holds the section")
+	}
+}
+
+// diffU0Route routes the `git diff -U0` the brief reads for one path to stdout.
+func diffU0Route(W, path, stdout string) clitest.Route {
+	return clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "--no-renames", "--no-relative", "base", "--", path}, Stdout: stdout}
+}
+
+// cliDiffHarness is a UI harness whose Files section is files and whose routed
+// name-only diff lists changed. extra adds routes (the -U0 diffs). The
+// implementer writes render_test.go, and each file of writes, into the worktree.
+func cliDiffHarness(t *testing.T, files string, changed []string, writes map[string]string, extra func(W string) []clitest.Route) *harness {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			routes := []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: uiSliceJSON(files)},
+				{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+				diffRoute(W, "base", changed...),
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
+			}
+			if extra != nil {
+				routes = append(routes, extra(W)...)
+			}
+			return routes
+		}
+	})
+	h.cfg.Lineup[RoleUI] = []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role != RoleImplementer {
+			return Result{}, nil
+		}
+		files := map[string]string{"internal/cli/render_test.go": "func TestRenderCLIViews("}
+		for path, text := range writes {
+			files[path] = text
+		}
+		for path, text := range files {
+			abs := filepath.Join(h.W, filepath.FromSlash(path))
+			if err := os.MkdirAll(filepath.Dir(abs), 0755); err != nil {
+				return Result{}, err
+			}
+			if err := os.WriteFile(abs, []byte(text), 0644); err != nil {
+				return Result{}, err
+			}
+		}
+		return Result{}, nil
+	}
+	return h
+}
+
+// cliFixturesSectionOf returns the body of the CLI fixtures section of a UI
+// brief, or fails the test.
+func cliFixturesSectionOf(t *testing.T, ui string) string {
+	t.Helper()
+	_, section, ok := strings.Cut(ui, "\n## "+cliFixturesTitleForTest+"\n")
+	if !ok {
+		t.Fatalf("UI brief lacks the section:\n%s", ui)
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	return section
+}
+
+func TestUIPassBriefFlagsAddedOutputNoFixtureShows(t *testing.T) {
+	h := cliDiffHarness(t, "- `internal/cli/cli.go`", []string{"internal/cli/cli.go"}, nil, func(W string) []clitest.Route {
+		return []clitest.Route{diffU0Route(W, "internal/cli/cli.go", s734Diff)}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, reviewer := cliFixtureBriefs(t, h)
+	section := cliFixturesSectionOf(t, ui)
+	line := pathLine(section, "internal/cli/cli.go")
+	if !strings.HasPrefix(line, "- `internal/cli/cli.go`: none") {
+		t.Fatalf("the cli.go line does not start with none: %q\n%s", line, section)
+	}
+	if want := `"ork: waiting for the daemon to restart"`; !strings.Contains(line, want) {
+		t.Errorf("line lacks %s: %s", want, line)
+	}
+	if strings.Contains(reviewer, cliFixturesTitleForTest) || strings.Contains(reviewer, "ork: waiting for the daemon to restart") {
+		t.Errorf("reviewer brief holds the section:\n%s", reviewer)
+	}
+}
+
+func TestUIPassBriefNamesTheSlicesNewFixtures(t *testing.T) {
+	added := "@@ -40,0 +41 @@\n+\t\t{name: \"daemon-restart\", text: renderDaemonRestart},\n"
+	h := cliDiffHarness(t, "- `internal/cli/cli.go`", []string{"internal/cli/cli.go", "internal/cli/render_test.go"}, nil, func(W string) []clitest.Route {
+		return []clitest.Route{
+			diffU0Route(W, "internal/cli/cli.go", s734Diff),
+			diffU0Route(W, "internal/cli/render_test.go", added),
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, reviewer := cliFixtureBriefs(t, h)
+	section := cliFixturesSectionOf(t, ui)
+	for _, want := range []string{"daemon-restart", "-render-fixture daemon-restart"} {
+		if !strings.Contains(section, want) {
+			t.Errorf("section lacks %q:\n%s", want, section)
+		}
+	}
+	if line := pathLine(section, "internal/cli/cli.go"); strings.Contains(line, "none") {
+		t.Errorf("a path of a slice with a new fixture is flagged none: %s", line)
+	}
+	if strings.Contains(reviewer, "daemon-restart") {
+		t.Errorf("reviewer brief names the fixture:\n%s", reviewer)
+	}
+}
+
+func TestUIPassBriefCountsEveryFragmentOfANewCLIFile(t *testing.T) {
+	// A new file is untracked, so its diff is empty: the brief reads the file.
+	src := "package cli\n\nfunc newcmd() {\n\tfmt.Fprintln(os.Stderr, \"ork: a brand new command prints this\")\n\treturn fmt.Errorf(\"the new command failed on %s\", name)\n}\n"
+	h := cliDiffHarness(t, "- `internal/cli/newcmd.go`", []string{"internal/cli/newcmd.go"}, map[string]string{"internal/cli/newcmd.go": src}, func(W string) []clitest.Route {
+		return []clitest.Route{diffU0Route(W, "internal/cli/newcmd.go", "")}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	line := pathLine(cliFixturesSectionOf(t, ui), "internal/cli/newcmd.go")
+	if !strings.HasPrefix(line, "- `internal/cli/newcmd.go`: none") {
+		t.Fatalf("the new file is not flagged none: %q", line)
+	}
+	for _, want := range []string{`"ork: a brand new command prints this"`, `"the new command failed on"`} {
+		if !strings.Contains(line, want) {
+			t.Errorf("line lacks %s: %s", want, line)
+		}
+	}
+}
+
+func TestUIPassBriefKeepsFixtureLinesWhenTheDiffCannotBeRead(t *testing.T) {
+	// No `git diff -U0` route: the call fails.
+	h := cliDiffHarness(t, "- `internal/cli/cli.go`\n- `internal/cli/wait.go`", []string{"internal/cli/cli.go", "internal/cli/wait.go"}, nil, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	got := strings.TrimSpace(cliFixturesSectionOf(t, ui))
+	want := strings.TrimSpace(cliFixturesSection([]string{"internal/cli/cli.go", "internal/cli/wait.go"}, cliChange{}, cliRenderFixtureFiles).Body)
+	if got != want {
+		t.Errorf("the section changed when the diff could not be read:\n got: %s\nwant: %s", got, want)
+	}
+	if strings.Contains(got, ": none") {
+		t.Errorf("section flags a path:\n%s", got)
+	}
+}
+
+// A fixture the slice maps in the worktree's clifixtures.go is named for its
+// file, though ork's own table does not list it (S1047).
+func TestUIPassBriefMapsFilesFromTheWorktreeTable(t *testing.T) {
+	table := "package engine\n\nvar cliRenderFixtureFiles = []CLIFixtureSource{\n\t{\"only-here\", []string{\"internal/cli/newcmd.go\"}},\n}\n"
+	h := cliDiffHarness(t, "- `internal/cli/newcmd.go`", []string{"internal/cli/newcmd.go", "internal/engine/clifixtures.go"}, map[string]string{"internal/engine/clifixtures.go": table}, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	if got, want := pathLine(cliFixturesSectionOf(t, ui), "internal/cli/newcmd.go"), "- `internal/cli/newcmd.go`: only-here"; got != want {
+		t.Errorf("the line for newcmd.go is %q, want %q", got, want)
+	}
+}
+
+func TestUIPassBriefHasNoCLIFixtureSectionWithoutCLIPaths(t *testing.T) {
+	h := cliFixtureHarness(t, "- `internal/tui/model.go`\n- `internal/cli/x_test.go`\n- `internal/cli/testdata/golden/status.txt`\n- `docs/design.md`", true)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	if strings.Contains(ui, cliFixturesTitleForTest) {
+		t.Errorf("UI brief holds the section:\n%s", ui)
+	}
+	if !strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief lost the renders Done-when item")
+	}
+}
+
+func TestUIPassBriefHasNoCLIFixtureSectionWithoutRenderTest(t *testing.T) {
+	h := cliFixtureHarness(t, "- `internal/cli/status_summary.go`\n- `internal/cli/unmapped.go`", false)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	if strings.Contains(ui, cliFixturesTitleForTest) {
+		t.Errorf("UI brief holds the section:\n%s", ui)
+	}
+	if !strings.Contains(ui, "\n## Renders\n") {
+		t.Errorf("UI brief lost the fallback Renders section:\n%s", ui)
+	}
+}
+
+// The section does not depend on the diff: a diff that lists only CLI output
+// gets it beside the identical-sizes section.
+func TestUIPassBriefNamesCLIFixturesBesideTheIdenticalSizesSection(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/cli/status_summary.go`", "internal/cli/status_summary.go")
+	base := h.runner.script
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer {
+			dir := filepath.Join(h.W, "internal", "cli")
+			if err := os.MkdirAll(dir, 0755); err != nil {
+				return Result{}, err
+			}
+			if err := os.WriteFile(filepath.Join(dir, "render_test.go"), []byte("func TestRenderCLIViews("), 0644); err != nil {
+				return Result{}, err
+			}
+		}
+		if base != nil {
+			return base(req, n)
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	for _, want := range []string{"\n## Renders are identical at every size\n", "\n## " + cliFixturesTitleForTest + "\n"} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("UI brief lacks %q", want)
+		}
+	}
+}
+
+func TestIdenticalSizesSectionKeepsRenderCommandNames(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/cli/status_summary.go`", "internal/cli/status_summary.go")
+	base := h.runner.script
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer {
+			dir := filepath.Join(h.W, "internal", "cli")
+			if err := os.MkdirAll(dir, 0755); err != nil {
+				return Result{}, err
+			}
+			if err := os.WriteFile(filepath.Join(dir, "render_test.go"), []byte("func TestRenderCLIViews("), 0644); err != nil {
+				return Result{}, err
+			}
+		}
+		if base != nil {
+			return base(req, n)
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	_, section, found := strings.Cut(ui, "\n## Renders are identical at every size\n")
+	if !found {
+		t.Fatal("UI brief lacks identical-sizes section")
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	for _, want := range []string{
+		"The CLI render command writes one `NAME.txt` per fixture; keep those names and write no size variants of them.",
+		"Write `VIEW-80x24.txt` only for a changed view that no fixture prints, and no `VIEW-120x40.txt` or `VIEW-ascii.txt`.",
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("identical-sizes section lacks %q", want)
+		}
+	}
+	if strings.Contains(section, "Write one file per view, `VIEW-80x24.txt`") {
+		t.Error("identical-sizes section keeps unconditional per-view naming")
 	}
 }
 

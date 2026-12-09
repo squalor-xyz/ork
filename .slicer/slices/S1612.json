@@ -1,0 +1,39 @@
+{
+  "id": "S1612",
+  "title": "Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261208-151735-41a25eb0 for S1589 (discovered from S1589):\n\nShow `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane\nCONFIRMED. The help says `ork projects show` prints \"every setting of a project\", including the global settings. Its `ork (global)` block has no `dashboard_artifact` row (`projects-show.txt:38-42`, `internal/cli/daemoncmds.go:512-516`).\nThe TUI pane has no `report_artifact` row after `help_command` (`internal/tui/settings.go:508`) and no `dashboard_artifact` row in its global block (`internal/tui/settings.go:544-548`).\nThe S1589 spec asks for neither. Add the rows and update the block list at `docs/tui.md:2582`.\nImportance: 1\nUrgency: 1\nEffort: 1\n\nAlso reported by the reviewer in round 1."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

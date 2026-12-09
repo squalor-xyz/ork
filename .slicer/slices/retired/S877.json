@@ -1,0 +1,39 @@
+{
+  "id": "S877",
+  "title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261202-180041-b661b44e, project ork, item S783:\n\nflag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file\n\nEvidence: S783 Files cites docs/design.md:3542-3548 while the only hunk in docs/design.md is at 3554-3569"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

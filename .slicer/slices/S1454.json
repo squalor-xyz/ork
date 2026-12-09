@@ -1,0 +1,39 @@
+{
+  "id": "S1454",
+  "title": "when the brief points to Earlier reports but has none to include, say so in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261206-153644-4104677d, project ork, item S1284:\n\nwhen the brief points to Earlier reports but has none to include, say so in the brief\n\nEvidence: the Review section says \"The implementer's report is under Earlier reports\", and the brief has no such section"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

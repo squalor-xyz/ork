@@ -1,0 +1,39 @@
+{
+  "id": "S1548",
+  "title": "Thin out the bar totals of the static Trends charts on a phone",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 2 of ork run ork-20261207-191702-a540c5c9 for S1500 (discovered from S1500):\n\nThin out the bar totals of the static Trends charts on a phone\nThe script's labels are fixed, but the Go charts still write a total over every bar (`internal/relayreport/svgbars.go:91`). By arithmetic, three-digit totals at 22 units can run into each other past about 18 days. This is what remains of my round 1 `[later]` finding on chart labels.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "Owner decisions (2026-12-08):\nS1548 has no spec and its overlap case cannot occur today; close it or still thin the totals? -> close: drop S1548 with no code change, since each Go day chart draws 14 days and three-digit totals fit."
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

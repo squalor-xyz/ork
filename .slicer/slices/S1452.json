@@ -1,0 +1,39 @@
+{
+  "id": "S1452",
+  "title": "before starting a reviewer, stop the round when the slice branch has no commits, no worktree changes and no untracked files against its base",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** a round that changed product files but not the ones the slice lists (the Files scope warning stays advisory, adj 119); the duplicates S1422, S1429, S1448, S1450, S1451, S1465, S1467, S1468, S1558 and S1560 (retire them once this lands).",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-153644-4104677d, project ork, item S1284:\n\nbefore starting a reviewer, stop the round when the slice branch has no commits, no worktree changes and no untracked files against its base\n\nEvidence: S1284 run ork-20261206-153644-4104677d reached reviewer-2 with \"ork api changed\" printing \"no changes\" and a green round check"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/states.go` (`checks`; new `emptyRound`)\n- `internal/engine/brief.go` (`branchPaths`, read only: the helper this slice calls)\n- `internal/engine/emptyround_test.go` (new: `TestEmptyRoundSkipsChecksAndReview`, `TestEmptyRoundTwiceAsksTheOwner`, `TestTrackingOnlyRoundIsEmpty`, `TestEmptyRoundGitErrorKeepsTheChecks`)\n- `internal/engine/specedits_test.go` (`specEditsHarnessTar`: its `diffRouteExact(W, \"base\")` lists no path, so give it one product path if a test there expects a reviewer or architect round)\n- `docs/design.md` (the paragraph that says \"S655: the tree changed but the whole log is byte-identical\")\n- `landed-changed/S1452.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `internal/engine/emptyround_test.go` (new), each built on `newHarness` with `routesFor` adding `git -C W merge-base main HEAD` (stdout `base`), a `diffRouteExact(W, \"base\", ...)` route and `git -C W ls-files --others --exclude-standard -z --full-name`:\n  - `TestEmptyRoundSkipsChecksAndReview`: the implementer round leaves a branch diff of only `.slicer/index.json` and `landed-changed/S04.md`, and no untracked file. The run does not call the check function (`h.checks` records no call for that round), starts no reviewer round, and its next implementer round has a feedback section whose log (`checks-1.log` in the run dir) says the round changed no file outside `.slicer/`, `decisions/` and `landed-changed/`. The run record holds a `CheckRecord` for round 1 with `OK` false and `Log` `checks-1.log`.\n  - `TestEmptyRoundTwiceAsksTheOwner`: two implementer rounds in a row leave the same empty diff and the same tree fingerprint; after the second the run pauses with `PendingRounds` and a reason that holds \"no change in the worktree\" (the existing `noProgress` path), with no reviewer started.\n  - `TestTrackingOnlyRoundIsEmpty`: a table test on the new pure helper `emptyRound(paths []string) bool`: nil, `.slicer/x.json`, `decisions/0001-x.md` and `landed-changed/S04.md` alone are empty; any of them with `internal/x.go` or `docs/guide.md` is not.\n  - `TestEmptyRoundGitErrorKeepsTheChecks`: with no route for `merge-base main HEAD` (the git read fails), the round check runs as today and the reviewer starts."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests and watch them fail.\n\n2. `internal/engine/states.go`: add `emptyRound(paths []string) bool`, true when no path is outside `.slicer/`, `decisions/` and `landed-changed/` (the tracking paths a run writes on its own; the same prefixes `engineOnlyDiff` and `landmerge.go` treat as tracking).\n\n3. `internal/engine/states.go`, `checks`: before the round check runs, read `e.branchPaths(ctx, rec)` (committed, uncommitted and untracked changes against the merge base). When the read succeeds and `emptyRound` is true:\n   - write `checks-N.log` (N the round) in the run directory with one line: `ork: the implementer round changed no file outside .slicer/, decisions/ and landed-changed/ against the base; no check, review or gate ran. Make the slice's changes.`;\n   - append a `CheckRecord{Round, Command: \"ork: empty round\", OK: false, Log, LogSHA256}` as `runChecks` does, so `sameCheckLog` and `noProgress` read it;\n   - return `e.bumpRound(ctx, runrec.Feedback{Kind: \"checks\", File: log}, that line)`.\n   A git read error keeps today's path: the round check runs. The reviewer, UI pass, architect and gate never start on an empty branch.\n\n4. A second empty round in a row has the same tree fingerprint and the same log hash, so `bumpRound` pauses the run for the owner through `noProgress`, with no new code. The round limit still applies.\n\n5. `docs/design.md`: in the paragraph that starts with the S655 rule (\"the tree changed but the whole log is byte-identical\"), extend it (change its lines, do not insert a bare line) with: *proposed (S1452):* before the round check, ork reads the branch's changes against the merge base; when no file outside `.slicer/`, `decisions/` and `landed-changed/` changed, no check, reviewer or gate runs, and the implementer gets the round back with a one-line log; two such rounds in a row pause for the owner as a round with no progress does.\n\n6. Changelog: `slicer changelog add S1452 --text 'An implementer round that leaves no change outside tracking files goes back to the implementer without a check, review or gate.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- An implementer round whose branch has no change outside `.slicer/`, `decisions/` and `landed-changed/` against the merge base starts no reviewer, UI pass, architect or gate, and does not run the round check; the next implementer round gets a one-line feedback log that says so.\n- Two such rounds in a row pause the run for the owner with the existing no-progress reason.\n- A round with any product, test or docs change runs the round check and review as before; a git read error also keeps the old path.\n\nCommands:\n- `go test -count=1 -run 'TestEmptyRound|TestTrackingOnlyRoundIsEmpty' ./internal/engine` exits 0.\n- `go test -count=1 ./internal/engine ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

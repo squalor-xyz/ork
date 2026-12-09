@@ -1,0 +1,39 @@
+{
+  "id": "S1166",
+  "title": "When a slice says Port X.py, add the Python reference path to the role sandbox allowlist or list it in the brief as a read-only reference",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-191718-673ff742, project slicer-go, item S13:\n\nWhen a slice says Port X.py, add the Python reference path to the role sandbox allowlist or list it in the brief as a read-only reference\n\nEvidence: PreToolUse:Read hook error: path \"/home/jon/code/squalor-xyz/slicer/src/slicer/graph.py\" is outside worktree ... and its permitted directories"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1606",
+  "title": "Add a CLI render fixture for ork handoff resume and save",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261208-141700-9955286a for S1585 (discovered from S1585):\n\nAdd a CLI render fixture for ork handoff resume and save\nNo fixture in `TestRenderCLIViews` prints `internal/cli/handoff.go`, so the approval card cannot show the resume page. A fixture with a running run, a paused run with a real question block, an unlanded run and a failed read would show the long lines.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

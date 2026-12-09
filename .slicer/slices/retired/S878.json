@@ -1,0 +1,39 @@
+{
+  "id": "S878",
+  "title": "Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S814, project ork, item S814:\n\nDo not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough.\n\nEvidence: S814 Cited decisions listed citeddecisions_test.go and r.role as not found. Both are code references in Implement. citedHarness is in internal/engine/citeddecisions_test.go and r.role is used in internal/engine/round.go."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

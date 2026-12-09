@@ -1,0 +1,39 @@
+{
+  "id": "S1096",
+  "title": "attribute a Seq route only when the test installs that tool and those args",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1078, project ork, item S1078:\n\nattribute a Seq route only when the test installs that tool and those args\n\nEvidence: S1078 lists approval_test.go:539, approval_test.go:589, approval_test.go:618 and newslice_test.go:108 as Seq for slicer changelog add, but those routes are slicer show (approval_test.go:539-540, 589-590, 618-619) and slicer add/promote (newslice_test.go:108). The slice does not add an engine call to changelog add."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

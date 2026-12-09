@@ -1,0 +1,39 @@
+{
+  "id": "S1210",
+  "title": "Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** the rows (`dash_day`, `dash_landed_day`, from the first slice of this chain); the run detail and timeline; the 24-hour Landings by hour chart (S1100, unchanged but for the project filter); cost charts by vendor on the per-project report.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 946 part 3: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush. S1167 asked for all-time charts of landings and role steps per day; this slice covers that part (the model panel slice covers the table), so S1167 is retired.\n\nThe charts draw from `dash_day` (steps, failed, tokens, cost per day, project and vendor) and `dash_landed_day` (landings per day and project), filtered by the page-wide project filter. adj 947 draws them as inline SVG from hand-written JavaScript. Series colors are the page's teal and gold series (adj 945). With a live-data error the landings chart says \"Not known\" (adj 940, 942); the step, token and cost charts still show, since they come from the run records.\n\n*Proposed* (adj 946 decides the charts, hover and brush; chart forms and wording are this spec's proposal)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/dashboard.html` (the Trends section and its no-script table)\n- `internal/relayreport/dashboard.js` (the charts, hover readout and brush)\n- `internal/relayreport/dashboard.go` (`dashboardView`: the per-day no-script table)\n- `internal/relayreport/dashboard_test.go`\n- `internal/cli/render_test.go` (`TestRenderReportFixtures`: the section's strings)\n- `docs/dashboard.md` (Trends section)\n- `landed-changed/S1210.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/relayreport/dashboard_test.go`, from `dashboardHistoryFixture()`:\n- `TestDashboardPageTrends`: the page holds a section `id=\"trends\"`, \"Trends\", with five chart containers in this order, each an `<svg` with `role=\"img\"` and an `aria-label`: `id=\"trend-landed\"` (\"Landings per day, by project\"), `id=\"trend-steps\"` (\"Role steps per day, by vendor\"), `id=\"trend-failed\"` (\"Failed role steps per day\"), `id=\"trend-tokens\"` (\"Tokens per day\"), `id=\"trend-cost\"` (\"Cost per day, where reported\"); a readout line `id=\"trend-readout\"` with `aria-live=\"polite\"`; a brush strip `id=\"trend-brush\"`; and two `<input type=\"date\"` controls (`id=\"trend-from\"`, `id=\"trend-to\"`) with min and max set to the first and last day of the `dash_day` and `dash_landed_day` rows, plus a \"Whole history\" button.\n- `TestDashboardPageTrendsNoScript`: inside `<noscript>` the section holds a table of days (Day, Landed, Steps, Failed, Tokens, Cost) with one row per day of the rows, newest first: 2026-12-04 shows 2 landed, 5 steps, 1 failed, 1,600 tokens, \"$0.60\".\n- `TestDashboardPageTrendsLiveError`: with `LiveError` set the landings chart container holds \"Not known\" and the no-script Landed column says \"Not known\".\n- `TestDashboardPageTrendsEmpty`: with no records the section says \"No run history yet.\"\nFails now: there is no trends section."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests (Failing tests); see them fail.\n\n2. `internal/relayreport/dashboard.go`: `dashboardView` gains `Days []dashDayRow` (per day over all projects: landed, steps, failed, tokens, cost or \"not reported\", newest first) for the no-script table, and `FirstDay`, `LastDay` for the date inputs.\n\n3. `internal/relayreport/dashboard.html`: after Roles and models, a wide section `id=\"trends\"`, \"Trends\", with the five SVG containers, the readout, the brush strip, the date inputs and \"Whole history\", and the `<noscript>` day table. With `LiveError` set, the landings container holds \"Not known: the daemon status could not be read.\" as the Landings by hour chart does.\n\n4. `internal/relayreport/dashboard.js`:\n   - days run from the first to the last day in the rows, every day present (a day with no rows is zero);\n   - charts: landings as bars stacked by project; role steps as bars stacked by vendor; failed steps, tokens and cost as bars; one legend per stacked chart; series colors from `--p0`..`--p7` by name order; a y-axis with 0 and the peak labelled; day labels at the first day, the last day and the first of each week; cost charts only the reported cost and say \"cost where reported\";\n   - hover: each bar has an SVG `<title>` with its day and values; moving the pointer or the focus over a day (bars are focusable with `tabindex=\"0\"`) writes \"DAY: N landed (alpha 1, beta 1); N steps (claude 2, codex 2); N failed; N tokens; $N\" to `trend-readout` and marks that day on every chart;\n   - brush: dragging on `trend-brush` (a small chart of steps per day over the whole history) selects a day range; the five charts then show only that range; the date inputs show and set the same range; \"Whole history\" clears it; the range is `from` and `to` in the view state, so it survives a reload;\n   - the page-wide project filter applies to every chart.\n\n5. `internal/cli/render_test.go`: `requireRender` the dashboard fixtures for \"Trends\" and the five chart ids.\n\n6. Docs: `docs/dashboard.md` gains \"Trends\": the charts, their sources, hover, brush, the no-script table and the live-error rule. The charts, the hover, the brush and the inline-SVG plain script follow decided adj 946 and adj 947, so that text carries no marker; only the chart forms and wording this spec proposes are marked *Proposed (S1210)*.\n\n7. Run the Check commands and the UI pass renders. `slicer changelog add S1210 --text 'The web dashboard has all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a range brush.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the page shows all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost (adj 946), drawn as inline SVG by the page's own script with no library (adj 947), in teal and gold series (adj 945).\n- Acceptance: hovering or focusing a day shows its values in a readout and on every chart; dragging the brush or setting the two dates narrows every chart to that range, and the range survives a reload; the project filter applies to every chart.\n- Acceptance: without JavaScript a per-day table shows the same numbers; with a live-data error the landings chart and column say Not known (adj 940, 942).\n- Acceptance: no test needs claude, codex, grok, slicer, adj or rg on PATH.\n\n- `go test -run TestDashboardPageTrends ./internal/relayreport`\n- `go test -run TestRenderReportFixtures ./internal/cli`\n- `go test ./internal/relayreport ./internal/cli ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] On the page from ork dashboard --html --out DIR with real history, hover a day on each chart and read its values in the readout; drag the brush over one week and see all five charts narrow to it; pick a project and see the charts change; click Whole history."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

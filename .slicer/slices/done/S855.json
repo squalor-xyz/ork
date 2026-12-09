@@ -1,0 +1,39 @@
+{
+  "id": "S855",
+  "title": "Cap thinking tokens for claude-local (follow-up to S841): claude-local --help documents no thinking-token variable (only --effort and --autocompact, adj 845), so find a supported way to bound thinking, such as --effort, and set it for local implementer runs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S841 found that `claude-local --help` documents no thinking-token variable. It lists only `--effort` and `--autocompact` (adj 845, `roles.local-thinking-cap-var`), so the 8192-token cap of adj 843 cannot be set. S855 replaces S853, which was retired as a duplicate. S855 states how thinking is bounded for a local implementer without a token variable.\n\nThe owner decided (adj 854, `roles.local-thinking-cap-effort`, option `lower-row`) that the bound is the effort the matrix row already carries. ork already passes a row's reasoning level as `--effort` (`internal/agent/claude/args.go:107`), and `claudeRunner` forwards `req.Effort` on every Claude Spec (`internal/daemon/runner.go:124`), including claude-local. Row r33 (the claude-local implementer, well specified, size S) has reasoning `medium` today. The slice lowers that row's reasoning with `slicer relay-roles set`. ork code is unchanged, and ork adds no effort override of its own. The slice records the decision in `docs/design.md` and adds tests that pin the existing path.\n\nNot verified: whether `--effort low` shortens thinking on the local qwen model. The slice does not measure it, and the design note says so."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/agent/claude/args_test.go`\n- `internal/daemon/runner_test.go`\n- `docs/design.md:3802-3812`\n- `landed-changed/S855.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "No test fails today, because the code already passes the effort. Both tests are pin tests: they pass on the current code and fail if someone drops or overrides the effort for claude-local.\n- TestArgsLocalImplementerPassesTheRowEffort (`internal/agent/claude`): a `Spec` with `Bin: \"claude-local\"`, `Model: \"qwen3.8-27b\"`, `Effort: \"low\"`, a system prompt file and an allowlist builds argv with `--model qwen3.8-27b --effort low` right after `--include-partial-messages` and before `--system-prompt-file`. The full argv is compared. A `Spec` with an empty `Effort` has no `--effort` in its argv.\n- TestClaudeRunnerForwardsEffortForClaudeLocal (`internal/daemon`): `claudeRunner.Run` with `Request{Vendor: \"claude-local\", Role: engine.RoleImplementer, Model: \"qwen3.8-27b\", Effort: \"low\"}` calls the round function with a Spec whose `Bin` is `claude-local`, `Model` is `qwen3.8-27b` and `Effort` is `low`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Lower r33's reasoning with `slicer relay-roles set r33 --reasoning low --root DIR` (adj 854, `lower-row`). `low` is the one level below the current `medium`. Update the row's note only if it needs to say why, with one line such as \"low reasoning bounds thinking (adj 854)\" passed as `--note`. Then run `slicer relay-roles show --root DIR` and confirm the r33 row reads `low`. Rows r35 and r36 (local reviewer rows) are not changed.\n2. In `internal/agent/claude/args_test.go`, add `TestArgsLocalImplementerPassesTheRowEffort`, next to `TestArgsLocalWriteRoleUsesOwnPromptAndSixTools`. It uses the same `localSystemPath` fixture and compares the whole argv with `reflect.DeepEqual`. A second case with an empty `Effort` checks that `--effort` is absent.\n3. In `internal/daemon/runner_test.go`, add `TestClaudeRunnerForwardsEffortForClaudeLocal` next to `TestClaudeRunnerForwardsRequestAndResult`. It uses the same `claudeRunner{round: ...}` stub and asserts `s.Bin`, `s.Model` and `s.Effort`.\n4. In `docs/design.md`, in the Claude adapter paragraph, right after the `localBashOutputCap` sentences (lines 3802-3812), add a *Proposed (S855)* note. It says:\n   - `claude-local --help` documents no thinking-token variable, only `--effort` and `--autocompact` (adj 845), so ork sets no thinking-token cap.\n   - Thinking for a claude-local implementer is bounded by the matrix row's reasoning, which ork passes as `--effort`.\n   - The owner lowers it with `slicer relay-roles set` (adj 854, `roles.local-thinking-cap-effort`).\n   - ork has no effort constant of its own for claude-local.\n   - Whether `--effort low` shortens thinking on the local model is *unverified*.\n5. Write the changelog entry: `slicer changelog add S855 --text '...'` into `landed-changed/S855.md`. It says that a claude-local implementer's thinking is bounded by its matrix row's effort, now `low` for r33, and that no thinking-token cap exists because the launcher documents no variable for it."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the r33 claude-local implementer row shows reasoning low, tests pin that claude-local runs receive --effort from the row, and docs/design.md states that thinking is bounded by that effort and that no thinking-token cap exists.\n\n- `go -C DIR test -run TestArgsLocalImplementerPassesTheRowEffort ./internal/agent/claude`\n- `go -C DIR test -run TestClaudeRunnerForwardsEffortForClaudeLocal ./internal/daemon`\n- `slicer relay-roles show --root DIR`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

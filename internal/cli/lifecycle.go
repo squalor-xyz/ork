@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -29,14 +30,15 @@ func daemonBuild(ctx context.Context, call func(context.Context, string, any, an
 	return info.BuildID, err
 }
 
-// CheckDaemonBuild warns about a stale daemon without reading any projects.
+// CheckDaemonBuild warns about a stale daemon. It may compare committed files
+// in registered repositories, but does not request daemon project status.
 // An older daemon that does not know daemon.info has an unknown build.
 func (a *App) CheckDaemonBuild(ctx context.Context, c *daemon.Client, stderr io.Writer) (string, error) {
 	build, err := daemonBuild(ctx, c.Call)
 	if err != nil {
 		return "", err
 	}
-	a.warnStale(&output{stderr: stderr}, build)
+	a.warnStale(ctx, &output{stderr: stderr}, build)
 	return build, nil
 }
 
@@ -47,18 +49,18 @@ func (a *App) buildID() string {
 	return a.BuildID
 }
 
-func (a *App) staleWarning(build string) string {
-	if !daemon.StaleBuild(a.BuildID, build) {
+func (a *App) staleWarning(ctx context.Context, build string) string {
+	if stale, _ := a.staleBuild(ctx, build); !stale {
 		return ""
 	}
 	if build == "" {
 		build = "unknown"
 	}
-	return fmt.Sprintf("stale daemon build %s differs from CLI build %s; run ork daemon restart", build, a.buildID())
+	return fmt.Sprintf("stale daemon build %s differs from CLI build %s; run `ork daemon restart`", build, a.buildID())
 }
 
-func (a *App) warnStale(o *output, build string) {
-	if warning := a.staleWarning(build); warning != "" {
+func (a *App) warnStale(ctx context.Context, o *output, build string) {
+	if warning := a.staleWarning(ctx, build); warning != "" {
 		fmt.Fprintf(o.stderr, "ork: warning: %s\n", warning)
 	}
 }
@@ -70,12 +72,19 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 		// ork daemon run is served by cmd/ork; its usage is still ork's own (S290).
 		return o.printHelp("daemon", "run")
 	}
-	if len(args) == 0 || (args[0] != "stop" && args[0] != "restart") {
-		return o.usage("daemon needs stop or restart [--force]")
+	if len(args) == 0 {
+		return o.usage("daemon needs status, stop, restart or run")
+	}
+	if args[0] == "status" {
+		return a.daemonStatus(ctx, o, args[1:])
+	}
+	if args[0] != "stop" && args[0] != "restart" {
+		return o.usage("unknown daemon command %q; use status, stop, restart or run", args[0])
 	}
 	sub := args[0]
 	fs := flag.NewFlagSet("daemon "+sub, flag.ContinueOnError)
 	force := fs.Bool("force", false, "cancel active work")
+	rebuild := fs.Bool("rebuild", false, "build the self-host project before restarting")
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	pos, err := parse(fs, args[1:])
 	if err != nil {
@@ -84,13 +93,37 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 	if len(pos) != 0 {
 		return o.usage("daemon %s takes no arguments", sub)
 	}
+	if *rebuild && sub != "restart" {
+		return o.usage("--rebuild needs daemon restart")
+	}
+	restartApp := *a
 	c, err := daemon.Dial(ctx, a.Socket)
+	if *rebuild && err != nil {
+		return o.fail(ExitFailure, codeDaemon, "daemon not restarted: rebuild needs the running daemon's self-host status: "+err.Error())
+	}
 	if err != nil {
 		// A missing socket or a dead daemon's leftover socket is already stopped.
 		if !errors.Is(err, os.ErrNotExist) && !errors.Is(err, syscall.ECONNREFUSED) {
 			return o.fail(ExitFailure, codeDaemon, err.Error())
 		}
 	} else {
+		defer c.Close()
+		if *rebuild {
+			var status daemon.StatusResult
+			if err := c.Call(ctx, daemon.MethodStatus, daemon.StatusParams{}, &status); err != nil {
+				return o.fail(ExitFailure, codeDaemon, "daemon not restarted: cannot check rebuild safety: "+err.Error())
+			}
+			if err := rebuildProject(ctx, status); err != nil {
+				return o.fail(ExitFailure, codeDaemon, err.Error())
+			}
+			if a.PrepareRestart != nil {
+				start, err := a.PrepareRestart(ctx)
+				if err != nil {
+					return o.fail(ExitFailure, codeDaemon, "daemon not restarted: "+err.Error())
+				}
+				restartApp.Start = start
+			}
+		}
 		// A failed build probe must not prevent an explicit shutdown request.
 		_, _ = a.CheckDaemonBuild(ctx, c, o.stderr)
 		var result daemon.StopResult
@@ -126,7 +159,7 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 		}
 	}
 	if sub == "restart" {
-		c, err := a.connect(ctx)
+		c, err := restartApp.connect(ctx)
 		if err != nil {
 			return o.fail(ExitFailure, codeDaemon, err.Error())
 		}
@@ -141,6 +174,42 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 	}
 	fmt.Fprintf(o.stdout, "daemon %s\n", state)
 	return ExitOK
+}
+
+// rebuildProject fails closed before sending daemon.stop. --force never
+// bypasses this check: a build can replace the executable a role is using.
+func rebuildProject(ctx context.Context, status daemon.StatusResult) error {
+	for _, p := range status.Projects {
+		for _, r := range p.ActiveRelays {
+			if r.Running > 0 {
+				return fmt.Errorf("daemon not restarted: run %s has a role running", r.ID)
+			}
+		}
+		for _, r := range p.EngineRuns {
+			switch r.State {
+			case runrec.StateCommitted, runrec.StateStopped, runrec.StatePaused, runrec.StateAwaitingApproval:
+			default:
+				return fmt.Errorf("daemon not restarted: run %s has a role running", r.ID)
+			}
+		}
+	}
+	if status.RolesRunning {
+		return fmt.Errorf("daemon not restarted: a role is running; wait for its run to become idle")
+	}
+	for _, p := range status.Projects {
+		if !p.SelfHost {
+			continue
+		}
+		if p.BuildCommand == "" {
+			return fmt.Errorf("daemon not restarted: no build_command; set it with `ork projects set %s --build CMD`", engine.ShellWord(p.Name))
+		}
+		// The build is the daemon's own code too (S431): one helper, one timeout.
+		if berr := daemon.RunBuild(ctx, p.Path, p.BuildCommand); berr != nil {
+			return fmt.Errorf("%s\ndaemon not restarted", berr)
+		}
+		return nil
+	}
+	return fmt.Errorf("daemon not restarted: registered project is not self-host")
 }
 
 // predatesStop is the guidance for a daemon that answers unknown_method to

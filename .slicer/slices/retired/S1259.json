@@ -1,0 +1,39 @@
+{
+  "id": "S1259",
+  "title": "when an owner decision asks for notes on other items, have ork check that they exist and list the missing ones in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #965 was decided to file it:\n\nProposal: when an owner decision asks for notes on other items, have ork check that they exist and list the missing ones in the brief\nRole: reviewer\nRun: ork-20261205-012856-b6c0b747\nProject: slicer-go\nItem: S18\nEvidence: the ops.later-slice-features decision needs notes on S28 and S29; neither has one, and the implementer was not allowed to add them"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

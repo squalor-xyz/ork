@@ -1,0 +1,39 @@
+{
+  "id": "S1566",
+  "title": "skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-230544-a8088585, project ork, item S1505:\n\nskip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form\n\nEvidence: the brief said not to mark text citing adj 1034 as proposed, and its Check line asks docs/dashboard.md to describe the rows and section as proposed with adj 1034"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

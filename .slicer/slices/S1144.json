@@ -1,0 +1,39 @@
+{
+  "id": "S1144",
+  "title": "do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1041, project ork, item S1041:\n\ndo not flag PinGitC unit-test worktree paths as brief-runnable absolute paths\n\nEvidence: S1041's failing tests pass /w and /work/tree into ReviewerGateReadOnlyAllowlist and matchingEntries, the same fixture as internal/engine/perm_test.go and internal/daemon/runner_test.go; checkCommandRunnable is not involved and PinGitC drops a non-absolute worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,40 @@
+[1mork[m                        │ Overview[2m │ [mQuestions[2m │ [m[1mWaves[m[2m │ [mRoadmap[2m │ [mDecisions
+[2m  Running                0 [m│[2m────────────────────────────────────────────────────────────────────────────────────────────[m
+[2m0[m Needs you              0 │[1mSuggested (slicer plan-parallel)[m
+[1;7m1>ork                      [m│[1m         Items                                                               Target   Shares[m
+[2m2[m other                    │[1m── Wave 2 ────────────────────────────────────────────────────────────────────────── 2 items[m
+                           │[1;7m  [ ] A  [m[1;7mAlpha                                                             [m[1;7m  [m[1;7m[2mv1.2 w2[m[m[1;7m[m[1;7m  [m[1;7m      [m
+                           │  [ ] B  Beta                                                                               
+                           │[1m── Wave 4 ─────────────────────────────────────────────────────────────────────────── 1 item[m
+                           │  [ ] C  Gamma                                                               [2mv1.3[m           
+                           │[1m── Unplaced ───────────────────────────────────────────────────────────────────────── 1 item[m
+                           │  [ ] D  Delta (no files listed)                                                            
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │
+                           │[2m────────────────────────────────────────────────────────────────────────────────────────────[m
+                           │ enter [2mitem[m; space [2mtick[m; L [2msaved[m; tab [2mviews[m; + [2madd project[m; - [2mremove project[m; q [2mquit[m; ? [2mhelp[m
+                           │ 2 projects | refreshed 16:42:00

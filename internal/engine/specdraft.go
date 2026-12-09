@@ -1,0 +1,816 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
+)
+
+// The spec draft (S179, scope.spec-drafting, roles.spec-draft-empty). A
+// read-only role proposes the text of one slice's spec sections in the project
+// checkout, under the read-only fingerprint of the spec check. ork writes
+// nothing: the daemon applies a section only after the owner approves it.
+
+// DraftSections are the spec sections a draft may propose, in slicer's order.
+// Not in this slice is a boundary, not a section, and the draft leaves it.
+var DraftSections = []string{"Why", "Files", "Failing tests", "Implement", "Check"}
+
+// unchangedWord is the body of a block for a section the role leaves as it is.
+const unchangedWord = "unchanged"
+
+// SpecDraftSection is the draft's block for one section: the whole new text
+// that replaces the section, or Unchanged when the role leaves it.
+type SpecDraftSection struct {
+	Name      string `json:"name"`
+	Text      string `json:"text,omitempty"`
+	Unchanged bool   `json:"unchanged,omitempty"`
+}
+
+// SpecDraft is a parsed draft report: one block for each section, in the order
+// of DraftSections, and the Owner needed text the role wrote (empty for none).
+type SpecDraft struct {
+	Sections    []SpecDraftSection
+	OwnerNeeded string
+}
+
+// SpecDraftProblem is a problem with a proposed section, which the owner sees
+// beside it. The daemon refuses to apply a section that has one.
+type SpecDraftProblem struct {
+	Section string `json:"section"`
+	Message string `json:"message"`
+}
+
+var sectionBlockHeading = regexp.MustCompile(`^## Section (.+?)\s*$`)
+
+// ParseSpecDraft reads a draft report: one `## Section NAME` block for each of
+// DraftSections, holding the section's new text or the word unchanged, and the
+// `## Owner needed` section. Every way the report breaks the shape is listed
+// in the *ShapeError: an unknown section name, a missing or a doubled block, an
+// empty block, and no Owner needed ending.
+func ParseSpecDraft(text string) (*SpecDraft, error) {
+	text, _ = splitToolFeedback("", text) // advisory, no part of a draft
+	var problems []string
+	type block struct {
+		name  string
+		lines []string
+	}
+	var blocks []*block
+	var cur *block
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSuffix(line, "\r")
+		if m := sectionBlockHeading.FindStringSubmatch(line); m != nil {
+			cur = nil
+			i := slices.IndexFunc(DraftSections, func(s string) bool { return strings.EqualFold(s, m[1]) })
+			switch {
+			case i < 0:
+				problems = append(problems, fmt.Sprintf("a block for %s, which is not one of %s", m[1], strings.Join(DraftSections, ", ")))
+			case slices.ContainsFunc(blocks, func(b *block) bool { return b.name == DraftSections[i] }):
+				problems = append(problems, fmt.Sprintf("two blocks for %s", DraftSections[i]))
+			default:
+				cur = &block{name: DraftSections[i]}
+				blocks = append(blocks, cur)
+			}
+			continue
+		}
+		if strings.HasPrefix(line, "## ") {
+			cur = nil
+			continue
+		}
+		if cur != nil {
+			cur.lines = append(cur.lines, line)
+		}
+	}
+	owner, hasOwner := section(text, ownerHeading)
+	if !hasOwner {
+		problems = append(problems, fmt.Sprintf("no %q section", ownerHeading))
+	}
+	out := &SpecDraft{OwnerNeeded: SpecOwnerText(owner)}
+	for _, name := range DraftSections {
+		i := slices.IndexFunc(blocks, func(b *block) bool { return b.name == name })
+		if i < 0 {
+			problems = append(problems, "no block for "+name)
+			continue
+		}
+		body := strings.TrimSpace(strings.Join(blocks[i].lines, "\n"))
+		switch {
+		case body == "":
+			problems = append(problems, name+": empty; write the new text, or "+unchangedWord)
+		case strings.EqualFold(strings.TrimRight(body, "."), unchangedWord):
+			out.Sections = append(out.Sections, SpecDraftSection{Name: name, Unchanged: true})
+		default:
+			out.Sections = append(out.Sections, SpecDraftSection{Name: name, Text: body})
+		}
+	}
+	if len(problems) > 0 {
+		return nil, &ShapeError{Problems: problems}
+	}
+	return out, nil
+}
+
+// filesLine is a Files list item that starts with a backticked path; the rest
+// of the line may hold a `(new)` mark or a note.
+var filesLine = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
+
+// CheckDraftFiles reports each path a proposed Files section names that is not
+// in the checkout at root. A line marked `(new)` names a file the slice
+// creates, so it is not checked, and a path that leaves the checkout is
+// refused. An unchanged section is the slice's own text and is not checked.
+func CheckDraftFiles(root string, secs []SpecDraftSection) []SpecDraftProblem {
+	var out []SpecDraftProblem
+	for _, s := range secs {
+		if s.Name != "Files" || s.Unchanged {
+			continue
+		}
+		for _, line := range strings.Split(s.Text, "\n") {
+			m := filesLine.FindStringSubmatch(line)
+			if m == nil {
+				continue
+			}
+			path := lineAnchor.ReplaceAllString(m[1], "")
+			if strings.Contains(m[2], "(new)") {
+				continue
+			}
+			clean := filepath.Clean(path)
+			if filepath.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
+				out = append(out, SpecDraftProblem{Section: s.Name, Message: fmt.Sprintf("`%s` is outside the checkout", path)})
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(root, clean)); err != nil {
+				out = append(out, SpecDraftProblem{Section: s.Name, Message: fmt.Sprintf("`%s` is not in the checkout; mark a new file `(new)`", path)})
+			}
+		}
+	}
+	return out
+}
+
+// NormalizeDraftCheck rewrites a changed Check section. An unchanged one is
+// left as it is. On every entry checkBodyCommands would read, a backtick span
+// whose first word is not runnable loses its backticks and keeps its words.
+// Spans in an Acceptance criteria block, a [HUMAN CHECK] line or an
+// [AFTER LAND] line stay. The section is then the prose lines in the drafter's
+// order, a blank line, the command entries in that order, a blank line, then
+// the [HUMAN CHECK] and [AFTER LAND] lines. A blank line separates only
+// non-empty groups. A command entry whose backtick spans equal an earlier
+// command entry's is dropped. No command is added, and a command that is kept
+// is not rewritten. Changed Files replace the current slice's Files list.
+func NormalizeDraftCheck(root string, secs []SpecDraftSection, raw []byte) {
+	files := sliceChecklistSections(string(raw))["Files"]
+	for _, s := range secs {
+		if s.Name == "Files" && !s.Unchanged {
+			files = s.Text
+		}
+	}
+	paths := checkFilesPaths(files)
+	for i := range secs {
+		if secs[i].Name != "Check" || secs[i].Unchanged {
+			continue
+		}
+		secs[i].Text = normalizeCheckBody(secs[i].Text, root, paths)
+	}
+}
+
+// normalizeCheckBody regroups one changed Check body.
+// TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries keeps its entry reading equal to checklistEntries (S846).
+func normalizeCheckBody(body, worktree string, paths map[string]bool) string {
+	lines := stripBulletlessBody(strings.Split(body, "\n"), worktree, paths)
+	var prose, commands, human []string
+	seen := map[string]bool{}
+	inAccept := false
+	for i := 0; i < len(lines); {
+		line := lines[i]
+		if strings.TrimSpace(line) == "" {
+			i++
+			continue
+		}
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "Acceptance criteria:" {
+			inAccept = true
+			prose = append(prose, line)
+			i++
+			continue
+		}
+		if inAccept && trimmed == "Commands:" {
+			inAccept = false
+			prose = append(prose, line)
+			i++
+			continue
+		}
+		bullet := strings.HasPrefix(line, "- ")
+		var text string
+		if bullet {
+			text, i = joinCheckBullet(lines, i)
+		} else {
+			text = line
+			i++
+		}
+		written := text
+		if bullet {
+			written = "- " + text
+		}
+		if inAccept {
+			prose = append(prose, written)
+			continue
+		}
+		if strings.Contains(text, "HUMAN CHECK") || strings.Contains(text, "[AFTER LAND]") {
+			human = append(human, written)
+			continue
+		}
+		if !bullet {
+			prose = append(prose, written)
+			continue
+		}
+		stripped := stripUnrunnableSpans(text, worktree, paths)
+		if !strings.Contains(stripped, "`") {
+			prose = append(prose, "- "+stripped)
+			continue
+		}
+		key := strings.Join(closedBacktickSpans(stripped), "\n")
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		commands = append(commands, "- "+stripped)
+	}
+	var groups []string
+	if len(prose) > 0 {
+		groups = append(groups, strings.Join(prose, "\n"))
+	}
+	if len(commands) > 0 {
+		groups = append(groups, strings.Join(commands, "\n"))
+	}
+	if len(human) > 0 {
+		groups = append(groups, strings.Join(human, "\n"))
+	}
+	return strings.Join(groups, "\n\n")
+}
+
+// stripBulletlessBody strips the unrunnable spans of a body that has no "- "
+// bullet outside an Acceptance criteria block. checklistEntries reads such a
+// body as one entry, so the spans of its lines outside that block are read
+// together, and a span can cross a line break. A body with a [HUMAN CHECK] or
+// [AFTER LAND] line is one skipped entry and comes back unchanged. The lines
+// keep their order and count.
+func stripBulletlessBody(lines []string, worktree string, paths map[string]bool) []string {
+	var at []int
+	inAccept := false
+	for i, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		switch {
+		case trimmed == "Acceptance criteria:":
+			inAccept = true
+		case inAccept && trimmed == "Commands:":
+			inAccept = false
+		case inAccept:
+		case strings.HasPrefix(line, "- "), strings.Contains(line, "HUMAN CHECK"), strings.Contains(line, "[AFTER LAND]"):
+			return lines
+		default:
+			at = append(at, i)
+		}
+	}
+	if len(at) == 0 {
+		return lines
+	}
+	entry := make([]string, len(at))
+	for k, i := range at {
+		entry[k] = lines[i]
+	}
+	stripped := strings.Split(stripUnrunnableSpans(strings.Join(entry, "\n"), worktree, paths), "\n")
+	out := append([]string(nil), lines...)
+	for k, i := range at {
+		out[i] = stripped[k]
+	}
+	return out
+}
+
+// joinCheckBullet returns the bullet at lines[i] with indented continuation
+// lines joined by a space, and the index of the next line. Blank lines before
+// an indented line are skipped, as checklistEntries skips them.
+func joinCheckBullet(lines []string, i int) (string, int) {
+	entry := strings.TrimPrefix(lines[i], "- ")
+	i++
+	for {
+		j := i
+		for j < len(lines) && strings.TrimSpace(lines[j]) == "" {
+			j++
+		}
+		if j >= len(lines) || !(strings.HasPrefix(lines[j], " ") || strings.HasPrefix(lines[j], "\t")) {
+			return entry, i
+		}
+		entry += " " + strings.TrimSpace(lines[j])
+		i = j + 1
+	}
+}
+
+// stripUnrunnableSpans drops the backticks around a span whose first word
+// checkWordRunnable rejects, and leaves every other byte as written.
+func stripUnrunnableSpans(entry, worktree string, paths map[string]bool) string {
+	parts := strings.Split(entry, "`")
+	var b strings.Builder
+	for i, part := range parts {
+		closed := i%2 == 1 && i < len(parts)-1
+		command := strings.TrimSpace(part)
+		if !closed || command == "" || checkWordRunnable(leadingCommandWord(command), worktree, paths) {
+			if closed {
+				b.WriteByte('`')
+				b.WriteString(part)
+				b.WriteByte('`')
+			} else {
+				b.WriteString(part)
+			}
+			continue
+		}
+		b.WriteString(part)
+	}
+	return b.String()
+}
+
+// closedBacktickSpans returns the text of each closed backtick span, in order.
+func closedBacktickSpans(entry string) []string {
+	parts := strings.Split(entry, "`")
+	var spans []string
+	for i := 1; i < len(parts)-1; i += 2 {
+		spans = append(spans, parts[i])
+	}
+	return spans
+}
+
+// CheckDraftCheck reports non-command entries in a changed Check section.
+// Changed Files replace the current slice's exemptions, including new paths.
+func CheckDraftCheck(root string, secs []SpecDraftSection, raw []byte) []SpecDraftProblem {
+	files := sliceChecklistSections(string(raw))["Files"]
+	for _, s := range secs {
+		if s.Name == "Files" && !s.Unchanged {
+			files = s.Text
+		}
+	}
+	var out []SpecDraftProblem
+	for _, s := range secs {
+		if s.Name == "Check" && !s.Unchanged {
+			for _, warning := range CheckBodyCommandWarnings(s.Text, files, root) {
+				out = append(out, SpecDraftProblem{Section: "Check", Message: warning})
+			}
+		}
+	}
+	return out
+}
+
+// draftListItem is a Markdown list item, at any depth.
+var draftListItem = regexp.MustCompile(`^\s*[-*+]\s`)
+
+// maxQuotedFilesItem is how many characters of a Files item a problem quotes.
+const maxQuotedFilesItem = 80
+
+// CheckDraftShape reports the shape the spec draft prompt asks for and the other
+// code checks do not read (S1588). It mirrors step 3 (each Files path is in
+// backticks at the start of its list item; CheckDraftFiles skips such an item)
+// and step 4 (Check opens with its acceptance line; each failing test has a
+// name, read here as a backticked span). An unchanged section is the slice's own
+// text and is not checked.
+func CheckDraftShape(secs []SpecDraftSection) []SpecDraftProblem {
+	var out []SpecDraftProblem
+	add := func(section, message string) {
+		out = append(out, SpecDraftProblem{Section: section, Message: message})
+	}
+	for _, s := range secs {
+		if s.Unchanged {
+			continue
+		}
+		switch s.Name {
+		case "Check":
+			first, _, _ := strings.Cut(strings.TrimSpace(s.Text), "\n")
+			// filesLine also reads a Check item that starts with a backtick span.
+			if filesLine.MatchString(first) || strings.Contains(first, "HUMAN CHECK") || strings.Contains(first, "[AFTER LAND]") {
+				add(s.Name, "Check opens with a command; open it with a plain acceptance line that says what the owner sees when the slice is done")
+			}
+		case "Files":
+			for _, line := range strings.Split(s.Text, "\n") {
+				if !draftListItem.MatchString(line) || filesLine.MatchString(line) {
+					continue
+				}
+				item := []rune(strings.TrimSpace(line))
+				if len(item) > maxQuotedFilesItem {
+					item = item[:maxQuotedFilesItem]
+				}
+				add(s.Name, "Files item has no backticked path at its start: "+string(item))
+			}
+		case "Failing tests":
+			if strings.TrimSpace(s.Text) != "" && len(closedBacktickSpans(s.Text)) == 0 {
+				add(s.Name, "Failing tests names no test in backticks")
+			}
+		}
+	}
+	return out
+}
+
+// currentDraftProblems runs the code checks of a draft on the slice's current
+// text, as it stands, so a draft can be compared with the spec it would replace
+// (S1588). An empty section adds nothing.
+func currentDraftProblems(root string, raw []byte) []SpecDraftProblem {
+	current := sliceChecklistSections(string(raw))
+	var secs []SpecDraftSection
+	for _, name := range DraftSections {
+		secs = append(secs, SpecDraftSection{Name: name, Text: current[name]})
+	}
+	problems := append(CheckDraftFiles(root, secs), CheckDraftCheck(root, secs, raw)...)
+	return append(problems, CheckDraftShape(secs)...)
+}
+
+// SpecDraftConfig describes one spec draft: one slice, drafted in one
+// read-only pass of the spec-check row's chain (owner decision 2026-11-16,
+// roles.spec-draft-row).
+type SpecDraftConfig struct {
+	Project registry.Project
+	Item    string
+	Lineup  []runrec.LineupEntry // the spec check row, then its fallbacks
+	Dir     string               // holds the role's temp directory and its report; the caller owns it
+	Answers []FiledAnswer        // the owner's answers to the questions of an earlier draft (S730)
+}
+
+// SpecDraftResult is the draft: the sections the role proposed, the problems
+// ork found in them, the Owner needed text, and the fingerprint of the spec
+// that the draft was made against.
+type SpecDraftResult struct {
+	Draft       *SpecDraft
+	Problems    []SpecDraftProblem
+	Fingerprint string
+	// Raw is `slicer show ID --json --lean` as the draft read it, so that the
+	// caller can show each section's current text.
+	Raw []byte
+	// CurrentProblems are what the code checks of the draft find in the current
+	// text (S1588). They are for comparison and never block an approval.
+	CurrentProblems []SpecDraftProblem
+}
+
+var errDraftTreeChanged = errors.New("spec-draft changed the tree, and it is a read-only role")
+
+// removeFailedDraftReports deletes the failed reports of the previous draft.
+func removeFailedDraftReports(dir string) {
+	old, _ := filepath.Glob(filepath.Join(dir, "spec-draft-failed-*.md"))
+	for _, path := range old {
+		os.Remove(path)
+	}
+}
+
+// keepFailedDraftReport preserves a shape failure and names its path. If the
+// write fails or err is not a shape error, it returns err unchanged.
+func keepFailedDraftReport(dir string, n int, text string, err error) error {
+	var shape *ShapeError
+	if !errors.As(err, &shape) {
+		return err
+	}
+	path := filepath.Join(dir, fmt.Sprintf("spec-draft-failed-%d.md", n))
+	if werr := os.WriteFile(path, []byte(text), 0o600); werr != nil {
+		return err
+	}
+	return &specShapeKept{Cause: shape, Path: path}
+}
+
+// specDraftFormat requires a complete replacement report: only the resumed
+// reply is parsed, so sections from the earlier report cannot be omitted.
+func specDraftFormat(item string) string {
+	return "Write the whole report for " + item + " again as your final message, as plain text with no code fence: " +
+		"one `## Section NAME` block for each of " + strings.Join(DraftSections, ", ") + ", in this order, holding the new text, or `unchanged`. " +
+		"Send every section again, even when the earlier report was right, because ork reads only the resumed reply. " +
+		"Then include `## Owner needed` with the owner questions in the same reply, or `none` when nothing is open.\n"
+}
+
+// specDraftDenialNudge keeps the draft's section format after denied commands;
+// the spec check's denial nudge has a different report form.
+func specDraftDenialNudge(denials []runrec.DeniedCommand, item string) string {
+	var b strings.Builder
+	b.WriteString("These commands were denied and did not run:\n\n")
+	const shown = 10
+	for i, d := range denials {
+		if i == shown {
+			fmt.Fprintf(&b, "- and %d more\n", len(denials)-shown)
+			break
+		}
+		b.WriteString("- " + d.Text() + "\n")
+	}
+	b.WriteString("\nYou may only read the tree. Use one command per call: no pipe, no `&&`, no `;`, no redirect, no subshell. " +
+		"Do not repeat a denied command; use the built-in read, search and list tools, or a plainer single command. " +
+		"Read what you still need, then give the whole report.\n\n")
+	b.WriteString(specDraftFormat(item))
+	return b.String()
+}
+
+// draftBriefSections is the draft's own part of the role's brief: the Spec
+// draft section and, after an owner's answers (S730, adj 759), an Owner answers
+// section that lists each one as "title -> Label: summary [KEY, adj N]." and
+// says the decisions are settled.
+func draftBriefSections(cfg SpecDraftConfig) []BriefSection {
+	sections := []BriefSection{{Title: "Spec draft", Body: "Draft the spec sections of " + cfg.Item + ". Report one `## Section NAME` block for each of " + strings.Join(DraftSections, ", ") + ", in this order. The slice may have no sections yet: draft them from its title. The project checkout is your working directory; you may not change it."}}
+	if len(cfg.Answers) == 0 {
+		return sections
+	}
+	var b strings.Builder
+	b.WriteString("The owner answered these questions of the earlier draft. The decisions are settled: write every section to follow them, do not ask them again, and list under Owner needed only the questions that are still open.\n")
+	for _, a := range cfg.Answers {
+		fmt.Fprintf(&b, "\n%s -> %s", a.Title, a.Answer)
+		switch {
+		case a.Key != "" && a.ID > 0:
+			fmt.Fprintf(&b, " [%s, adj %d]", a.Key, a.ID)
+		case a.Key != "":
+			fmt.Fprintf(&b, " [%s]", a.Key)
+		}
+		b.WriteString(".")
+	}
+	return append(sections, BriefSection{Title: "Owner answers", Body: b.String()})
+}
+
+// RunSpecDraft drafts the item's spec read-only. It runs the role once per
+// lineup entry until one finishes, as the spec check does. A change in the
+// checkout or in HEAD while the role ran fails the draft and keeps nothing. A
+// malformed report or a denied command resumes the role's own session once
+// with the error; a second one fails the draft.
+func RunSpecDraft(ctx context.Context, d Deps, cfg SpecDraftConfig) (*SpecDraftResult, error) {
+	if cfg.Item == "" {
+		return nil, errors.New("spec draft needs an item")
+	}
+	if len(cfg.Lineup) == 0 {
+		return nil, errors.New("the lineup has no spec-check row")
+	}
+	if d.Runner == nil {
+		return nil, errors.New("spec draft needs a runner")
+	}
+	perm, err := ResolvePermission(cfg.Project, RoleSpecDraft)
+	if err != nil {
+		return nil, err
+	}
+	implementerPerm, err := ResolvePermission(cfg.Project, RoleImplementer)
+	if err != nil {
+		return nil, err
+	}
+	root := cfg.Project.Path
+	head, err := specHeadAt(ctx, d, root)
+	if err != nil {
+		return nil, err
+	}
+	baseline, err := gitStatusAt(ctx, d, root)
+	if err != nil {
+		return nil, fmt.Errorf("read-only fingerprint: %w", err)
+	}
+	raw, err := d.Slicer.ShowRaw(ctx, root, cfg.Item)
+	if err != nil {
+		return nil, fmt.Errorf("slicer show %s: %w", cfg.Item, err)
+	}
+	fp, err := SpecFingerprint(raw)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", cfg.Item, err)
+	}
+	tempDir := filepath.Join(cfg.Dir, "tmp")
+	if err := os.MkdirAll(tempDir, 0o700); err != nil {
+		return nil, fmt.Errorf("temp directory: %w", err)
+	}
+	removeFailedDraftReports(cfg.Dir)
+	failed := 0
+	reportPath := filepath.Join(cfg.Dir, "spec-draft.md")
+	before, err := gitStatusAt(ctx, d, root)
+	if err != nil {
+		return nil, fmt.Errorf("read-only fingerprint: %w", err)
+	}
+	if before != baseline {
+		return nil, errSpecStatusChanged
+	}
+	exhausted := map[string]bool{}
+	resumed := false
+	var text string
+entries:
+	for i, entry := range cfg.Lineup {
+		if exhausted[entry.Vendor] {
+			continue
+		}
+		if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("old report: %w", err)
+		}
+		sections := draftBriefSections(cfg)
+		if s := vendorStepsSection(map[string][]string{cfg.Item: vendorCommandLines(ImplementBody(string(raw)))}); s != nil {
+			sections = append(sections, *s)
+		}
+		if cfg.Project.Adj {
+			w := runrec.Writer{Now: d.Now, Sleep: d.Sleep, Backoff: d.Backoff}
+			check := SkipCodeNames(root, func(key string) (string, *adjcli.Record, error) {
+				return d.Adj.CheckRecord(ctx, w, root, key)
+			})
+			show := func(id int) (*adjcli.Record, error) {
+				return d.Adj.Show(ctx, root, id)
+			}
+			if s := SpecCitedDecisions(raw, check, show); s != nil {
+				sections = append(sections, *s)
+			}
+		} else {
+			sections = append(sections, BriefSection{Title: "No decision log", Body: noAdjBody})
+		}
+		brief, err := BuildBrief(BriefInput{
+			Allow: implementerPerm.Allow,
+			Role:  RoleSpecDraft, Vendor: entry.Vendor, ReadOnly: true, SliceID: cfg.Item, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
+			SliceJSON: strings.TrimSpace(string(raw)), EnvLines: cfg.Project.EnvironmentLines,
+			Sections: sections,
+		})
+		if err != nil {
+			return nil, err
+		}
+		req := Request{
+			SpecProject: cfg.Project.Name, SpecItems: []string{cfg.Item}, ProjectRoot: root,
+			Role: RoleSpecDraft, Round: 1, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
+			Brief: brief, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
+			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly,
+		}
+		for {
+			res, runErr := d.runSpecRole(ctx, req)
+			class := res.Exit
+			if runErr != nil || class == "" {
+				class = ExitError
+			}
+			var problem error
+			var nudge string
+			switch {
+			case len(res.Denials) > 0:
+				problem = &specDenialError{text: denialTexts(res.Denials)}
+				nudge = specDraftDenialNudge(res.Denials, cfg.Item)
+			case class == ExitOK:
+				report := readSpecReport(reportPath, res.Report)
+				if _, perr := ParseSpecDraft(report); perr != nil {
+					problem = keepFailedDraftReport(cfg.Dir, failed+1, report, perr)
+					if _, ok := problem.(*specShapeKept); ok {
+						failed++
+					}
+					nudge = "ork checked your report and refused it: " + perr.Error() + "\n\n" + specDraftFormat(cfg.Item) +
+						"You may only read the tree. Do not start the draft over; fix the report from what you already read.\n"
+				}
+			}
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			after, statusErr := gitStatusAt(ctx, d, root)
+			if statusErr != nil {
+				return nil, fmt.Errorf("read-only fingerprint: %w", statusErr)
+			}
+			afterHead, err := specHeadAt(ctx, d, root)
+			if err != nil {
+				return nil, err
+			}
+			resumable := class == ExitOK || class == ExitError
+			if problem != nil && resumable && !resumed && res.Session != "" && afterHead == head && after == before {
+				resumed = true
+				if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+					return nil, fmt.Errorf("old report: %w", err)
+				}
+				req.Resume, req.Brief = res.Session, nudge
+				continue
+			}
+			if afterHead != head {
+				return nil, errSpecMainMoved
+			}
+			if after != before {
+				return nil, treeChangedError(errDraftTreeChanged, before, after)
+			}
+			if problem != nil {
+				return nil, problem
+			}
+			if class == ExitOK {
+				text = readSpecReport(reportPath, res.Report)
+				break entries
+			}
+			if class == ExitOutOfCredits {
+				exhausted[entry.Vendor] = true
+			}
+			next := i + 1
+			for next < len(cfg.Lineup) && exhausted[cfg.Lineup[next].Vendor] {
+				next++
+			}
+			if fallbackExit(class) && next < len(cfg.Lineup) {
+				continue entries
+			}
+			msg := fmt.Sprintf("spec-draft (%s %s %s) exited %s", entry.Vendor, entry.Model, entry.Effort, class)
+			return nil, errors.New(withExitCause(msg, class, res.Reason, runErr))
+		}
+	}
+	draft, err := ParseSpecDraft(text)
+	if err != nil {
+		return nil, err
+	}
+	removeFailedDraftReports(cfg.Dir)
+	if err := os.WriteFile(reportPath, []byte(text), 0o600); err != nil {
+		return nil, fmt.Errorf("save spec draft: %w", err)
+	}
+	// The saved report keeps the role's own text; only the text ork shows is
+	// checked against adj (S720, adj 748, adj 749).
+	draft.OwnerNeeded = checkDraftKeys(ctx, d, cfg.Project, draft.OwnerNeeded)
+	// Normalize before the Check problems, so the text the owner sees is the
+	// text CheckDraftCheck judges (adj 833, adj 841).
+	NormalizeDraftCheck(root, draft.Sections, raw)
+	problems := append(CheckDraftFiles(root, draft.Sections), CheckDraftCheck(root, draft.Sections, raw)...)
+	problems = append(problems, CheckDraftShape(draft.Sections)...)
+	problems = append(problems, implementDraftProblems(ctx, d, cfg.Project, draft.Sections)...)
+	return &SpecDraftResult{Draft: draft, Problems: problems, Fingerprint: fp, Raw: raw, CurrentProblems: currentDraftProblems(root, raw)}, nil
+}
+
+// implementDraftProblems flags a changed Implement section that says to keep a
+// change proposed until an adj key that adj already reports decided (S735).
+// An unchanged Implement section is the slice's own text and is not checked.
+// A project without adj, and an adj check that cannot be read, add nothing.
+func implementDraftProblems(ctx context.Context, d Deps, project registry.Project, secs []SpecDraftSection) []SpecDraftProblem {
+	if !project.Adj {
+		return nil
+	}
+	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	var out []SpecDraftProblem
+	for _, s := range secs {
+		if s.Name != "Implement" || s.Unchanged {
+			continue
+		}
+		for _, finding := range ProposedUntilDecidedFindings(s.Text, func(key string) (string, int, error) {
+			return d.Adj.Check(ctx, w, project.Path, key)
+		}) {
+			out = append(out, SpecDraftProblem{Section: "Implement", Message: finding})
+		}
+	}
+	return out
+}
+
+// lastDraftKeyTry is the highest suffix checkDraftKeys tries for a free key.
+const lastDraftKeyTry = 9
+
+// draftKeyLookup is one `adj check` answer, kept for a key that repeats.
+type draftKeyLookup struct {
+	state  string
+	record *adjcli.Record
+	err    error
+}
+
+// checkDraftKeys looks up each Decision key the draft's Owner needed text
+// proposes (S720, adj 748, adj 749, *proposed*). A key adj holds in any state is
+// replaced by the first free KEY-2 to KEY-9, and a line after it names the
+// taken key, its state and record. A key adj does not know stays as written,
+// and so does every key when adj cannot be read; the lookup never fails the
+// draft. A project without adj gets its text back unchanged.
+func checkDraftKeys(ctx context.Context, d Deps, project registry.Project, ownerNeeded string) string {
+	if !project.Adj || ownerNeeded == "" {
+		return ownerNeeded
+	}
+	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	seen := map[string]draftKeyLookup{}
+	lookup := func(key string) draftKeyLookup {
+		if l, ok := seen[key]; ok {
+			return l
+		}
+		state, record, err := d.Adj.CheckRecord(ctx, w, project.Path, key)
+		seen[key] = draftKeyLookup{state, record, err}
+		return seen[key]
+	}
+	var out []string
+	for _, line := range strings.Split(ownerNeeded, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if !strings.HasPrefix(trimmed, "Decision key:") {
+			out = append(out, line)
+			continue
+		}
+		key := strings.TrimSpace(strings.TrimPrefix(trimmed, "Decision key:"))
+		if !decisionKey.MatchString(key) {
+			out = append(out, line)
+			continue
+		}
+		l := lookup(key)
+		if l.err != nil {
+			out = append(out, line, "adj check "+key+" could not be read")
+			continue
+		}
+		if l.record == nil || l.state == "not found" {
+			out = append(out, line)
+			continue
+		}
+		taken := fmt.Sprintf("adj check %s: %s as adj %d", key, l.state, l.record.ID)
+		free, readErr := "", ""
+		for n := 2; n <= lastDraftKeyTry && free == "" && readErr == ""; n++ {
+			cand := fmt.Sprintf("%s-%d", key, n)
+			c := lookup(cand)
+			switch {
+			case c.err != nil:
+				readErr = cand
+			case c.record == nil || c.state == "not found":
+				free = cand
+			}
+		}
+		switch {
+		case free != "":
+			out = append(out, line[:strings.Index(line, "Decision key:")]+"Decision key: "+free, taken+"; proposed key "+free+".")
+		case readErr != "":
+			out = append(out, line, taken+"; adj check "+readErr+" could not be read, so no free key is proposed.")
+		default:
+			out = append(out, line, fmt.Sprintf("%s; no free key was found from %s-2 to %s-%d.", taken, key, key, lastDraftKeyTry))
+		}
+	}
+	return strings.Join(out, "\n")
+}

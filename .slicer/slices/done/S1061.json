@@ -1,0 +1,39 @@
+{
+  "id": "S1061",
+  "title": "do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Tool feedback from the spec check of S1043: S1043's Failing tests add fake `adj show` routes for id 46 and id 47 and a diff line written as `+*proposed* (adj 46)`, all inside backticks. The Cited decisions section listed the real records adj 46 (`run.budgets`) and adj 47 (`testing.strategy`), which the slice does not cite; the test harness fakes those ids and never reads the real store.\n\nDecided: adj 989 (`spec.cited-fixture-ids` = `backticked-ids`, Jon Robbins, 2026-12-06): an `adj N` id that appears only inside backticked spans of the slice is skipped in Cited decisions; keys keep today's rule.\n\nMechanism (code): both Cited decisions builders read record numbers with `decisionIDs` (`internal/engine/citekeys.go`) over the whole slice text: the worktree role section (`internal/engine/citeddecisions.go`, `citedDecisionsSection`) and the spec draft and spec check section (`resolveSpecCites`, through `specCitationText`). `decisionIDs` does not look at backticks, so fixture text such as `` `+*proposed* (adj 46)` `` counts as a citation.\n\nThis narrows what ork reads: fewer `adj show` calls. A real record cited only inside backticks drops out of the section (the tradeoff adj 989 accepted). Other `decisionIDs` callers (`heldcited.go`, `proposeddecided.go`, `decisionpaths.go`) and key citations do not change. slicer has no Cited decisions section; it is ork's own (adj 777, adj 822)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/citekeys.go` (new helper `outsideCodeSpans`, beside `decisionIDs`)\n- `internal/engine/citekeys_test.go`\n- `internal/engine/citeddecisions.go` (`citedDecisionsSection`, `resolveSpecCites`)\n- `internal/engine/citeddecisions_test.go`\n- `docs/design.md` (the S684 paragraph line \"incomplete-check notice. The section is advisory and never blocks the run.\")\n- `landed-changed/S1061.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/citekeys_test.go`:\n\n- `TestOutsideCodeSpans`: `outsideCodeSpans` blanks code span text and keeps the rest, so `decisionIDs(outsideCodeSpans(X))` gives: for \"see adj 12 and `adj 46`\" `[\"12\"]`; for \"diff `+*proposed* (adj 47)` here\" nil; for \"``a ` adj 46``, adj 7\" `[\"7\"]` (a double-backtick span holding a single backtick); for \"an odd ` adj 46 tick\" `[\"46\"]` (an unclosed backtick is not a span); for a fenced block \"```\\nadj 46\\n```\\nadj 8\" `[\"8\"]`; and it keeps line breaks, so the returned text has as many `\\n` as the input. Fails now: the helper does not exist (build error).\n- `TestSpecCitedDecisionsSkipsBacktickedIDs`: with `citeKeysFakes` (found `changelog.correct-entry`) and `SpecCitedDecisions(citeKeysSliceWith(t, Why \"See adj 12.\", Failing tests \"Add a fake `adj show` route for id 46 and diff `+*proposed* (adj 46)` and `adj 47`.\"), check, show)`, `*shown` is `[12]` and the section body does not hold \"adj 46\" or \"adj 47\". Fails now: `*shown` is `[12 46 47]`.\n- `TestSpecCitedDecisionsKeepsAnIDCitedOutsideBackticksToo` (guard, passes now): Why \"adj 12 decides it\" and Failing tests \"`adj 12`\" gives `*shown` `[12]` and the section lists adj 12. A backticked key such as `` `changelog.correct-entry` `` is still checked (`*checked` holds it).\n\nIn `internal/engine/citeddecisions_test.go`:\n\n- `TestCitedDecisionsBriefSkipsBacktickedIDs`: `citedHarness(t, \"Fake route `adj 46`; see adj 12.\", true, citedRoutes)`; the implementer brief lists adj 12, and `citedAdjReads(h)` has no `show 46` call. Fails now: adj reads id 46 (and the brief lists it or an unreadable line for it).\n\nExisting tests that must pass unchanged: `TestDecisionIDsSkipDates`, `TestCitedDecisionsBriefSkipsDatesAndCodeNames`, `TestSpecCitedDecisionsKeepsTheBriefIntro`, `TestSpecCitedDecisionsSkipsCodeNames`, `TestHeldCitedLines`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/engine/citekeys.go`: add `func outsideCodeSpans(text string) string`, commented with S1061 and adj 989. It returns text with every byte inside a code span replaced by a space, keeping `\\n` and every byte outside spans. A code span is (*proposed*, CommonMark-like, the adj does not fix the details): a run of N backticks up to the next run of exactly N backticks on the same line, the backtick runs included; a backtick run with no closing run of the same length on its line is plain text; and every line from a line that starts (after spaces) with three or more backticks through the next such line, both included, as a fenced block (an unclosed fence runs to the end of text). It does not touch `decisionIDs`.\n\n3. `internal/engine/citeddecisions.go`, `citedDecisionsSection`: build the slice part (lead, boundary, section bodies) into its own builder, and take ids from `decisionIDs(outsideCodeSpans(sliceText) + \"\\n\" + decisions + \"\\n\" + reports)`. The owner decision text and the earlier reports are scanned as today. The key scan (`pathKeyMatches`) keeps reading the full, unblanked text. Add a comment naming S1061 and adj 989.\n\n4. Same file, `resolveSpecCites`: take ids from `decisionIDs(outsideCodeSpans(text))`; `pathKeyMatches(text)` keeps the full text.\n\n5. `docs/design.md`, the S684 paragraph: extend the line \"incomplete-check notice. The section is advisory and never blocks the run.\" in place with: \" S1061 (adj 989, `spec.cited-fixture-ids`): in this section and the spec draft and spec check section, an `adj N` or `decision N` that appears only inside backticked spans or fenced code of the slice is not read; keys are found as before.\" Do not insert a bare line (`TestDocsInsertionsKeepParagraphsApart`).\n\n6. Changelog: `slicer changelog add S1061 --text 'Cited decisions no longer reads an adj id that a slice names only inside backticks, such as test fixture ids (adj 989).'`\n\nNot in this slice: key citations; owner decision text and role reports; the other `decisionIDs` callers (held and proposed citation checks, decision paths)."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- In the worktree role Cited decisions section and in the spec draft and spec check section, an `adj N` id that appears in the slice only inside backticked spans or fenced code is not read with `adj show` and not listed (adj 989, as decided).\n- An id that also appears outside backticks is listed as before; dates, code names and key citations behave as before; owner decision text and earlier reports are scanned as before.\n- `docs/design.md` describes the rule with S1061 and adj 989.\n\nCommands:\n- `go test -count=1 -run 'TestOutsideCodeSpans|TestSpecCitedDecisions|TestCitedDecisionsBrief|TestDecisionIDsSkipDates|TestHeldCitedLines' ./internal/engine` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `rg -n 'S1061 \\(adj 989' docs/design.md` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1061: skip adj ids a slice names only inside backticks in Cited decisions\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

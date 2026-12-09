@@ -4,12 +4,12 @@ package tui
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
@@ -20,6 +20,7 @@ type runTreeStep struct {
 	slicercli.Step
 	shapeRetry    bool
 	round         int
+	part          string // the split part's id (S61, *proposed*); empty for every other step
 	hasUsage      bool
 	usageKnown    bool
 	costKnown     bool
@@ -31,6 +32,10 @@ type runTreeStep struct {
 	// fellBackFrom is the entry (vendor, model, effort) the role skipped when it
 	// fell back to this step's: the last one only (S267, adj 209).
 	fellBackFrom string
+	// fellBackTo is the entry (vendor, model, effort) a role that ran out of
+	// credits went on to in the same round, or "". Such an attempt is a dim note,
+	// not a failure (S333, adj 284).
+	fellBackTo string
 	// engineState is the state of the engine run these steps belong to, set on
 	// every step of an engine run's steps (S145); "" for a ledger-only run.
 	engineState string
@@ -106,7 +111,16 @@ func (m *Model) paneSteps() []runTreeStep {
 				if stepID == "" {
 					stepID = fmt.Sprintf("role-%d", i)
 				}
-				steps = append(steps, runTreeStep{Step: slicercli.Step{ID: stepID, Role: role.Role, Vendor: role.Vendor, Model: role.Model, Reasoning: role.Effort, Phase: phase, BeganAt: begin, UpdatedAt: end}, round: role.Round})
+				// A split part sits under the lead's step of its round (S61).
+				parent := ""
+				if role.Part != "" {
+					for _, lead := range r.Roles[:i] {
+						if lead.Role == "implementer" && lead.Part == "" && lead.Round == role.Round && lead.Step != "" {
+							parent = lead.Step
+						}
+					}
+				}
+				steps = append(steps, runTreeStep{Step: slicercli.Step{ID: stepID, Role: role.Role, Vendor: role.Vendor, Model: role.Model, Reasoning: role.Effort, Phase: phase, Parent: parent, BeganAt: begin, UpdatedAt: end}, round: role.Round, part: role.Part})
 			}
 			return m.roleDetails(steps, r)
 		}
@@ -120,6 +134,79 @@ func (m *Model) paneSteps() []runTreeStep {
 	return nil
 }
 
+// paneTreeSteps is the open pane's steps for the tree. A sliver run's roles go
+// under its sliver node and the parent. The stage bar and the pipeline use the
+// plain role steps, so they read as the row does (S62).
+func (m *Model) paneTreeSteps(steps []runTreeStep) []runTreeStep {
+	r, ok := m.paneEngineRun()
+	if !ok || r.Parent == "" {
+		return steps
+	}
+	p := m.byName[m.pane.project]
+	return m.nestSlivers(steps, r, p.snap.EngineRuns)
+}
+
+// nestSlivers puts a sliver's roles under the parent, and under this sliver's
+// own node. Sibling slivers of the same chain are listed in order (S62).
+func (m *Model) nestSlivers(steps []runTreeStep, r source.EngineRun, runs []source.EngineRun) []runTreeStep {
+	if r.Parent == "" {
+		return steps
+	}
+	parentID := "sliver-parent"
+	// The parent node is neutral: it is not done while its chain runs.
+	out := []runTreeStep{{Step: slicercli.Step{ID: parentID, Role: r.Parent, Phase: "chain"}}}
+	members := []source.EngineRun{r}
+	if r.Chain != "" {
+		members = nil
+		for _, other := range runs {
+			if other.Chain == r.Chain && other.Parent == r.Parent {
+				members = append(members, other)
+			}
+		}
+		if len(members) == 0 {
+			members = []source.EngineRun{r}
+		}
+		sort.Slice(members, func(i, j int) bool {
+			return members[i].SliverIndex < members[j].SliverIndex
+		})
+	}
+	for _, member := range members {
+		id := "sliver-" + member.Item
+		if member.ID != "" {
+			id = "sliver-" + member.ID
+		}
+		role := member.Item
+		if member.SliverCount > 0 {
+			role = fmt.Sprintf("%s %d of %d", member.Item, member.SliverIndex, member.SliverCount)
+		}
+		out = append(out, runTreeStep{Step: slicercli.Step{ID: id, Role: role, Phase: sliverPhase(member.State), Parent: parentID}})
+		if member.ID == r.ID {
+			for i := range steps {
+				if steps[i].Parent == "" {
+					steps[i].Parent = id
+				}
+			}
+		}
+	}
+	return append(out, steps...)
+}
+
+// sliverPhase is the tree phase of a sliver node from its run's state: a run
+// that has not started is queued, not waiting on the owner (S62).
+func sliverPhase(state string) string {
+	switch state {
+	case runrec.StateQueued:
+		return "queued"
+	case runrec.StateStopped:
+		return "stopped"
+	case runrec.StateCommitted:
+		return "done"
+	case runrec.StateAwaitingApproval, runrec.StatePaused:
+		return "wait"
+	}
+	return "start"
+}
+
 // runTreeLines preserves sibling order and visits every step once, including
 // disconnected cycles. Only start is running; unknown phases stay neutral.
 func (m *Model) runTreeLines(steps []runTreeStep, width, frame int) []string {
@@ -129,9 +216,18 @@ func (m *Model) runTreeLines(steps []runTreeStep, width, frame int) []string {
 func treeRoleWidth(steps []runTreeStep) int {
 	width := 0
 	for _, s := range steps {
-		width = max(width, lipgloss.Width(treeText(s.Role)))
+		width = max(width, lipgloss.Width(s.roleText()))
 	}
 	return width
+}
+
+// roleText is what the role column says of a step: the role, and for a split
+// part `part ID`, so a clipped row still tells the parts apart (S61, *proposed*).
+func (s runTreeStep) roleText() string {
+	if s.part != "" {
+		return "part " + treeText(s.part)
+	}
+	return treeText(s.Role)
 }
 
 func (m *Model) runTreeLinesWithRoleWidth(steps []runTreeStep, width, frame, roleWidth int) []string {
@@ -200,8 +296,25 @@ func (m *Model) runTreeLinesWithRoleWidth(steps []runTreeStep, width, frame, rol
 			style = m.cfg.Theme.Dim
 		}
 		available := max(width-len(prefix), 1)
+		if s.fellBackTo != "" {
+			// An expected fallback is one dim note, not a red failure (S333, adj 284).
+			who := treeText(s.Vendor)
+			if who == "" {
+				who = treeText(s.Role)
+			}
+			if s.part != "" {
+				who += " part " + treeText(s.part)
+			}
+			// `*`, a mark no step state uses: `.` would read as a queued step in mono.
+			note := "* " + who + " out of credits, fell back to " + s.fellBackTo
+			lines = append(lines, prefix+m.cfg.Theme.Dim.Render(treeClip(note, available)))
+			for _, child := range children[i] {
+				visit(child, depth+1)
+			}
+			return
+		}
 		roleColumns := min(roleWidth, max(available-8, 1))
-		role := treeClip(treeText(s.Role), roleColumns)
+		role := treeClip(s.roleText(), roleColumns)
 		role += strings.Repeat(" ", max(roleColumns-lipgloss.Width(role), 0))
 		phaseColumns := min(phaseWidth, max(available-roleColumns-4, 1))
 		phase := treeClip(treeText(stepPhaseLabel(s.Step)), phaseColumns)
@@ -259,18 +372,7 @@ func (m *Model) runTreeLinesWithRoleWidth(steps []runTreeStep, width, frame, rol
 		if s.fellBackFrom != "" {
 			suffix = "  fell back from " + s.fellBackFrom
 		}
-		cost := "$-"
-		if s.costKnown {
-			cost = fmt.Sprintf("$%.2f", s.cost)
-		}
-		if engine.IsLocalVendor(s.Vendor) {
-			cost = "local"
-		}
-		tokens := "-"
-		if s.usageKnown {
-			tokens = compactTokens(s.tokens)
-		}
-		usage := fmt.Sprintf("tokens %s  %s", tokens, cost)
+		usage := usageText(s.tokens, s.usageKnown, s.cost, s.costKnown, s.Vendor)
 		running := s.live && s.Phase == "start"
 		// Finished and interrupted usage is the first whole field to drop.
 		if s.hasUsage && !running && lipgloss.Width(text)+2+len(usage) <= available {
@@ -311,7 +413,8 @@ func (m *Model) runTreeLinesWithRoleWidth(steps []runTreeStep, width, frame, rol
 			lines = append(lines, prefix+m.cfg.Theme.Dim.Render(treeClip("    "+usage, available)))
 		}
 		// The label says what the step is: ork's own step has no task line (S267).
-		if s.Task != "" && s.Phase != "done" && !isEngineStep(s.Step) {
+		// A task that is only the "<id> <role>" label says nothing the node lacks (S333).
+		if s.Task != "" && s.Phase != "done" && !isEngineStep(s.Step) && !restatesLabel(s.Task) {
 			lines = append(lines, prefix+m.cfg.Theme.Dim.Render(treeClip("    "+treeText(s.Task), available)))
 		}
 		if running && !stale && s.tail != "" {
@@ -389,7 +492,9 @@ func (m *Model) roleDetails(steps []runTreeStep, r source.EngineRun) []runTreeSt
 				steps[i].round = role.Round
 			}
 			steps[i].fellBackFrom = fellBackFrom(r.Roles, j)
+			steps[i].fellBackTo = fellBackTo(r.Roles, j)
 			steps[i].shapeRetry = role.ShapeRetry
+			steps[i].part = role.Part
 			steps[i].hasUsage = true
 			steps[i].tokens = role.Tokens
 			steps[i].cost = role.CostUSD
@@ -416,16 +521,50 @@ func fellBackFrom(roles []source.EngineRole, j int) string {
 	role := roles[j]
 	for k := j - 1; k >= 0; k-- {
 		before := roles[k]
-		if before.Role != role.Role {
+		if before.Role != role.Role || before.Part != role.Part {
 			continue
 		}
 		same := before.Vendor == role.Vendor && before.Model == role.Model && before.Effort == role.Effort
 		if before.EndedAt.IsZero() || before.Exit == "ok" || same {
 			return ""
 		}
+		if fellBackTo(roles, k) != "" {
+			return "" // the earlier attempt's own note names this entry (S333)
+		}
 		return entryText(runrec.LineupEntry{Vendor: before.Vendor, Model: before.Model, Effort: before.Effort})
 	}
 	return ""
+}
+
+// fellBackTo is the entry role j went on to when it ran out of credits, or "":
+// the next attempt of the same role in the same round, on another entry. An
+// attempt that failed any other way, or that nothing followed, is a failure
+// (S333, adj 284).
+func fellBackTo(roles []source.EngineRole, j int) string {
+	role := roles[j]
+	if role.Exit != "out_of_credits" || role.EndedAt.IsZero() {
+		return ""
+	}
+	for _, next := range roles[j+1:] {
+		if next.Role != role.Role || next.Round != role.Round || next.Part != role.Part {
+			continue
+		}
+		if next.Vendor == role.Vendor && next.Model == role.Model && next.Effort == role.Effort {
+			continue
+		}
+		return entryText(runrec.LineupEntry{Vendor: next.Vendor, Model: next.Model, Effort: next.Effort})
+	}
+	return ""
+}
+
+// roleWords are the role names a step task may end in: the engine labels each
+// step "<id> <role>", which the tree already says (S333).
+var roleWords = map[string]bool{"implementer": true, "reviewer": true, "gate": true, "architect": true, "ui": true, "orchestrator": true, "spec-check": true}
+
+// restatesLabel reports a task that is only the "<id> <role>" label.
+func restatesLabel(task string) bool {
+	f := strings.Fields(task)
+	return len(f) == 2 && roleWords[strings.ToLower(f[1])]
 }
 
 // tailRows wraps nonblank assistant text and keeps the newest three physical

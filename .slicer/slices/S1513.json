@@ -1,0 +1,39 @@
+{
+  "id": "S1513",
+  "title": "allow the read-only git worktree list command for the spec-check role",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1498, project ork, item S1498:\n\nallow the read-only git worktree list command for the spec-check role\n\nEvidence: `git -C /home/jon/code/squalor-xyz/ork worktree list` was denied with \"Permission for this tool use was denied. It requires approval, and this session has no approval surface\"; S1496's state came from slicer list instead"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

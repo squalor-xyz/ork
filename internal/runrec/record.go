@@ -8,6 +8,7 @@
 package runrec
 
 import (
+	"slices"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/registry"
@@ -60,26 +61,57 @@ func ModelLabel(e LineupEntry) string {
 	return e.Model
 }
 
-// RoleRecord is ork's record of one role process it started.
+// SessionRestart is a fresh local session within the same role round.
+type SessionRestart struct {
+	At     time.Time `json:"at"`
+	Tokens int       `json:"tokens"`
+}
+
+// RoleRecord is ork's record of one role round, possibly with fresh sessions.
 type RoleRecord struct {
-	TreeSHA256 string    `json:"tree_sha256,omitempty"` // proposed: tracked content and untracked names
-	Role       string    `json:"role"`
-	Round      int       `json:"round"`
-	Vendor     string    `json:"vendor"`
-	Model      string    `json:"model,omitempty"`
-	Effort     string    `json:"effort,omitempty"`
-	Session    string    `json:"session,omitempty"`
-	PGID       int       `json:"pgid,omitempty"`
-	Step       string    `json:"step,omitempty"`
-	StartedAt  time.Time `json:"started_at"`
-	EndedAt    time.Time `json:"ended_at,omitzero"`
-	Exit       string    `json:"exit,omitempty"`
-	Tokens     int       `json:"tokens,omitempty"`
-	CostUSD    float64   `json:"cost_usd,omitempty"`
-	Report     string    `json:"report,omitempty"`
-	Denials    []string  `json:"denials,omitempty"`
+	StartTreeSHA256 string `json:"start_tree_sha256,omitempty"` // proposed: full tree content at read-only round start
+	// StartTree is the git tree id of the worktree when an implementer fix round
+	// started (S1421, adj 1015 engine.fix-round-overlay).
+	StartTree string `json:"start_tree,omitempty"`
+
+	Restarts   []SessionRestart `json:"restarts,omitempty"`
+	TreeSHA256 string           `json:"tree_sha256,omitempty"` // proposed: tracked content and untracked names
+	Role       string           `json:"role"`
+	Round      int              `json:"round"`
+	Vendor     string           `json:"vendor"`
+	Model      string           `json:"model,omitempty"`
+	Effort     string           `json:"effort,omitempty"`
+	Session    string           `json:"session,omitempty"`
+	PGID       int              `json:"pgid,omitempty"`
+	Step       string           `json:"step,omitempty"`
+	StartedAt  time.Time        `json:"started_at"`
+	EndedAt    time.Time        `json:"ended_at,omitzero"`
+	Exit       string           `json:"exit,omitempty"`
+	// Reason is the one-line cause of an exit other than ok (S864, *proposed*).
+	Reason string `json:"reason,omitempty"`
+	// Tokens and CostUSD are this round's own usage. Where a vendor reports a
+	// running total for a resumed session (Claude's cost, Codex's tokens), the
+	// round holds the total minus the session's last total (S380, *proposed*).
+	Tokens  int     `json:"tokens,omitempty"`
+	CostUSD float64 `json:"cost_usd,omitempty"`
+	// SessionTokens and SessionCostUSD are the vendor's reported session total
+	// for Session, as the round ended (S380, *proposed*; adj usage.session-total-fields).
+	// The next round of the same session subtracts them. Zero for a vendor whose
+	// value is per step, and in a record written before S380.
+	SessionTokens  int     `json:"session_tokens,omitempty"`
+	SessionCostUSD float64 `json:"session_cost_usd,omitempty"`
+	Report         string  `json:"report,omitempty"`
+	// ExitLog names the redacted exit log of an implementer or part round
+	// that did not exit ok, in the run directory (S1218, *proposed*).
+	ExitLog string   `json:"exit_log,omitempty"`
+	Denials []string `json:"denials,omitempty"`
 	// DeniedCommands holds one entry per denial, in the same order as Denials.
 	DeniedCommands []DeniedCommand `json:"denied_commands,omitempty"`
+
+	// PromptTokens is the first context size of a claude-local round's first
+	// session: the prompt it started with (S1240, *proposed*). A restart does not
+	// change it; a cloud round leaves it zero.
+	PromptTokens int `json:"prompt_tokens,omitempty"`
 
 	// ShapeRetry keeps the automatic retry context with its role, including
 	// when a concurrent sibling owns Pending (S275, proposed).
@@ -88,6 +120,30 @@ type RoleRecord struct {
 	// ork retry --accept-shape (S298, *proposed*): its owner findings without
 	// options stay plain findings.
 	ShapeAccepted bool `json:"shape_accepted,omitempty"`
+	// Part is the id of the split part this round ran (S61, *proposed*); empty
+	// for every other round, the lead's included.
+	Part string `json:"part,omitempty"`
+	// GateFail: S1530 (adj 1058): the gate that judged this implementer round's
+	// diff gave FAIL. Only an implementer record carries it.
+	GateFail bool `json:"gate_fail,omitempty"`
+	// VerdictFail: S1590 (adj 1065): this gate round gave FAIL. Only a gate
+	// record carries it.
+	VerdictFail bool `json:"verdict_fail,omitempty"`
+}
+
+// Part is one part of a split run's plan: the lead's parts list (S61,
+// *proposed*). A part changes only its Files, in the slice worktree, and runs
+// only its own Tests.
+type Part struct {
+	ID       string   `json:"id"`
+	Files    []string `json:"files"`
+	Tests    []string `json:"tests"`
+	Done     bool     `json:"done,omitempty"`     // the part's round ended clean and its own check passed
+	Attempts int      `json:"attempts,omitempty"` // rounds the part has run
+	// HandBack is the findings the lead handed back to this part in a fix round
+	// (S61, owner decision, adj 385); the part is not done until it has acted on
+	// them. Empty once it has.
+	HandBack string `json:"hand_back,omitempty"`
 }
 
 // Running reports whether the role was started and has no end recorded.
@@ -112,12 +168,17 @@ func (d DeniedCommand) Text() string {
 
 // CheckRecord is one run of the project's checks.
 type CheckRecord struct {
-	LogSHA256 string `json:"log_sha256,omitempty"`
-	Round     int    `json:"round"`
-	Command   string `json:"command"`
-	OK        bool   `json:"ok"`
-	Seconds   int    `json:"seconds"`
-	Log       string `json:"log,omitempty"`
+	// Slice rows are proposed (S317); NotRun rows are orchestrator-owned.
+	Slice         bool   `json:"slice,omitempty"`
+	NotRun        string `json:"not_run,omitempty"`
+	Exit          int    `json:"exit,omitempty"`
+	ProductSHA256 string `json:"product_sha256,omitempty"`
+	LogSHA256     string `json:"log_sha256,omitempty"`
+	Round         int    `json:"round"`
+	Command       string `json:"command"`
+	OK            bool   `json:"ok"`
+	Seconds       int    `json:"seconds"`
+	Log           string `json:"log,omitempty"`
 	// Deferred holds the slicer check problems on other items that did not
 	// make this round red: the branch was behind its base, and the landing
 	// merge decides them (S279, adj 178).
@@ -125,8 +186,30 @@ type CheckRecord struct {
 	// Attempts is 2 when the project command failed and was run again once
 	// (S239). It is absent for a round whose first run passed.
 	Attempts int `json:"attempts,omitempty"`
-	// Flaky is true when the first run failed and the second passed.
+	// Flaky is true when the first run failed and the second passed, or when
+	// both failed and every failing test passed when run alone (S701).
 	Flaky bool `json:"flaky,omitempty"`
+	// FlakyTests names the tests that failed in both project runs and passed
+	// when run alone (S701). Flaky is true then too.
+	FlakyTests []string `json:"flaky_tests,omitempty"`
+	// BaseRedProblems holds the landing re-check's slicer check problems that
+	// slicer check also reports on the merged base commit (S910): the base was red before the slice.
+	BaseRedProblems []string `json:"base_red_problems,omitempty"`
+	// BaseRedCommit is the base commit that check ran on (S910).
+	BaseRedCommit string `json:"base_red_commit,omitempty"`
+	// BaseRed names each test, as NAME in PKG, that stayed red after the S701
+	// alone run, has its test file outside the slice Files list, and failed when
+	// run alone on the merge base BaseCommit too. BaseLog is that base run's log,
+	// set whenever a base run happened, red or green (S865, adj 878).
+	BaseRed    []string `json:"base_red,omitempty"`
+	BaseCommit string   `json:"base_commit,omitempty"`
+	BaseLog    string   `json:"base_log,omitempty"`
+	// TreeSHA256 is the tree key the project command ran on, set only when it
+	// ran at the worktree root (S1555).
+	TreeSHA256 string `json:"tree_sha256,omitempty"`
+	// ReusedLog is the log of the green check a slice row reused instead of
+	// running (S1555).
+	ReusedLog string `json:"reused_log,omitempty"`
 }
 
 // Approval is an owner approval.
@@ -137,7 +220,10 @@ type Approval struct {
 
 // OwnerQuestion is the structured form of an Owner needed block.
 type OwnerQuestion struct {
-	Title     string   `json:"title"`
+	Title string `json:"title"`
+	// Detail is the whole tool input of a permission question (S370). The
+	// title carries a short preview only. It is empty for other questions.
+	Detail    string   `json:"detail,omitempty"`
 	Options   []Option `json:"options"`
 	Recommend int      `json:"recommend"` // one-based option number
 	Reason    string   `json:"reason"`
@@ -185,13 +271,17 @@ type Pending struct {
 	LedgerQuestion string         `json:"ledger_question,omitempty"`
 	Ask            *OwnerQuestion `json:"ask,omitempty"`
 	Key            string         `json:"key,omitempty"`
-	Kind           string         `json:"kind"`
-	State          string         `json:"state"`
-	Role           string         `json:"role,omitempty"`
-	Round          int            `json:"round,omitempty"`
-	Reason         string         `json:"reason"`
-	Question       string         `json:"question,omitempty"`
-	Answer         string         `json:"answer,omitempty"`
+	// AdjID is the adj record of the answer filed for this question (S568,
+	// adj 592). It is zero when nothing was filed.
+	AdjID    int    `json:"adj_id,omitempty"`
+	Kind     string `json:"kind"`
+	State    string `json:"state"`
+	Role     string `json:"role,omitempty"`
+	Round    int    `json:"round,omitempty"`
+	Reason   string `json:"reason"`
+	Question string `json:"question,omitempty"`
+	Part     string `json:"part,omitempty"` // the split part the pause belongs to (S61, *proposed*)
+	Answer   string `json:"answer,omitempty"`
 	// Note is the owner's text sent with a retry. It goes to the rerun's brief
 	// and leaves the record when the round ends (S256, *proposed*).
 	Note string `json:"note,omitempty"`
@@ -248,11 +338,20 @@ type ResumeRequest struct {
 	Rounds int    `json:"rounds,omitempty"`
 	// AcceptShape and Again are the flags of ork retry at a capped shape pause
 	// (S298, *proposed*).
-	AcceptShape bool      `json:"accept_shape,omitempty"`
-	Again       bool      `json:"again,omitempty"`
-	Adj         bool      `json:"adj,omitempty"`
-	By          string    `json:"by,omitempty"`
-	At          time.Time `json:"at"`
+	AcceptShape bool `json:"accept_shape,omitempty"`
+	Again       bool `json:"again,omitempty"`
+	// Allow is ork retry --allow (S346, *proposed*; adj 479): patterns for the
+	// run's implementer, stored in Record.Grants when the retry starts.
+	Allow []string `json:"allow,omitempty"`
+	// RestartChain is ork retry --restart-chain (adj 706): the retry restarts the
+	// role's vendor chain at its first row.
+	RestartChain bool `json:"restart_chain,omitempty"`
+	// MergeMain is ork retry --merge-main (adj 738, retry.merge-main): the retry
+	// fast-forwards the run's branch to the base branch before the checks run.
+	MergeMain bool      `json:"merge_main,omitempty"`
+	Adj       bool      `json:"adj,omitempty"`
+	By        string    `json:"by,omitempty"`
+	At        time.Time `json:"at"`
 }
 
 // Feedback names the file that holds what the next implementer round must
@@ -284,6 +383,10 @@ func (c HumanCheck) Resolved() bool { return c.State == CheckTicked || c.State =
 // slice's human checks. The engine builds it when the gate passes. Owner
 // findings are in Record.Findings.
 type ApprovalCard struct {
+	RelianceOnRound bool `json:"reliance_on_round,omitempty"`
+	// S1552: ork passed the gate of a clean first round in code, with no model
+	// call.
+	GateInCode  bool         `json:"gate_in_code,omitempty"`
 	Deviations  []string     `json:"deviations,omitempty"`
 	Round       int          `json:"round"`
 	Verdict     string       `json:"verdict"`
@@ -344,18 +447,117 @@ const (
 	StopAfterCommit = "commit"
 )
 
+// MaxToolFeedback is the most tool feedback entries a run keeps (relay v12,
+// adj 325 relay.tool-feedback).
+const MaxToolFeedback = 3
+
+// ToolFeedback is one advisory tool feedback entry that a role ended its
+// report with (adj 325). It is not a finding. ork files an entry of a safe
+// kind as a slice (S387, *proposed*; adj 410-414): Key is its stable filing
+// identity, Filed the new item's id, FiledAt the time, and FileError why a
+// filing failed. An entry of the kind feature is asked in the target project's
+// adj instead (S388, *proposed*; adj 415, 416): Asked is the adj record id.
+type ToolFeedback struct {
+	Role      string    `json:"role"`
+	Tool      string    `json:"tool"`
+	Kind      string    `json:"kind"` // friction, feature or deterministic-check
+	Proposal  string    `json:"proposal"`
+	Evidence  string    `json:"evidence"`
+	Key       string    `json:"key,omitempty"`
+	Filed     string    `json:"filed,omitempty"`
+	FiledAt   time.Time `json:"filed_at,omitzero"`
+	FileError string    `json:"file_error,omitempty"`
+	Asked     int       `json:"asked,omitempty"`
+	Near      []string  `json:"near,omitempty"` // possible duplicate item ids (adj 493)
+}
+
+// AddToolFeedback appends entries in the order given and keeps the first
+// MaxToolFeedback of them in all. An entry whose key the record already holds
+// is skipped and does not count against the limit; an entry without a key is
+// never a repeat. It returns the entries it added, in order.
+func (r *Record) AddToolFeedback(entries []ToolFeedback) []ToolFeedback {
+	var added []ToolFeedback
+	for _, f := range entries {
+		if len(r.ToolFeedback) >= MaxToolFeedback {
+			break
+		}
+		if f.Key != "" && slices.ContainsFunc(r.ToolFeedback, func(h ToolFeedback) bool { return h.Key == f.Key }) {
+			continue
+		}
+		r.ToolFeedback = append(r.ToolFeedback, f)
+		added = append(added, f)
+	}
+	return added
+}
+
+// FrictionEvent is one relay friction event of the run, kept so that
+// `ork stats --friction` can count it and the minutes it cost (S727,
+// *proposed*; adj 772). Kind is one of the engine's friction kinds. A pause-type
+// event is recorded when the pause or hold starts with Open set and 0 Seconds;
+// Seconds is filled, and Open cleared, when the run leaves that state
+// (close-on-resume, owner decision 2026-11-30). An open event keeps 0 seconds.
+type FrictionEvent struct {
+	Kind    string    `json:"kind"`
+	At      time.Time `json:"at"`
+	Seconds int       `json:"seconds,omitempty"`
+	Open    bool      `json:"open,omitempty"`
+}
+
+// The friction kinds that a pause starts. The store closes their open events
+// when the run is no longer paused. The rebuild wait is closed by the daemon
+// that resumes the run (FrictionRebuildWait).
+const (
+	FrictionMergeConflict = "merge-conflict"
+	FrictionStrayTracking = "stray-tracking"
+	FrictionRebuildWait   = "rebuild-wait"
+)
+
+// AddFriction appends a closed event that cost seconds.
+func (r *Record) AddFriction(kind string, at time.Time, seconds int) {
+	r.Friction = append(r.Friction, FrictionEvent{Kind: kind, At: at, Seconds: max(seconds, 0)})
+}
+
+// OpenFriction appends an event that is still going on.
+func (r *Record) OpenFriction(kind string, at time.Time) {
+	r.Friction = append(r.Friction, FrictionEvent{Kind: kind, At: at, Open: true})
+}
+
+// CloseFriction closes every open event of one kind at now and returns how
+// many it closed. An event that began after now closes at 0 seconds.
+func (r *Record) CloseFriction(kind string, now time.Time) int {
+	n := 0
+	for i := range r.Friction {
+		if f := &r.Friction[i]; f.Open && f.Kind == kind {
+			f.Open = false
+			f.Seconds = max(int(now.Sub(f.At).Seconds()), 0)
+			n++
+		}
+	}
+	return n
+}
+
 // Record is the content of run.json.
 type Record struct {
-	RoundLimit       int                      `json:"round_limit,omitempty"` // proposed: durable owner grant
-	ChainFrom        int                      `json:"chain_from,omitempty"`  // proposed (S255): index into Roles; the vendor chain walks the records from here
+	Friction         []FrictionEvent          `json:"friction,omitempty"`       // relay friction events (S727, *proposed*; adj 772)
+	RebuildResume    bool                     `json:"rebuild_resume,omitempty"` // held role start to retry once after an auto-rebuild (adj 467)
+	RoundLimit       int                      `json:"round_limit,omitempty"`    // proposed: durable owner grant
+	ChainFrom        int                      `json:"chain_from,omitempty"`     // proposed (S255): index into Roles; the vendor chain walks the records from here
 	StopAfter        string                   `json:"stop_after,omitempty"`
 	Version          int                      `json:"version"`
 	ID               string                   `json:"id"`
 	Wave             string                   `json:"wave,omitempty"`
 	WaveName         string                   `json:"wave_name,omitempty"` // proposed (S215): the saved wave's name, a label and not an id
+	After            []string                 `json:"after,omitempty"`     // proposed (S342, adj 477): items of the same wave whose runs must land before this queued run starts
+	Split            bool                     `json:"split,omitempty"`     // a lead and parts implement the slice in one worktree (S61, *proposed*)
+	Parts            []Part                   `json:"parts,omitempty"`     // the lead's parts list, once the lead round has returned it (S61, *proposed*)
 	Decisions        string                   `json:"decisions,omitempty"` // the owner's spec check answers, for every brief (S116)
 	Project          string                   `json:"project"`
 	Item             string                   `json:"item"`
+	Parent           string                   `json:"parent,omitempty"`             // the slice this sliver was carved from (S62)
+	Chain            string                   `json:"chain,omitempty"`              // links the slivers of one `ork run PARENT --slivers` (S62); empty for a lone sliver
+	SliverIndex      int                      `json:"sliver_index,omitempty"`       // one-based position in the chain
+	SliverCount      int                      `json:"sliver_count,omitempty"`       // slivers in the chain
+	ReviewEachSliver bool                     `json:"review_each_sliver,omitempty"` // --review-each-sliver: each sliver runs its own review and gate (adj 1066); false is the batched default (adj 1064)
 	Worktree         string                   `json:"worktree"`
 	Branch           string                   `json:"branch"`
 	RelayRun         string                   `json:"relay_run,omitempty"`
@@ -364,16 +566,20 @@ type Record struct {
 	LedgerRoles      map[string]string        `json:"ledger_roles,omitempty"`
 	Contract         int                      `json:"contract"`
 	State            string                   `json:"state"`
+	Notified         []string                 `json:"notified,omitempty"` // S311: occurrence keys claimed before notification delivery
 	Round            int                      `json:"round"`
 	Fails            int                      `json:"fails,omitempty"`
-	LandFixes        int                      `json:"land_fixes,omitempty"`     // fix rounds that a blocked landing has had (S119)
-	LandedAt         time.Time                `json:"landed_at,omitzero"`       // when ork landed the slice on the base branch (S119)
-	LandRecheck      bool                     `json:"land_recheck,omitempty"`   // the base branch is merged into the slice branch and no green re-check has followed (S119)
-	CleanedAt        time.Time                `json:"cleaned_at,omitzero"`      // when the worktree and branch were removed (S95)
-	CleanedReason    string                   `json:"cleaned_reason,omitempty"` // why the daemon marked a run cleaned that ork did not clean up: its branch is gone and not merged (S263)
+	LandFixes        int                      `json:"land_fixes,omitempty"`      // fix rounds that a blocked landing has had (S119)
+	LandedAt         time.Time                `json:"landed_at,omitzero"`        // when ork landed the slice on the base branch (S119)
+	RecheckSlice     bool                     `json:"recheck_slice,omitempty"`   // proposed (S545, adj checks.red-evidence-retry): ork retry set it; the next slice check reruns a red batch of unchanged product, then clears it
+	LandRecheck      bool                     `json:"land_recheck,omitempty"`    // the base branch is merged into the slice branch and no green re-check has followed (S119)
+	KeptInsertions   []string                 `json:"kept_insertions,omitempty"` // files the landing merge resolved by keeping both insertions, branch first (S716, adj 853)
+	CleanedAt        time.Time                `json:"cleaned_at,omitzero"`       // when the worktree and branch were removed (S95)
+	CleanedReason    string                   `json:"cleaned_reason,omitempty"`  // why the daemon marked a run cleaned that ork did not clean up: its branch is gone and not merged (S263)
 	Reason           string                   `json:"reason,omitempty"`
 	Pending          *Pending                 `json:"pending,omitempty"`
 	Resume           *ResumeRequest           `json:"resume,omitempty"`           // an answer or retry that waits for a slot (S274, proposed)
+	Grants           []string                 `json:"grants,omitempty"`           // tool patterns the owner granted this run's implementer with ork retry --allow, deduplicated, in order (S346, proposed; adj 479)
 	QueuedQuestions  []Pending                `json:"queued_questions,omitempty"` // sibling owner questions (S135, proposed)
 	Feedback         *Feedback                `json:"feedback,omitempty"`
 	Lineup           map[string][]LineupEntry `json:"lineup,omitempty"`
@@ -383,6 +589,7 @@ type Record struct {
 	Approvals        []Approval               `json:"approvals"`
 	Questions        []Question               `json:"questions"`
 	Findings         []Finding                `json:"findings,omitempty"`
+	ToolFeedback     []ToolFeedback           `json:"tool_feedback,omitempty"` // advisory, at most MaxToolFeedback, in report order (relay v12, adj 325)
 	Card             *ApprovalCard            `json:"card,omitempty"`
 	Fixes            []OwnerFix               `json:"fixes,omitempty"`
 	Writes           []Write                  `json:"writes"`
