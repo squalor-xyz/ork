@@ -1,0 +1,39 @@
+{
+  "id": "S1622",
+  "title": "give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261209-024304-542a61f5, project ork, item S1594:\n\ngive the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt\n\nEvidence: the listed form `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` was denied with \"Quoted text in this command can't be checked before it runs\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
