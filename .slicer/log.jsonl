@@ -15247,3 +15247,4 @@
 {"when": "2026-12-09T21:08:28Z", "item": "S1668", "action": "add", "from": "", "to": "open", "note": "ork api spec: drop code names from the no-decision-log cite scan"}
 {"when": "2026-12-09T21:08:29Z", "item": "S1668", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T21:08:29Z", "item": "S1668", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:14:50Z", "item": "S1641", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
