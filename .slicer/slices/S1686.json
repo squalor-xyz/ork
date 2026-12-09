@@ -1,0 +1,39 @@
+{
+  "id": "S1686",
+  "title": "Wake with a failed pull re-runs the pull, and its warning, for every finding filed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-225630-efdeb163 for S1644 (discovered from S1644):\n\nWake with a failed pull re-runs the pull, and its warning, for every finding filed\n`PullBeforeFiling` only holds off the next pull after a successful one (`filingpull.go:60-68`). So in `wakeFileLater`, a pull that fails (diverged, or a network error) runs again inside every `FileLater` call. My overlay-1 run showed two identical stderr warnings for two findings. With a network that hangs, each filing can wait up to 30 s. The comment at `wake.go:114-116` says the loop's calls \"skip it by the 60-second rule\", which is true only after a successful pull. This matches Implement 3(d) as written, but it is in tension with the acceptance line \"at most once a minute per checkout\". Proposal: also hold off a repeat after a failed pull for the same 60 s, or let `wakeFileLater` pass its result to the loop. Also fix the comment.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
