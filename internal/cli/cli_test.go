@@ -2546,6 +2546,28 @@ func TestProjectsShowPrintsFileLater(t *testing.T) {
 	}
 }
 
+// TestProjectsShowPrintsAuto: the auto switch sits right after auto_land (S1623).
+func TestProjectsShowPrintsAuto(t *testing.T) {
+	off := showFixture
+	on := showFixture
+	on.Project.Auto = true
+	for _, tc := range []struct {
+		name    string
+		fixture daemon.ProjectsShowResult
+		want    string
+	}{{"off", off, "auto off"}, {"on", on, "auto on"}} {
+		code, stdout, stderr := run(t, showApp(t, tc.fixture, nil), "projects", "show", "ork")
+		if code != ExitOK || stderr != "" {
+			t.Fatalf("%s: exit %d, stderr %q", tc.name, code, stderr)
+		}
+		block := showBlock(t, stdout, "ork (projects.json)")
+		at := slices.IndexFunc(block, func(line string) bool { return strings.HasPrefix(line, "auto_land ") })
+		if at < 0 || at+1 >= len(block) || block[at+1] != tc.want {
+			t.Fatalf("%s: want %q immediately after the auto_land line, got %q", tc.name, tc.want, block)
+		}
+	}
+}
+
 func TestUsageNamesWake(t *testing.T) {
 	if !strings.Contains(usageText, "[--wake]") || !strings.Contains(usageText, "[--wake-commit on|off]") || !strings.Contains(usageText, "[--file-later on|off]") {
 		t.Fatalf("usage lacks the wake flags:\n%s", usageText)

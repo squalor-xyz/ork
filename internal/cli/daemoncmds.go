@@ -463,7 +463,9 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"name", text(p.Name)}, {"path", text(p.Path)}, {"adj", onOff(p.Adj)}, {"push", onOff(p.Push)},
 		{"wake_commit", onOff(p.WakeCommit)},
 		{"file_later", onOff(p.FileLater)},
-		{"bell", onOff(p.BellOn())}, {"auto_land", onOff(p.AutoLandOn())}, {"cap", unsetOr(p.Cap)},
+		{"bell", onOff(p.BellOn())}, {"auto_land", onOff(p.AutoLandOn())},
+		// S1623 (proposed): the autopilot switch, right after auto_land.
+		{"auto", onOff(p.Auto)}, {"cap", unsetOr(p.Cap)},
 		{"check_command", text(p.CheckCommand)}, {"round_check_command", text(p.RoundCheckCommand)},
 		{"build_command", text(p.BuildCommand)}, {"contract_probe", text(p.ContractProbe)}, {"slicer_check_command", text(p.SlicerCheckCommand)}, {"no_verify_check", onOff(p.NoVerifyCheck)},
 		{"check_minutes", unsetOr(p.CheckMinutes)}, {"budget_minutes", unsetOr(p.Budgets.Minutes)},

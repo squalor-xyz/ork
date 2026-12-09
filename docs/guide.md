@@ -189,7 +189,8 @@ runs (`docs/design.md:2604-2608`).
 
 *Proposed (S247):* `ork projects show NAME` prints every setting of one
 project in one read: ork's registry entry and global settings, slicer's config
-and role matrix, and adj's state. It changes nothing. Text leaves out the
+and role matrix, and adj's state. *Proposed (S1623):* the registry block includes
+the `auto` switch. It changes nothing. Text leaves out the
 `vendor_env` values; `--json` prints the whole result with the `vendor_env`
 keys and every value masked as `***`.
 

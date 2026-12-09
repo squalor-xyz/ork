@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1665 items · — 384 · done 903 · retired 378
+1665 items · — 383 · done 904 · retired 378
 
 ## v1.4
 
@@ -620,7 +620,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 566 | [S1620](slices/S1620.md) | ork handoff: structured session notes (ork handoff note add\|list\|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork | L | - |  |  | done |
 | 567 | [S1621](slices/S1621.md) | when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go | S | - |  | discovered from S1594 | done |
 | 568 | [S1622](slices/S1622.md) | give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1594 | retired |
-| 569 | [S1623](slices/S1623.md) | Show the auto switch in ork projects show | S | 1 |  | discovered from S1594 | — |
+| 569 | [S1623](slices/S1623.md) | Show the auto switch in ork projects show | S | 1 |  | discovered from S1594 | done |
 | 570 | [S1624](slices/S1624.md) | Make ork auto status easier to read when a pass failed or the autopilot is off |  | 1 |  | discovered from S1594 | — |
 | 571 | [S1625](slices/S1625.md) | Update slicer non-goals C05 and C16 for the autopilot allowlist |  | 1 |  | discovered from S1594 | — |
 | 572 | [S1626](slices/S1626.md) | allow reads of a reference repository that the slice tells the implementer to check against |  | - |  |  | — |

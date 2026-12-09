@@ -1664,6 +1664,7 @@ func TestRenderProjectsShowFixture(t *testing.T) {
 	for _, want := range [][]string{
 		{"ref_bundle", "/home/jon/code/squalor-xyz/slicer/src/slicer/errors.py"},
 		{"ref_bundle", "/home/jon/code/squalor-xyz/slicer/src/slicer/cli_track.py"},
+		{"auto", "off"},
 		{"environment_line", "Go", "1.27"},
 		{"environment_line", "Shell:", "zsh"},
 		{"permission", "implementer:", "allow", "Bash(go", "test*)"},

@@ -74010,10 +74010,25 @@
       "id": "S1623",
       "title": "Show the auto switch in ork projects show",
       "short_title": "Show the auto switch in ork projects show",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "de24a9f9-8e61-4797-ad6e-935d599d4282",
+          "kind": "",
+          "text": "**2026-12-09** — ork projects show NAME prints an auto row, on or off, right after auto_land in the ork (projects.json) block; --json is unchanged; docs/guide.md states the change as proposed with S1623.",
+          "created_at": "2026-12-09T20:56:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -74031,7 +74046,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
