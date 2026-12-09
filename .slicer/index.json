@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1649,
+  "next_id": 1650,
   "preamble": "",
   "passes": [
     {
@@ -71561,10 +71561,25 @@
       "id": "S1562",
       "title": "In a report-shape retry, leave out \"Keep your owner question as it was\" when the owner has already answered that question for another role",
       "short_title": "In a report-shape retry, leave out \"Keep your owner question as it was\" when the owner has already answered that question for another role",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "78b4fab5-7366-4985-a351-72edce2d8e15",
+          "kind": "",
+          "text": "**2026-12-09** — A shape retry brief whose report asked the owner now tells the role to keep its question only if no answer under \"Answers the owner gave other roles\" settles it; with no such answer, or no question, the text is unchanged.",
+          "created_at": "2026-12-09T14:00:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -71582,7 +71597,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -71632,10 +71647,25 @@
       "id": "S1564",
       "title": "leave a quoted check command out of the role allow list, and tell roles to run its parts separately",
       "short_title": "leave a quoted check command out of the role allow list, and tell roles to run its parts separately",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "20bd1b13-8b8e-4097-9c2c-b79026cc349d",
+          "kind": "",
+          "text": "**2026-12-09** — A check command with quotes, a backtick or $( gets no Bash(CMD*) allow entry (preset or saved list, implementer and part), and the implementer brief names its parts to run one at a time; full suite green.",
+          "created_at": "2026-12-09T14:16:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -71653,7 +71683,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74629,6 +74659,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1c6723d6",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1649",
+      "title": "give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown",
+      "short_title": "give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2ad6e6ab",
         "pass": "v1.4",
         "group": "",
         "reason": "",

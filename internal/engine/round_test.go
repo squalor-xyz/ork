@@ -28,7 +28,7 @@ func TestPendingSectionNamesTheKeyAndAdjID(t *testing.T) {
 	}
 	one := func(p *runrec.Pending) BriefSection {
 		t.Helper()
-		got := pendingSection(p)
+		got := pendingSection(p, false)
 		if len(got) != 1 {
 			t.Fatalf("sections: %+v", got)
 		}
@@ -2225,6 +2225,48 @@ func TestShapeProblemWithAQuestionRetriesOnce(t *testing.T) {
 	}
 }
 
+// A shape retry whose report asked the owner, in a run where the owner answered
+// another role's question, does not tell the role to keep its question as it was
+// (S1562, *proposed*; Implement step 2).
+func TestShapeRetryWithOtherRolesAnswersYieldsToThem(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleImplementer {
+			res.Report = "Diff stat.\n\n## Owner needed\n\n" + retryQuestion
+			if n > 0 {
+				res.Report = "Diff stat.\n\nTests: 12 passed, 0 failed\n\n## Owner needed\n\n" + retryQuestion
+			}
+		}
+		return res, nil
+	}
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.run.Update(func(r *runrec.Record) {
+		r.Questions = []runrec.Question{{Role: RoleGate, Round: 1, Text: "Changelog entry needed?", Answer: "yes"}}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) != 2 {
+		t.Fatalf("implementer calls = %d, want 2", len(reqs))
+	}
+	brief := reqs[1].Brief
+	if strings.Contains(brief, "Keep your owner question as it was") {
+		t.Errorf("retry brief keeps the question as it was beside the other answers:\n%s", brief)
+	}
+	for _, want := range []string{"## Answers the owner gave other roles", "Keep your owner question unless an answer under \"Answers the owner gave other roles\" settles it"} {
+		if !strings.Contains(brief, want) {
+			t.Errorf("retry brief missing %q:\n%s", want, brief)
+		}
+	}
+}
+
 func TestShapeProblemWithAQuestionPausesAfterTheRetry(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
@@ -2254,14 +2296,27 @@ func TestShapeProblemWithAQuestionPausesAfterTheRetry(t *testing.T) {
 
 func TestShapeRetryBriefSaysKeepTheQuestion(t *testing.T) {
 	const reason = `report shape: no "Tests: N passed, M failed" line`
-	plain := shapeRetryBrief(reason, false)
+	plain := shapeRetryBrief(reason, false, false)
 	want := "ork checked your last report and refused it: " + reason + "\n\nWrite the report again so that it has the shape the prompt asks for, and exit."
 	if plain != want {
 		t.Fatalf("brief without a question changed:\n got %q\nwant %q", plain, want)
 	}
-	asked := shapeRetryBrief(reason, true)
-	if !strings.HasPrefix(asked, plain) || !strings.Contains(asked, "Keep your owner question") {
+	if got := shapeRetryBrief(reason, false, true); got != want {
+		t.Fatalf("brief without a question, others answered, changed:\n got %q\nwant %q", got, want)
+	}
+	asked := shapeRetryBrief(reason, true, false)
+	if !strings.HasPrefix(asked, plain) || !strings.HasSuffix(asked, "Keep your owner question as it was; fix only the shape.") {
 		t.Fatalf("brief with a question = %q", asked)
+	}
+	// S1562, *proposed*: with other roles' answers listed, the keep sentence
+	// does not contradict them.
+	settled := shapeRetryBrief(reason, true, true)
+	if !strings.HasPrefix(settled, plain) || strings.Contains(settled, "Keep your owner question as it was") {
+		t.Fatalf("brief with a question and other answers = %q", settled)
+	}
+	const wantEnd = `Keep your owner question unless an answer under "Answers the owner gave other roles" settles it; then follow that answer, drop the question, and fix only the shape.`
+	if !strings.HasSuffix(settled, wantEnd) {
+		t.Fatalf("brief with a question and other answers = %q, want it to end with %q", settled, wantEnd)
 	}
 }
 

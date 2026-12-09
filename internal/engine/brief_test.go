@@ -2226,6 +2226,7 @@ func TestBriefNamesCheckCommand(t *testing.T) {
 	for _, tc := range []struct{ name, command, want string }{
 		{"configured", "go test -race ./...", "ork runs `go test -race ./...` and `slicer check` after the round, outside your sandbox."},
 		{"empty", "", "ork runs `slicer check` after the round, outside your sandbox."},
+		{"quoted", quotedCheckCmd, "and `slicer check` after the round, outside your sandbox. To run it yourself, run each part as its own command: `go vet ./...`, then `go test ./...`, then `gofmt -l .`, which must print nothing."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := newHarness(t, func(o *harnessOpts) { o.project = func(p *registry.Project) { p.CheckCommand = tc.command } })
@@ -2250,6 +2251,38 @@ func TestBriefNamesCheckCommand(t *testing.T) {
 			}
 			if strings.Contains(finish.Brief, "## Checks ork runs") {
 				t.Error("finish brief includes checks that do not run after the finish step")
+			}
+		})
+	}
+}
+
+// TestBriefQuotedCheckPartsSentence covers the parts sentence of a quoted check
+// command (S1564, adj 1096): a part that is still quoted is left out and ork
+// runs the rest; with no part left, there is no sentence; an unquoted command
+// gets none.
+func TestBriefQuotedCheckPartsSentence(t *testing.T) {
+	const lead = "To run it yourself, run each part as its own command: "
+	for _, tc := range []struct{ name, command, want string }{
+		{"left out", `go vet ./... && grep -q "x" f && go test ./...`, lead + "`go vet ./...`, then `go test ./...`. ork runs the rest."},
+		{"no part left", `go test -run "A" ./...`, ""},
+		{"newline", "go test ./...\ngo vet ./...", ""},
+		{"backtick", "go test `x`", ""},
+		{"test -z only", `test -z "$(gofmt -l .)"`, lead + "`gofmt -l .`, which must print nothing."},
+		{"plain chain", "go vet ./... && go test ./...", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.CheckCommand = tc.command
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.want == "" {
+				if strings.Contains(got, lead) {
+					t.Errorf("brief holds a parts sentence for %q", tc.command)
+				}
+			} else if !strings.Contains(got, tc.want) {
+				t.Errorf("brief lacks %q", tc.want)
 			}
 		})
 	}

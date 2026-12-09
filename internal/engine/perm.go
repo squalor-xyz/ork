@@ -287,10 +287,20 @@ func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	default:
 		return nil, fmt.Errorf("unknown preset %q (presets: %s)", name, strings.Join(PresetNames(), ", "))
 	}
-	if checkCommand != "" {
+	// S1564, *proposed*; adj 1096: a check command with quoted text or a
+	// substitution gets no entry, because the permission check refuses it.
+	if checkCommand != "" && !quotedCommand(checkCommand) {
 		list = append(list, "Bash("+checkCommand+"*)")
 	}
 	return list, nil
+}
+
+// quotedCommand reports whether a command holds a single quote, a double
+// quote, a backtick or `$(`. The permission check cannot check such text
+// before it runs, so an allow entry for it never matches (S1564, *proposed*;
+// adj 1096).
+func quotedCommand(cmd string) bool {
+	return strings.ContainsAny(cmd, "'\"`") || strings.Contains(cmd, "$(")
 }
 
 // DefaultImplementerAllowlist is the built-in allowlist of an implementer
@@ -387,7 +397,14 @@ func ResolvePermission(p registry.Project, role string) (Permission, error) {
 			return Permission{ReadOnly: true}, nil
 		}
 		if has && len(entry.Allow) > 0 {
-			return Permission{Allow: append([]string(nil), entry.Allow...)}, nil
+			allow := append([]string(nil), entry.Allow...)
+			if quotedCommand(p.CheckCommand) {
+				// S1564, *proposed*; adj 1096: a list saved with the quoted
+				// check command's entry loses it.
+				drop := "Bash(" + p.CheckCommand + "*)"
+				allow = slices.DeleteFunc(allow, func(s string) bool { return s == drop })
+			}
+			return Permission{Allow: allow}, nil
 		}
 		return Permission{Allow: DefaultImplementerAllowlist(p.CheckCommand)}, nil
 	}

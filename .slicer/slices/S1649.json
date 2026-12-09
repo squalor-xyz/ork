@@ -1,0 +1,39 @@
+{
+  "id": "S1649",
+  "title": "give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-124318-43ead430, project prism, item S66:\n\ngive ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown\n\nEvidence: ork api outline on Analyzer.cs returned \"outline reads a .go, .js, .py or .md file\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
