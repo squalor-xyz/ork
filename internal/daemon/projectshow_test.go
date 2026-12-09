@@ -126,6 +126,21 @@ func TestProjectsShowGathersEveryPart(t *testing.T) {
 	}
 }
 
+// S1641 (*proposed*): projects.show carries the daemon's PATH and the check
+// commands whose first word does not resolve on it.
+func TestProjectsShowCarriesTheDaemonPathAndCheckTools(t *testing.T) {
+	proj := registry.Project{Name: "p", Path: waveRoot, CheckCommand: "no-such-tool-s1641 test"}
+	d, _ := showDaemon(t, proj, nil,
+		configRoute(waveRoot, showConfig, 0), matrixRouteAt(waveRoot, matrixShow(t), 0))
+	got := decodeShow(t, showRaw(t, d, "p"))
+	if got.DaemonPath == "" || got.DaemonPath != os.Getenv("PATH") {
+		t.Errorf("daemon_path %q, want the daemon's PATH %q", got.DaemonPath, os.Getenv("PATH"))
+	}
+	if len(got.CheckTools) != 1 || !strings.Contains(got.CheckTools[0], "no-such-tool-s1641") {
+		t.Errorf("check_tools %q, want one problem naming no-such-tool-s1641", got.CheckTools)
+	}
+}
+
 func TestProjectsShowMasksVendorEnv(t *testing.T) {
 	proj := registry.Project{
 		Name: "p", Path: waveRoot, Adj: true,

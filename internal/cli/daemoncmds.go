@@ -49,6 +49,10 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 	if o.json {
 		return o.printJSON(res)
 	}
+	// S1641 (*proposed*): the PATH the daemon runs checks with.
+	if res.DaemonPath != "" {
+		fmt.Fprintf(o.stdout, "daemon PATH: %s\n", runrec.PlainText(res.DaemonPath))
+	}
 	// The vendors that are out come first: they change what every run does (S169).
 	for _, v := range res.VendorsOut {
 		fmt.Fprintln(o.stdout, v.Sentence())
@@ -516,6 +520,18 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"daemon_idle_minutes", fmt.Sprintf("%s (effective %d)", unsetOr(g.DaemonIdleMinutes), g.EffectiveDaemonIdleMinutes)},
 		{"owner", ownerOr(plain(g.Owner))}, {"file_answers", onOff(g.FileAnswers)},
 	})
+
+	// S1641 (*proposed*): the PATH the daemon runs checks with, and whether the
+	// first word of each check command resolves on it.
+	rows = [][2]string{{"PATH", text(r.DaemonPath)}}
+	if len(r.CheckTools) == 0 {
+		rows = append(rows, [2]string{"check_tools", "found"})
+	}
+	for _, problem := range r.CheckTools {
+		rows = append(rows, [2]string{"check_tools", plain(problem)})
+	}
+	fmt.Fprintln(w)
+	block("daemon", rows)
 
 	var config map[string]json.RawMessage
 	if err := json.Unmarshal(r.Slicer.Config, &config); err != nil || config == nil {

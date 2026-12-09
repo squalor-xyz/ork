@@ -15248,3 +15248,9 @@
 {"when": "2026-12-09T21:08:29Z", "item": "S1668", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T21:08:29Z", "item": "S1668", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-09T21:14:50Z", "item": "S1641", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:15:19Z", "item": "S1641", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T21:30:53Z", "item": "S1641", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:56:37Z", "item": "S1641", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T21:56:38Z", "item": "S1641", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T22:13:50Z", "item": "S1641", "action": "note", "from": "", "to": "", "note": "A check that exits 127 for a bare command name, or whose too", "by": "Jon Robbins"}
+{"when": "2026-12-09T22:13:51Z", "item": "S1641", "action": "status", "from": "started", "to": "done", "note": "A check that exits 127 for a bare command name, or whose tool is not found, now pauses and names the tool, the shell's line and the daemon PATH with no round or red row spent (a name with a slash stays a red round, adj 1113); ork status and ork projects show show the daemon PATH and whether the check commands resolve; an auto-started daemon keeps the PATH of the last ork daemon restart.", "by": "Jon Robbins"}

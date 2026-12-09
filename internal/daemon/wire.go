@@ -260,6 +260,7 @@ type StatusResult struct {
 	VendorsOut   []VendorOut     `json:"vendors_out,omitempty"` // proposed (S169): the vendors the daemon remembers as out
 	Slots        *SlotUse        `json:"slots,omitempty"`       // proposed (S1503; adj 1034): the slots held now, as admission counts them
 	Projects     []ProjectStatus `json:"projects"`
+	DaemonPath   string          `json:"daemon_path,omitempty"` // proposed (S1641): the PATH the daemon runs checks with
 }
 
 // SlotUse is the cap slots held now and the caps: cloud slots against the
@@ -662,6 +663,10 @@ type ProjectsShowResult struct {
 	Global  SettingsResult   `json:"global"`
 	Slicer  ShowSlicer       `json:"slicer"`
 	Adj     ShowAdj          `json:"adj"`
+	// DaemonPath is the PATH the daemon runs checks with, and CheckTools the
+	// problems of the check commands' first words on it (S1641, *proposed*).
+	DaemonPath string   `json:"daemon_path,omitempty"`
+	CheckTools []string `json:"check_tools,omitempty"`
 }
 
 // ShowSlicer is what slicer holds for the project. A part that slicer could

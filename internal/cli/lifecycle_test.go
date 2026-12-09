@@ -242,6 +242,61 @@ func TestDaemonRestartServesAgain(t *testing.T) {
 	}
 }
 
+// S1641 (*proposed*): only an explicit `ork daemon restart` saves its PATH for
+// the daemons that start later.
+func TestDaemonRestartSavesThePath(t *testing.T) {
+	w := newWorld(t, stubSource{})
+	start := w.app.Start
+	w.app.Start = func(ctx context.Context) error {
+		// The stop removes the socket before the old Run releases its lock, and
+		// this in-process starter calls Run once (production retries), so wait
+		// for the old Run to finish. Without it the new daemon can lose the
+		// lock and never answer.
+		if done := w.daemonDone; done != nil {
+			select {
+			case <-done:
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-time.After(5 * time.Second):
+				return fmt.Errorf("old daemon did not finish")
+			}
+		}
+		return start(ctx)
+	}
+	file := filepath.Join(w.paths.Dir, "daemon-path")
+	t.Setenv("PATH", "/s1641/test/bin:"+os.Getenv("PATH"))
+	// An auto-start (status starts the daemon) and a stop write nothing.
+	if code, _, stderr := run(t, w.app, "status"); code != 0 {
+		t.Fatal(stderr)
+	}
+	if code, _, stderr := run(t, w.app, "daemon", "stop"); code != 0 {
+		t.Fatal(stderr)
+	}
+	if _, err := os.Stat(file); !os.IsNotExist(err) {
+		t.Fatalf("an auto-start or a stop wrote daemon-path: %v", err)
+	}
+	if code, _, stderr := run(t, w.app, "daemon", "restart"); code != 0 {
+		t.Fatal(stderr)
+	}
+	got, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatalf("restart did not write daemon-path: %v", err)
+	}
+	if string(got) != os.Getenv("PATH") {
+		t.Errorf("daemon-path holds %q, want %q", got, os.Getenv("PATH"))
+	}
+	if info, err := os.Stat(file); err != nil || info.Mode().Perm() != 0o600 {
+		t.Errorf("daemon-path mode: %v, %v", info, err)
+	}
+	// A later stop leaves it as it was.
+	if code, _, stderr := run(t, w.app, "daemon", "stop"); code != 0 {
+		t.Fatal(stderr)
+	}
+	if again, _ := os.ReadFile(file); string(again) != string(got) {
+		t.Errorf("a stop changed daemon-path: %q", again)
+	}
+}
+
 func TestDaemonStopBusyAndForce(t *testing.T) {
 	for _, force := range []bool{false, true} {
 		t.Run(fmt.Sprint(force), func(t *testing.T) {

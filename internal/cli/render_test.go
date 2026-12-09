@@ -109,6 +109,10 @@ func renderViews() []renderView {
 		{name: "status-rebuild-released", text: func(t *testing.T) string {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildReleasedReply), "status")
 		}},
+		{name: "status-daemon-path", text: func(t *testing.T) string {
+			return renderOK(t, renderStatusApp(t, renderStatusDaemonPathReply), "status")
+		}},
+		{name: "projects-show-check-tools", text: renderProjectsShowCheckTools},
 		{name: "api", text: renderAPI},
 		{name: "api-tests", text: renderAPITests},
 		{name: "feedback", text: renderFeedback},
@@ -1172,6 +1176,58 @@ const renderStatusRebuildBuildingReply = `{"build_id":"dev","projects":[{"name":
 const renderStatusRebuildReleasedReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
 "rebuild":{"state":"released","waiting":2,"message":"rebuild pending: hold released; restarts when no role runs"}}]}`
 
+// renderStatusDaemonPathReply is a status whose daemon reports the PATH it runs
+// checks with (S1641).
+const renderStatusDaemonPathReply = `{"build_id":"dev","daemon_path":"/home/jon/.local/bin:/usr/local/bin:/usr/bin:/bin","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork"}]}`
+
+// The status-daemon-path fixture (S1641) prints the daemon PATH line first.
+func TestRenderStatusDaemonPathFixture(t *testing.T) {
+	text := renderViewText(t, "status-daemon-path")
+	want := "daemon PATH: /home/jon/.local/bin:/usr/local/bin:/usr/bin:/bin"
+	if !slices.Contains(strings.Split(text, "\n"), want) {
+		t.Errorf("no %q line:\n%s", want, text)
+	}
+	golden(t, "cli-status-daemon-path.txt", text)
+}
+
+// renderProjectsShowCheckTools is ork projects show of a project whose check
+// command starts with a tool the daemon cannot find (S1641).
+func renderProjectsShowCheckTools(t *testing.T) string {
+	reply, err := json.Marshal(daemon.ProjectsShowResult{
+		Project:    registry.Project{Name: "prism", Path: "/home/jon/code/prism", CheckCommand: "dotnet test"},
+		Global:     showFixture.Global,
+		Slicer:     daemon.ShowSlicer{Config: json.RawMessage(`{"implement_finish":"done"}`), Errors: []daemon.PartError{}},
+		Adj:        daemon.ShowAdj{Enabled: true, ConfigFile: true},
+		DaemonPath: "/usr/local/bin:/usr/bin:/bin",
+		CheckTools: []string{`"dotnet" not found on PATH (command: dotnet test)`},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := fakeReplyApp(map[string]string{daemon.MethodProjectsShow: string(reply)}, nil)
+	return renderSteps(t, renderStep{app, []string{"projects", "show", "prism"}})
+}
+
+// The projects-show-check-tools fixture (S1641) prints the daemon block with the
+// PATH and one row for the tool that does not resolve.
+func TestRenderProjectsShowCheckToolsFixture(t *testing.T) {
+	text := renderViewText(t, "projects-show-check-tools")
+	var rows [][]string
+	for _, line := range strings.Split(text, "\n") {
+		rows = append(rows, strings.Fields(line))
+	}
+	for _, want := range [][]string{
+		{"daemon"},
+		{"PATH", "/usr/local/bin:/usr/bin:/bin"},
+		{"check_tools", `"dotnet"`, "not", "found", "on", "PATH", "(command:", "dotnet", "test)"},
+	} {
+		if !slices.ContainsFunc(rows, func(row []string) bool { return slices.Equal(row, want) }) {
+			t.Errorf("no row %q:\n%s", want, text)
+		}
+	}
+	golden(t, "cli-projects-show-check-tools.txt", text)
+}
+
 // The status-rebuild-building fixture (S785) prints the building line under the
 // project line, indented by two spaces, and not the drain line.
 func TestRenderStatusRebuildBuildingFixture(t *testing.T) {
@@ -1367,7 +1423,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "handoff-resume", "handoff-note"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/registry"
@@ -403,4 +404,78 @@ func TestCheckLogNamesTheDirectory(t *testing.T) {
 			t.Errorf("the log names a directory for a project at the repository root:\n%s", log)
 		}
 	})
+}
+
+// S1641 (*proposed*): a check that exits 127 names the tool it could not find.
+func TestRunCheckNamesAMissingTool(t *testing.T) {
+	dir := t.TempDir()
+	res, err := RunCheck(context.Background(), dir, "no-such-tool-s1641 build", time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.OK || res.MissingTool != "no-such-tool-s1641" {
+		t.Errorf("a missing tool: OK %v, MissingTool %q", res.OK, res.MissingTool)
+	}
+	res, err = RunCheck(context.Background(), dir, "sh -c 'exit 1'", time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.OK || res.MissingTool != "" {
+		t.Errorf("an ordinary red check: OK %v, MissingTool %q", res.OK, res.MissingTool)
+	}
+	// adj 1113 (checks.missing-tool-scope): a name with a slash is a path, not
+	// a tool the PATH could supply. It stays an ordinary red result.
+	res, err = RunCheck(context.Background(), dir, "./no-such-s1641", time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.OK || res.MissingTool != "" {
+		t.Errorf("a missing path: OK %v, MissingTool %q", res.OK, res.MissingTool)
+	}
+	res, err = RunCheck(context.Background(), dir, "true && ./no-such-s1641 x", time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.OK || res.MissingTool != "" {
+		t.Errorf("a missing path after another command: OK %v, MissingTool %q", res.OK, res.MissingTool)
+	}
+	for _, tc := range []struct{ name, command, output, want string }{
+		{"dash path", "make && ./x.sh", "sh: 1: ./x.sh: not found\n", "./x.sh"},
+		{"bash path", "make && ./x.sh", "sh: ./x.sh: No such file or directory\n", "./x.sh"},
+		{"bash path with a line", "make && ./x.sh", "sh: line 1: ./x.sh: No such file or directory\n", "./x.sh"},
+		{"dash", "make && dotnet build", "sh: 1: dotnet: not found\n", "dotnet"},
+		{"bash", "make && dotnet build", "sh: dotnet: command not found\n", "dotnet"},
+		{"bash with a line", "make && dotnet build", "sh: line 1: dotnet: command not found\n", "dotnet"},
+		{"later line", "make && dotnet build", "building\nsh: 1: dotnet: not found\n", "dotnet"},
+		{"no line", "dotnet build", "boom\n", "dotnet"},
+		{"no line, other tool", "make test", "sh: 1: dotnet: not found extra\n", "make"},
+	} {
+		if got := missingToolName(tc.command, tc.output); got != tc.want {
+			t.Errorf("%s: missingToolName = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// adj 1113 (checks.missing-tool-scope): the pause shows the shell's "not found"
+// line, else the end of the output.
+func TestMissingToolDetail(t *testing.T) {
+	if got := missingToolDetail("building\nsh: 1: dotnet: not found\nexit 127\n"); got != "sh: 1: dotnet: not found" {
+		t.Errorf("the shell line: %q", got)
+	}
+	if got := missingToolDetail("boom\nwent  wrong\nexit 127\n"); got != "boom went wrong exit 127" {
+		t.Errorf("no shell line, the output on one line: %q", got)
+	}
+	long := strings.Repeat("x", 2000) + "END"
+	if got := missingToolDetail(long); !strings.HasSuffix(got, "END") || len(got) > 400 {
+		t.Errorf("a long output keeps its end: %d bytes", len(got))
+	}
+	if got := missingToolDetail("\n"); got != "" {
+		t.Errorf("no output: %q", got)
+	}
+	if got := MissingToolReason("dotnet", "sh: 1: dotnet: not found"); !strings.HasSuffix(got, "; output: sh: 1: dotnet: not found") {
+		t.Errorf("reason: %q", got)
+	}
+	if got := MissingToolReason("dotnet", ""); strings.Contains(got, "output:") {
+		t.Errorf("no detail, no output clause: %q", got)
+	}
 }

@@ -111,10 +111,13 @@ func TestTwoCommandsStartTheDaemonAtOnceAndItOutlivesThem(t *testing.T) {
 	wg.Wait()
 
 	// The fixtures give alpha two open records and three relay runs.
-	const head = "alpha: needs you 2, in progress 0, active relays 3\n"
+	// Status starts with the PATH the daemon was started with (S1641): the
+	// commands' own, with the fake tools first.
+	head := "daemon PATH: " + fake.Dir + string(os.PathListSeparator)
+	const alphaLine = "alpha: needs you 2, in progress 0, active relays 3\n"
 	for i, r := range results {
-		if r.err != nil || !strings.HasPrefix(r.out, head) {
-			t.Errorf("command %d: stdout %q, err %v; want it to start with %q", i, r.out, r.err, head)
+		if r.err != nil || !strings.HasPrefix(r.out, head) || !strings.Contains(r.out, "\n"+alphaLine) {
+			t.Errorf("command %d: stdout %q, err %v; want it to start with %q and hold %q", i, r.out, r.err, head, alphaLine)
 		}
 	}
 	if results[0].out != results[1].out {

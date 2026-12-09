@@ -74624,7 +74624,7 @@
       "id": "S1641",
       "title": "Checks: exit 127 / executable-not-found pauses as a missing tool instead of burning a red round; show the daemon PATH",
       "short_title": "Checks: exit 127 / executable-not-found pauses as a missing tool instead of burning a red round; show the daemon PATH",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74634,6 +74634,20 @@
           "text": "**2026-12-09** — Owner decision 2026-12-09: all three. Pause on exit 127 or 'executable file not found' naming the missing tool (no red round); show the daemon PATH or first-command resolution in ork status and ork projects show; an auto-started daemon keeps the environment of the last explicit ork daemon restart.",
           "created_at": "2026-12-09T12:59:58Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2536dbdc-ae74-4389-ad63-bedd95d7235f",
+          "kind": "",
+          "text": "**2026-12-09** — A check that exits 127 for a bare command name, or whose tool is not found, now pauses and names the tool, the shell's line and the daemon PATH with no round or red row spent (a name with a slash stays a red round, adj 1113); ork status and ork projects show show the daemon PATH and whether the check commands resolve; an auto-started daemon keeps the PATH of the last ork daemon restart.",
+          "created_at": "2026-12-09T22:13:50Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -74660,7 +74674,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -483,7 +483,7 @@ func (d *Daemon) status(ctx context.Context, p StatusParams) (*StatusResult, err
 	wg.Wait()
 
 	now := d.cfg.Clock.Now()
-	out := &StatusResult{BuildID: d.cfg.BuildID, RolesRunning: d.cfg.WaveRunning() || d.activeRuns(), VendorsOut: d.vendorsOut(), Projects: make([]ProjectStatus, 0, len(projects))}
+	out := &StatusResult{BuildID: d.cfg.BuildID, RolesRunning: d.cfg.WaveRunning() || d.activeRuns(), VendorsOut: d.vendorsOut(), Projects: make([]ProjectStatus, 0, len(projects)), DaemonPath: os.Getenv("PATH")}
 	d.runs.mu.Lock()
 	slots := d.slotUseLocked(f)
 	d.runs.mu.Unlock()

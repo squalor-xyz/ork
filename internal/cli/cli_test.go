@@ -309,6 +309,10 @@ type world struct {
 
 func newWorld(t *testing.T, src source.Fetcher, projects ...registry.Project) *world {
 	t.Helper()
+	// The in-process daemon reports its PATH in status (S1641); an empty
+	// PATH leaves daemon_path out, so the exact-output tests stay as they are.
+	// TestStatusPrintsTheDaemonPath sets one.
+	t.Setenv("PATH", "")
 	dir := shortDir(t)
 	w := &world{dir: dir, paths: daemon.PathsIn(filepath.Join(dir, "state")), regPath: filepath.Join(dir, "projects.json"), src: src}
 	if projects == nil {
@@ -545,6 +549,24 @@ func TestStatusErrorsAreListedInText(t *testing.T) {
 		"b: needs you 0, in progress 0, active relays 0\n"
 	if stdout != want {
 		t.Fatalf("status:\n%s\nwant:\n%s", stdout, want)
+	}
+}
+
+// S1641 (*proposed*): the daemon reports its own PATH, and status prints it.
+func TestStatusPrintsTheDaemonPath(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "a", Path: "/p/a"})
+	t.Setenv("PATH", "/s1641/bin:/s1641/other")
+	code, stdout, _ := run(t, w.app, "status")
+	want := "daemon PATH: /s1641/bin:/s1641/other\n" +
+		"a: needs you 0, in progress 0, active relays 0\n"
+	if code != 0 || stdout != want {
+		t.Fatalf("status, exit %d:\n%s\nwant:\n%s", code, stdout, want)
+	}
+	_, stdout, _ = run(t, w.app, "status", "--json")
+	var st daemon.StatusResult
+	mustJSON(t, stdout, &st)
+	if st.DaemonPath != "/s1641/bin:/s1641/other" {
+		t.Fatalf("daemon_path %q in %s", st.DaemonPath, stdout)
 	}
 }
 

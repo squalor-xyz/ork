@@ -38,6 +38,7 @@ func StartExe(ctx context.Context, exe string, paths Paths) error {
 	}
 	defer devNull.Close()
 	cmd := exec.Command(exe, "daemon", "run")
+	cmd.Env = startEnv(paths, os.Environ())
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = devNull, devNull, log
 	detach(cmd)
 	if err := cmd.Start(); err != nil {
@@ -45,6 +46,72 @@ func StartExe(ctx context.Context, exe string, paths Paths) error {
 	}
 	go cmd.Wait() // the daemon outlives this command; the wait only reaps it
 	return nil
+}
+
+// startPathFile is the file in the state directory that holds the PATH of the
+// last explicit `ork daemon restart` (S1641, *proposed*).
+const startPathFile = "daemon-path"
+
+// SaveStartPath writes path as the PATH every later daemon start uses (S1641,
+// *proposed*), at mode 0600, through a temp file and a rename. Only PATH is
+// kept: the rest of the environment can hold vendor keys and tokens.
+func SaveStartPath(paths Paths, path string) error {
+	if err := ipc.MkdirPrivate(paths.Dir); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(paths.Dir, startPathFile+".*")
+	if err != nil {
+		return err
+	}
+	name := tmp.Name()
+	_, err = tmp.WriteString(path)
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Chmod(name, 0o600)
+	}
+	if err == nil {
+		err = os.Rename(name, filepath.Join(paths.Dir, startPathFile))
+	}
+	if err != nil {
+		os.Remove(name)
+	}
+	return err
+}
+
+// startPath is the PATH SaveStartPath saved, and false when there is none.
+func startPath(paths Paths) (string, bool) {
+	b, err := os.ReadFile(filepath.Join(paths.Dir, startPathFile))
+	if err != nil || len(b) == 0 {
+		return "", false
+	}
+	return string(b), true
+}
+
+// startEnv is the environment a daemon starts with: environ with its PATH
+// replaced by the saved one (or added), or environ itself when none is saved.
+func startEnv(paths Paths, environ []string) []string {
+	path, ok := startPath(paths)
+	if !ok {
+		return environ
+	}
+	out := make([]string, 0, len(environ)+1)
+	replaced := false
+	for _, kv := range environ {
+		if strings.HasPrefix(kv, "PATH=") {
+			if !replaced {
+				out = append(out, "PATH="+path)
+				replaced = true
+			}
+			continue
+		}
+		out = append(out, kv)
+	}
+	if !replaced {
+		out = append(out, "PATH="+path)
+	}
+	return out
 }
 
 // PrepareRestartExe captures the launch target before daemon.stop: it checks

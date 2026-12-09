@@ -13,6 +13,7 @@ The files ork owns. Everything else is read live from slicer, adj and git
 | Saved waves (S215, *proposed*): a name and item ids for each project, mode 0600 | `~/.config/ork/waves.json` |
 | UI preferences, free-form until v1 | `~/.config/ork/ui.json` |
 | Daemon socket and pidfile (the pidfile is locked while a daemon lives) | `~/.local/state/ork/ork.sock`, `ork.pid` |
+| *Proposed (S1641):* the PATH of the last `ork daemon restart`, mode 0600, which every daemon start uses (an auto-start, a stop and no restart leave it as it was) | `~/.local/state/ork/daemon-path` |
 | One record per slice run | `~/.local/state/ork/runs/<run>/run.json` |
 | Role reports; `roles[].report` keeps the name, read on demand by `run.report` (S176, *proposed*) and printed by `ork show RUN NAME` (S297, *proposed*); an implementer may print a report its slice names with this command, without reading the state directory directly (adj 488) | `~/.local/state/ork/runs/<run>/<role>-<round>.md` or `<role>-<round>-attempt-<attempt>.md` |
 | *Proposed (S1218):* the exit log of an implementer or part round that did not exit ok, mode 0600: the redacted last 4,096 bytes of the vendor's stderr, then its stream tail (Claude and claude-local only); `roles[].exit_log` keeps the name, read on demand by `run.report` and printed by `ork show RUN NAME` | `~/.local/state/ork/runs/<run>/<role>-<round>-exit.txt` or `<role>-<round>-attempt-<attempt>-exit.txt` |

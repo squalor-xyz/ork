@@ -1,0 +1,2 @@
+daemon PATH: /home/jon/.local/bin:/usr/local/bin:/usr/bin:/bin
+ork: needs you 0, in progress 0, active relays 0

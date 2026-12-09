@@ -34,6 +34,9 @@ type CheckOutput struct {
 	OK       bool
 	Output   string
 	TimedOut bool // the command ran out of time (S239: a timeout is not run again)
+	// MissingTool is the command a check could not find (exit 127), S1641,
+	// *proposed*. A check with it set pauses; it does not spend a round.
+	MissingTool string
 }
 
 // CheckFunc runs the project's check command in dir.

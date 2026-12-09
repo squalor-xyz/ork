@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -159,6 +160,12 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 		}
 	}
 	if sub == "restart" {
+		// S1641 (*proposed*): the PATH of this shell is the one every daemon
+		// that starts later runs with. Only an explicit restart saves it. A
+		// write error is a warning: the restart itself still works.
+		if err := daemon.SaveStartPath(daemon.PathsIn(filepath.Dir(a.Socket)), os.Getenv("PATH")); err != nil {
+			fmt.Fprintf(o.stderr, "ork: warning: cannot save the daemon PATH: %v\n", err)
+		}
 		c, err := restartApp.connect(ctx)
 		if err != nil {
 			return o.fail(ExitFailure, codeDaemon, err.Error())

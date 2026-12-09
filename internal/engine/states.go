@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	pathpkg "path"
 	"path/filepath"
 	"regexp"
@@ -761,6 +762,11 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		if err != nil {
 			return pauseWith("check command: " + err.Error())
 		}
+		// S1641 (*proposed*): a tool the daemon cannot find pauses the run; it
+		// spends no round and is not run again.
+		if res.MissingTool != "" {
+			return pauseWith("check command: " + MissingToolReason(res.MissingTool, missingToolDetail(res.Output)))
+		}
 		fmt.Fprintf(&log, "$ %s\n%s%s\n", cmd, where, checkLogOutput(res.Output))
 		// S239: an exit failure is run once more before a round is spent on
 		// it, because load or a flaky test can fail a run that is fine. A
@@ -769,6 +775,9 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			again, err := check(ctx, dir, cmd, timeout)
 			if err != nil {
 				return pauseWith("check command: " + err.Error())
+			}
+			if again.MissingTool != "" {
+				return pauseWith("check command: " + MissingToolReason(again.MissingTool, missingToolDetail(again.Output)))
 			}
 			attempts, flaky = 2, again.OK
 			fmt.Fprintf(&log, "\n$ %s%s\n%s%s\n", cmd, rerunMarker, where, checkLogOutput(again.Output))
@@ -1879,6 +1888,7 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 			var runErr error
 			var stderr []byte
 			var stdin []byte
+			missing, missingDetail := "", "" // S1641: the tool a stage could not find, and what it printed
 			deadline := sliceCheckNow().Add(timeout)
 			stages := append([][]string{row.argv}, row.pipe...)
 			for _, argv := range stages {
@@ -1890,6 +1900,20 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 				res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: append(os.Environ(), row.env...), Dir: rec.Worktree, Stdin: stdin, Timeout: left})
 				stderr = append(stderr, res.Stderr...)
 				var stageExit *clirun.ExitError
+				if errors.Is(runErr, exec.ErrNotFound) {
+					missing, missingDetail = argv[0], runErr.Error()
+					break
+				}
+				// adj 1113 (checks.missing-tool-scope): an exit 127 the row does not
+				// expect is a missing tool when the shell's line names a bare
+				// name. The program started, so argv[0] is not the tool; a path
+				// stays a red row.
+				if errors.As(runErr, &stageExit) && res.ExitCode == 127 && row.exit != 127 && !row.nonzero {
+					if name := missingToolName(strings.Join(argv, " "), string(res.Stderr)); !strings.Contains(name, "/") {
+						missing, missingDetail = name, missingToolDetail(string(res.Stderr))
+						break
+					}
+				}
 				if runErr != nil && !errors.As(runErr, &stageExit) {
 					break
 				}
@@ -1898,6 +1922,9 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 			}
 			if ctx.Err() != nil {
 				return checkRun{}, false, ctx.Err()
+			}
+			if missing != "" {
+				return pause(errors.New(MissingToolReason(missing, missingDetail)))
 			}
 			var exitErr *clirun.ExitError
 			var timeoutErr *clirun.TimeoutError

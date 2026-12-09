@@ -30,11 +30,63 @@ func RunCheck(ctx context.Context, dir, command string, timeout time.Duration) (
 	case err == nil:
 		return CheckOutput{OK: true, Output: out}, nil
 	case errors.As(err, &exitErr):
-		return CheckOutput{Output: out + fmt.Sprintf("\nexit %d\n", res.ExitCode)}, nil
+		co := CheckOutput{Output: out + fmt.Sprintf("\nexit %d\n", res.ExitCode)}
+		if res.ExitCode == 127 {
+			// adj 1113 (checks.missing-tool-scope): only a bare name is a
+			// tool the daemon's PATH could supply. A path stays a red result.
+			if name := missingToolName(command, out); !strings.Contains(name, "/") {
+				co.MissingTool = name
+			}
+		}
+		return co, nil
 	case errors.As(err, &timeoutErr):
 		return CheckOutput{Output: out + fmt.Sprintf("\ntimed out after %v\n", timeout), TimedOut: true}, nil
 	}
 	return CheckOutput{}, err
+}
+
+// notFoundLine matches the line `sh` prints for a command it cannot find: dash
+// ("sh: 1: dotnet: not found") and bash ("sh: dotnet: command not found",
+// "sh: line 1: dotnet: command not found"). Bash says "No such file or
+// directory" for a name with a slash (adj 1113).
+var notFoundLine = regexp.MustCompile(`^sh: (?:\d+: |line \d+: )?(\S+): (?:(?:command )?not found|No such file or directory)$`)
+
+// missingToolName is the name of the command a check could not find (S1641,
+// *proposed*): the name on the first "not found" line of output, else the first
+// word of command.
+func missingToolName(command, output string) string {
+	for _, line := range strings.Split(output, "\n") {
+		if m := notFoundLine.FindStringSubmatch(strings.TrimRight(line, "\r")); m != nil {
+			return m[1]
+		}
+	}
+	if fields := strings.Fields(command); len(fields) > 0 {
+		return fields[0]
+	}
+	return command
+}
+
+// missingToolDetail is what the pause shows of the check's output (adj 1113,
+// checks.missing-tool-scope): the shell's "not found" line, else the end of
+// the output on one line.
+func missingToolDetail(output string) string {
+	for _, line := range strings.Split(output, "\n") {
+		if line = strings.TrimRight(line, "\r"); notFoundLine.MatchString(line) {
+			return line
+		}
+	}
+	return strings.Join(strings.Fields(tail(output, 300)), " ")
+}
+
+// MissingToolReason is the pause reason for a check that could not find tool
+// (S1641, *proposed*). It names the daemon's PATH and the fix, and ends with
+// detail, the shell's line or the end of the output, when there is one.
+func MissingToolReason(tool, detail string) string {
+	reason := fmt.Sprintf("%s was not found on the daemon's PATH (exit 127); the daemon's PATH is %s; put %s on that PATH, or run ork daemon restart from a shell that has it, then ork retry", tool, os.Getenv("PATH"), tool)
+	if detail != "" {
+		reason += "; output: " + detail
+	}
+	return reason
 }
 
 // The static check of a check command (S295, *proposed*). It runs nothing but

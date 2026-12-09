@@ -1055,6 +1055,88 @@ func TestSliceChecksCancelledCommandRunsAgain(t *testing.T) {
 	}
 }
 
+// S1641 (*proposed*): a row whose tool is not found, or that exits 127, pauses
+// and names the tool and the PATH; it records no red row.
+func TestSliceCheckPausesOnAMissingTool(t *testing.T) {
+	for _, tc := range []struct{ name, row, tool, detail string }{
+		{"not on the PATH", "- `no-such-tool-s1641 test`", "no-such-tool-s1641", "; output: no-such-tool-s1641 test: exec: "},
+		{"exit 127", "- `sh -c 'exit 127'`", "sh", ""},
+		// adj 1113 (checks.missing-tool-scope): the tool is the name on the
+		// shell's "not found" line, not the program that started, and the
+		// pause shows that line.
+		{"a tool the shell could not find", "- `sh -c 'no-such-tool-s1641 x'`", "no-such-tool-s1641", "; output: sh: "},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := sliceChecksHarness(t, tc.row)
+			e, err := New(context.Background(), h.deps, h.cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := e.run.Update(func(r *runrec.Record) { r.State = runrec.StateGate }); err != nil {
+				t.Fatal(err)
+			}
+			before := e.Snapshot().Round
+			if err := e.gate(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			rec := e.Snapshot()
+			if rec.State != runrec.StatePaused || rec.Pending == nil || rec.Round != before || len(rec.Checks) != 0 {
+				t.Fatalf("must pause without a red row or a spent round: state=%s round=%d pending=%+v checks=%+v", rec.State, rec.Round, rec.Pending, rec.Checks)
+			}
+			if want := "slice checks: " + tc.tool + " was not found on the daemon's PATH"; !strings.HasPrefix(rec.Pending.Reason, want) {
+				t.Errorf("reason %q does not start %q", rec.Pending.Reason, want)
+			}
+			if !strings.Contains(rec.Pending.Reason, tc.detail) {
+				t.Errorf("reason %q does not hold %q", rec.Pending.Reason, tc.detail)
+			}
+		})
+	}
+}
+
+// adj 1113 (checks.missing-tool-scope): a 127 whose missing name is a path, or
+// that the row expects, is judged as any exit; only a bare name pauses.
+func TestSliceCheckMissingPathIsARedRow(t *testing.T) {
+	for _, tc := range []struct {
+		name, row string
+		wantOK    bool
+	}{
+		{"a path the shell could not find", "- `sh -c './no-such-s1641'`", false},
+		{"a path after a tool that ran", "- `sh -c 'true && ./no-such-s1641 x'`", false},
+		{"a row that expects exit 127", "- `sh -c 'no-such-tool-s1641 x'` exits 127.", true},
+		{"a row that expects any nonzero exit", "- `sh -c 'no-such-tool-s1641 x'` exits nonzero.", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := sliceChecksHarness(t, tc.row)
+			e, err := New(context.Background(), h.deps, h.cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := e.run.Update(func(r *runrec.Record) { r.State = runrec.StateGate }); err != nil {
+				t.Fatal(err)
+			}
+			if err := e.gate(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			rec := e.Snapshot()
+			if rec.Pending != nil && strings.Contains(rec.Pending.Reason, "was not found on the daemon's PATH") {
+				t.Fatalf("must not pause as a missing tool: %q", rec.Pending.Reason)
+			}
+			var found bool
+			for _, row := range rec.Checks {
+				if row.Slice && row.Command == strings.Split(tc.row, "`")[1] {
+					found = true
+					if row.OK != tc.wantOK || row.Exit != 127 {
+						t.Errorf("row = %+v, want OK %v and exit 127", row, tc.wantOK)
+					}
+				}
+			}
+			if !found {
+				t.Errorf("no slice row recorded: %+v", rec.Checks)
+			}
+		})
+	}
+}
+
 func TestSliceChecksMissingCommandPauses(t *testing.T) {
 	h := sliceChecksHarness(t, "- `ork-missing-slice-check`")
 	e, err := New(context.Background(), h.deps, h.cfg)

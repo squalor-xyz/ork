@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 )
 
@@ -57,5 +58,9 @@ func (d *Daemon) showProject(ctx context.Context, p ProjectsShowParams) (*Projec
 	if info, err := os.Stat(filepath.Join(project.Path, ".adjudicate.json")); err == nil && info.Mode().IsRegular() {
 		out.Adj.ConfigFile = true
 	}
+	// S1641 (*proposed*): the PATH the daemon runs checks with, and whether the
+	// first word of each check command resolves on it.
+	out.DaemonPath = os.Getenv("PATH")
+	out.CheckTools, _ = engine.CheckCommandProblems(ctx, project, project.Path, nil)
 	return out, nil
 }

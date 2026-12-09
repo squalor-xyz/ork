@@ -211,7 +211,8 @@ func TestStatusReachesTheCommandLineThroughTheDaemon(t *testing.T) {
 		t.Error("the TUI started for status")
 		return nil
 	}))
-	if want := "mine: needs you 0, in progress 0, active relays 0\n"; code != 0 || out.String() != want {
+	// The daemon runs in this process, so its PATH is this one (S1641).
+	if want := "daemon PATH: " + os.Getenv("PATH") + "\nmine: needs you 0, in progress 0, active relays 0\n"; code != 0 || out.String() != want {
 		t.Fatalf("code %d, stdout %q (want %q), stderr %q", code, out.String(), want, errOut.String())
 	}
 }
