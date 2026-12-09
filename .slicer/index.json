@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1620,
+  "next_id": 1621,
   "preamble": "",
   "passes": [
     {
@@ -73516,6 +73516,49 @@
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1594",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1620",
+      "title": "ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork",
+      "short_title": "ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "0326f503-dd3e-4374-9e25-2646fadb91eb",
+          "kind": "",
+          "text": "**2026-12-09** — Jon 2026-12-08: 'create a script to handle most of the handoff writing process and to keep it all formatted in a particular way'; keep it short, only the info needed. S1585 built save/resume; session notes still go into the tick-prompt file by hand.",
+          "created_at": "2026-12-09T02:38:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
         "parent": "",
         "cites": [],
         "key": "",
