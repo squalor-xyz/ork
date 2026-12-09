@@ -235,6 +235,72 @@ func TestDefaultImplementerAllowlistIsExactlyTheDecidedOne(t *testing.T) {
 	}
 }
 
+const quotedCheckCmd = `go vet ./... && go test ./... && test -z "$(gofmt -l .)"`
+
+// TestQuotedCheckCommandGetsNoAllowEntry: a check command with a quote, a
+// backtick or $( gets no Bash(CMD*) entry, because the permission check
+// refuses it (S1564, adj 1096).
+func TestQuotedCheckCommandGetsNoAllowEntry(t *testing.T) {
+	for _, cmd := range []string{
+		quotedCheckCmd,
+		`echo 'x'`,
+		`echo "x"`,
+		"echo `x`",
+		`echo $(x)`,
+	} {
+		lists := map[string][]string{"default": DefaultImplementerAllowlist(cmd)}
+		for _, name := range PresetNames() {
+			got, err := ImplementerPreset(name, cmd)
+			if err != nil {
+				t.Fatal(err)
+			}
+			lists[name] = got
+		}
+		for name, got := range lists {
+			for _, entry := range got {
+				if strings.Contains(entry, cmd) || strings.Contains(entry, `gofmt -l .)"`) {
+					t.Errorf("%s list for %q holds %q", name, cmd, entry)
+				}
+			}
+		}
+	}
+	if got := DefaultImplementerAllowlist("go test ./..."); got[len(got)-1] != "Bash(go test ./...*)" {
+		t.Errorf("default, unquoted command: last entry %q", got[len(got)-1])
+	}
+	for _, name := range PresetNames() {
+		got, _ := ImplementerPreset(name, "go test ./...")
+		if last := got[len(got)-1]; last != "Bash(go test ./...*)" {
+			t.Errorf("%s: unquoted command: last entry %q", name, last)
+		}
+	}
+}
+
+// TestResolvePermissionDropsASavedQuotedCheckEntry: a saved allow list that
+// holds the quoted check command's entry loses it (S1564, adj 1096).
+func TestResolvePermissionDropsASavedQuotedCheckEntry(t *testing.T) {
+	p := registry.Project{CheckCommand: quotedCheckCmd, Permissions: map[string]registry.Permission{
+		"implementer": {Allow: []string{"Edit", "Bash(" + quotedCheckCmd + "*)"}},
+	}}
+	for _, role := range []string{RoleImplementer, RolePart} {
+		got, err := ResolvePermission(p, role)
+		if err != nil || !reflect.DeepEqual(got.Allow, []string{"Edit"}) {
+			t.Errorf("%s: %+v, %v", role, got, err)
+		}
+	}
+	if p.Permissions["implementer"].Allow[1] == "" || len(p.Permissions["implementer"].Allow) != 2 {
+		t.Errorf("the registry list was changed: %q", p.Permissions["implementer"].Allow)
+	}
+	keep := registry.Project{CheckCommand: "go test ./...", Permissions: map[string]registry.Permission{
+		"implementer": {Allow: []string{"Edit", "Bash(go test ./...*)"}},
+	}}
+	for _, role := range []string{RoleImplementer, RolePart} {
+		got, err := ResolvePermission(keep, role)
+		if err != nil || !reflect.DeepEqual(got.Allow, []string{"Edit", "Bash(go test ./...*)"}) {
+			t.Errorf("%s: unquoted entry: %+v, %v", role, got, err)
+		}
+	}
+}
+
 func TestImplementerGetsTheRegistryAllowlistAsIs(t *testing.T) {
 	p := registry.Project{CheckCommand: "go test ./...", Permissions: map[string]registry.Permission{
 		"implementer": {Allow: []string{"Edit", "Bash(dotnet test*)"}},

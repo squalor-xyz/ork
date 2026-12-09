@@ -157,6 +157,42 @@ type BriefInput struct {
 	Handoff *Handoff
 }
 
+// testEmptyPart is a check part of the form test -z "$(X)"; X is group 1.
+var testEmptyPart = regexp.MustCompile(`^test -z "\$\((.+)\)"$`)
+
+// quotedCheckParts is the sentence of the Checks ork runs section that names
+// the parts of a quoted check command to run one at a time (S1564,
+// *proposed*; adj 1096). A part test -z "$(X)" is shown as X, which must
+// print nothing. A part that is still quoted is left out, and the sentence
+// then ends with "ork runs the rest.". It is empty for a command that is not
+// quoted and when no part is left.
+func quotedCheckParts(command string) string {
+	if !quotedCommand(command) {
+		return ""
+	}
+	var items []string
+	leftOut := false
+	for _, part := range chainParts(command) {
+		note := ""
+		if m := testEmptyPart.FindStringSubmatch(part); m != nil {
+			part, note = m[1], ", which must print nothing"
+		}
+		if quotedCommand(part) {
+			leftOut = true
+			continue
+		}
+		items = append(items, "`"+part+"`"+note)
+	}
+	if len(items) == 0 {
+		return ""
+	}
+	s := "To run it yourself, run each part as its own command: " + strings.Join(items, ", then ") + "."
+	if leftOut {
+		s += " ork runs the rest."
+	}
+	return s
+}
+
 // fenceFor returns a code fence longer than any backtick run in text.
 func fenceFor(text string) string {
 	longest, run := 0, 0
@@ -563,7 +599,11 @@ func BuildBrief(in BriefInput) (string, error) {
 			if in.CheckCommand != "" {
 				fmt.Fprintf(&b, "`%s` and ", in.CheckCommand)
 			}
-			b.WriteString("`slicer check` after the round, outside your sandbox.\n\n")
+			b.WriteString("`slicer check` after the round, outside your sandbox.")
+			if s := quotedCheckParts(in.CheckCommand); s != "" {
+				b.WriteString(" " + s)
+			}
+			b.WriteString("\n\n")
 		}
 	}
 	if in.Role == RoleGate || in.Role == RoleReviewer || (in.Role == RoleSpecCheck && !in.Carve) {

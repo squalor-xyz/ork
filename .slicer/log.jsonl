@@ -15117,9 +15117,15 @@
 {"when": "2026-12-09T13:21:53Z", "item": "S1550", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-09T13:36:11Z", "item": "S1550", "action": "note", "from": "", "to": "", "note": "decisionIDs now returns every number of a comma, and or or l", "by": "Jon Robbins"}
 {"when": "2026-12-09T13:36:11Z", "item": "S1550", "action": "status", "from": "started", "to": "done", "note": "decisionIDs now returns every number of a comma, and or or list after adj or decision in text order (decisionListNext), and the full suite, vet, gofmt and slicer check pass.", "by": "Jon Robbins"}
+{"when": "2026-12-09T13:52:32Z", "item": "S1561", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T14:26:35Z", "item": "S1561", "action": "note", "from": "", "to": "", "note": "The round check (and its replay) is red in a Go worktree whe", "by": "Jon Robbins"}
+{"when": "2026-12-09T14:26:35Z", "item": "S1561", "action": "status", "from": "started", "to": "done", "note": "The round check (and its replay) is red in a Go worktree when a TestX named in the slice's Failing tests has no func TestX( in any _test.go file; the log and the next brief carry the line.", "by": "Jon Robbins"}
 {"when": "2026-12-09T13:52:57Z", "item": "S1562", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-09T14:00:41Z", "item": "S1562", "action": "note", "from": "", "to": "", "note": "A shape retry brief whose report asked the owner now tells t", "by": "Jon Robbins"}
 {"when": "2026-12-09T14:00:41Z", "item": "S1562", "action": "status", "from": "started", "to": "done", "note": "A shape retry brief whose report asked the owner now tells the role to keep its question only if no answer under \"Answers the owner gave other roles\" settles it; with no such answer, or no question, the text is unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-09T14:00:53Z", "item": "S1564", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T14:16:42Z", "item": "S1564", "action": "note", "from": "", "to": "", "note": "A check command with quotes, a backtick or $( gets no Bash(C", "by": "Jon Robbins"}
+{"when": "2026-12-09T14:16:42Z", "item": "S1564", "action": "status", "from": "started", "to": "done", "note": "A check command with quotes, a backtick or $( gets no Bash(CMD*) allow entry (preset or saved list, implementer and part), and the implementer brief names its parts to run one at a time; full suite green.", "by": "Jon Robbins"}
 {"when": "2026-12-09T13:50:00Z", "item": "S1649", "action": "add", "from": "", "to": "open", "note": "give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown"}
 {"when": "2026-12-09T13:50:00Z", "item": "S1649", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T13:50:00Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Why"}

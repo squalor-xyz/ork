@@ -978,7 +978,11 @@ slice.
   When no file outside `.slicer/`, `decisions/` and `landed-changed/` changed,
   no check, reviewer, UI pass, architect or gate runs, and the implementer gets
   the round back with a one-line log. Two such rounds in a row pause for the
-  owner as a round with no progress does.
+  owner as a round with no progress does. *Proposed (S1561):* in a project with
+  `go.mod`, the round check (and its replay) is also red when a `TestX` name in
+  the slice's Failing tests has no `func TestX(` in any `_test.go` file of the
+  worktree. The log ends with one `Failing tests names TestX, which no _test.go
+  file in the worktree declares.` line per name, and the brief shows it.
 
   *Proposed (S279, adj #178, `checks.outside-problems`):* a red `slicer check`
   does not make a round check red when the branch is behind its base branch

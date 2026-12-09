@@ -71504,7 +71504,7 @@
       "id": "S1561",
       "title": "Fail the round check when a test named in the slice's Failing tests section does not exist in the tree",
       "short_title": "Fail the round check when a test named in the slice's Failing tests section does not exist in the tree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -71514,6 +71514,20 @@
           "text": "**2026-12-07** — possible duplicate of S1453, S1559",
           "created_at": "2026-12-07T22:36:18Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "61c1892b-c1e0-428b-afa9-e9fd3cb26990",
+          "kind": "",
+          "text": "**2026-12-09** — The round check (and its replay) is red in a Go worktree when a TestX named in the slice's Failing tests has no func TestX( in any _test.go file; the log and the next brief carry the line.",
+          "created_at": "2026-12-09T14:26:35Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -71540,7 +71554,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -71633,10 +71647,25 @@
       "id": "S1564",
       "title": "leave a quoted check command out of the role allow list, and tell roles to run its parts separately",
       "short_title": "leave a quoted check command out of the role allow list, and tell roles to run its parts separately",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "20bd1b13-8b8e-4097-9c2c-b79026cc349d",
+          "kind": "",
+          "text": "**2026-12-09** — A check command with quotes, a backtick or $( gets no Bash(CMD*) allow entry (preset or saved list, implementer and part), and the implementer brief names its parts to run one at a time; full suite green.",
+          "created_at": "2026-12-09T14:16:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -71654,7 +71683,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

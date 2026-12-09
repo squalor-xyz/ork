@@ -747,6 +747,79 @@ func TestRoundCheckCommandUnsetChangesNothing(t *testing.T) {
 	}
 }
 
+// S1561 (*proposed*): the round check is red when a test the slice's Failing
+// tests names is declared nowhere in a Go worktree; the line is in the check
+// log and in the next implementer brief. Once the function is written the round
+// goes on to review.
+func TestRoundCheckFailsOnAMissingNamedTest(t *testing.T) {
+	const line = "Failing tests names TestNotWritten, which no _test.go file in the worktree declares."
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			routes := []clitest.Route{{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W},
+				Stdout: sectionsSliceJSON(t, item, [2]string{"Failing tests", "- `TestNotWritten` (`x_test.go`, new): fails."})}}
+			return append(routes, presentWorktreeRoutes(P, W)...)
+		}
+	})
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && req.Round == 2 {
+			writeFile(t, filepath.Join(h.W, "x_test.go"), "package y\n\nfunc TestNotWritten(t *testing.T) {}\n")
+		}
+		return Result{}, nil
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v: no review for the round without the test", got, want)
+	}
+	if len(rec.Checks) < 2 || rec.Checks[0].OK || !rec.Checks[1].OK {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	if log := h.readReport(rec, "checks-1.log"); !strings.HasSuffix(strings.TrimRight(log, "\n"), line) {
+		t.Errorf("the round 1 log does not end with %q:\n%s", line, log)
+	}
+	if log := h.readReport(rec, "checks-2.log"); strings.Contains(log, "Failing tests names") {
+		t.Errorf("the round 2 log names a test:\n%s", log)
+	}
+	if brief := h.runner.requests()[1].Brief; !strings.Contains(brief, line) {
+		t.Errorf("the fix brief lacks %q:\n%.3000s", line, brief)
+	}
+}
+
+// S1561 (*proposed*): the replay of the round check asks too, so a round that
+// repeats a red log after a tree change cannot go on to review on the replay.
+func TestReplayOfTheRoundCheckFailsOnAMissingNamedTest(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			var seq []clitest.Reply
+			for n := 1; n <= 12; n++ {
+				seq = append(seq, clitest.Reply{Stdout: fmt.Sprintf("diff --git a/a.go b/a.go\n-old\n+value%d\n", n)})
+			}
+			return []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W},
+					Stdout: sectionsSliceJSON(t, item, [2]string{"Failing tests", "- `TestNotWritten`\n- `TestAlsoMissing`"})},
+				{Tool: "git", Args: []string{"-C", W, "diff", "HEAD", "--binary", "--no-ext-diff"}, Seq: seq},
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z"}},
+				{Tool: "git", Args: []string{"-C", W, "rev-parse", "--show-toplevel"}, Stdout: W + "\n"},
+				{Tool: "git", Args: []string{"-C", W, "symbolic-ref", "--short", "HEAD"}, Stdout: item + "\n"},
+				{Tool: "git", Args: []string{"-C", W, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git") + "\n"},
+			}
+		}
+	})
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	h.deps.MaxRounds = 2
+	r := requireRoundsPause(t, h.start(), 2)
+	if len(r.Checks) != 3 || r.Checks[2].Log != "checks-replay-2.log" || r.Checks[2].OK {
+		t.Fatalf("check rows: %+v", r.Checks)
+	}
+	if log := h.readReport(r, "checks-replay-2.log"); !strings.Contains(log, "Failing tests names TestNotWritten, which no _test.go file in the worktree declares.") {
+		t.Errorf("the replay log lacks the line:\n%s", log)
+	}
+	// The pause names the first missing test, as the failure line of the check.
+	if !strings.Contains(r.Pending.Reason, "(Failing tests names TestNotWritten, which") {
+		t.Errorf("pause reason %q does not name the first missing test", r.Pending.Reason)
+	}
+}
+
 const slicerCheckSetting = "PYTHONPATH=src python3 -m slicer check --json"
 
 func slicerCheckHarness(t *testing.T) *harness {
