@@ -1,0 +1,39 @@
+{
+  "id": "S1650",
+  "title": "the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-144132-1795bd39, project ork, item S1576:\n\nthe spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built\n\nEvidence: states.go:830 writes tail(sres.Output, 30000) and the slicer check JSON today is about 40KB, so withoutSlicerWarnings never sees a JSON it can parse"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
