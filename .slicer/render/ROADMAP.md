@@ -603,7 +603,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 549 | [S1603](slices/S1603.md) | Treat the last open sliver of a partly run batched chain as a batched last sliver |  | 1 |  | discovered from S1590 | — |
 | 550 | [S1604](slices/S1604.md) | Show each child's status in the Sliver chain brief section | S | 1 |  | discovered from S1590 | done |
 | 551 | [S1605](slices/S1605.md) | flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go | S | - |  | discovered from S1585 | done |
-| 552 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save |  | 1 |  | discovered from S1585 | — |
+| 552 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save | S | 1 |  | discovered from S1585 | — |
 | 553 | [S1607](slices/S1607.md) | ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost | S | 1 |  | discovered from S1587 | — |
 | 554 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
 | 555 | [S1609](slices/S1609.md) | make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1585 | retired |
@@ -618,9 +618,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 564 | [S1618](slices/S1618.md) | autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070) | M | 2 |  | discovered from S1594 | — |
 | 565 | [S1619](slices/S1619.md) | autopilot spec-ahead and dashboard: each auto pass drafts specs when fewer than 8 slices are ready and rebuilds the dashboard publish pages, both inside the daemon (adj 1083) | L | 2 |  | discovered from S1594 | — |
 | 566 | [S1620](slices/S1620.md) | ork handoff: structured session notes (ork handoff note add\|list\|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork | L | - |  |  | — |
-| 567 | [S1621](slices/S1621.md) | when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go |  | - |  | discovered from S1594 | — |
+| 567 | [S1621](slices/S1621.md) | when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go | S | - |  | discovered from S1594 | — |
 | 568 | [S1622](slices/S1622.md) | give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1594 | retired |
-| 569 | [S1623](slices/S1623.md) | Show the auto switch in ork projects show |  | 1 |  | discovered from S1594 | — |
+| 569 | [S1623](slices/S1623.md) | Show the auto switch in ork projects show | S | 1 |  | discovered from S1594 | — |
 | 570 | [S1624](slices/S1624.md) | Make ork auto status easier to read when a pass failed or the autopilot is off |  | 1 |  | discovered from S1594 | — |
 | 571 | [S1625](slices/S1625.md) | Update slicer non-goals C05 and C16 for the autopilot allowlist |  | 1 |  | discovered from S1594 | — |
 | 572 | [S1626](slices/S1626.md) | allow reads of a reference repository that the slice tells the implementer to check against |  | - |  |  | — |

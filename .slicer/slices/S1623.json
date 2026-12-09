@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** the TUI settings pane, `ork auto status`, and the `dashboard_artifact` and `report_artifact` rows (S1612).",
   "sections": [
     {
       "heading": "Why",
-      "body": "Raised by the ui in round 1 of ork run ork-20261209-024304-542a61f5 for S1594 (discovered from S1594):\n\nShow the auto switch in ork projects show\nCONFIRMED by reading. The \"ork (projects.json)\" block lists `push`, `wake_commit`, `file_later` and `auto_land` but not `auto` (`internal/cli/daemoncmds.go:462-476`). An owner who checks a project's settings there cannot see that it is on the autopilot allowlist. Add an `{\"auto\", onOff(p.Auto)}` row after `auto_land`. The file is outside this slice's Files list.\nImportance: 2\nUrgency: 2\nEffort: 1"
+      "body": "S1594 added the per-project autopilot switch (`registry.Project`, `Auto`, `json:\"auto\"`), but the `ork (projects.json)` block of `ork projects show NAME` (`internal/cli/daemoncmds.go`, the `rows` list in the projects show printer) lists `push`, `wake_commit`, `file_later`, `bell` and `auto_land` and not `auto`. The guide says the command prints every setting of a project (S247), so an owner cannot see there whether a project is on the autopilot. The reply already carries the registry entry, so only the printer changes; `--json` already has `auto` when it is on.\n\nUI slice: `ork projects show` text output changes, so it gets the UI pass (rule u10)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/daemoncmds.go` (the projects show printer's `rows`)\n- `internal/cli/cli_test.go` (a new test beside `TestProjectsShowPrintsWakeCommit`)\n- `internal/cli/render_test.go` (`TestRenderProjectsShowFixture`)\n- `docs/guide.md` (the S247 `ork projects show NAME` paragraph)\n- `landed-changed/S1623.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestProjectsShowPrintsAuto` (`internal/cli/cli_test.go`, new): with `showFixture` (auto off), the `ork (projects.json)` block has the line `auto off` right after the `auto_land` line; with a copy of `showFixture` whose project has `Auto: true`, it has `auto on`.\n- `TestRenderProjectsShowFixture` (`internal/cli/render_test.go`): add the row `{\"auto\", \"off\"}` to its wanted rows; the render then shows it.\n- `TestProjectsShowTextHasOneBlockPerOwner` and `TestProjectsShowJSONIsTheWireResult` (`internal/cli/cli_test.go`): unchanged and must stay green."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. `internal/cli/daemoncmds.go`: in the `ork (projects.json)` rows, add `{\"auto\", onOff(p.Auto)}` right after `{\"auto_land\", onOff(p.AutoLandOn())}`. Comment it as S1623, *proposed*.\n3. `docs/guide.md`: extend a line of the S247 `ork projects show NAME` paragraph: *Proposed (S1623):* the registry block includes the `auto` switch.\n4. Run `go test ./internal/cli -run TestRenderCLIViews -renders DIR` for the UI pass; `projects-show` gains the `auto off` row.\n5. Changelog: `slicer changelog add S1623 --text 'ork projects show prints the auto switch in the projects.json block.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- ork projects show NAME prints an auto row, on or off, right after auto_land in the ork (projects.json) block.\n- No other row or block changes, and --json is unchanged.\n- docs/guide.md states it as proposed with S1623.\n\nCommands:\n- `go test -count=1 -run 'TestProjectsShow|TestRenderProjectsShowFixture|TestRenderCLIViews' ./internal/cli` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
