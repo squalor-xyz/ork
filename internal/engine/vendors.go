@@ -25,8 +25,27 @@ import (
 // so that memory expires on its own. `ork vendor back` ends it earlier, and a
 // daemon restart clears it. A mark the owner sets with `ork vendor out` has no
 // expiry unless the owner gave an end (`--until`), is stored in the state
-// directory (S299, *proposed*), and so survives a restart.
+// directory (S299, *proposed*), and so survives a restart. VendorOutFor is the
+// default length; codex has its own default and `vendor_out_minutes` in the
+// registry file sets any vendor's length (S1533, adj 1043).
 const VendorOutFor = 60 * time.Minute
+
+// defaultOutMinutes are the vendors whose automatic mark lasts other than
+// VendorOutFor: codex stays out 2 hours (S1533, adj 1043).
+var defaultOutMinutes = map[string]int{"codex": 120}
+
+// VendorOutMinutes is how many minutes an automatic out mark of the vendor
+// lasts: a stored value above 0, else the vendor's default, else VendorOutFor.
+// The marks and `ork settings show` both use this rule (S1533).
+func VendorOutMinutes(stored map[string]int, vendor string) int {
+	if n := stored[vendor]; n > 0 {
+		return n
+	}
+	if n := defaultOutMinutes[vendor]; n > 0 {
+		return n
+	}
+	return int(VendorOutFor / time.Minute)
+}
 
 // IsLocalVendor identifies the three launcher identities decided for S301.
 func IsLocalVendor(vendor string) bool {
@@ -66,14 +85,16 @@ type VendorOut struct {
 // which WithStore keeps in a file. A nil *Vendors has no cap and no memory, and
 // every method is safe on it.
 type Vendors struct {
-	mu      sync.Mutex
-	store   string // the file of the owner's marks; "" keeps them in memory
-	now     func() time.Time
-	caps    map[string]int
-	held    map[string]int
-	queue   map[string][]*vendorWaiter // oldest first
-	out     map[string]VendorOut
-	changed chan struct{} // one daemon admission watcher; notifications coalesce
+	mu    sync.Mutex
+	store string // the file of the owner's marks; "" keeps them in memory
+	now   func() time.Time
+	caps  map[string]int
+	held  map[string]int
+	queue map[string][]*vendorWaiter // oldest first
+	out   map[string]VendorOut
+	// outMinutes is the stored length of an automatic mark by vendor (S1533).
+	outMinutes map[string]int
+	changed    chan struct{} // one daemon admission watcher; notifications coalesce
 }
 
 // vendorWaiter is one round that waits for a vendor slot. granted is closed
@@ -248,11 +269,30 @@ func (v *Vendors) waiters(vendor string) int {
 	return len(v.queue[vendor])
 }
 
-// MarkOut remembers the vendor as out for VendorOutFor from at, because a
-// round exited with a rate limit or out of credits. A vendor that is out
-// already keeps its Since; its reason and expiry are renewed. A mark the owner
-// set (MarkOutOwner) is not touched: it holds until back, or until its end.
-// These marks are memory only.
+// SetOutMinutes stores the length of an automatic mark by vendor, in minutes,
+// replacing the earlier map; a value of 0 or less means the vendor's default
+// (S1533, adj 1043). It clones m and applies to the next mark. It is safe on a
+// nil *Vendors.
+func (v *Vendors) SetOutMinutes(m map[string]int) {
+	if v == nil {
+		return
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	v.outMinutes = maps.Clone(m)
+}
+
+// outFor is how long an automatic mark of the vendor lasts. The caller holds mu.
+func (v *Vendors) outFor(vendor string) time.Duration {
+	return time.Duration(VendorOutMinutes(v.outMinutes, vendor)) * time.Minute
+}
+
+// MarkOut remembers the vendor as out from at, for the vendor's out minutes
+// (outFor: 120 for codex and 60 for the others, unless set; S1533, adj 1043),
+// because a round exited with a rate limit or out of credits. A vendor that is
+// out already keeps its Since; its reason and expiry are renewed, with the same
+// length. A mark the owner set (MarkOutOwner) is not touched: it holds until
+// back, or until its end. These marks are memory only.
 func (v *Vendors) MarkOut(vendor, reason string, at time.Time) {
 	if v == nil {
 		return
@@ -260,7 +300,7 @@ func (v *Vendors) MarkOut(vendor, reason string, at time.Time) {
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	v.expireLocked()
-	entry := VendorOut{Vendor: vendor, Reason: reason, Since: at, Until: at.Add(VendorOutFor)}
+	entry := VendorOut{Vendor: vendor, Reason: reason, Since: at, Until: at.Add(v.outFor(vendor))}
 	if old, ok := v.out[vendor]; ok {
 		if old.Owner {
 			return

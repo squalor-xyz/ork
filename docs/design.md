@@ -4259,8 +4259,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     vendor out, with the time and the exit text. An `error` exit, an auth exit
     and a role the watchdog killed (S182) mark nothing. The mark is made
     before the round frees its slot, so a round that waits for the slot finds
-    the vendor out when it gets it. An exit mark expires after 60 minutes
-    (`engine.VendorOutFor`, a fixed expiry; the classifier cannot tell a 429,
+    the vendor out when it gets it. An exit mark expires after the vendor's
+    out minutes (`engine.VendorOutMinutes`: `vendor_out_minutes` in
+    `projects.json`, set with `ork settings set --vendor-out-minutes VENDOR=N`,
+    else 60, and 120 for codex; S1533, adj 1043; a fixed expiry that does not
+    depend on the exit class: the classifier cannot tell a 429,
     a usage window and out of credits apart, and adj 51 records that the
     usage-limit text can appear with quota left). The owner ends it earlier
     with `ork vendor back NAME`. The owner can also mark a vendor out before a

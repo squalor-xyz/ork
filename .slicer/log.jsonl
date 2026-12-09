@@ -14984,3 +14984,6 @@
 {"when": "2026-12-09T04:08:36Z", "item": "S1629", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T04:10:09Z", "item": "S1630", "action": "add", "from": "", "to": "open", "note": "Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself"}
 {"when": "2026-12-09T04:10:10Z", "item": "S1630", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:48:16Z", "item": "S1533", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T12:31:01Z", "item": "S1533", "action": "note", "from": "", "to": "", "note": "S1533 fix round 1 applied: state.md now cites adj 1043 witho", "by": "Jon Robbins"}
+{"when": "2026-12-09T12:31:01Z", "item": "S1533", "action": "status", "from": "started", "to": "done", "note": "S1533 fix round 1 applied: state.md now cites adj 1043 without claiming it decided the flag shape and names the -local vendors; full suite passes (6832 passed, 0 failed).", "by": "Jon Robbins"}

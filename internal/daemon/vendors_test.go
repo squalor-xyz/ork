@@ -114,8 +114,8 @@ func TestPlanNotesAVendorThatIsOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The end names its day when it falls on another day than the start, as
-	// it does when the test runs within VendorOutFor of midnight.
-	until := source.VendorOut{Since: since, Until: since.Add(engine.VendorOutFor)}.UntilText()
+	// it does when the test runs within codex's out minutes of midnight (S1533).
+	until := source.VendorOut{Since: since, Until: since.Add(time.Duration(engine.VendorOutMinutes(nil, "codex")) * time.Minute)}.UntilText()
 	for _, want := range []string{
 		"codex is out until " + until + " (since " + since.Format("15:04") + "; You've hit your usage limit)",
 		"ork vendor back codex",

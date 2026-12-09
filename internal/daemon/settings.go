@@ -204,6 +204,11 @@ func settingsResult(f *registry.File) SettingsResult {
 		EffectiveGlobalCap: f.GlobalCap, EffectiveDaemonIdleMinutes: f.DaemonIdleMinutes,
 		Owner: f.Owner, FileAnswers: f.FileAnswersOn(),
 		DashboardArtifact: f.DashboardArtifact,
+		VendorOutMinutes:  maps.Clone(f.VendorOutMinutes),
+	}
+	res.EffectiveVendorOutMinutes = make(map[string]int, len(vendorNames))
+	for _, name := range vendorNames {
+		res.EffectiveVendorOutMinutes[name] = engine.VendorOutMinutes(f.VendorOutMinutes, name)
 	}
 	if res.EffectiveGlobalCap == 0 {
 		res.EffectiveGlobalCap = defaultGlobalCap
@@ -234,8 +239,16 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 	bad := func(format string, args ...any) error {
 		return &ipc.Error{Code: CodeBadParams, Message: fmt.Sprintf(format, args...)}
 	}
-	if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil && p.DashboardArtifact == nil {
+	if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil && p.DashboardArtifact == nil && len(p.VendorOutMinutes) == 0 {
 		return SettingsResult{}, bad("settings.set sets no field")
+	}
+	for _, vendor := range slices.Sorted(maps.Keys(p.VendorOutMinutes)) {
+		if !supportsVendor(vendor) {
+			return SettingsResult{}, bad("vendor_out_minutes: unknown vendor %q (use one of %s)", vendor, vendorList())
+		}
+		if n := p.VendorOutMinutes[vendor]; n < 0 {
+			return SettingsResult{}, bad("vendor_out_minutes: %s must not be negative, got %d", vendor, n)
+		}
 	}
 	artifact := ""
 	if p.DashboardArtifact != nil {
@@ -288,8 +301,29 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 			f.FileAnswers = &off
 		}
 	}
+	if len(p.VendorOutMinutes) != 0 {
+		// Keys merge into the stored map; 0 removes one, and an empty map is nil (S1533).
+		stored := maps.Clone(f.VendorOutMinutes)
+		if stored == nil {
+			stored = map[string]int{}
+		}
+		for vendor, n := range p.VendorOutMinutes {
+			if n == 0 {
+				delete(stored, vendor)
+				continue
+			}
+			stored[vendor] = n
+		}
+		if len(stored) == 0 {
+			stored = nil
+		}
+		f.VendorOutMinutes = stored
+	}
 	if err := registry.Save(d.registryPath(), f); err != nil {
 		return SettingsResult{}, &ipc.Error{Code: CodeRegistry, Message: err.Error()}
+	}
+	if len(p.VendorOutMinutes) != 0 {
+		d.runs.deps.Vendors.SetOutMinutes(f.VendorOutMinutes)
 	}
 	d.runs.lastRegistry = f
 	d.startQueuedLocked(f)

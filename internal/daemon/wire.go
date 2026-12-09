@@ -602,6 +602,11 @@ type SetSettingsParams struct {
 	Owner             *string `json:"owner,omitempty"`
 	FileAnswers       *bool   `json:"file_answers,omitempty"`
 	DashboardArtifact *string `json:"dashboard_artifact,omitempty"` // S1589; adj 1072: empty clears it
+
+	// VendorOutMinutes merges into the stored length of an automatic out mark
+	// by vendor (S1533; adj 1043): a key with 0 removes it. The daemon refuses
+	// a vendor it does not know and a negative number.
+	VendorOutMinutes map[string]int `json:"vendor_out_minutes,omitempty"`
 }
 
 // SettingsResult is the registry's file-level settings (S174, *proposed*):
@@ -616,6 +621,12 @@ type SettingsResult struct {
 	Owner                      string `json:"owner,omitempty"`
 	FileAnswers                bool   `json:"file_answers"`
 	DashboardArtifact          string `json:"dashboard_artifact,omitempty"` // S1589; adj 1072: empty means unset
+
+	// VendorOutMinutes is the stored length of an automatic out mark by vendor,
+	// and EffectiveVendorOutMinutes the length the daemon uses for every
+	// supported vendor (S1533; adj 1043).
+	VendorOutMinutes          map[string]int `json:"vendor_out_minutes,omitempty"`
+	EffectiveVendorOutMinutes map[string]int `json:"effective_vendor_out_minutes"`
 }
 
 // ProjectsResult is the registered projects, in registry order.

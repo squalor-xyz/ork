@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
@@ -50,7 +51,7 @@ func TestSettingsSetSavesGlobalCapAndIdleMinutes(t *testing.T) {
 	if !reflect.DeepEqual(*after, want) {
 		t.Fatalf("both:\n got %+v\nwant %+v", *after, want)
 	}
-	if res != (SettingsResult{GlobalCap: 6, DaemonIdleMinutes: 15, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 15, FileAnswers: true}) {
+	if !reflect.DeepEqual(res, withOutDefaults(SettingsResult{GlobalCap: 6, DaemonIdleMinutes: 15, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 15, FileAnswers: true})) {
 		t.Fatalf("result %+v", res)
 	}
 
@@ -77,7 +78,7 @@ func TestSettingsSetSavesGlobalCapAndIdleMinutes(t *testing.T) {
 	if after, _ = registry.Load(d.registryPath()); !reflect.DeepEqual(*after, want) {
 		t.Fatalf("clear:\n got %+v\nwant %+v", *after, want)
 	}
-	if res != (SettingsResult{EffectiveGlobalCap: 2, EffectiveDaemonIdleMinutes: 10, FileAnswers: true}) {
+	if !reflect.DeepEqual(res, withOutDefaults(SettingsResult{EffectiveGlobalCap: 2, EffectiveDaemonIdleMinutes: 10, FileAnswers: true})) {
 		t.Fatalf("cleared result %+v", res)
 	}
 	raw, _ := os.ReadFile(d.registryPath())
@@ -157,7 +158,7 @@ func TestSettingsSetRefusesBadCalls(t *testing.T) {
 
 func TestSettingsGetReportsEffectiveValues(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
-	if got := settingsCall(t, d, MethodSettingsGet, ""); got != (SettingsResult{EffectiveGlobalCap: 2, EffectiveDaemonIdleMinutes: 10, FileAnswers: true}) {
+	if got := settingsCall(t, d, MethodSettingsGet, ""); !reflect.DeepEqual(got, withOutDefaults(SettingsResult{EffectiveGlobalCap: 2, EffectiveDaemonIdleMinutes: 10, FileAnswers: true})) {
 		t.Fatalf("unset: %+v", got)
 	}
 	f, _ := registry.Load(d.registryPath())
@@ -165,12 +166,12 @@ func TestSettingsGetReportsEffectiveValues(t *testing.T) {
 	if err := registry.Save(d.registryPath(), f); err != nil {
 		t.Fatal(err)
 	}
-	if got := settingsCall(t, d, MethodSettingsGet, ""); got != (SettingsResult{GlobalCap: 6, DaemonIdleMinutes: 25, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 25, FileAnswers: true}) {
+	if got := settingsCall(t, d, MethodSettingsGet, ""); !reflect.DeepEqual(got, withOutDefaults(SettingsResult{GlobalCap: 6, DaemonIdleMinutes: 25, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 25, FileAnswers: true})) {
 		t.Fatalf("set: %+v", got)
 	}
 	// The wire names are the registry's keys.
 	b, _ := json.Marshal(settingsCall(t, d, MethodSettingsGet, ""))
-	if string(b) != `{"global_cap":6,"daemon_idle_minutes":25,"effective_global_cap":6,"effective_daemon_idle_minutes":25,"file_answers":true}` {
+	if string(b) != `{"global_cap":6,"daemon_idle_minutes":25,"effective_global_cap":6,"effective_daemon_idle_minutes":25,"file_answers":true,"effective_vendor_out_minutes":{"claude":60,"claude-local":60,"codex":120,"codex-local":60,"grok":60,"grok-local":60}}` {
 		t.Fatalf("wire: %s", b)
 	}
 }
@@ -182,7 +183,7 @@ func TestSettingsOverTheSocket(t *testing.T) {
 	c := e.dial(t)
 	cap6 := 6
 	got, err := c.SetSettings(context.Background(), SetSettingsParams{GlobalCap: &cap6})
-	if err != nil || got != (SettingsResult{GlobalCap: 6, DaemonIdleMinutes: 7, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 7, FileAnswers: true}) {
+	if err != nil || !reflect.DeepEqual(got, withOutDefaults(SettingsResult{GlobalCap: 6, DaemonIdleMinutes: 7, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 7, FileAnswers: true})) {
 		t.Fatalf("set: %+v, %v", got, err)
 	}
 	saved, _ := registry.Load(e.regPath)
@@ -274,6 +275,150 @@ func TestSetSettingsDashboardArtifact(t *testing.T) {
 	}
 	if res = settingsCall(t, d, MethodSettingsSet, `{"dashboard_artifact":" `+slug+` "}`); res.DashboardArtifact != slug || saved() != slug {
 		t.Fatalf("padded: saved %q, result %+v", saved(), res)
+	}
+}
+
+// withOutDefaults sets the effective vendor out minutes every settings result
+// carries when nothing is stored: 60 for each vendor and 120 for codex
+// (S1533; adj 1043).
+func withOutDefaults(r SettingsResult) SettingsResult {
+	r.EffectiveVendorOutMinutes = map[string]int{}
+	for _, name := range vendorNames {
+		r.EffectiveVendorOutMinutes[name] = 60
+	}
+	r.EffectiveVendorOutMinutes["codex"] = 120
+	return r
+}
+
+// vendor_out_minutes is a file-level setting (S1533; adj 1043): it is stored,
+// carried by the result with the effective length of every vendor, cleared by
+// 0, refused for an unknown vendor or a negative number, and given to the
+// daemon's shared Vendors, so the next automatic mark lasts that long.
+func TestSetSettingsVendorOutMinutes(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	seedSetFixture(t, d)
+	saved := func() map[string]int {
+		f, err := registry.Load(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.VendorOutMinutes
+	}
+	marked := func(vendor string) time.Duration {
+		t.Helper()
+		at := time.Now().UTC()
+		d.runs.deps.Vendors.Back(vendor)
+		d.runs.deps.Vendors.MarkOut(vendor, "x", at)
+		for _, out := range d.runs.deps.Vendors.Out() {
+			if out.Vendor == vendor {
+				return out.Until.Sub(at)
+			}
+		}
+		t.Fatalf("%s is not out", vendor)
+		return 0
+	}
+	if got := marked("codex"); got != 120*time.Minute {
+		t.Fatalf("codex before any setting: %v", got)
+	}
+
+	res := settingsCall(t, d, MethodSettingsSet, `{"vendor_out_minutes":{"codex":45,"claude":30}}`)
+	want := map[string]int{"codex": 45, "claude": 30}
+	if got := saved(); !reflect.DeepEqual(got, want) || !reflect.DeepEqual(res.VendorOutMinutes, want) {
+		t.Fatalf("saved %v, result %+v", got, res)
+	}
+	effective := withOutDefaults(SettingsResult{}).EffectiveVendorOutMinutes
+	effective["codex"], effective["claude"] = 45, 30
+	if !reflect.DeepEqual(res.EffectiveVendorOutMinutes, effective) {
+		t.Fatalf("effective %v, want %v", res.EffectiveVendorOutMinutes, effective)
+	}
+	if got := settingsCall(t, d, MethodSettingsGet, ""); !reflect.DeepEqual(got.VendorOutMinutes, want) || !reflect.DeepEqual(got.EffectiveVendorOutMinutes, effective) {
+		t.Fatalf("get %+v", got)
+	}
+	if got := marked("codex"); got != 45*time.Minute {
+		t.Fatalf("codex after the setting: %v", got)
+	}
+	if got := marked("claude"); got != 30*time.Minute {
+		t.Fatalf("claude after the setting: %v", got)
+	}
+	if got := marked("grok"); got != 60*time.Minute {
+		t.Fatalf("grok after the setting: %v", got)
+	}
+
+	// Another field leaves the lengths; a later call merges keys and 0 removes one.
+	if res = settingsCall(t, d, MethodSettingsSet, `{"global_cap":3}`); !reflect.DeepEqual(res.VendorOutMinutes, want) {
+		t.Fatalf("another field: %+v", res)
+	}
+	res = settingsCall(t, d, MethodSettingsSet, `{"vendor_out_minutes":{"codex":0}}`)
+	if got := saved(); !reflect.DeepEqual(got, map[string]int{"claude": 30}) || res.EffectiveVendorOutMinutes["codex"] != 120 || res.EffectiveVendorOutMinutes["claude"] != 30 {
+		t.Fatalf("codex cleared: saved %v, result %+v", got, res)
+	}
+	if got := marked("codex"); got != 120*time.Minute {
+		t.Fatalf("codex after 0: %v", got)
+	}
+	res = settingsCall(t, d, MethodSettingsSet, `{"vendor_out_minutes":{"claude":0}}`)
+	if got := saved(); got != nil || res.VendorOutMinutes != nil {
+		t.Fatalf("all cleared: saved %v, result %+v", got, res)
+	}
+	if raw, _ := os.ReadFile(d.registryPath()); strings.Contains(string(raw), "vendor_out_minutes") {
+		t.Fatalf("a cleared value was written:\n%s", raw)
+	}
+	if got := marked("claude"); got != 60*time.Minute {
+		t.Fatalf("claude after clearing: %v", got)
+	}
+
+	before, _ := os.ReadFile(d.registryPath())
+	for raw, why := range map[string]string{
+		`{"vendor_out_minutes":{"gemini":10}}`:          "gemini",
+		`{"vendor_out_minutes":{"codex":-1}}`:           "codex",
+		`{"global_cap":4,"vendor_out_minutes":{"x":1}}`: "x",
+	} {
+		_, err := d.handle(context.Background(), MethodSettingsSet, json.RawMessage(raw))
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "vendor_out_minutes") || !strings.Contains(re.Message, why) {
+			t.Errorf("%s: %v, want bad_params naming vendor_out_minutes and %q", raw, err, why)
+		}
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
+	}
+}
+
+// A daemon that starts reads the stored vendor_out_minutes into its shared
+// Vendors (S1533, step 6), and a registry that cannot be read leaves the defaults.
+func TestDaemonStartLoadsStoredVendorOutMinutes(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	f, err := registry.Load(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.VendorOutMinutes = map[string]int{"codex": 45, "claude": 20}
+	if err := registry.Save(d.registryPath(), f); err != nil {
+		t.Fatal(err)
+	}
+	lasts := func(vendor string) time.Duration {
+		at := time.Now().UTC()
+		d.runs.deps.Vendors.MarkOut(vendor, "x", at)
+		for _, out := range d.runs.deps.Vendors.Out() {
+			if out.Vendor == vendor {
+				return out.Until.Sub(at)
+			}
+		}
+		t.Fatalf("%s is not out", vendor)
+		return 0
+	}
+	d.initRunManager()
+	if got := lasts("codex"); got != 45*time.Minute {
+		t.Fatalf("codex after a start: %v", got)
+	}
+	if got := lasts("claude"); got != 20*time.Minute {
+		t.Fatalf("claude after a start: %v", got)
+	}
+	if err := os.WriteFile(d.registryPath(), []byte(`{"version": 3, "vendor_out_minutes": {"codex": -1}, "projects": []}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	d.initRunManager()
+	if got := lasts("codex"); got != 120*time.Minute {
+		t.Fatalf("codex with an unreadable registry: %v", got)
 	}
 }
 

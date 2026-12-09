@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1630 items · — 388 · done 881 · retired 361
+1630 items · — 387 · done 882 · retired 361
 
 ## v1.4
 
@@ -530,7 +530,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 476 | [S1530](slices/S1530.md) | Escalate on gate failure per the role matrix (adj 1040) | M | 2 |  |  | done |
 | 477 | [S1531](slices/S1531.md) | Pick sliver rows by the parent (adj 1041) |  | - |  |  | — |
 | 478 | [S1532](slices/S1532.md) | Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs (adj 1042) |  | - |  | Duplicate of S1544: same proposal from adj 1042 (tool-feedback.ork-111ebc3a); S1544 is the item ork feedback filed with its Why. adj 1084 decision applies to S1544. | retired |
-| 479 | [S1533](slices/S1533.md) | Per-vendor automatic out duration (adj 1043) | S | 2 |  |  | — |
+| 479 | [S1533](slices/S1533.md) | Per-vendor automatic out duration (adj 1043) | S | 2 |  |  | done |
 | 480 | [S1534](slices/S1534.md) | A spec-writer role (opus medium) (adj 1044) |  | - |  |  | — |
 | 481 | [S1535](slices/S1535.md) | A live matrix default (adj 1045) |  | - |  |  | — |
 | 482 | [S1536](slices/S1536.md) | Fit the day table and the Role column of the dashboard on a phone | S | 1 |  | discovered from S1500 | done |

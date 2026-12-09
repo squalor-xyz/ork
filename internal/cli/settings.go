@@ -6,6 +6,9 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"maps"
+	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
@@ -44,6 +47,7 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 			fmt.Fprintf(o.stdout, "owner=%s\n", ownerOr(res.Owner))
 			fmt.Fprintf(o.stdout, "file_answers=%s\n", onOff(res.FileAnswers))
 			fmt.Fprintf(o.stdout, "dashboard_artifact=%s\n", slugOr(res.DashboardArtifact))
+			fmt.Fprintf(o.stdout, "vendor_out_minutes=%s (effective %s)\n", outMinutesOr(res.VendorOutMinutes, ","), outMinutesList(res.EffectiveVendorOutMinutes, " "))
 			return ExitOK
 		})
 	case "set":
@@ -52,6 +56,15 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 		owner := fs.String("owner", "", "the owner's name for adj, used when ADJ_DECIDED_BY is not set; empty clears it")
 		fileAnswers := fs.String("file-answers", "", "on or off: file spec-question answers in adj (on is the default)")
 		artifact := fs.String("dashboard-artifact", "", "the artifact slug of the published all-projects page; empty clears it")
+		outMinutes := map[string]int{}
+		fs.Func("vendor-out-minutes", "VENDOR=N: minutes an automatic out mark of the vendor lasts (default 60, codex 120); 0 restores the default; repeatable", func(s string) error {
+			vendor, n, err := parseVendorOutMinutes(s)
+			if err != nil {
+				return err
+			}
+			outMinutes[vendor] = n
+			return nil
+		})
 		pos, err := parse(fs, rest)
 		if err != nil {
 			return o.usage("settings set: %v", err)
@@ -95,8 +108,11 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 			}
 			p.DashboardArtifact = artifact
 		}
-		if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil && p.DashboardArtifact == nil {
-			return o.usage("settings set needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers, --dashboard-artifact)")
+		if given["vendor-out-minutes"] {
+			p.VendorOutMinutes = outMinutes
+		}
+		if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil && p.DashboardArtifact == nil && p.VendorOutMinutes == nil {
+			return o.usage("settings set needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers, --dashboard-artifact, --vendor-out-minutes)")
 		}
 		return a.withDaemon(ctx, o, func(c *daemon.Client) int {
 			res, err := c.SetSettings(ctx, p)
@@ -123,11 +139,46 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 			if p.DashboardArtifact != nil {
 				changed = append(changed, "dashboard_artifact="+slugOr(res.DashboardArtifact))
 			}
+			if p.VendorOutMinutes != nil {
+				changed = append(changed, "vendor_out_minutes="+outMinutesOr(res.VendorOutMinutes, ","))
+			}
 			fmt.Fprintf(o.stdout, "updated settings: %s\n", strings.Join(changed, ", "))
 			return ExitOK
 		})
 	}
 	return o.usage("unknown settings command %q", sub)
+}
+
+// parseVendorOutMinutes reads one VENDOR=N value of --vendor-out-minutes: N is
+// a whole number of 0 or more (S1533; adj 1043). The daemon checks the vendor.
+func parseVendorOutMinutes(s string) (string, int, error) {
+	vendor, num, ok := strings.Cut(s, "=")
+	vendor = strings.TrimSpace(vendor)
+	if !ok || vendor == "" {
+		return "", 0, fmt.Errorf("want VENDOR=N, got %q", s)
+	}
+	n, err := strconv.Atoi(strings.TrimSpace(num))
+	if err != nil || n < 0 {
+		return "", 0, fmt.Errorf("want VENDOR=N with N a whole number of 0 or more, got %q", s)
+	}
+	return vendor, n, nil
+}
+
+// outMinutesList prints VENDOR=N pairs by vendor name, joined by sep.
+func outMinutesList(m map[string]int, sep string) string {
+	pairs := make([]string, 0, len(m))
+	for _, vendor := range slices.Sorted(maps.Keys(m)) {
+		pairs = append(pairs, fmt.Sprintf("%s=%d", vendor, m[vendor]))
+	}
+	return strings.Join(pairs, sep)
+}
+
+// outMinutesOr prints the stored lengths, and "unset" for none.
+func outMinutesOr(m map[string]int, sep string) string {
+	if len(m) == 0 {
+		return "unset"
+	}
+	return outMinutesList(m, sep)
 }
 
 // slugOr prints a stored artifact slug, and "unset" for none.

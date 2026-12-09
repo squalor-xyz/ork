@@ -70453,7 +70453,7 @@
       "id": "S1533",
       "title": "Per-vendor automatic out duration (adj 1043)",
       "short_title": "Per-vendor automatic out duration (adj 1043)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -70463,6 +70463,20 @@
           "text": "**2026-12-09** — Jon 2026-12-08 confirmed: ork settings set --vendor-out-minutes VENDOR=N, codex 120, others 60 (adj 1043).",
           "created_at": "2026-12-09T02:46:06Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "795d1c77-1374-4cb7-a079-dad46d4c6625",
+          "kind": "",
+          "text": "**2026-12-09** — S1533 fix round 1 applied: state.md now cites adj 1043 without claiming it decided the flag shape and names the -local vendors; full suite passes (6832 passed, 0 failed).",
+          "created_at": "2026-12-09T12:31:01Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -70489,7 +70503,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

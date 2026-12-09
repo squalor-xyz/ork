@@ -1048,6 +1048,56 @@ func TestValidateArtifactSlug(t *testing.T) {
 	}
 }
 
+// TestVendorOutMinutesRoundTrips covers S1533 (adj 1043): vendor_out_minutes
+// saves, loads back equal, is absent when unset and refuses a negative value.
+func TestVendorOutMinutesRoundTrips(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	in := &File{Version: Version, Projects: []Project{}, VendorOutMinutes: map[string]int{"codex": 120}}
+	if err := Save(path, in); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var raw map[string]any
+	if err := json.Unmarshal(data, &raw); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := raw["vendor_out_minutes"], any(map[string]any{"codex": float64(120)}); !reflect.DeepEqual(got, want) {
+		t.Fatalf("vendor_out_minutes saved as %#v\n%s", got, data)
+	}
+	out, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(out.VendorOutMinutes, in.VendorOutMinutes) {
+		t.Fatalf("loaded %v", out.VendorOutMinutes)
+	}
+
+	// A file without the key loads with a nil map, and an unset map is not written.
+	writeFile(t, path, []byte(`{"version": 3, "projects": []}`))
+	out, err = Load(path)
+	if err != nil || out.VendorOutMinutes != nil {
+		t.Fatalf("no key: %v, %v", out.VendorOutMinutes, err)
+	}
+	if err := Save(path, out); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(path); strings.Contains(string(data), "vendor_out_minutes") {
+		t.Fatalf("an unset map is written:\n%s", data)
+	}
+
+	// A negative value is refused on load and on save.
+	writeFile(t, path, []byte(`{"version": 3, "vendor_out_minutes": {"codex": -1}, "projects": []}`))
+	if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "vendor_out_minutes") {
+		t.Fatalf("load of a negative value: %v", err)
+	}
+	if err := Save(path, &File{Version: Version, Projects: []Project{}, VendorOutMinutes: map[string]int{"claude": -5}}); err == nil || !strings.Contains(err.Error(), "vendor_out_minutes") {
+		t.Fatalf("save of a negative value: %v", err)
+	}
+}
+
 func TestRegistryRefusesInvalidSpecCheckRows(t *testing.T) {
 	for _, bad := range []string{"", "r1x", "16", "R16", " r16", "r"} {
 		raw, _ := json.Marshal(map[string]any{"version": 2, "projects": []any{map[string]any{"name": "p", "path": "/p", "spec_check_rows": []string{bad}}}})

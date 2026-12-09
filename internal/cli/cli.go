@@ -376,15 +376,21 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               --dry-run runs every check and shows the change
                               without saving
   ork settings show           show global_cap and daemon_idle_minutes, stored
-                              and effective, and dashboard_artifact
+                              and effective, dashboard_artifact and
+                              vendor_out_minutes
   ork settings set [--global-cap N] [--daemon-idle-minutes N]
                               [--dashboard-artifact SLUG]
+                              [--vendor-out-minutes VENDOR=N]...
                               change them; SLUG is the artifact of the
-                              published all-projects page; 0 or an empty SLUG
-                              clears one; allowed while runs are unfinished
+                              published all-projects page; VENDOR=N sets how
+                              many minutes an automatic out mark of that
+                              vendor lasts (default 60, codex 120); 0 or an
+                              empty SLUG clears one; allowed while runs are
+                              unfinished
   ork vendor [list]           list the vendors the daemon remembers as out;
-                              marks happen on their own and end after 60
-                              minutes or at a restart; marks set with
+                              marks happen on their own and end after the
+                              vendor's out minutes (60 by default, codex 120)
+                              or at a restart; marks set with
                               ork vendor out stay across a restart
   ork vendor out NAME [--reason TEXT] [--until TIME]
                               mark claude, codex or grok out until back, or

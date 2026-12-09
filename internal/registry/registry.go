@@ -10,9 +10,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -442,6 +444,12 @@ type File struct {
 	// DashboardArtifact is the slug of the artifact that holds the published
 	// all-projects dashboard page (S1589; adj 1072). Empty means unset.
 	DashboardArtifact string `json:"dashboard_artifact,omitempty"`
+
+	// VendorOutMinutes is how long an automatic out mark of a vendor lasts, by
+	// vendor name, in minutes (S1533; adj 1043). Absent or 0 means the default:
+	// 120 for codex and 60 for the others. No version bump, as for
+	// DashboardArtifact.
+	VendorOutMinutes map[string]int `json:"vendor_out_minutes,omitempty"`
 }
 
 // FileAnswersOn reports whether ork files answers in adj; absent means on.
@@ -542,6 +550,11 @@ func (f *File) Validate() error {
 	}
 	if f.DaemonIdleMinutes < 0 {
 		return errors.New("daemon_idle_minutes must not be negative")
+	}
+	for _, vendor := range slices.Sorted(maps.Keys(f.VendorOutMinutes)) {
+		if f.VendorOutMinutes[vendor] < 0 {
+			return fmt.Errorf("vendor_out_minutes: %s must not be negative", vendor)
+		}
 	}
 	seen := map[string]bool{}
 	for i, p := range f.Projects {

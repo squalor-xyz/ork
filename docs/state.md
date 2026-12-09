@@ -357,7 +357,7 @@ Notes on the fields:
   and `adj-off` disables it without changing adj's files. Both save under
   the registry and runs locks and refuse unfinished runs.
   `global_cap`, `daemon_idle_minutes`,
-  `owner`, `file_answers` and `dashboard_artifact` (S1589) are file-level and belong to `ork settings set`,
+  `owner`, `file_answers`, `dashboard_artifact` (S1589) and `vendor_out_minutes` (S1533, adj 1043) are file-level and belong to `ork settings set`,
   below). The daemon validates
   each value, refuses while the project has unfinished runs, and saves under
   its registry lock. *Proposed* (S265, owner answers 2026-11-03 and 2026-11-07):
@@ -417,7 +417,12 @@ Notes on the fields:
   slug of the published all-projects page; *proposed (S1589):* a slug is 36
   characters, 8-4-4-4-12 lowercase hex digits and hyphens, an empty value
   clears it, `show` prints it, and an older ork refuses a registry with the
-  key because `Load` uses strict keys.
+  key because `Load` uses strict keys. For adj 1043 (a longer out time for
+  codex, configurable per vendor), `--vendor-out-minutes VENDOR=N` (repeatable)
+  writes `vendor_out_minutes`, the minutes an automatic vendor-out mark lasts
+  (60 by default, 120 for codex), 0 restores the default, an unknown vendor or a
+  negative number is refused, and `show` prints the stored lengths and the
+  effective length of every vendor name, the `-local` names included (S1533).
 - `vendor_env` is not a place for secrets. `projects.json` is written at mode
   0600 (S192, adj 701); a file an older ork wrote at 0644 is tightened at its
   next save. ork never reads vendor credentials. Use `vendor_env` for switches
@@ -1355,7 +1360,8 @@ daemon memory, with one exception (S299, *proposed*): the marks the owner sets
 with `ork vendor out`. Nothing is in `run.json` or `projects.json`. A daemon
 restart clears the rounds that wait for a slot (a run that resumes starts with
 no wait) and the marks made by a rate-limit or out-of-credits exit, which last
-60 minutes or until `ork vendor back`. An owner mark holds until `back`, or
+the vendor's out minutes (`vendor_out_minutes` in `projects.json`: 60 by
+default, 120 for codex; S1533, adj 1043) or until `ork vendor back`. An owner mark holds until `back`, or
 until the time given with `--until`, and is written to `vendors-out.json`:
 
 ```json

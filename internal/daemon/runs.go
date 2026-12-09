@@ -248,6 +248,11 @@ func (d *Daemon) initRunManager() {
 				fmt.Fprintf(os.Stderr, "vendor marks: %v\n", err)
 			}
 		}
+		// The stored length of an automatic mark (S1533; adj 1043). A registry that
+		// cannot be read leaves the defaults.
+		if f, err := registry.Load(d.registryPath()); err == nil {
+			deps.Vendors.SetOutMinutes(f.VendorOutMinutes)
+		}
 	}
 	if deps.Hold == nil {
 		// One hold for every run of the daemon (S431): a drain for a rebuild sets
