@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1649 items · — 382 · done 890 · retired 377
+1649 items · — 380 · done 892 · retired 377
 
 ## v1.4
 
@@ -558,10 +558,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 504 | [S1558](slices/S1558.md) | before starting a reviewer, fail the implementer round when the branch changes no file outside .slicer, or when a new file listed in the slice's Files section is missing |  | - |  | discovered from S1502 | — |
 | 505 | [S1559](slices/S1559.md) | check that every test named in the slice's Failing tests section exists in the tree before review |  | - |  | duplicate of S1561 (Failing tests names must exist before review) · discovered from S1502 | retired |
 | 506 | [S1560](slices/S1560.md) | Before starting a reviewer, stop the round when the worktree has no diff against the base and the slice lists files to change |  | - |  | duplicate of S1452 (done): empty-diff rounds already skip review · discovered from S1506 | retired |
-| 507 | [S1561](slices/S1561.md) | Fail the round check when a test named in the slice's Failing tests section does not exist in the tree | M | - |  | discovered from S1506 | — |
+| 507 | [S1561](slices/S1561.md) | Fail the round check when a test named in the slice's Failing tests section does not exist in the tree | M | - |  | discovered from S1506 | done |
 | 508 | [S1562](slices/S1562.md) | In a report-shape retry, leave out "Keep your owner question as it was" when the owner has already answered that question for another role | S | - |  | discovered from S1506 | done |
 | 509 | [S1563](slices/S1563.md) | Count only ended spec-check runs as failed on the relay report | S | 1 |  | discovered from S1506 | done |
-| 510 | [S1564](slices/S1564.md) | leave a quoted check command out of the role allow list, and tell roles to run its parts separately | M | - |  | discovered from S1505 | — |
+| 510 | [S1564](slices/S1564.md) | leave a quoted check command out of the role allow list, and tell roles to run its parts separately | M | - |  | discovered from S1505 | done |
 | 511 | [S1565](slices/S1565.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, or tell the UI brief to use dashboard-static and dashboard-text |  | - |  | discovered from S1505 | — |
 | 512 | [S1566](slices/S1566.md) | skip the proposed-cites-decided advisory when the slice Check asks for that wording, or when the record decides the need and not the form |  | - |  | discovered from S1505 | — |
 | 513 | [S1567](slices/S1567.md) | Tell hours outside the 168-hour window apart from hours with no landing |  | 1 |  | discovered from S1505 | done |
