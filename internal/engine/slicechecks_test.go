@@ -1064,13 +1064,17 @@ func TestSliceChecksCancelledCommandRunsAgain(t *testing.T) {
 // S1641 (*proposed*): a row whose tool is not found, or that exits 127, pauses
 // and names the tool and the PATH; it records no red row.
 func TestSliceCheckPausesOnAMissingTool(t *testing.T) {
-	for _, tc := range []struct{ name, row, tool, detail string }{
-		{"not on the PATH", "- `no-such-tool-s1641 test`", "no-such-tool-s1641", "; output: no-such-tool-s1641 test: exec: "},
-		{"exit 127", "- `sh -c 'exit 127'`", "sh", ""},
+	for _, tc := range []struct {
+		name, row, tool, detail string
+		// S1674: a command that never started says (not found), not (exit 127).
+		exit127 bool
+	}{
+		{"not on the PATH", "- `no-such-tool-s1641 test`", "no-such-tool-s1641", "; output: no-such-tool-s1641 test: exec: ", false},
+		{"exit 127", "- `sh -c 'exit 127'`", "sh", "", true},
 		// adj 1113 (checks.missing-tool-scope): the tool is the name on the
 		// shell's "not found" line, not the program that started, and the
 		// pause shows that line.
-		{"a tool the shell could not find", "- `sh -c 'no-such-tool-s1641 x'`", "no-such-tool-s1641", "; output: sh: "},
+		{"a tool the shell could not find", "- `sh -c 'no-such-tool-s1641 x'`", "no-such-tool-s1641", "; output: sh: ", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := sliceChecksHarness(t, tc.row)
@@ -1094,6 +1098,9 @@ func TestSliceCheckPausesOnAMissingTool(t *testing.T) {
 			}
 			if !strings.Contains(rec.Pending.Reason, tc.detail) {
 				t.Errorf("reason %q does not hold %q", rec.Pending.Reason, tc.detail)
+			}
+			if got := strings.Contains(rec.Pending.Reason, "(exit 127)"); got != tc.exit127 {
+				t.Errorf("reason %q: holds (exit 127) %v, want %v", rec.Pending.Reason, got, tc.exit127)
 			}
 		})
 	}

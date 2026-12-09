@@ -82,7 +82,20 @@ func missingToolDetail(output string) string {
 // (S1641, *proposed*). It names the daemon's PATH and the fix, and ends with
 // detail, the shell's line or the end of the output, when there is one.
 func MissingToolReason(tool, detail string) string {
-	reason := fmt.Sprintf("%s was not found on the daemon's PATH (exit 127); the daemon's PATH is %s; put %s on that PATH, or run ork daemon restart from a shell that has it, then ork retry", tool, os.Getenv("PATH"), tool)
+	return missingToolReason(tool, detail, "exit 127")
+}
+
+// NotStartedReason is the pause reason for a check whose command never started,
+// so no exit code happened (S1674, *proposed*). It is MissingToolReason with
+// (not found) in place of (exit 127).
+func NotStartedReason(tool, detail string) string {
+	return missingToolReason(tool, detail, "not found")
+}
+
+// missingToolReason builds the missing-tool pause reason; exit is the clause
+// in parentheses that says how the tool was not found (S1674, *proposed*).
+func missingToolReason(tool, detail, exit string) string {
+	reason := fmt.Sprintf("%s was not found on the daemon's PATH (%s); the daemon's PATH is %s; put %s on that PATH, or run ork daemon restart from a shell that has it, then ork retry", tool, exit, os.Getenv("PATH"), tool)
 	if detail != "" {
 		reason += "; output: " + detail
 	}
