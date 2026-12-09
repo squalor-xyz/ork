@@ -1,0 +1,39 @@
+{
+  "id": "S1656",
+  "title": "allow go build -o into the reviewer temp dir so a reviewer can run the CLI against a scratch project",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-155114-51e8db1b, project slicer-go, item S76:\n\nallow go build -o into the reviewer temp dir so a reviewer can run the CLI against a scratch project\n\nEvidence: go -C WORKTREE build -o TMPDIR/slicer ./cmd/slicer was denied with \"no approval surface\"; I fell back to a migrator.Build probe test."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
