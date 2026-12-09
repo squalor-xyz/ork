@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1649,
+  "next_id": 1650,
   "preamble": "",
   "passes": [
     {
@@ -74645,6 +74645,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1c6723d6",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1649",
+      "title": "give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown",
+      "short_title": "give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2ad6e6ab",
         "pass": "v1.4",
         "group": "",
         "reason": "",

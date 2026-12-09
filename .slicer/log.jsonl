@@ -15123,3 +15123,6 @@
 {"when": "2026-12-09T14:00:53Z", "item": "S1564", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-09T14:16:42Z", "item": "S1564", "action": "note", "from": "", "to": "", "note": "A check command with quotes, a backtick or $( gets no Bash(C", "by": "Jon Robbins"}
 {"when": "2026-12-09T14:16:42Z", "item": "S1564", "action": "status", "from": "started", "to": "done", "note": "A check command with quotes, a backtick or $( gets no Bash(CMD*) allow entry (preset or saved list, implementer and part), and the implementer brief names its parts to run one at a time; full suite green.", "by": "Jon Robbins"}
+{"when": "2026-12-09T13:50:00Z", "item": "S1649", "action": "add", "from": "", "to": "open", "note": "give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown"}
+{"when": "2026-12-09T13:50:00Z", "item": "S1649", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T13:50:00Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Why"}
