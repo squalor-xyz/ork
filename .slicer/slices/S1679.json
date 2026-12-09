@@ -1,0 +1,39 @@
+{
+  "id": "S1679",
+  "title": "name only the fixtures whose output the diff changes in the brief's CLI render mapping for cli.go",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261209-221711-e62858aa, project ork, item S1646:\n\nname only the fixtures whose output the diff changes in the brief's CLI render mapping for cli.go\n\nEvidence: the brief maps internal/cli/cli.go to 6 fixtures (help, projects-set-refusals, wait-stop, spec-draft, spec-draft-apply, dashboard-help), but the diff only adds 4 usage lines that show in help"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

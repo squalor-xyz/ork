@@ -15340,3 +15340,9 @@
 {"when": "2026-12-09T22:17:17Z", "item": "S1646", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-09T22:44:31Z", "item": "S1646", "action": "note", "from": "", "to": "", "note": "ork auto pass [PROJECT] runs one autopilot pass now through ", "by": "Jon Robbins"}
 {"when": "2026-12-09T22:44:32Z", "item": "S1646", "action": "status", "from": "started", "to": "done", "note": "ork auto pass [PROJECT] runs one autopilot pass now through the daemon loop (every project on, or the named project even when off), never overlaps the timed pass, and prints the auto status; go test ./... is green (6963 passed, 0 failed).", "by": "Jon Robbins"}
+{"when": "2026-12-09T22:32:45Z", "item": "S1679", "action": "add", "from": "", "to": "open", "note": "name only the fixtures whose output the diff changes in the brief's CLI render mapping for cli.go"}
+{"when": "2026-12-09T22:32:45Z", "item": "S1679", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T22:34:41Z", "item": "S1680", "action": "add", "from": "", "to": "open", "note": "Say on screen that a pass ran, and which project it was for."}
+{"when": "2026-12-09T22:34:41Z", "item": "S1680", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T22:38:47Z", "item": "S1681", "action": "add", "from": "", "to": "open", "note": "the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production"}
+{"when": "2026-12-09T22:38:48Z", "item": "S1681", "action": "promote", "from": "", "to": "", "note": ""}

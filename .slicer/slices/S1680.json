@@ -1,0 +1,39 @@
+{
+  "id": "S1680",
+  "title": "Say on screen that a pass ran, and which project it was for.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261209-221711-e62858aa for S1646 (discovered from S1646):\n\nSay on screen that a pass ran, and which project it was for.\n- The output of `ork auto pass ork` is the same as `ork auto status`, and it lists every project (`auto-pass.txt:1-2`). The only sign that the pass ran is the `last pass` time on the named project's line.\n- While the pass runs, the command prints nothing until the daemon replies (`internal/cli/auto.go:72`). The pass can include wake, refill and spec-ahead, so this wait can be long.\n- Note text: \"ork auto pass: print a `running one pass for PROJECT...` line on stderr before the call, or mark the project the pass covered in the reply lines.\"\n- PLAUSIBLE: I did not run it against a live daemon to time the wait.\n- Importance: 1\n- Urgency: 1\n- Effort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
