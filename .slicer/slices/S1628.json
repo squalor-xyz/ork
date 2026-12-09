@@ -1,0 +1,39 @@
+{
+  "id": "S1628",
+  "title": "list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1533, project ork, item S1533:\n\nlist the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes\n\nEvidence: S1533 Files omits internal/engine/fallback_test.go, internal/daemon/vendors_test.go and internal/cli/vendor_test.go, which depend on VendorOutFor for codex or on the old \"after 60 minutes\" help text"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

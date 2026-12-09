@@ -1,0 +1,39 @@
+{
+  "id": "S1632",
+  "title": "allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261209-044352-d4e3d227, project slicer-go, item S39:\n\nallow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens\n\nEvidence: `go run ./parity/drift --py-src /home/jon/code/squalor-xyz/slicer/src` (the slice's own Check) was denied as outside the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

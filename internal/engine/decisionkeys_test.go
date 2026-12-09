@@ -183,7 +183,12 @@ func decisionKeysHarness(t *testing.T, diff, spec, paths, failure string, adj bo
 			if failure == "diff" {
 				full.Exit = 1
 			}
-			routes := baseOverlayRoutes(W, paths, "", full)
+			changed := paths
+			if changed == "" {
+				// The branch read lists the doc the diff names, so the round is not empty (S1452).
+				changed = "docs/x.md\x00"
+			}
+			routes := baseOverlayRoutes(W, changed, "", full)
 			if failure == "branch" {
 				routes[0].Exit = 1
 			}

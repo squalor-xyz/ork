@@ -484,8 +484,9 @@ func TestBaseOverlayAndUntestedCallSitesShareOneBranchRead(t *testing.T) {
 		{"-C", h.W, "diff", "--name-only"},
 		{"-C", h.W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"},
 	} {
-		// Each implementer, reviewer and gate round shares one branch read.
-		want := implementers + reviewers + gates
+		// Each implementer round reads the branch once more than before: the round
+		// check reads it (S1452). Each reviewer and gate round shares one branch read.
+		want := 2*implementers + reviewers + gates
 		if args[2] == "symbolic-ref" {
 			// Reused setup also reads the base branch before roles (S1021).
 			want++
@@ -640,6 +641,8 @@ func TestBaseOverlayTrackingPathsDoNotCountTowardOtherFileLimit(t *testing.T) {
 	}
 }
 
+// A tracking-only diff is an empty round (S1452): no reviewer starts, so the
+// overlay reads no base file.
 func TestBaseOverlayNoSectionForTrackingOnlyDiff(t *testing.T) {
 	for _, untracked := range []bool{false, true} {
 		t.Run(fmt.Sprint(untracked), func(t *testing.T) {
@@ -652,9 +655,11 @@ func TestBaseOverlayNoSectionForTrackingOnlyDiff(t *testing.T) {
 					return baseOverlayRoutes(W, paths, "")
 				}
 			})
-			requireState(t, h.start(), runrec.StateAwaitingApproval)
-			if body, found := baseOverlayBody(baseOverlayReviewer(t, h).Brief); found {
-				t.Errorf("tracking-only diff has section: %s", body)
+			h.start()
+			for _, req := range h.runner.requests() {
+				if req.Role == RoleReviewer {
+					t.Errorf("reviewer started for a tracking-only diff")
+				}
 			}
 			if calls := h.calls("git", "-C", h.W, "show"); len(calls) != 0 {
 				t.Errorf("tracking-only git show calls: %v", calls)
@@ -1996,13 +2001,17 @@ func TestBaseOverlayRejectsEscapingOtherFiles(t *testing.T) {
 	}
 }
 
+// An empty diff is an empty round (S1452): no reviewer starts, so there is no
+// overlay section to build.
 func TestBaseOverlayNoSectionWithoutChangedFiles(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route { return baseOverlayRoutes(W, "", "") }
 	})
-	requireState(t, h.start(), runrec.StateAwaitingApproval)
-	if body, found := baseOverlayBody(baseOverlayReviewer(t, h).Brief); found {
-		t.Errorf("section for empty diff: %q", body)
+	h.start()
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleReviewer {
+			t.Errorf("reviewer started for an empty diff")
+		}
 	}
 }
 

@@ -1,0 +1,39 @@
+{
+  "id": "S1626",
+  "title": "allow reads of a reference repository that the slice tells the implementer to check against",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261209-034517-cc8bbc32, project slicer-go, item S73:\n\nallow reads of a reference repository that the slice tells the implementer to check against\n\nEvidence: S73 asks for a comparison with the Python docs and the hook denied both git ls-files and Glob there"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
