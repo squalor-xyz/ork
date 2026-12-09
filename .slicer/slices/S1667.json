@@ -1,0 +1,39 @@
+{
+  "id": "S1667",
+  "title": "Stabilize local implementer runs (claude-local, codex-local)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "From slicer-go relay runs (owner OK 2026-12-09; the owner wants local runs fixed and stable). Evidence: (1) ork-20261209-155114-51e8db1b S76 claude-local default low: implementer round 3 exited error, cause \"local message streamed over 64 KB\". (2) Same run: Read of the run's own worktree file .worktrees/S76/docs/migrate-format.md was denied repeatedly (13 denials total), after which the model tried rm/mv/git rm of that file to probe the test. (3) Same run, round 2 attempt 1: report shape refused (no Outcome line, no Tests line, no Owner needed section). (4) Routine in-worktree commands (go test ./..., grep, ls, wc on worktree files) each needed an owner allow. (5) The model never applied reviewer [fix] findings across two rounds. (6) ork-20261209-124241-9d7b4427 S72 codex-local qwen3.6-35b-a3b low: implementer rounds 1 and 3 exited error (cause: error) with no exit log kept, round 2 empty. Earlier S46 local runs also stalled with no recorded cause. Wanted: raise or stream past the 64 KB limit; allow Read and read-only Bash inside the run worktree for local roles; keep an exit log for every local error; a report-shape retry prompt suited to small models."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

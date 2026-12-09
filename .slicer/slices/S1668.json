@@ -1,0 +1,39 @@
+{
+  "id": "S1668",
+  "title": "ork api spec: drop code names from the no-decision-log cite scan",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261209-205726-ade80a5a for S1629 (discovered from S1629):\n\nork api spec: drop code names from the no-decision-log cite scan\n`specTextNoLog` (`citeddecisions.go:300-325`) counts any `adjKeyCandidate` match as a cite. With no `check` it never reaches the `ErrCodeName` or `IsWireMethod` skips (`citeddecisions.go:480-487`). So in slicer or slicer-go, a slice that names only a Go code name such as `watch.touch` still prints \"cited keys were not looked up\", although nothing was ever an adj key. The implementer reported this as a deviation. The Not-in-this-slice line leaves code names out of scope. `SkipCodeNames`' code-name test reads the root rather than adj (`citekeys.go:35-39`), so it could run with no lookup. PLAUSIBLE: I traced it in code and did not run it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
