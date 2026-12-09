@@ -14982,3 +14982,5 @@
 {"when": "2026-12-09T04:02:00Z", "item": "S1628", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T04:08:35Z", "item": "S1629", "action": "add", "from": "", "to": "open", "note": "do not read dotted code identifiers in backticks as adj keys, and skip the cited-decision lookup when the project has no decision log"}
 {"when": "2026-12-09T04:08:36Z", "item": "S1629", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:10:09Z", "item": "S1630", "action": "add", "from": "", "to": "open", "note": "Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself"}
+{"when": "2026-12-09T04:10:10Z", "item": "S1630", "action": "promote", "from": "", "to": "", "note": ""}
