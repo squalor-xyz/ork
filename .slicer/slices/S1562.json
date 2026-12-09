@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** matching the refused report's question against the answered ones (ork does not compare question texts), the Answers the owner gave other roles section itself (`otherAnswersSection`), and the shape checks.",
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261207-213612-dd02fef9, project ork, item S1506:\n\nIn a report-shape retry, leave out \"Keep your owner question as it was\" when the owner has already answered that question for another role\n\nEvidence: the attempt 2 brief says to keep the question and also lists the ui answer as settled, do not ask again"
+      "body": "When a role's report fails its shape check and that report asked the owner, the retry brief's Report shape section says `Keep your owner question as it was; fix only the shape.` (`shapeRetryBrief`, `internal/engine/round.go`). In run ork-20261207-213612-dd02fef9 (S1506) the same brief also carried the section Answers the owner gave other roles, which says those answers are settled and not to ask again, so the two sections told the role opposite things. When that section is present, the shape retry should tell the role to keep its question only if no listed answer settles it."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/round.go` (`shapeRetryBrief`, `pendingSection`, `pendingKindSection`, and the brief input where `pendingSection` is called)\n- `internal/engine/round_test.go` (`TestShapeRetryBriefSaysKeepTheQuestion`, `TestPendingSectionNamesTheKeyAndAdjID`)\n- `internal/engine/kinds_test.go` (run only)\n- `landed-changed/S1562.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestShapeRetryBriefSaysKeepTheQuestion` (`internal/engine/round_test.go`): `shapeRetryBrief(reason, false, false)` and `shapeRetryBrief(reason, false, true)` equal today's plain text; `shapeRetryBrief(reason, true, false)` ends with `Keep your owner question as it was; fix only the shape.`; `shapeRetryBrief(reason, true, true)` does not contain `Keep your owner question as it was`, and ends with `Keep your owner question unless an answer under \"Answers the owner gave other roles\" settles it; then follow that answer, drop the question, and fix only the shape.`\n- `TestPendingSectionNamesTheKeyAndAdjID` (`internal/engine/round_test.go`): calls `pendingSection(p, false)`; otherwise unchanged.\n- `TestMalformedOwnerFindingBesideAQuestionRetriesOnce`, `TestMalformedGateBlockerBesideAQuestionRetriesOnce` (`internal/engine/kinds_test.go`), `TestFreeTextOwnerNeededRetriesFirst` and `TestShapeProblemWithAQuestionRetriesOnce` (`internal/engine/round_test.go`) look for `Keep your owner question` in a shape retry brief with no answered question of another role; they must stay green unchanged."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing tests and watch them fail.\n2. `internal/engine/round.go`: `shapeRetryBrief(reason string, asked, othersAnswered bool) string` writes today's sentence when `asked && !othersAnswered`, and the sentence the test names when `asked && othersAnswered`. `pendingSection(p *runrec.Pending, othersAnswered bool)` and `pendingKindSection(p, othersAnswered)` pass the flag to `shapeRetryBrief`. Where the brief input is built (`Sections: append(append(lostSection(rec, r, pend), pendingSection(pend)...), sections...)`), pass `otherAnswersSection(rec.Questions, r.role) != nil`. Comment it as S1562, *proposed*.\n3. No docs change.\n4. Changelog: `slicer changelog add S1562 --text 'A report-shape retry no longer tells a role to keep its owner question as it was when the brief also lists the owner answers given to other roles.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A shape retry brief whose role asked the owner, in a run where the owner answered another role's question, tells the role to keep its question only if no listed answer settles it.\n- With no such answer, the brief text is unchanged.\n- A shape retry whose report did not ask the owner is unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestShapeRetry|TestPendingSection|TestMalformed|TestFreeTextOwnerNeededRetriesFirst|TestShapeProblemWithAQuestionRetriesOnce' ./internal/engine` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

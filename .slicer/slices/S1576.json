@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** the check log file itself (it keeps the full `slicer check --json` output for the reviewer and for `ork show`), the `problems` and other fields of the JSON, and the excerpt of failing tests that `checkFailureBody` puts first.",
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261208-001820-60797d43, project ork, item S1552:\n\nleave the slicer check warnings out of the red-check output that a Landing blocked brief quotes\n\nEvidence: the end-of-output block of this round was hundreds of \"Implement, Check: empty\" warnings for unrelated slices, while the one failing test was five lines"
+      "body": "A red check log ends with `$ slicer check --json` and the whole JSON (`internal/engine/states.go`, `runChecks`). Its `warnings` array can hold hundreds of entries for other items. `checkFailureBody` (`internal/engine/failures.go`, `checkFailureBody`) shows the last 30000 bytes of the log, so in the Landing blocked brief (`internal/engine/land.go`) and the Checks failed brief (`internal/engine/states.go`) the warnings push the real failure out of the tail the implementer reads. Warnings never make the check red, so the brief does not need them; the count is enough."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/failures.go` (`checkFailureBody`, new `withoutSlicerWarnings`)\n- `internal/engine/engine_test.go` (a new test beside `TestSingleRunRedLogWithTheFullHeadingInItsOutputDoesNotSayBothRuns`)\n- `landed-changed/S1576.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestCheckFailureBodyLeavesOutSlicerWarnings` (`internal/engine/engine_test.go`, new): a log `$ go test ./...\\nFAIL x\\n\\n$ slicer check --json\\n` + a JSON object with `\"ok\": false`, `\"problems\": [\"S9: bad\"]` and a `warnings` array of 500 strings, then `\\n`. `checkFailureBody(log, \"go test ./...\", 1)` contains `S9: bad` and `(500 slicer check warnings left out; the check log has them)`, and contains none of the warning strings.\n- A log whose slicer check JSON has no `warnings` key, or whose JSON does not parse (cut by the 30000-byte tail), gives the same body as today.\n- `TestCheckLogWithTheRerunMarkerInOutputIsNotSplitThere`, `TestSingleRunRedLogWithTheFullHeadingInItsOutputDoesNotSayBothRuns` and `TestFirstRunOnlyLineIsBoundedAndQuoted` (`internal/engine/engine_test.go`): unchanged and must stay green."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing test and watch it fail.\n2. `internal/engine/failures.go`: new `withoutSlicerWarnings(log string) string`. Find the last `\"\\n$ slicer check --json\\n\"`; the JSON is the text after it up to the next line that starts with `$ ` or `deferred to land (`, or the end. Decode it into `map[string]json.RawMessage`; when that fails or there is no `warnings` array with at least one entry, return log unchanged. Otherwise delete `warnings`, write the object back with `json.MarshalIndent(m, \"\", \"  \")`, then the line `(N slicer check warnings left out; the check log has them)`, and keep the text after the JSON as it was.\n3. `checkFailureBody`: apply `withoutSlicerWarnings` right after `beforeSlicerCheckOutput`, so both the excerpt source and the tail use it. Comment it as S1576, *proposed*.\n4. No docs change.\n5. Changelog: `slicer changelog add S1576 --text 'A red-check brief leaves out the slicer check warnings and gives their count, so the failure stays in view.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- The Checks failed and Landing blocked briefs show the slicer check JSON without its warnings array, plus one line with the count of warnings left out.\n- A JSON with no warnings, or one that does not parse, is shown as before.\n- The check log file on disk is unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestCheckFailureBody|TestCheckLog|TestSingleRunRedLog|TestFirstRunOnlyLine' ./internal/engine` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

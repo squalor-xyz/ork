@@ -8,7 +8,7 @@ defined in [glossary.md](glossary.md).
 
 The S839 relay report lays out slicer's per-run numbers and list completion
 counts as display rows (adj 825, 827, 832). It reads the slicer CLI, never
-the ledger files. Model rows wait for slicer's by-model aggregate in S916.
+the ledger files. Model rows lay out slicer's `by_model` aggregate (S916).
 These report files are display artifacts, not new authoritative statistics.
 
 Relay-run statistics belong to slicer; ork only displays them through `slicer relay-run stats --json` (S123). One carve-out, *proposed* (S727, adj 772-775): the friction counts of `ork stats --friction` (merge-conflict pauses, stray-tracking landing stops, unclassified exits, rebuild waits, flaky retries, with the minutes each cost) come from ork's own run records, which are the only place those events live; slicer's statistics stay slicer's.

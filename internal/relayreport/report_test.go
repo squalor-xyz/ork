@@ -225,10 +225,10 @@ func TestReportRowsFromRecordedOutput(t *testing.T) {
 	for _, row := range r.Rows {
 		kinds[row["kind"].(string)]++
 	}
-	if !reflect.DeepEqual(kinds, map[string]int{"summary": 1, "progress": 1, "release": 1, "effort": 1, "rounds": 3, "day": 1, "hard": 16, "left": 18, "outage_axis": 1, "fallback": 1, "trial": 2}) {
+	if !reflect.DeepEqual(kinds, map[string]int{"summary": 1, "progress": 1, "release": 1, "effort": 1, "rounds": 3, "day": 1, "hard": 16, "model": 3, "left": 18, "outage_axis": 1, "fallback": 1, "trial": 2}) {
 		t.Errorf("row kinds: %v", kinds)
 	}
-	wantSummary := map[string]any{"kind": "summary", "key": "summary", "generated_at": "2026-12-03T12:00:00Z", "generated_iso": "2026-12-03T12:00:00Z", "active_runs": 0, "needs_you": 0, "behind_main": 0, "roles_running": 0, "queue_open": 0, "models_unavailable": true}
+	wantSummary := map[string]any{"kind": "summary", "key": "summary", "generated_at": "2026-12-03T12:00:00Z", "generated_iso": "2026-12-03T12:00:00Z", "active_runs": 0, "needs_you": 0, "behind_main": 0, "roles_running": 0, "queue_open": 0, "models_unavailable": false}
 	if summary := reportRowOf(t, r, "summary"); !reflect.DeepEqual(summary, wantSummary) {
 		t.Errorf("summary: %v, want %v", summary, wantSummary)
 	}
@@ -291,6 +291,91 @@ func TestReportWithoutByModelOmitsModelRows(t *testing.T) {
 		if row["kind"] == "model" {
 			t.Fatal("unexpected model row")
 		}
+	}
+}
+
+// modelReport is a report whose slicer stats hold an implementer row and a
+// gate row of by_model.
+func modelReport() Report {
+	stats := &slicercli.RelayReportStats{ByModel: []slicercli.RelayModelStats{
+		{Role: "implementer", Vendor: "claude", Model: "sonnet", Steps: 4, Done: 3, Fail: 1, Runs: 3, FirstPass: 2, FixRounds: 1},
+		{Role: "gate", Vendor: "codex", Model: "gpt-6.1-sol", Steps: 3, Done: 3, GatePass: 2, GateFail: 1, Runs: 3},
+	}}
+	return Build("p", "", "", stats, nil, nil, reportClock)
+}
+
+func TestReportModelRowsFollowByModel(t *testing.T) {
+	r := modelReport()
+	var got []map[string]any
+	for _, row := range r.Rows {
+		if row["kind"] == "model" {
+			got = append(got, row)
+		}
+	}
+	want := []map[string]any{
+		{"kind": "model", "key": "model:implementer:claude:sonnet", "role": "implementer", "vendor": "claude", "model": "sonnet", "steps": 4, "done": 3, "fail": 1, "gate_pass": 0, "gate_fail": 0, "runs": 3, "first_pass": 2, "fix_rounds": 1, "ok_pct": float64(75)},
+		{"kind": "model", "key": "model:gate:codex:gpt-6.1-sol", "role": "gate", "vendor": "codex", "model": "gpt-6.1-sol", "steps": 3, "done": 3, "fail": 0, "gate_pass": 2, "gate_fail": 1, "runs": 3, "first_pass": 0, "fix_rounds": 0, "ok_pct": float64(100)},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("model rows:\n got %v\nwant %v", got, want)
+	}
+	if reportRowOf(t, r, "summary")["models_unavailable"] != false {
+		t.Error("models_unavailable is not false with by_model rows")
+	}
+
+	empty := Build("p", "", "", &slicercli.RelayReportStats{ByModel: []slicercli.RelayModelStats{}}, nil, nil, reportClock)
+	if rows := liveRowsOf(empty, "model"); len(rows) != 0 {
+		t.Errorf("model rows for empty by_model: %v", rows)
+	}
+	if reportRowOf(t, empty, "summary")["models_unavailable"] != false {
+		t.Error("models_unavailable is not false with an empty by_model")
+	}
+}
+
+func TestReportHTMLModelsTable(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Write(dir, modelReport(), true); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "relay-report.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := string(b)
+	start := strings.Index(page, "<h2>Models</h2>")
+	if start < 0 {
+		t.Fatal("page has no Models section")
+	}
+	section := page[start:]
+	section = section[:strings.Index(section, "</section>")]
+	for _, want := range []string{
+		"<td>implementer</td>", "<td class=\"opt\">claude</td>", "<td>sonnet</td>", "<td>4</td>", "<td>75%</td>", "<td>0 / 0</td>", "<td>2</td>", "<td>1</td>",
+		"<td>gate</td>", "<td class=\"opt\">codex</td>", "<td>gpt-6.1-sol</td>", "<td>3</td>", "<td>100%</td>", "<td>2 / 1</td>",
+		"<small>", "slicer relay-run stats",
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("Models section missing %q: %s", want, section)
+		}
+	}
+	if strings.Index(page, "<h2>Most fix rounds</h2>") > start {
+		t.Error("Models section is not after Most fix rounds")
+	}
+	for _, banned := range []string{"Models unavailable", "S916"} {
+		if strings.Contains(page, banned) {
+			t.Errorf("page holds %q", banned)
+		}
+	}
+
+	dir = t.TempDir()
+	if _, err := Write(dir, Build("p", "", "", &slicercli.RelayReportStats{}, nil, nil, reportClock), true); err != nil {
+		t.Fatal(err)
+	}
+	b, err = os.ReadFile(filepath.Join(dir, "relay-report.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "<h2>Models</h2>") {
+		t.Error("page without by_model has a Models section")
 	}
 }
 

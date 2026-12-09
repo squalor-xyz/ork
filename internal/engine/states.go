@@ -569,6 +569,8 @@ func (e *Engine) checks(ctx context.Context) error {
 		next = runrec.StateGate // no reviewer, UI pass or architect (adj 1064)
 	case batchedLast(rec) && gateFailedSinceReview(rec):
 		next = runrec.StateReview // the fix is reviewed and gated again (adj 1065)
+	case e.oneFindingSinceReview(rec):
+		next = runrec.StateReview // the review brings back the other findings (adj 1098)
 	}
 	return e.run.Update(func(r *runrec.Record) { r.State = next })
 }
@@ -1121,9 +1123,26 @@ func (e *Engine) review(ctx context.Context) error {
 	rev := triaged(triage(revText, true))
 	uiFile, uiText := e.roundReport(rec, RoleUI)
 	ui := triaged(triage(uiText, true))
+	// S1226, adj 1085, adj 1088: a claude-local or codex-local implementer takes
+	// one finding a round, the reviewer's first. ork keeps no queue: the next
+	// review brings back the rest.
+	total := len(rev.FixItems) + len(ui.FixItems)
+	vendor := ""
+	if rows, i := rec.Lineup[RoleImplementer], currentEntry(rec, RoleImplementer, rec.Round); i < len(rows) {
+		vendor = rows[i].Vendor
+	}
 	switch {
 	case rev.Fix == "" && ui.Fix == "":
 		return e.run.Update(func(rr *runrec.Record) { rr.State = e.beforeGate(rec) })
+	case total > 1 && oneFindingVendor(vendor):
+		// The first tagged finding goes ahead of untagged prose, such as an
+		// intro line (adj 1099).
+		from, item := firstFixItem(rev, ui)
+		head, file := "Reviewer report", revFile
+		if from == ui {
+			head, file = "UI pass report", uiFile
+		}
+		return e.fixFindings(ctx, rec.Round, fmt.Sprintf("### %s (%s)\n\n%s\n\nFinding 1 of %d %s\n", head, strings.TrimSuffix(file, ".md"), item, total, oneFindingNote))
 	case ui.Fix == "" && !rev.Tagged:
 		return e.bumpRound(ctx, runrec.Feedback{Kind: "findings", File: revFile})
 	}
@@ -1136,11 +1155,43 @@ func (e *Engine) review(ctx context.Context) error {
 	if ui.Fix != "" {
 		fmt.Fprintf(&b, "### UI pass report (%s)\n\n%s\n", strings.TrimSuffix(uiFile, ".md"), strings.TrimSpace(fixBody(ui, uiText)))
 	}
-	name := fmt.Sprintf("findings-%d.md", rec.Round)
-	if err := os.WriteFile(filepath.Join(e.run.Dir(), name), []byte(b.String()), 0o600); err != nil {
+	return e.fixFindings(ctx, rec.Round, b.String())
+}
+
+// fixFindings writes the findings file of a review round and starts the fix
+// round that reads it.
+func (e *Engine) fixFindings(ctx context.Context, round int, body string) error {
+	name := findingsFile(round)
+	if err := os.WriteFile(filepath.Join(e.run.Dir(), name), []byte(body), 0o600); err != nil {
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateReview, Reason: "findings file: " + err.Error()})
 	}
 	return e.bumpRound(ctx, runrec.Feedback{Kind: "findings", File: name})
+}
+
+func findingsFile(round int) string { return fmt.Sprintf("findings-%d.md", round) }
+
+// oneFindingNote ends the findings file of a round that took one finding of
+// several, after "Finding 1 of T " (S1226; adj 1085).
+const oneFindingNote = "(adj 1085): fix this one only. The reviewer reviews the whole diff again after this round."
+
+// oneFindingVendor says the implementer's fix round takes one review finding
+// (adj 1085, adj 1088).
+func oneFindingVendor(vendor string) bool {
+	return vendor == "claude-local" || vendor == "codex-local"
+}
+
+// oneFindingSinceReview reports a fix round that took one finding of several
+// and that no reviewer has finished a round after (S1226; adj 1098). The newest
+// finished review's findings file ends with ork's note when it was split, so a
+// red check round in between, or a restart, does not lose it.
+func (e *Engine) oneFindingSinceReview(rec runrec.Record) bool {
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		if r := rec.Roles[i]; r.Role == RoleReviewer && r.Exit == string(ExitOK) {
+			b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), findingsFile(r.Round)))
+			return err == nil && strings.HasSuffix(string(b), oneFindingNote+"\n")
+		}
+	}
+	return false
 }
 
 // triaged is t, or no findings when the report did not parse.

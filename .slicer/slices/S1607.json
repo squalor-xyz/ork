@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** how mid-sliver cost is summed or estimated, and any other column of `ork stats --usage`.",
   "sections": [
     {
       "heading": "Why",
-      "body": "Raised by the ui in round 1 of ork run ork-20261208-143623-d1f63589 for S1587 (discovered from S1587):\n\nork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost\nCONFIRMED in `stats-usage-ledger-error.txt`. `internal/cli/stats.go:319-322` adds `~` to the unknown-cost dash. It follows Implement step 5 literally, so it is not a fix here. The main table shows `-` for the same state. Add the `~` only when `MidCostUSD` is set.\nImportance: 1\nUrgency: 1\nEffort: 1"
+      "body": "`printUsageChains` (`internal/cli/stats.go`, `printUsageChains`) writes `cost := usageCostText(c.MidCostUSD)` and prefixes `~` whenever `!c.MidCostKnown`. `usageCostText(nil)` returns `-`, so a chain with no mid-sliver cost at all prints `~-`, which reads as an estimate of nothing. The `~` belongs only on a number that is partly estimated.\n\nUI slice: `ork stats --usage` text output changes, so it gets the UI pass (rule u10)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/stats.go` (`printUsageChains`)\n- `internal/cli/stats_test.go` (`TestStatsUsagePrintsChainsAndOutsideRuns`)\n- `landed-changed/S1607.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestStatsUsagePrintsChainsAndOutsideRuns` (`internal/cli/stats_test.go`): add a chain with `mid_cost_usd` absent and `mid_cost_known` false; its line shows `-` in the cost column and no `~-`. An existing chain with a cost and `mid_cost_known` false still shows `~$N.NN`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing test and watch it fail.\n2. `internal/cli/stats.go`, `printUsageChains`: add the `~` only when `c.MidCostUSD != nil && !c.MidCostKnown`.\n3. Run `go test ./internal/cli -run TestRenderCLIViews -renders DIR` for the UI pass; the `stats-usage` fixture has no chain without a cost, so its render and `TestRenderStatsUsageFixture` stay as they are.\n4. Changelog: `slicer changelog add S1607 --text 'ork stats --usage prints - and not ~- for a chain with no mid-sliver cost.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A usage chain with no mid-sliver cost prints - in the cost column.\n- A chain with a partly estimated cost still prints ~ before the amount; a known cost prints no ~.\n\nCommands:\n- `go test -count=1 -run 'TestStatsUsage|TestRenderStatsUsageFixture|TestRenderCLIViews' ./internal/cli` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

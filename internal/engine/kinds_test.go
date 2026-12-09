@@ -777,6 +777,58 @@ func TestResumedBriefIncludesEachAnswerOnce(t *testing.T) {
 	}
 }
 
+func TestSplitUntaggedFixesMatchesCount(t *testing.T) {
+	cases := []struct {
+		name  string
+		lines string
+		want  []string
+	}{
+		{"list items", "- first\n2) second", []string{"- first", "2) second"}},
+		{"wrapped lines", "1. first\nwrapped\n2. second\n   wrapped too", []string{"1. first\nwrapped", "2. second\n   wrapped too"}},
+		{"indented evidence", "- first\n\n  evidence\n\n- second", []string{"- first\n\n  evidence", "- second"}},
+		{"paragraphs", "First\ngoes on.\n\nSecond.", []string{"First\ngoes on.", "Second."}},
+		{"fenced example", "```\n- an example\n```\n- first\n```sh\n\n- not a finding\n```\n- second", []string{"- first\n```sh\n\n- not a finding\n```", "- second"}},
+		{"heading", "- first\n## Notes\n```\nexample\n```\nParagraph.\n### More", []string{"- first", "Paragraph."}},
+		{"empty", "\n\n", nil},
+	}
+	for _, c := range cases {
+		lines := strings.Split(c.lines, "\n")
+		got := splitUntaggedFixes(lines)
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: items %q, want %q", c.name, got, c.want)
+		}
+		if n := countUntaggedFixes(lines); len(got) != n {
+			t.Errorf("%s: %d items, count %d", c.name, len(got), n)
+		}
+	}
+}
+
+func TestTriageFixItems(t *testing.T) {
+	cases := []struct {
+		name   string
+		report string
+		want   []string
+		tagged []bool
+	}{
+		{"tagged and untagged sections", review("- [fix] a.go:1 one\n- [fix] a.go:2 two", "- b.go:3 three\n- b.go:4 four", "nothing", "nothing"),
+			[]string{"- [fix] a.go:1 one", "- [fix] a.go:2 two", "- b.go:3 three", "- b.go:4 four"}, []bool{true, true, false, false}},
+		{"untagged text in a tagged section", review("A loose paragraph.\n\n- [fix] a.go:1 one", "nothing", "[fix] c.go:5 in direction", "nothing"),
+			[]string{"A loose paragraph.", "- [fix] a.go:1 one", "[fix] c.go:5 in direction"}, []bool{false, true, true}},
+	}
+	for _, c := range cases {
+		got, err := triage(c.report, false)
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if !reflect.DeepEqual(got.FixItems, c.want) || got.FixCount != len(c.want) {
+			t.Errorf("%s: items %q, count %d, want %q", c.name, got.FixItems, got.FixCount, c.want)
+		}
+		if !reflect.DeepEqual(got.FixTagged, c.tagged) {
+			t.Errorf("%s: tagged %v, want %v", c.name, got.FixTagged, c.tagged)
+		}
+	}
+}
+
 // S288: a blocker with list markers and prose around the block is asked as a
 // question, not paused as a shape error, and the question keeps the prose.
 func TestOwnerBlockerWithProseAndMarkersIsAsked(t *testing.T) {

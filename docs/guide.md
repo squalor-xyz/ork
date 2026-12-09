@@ -1461,8 +1461,11 @@ as bars, largest first; the data file is unchanged. Hard rows sum runs and
 fix rounds per slice. The page
 shows the 10 slices with the most fix rounds; the data file keeps every slice.
 Absent per-run measurements remain zero. Live counters, reviewer runs, UI
-runs and tokens stay zero. Model rows are deferred to S916; the summary
-sets `models_unavailable`, and the page no longer says so (*proposed*, S1499).
+runs and tokens stay zero. *Proposed (S916):* the file has one `model` row per
+row of slicer's `by_model` (role, vendor, model, steps, done, fail, gate pass
+and fail, runs, first passes, fix rounds, and `ok_pct`), the page draws them as
+a Models table, and `models_unavailable` is true only when slicer prints no
+`by_model`.
 
 S915: the file also has `left` rows (open slices of the target release by
 state), `outage` and `outage_axis` rows (vendor failure windows in the last

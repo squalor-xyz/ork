@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** any other suffix (`.log` names are always typed in full), fuzzy or prefix matching, and the daemon's `run.report` method, which still takes an exact name.",
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261207-202220-3d902c5c, project ork, item S1501:\n\nlet ork show accept a report name without its .md suffix\n\nEvidence: ork show ork-20261207-202220-3d902c5c implementer-1 exited 1 and listed implementer-1.md as a valid name"
+      "body": "`ork show RUN NAME` (`internal/cli/show.go`, `showName`) asks the daemon for the exact name. `ork show r1 reviewer-3` fails with `no report or log reviewer-3 for run r1; names: ..., reviewer-3.md, ...` though the list shows the one report meant. The CLI already reads the run's names (`showNames`) when the daemon says not found, so it can retry once with `NAME.md` when exactly that name is listed.\n\nUI slice: `ork show` output changes, so it gets the UI pass (rule u10)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/show.go` (`showName`)\n- `internal/cli/show_test.go` (`TestShowNamePrintsOneReportOrOneLog` and a new test)\n- `docs/guide.md` (the `ork show RUN NAME` row of the commands table)\n- `landed-changed/S1551.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestShowNameAddsTheReportSuffix` (`internal/cli/show_test.go`, new), with `showDouble(pausedShow(), texts)`: `ork show r1 reviewer-3-attempt-3` prints `REPORT TEXT` and exits 0; the calls are `run.report` (bare name), `run.show`, then `run.report` with `reviewer-3-attempt-3.md`. `ork show r1 nope` still fails with `no report or log nope for run r1; names: ...` and makes no second `run.report` call. With `--json`, the bare name prints the report reply of the `.md` name.\n- `TestShowNamePrintsOneReportOrOneLog`, `TestShowNamesTheExitLog`, `TestShowOverTheDaemonSocket` and `TestShowNameListedButUnreadableIsNotAnUnknownName` (`internal/cli/show_test.go`): unchanged and must stay green."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the Failing test and watch it fail.\n2. `internal/cli/show.go`, `showName`: in the `CodeNotFound` branch, after `names := showNames(reply)`, when `name` has no `.md` suffix and `slices.Contains(names, name+\".md\")`, call `run.report` again with `name+\".md\"` and go on as if that name had been typed (print its text, or its JSON; its own error goes through `o.failErr`). The listed-but-unreadable and unknown-name messages are unchanged. Comment it as S1551, *proposed*.\n3. `docs/guide.md`: change the `ork show RUN NAME` table row to add *proposed (S1551):* a report name may leave out `.md`.\n4. Run `go test ./internal/cli -run TestRenderCLIViews -renders DIR` for the UI pass; no render changes.\n5. Changelog: `slicer changelog add S1551 --text 'ork show RUN NAME accepts a report name without its .md suffix.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- ork show RUN NAME prints the report NAME.md when NAME is not a name of the run and NAME.md is.\n- An exact name behaves as before, and an unknown name still fails with the list of names and one run.report call.\n- docs/guide.md states it as proposed with S1551.\n\nCommands:\n- `go test -count=1 -run 'TestShow' ./internal/cli` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

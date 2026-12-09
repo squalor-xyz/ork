@@ -14964,6 +14964,18 @@
 {"when": "2026-12-09T03:06:16Z", "item": "S1618", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
 {"when": "2026-12-09T03:08:06Z", "item": "S1622", "action": "add", "from": "", "to": "open", "note": "give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt"}
 {"when": "2026-12-09T03:08:06Z", "item": "S1622", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:01:08Z", "item": "S1226", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T04:02:50Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T04:02:51Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T04:02:51Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T04:02:52Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T04:50:35Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T04:50:36Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T05:09:26Z", "item": "S1226", "action": "note", "from": "", "to": "", "note": "S1226 fix round 1 applied: a claude-local or codex-local fix", "by": "Jon Robbins"}
+{"when": "2026-12-09T05:09:26Z", "item": "S1226", "action": "status", "from": "started", "to": "done", "note": "S1226 fix round 1 applied: a claude-local or codex-local fix round takes the first tagged fix finding before untagged prose (adj 1091); engine suite 6832 passed, 0 failed, vet, gofmt, docscheck and slicer check clean.", "by": "Jon Robbins"}
+{"when": "2026-12-09T04:48:16Z", "item": "S916", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T05:00:18Z", "item": "S916", "action": "note", "from": "", "to": "", "note": "The relay report data file and page now show work and effect", "by": "Jon Robbins"}
+{"when": "2026-12-09T05:00:18Z", "item": "S916", "action": "status", "from": "started", "to": "done", "note": "The relay report data file and page now show work and effectiveness by role and model: `RelayReportStats` decodes slicer's `by_model`, `Build` writes one `model` row per entry with `ok_pct`, `models_unavailable` is true only when slicer prints no `by_model`, and the page draws a Models table; the full suite is green.", "by": "Jon Robbins"}
 {"when": "2026-12-09T03:32:25Z", "item": "S1623", "action": "add", "from": "", "to": "open", "note": "Show the auto switch in ork projects show"}
 {"when": "2026-12-09T03:32:26Z", "item": "S1623", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T03:32:26Z", "item": "S1623", "action": "set", "from": "", "to": "", "note": "effort -→1"}
@@ -14987,3 +14999,55 @@
 {"when": "2026-12-09T04:48:16Z", "item": "S1533", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-09T12:31:01Z", "item": "S1533", "action": "note", "from": "", "to": "", "note": "S1533 fix round 1 applied: state.md now cites adj 1043 witho", "by": "Jon Robbins"}
 {"when": "2026-12-09T12:31:01Z", "item": "S1533", "action": "status", "from": "started", "to": "done", "note": "S1533 fix round 1 applied: state.md now cites adj 1043 without claiming it decided the flag shape and names the -local vendors; full suite passes (6832 passed, 0 failed).", "by": "Jon Robbins"}
+{"when": "2026-12-09T04:24:05Z", "item": "S1631", "action": "add", "from": "", "to": "open", "note": "Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961)"}
+{"when": "2026-12-09T04:24:05Z", "item": "S1631", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:24:05Z", "item": "S1631", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T04:24:08Z", "item": "S1631", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→2"}
+{"when": "2026-12-09T04:46:21Z", "item": "S1629", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:22Z", "item": "S1550", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:23Z", "item": "S1551", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:23Z", "item": "S1607", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:24Z", "item": "S1616", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:24Z", "item": "S1573", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:25Z", "item": "S1576", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:25Z", "item": "S1561", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:26Z", "item": "S1582", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:26Z", "item": "S1562", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:31Z", "item": "S1629", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1550", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1551", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1607", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1616", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1573", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1576", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1582", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1562", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:32Z", "item": "S1561", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-09T04:46:32Z", "item": "S1115", "action": "retire", "from": "open", "to": "retired", "note": "duplicate: SkipCodeNames (S993) already skips dotted code names; the no-decision-log part is S1629"}
+{"when": "2026-12-09T04:46:33Z", "item": "S1142", "action": "retire", "from": "open", "to": "retired", "note": "duplicate: SkipCodeNames (S993) already skips dotted code names; the no-decision-log part is S1629"}
+{"when": "2026-12-09T04:46:33Z", "item": "S1559", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1561 (Failing tests names must exist before review)"}
+{"when": "2026-12-09T04:46:34Z", "item": "S1580", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1582 (bare ork Check line flag at spec check)"}
+{"when": "2026-12-09T04:46:34Z", "item": "S1560", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1452 (done): empty-diff rounds already skip review"}
+{"when": "2026-12-09T04:46:34Z", "item": "S1572", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:35Z", "item": "S1574", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:35Z", "item": "S1578", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:36Z", "item": "S1583", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:36Z", "item": "S1584", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:37Z", "item": "S1592", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:37Z", "item": "S1599", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:38Z", "item": "S1609", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:38Z", "item": "S1622", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:39Z", "item": "S1611", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1600 (ork api mutate)"}
+{"when": "2026-12-09T04:46:50Z", "item": "S1629", "action": "set", "from": "", "to": "", "note": "title do not read dotted code identifiers in backticks as adj keys, and skip the cited-decision lookup when the project has no decision log→ork api spec: skip the cited-decision lookup when the project has no decision log; short_title do not read dotted code identifiers in backticks as adj keys, and skip the cited-decision lookup when the project has no decision log→ork api spec: skip the cited-decision lookup when the project has no decision log"}
+{"when": "2026-12-09T04:46:56Z", "item": "S1453", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1561 (Failing tests names must exist in the worktree), which is specced"}
+{"when": "2026-12-09T04:56:20Z", "item": "S1632", "action": "add", "from": "", "to": "open", "note": "allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens"}
+{"when": "2026-12-09T04:56:20Z", "item": "S1632", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T05:10:40Z", "item": "S1633", "action": "add", "from": "", "to": "open", "note": "ork api sym should accept --match like outline and refs, or the brief should not imply it"}
+{"when": "2026-12-09T05:10:41Z", "item": "S1633", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:29:17Z", "item": "S1634", "action": "add", "from": "", "to": "open", "note": "Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961)"}
+{"when": "2026-12-09T12:29:17Z", "item": "S1634", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:29:17Z", "item": "S1634", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T12:29:18Z", "item": "S1631", "action": "purge", "from": "open", "to": "", "note": "S1631 is not the most recent id"}
+{"when": "2026-12-09T12:29:25Z", "item": "S1634", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T04:39:39Z", "item": "S1631", "action": "add", "from": "", "to": "open", "note": "Owner session in ork: a pane where each owner request starts a fresh, bounded vendor session seeded with ork's snapshot, so the owner reads and answers inside ork instead of an outer Claude Code session (adj 1089-1092)"}
+{"when": "2026-12-09T04:39:39Z", "item": "S1631", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
