@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1621 items · — 382 · done 879 · retired 360
+1621 items · — 381 · done 879 · retired 361
 
 ## v1.4
 
@@ -57,7 +57,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 3 | [S1315](slices/S1315.md) | Treat a Check line that says a command exits 1 (or exits nonzero / no match) as green when the command exits 1, instead of marking the row red | S | - |  | discovered from S1309 | done |
 | 4 | [S1323](slices/S1323.md) | Fix the data race in captureRunErrors (internal/daemon/runs_test.go): it swaps os.Stderr while a cache goroutine started by the test (landingFetcher.Fetch -> checkMerged -> pruneRunsLocked, landed.go) still reads it; TestStatusSurvivesRunListError failed CI run 47522180487 under -race | S | - |  |  | done |
 | 5 | [S1324](slices/S1324.md) | Fix flaky TestPartsRunInParallelOnlyWhenFilesAreDisjoint (internal/engine/split_test.go): it asserts two parts overlap in time, which fails on a loaded CI runner when P1 ends before P2 starts | S | - |  |  | done |
-| 6 | S862 | Local models in other harnesses | S | 2 |  | Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · Jon 2026-12-08 interactive question: close S862, no code needed. · discovered from S855 | retired |
+| 6 | S862 | Local models in other harnesses | S | 2 |  | Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · Jon 2026-12-08: 'close S862'. No code needed; ork already launches grok-local and codex-local as implementer (see item notes). · discovered from S855 | retired |
 | 7 | [S863](slices/S863.md) | Wave spec-ahead buffer | M | 2 |  |  | done |
 | 8 | [S916](slices/S916.md) | ork stats report: add the model rows (work and effectiveness by role and model), their tests and the by_model recording once slicer relay-run stats ships by_model | S | 2 |  | Split out of S839 by the owner's answer of 2026-12-02 (stats.report-model-rows: split). slicer has no by_model field and no item for one (adj 825 says slicer adds it); a slicer item still has to be filed in the slicer project. Not specced yet. | — |
 | 9 | [S949](slices/S949.md) | In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file | M | 2 |  | discovered from S385 | done |
@@ -228,7 +228,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 174 | [S1223](slices/S1223.md) | Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954) | M | 2 |  |  | done |
 | 175 | S1224 | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) |  | - |  |  | — |
 | 176 | [S1225](slices/S1225.md) | Let the claude-local approval hook allow an allowlisted Bash call that ends in a trailing 2>&1 (tool feedback adj 955) | S | 2 |  |  | done |
-| 177 | S1226 | For claude-local implementers, send review findings one per fix round, or run fix rounds at medium effort (tool feedback adj 956) |  | 2 |  |  | — |
+| 177 | [S1226](slices/S1226.md) | For claude-local and codex-local implementers, send review findings one per fix round (adj 1085, adj 1088; tool feedback adj 956) | M | 2 |  |  | — |
 | 178 | [S1227](slices/S1227.md) | in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes |  | - |  | discovered from S1208 | — |
 | 179 | [S1228](slices/S1228.md) | add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec |  | - |  | discovered from S1208 | — |
 | 180 | [S1229](slices/S1229.md) | flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case |  | - |  |  | — |
@@ -529,7 +529,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 475 | [S1529](slices/S1529.md) | allow `-count=1` on the parity command form, or have the harness defeat the Go test cache |  | - |  |  | — |
 | 476 | [S1530](slices/S1530.md) | Escalate on gate failure per the role matrix (adj 1040) | M | 2 |  |  | done |
 | 477 | [S1531](slices/S1531.md) | Pick sliver rows by the parent (adj 1041) |  | - |  |  | — |
-| 478 | [S1532](slices/S1532.md) | Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs (adj 1042) |  | - |  |  | — |
+| 478 | [S1532](slices/S1532.md) | Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs (adj 1042) |  | - |  | Duplicate of S1544: same proposal from adj 1042 (tool-feedback.ork-111ebc3a); S1544 is the item ork feedback filed with its Why. adj 1084 decision applies to S1544. | retired |
 | 479 | [S1533](slices/S1533.md) | Per-vendor automatic out duration (adj 1043) | S | 2 |  |  | — |
 | 480 | [S1534](slices/S1534.md) | A spec-writer role (opus medium) (adj 1044) |  | - |  |  | — |
 | 481 | [S1535](slices/S1535.md) | A live matrix default (adj 1045) |  | - |  |  | — |
@@ -541,7 +541,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 487 | [S1541](slices/S1541.md) | let the UI pass render an HTML page at a given width (for example 400 px) to an image or text layout |  | - |  | discovered from S1500 | — |
 | 488 | [S1542](slices/S1542.md) | Escalate on gate failure per the role matrix: a sliver, split part or whole slice that fails its gate twice moves up its ladder, never down (pieces: codex-local -> haiku high -> terra medium -> sonnet high; whole slices: next cloud row -> sonnet high -> opus medium at effort 3). Today the chain advances only on vendor-out or infra exits. |  | - |  |  | — |
 | 489 | [S1543](slices/S1543.md) | Pick sliver rows by the parent: slivers of a well-specified S/1, S/2 or M/1 parent start on codex-local (r41/r43); other slivers start on terra medium. slicer's when has no parent condition, so this needs either a slicer when.parent field or an ork-side rule. |  | - |  |  | — |
-| 490 | [S1544](slices/S1544.md) | Propose slivers for every eligible slice (effort 1, or effort 2 when every sliver is effort 1), not only for local runs above size S; a well-specified S/1 slice is always slivered. Today the carve (internal/engine/carve.go, S359) runs only for local implementers above size S. |  | - |  |  | — |
+| 490 | [S1544](slices/S1544.md) | Local carve: each sliver states its effort, and the slivers are filed only when every one is effort 1 (rule u6; adj 1084, adj 1087) | M | 2 |  |  | — |
 | 491 | [S1545](slices/S1545.md) | Per-vendor automatic out duration: codex out_of_credits marks codex out for 2 hours instead of the fixed 60 minutes, so runs stop failing against it; configurable per vendor. |  | - |  |  | — |
 | 492 | [S1546](slices/S1546.md) | A spec-writer role (opus medium): fleshes out a slice the spec check finds not well specified, writes specs ahead (spec-ahead buffer) and carves slivers; edits specs only, never code, and is never a spec-check fallback. Needs a role kind or setting so its row is not classified as a spec-check row. |  | - |  |  | — |
 | 493 | [S1547](slices/S1547.md) | A live matrix default: let a project follow another project's role matrix (for example 'default to ork matrix'), so edits to ork's matrix reach followers without re-running ork roles matrix copy; each follower keeps its own spec check and UI pass rows. |  | - |  |  | — |
@@ -614,9 +614,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 560 | [S1614](slices/S1614.md) | have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache |  | - |  | discovered from S1610 | — |
 | 561 | S1615 | Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593) |  | - |  |  | — |
 | 562 | [S1616](slices/S1616.md) | Skip `Method...` names qualified by another package, such as `http.MethodGet`, in the new daemon wire methods check |  | 1 |  | discovered from S1605 | — |
-| 563 | S1617 | autopilot refill: each auto pass starts the next planned wave slices within the free cloud and local slots, skipping held and needs-owner slices; a spec-check question is filed in adj and the slice skipped (adj 1070, adj 1071) |  | - |  | discovered from S1594 | — |
-| 564 | S1618 | autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070) |  | - |  | discovered from S1594 | — |
-| 565 | S1619 | autopilot spec-ahead and dashboard: each auto pass specs ahead when fewer than 8 slices are ready and publishes the dashboard; needs an owner call on moving the CLI-composed steps into the daemon or running them as an ork subprocess |  | - |  | discovered from S1594 | — |
+| 563 | [S1617](slices/S1617.md) | autopilot refill: each auto pass starts the next planned wave slices within the free cloud and local slots, skipping held and needs-owner slices; a spec-check question is filed in adj and the slice skipped (adj 1070, adj 1071) | M | 2 |  | discovered from S1594 | — |
+| 564 | [S1618](slices/S1618.md) | autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070) | M | 2 |  | discovered from S1594 | — |
+| 565 | [S1619](slices/S1619.md) | autopilot spec-ahead and dashboard: each auto pass drafts specs when fewer than 8 slices are ready and rebuilds the dashboard publish pages, both inside the daemon (adj 1083) | L | 2 |  | discovered from S1594 | — |
 | 566 | [S1620](slices/S1620.md) | ork handoff: structured session notes (ork handoff note add\|list\|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork | L | - |  |  | — |
 | 567 | [S1621](slices/S1621.md) | when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go |  | - |  | discovered from S1594 | — |
 
