@@ -15061,3 +15061,13 @@
 {"when": "2026-12-09T12:34:03Z", "item": "S1623", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-09T12:34:03Z", "item": "S1621", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-09T12:34:03Z", "item": "S1606", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T12:36:45Z", "item": "S1635", "action": "add", "from": "", "to": "open", "note": "Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected"}
+{"when": "2026-12-09T12:36:45Z", "item": "S1635", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:36:45Z", "item": "S1635", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T12:40:12Z", "item": "S1636", "action": "add", "from": "", "to": "open", "note": "flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay"}
+{"when": "2026-12-09T12:40:12Z", "item": "S1636", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:40:13Z", "item": "S1637", "action": "add", "from": "", "to": "open", "note": "copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit"}
+{"when": "2026-12-09T12:40:13Z", "item": "S1637", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:40:42Z", "item": "S1638", "action": "add", "from": "", "to": "open", "note": "Daemon rebuild goes to the top of the queue: when a restart is needed, start nothing new, let running slots flush, restart, then resume the queue"}
+{"when": "2026-12-09T12:40:42Z", "item": "S1638", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:40:42Z", "item": "S1638", "action": "edit", "from": "", "to": "", "note": "Why"}

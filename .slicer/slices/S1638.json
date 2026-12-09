@@ -1,0 +1,39 @@
+{
+  "id": "S1638",
+  "title": "Daemon rebuild goes to the top of the queue: when a restart is needed, start nothing new, let running slots flush, restart, then resume the queue",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner request 2026-12-09: a daemon restart, once queued, always goes to the top of the ork queue, so the running slots finish and flush out and the restart is allowed; then the queue continues. It should happen automatically whenever a restart is needed. Evidence: on 2026-12-09 the rebuild stayed pending (\"waiting for 1 role\") while S1544 and S1634 were started or queued around it, and the owner had to cap the global slots at 1 and stop a queued run by hand to get the restart. Existing: the rebuild drain (S431, adj 464, adj 997 selfhost.rebuild-drain-limit). Open for the spec: what the drain does today with queued and newly started runs, and whether queued runs keep their order after the restart."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
