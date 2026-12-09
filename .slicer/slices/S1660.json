@@ -1,0 +1,39 @@
+{
+  "id": "S1660",
+  "title": "Spec-ahead redrafts every pass once its question record is decided or closed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-182022-f269b1d2 for S1619 (discovered from S1619):\n\nSpec-ahead redrafts every pass once its question record is decided or closed\nWhen `autopilot.ID-draft` is decided or closed, `specAhead` (`specahead.go:102-118`) runs the paid draft role again with no answers. If the draft still asks, `AskRecord` is refused and the slice is skipped with \"adj ask failed\", every 10 minutes. PLAUSIBLE: I traced the code but did not run it.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
