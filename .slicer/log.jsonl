@@ -15306,3 +15306,8 @@
 {"when": "2026-12-09T21:26:10Z", "item": "S1649", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-09T21:39:34Z", "item": "S1649", "action": "note", "from": "", "to": "", "note": "Every role's brief Helpers section now says ork api outline ", "by": "Jon Robbins"}
 {"when": "2026-12-09T21:39:35Z", "item": "S1649", "action": "status", "from": "started", "to": "done", "note": "Every role's brief Helpers section now says ork api outline reads only Go, JavaScript, Python and Markdown files and to use Grep and Read in line ranges otherwise; go vet, go test ./..., gofmt and docscheck are green.", "by": "Jon Robbins"}
+{"when": "2026-12-09T21:37:25Z", "item": "S1670", "action": "add", "from": "", "to": "open", "note": "Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing"}
+{"when": "2026-12-09T21:37:26Z", "item": "S1670", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:37:26Z", "item": "S1670", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:38:28Z", "item": "S1671", "action": "add", "from": "", "to": "open", "note": "give each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen"}
+{"when": "2026-12-09T21:38:28Z", "item": "S1671", "action": "promote", "from": "", "to": "", "note": ""}

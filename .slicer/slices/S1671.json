@@ -1,0 +1,39 @@
+{
+  "id": "S1671",
+  "title": "give each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-211510-23d36275, project ork, item S1641:\n\ngive each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen\n\nEvidence: S1641 adds the MissingToolReason pause text, but no fixture shows a paused run with it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
