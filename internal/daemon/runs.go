@@ -1049,10 +1049,10 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 	}
 	plan.Worktree, plan.Branch = filledTree(proj, treeID)
 	if raw, err := d.runs.deps.Slicer.ShowRaw(ctx, proj.Path, p.Item); err == nil {
-		checkDir := plan.Worktree
-		if info, err := os.Stat(checkDir); err != nil || !info.IsDir() {
-			checkDir = proj.Path
-		}
+		// S1642 (*proposed*): the rows run and are validated in the project
+		// folder inside the worktree; before the worktree exists, in the same
+		// folder of the main checkout.
+		checkDir := engine.SliceCheckDir(ctx, d.runs.deps.GitBin, proj.Path, plan.Worktree)
 		var shown struct {
 			Unspecified []string `json:"unspecified"`
 			Slice       *struct {

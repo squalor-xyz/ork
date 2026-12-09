@@ -678,7 +678,10 @@ backticked entry, because ork applies the entry's wording to the backticked
 command only; an entry whose text names a second command outside the
 backticks is flagged the same way. *Proposed (S1007):* so is an entry after a
 `Commands:` line that has no backticked command, because ork runs only
-backticked commands.
+backticked commands. *Proposed (S1642):* only a backticked span that starts the
+entry runs; a later span, or a span after words, is prose, and the spec check
+warns when it looks like a command. Rows run from the project folder inside the
+worktree, and `DIR` stays the worktree root.
 
 *Proposed (S666, `checks.dir-placeholder`, adj 724):* `go -C DIR test ...` in a
 Check line runs in the slice's worktree. Before it runs a line, ork replaces an

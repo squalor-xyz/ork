@@ -57,7 +57,7 @@ func writeCheckTool(t *testing.T, dir, name, body string) {
 }
 
 func TestSliceChecksRunBeforeGateWithEnvironmentAndEvidence(t *testing.T) {
-	h := sliceChecksHarness(t, "- `go test -race ./pkg`, `GOOS=linux go vet ./pkg`, `gofmt -l .`.")
+	h := sliceChecksHarness(t, "- `go test -race ./pkg`\n- `GOOS=linux go vet ./pkg`\n- `gofmt -l .`")
 	h.cfg.Lineup[RoleArchitect] = []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
 	for _, name := range []string{"go", "gofmt"} {
 		writeCheckTool(t, h.W, name, fmt.Sprintf("[ -f '%s' ] || exit 9\nprintf '%%s:%%s:%%s\\n' \"$PWD\" \"$GOOS\" \"$*\"", filepath.Join(h.W, "architect-reviewed")))
@@ -857,29 +857,21 @@ func TestEmptyOutputWordingsRgNoMatch(t *testing.T) {
 }
 
 // S241: an owner's "tighten" left a backticked `--yes` in the Check. It is not
-// a command: ork records and names it, does not run it, and does not pause.
+// a command and does not pause. Since S1642 a span inside prose is not a row at
+// all: only the real command is recorded and run.
 func TestSliceChecksSkipAFlagOnlyEntry(t *testing.T) {
 	h := sliceChecksHarness(t, "- `go vet ./...`\n- Drop the `--yes` flags from the plan check.")
 	e := h.start()
 	requireState(t, e, runrec.StateAwaitingApproval)
-	var flagRow, goRow *runrec.CheckRecord
+	var goRow *runrec.CheckRecord
 	checks := e.Snapshot().Checks
 	for i := range checks {
 		switch checks[i].Command {
 		case "--yes":
-			flagRow = &checks[i]
+			t.Errorf("the prose span has a row: %+v", checks[i])
 		case "go vet ./...":
 			goRow = &checks[i]
 		}
-	}
-	if flagRow == nil {
-		t.Fatalf("no row for the flag-only entry: %+v", checks)
-	}
-	if flagRow.OK || !strings.Contains(flagRow.NotRun, "not a command") || !strings.Contains(flagRow.NotRun, "--yes") {
-		t.Errorf("flag row = %+v, want NotRun naming it as not a command", *flagRow)
-	}
-	if b, err := os.ReadFile(filepath.Join(e.run.Dir(), flagRow.Log)); err != nil || !strings.Contains(string(b), "not a command") {
-		t.Errorf("flag row log = %q, %v", b, err)
 	}
 	if goRow == nil || !goRow.OK || goRow.NotRun != "" {
 		t.Errorf("the real command did not run: %+v", goRow)
@@ -932,19 +924,32 @@ func TestCheckCommandsSkipBacktickedWordsInExpectedOutput(t *testing.T) {
 	}
 }
 
-// S1008: commands joined by a comma, "and" or "then" stay commands.
-//
-// ork:passes-on-base
-func TestCheckCommandsKeepAJoinedList(t *testing.T) {
-	requireCheckCommands(t, "- `go test ./x`, `go vet ./...` and `gofmt -l .` exit 0.", "go test ./x", "go vet ./...", "gofmt -l .")
-	requireCheckCommands(t, "- `go test ./x` then `go vet ./...`.", "go test ./x", "go vet ./...")
-}
-
-// S1008: ", and" after a command ends a clause, so the next span is a
-// command; a span after an output word such as "prints" is not.
-func TestCheckCommandsAfterAnOutputWordStayOut(t *testing.T) {
-	requireCheckCommands(t, "- `go test ./x` passes, and `go vet ./...` exits 0.", "go test ./x", "go vet ./...")
-	requireCheckCommands(t, "- `go test ./x` prints `ok` and `PASS`.", "go test ./x")
+// S1642: only a backticked span that starts a Check entry runs. A later span
+// and a span inside prose never run, whatever the words around them say.
+func TestCheckCommandsRunOnlyALeadingSpan(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"joined list", "- `go test ./x`, `go vet ./...` and `gofmt -l .` exit 0.", []string{"go test ./x"}},
+		{"then", "- `go test ./x` then `go vet ./...`.", []string{"go test ./x"}},
+		{"after a clause", "- `go test ./x` passes, and `go vet ./...` exits 0.", []string{"go test ./x"}},
+		{"prose span", "- Mutation: `TestFoo` fails on the base.", nil},
+		{"prose before a command", "- Run `go vet ./...` once.", nil},
+		{"output span", "- `go test ./x` prints `ok`.", []string{"go test ./x"}},
+		{"no bullet", "`go test ./x`", []string{"go test ./x"}},
+		{"star bullet", "* `go test ./x` then `go vet ./...`", []string{"go test ./x"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var got []string
+			for _, c := range sliceCheckCommands(checksSpec(tc.body)) {
+				got = append(got, c.command)
+			}
+			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
+				t.Errorf("commands = %q, want %q", got, tc.want)
+			}
+		})
+	}
 }
 
 func TestSliceChecksRepeatOnlyAfterProductChanges(t *testing.T) {
@@ -956,6 +961,7 @@ func TestSliceChecksRepeatOnlyAfterProductChanges(t *testing.T) {
 			t.Setenv("CHECK_PRODUCT", name)
 			writeCheckTool(t, h.W, "go", "if [ -f \"$CHECK_PRODUCT\" ]; then cat \"$CHECK_PRODUCT\"; else printf 'initial\\n'; fi >> \"$CHECK_TRACE\"")
 			// A real repository supplies content fingerprints, independently of the fake CLI.
+			gitRun(t, h.P, "init", "-q", "-b", "main") // the rows' folder is read from the project's repository (S1642)
 			gitRun(t, h.W, "init", "-q", "-b", "main")
 			gitRun(t, h.W, "add", "-A")
 			gitRun(t, h.W, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "seed")

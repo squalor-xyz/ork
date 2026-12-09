@@ -4673,7 +4673,9 @@ func TestPlanWarnsOnANonCommandCheckEntry(t *testing.T) {
 		name, body string
 		want       []string
 	}{
-		{"prose path", "- UI pass: `internal/cli` output changes.", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command; this line is prose (it starts "UI pass:"), and ork reads every backticked span in a Check line as a command, so write the prose without backticks`}},
+		// S1642: a span inside prose never runs, so a path in prose is no warning.
+		{"prose path", "- UI pass: `internal/cli` output changes.", nil},
+		{"prose command", "- UI pass: run `go vet ./...` once.", []string{`Check line "UI pass:": span "go vet ./..." does not run, since it does not start the row; start the row with the command`}},
 		{"Files path", "- `scripts/new-check.sh --x`", nil},
 		// S1008: a backticked span after "prints" is expected output, not a command.
 		{"quoted output", "- `slicer ai relay` prints `Contract: relay v13`.", nil},
@@ -4774,6 +4776,62 @@ func TestRunStartRefusesAMissingCheckPathArgument(t *testing.T) {
 	var rec runrec.Record
 	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
 		t.Fatalf("existing path start: %+v %v", rec, err)
+	}
+}
+
+// S1642: the run-start validation reads a Check row's path arguments in the
+// folder the row runs in, the project folder inside the worktree. The project
+// is the "sub" folder of its repository here.
+func TestRunStartValidatesCheckPathsInTheProjectFolder(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"a project path", "- `cat src/Prism.slnx`", nil},
+		{"a repository root path", "- `cat docs/root-only.txt`", []string{`Check entry "cat docs/root-only.txt": path argument "docs/root-only.txt" does not exist in the worktree`}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": tc.body}, {"heading": "Files", "body": ""}}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			root := t.TempDir()
+			projectPath := filepath.Join(root, "p")
+			d, _, p := runDaemonIn(t, root, func(ctx context.Context, _ engine.Request) (engine.Result, error) {
+				<-ctx.Done()
+				return engine.Result{}, ctx.Err()
+			},
+				clitest.Route{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: string(raw)},
+				clitest.Route{Tool: "git", Args: []string{"-C", projectPath, "rev-parse", "--show-prefix"}, Stdout: "sub/\n"})
+			worktree, _ := filledTree(p, "S1")
+			for path, text := range map[string]string{
+				filepath.Join(projectPath, "go.mod"):                "",
+				filepath.Join(worktree, "sub", "src", "Prism.slnx"): "project file\n",
+				filepath.Join(worktree, "docs", "root-only.txt"):    "repository root file\n",
+			} {
+				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+			if !reflect.DeepEqual(plan.Warnings, tc.want) {
+				t.Fatalf("warnings %q, want %q", plan.Warnings, tc.want)
+			}
+			if len(tc.want) > 0 {
+				return
+			}
+			shown, err := json.Marshal(plan)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var rec runrec.Record
+			if err := json.Unmarshal(request(t, d, MethodRunStart, `{"project":"p","item":"S1","expected":`+string(shown)+`}`), &rec); err != nil || rec.ID == "" {
+				t.Fatalf("start: %+v, %v", rec, err)
+			}
+		})
 	}
 }
 

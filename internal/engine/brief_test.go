@@ -190,7 +190,7 @@ func TestSliceCheckCommandWarningsFlagsASecondCommandOutsideTheBackticks(t *test
 		{"slicer", "- `go test ./...` passes, slicer check --root X exits 0", []string{warn("go test ./...", "slicer check")}},
 		{"adj", "- `go test ./...` passes; adj lint exits 0", []string{warn("go test ./...", "adj lint")}},
 		{"ork", "- `go test ./...` passes and ork show R exits 0", []string{warn("go test ./...", "ork show")}},
-		{"two backticked commands", "- `go test ./...`; go vet ./... prints nothing, `gofmt -l .`", []string{warn("go test ./...", "go vet")}},
+		{"two backticked commands", "- `go test ./...`; go vet ./... prints nothing, `gofmt -l .`", []string{warn("go test ./...", "go vet"), `Check entry "go test ./...": a later span "gofmt -l ." does not run, since only a span that starts the row runs; put it in its own entry`}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := checkBodyWarnings(t, tc.body)
@@ -209,7 +209,6 @@ func TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks(t *testing.T) {
 		{"no argument", "- `go test ./...` exits 0, then go."},
 		{"clause start without argument", "- `go test ./...` exits 0, and go"},
 		{"not at a clause start", "- `go test ./...` passes when run with go vet clean"},
-		{"first word", "- go vet ./... is clean when `go test ./...` exits 0"},
 		{"dotted path ends no clause", "- `go test ./...` runs against ./... go vet is not run, nor against . go vet"},
 		{"capitalised", "- `go test ./...` exits 0 and Go vet is clean"},
 		{"human", "- HUMAN CHECK: `go test ./...` passes, go vet ./... prints nothing"},
@@ -268,18 +267,42 @@ func TestCheckBodyCommandWarningsFlagsEntryWithoutBackticks(t *testing.T) {
 	}
 }
 
-func TestSliceCheckCommandWarningsNamesAProseLine(t *testing.T) {
-	prose := func(word, start string) string {
-		return fmt.Sprintf("Check entry %q: first word %q is not a runnable command; this line is prose (it starts %q), and ork reads every backticked span in a Check line as a command, so write the prose without backticks", word, word, start)
-	}
+// S1642: a span that does not start a Check entry never runs. The spec check
+// warns on one that looks like a command, and on a later span of an entry that
+// has a leading command.
+func TestSliceCheckCommandWarningsNamesALaterSpan(t *testing.T) {
 	for _, tc := range []struct {
 		name, body string
 		want       []string
 	}{
-		{"acceptance", "- Acceptance: the `Runner` field is set and `go test ./...` passes", []string{prose("Runner", "Acceptance:")}},
-		{"ui pass", "- UI pass: render `overview` at 80x24", []string{prose("overview", "UI pass:")}},
-		{"one word", "* Note `overview`", []string{prose("overview", "Note")}},
-		{"later command", "- Run `go test ./...` and `overview`", []string{`Check entry "overview": first word "overview" is not a runnable command`}},
+		{"later span", "- `go test ./...` and `go vet ./...` exit 0.", []string{`Check entry "go test ./...": a later span "go vet ./..." does not run, since only a span that starts the row runs; put it in its own entry`}},
+		{"each later span", "- `go test ./...`, `go vet ./...` and `gofmt -l .` exit 0.", []string{
+			`Check entry "go test ./...": a later span "go vet ./..." does not run, since only a span that starts the row runs; put it in its own entry`,
+			`Check entry "go test ./...": a later span "gofmt -l ." does not run, since only a span that starts the row runs; put it in its own entry`,
+		}},
+		{"command inside prose", "- Run `go vet ./...` once.", []string{`Check line "Run": span "go vet ./..." does not run, since it does not start the row; start the row with the command`}},
+		{"command after prose words", "- go vet ./... is clean when `go test ./...` exits 0", []string{`Check line "go vet": span "go test ./..." does not run, since it does not start the row; start the row with the command`}},
+		{"prose span", "- Mutation: `TestFoo` fails on the base.", nil},
+		{"output span", "- `go test ./...` prints `ok`.", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := checkBodyWarnings(t, tc.body)
+			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
+				t.Fatalf("warnings %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestSliceCheckCommandWarningsNamesAProseLine(t *testing.T) {
+	for _, tc := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"acceptance", "- Acceptance: the `Runner` field is set and `go test ./...` passes", []string{`Check line "Acceptance:": span "go test ./..." does not run, since it does not start the row; start the row with the command`}},
+		{"ui pass", "- UI pass: render `overview` at 80x24", nil},
+		{"one word", "* Note `overview`", nil},
+		{"later command", "- Run `go test ./...` and `overview`", []string{`Check line "Run": span "go test ./..." does not run, since it does not start the row; start the row with the command`}},
 		{"no prose", "- `internal/cli`", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command`}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -1938,14 +1961,13 @@ func TestImplementerBriefKeepsRunOrReportBlockedForOrchestratorLines(t *testing.
 	}
 }
 
-func TestImplementerBriefKeepsRunOrReportBlockedForAMixedEntry(t *testing.T) {
+// S1642: a later span never runs, so only the leading command decides who runs
+// an entry; the runnable span after an ork-run command does not make it mixed.
+func TestImplementerBriefLabelsAnEntryByItsLeadingCommand(t *testing.T) {
 	const entry = "`go -C DIR run ./cmd/ork ai feedback` and `go -C DIR test ./internal/cli` pass."
 	got := implementerBriefWithCheck(t, "- "+entry)
-	if want := "Run or report blocked: " + entry; !strings.Contains(got, want) {
+	if want := "Ork runs this line after the round; do not run it: " + entry; !strings.Contains(got, want) {
 		t.Errorf("Done-when lacks %q", want)
-	}
-	if strings.Contains(got, "Ork runs this line after the round") {
-		t.Error("a mixed entry was labeled as run by ork")
 	}
 }
 

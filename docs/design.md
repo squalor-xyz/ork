@@ -2627,6 +2627,12 @@ with the entry named, does not run it, and does not pause the run.
 of the section, are prose. ork neither runs them nor lists them as Check
 commands in a brief. A Check section without that line is read as before.
 HUMAN CHECK and `[AFTER LAND]` entries keep their existing workflow.
+
+*Proposed (S1642):* a row runs, and the run-start check validates its paths,
+in the project folder inside the worktree (the same folder as the project
+check; the worktree root when the project is the repository root), not the
+worktree root; `DIR` stays the worktree root (adj 724).
+
 Each command has the project's check timeout (ten minutes when unset), an exit
 status and its own log and check row. An exit other than the one the line
 expects (0 unless it says otherwise, S1315), timeout or output on a line saying
@@ -2654,12 +2660,13 @@ is only matched whole
 every row's command, result and log alongside the project check evidence.
 The run pane does not add a list of check rows.
 
-*Proposed (S1008):* in a Check entry, the first backticked span is a command.
-A later span is a command only when the span before it was one and the text
-between them is empty or ends a clause (a word ending in a comma or semicolon,
-a sentence end, or `and`, `or` or `then`). So a backticked word in the expected
-output, such as --proposal after the word names, is not run or sorted as a
-command.
+*Proposed (S1642, replaces S1008):* in a Check entry, only a backticked span
+that starts the entry (after an optional list bullet) is a command. A later span
+is prose, and so is any span in an entry that starts with words, so a backticked
+word in the expected output, such as --proposal after the word names, is not run
+or sorted as a command. The spec check warns on a later span that looks like a
+command (`internal/engine/brief.go`, `checkCommandWarnings`), so put each
+command in its own entry. A fenced block still does not run.
 
 *Proposed (S309, S406):* spec-check and gate briefs split slice Check commands
 three ways, in code (`checks.three-way-split`, adj 454, which supersedes adj

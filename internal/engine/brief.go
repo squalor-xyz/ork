@@ -1399,12 +1399,9 @@ var envAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 type sliceCheckCommand struct {
 	command string
 	empty   bool
-	// outside is the entry's text outside the backticks. It is set on the first
-	// command of an entry only, so an entry warns once about a second command.
+	// outside is the entry's text outside the backticks, so an entry warns once
+	// about a second command.
 	outside string
-	// lead is the entry's text before its first backtick, without spaces or a
-	// leading "- " or "* " bullet. It is set on the first command only (S935).
-	lead string
 	// exit is the exit code the line expects, from "exits N" right after the
 	// command's closing backtick; 0 when it says none (S1315,
 	// checks.expected-exit).
@@ -1433,19 +1430,47 @@ func proseStart(lead string) string {
 	return strings.Join(words[:n], " ")
 }
 
+// SliceCheckDir is the folder a slice Check row runs in and is validated in
+// (S1642, *proposed*): the project folder inside the worktree, the folder the
+// project check runs in (CheckDir). The project's path relative to its
+// repository (git's --show-prefix) is joined to the worktree. It returns
+// projectPath, the same project folder in the main checkout, when the
+// worktree or that folder does not exist yet or git cannot name the prefix.
+// gitBin is the git binary; empty means "git".
+func SliceCheckDir(ctx context.Context, gitBin, projectPath, worktree string) string {
+	if gitBin == "" {
+		gitBin = "git"
+	}
+	if info, err := os.Stat(worktree); err != nil || !info.IsDir() {
+		return projectPath
+	}
+	prefix, err := projectPrefixWith(ctx, gitBin, projectPath)
+	if err != nil {
+		return projectPath
+	}
+	if prefix == "" {
+		return worktree
+	}
+	dir := filepath.Join(worktree, filepath.FromSlash(prefix))
+	if info, err := os.Stat(dir); err != nil || !info.IsDir() {
+		return projectPath
+	}
+	return dir
+}
+
 // SliceCheckCommandWarnings flags unrunnable commands and missing path arguments.
 // The caller supplies the worktree, or the checkout before that tree exists.
 // A first word that names a Files path is exempt only while that path does not
 // exist there.
 func SliceCheckCommandWarnings(raw, worktree string) []string {
 	sections := sliceChecklistSections(raw)
-	warnings := checkCommandWarnings(checkBodyCommands(sections["Check"]), sections["Files"], worktree)
+	warnings := checkCommandWarnings(checkBodyEntries(sections["Check"]), sections["Files"], worktree)
 	return append(warnings, untickedCommandWarnings(sections["Check"])...)
 }
 
 // CheckBodyCommandWarnings checks draft text using the slice-check parser.
 func CheckBodyCommandWarnings(body, files, worktree string) []string {
-	warnings := checkCommandWarnings(checkBodyCommands(body), files, worktree)
+	warnings := checkCommandWarnings(checkBodyEntries(body), files, worktree)
 	return append(warnings, untickedCommandWarnings(body)...)
 }
 
@@ -1546,25 +1571,38 @@ func missingPathArguments(command string, paths map[string]bool, worktree string
 // checkCommandWarnings skips a command word that names a Files path only while
 // that path does not exist; an existing one must be on PATH or be an
 // executable regular file in the worktree.
-func checkCommandWarnings(entries []sliceCheckCommand, files, worktree string) []string {
+//
+// Only a span that starts an entry runs (S1642, *proposed*). A later span that
+// the S1008 rule would have run, and a span inside prose whose first word is
+// runnable, warn that they do not run; a prose span whose first word is not
+// runnable is prose and gives no warning.
+func checkCommandWarnings(entries []checkEntry, files, worktree string) []string {
 	paths := checkFilesPaths(files)
 	var warnings []string
 	for _, entry := range entries {
-		for _, name := range secondCommands(entry.outside) {
-			warnings = append(warnings, fmt.Sprintf("Check entry %q: text outside the backticks names a second command %q; put each command in its own backticked entry", entry.command, name))
-		}
-		// Leading NAME=value words are environment, as plainCheckRow reads them.
-		word := leadingCommandWord(entry.command)
-		if !checkWordRunnable(word, worktree, paths) {
-			warning := fmt.Sprintf("Check entry %q: first word %q is not a runnable command", entry.command, word)
-			if entry.lead != "" {
-				warning += fmt.Sprintf("; this line is prose (it starts %q), and ork reads every backticked span in a Check line as a command, so write the prose without backticks", proseStart(entry.lead))
+		if !entry.leading {
+			for _, span := range entry.spans {
+				if checkWordRunnable(leadingCommandWord(span), worktree, paths) {
+					warnings = append(warnings, fmt.Sprintf("Check line %q: span %q does not run, since it does not start the row; start the row with the command", entry.lead, span))
+				}
 			}
-			warnings = append(warnings, warning)
 			continue
 		}
-		for _, path := range missingPathArguments(entry.command, paths, worktree) {
-			warnings = append(warnings, fmt.Sprintf("Check entry %q: path argument %q does not exist in the worktree", entry.command, path))
+		command := entry.command
+		for _, name := range secondCommands(command.outside) {
+			warnings = append(warnings, fmt.Sprintf("Check entry %q: text outside the backticks names a second command %q; put each command in its own backticked entry", command.command, name))
+		}
+		for _, span := range entry.later {
+			warnings = append(warnings, fmt.Sprintf("Check entry %q: a later span %q does not run, since only a span that starts the row runs; put it in its own entry", command.command, span))
+		}
+		// Leading NAME=value words are environment, as plainCheckRow reads them.
+		word := leadingCommandWord(command.command)
+		if !checkWordRunnable(word, worktree, paths) {
+			warnings = append(warnings, fmt.Sprintf("Check entry %q: first word %q is not a runnable command", command.command, word))
+			continue
+		}
+		for _, path := range missingPathArguments(command.command, paths, worktree) {
+			warnings = append(warnings, fmt.Sprintf("Check entry %q: path argument %q does not exist in the worktree", command.command, path))
 		}
 	}
 	return warnings
@@ -1635,6 +1673,45 @@ func sliceCheckCommands(raw string) []sliceCheckCommand {
 
 func checkBodyCommands(body string) []sliceCheckCommand {
 	var commands []sliceCheckCommand
+	for _, entry := range checkBodyEntries(body) {
+		if entry.leading {
+			commands = append(commands, entry.command)
+		}
+	}
+	return commands
+}
+
+// checkEntry is one Check entry as the spec check reads it (S1642, *proposed*).
+// Only a backticked span that starts the entry runs; a later span, or a span
+// inside prose, never runs.
+type checkEntry struct {
+	// leading is set when a span starts the entry; command is then the command.
+	leading bool
+	command sliceCheckCommand
+	// later are the spans after a leading command that the S1008 joining rule
+	// would have run as commands: the entry's own wording joins them to it.
+	later []string
+	// lead is the prose that starts an entry with no leading span, quoted as
+	// proseStart quotes it; spans are every non-empty span of such an entry.
+	lead  string
+	spans []string
+}
+
+// checkEntryBullet is text with a leading "- " or "* " bullet removed.
+func checkEntryBullet(text string) string {
+	text = strings.TrimSpace(text)
+	for _, bullet := range []string{"-", "*"} {
+		if text == bullet || strings.HasPrefix(text, bullet+" ") {
+			return strings.TrimSpace(strings.TrimPrefix(text, bullet))
+		}
+	}
+	return text
+}
+
+// checkBodyEntries reads each Check entry of body that ork does not skip as a
+// human or after-land check, in order.
+func checkBodyEntries(body string) []checkEntry {
+	var entries []checkEntry
 	for _, entry := range checklistEntries(withoutAcceptanceCriteria(body)) {
 		if strings.Contains(entry, "HUMAN CHECK") || strings.Contains(entry, "[AFTER LAND]") {
 			continue
@@ -1644,45 +1721,48 @@ func checkBodyCommands(body string) []sliceCheckCommand {
 		for i := 0; i < len(parts); i += 2 {
 			outside = append(outside, parts[i])
 		}
-		text := strings.Join(outside, " ")
-		lead := strings.TrimSpace(parts[0])
-		for _, bullet := range []string{"- ", "* "} {
-			if strings.HasPrefix(lead, bullet) {
-				lead = strings.TrimSpace(strings.TrimPrefix(lead, bullet))
-				break
+		lead := checkEntryBullet(parts[0])
+		var e checkEntry
+		if lead == "" && len(parts) > 2 && strings.TrimSpace(parts[1]) != "" {
+			// These wordings share the empty-output rule (S419, S525, adj 468).
+			lower := strings.ToLower(entry)
+			empty := strings.Contains(lower, "prints nothing") || strings.Contains(lower, "must print nothing") ||
+				strings.Contains(lower, "finds nothing") || strings.Contains(lower, "matches nothing") || strings.Contains(lower, "returns nothing")
+			e.leading = true
+			e.command = sliceCheckCommand{command: strings.TrimSpace(parts[1]), empty: empty, outside: strings.Join(outside, " ")}
+			// Only the words right after the closing backtick state an
+			// expected exit (S1315, checks.expected-exit).
+			if m := expectedExit.FindStringSubmatch(parts[2]); m != nil {
+				if n, err := strconv.Atoi(m[1]); err == nil {
+					e.command.exit = n
+				} else if strings.HasPrefix(strings.ToLower(m[1]), "non") {
+					e.command.nonzero = true
+				}
 			}
-		}
-		// S1008: a later span is a command only when it joins a command span.
-		first, prevCommand, between := true, true, ""
-		for i := 1; i+1 < len(parts); i += 2 {
-			between += parts[i-1]
-			if command := strings.TrimSpace(parts[i]); command != "" {
-				joined := first || prevCommand && joinsCommand(between)
-				first, between = false, ""
-				if !joined {
-					prevCommand = false
+			prevJoined, between := true, ""
+			for i := 3; i+1 < len(parts); i += 2 {
+				between += parts[i-1]
+				span := strings.TrimSpace(parts[i])
+				if span == "" {
 					continue
 				}
-				// These wordings share the empty-output rule (S419, S525, adj 468).
-				lower := strings.ToLower(entry)
-				empty := strings.Contains(lower, "prints nothing") || strings.Contains(lower, "must print nothing") ||
-					strings.Contains(lower, "finds nothing") || strings.Contains(lower, "matches nothing") || strings.Contains(lower, "returns nothing")
-				c := sliceCheckCommand{command: command, empty: empty, outside: text, lead: lead}
-				// Only the words right after the closing backtick state an
-				// expected exit (S1315, checks.expected-exit).
-				if m := expectedExit.FindStringSubmatch(parts[i+1]); m != nil {
-					if n, err := strconv.Atoi(m[1]); err == nil {
-						c.exit = n
-					} else if strings.HasPrefix(strings.ToLower(m[1]), "non") {
-						c.nonzero = true
-					}
+				joined := prevJoined && joinsCommand(between)
+				prevJoined, between = joined, ""
+				if joined {
+					e.later = append(e.later, span)
 				}
-				commands = append(commands, c)
-				text, lead = "", ""
+			}
+		} else {
+			e.lead = proseStart(lead)
+			for i := 1; i+1 < len(parts); i += 2 {
+				if span := strings.TrimSpace(parts[i]); span != "" {
+					e.spans = append(e.spans, span)
+				}
 			}
 		}
+		entries = append(entries, e)
 	}
-	return commands
+	return entries
 }
 
 // secondCommands returns "NAME ARG" for each clause-leading listed command word
@@ -1720,6 +1800,8 @@ func clauseEnd(word string) bool {
 // and the next backticked span joins that span to the command (S1008): the
 // text is empty, or its last word ends a clause (clauseEnd) or is "then".
 // Otherwise the span is expected output, such as `--proposal` after "names".
+// Since S1642 (*proposed*) a joined span no longer runs: checkBodyEntries uses
+// the rule to find the later spans the spec check warns about.
 func joinsCommand(between string) bool {
 	words := strings.Fields(between)
 	if len(words) == 0 {

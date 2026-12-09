@@ -1804,6 +1804,13 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 	if len(rows) == 0 {
 		return checkRun{ok: true}, false, nil
 	}
+	// S1642 (*proposed*): the rows run in the project folder inside the worktree,
+	// as the project check does. DIR stays the worktree root (adj 724), and so
+	// does the folder a row's paths must stay inside.
+	dir, err := e.CheckDir(ctx, e.proj.Path, rec.Worktree)
+	if err != nil {
+		return pause(err)
+	}
 	fingerprint, err := e.productContent(ctx, rec.Worktree)
 	if err != nil {
 		return pause(err)
@@ -1870,7 +1877,8 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 		// S1555: only a plain row that expects exit 0 reuses a green result.
 		var source runrec.CheckRecord
 		reused := false
-		if notRun == "" && len(row.env) == 0 && len(row.pipe) == 0 && !row.empty && !row.nonzero && row.exit == 0 && row.runPattern == "" {
+		// S1642: a row that runs in a subfolder never reuses the root tree key.
+		if notRun == "" && dir == rec.Worktree && len(row.env) == 0 && len(row.pipe) == 0 && !row.empty && !row.nonzero && row.exit == 0 && row.runPattern == "" {
 			if stale {
 				treeKey, _ = e.checkTreeKey(ctx, rec.Worktree) // "" on an error
 				stale = false
@@ -1897,7 +1905,7 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 					runErr = &clirun.TimeoutError{Call: clirun.Call{Timeout: timeout}, Result: res}
 					break
 				}
-				res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: append(os.Environ(), row.env...), Dir: rec.Worktree, Stdin: stdin, Timeout: left})
+				res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: append(os.Environ(), row.env...), Dir: dir, Stdin: stdin, Timeout: left})
 				stderr = append(stderr, res.Stderr...)
 				var stageExit *clirun.ExitError
 				if errors.Is(runErr, exec.ErrNotFound) {

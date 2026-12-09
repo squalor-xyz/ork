@@ -15337,3 +15337,7 @@
 {"when": "2026-12-09T21:46:13Z", "item": "S1678", "action": "add", "from": "", "to": "open", "note": "A Check row that expects any nonzero exit pauses on exit 127"}
 {"when": "2026-12-09T21:46:14Z", "item": "S1678", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T21:46:14Z", "item": "S1678", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T22:17:03Z", "item": "S1642", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T22:37:02Z", "item": "S1642", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T22:53:14Z", "item": "S1642", "action": "note", "from": "", "to": "", "note": "S1642 Check rows run and validate from the project folder an", "by": "Jon Robbins"}
+{"when": "2026-12-09T22:53:14Z", "item": "S1642", "action": "status", "from": "started", "to": "done", "note": "S1642 Check rows run and validate from the project folder and only a leading backticked span runs; the Failing tests spec text no longer names missing tests, and the suite, vet, gofmt and slicer check are clean for S1642.", "by": "Jon Robbins"}

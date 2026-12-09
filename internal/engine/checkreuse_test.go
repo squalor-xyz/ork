@@ -417,6 +417,32 @@ func TestSliceRowNotReusedFromASubfolderCheck(t *testing.T) {
 	r.requireRan(t)
 }
 
+// S1642: a slice Check row runs in the project folder inside the worktree, the
+// folder the project check runs in. A project at the repository root has the
+// worktree root as before.
+func TestSliceChecksRunFromTheProjectFolder(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		subfolder bool
+		marker    string // the marker's folder under the worktree
+	}{
+		{"subfolder", true, "sub"},
+		{"repository root", false, "."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := newReuseRun(t, reuseProject, "- `cat marker.txt`", reuseSetup{subfolder: tc.subfolder})
+			writeFile(t, filepath.Join(r.h.W, tc.marker, "marker.txt"), "marker in "+tc.name+"\n")
+			rows := r.sliceRows(t)
+			if len(rows) != 1 || !rows[0].OK || rows[0].NotRun != "" || rows[0].ReusedLog != "" {
+				t.Fatalf("rows = %+v, want one green row that ran", rows)
+			}
+			if got := r.h.readReport(r.e.Snapshot(), rows[0].Log); !strings.Contains(got, "marker in "+tc.name) {
+				t.Errorf("log = %q, want the marker's content", got)
+			}
+		})
+	}
+}
+
 // A row keyed on a clean tree at the base's old HEAD stands for a round check
 // from before the merge: only HEAD separates it from the merged worktree.
 func TestLandSliceRowReusesTheLandingCheck(t *testing.T) {
