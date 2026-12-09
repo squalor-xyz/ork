@@ -3075,6 +3075,71 @@ func TestQueuedRunsRestartOldestFirst(t *testing.T) {
 	w.expectStart(t, "S2")
 }
 
+// setRebuild stands for a drain that runs: the project and the drain state.
+func (w *waveRig) setRebuild(active, state string) {
+	w.d.rebuild.mu.Lock()
+	w.d.rebuild.active, w.d.rebuild.state = active, state
+	w.d.rebuild.mu.Unlock()
+}
+
+// S1638 (owner decision 2026-12-09, *proposed*): while a restart is pending a
+// new run queues, even with room in every cap and a local run, and no queued run
+// starts. When the restart is over the queued runs start in their old order.
+func TestRebuildPendingQueuesNewRunsAndKeepsTheirOrder(t *testing.T) {
+	w := newWaveRig(t, 10, 10)
+	localLaunchers(t)
+	// The order the queue is left in: the role starts race each other, but the
+	// manager dequeues one run at a time, so the record writes keep the order.
+	var mu sync.Mutex
+	var left []string
+	store := w.d.runs.deps.Store
+	prev := store.OnChange
+	store.OnChange = func(run *runrec.Run, before, after runrec.Record) {
+		if before.State == runrec.StateQueued && after.State != runrec.StateQueued {
+			mu.Lock()
+			left = append(left, after.Item)
+			mu.Unlock()
+		}
+		if prev != nil {
+			prev(run, before, after)
+		}
+	}
+	w.setRebuild(w.p.Path, RebuildDraining)
+	for _, rec := range []runrec.Record{w.start(t, "S1"), w.start(t, "S2"), w.startLocal(t, "S3")} {
+		if rec.State != runrec.StateQueued {
+			t.Fatalf("run %s is %s while a restart is pending, want queued", rec.Item, rec.State)
+		}
+	}
+	w.expectNoStart(t)
+	// A start of the queue while the restart is pending starts nothing.
+	w.d.startQueuedAfterLand()
+	w.expectNoStart(t)
+
+	w.setRebuild("", "")
+	w.d.startQueuedAfterLand()
+	w.expectStarts(t, "S1", "S2", "S3")
+	mu.Lock()
+	defer mu.Unlock()
+	i1, i2 := slices.Index(left, "S1"), slices.Index(left, "S2")
+	if len(left) != 3 || i1 < 0 || i2 < 0 || i1 > i2 {
+		t.Fatalf("the queue was left in the order %v, want S1 before S2 and S3 too", left)
+	}
+}
+
+// S1638: a released hold (the hold limit passed; adj 997) lets a new run start.
+// It guards against over-holding by the new check.
+//
+// ork:passes-on-base
+func TestRebuildReleasedHoldLetsRunsStart(t *testing.T) {
+	w := newWaveRig(t, 10, 10)
+	localLaunchers(t)
+	w.setRebuild(w.p.Path, RebuildReleased)
+	if rec := w.start(t, "S1"); rec.State == runrec.StateQueued {
+		t.Fatalf("run S1 queued after the hold was released")
+	}
+	w.expectStart(t, "S1")
+}
+
 func TestQueuedRunCountsAsBusy(t *testing.T) {
 	w := newWaveRig(t, 1, 0)
 	// A busy run whose record rests fills the only slot, so S1 queues. It is

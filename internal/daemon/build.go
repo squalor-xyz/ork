@@ -466,20 +466,24 @@ func (d *Daemon) checkRebuild() {
 	}
 }
 
-// drain builds and checks the new executable while roles run, then holds every
-// new role start, waits until no role runs and ends the daemon with a successor
-// to start (S431; adj 464 and adj 465, decided). The build comes first, so a
-// held start waits only for the roles that run, not for the build (S777; adj 797,
-// adj 798). The build takes the project's landing slot: a landing in progress
-// finishes first, and a landing that wants to start waits for the build to end.
-// It never cancels a role: the hold only blocks a start, and the daemon ends only
-// when every run is held or at rest. A failed build keeps this daemon and never
-// sets the hold. The hold lasts at most the hold limit (RebuildHoldLimit, or
-// RebuildConfig.HoldLimit; S1365, adj 997): then the drain releases it, held
-// starts go on with the current build, and the daemon ends at the first moment
-// no role, check or job runs (adj 464's idle form).
+// drain holds every new role start, builds and checks the new executable while
+// roles run, waits until no role runs and ends the daemon with a successor to
+// start (S431; adj 464 and adj 465, decided). The hold is set first, before the
+// build, and no new run or queued run starts while it is set (S1638, owner
+// decision 2026-12-09; it replaces the build-first timing of adj 797 and adj 798).
+// The build takes the project's landing slot: a landing in progress finishes
+// first, and a landing that wants to start waits for the build to end. It never
+// cancels a role: the hold only blocks a start, and the daemon ends only when
+// every run is held or at rest. A failed build keeps this daemon and releases the
+// hold. The hold limit (RebuildHoldLimit, or RebuildConfig.HoldLimit; S1365, adj
+// 997) starts after the build: then the drain releases the hold, held starts and
+// the queue go on with the current build, and the daemon ends at the first
+// moment no role, check or job runs (adj 464's idle form).
 func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 	hold := d.runs.deps.Hold
+	// The hold comes before the build, so the roles that run are the only wait
+	// (S1638). rebuildEnd and rebuildFail release it.
+	hold.Set(true)
 	d.changed(p.Name, source.Runs)
 	build := d.cfg.Rebuild.Build
 	if build == nil {
@@ -548,9 +552,8 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 	if !ok {
 		return
 	}
-	// The build is good: hold role starts from here. A run that started during
-	// the build is waited for too, by the loop below.
-	hold.Set(true)
+	// The build is good: the hold is already set (S1638), and the drain waits for
+	// the roles that run.
 	d.rebuildSetState(RebuildDraining)
 	d.changed(p.Name, source.Runs)
 	limit := d.cfg.Rebuild.HoldLimit
@@ -577,10 +580,13 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 		case <-tick.C:
 		case <-d.rebuild.wake:
 		case <-expire:
-			// The hold limit passed: held starts go on with the current build.
+			// The hold limit passed: held starts and the queue go on with the
+			// current build. The state is set before the queue starts, which
+			// reads it (S1638).
 			hold.Set(false)
 			d.rebuildSetState(RebuildReleased)
 			d.changed(p.Name, source.Runs)
+			d.startQueuedAfterLand()
 			expire = nil
 		}
 	}
@@ -617,9 +623,9 @@ func (d *Daemon) rebuildEnd(p registry.Project) {
 	d.changed(p.Name, source.Runs)
 }
 
-// rebuildFail records the failure and keeps this daemon. The hold is not set
-// before the build ends, so there is none to release (S777). It is not tried
-// again until main moves.
+// rebuildFail records the failure and keeps this daemon. The drain set the hold
+// before the build, so it releases the hold and starts the queue with the current
+// build (S1638). It is not tried again until main moves.
 func (d *Daemon) rebuildFail(p registry.Project, head, reason string, lines []string) {
 	d.rebuild.mu.Lock()
 	if d.rebuild.failures == nil {
@@ -628,8 +634,20 @@ func (d *Daemon) rebuildFail(p registry.Project, head, reason string, lines []st
 	d.rebuild.failures[p.Path] = rebuildFailure{head: head, reason: reason, lines: lines}
 	d.rebuild.active, d.rebuild.state = "", ""
 	d.rebuild.mu.Unlock()
+	d.runs.deps.Hold.Set(false)
 	fmt.Fprintf(os.Stderr, "daemon not rebuilt: %s: %s\n", reason, strings.Join(lines, "\n"))
 	d.changed(p.Name, source.Runs)
+	d.startQueuedAfterLand()
+}
+
+// rebuildHoldsStarts reports that a restart is pending: a drain runs and its
+// hold is not released. While it is true a new run queues and no queued run
+// starts (S1638, *proposed*). It takes only the leaf rebuild lock, so it is safe
+// under the manager lock.
+func (d *Daemon) rebuildHoldsStarts() bool {
+	d.rebuild.mu.Lock()
+	defer d.rebuild.mu.Unlock()
+	return d.rebuild.active != "" && d.rebuild.state != RebuildReleased
 }
 
 // exitForRebuild ends the daemon, with start as its successor, when every run is

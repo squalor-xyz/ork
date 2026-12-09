@@ -1444,7 +1444,10 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 	// A sliver whose parent's worktree is already owned waits, even when a
 	// cap slot is free (S62).
 	held := len(p.after) > 0
-	queued := local || !d.hasRoomLocked(f, plan.project.Name) || behind || held
+	// A pending daemon restart queues every new run (S1638, owner decision
+	// 2026-12-09).
+	restart := d.rebuildHoldsStarts()
+	queued := local || !d.hasRoomLocked(f, plan.project.Name) || behind || held || restart
 	// A spec check that the owner answered gave the item decisions that its
 	// worktree's spec lacks; the run carries them into every brief (S116).
 	cfg := engine.Config{StopAfter: plan.StopAfter, Project: plan.effective, Item: p.Item, Lineup: plan.Lineup, Split: plan.Split, Budgets: plan.Budgets, Wave: wave, WaveName: p.waveName, After: p.after, Queued: queued, Decisions: d.runs.specs[specKey(plan.project.Name, p.Item)].decisions, Worktree: plan.Worktree, Branch: plan.Branch, Parent: plan.Parent}
@@ -1470,7 +1473,7 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 	}
 	delete(d.runs.specs, specKey(plan.project.Name, p.Item))
 	r := &managedRun{engine: e}
-	if local && !held && e.TryReserveLocal() {
+	if local && !held && !restart && e.TryReserveLocal() {
 		if err := e.Dequeue(); err != nil {
 			e.ReleaseLocal()
 			return runrec.Record{}, "", nil, err
@@ -1495,7 +1498,9 @@ func (d *Daemon) admitChainLocked(ctx context.Context, plan *RunPlan, p RunParam
 	if err != nil {
 		return runrec.Record{}, "", nil, err
 	}
-	room := d.hasRoomLocked(f, plan.project.Name)
+	// A pending daemon restart leaves no room: the slivers queue (S1638).
+	restart := d.rebuildHoldsStarts()
+	room := d.hasRoomLocked(f, plan.project.Name) && !restart
 	// engine.New checks one sliver at a time, after earlier ones have started, so
 	// check every sliver's cited paths before the first run (adj 1029).
 	for _, sliver := range plan.Slivers {
@@ -1535,7 +1540,7 @@ func (d *Daemon) admitChainLocked(ctx context.Context, plan *RunPlan, p RunParam
 				return runrec.Record{}, "", nil, fmt.Errorf("copy orientation: %w", err)
 			}
 		}
-		if i == 0 && !behind && local && !held && e.TryReserveLocal() {
+		if i == 0 && !behind && local && !held && !restart && e.TryReserveLocal() {
 			if err := e.Dequeue(); err != nil {
 				e.ReleaseLocal()
 				return runrec.Record{}, "", nil, err
@@ -2333,6 +2338,14 @@ func (d *Daemon) startQueuedLocked(f *registry.File) {
 		}
 	}
 	d.startResumesLocked(f)
+	// A pending daemon restart starts no queued run (S1638, owner decision
+	// 2026-12-09). Waiting resumes above still start: their role start waits at
+	// the hold, as an owner retry does. Queued runs keep their order across the
+	// restart with no new code: recoverRuns keeps a queued run queued, and this
+	// function sorts by CreatedAt.
+	if d.rebuildHoldsStarts() {
+		return
+	}
 	type waiting struct {
 		r   *managedRun
 		rec runrec.Record

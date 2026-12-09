@@ -1,0 +1,39 @@
+{
+  "id": "S1653",
+  "title": "Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261209-153658-ab97405d for S1617 (discovered from S1617):\n\nKeep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices.\nAt 80 columns the fixture's line 1 is 88 columns (`auto-status.txt:1`), so the terminal wraps it mid-word. The line has no defined shortening. `printAutoStatus` keeps all daemon text on one line by design (`internal/cli/auto.go:86-87`), and `plainLine` does not truncate (`internal/cli/prompt.go:66-68`). A real pass with 3 or 4 skips (for example `waits on adj 1101, adj 1102`) will reach 150+ columns. One option: put the started and skipped text on an indented second line under the project. This needs a design call and is beyond the slice's spec format.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

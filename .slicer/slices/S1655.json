@@ -1,0 +1,39 @@
+{
+  "id": "S1655",
+  "title": "Say why a run is queued while a daemon restart is pending.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 2 of ork run ork-20261209-151924-72e2ec78 for S1638 (discovered from S1638):\n\nSay why a run is queued while a daemon restart is pending.\nOwners will now see this often: during a drain, a queued run's status row shows only `queued`, with no reason. In the `status-queued-held.txt:7` render the row reads `ork-20261125-131040-71aa S510 queued`, while the status line says `rebuild pending: building`. The owner cannot tell a run waiting for a free slot from one held for the restart. The slice's \"Not in this slice\" excludes \"new status or wait text for a queued run\". `slicer find \"queued run wait text\"` returned no slice for it. CONFIRMED (render and diff).\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

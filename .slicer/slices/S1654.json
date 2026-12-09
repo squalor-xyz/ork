@@ -1,0 +1,39 @@
+{
+  "id": "S1654",
+  "title": "Cover the refill's per-item failure paths",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-153658-ab97405d for S1617 (discovered from S1617):\n\nCover the refill's per-item failure paths\nCoverage shows that none of the slice's tests reach three paths: the `planRun` error skip (`autorefill.go:87-88`), the whole-wave `startWave` refusal (`autorefill.go:120-121`), and the per-item start error that lands in `skipped` (`autorefill.go:127-131`). An engine-conflict or duplicate-run refusal from `startWave` takes the last two paths.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

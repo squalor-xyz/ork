@@ -181,6 +181,32 @@ func TestProjectCapHoldsSliverRuns(t *testing.T) {
 	}
 }
 
+// S1638: a pending daemon restart queues the whole chain, including the first
+// sliver, with room in every cap. The first starts when the restart is over.
+func TestRebuildPendingQueuesASliverChain(t *testing.T) {
+	w := newWaveRigRoutes(t, 10, 0, sliverRoutes("S1", "S1a", "S1b")...)
+	w.setRebuild(w.p.Path, RebuildDraining)
+	if _, err := w.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1","slivers":true}`)); err != nil {
+		t.Fatal(err)
+	}
+	runs, err := w.store.List()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(runs) != 2 {
+		t.Fatalf("%d runs, want the 2 slivers", len(runs))
+	}
+	for _, run := range runs {
+		if rec := run.Snapshot(); rec.State != runrec.StateQueued {
+			t.Fatalf("sliver %s is %s while a restart is pending, want queued", rec.Item, rec.State)
+		}
+	}
+	w.expectNoStart(t)
+	w.setRebuild("", "")
+	w.d.startQueuedAfterLand()
+	w.expectStart(t, "S1")
+}
+
 // firstChain is the chain id in a run record's JSON, or "".
 func firstChain(raw []byte) string {
 	var rec struct {
