@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1651,
+  "next_id": 1652,
   "preamble": "",
   "passes": [
     {
@@ -73852,10 +73852,25 @@
       "id": "S1621",
       "title": "when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go",
       "short_title": "when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6e839bab-910b-4fc9-9171-18c4e53a39aa",
+          "kind": "",
+          "text": "**2026-12-09** — The spec check now adds an advisory \"New CLI render fixtures\" section for a slice whose Implement adds a CLI render fixture missing from the checkout's cliRenderFixtureFiles table while Files lacks internal/engine/clifixtures.go; the wire-method section is unchanged and the full suite is green.",
+          "created_at": "2026-12-09T15:32:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -73873,7 +73888,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74833,6 +74848,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f5c22435",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1651",
+      "title": "when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found",
+      "short_title": "when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1638",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6d2f52c9",
         "pass": "v1.4",
         "group": "",
         "reason": "",
