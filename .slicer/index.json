@@ -73735,12 +73735,27 @@
       "id": "S1618",
       "title": "autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070)",
       "short_title": "autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1594"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "94a83897-a56b-4e5c-9cb4-157e5ba38236",
+          "kind": "",
+          "text": "**2026-12-09** — autopilot recovery retries once a run stopped or paused by an infra error, or stopped on a usage limit once its vendor is back, within the caps, also for a stopped run left out of the manager by a daemon restart.",
+          "created_at": "2026-12-09T16:50:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -73758,7 +73773,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

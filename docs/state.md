@@ -25,6 +25,7 @@ The files ork owns. Everything else is read live from slicer, adj and git
 | A spec check's identity, report and temp directory, plus owner answers tied to the spec fingerprint until run start or a spec change (S143); role verdicts live in daemon memory | `~/.local/state/ork/spec-checks/<project-key>/<item-key>/` |
 | Fixture candidates: raw output of every non-ok vendor round or round with denials, mode 0600 | `~/.local/state/ork/fixtures/<vendor>/` |
 | The owner's vendor marks (S299, *proposed*), mode 0600 | `~/.local/state/ork/vendors-out.json` |
+| *Proposed (S1618):* the ids of the runs the autopilot retried once (adj 1086), a JSON list, mode 0600, replaced through a temporary file and rename; an id whose run is gone is dropped at the next write | `~/.local/state/ork/auto-retried.json` |
 | The session handoff snapshot as JSON and markdown, and the stored tick prompt (S1585, adj 1061, adj 1073, *proposed*), mode 0600; written by `ork handoff save` and by the daemon on each run state change, and kept until the next save | `~/.local/state/ork/handoff/handoff.json`, `handoff.md`, `prompt.md` |
 | The copy of the handoff markdown (S1585, adj 1061, *proposed*), mode 0600, replaced by each save | `.scratch/handoff-latest.md` in the checkout ork runs from when that directory exists, or `handoff-latest.md` in the `--scratch` directory |
 

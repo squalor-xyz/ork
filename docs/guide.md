@@ -1680,8 +1680,17 @@ cloud and local slots and that the spec check finds
 ready (adj 1068, adj 1070). It leaves held and needs-owner slices out. A slice
 with a spec question is not started: the pass files the question in adj and
 skips the slice (adj 1071). A project with no adj, or with `file_answers` off,
-files nothing and the slice is skipped with that reason. This pass writes no
-spec, retries nothing and publishes no page.
+files nothing and the slice is skipped with that reason. *Proposed (S1618):*
+before the refill the pass retries, once per run, a run stopped on a
+connection or unclassified exit, a run paused as lost, interrupted or error,
+and a run stopped on a rate limit or out of credits once its vendor's out mark
+has ended (adj 1070, adj 1086). A stopped run is retried only when its pool,
+cloud or local, has a free slot; a run kept back for a slot keeps its retry.
+It never retries a stop by the owner, a run paused on a question, rounds,
+budget or shape, or a stop on exit error, and a run gets no second retry, also
+after a daemon restart. A run stopped before a restart is retried after it.
+`ork auto status` lists the retried runs. This pass writes no spec and
+publishes no page.
 
 ### Web dashboard (S1101, proposed)
 

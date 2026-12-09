@@ -37,7 +37,7 @@ func autoApp(t *testing.T, sent *[]daemon.AutoSetParams, status *daemon.AutoStat
 func TestAutoOnOffStatus(t *testing.T) {
 	var sent []daemon.AutoSetParams
 	status := &daemon.AutoStatusResult{EveryMinutes: 10, Projects: []daemon.AutoProject{
-		{Name: "ork", On: true, LastPass: "2026-12-08T14:07:30Z", Tracking: "committed", Push: "ok", Started: []string{"S1", "S2"}, Skipped: []daemon.AutoSkip{{Item: "S3", Reason: "adj 12"}}},
+		{Name: "ork", On: true, LastPass: "2026-12-08T14:07:30Z", Tracking: "committed", Push: "ok", Started: []string{"S1", "S2"}, Skipped: []daemon.AutoSkip{{Item: "S3", Reason: "adj 12"}}, Retried: []string{"ork-1"}},
 		{Name: "slicer", On: false},
 		{Name: "waiting", On: true},
 	}}
@@ -56,7 +56,7 @@ func TestAutoOnOffStatus(t *testing.T) {
 	}
 
 	code, stdout, stderr = run(t, app, "auto", "status")
-	const want = "ork on last pass 14:07 UTC (tracking committed, push ok) started S1, S2; skipped S3 (adj 12)\n" +
+	const want = "ork on last pass 14:07 UTC (tracking committed, push ok) started S1, S2; skipped S3 (adj 12); retried ork-1\n" +
 		"slicer off no pass yet\n" +
 		"waiting on no pass yet\n" +
 		"pass every 10 minutes\n"

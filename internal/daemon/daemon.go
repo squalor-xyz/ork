@@ -123,6 +123,7 @@ func New(cfg Config) *Daemon {
 	d := &Daemon{cfg: cfg, ready: make(chan struct{}), focus: map[*ipc.Conn][]string{}}
 	d.rebuild.wake = make(chan struct{}, 1)
 	d.initRunManager()
+	d.auto.retried = loadAutoRetried(cfg.Paths.Dir)
 	d.cache = cache.New(cache.Options{Clock: cfg.Clock, Fetcher: newLandingFetcher(cfg.Source, d), OnChange: d.changed, Idle: true})
 	return d
 }

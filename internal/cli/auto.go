@@ -63,7 +63,8 @@ func (a *App) auto(ctx context.Context, o *output, args []string) int {
 }
 
 // autoRefillText is what the last pass's refill step did (S1617, *proposed*):
-// "started S1, S2; skipped S3 (adj 12)", or empty when it did neither.
+// "started S1, S2; skipped S3 (adj 12)", or empty when it did neither; the
+// runs the recovery step retried follow as "retried ork-1" (S1618, *proposed*).
 func autoRefillText(p daemon.AutoProject) string {
 	var parts []string
 	if len(p.Started) > 0 {
@@ -79,6 +80,13 @@ func autoRefillText(p daemon.AutoProject) string {
 			skips[i] = plainLine(s.Item) + " (" + plainLine(s.Reason) + ")"
 		}
 		parts = append(parts, "skipped "+strings.Join(skips, ", "))
+	}
+	if len(p.Retried) > 0 {
+		ids := make([]string, len(p.Retried))
+		for i, id := range p.Retried {
+			ids[i] = plainLine(id)
+		}
+		parts = append(parts, "retried "+strings.Join(ids, ", "))
 	}
 	return strings.Join(parts, "; ")
 }

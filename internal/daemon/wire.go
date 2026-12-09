@@ -888,7 +888,8 @@ type AutoStatusResult struct {
 // the wake call failed outright. Error holds the pass's error text (S1594,
 // *proposed*). Started lists the slices the last pass started and Skipped the
 // slices it left out, each with its reason (S1617, *proposed*; adj 1068, adj
-// 1071).
+// 1071). Retried lists the runs the last pass retried or resumed (S1618,
+// *proposed*; adj 1070, adj 1086).
 type AutoProject struct {
 	Name     string     `json:"name"`
 	On       bool       `json:"on"`
@@ -898,6 +899,7 @@ type AutoProject struct {
 	Error    string     `json:"error,omitempty"`
 	Started  []string   `json:"started,omitempty"`
 	Skipped  []AutoSkip `json:"skipped,omitempty"`
+	Retried  []string   `json:"retried,omitempty"`
 }
 
 // AutoSkip is a slice the autopilot pass did not start and why (S1617,

@@ -59,7 +59,24 @@ ork (TUI)  ork status --json (CLI)
   skipped slices are kept for `auto.status`, and an error of the step, or owner
   text the spec check leaves with no question, joins the
   project's error. A project's error is kept for
-  `auto.status` and the pass goes on with the next project. The next timer is
+  `auto.status` and the pass goes on with the next project. *Proposed (S1618):*
+  between the wake steps and the refill comes the recovery step
+  (`internal/daemon/autorecover.go`, `autoRecover`). `recoverKind` names the
+  runs it may retry: a stop on exit connection or unclassified, a pause of
+  kind lost, interrupted or error, and a stop on rate_limited or
+  out_of_credits once `Vendors.IsOut` is false for the vendor. It leaves out an
+  owner stop, a run with nothing to resume (`engine.NotResumable`), a run a
+  newer run of the item supersedes, a run whose resume already waits for a
+  slot, and a stopped run that is dismissed, has no worktree or shares its
+  item with another unfinished run, all of which `run.retry` would refuse. A
+  daemon restart loads no stopped run into the run manager, so the step also
+  reads the stopped runs from the run store (`autoRecoverable`), and a run
+  stopped before a restart is retried after it. A stopped run needs a free slot
+  in its pool, counted down for each retry in the pass. The step prepares each run as
+  `run.retry` does and calls `ownerRunReply`, so the retry is the owner's
+  (adj 1086). The run ids it retried are stored in `auto-retried.json` in the
+  state directory before the retry starts (`autoRetriedAdd`), so a run gets
+  one retry across restarts. The next timer is
   set when a pass ends, so passes do not overlap. While any project has `auto`
   set the daemon does not idle-exit; a registry it cannot read counts as none.
   The pass results are held in memory and are gone after a restart. A daemon

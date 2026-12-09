@@ -15197,3 +15197,6 @@
 {"when": "2026-12-09T16:04:30Z", "item": "S1655", "action": "add", "from": "", "to": "open", "note": "Say why a run is queued while a daemon restart is pending."}
 {"when": "2026-12-09T16:04:30Z", "item": "S1655", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T16:04:31Z", "item": "S1655", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-09T16:24:03Z", "item": "S1618", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T16:50:42Z", "item": "S1618", "action": "note", "from": "", "to": "", "note": "autopilot recovery retries once a run stopped or paused by a", "by": "Jon Robbins"}
+{"when": "2026-12-09T16:50:42Z", "item": "S1618", "action": "status", "from": "started", "to": "done", "note": "autopilot recovery retries once a run stopped or paused by an infra error, or stopped on a usage limit once its vendor is back, within the caps, also for a stopped run left out of the manager by a daemon restart.", "by": "Jon Robbins"}
