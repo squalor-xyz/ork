@@ -14,7 +14,9 @@ import (
 	"strings"
 )
 
-var wireMethodName = regexp.MustCompile(`\bMethod[A-Z][A-Za-z0-9]*\b`)
+// wireMethodName captures an optional package qualifier and the Method name
+// (S1616, proposed). A qualified name is kept only for daemon.
+var wireMethodName = regexp.MustCompile(`(?:\b([A-Za-z_][A-Za-z0-9_]*)\.)?\b(Method[A-Z][A-Za-z0-9]*)\b`)
 
 // wireMethodFindings lists the Method identifiers that Implement names and
 // internal/daemon does not declare, when Files lacks the file that holds the
@@ -29,7 +31,14 @@ func wireMethodFindings(root, raw string) []string {
 			return nil
 		}
 	}
-	names := wireMethodName.FindAllString(ImplementBody(raw), -1)
+	// S1616, proposed: a Method name qualified by a package other than daemon
+	// (such as http.MethodGet) is not a daemon wire method.
+	var names []string
+	for _, m := range wireMethodName.FindAllStringSubmatch(ImplementBody(raw), -1) {
+		if m[1] == "" || m[1] == "daemon" {
+			names = append(names, m[2])
+		}
+	}
 	if len(names) == 0 {
 		return nil
 	}
