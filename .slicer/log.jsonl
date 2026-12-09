@@ -15171,3 +15171,7 @@
 {"when": "2026-12-09T15:16:10Z", "item": "S1644", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09: spec only pull-before-file in ork now; file", "by": "Jon Robbins"}
 {"when": "2026-12-09T15:16:10Z", "item": "S1646", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09: fold ork tick into ork auto (one loop; a on", "by": "Jon Robbins"}
 {"when": "2026-12-09T15:16:11Z", "item": "S1647", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09: ork runs 'slicer setup-git' itself when a p", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:19:30Z", "item": "S1638", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:39:18Z", "item": "S1638", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T15:47:37Z", "item": "S1638", "action": "note", "from": "", "to": "", "note": "A pending daemon rebuild now holds role starts from the star", "by": "Jon Robbins"}
+{"when": "2026-12-09T15:47:37Z", "item": "S1638", "action": "status", "from": "started", "to": "done", "note": "A pending daemon rebuild now holds role starts from the start of the drain, before the build; new and queued runs queue until the restart, a failed build or the hold-limit release starts the queue, queued runs keep their order, and the guide text matches.", "by": "Jon Robbins"}

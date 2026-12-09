@@ -6776,9 +6776,10 @@ and refuses clearing the command under it. A started run does not read it.
   landing, so a later landing
   that changes code drains and the skipped files go into that rebuild. The
   daemon is still reported behind main.
-- **Build (S777; adj 797 `selfhost.rebuild-hold-timing`, adj 798
-  `selfhost.rebuild-hold-after-build`).** The daemon builds first, while roles
-  run and role starts are free: through the same code as
+- **Build (S777).** The daemon sets the hold when the drain starts, before the
+  build (*proposed*, S1638: the owner decision of 2026-12-09 replaces the
+  build-first timing of adj 797 and adj 798), and builds while roles run:
+  through the same code as
   `ork daemon restart --rebuild` (`daemon.RunBuild`: `sh -c`, in the project
   directory, ten minute timeout, process-group cleanup), writing the installed
   path the command writes. It then validates the executable as the CLI restart
@@ -6786,15 +6787,16 @@ and refuses clearing the command under it. A started run does not read it.
   takes the project's landing slot (`Landings.Acquire`), so a landing in
   progress finishes first and a landing that wants to start waits for the build
   to end. Status says `rebuild pending: building` meanwhile. A failed build
-  sets no hold: no role start waited for it. A landing that waits for the slot
+  releases the hold and starts the queue at once, with the current build
+  (*proposed*, S1638). A landing that waits for the slot
   reports the memory-only wait `landing waits for daemon build` (S784;
   `engine.LandBuildReason`, in `EngineRun.Wait`, no run-record or wire field).
   The text shows once the build holds the slot: the status state `building` also
   shows while the build waits for a landing in progress, and a landing that waits
   behind that landing shows no wait text. The hold wait has priority when both
   apply.
-- **Drain.** After a good build, the daemon holds every new role start: an
-  engine run's role (before it takes its vendor slot, and again after it), but
+- **Drain.** From the start of the drain, before the build, the daemon holds
+  every new role start: an engine run's role (before it takes its vendor slot, and again after it), but
   no spec check role (S1365; adj 997: it would keep the spec lock). The hold
   only blocks a start; no drain code path cancels a role. A running role, a
   check or a landing finishes. A held run reports the wait
@@ -6802,10 +6804,12 @@ and refuses clearing the command under it. A started run does not read it.
   `ork status` and the TUI status line say
   `rebuild pending: waiting for N roles` while roles run. A queued run, a pause
   and an approval wait count as nothing: none has a role. A run counts as held
-  only when a start waits at the hold and none of its roles or checks runs. A
-  role that started during the build is waited for too. After 20 minutes
+  only when a start waits at the hold and none of its roles or checks runs.
+  While the hold is set a new run queues and no queued run starts (*proposed*,
+  S1638); queued runs start in their old order on the new daemon. After 20
+  minutes from the end of the build
   (`daemon.RebuildHoldLimit`; S1365, adj 997 `selfhost.rebuild-drain-limit`) the
-  daemon releases the hold: held starts go on with the current build, status
+  daemon releases the hold: held starts and the queue go on with the current build, status
   says `rebuild pending: hold released; restarts when no role runs`, and the
   daemon restarts at the first moment no role, check or job runs.
 - **Restart (adj 465).** The daemon closes admission under the manager lock and

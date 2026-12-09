@@ -74349,7 +74349,7 @@
       "id": "S1638",
       "title": "Daemon rebuild goes to the top of the queue: when a restart is needed, start nothing new, let running slots flush, restart, then resume the queue",
       "short_title": "Daemon rebuild goes to the top of the queue: when a restart is needed, start nothing new, let running slots flush, restart, then resume the queue",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74359,6 +74359,20 @@
           "text": "**2026-12-09** — Owner decision 2026-12-09: hold everything while a restart is pending, including the next role of in-flight runs. Running roles flush, the daemon restarts, queued runs resume in their old order.",
           "created_at": "2026-12-09T12:59:59Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b4f6238c-ca39-4015-86c7-b5453d2f1857",
+          "kind": "",
+          "text": "**2026-12-09** — A pending daemon rebuild now holds role starts from the start of the drain, before the build; new and queued runs queue until the restart, a failed build or the hold-limit release starts the queue, queued runs keep their order, and the guide text matches.",
+          "created_at": "2026-12-09T15:47:37Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -74385,7 +74399,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
