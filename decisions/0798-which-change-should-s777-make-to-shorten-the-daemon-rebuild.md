@@ -2,7 +2,7 @@
 {
   "id": 798,
   "title": "Which change should S777 make to shorten the daemon rebuild wait?",
-  "status": "decided",
+  "status": "superseded",
   "key": "selfhost.rebuild-hold-after-build",
   "asked_by": "Jon",
   "decided_by": "Jon Robbins",
@@ -30,6 +30,7 @@
   },
   "decision": "build-first",
   "rationale": "Taken under Jon's standing delegation of 2026-11-29 (session 8d711f67): \"just go with your best suggestions ... Don't prompt me except for anything major\"; chose the recommendation.",
+  "superseded_by": 1103,
   "refs": [
     "S777"
   ],
@@ -41,6 +42,11 @@
     {
       "date": "2026-11-30",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-09",
+      "event": "supersede",
+      "note": "by 1103"
     }
   ]
 }

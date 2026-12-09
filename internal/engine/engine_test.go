@@ -2947,6 +2947,55 @@ func TestCheckLogWithTheRerunMarkerInOutputIsNotSplitThere(t *testing.T) {
 	}
 }
 
+func TestCheckFailureBodyLeavesOutSlicerWarnings(t *testing.T) {
+	var warnings []string
+	for i := 0; i < 500; i++ {
+		warnings = append(warnings, fmt.Sprintf("S%d: warning text number %d", 1000+i, i))
+	}
+	obj := map[string]any{"ok": false, "problems": []string{"S9: bad"}, "warnings": warnings}
+	raw, err := json.MarshalIndent(obj, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := "$ go test ./...\nFAIL x\n\n$ slicer check --json\n" + string(raw) + "\n"
+	body := checkFailureBody(log, "go test ./...", 1)
+	if !strings.Contains(body, "S9: bad") {
+		t.Errorf("the problems stay:\n%s", body)
+	}
+	if !strings.Contains(body, "(500 slicer check warnings left out; the check log has them)") {
+		t.Errorf("the count of warnings left out is shown:\n%.2000s", body)
+	}
+	if strings.Contains(body, "warning text number") || strings.Contains(body, `"warnings"`) {
+		t.Errorf("no warning is shown:\n%.2000s", body)
+	}
+	if !strings.Contains(body, "FAIL x") {
+		t.Errorf("the failure stays:\n%s", body)
+	}
+
+	// Text after the JSON is kept as it was.
+	after := checkFailureBody(log+"deferred to land (x)\n", "go test ./...", 1)
+	if !strings.Contains(after, "deferred to land (x)") || !strings.Contains(after, "(500 slicer check warnings left out; the check log has them)\ndeferred to land (x)\n") || strings.Contains(after, "warning text number") {
+		t.Errorf("the warnings go and the text after the JSON stays:\n%.2000s", after)
+	}
+
+	// No warnings key, an empty array, or JSON that does not parse: as before.
+	for name, js := range map[string]string{
+		"no key":    `{"ok": false, "problems": ["S9: bad"]}`,
+		"empty":     `{"ok": false, "warnings": []}`,
+		"cut":       `{"ok": false, "warnings": ["a", "b"`,
+		"not json":  `warnings: lots`,
+		"not array": `{"ok": false, "warnings": "none"}`,
+	} {
+		l := "$ go test ./...\nFAIL x\n\n$ slicer check --json\n" + js + "\n"
+		if got := withoutSlicerWarnings(l); got != l {
+			t.Errorf("%s: the log is unchanged, got:\n%s", name, got)
+		}
+		if strings.Contains(checkFailureBody(l, "go test ./...", 1), "left out") {
+			t.Errorf("%s: nothing is left out", name)
+		}
+	}
+}
+
 func TestSingleRunRedLogWithTheFullHeadingInItsOutputDoesNotSayBothRuns(t *testing.T) {
 	spoof := "--- FAIL: TestS (0.01s)\n    s_test.go:1: x\n" + rerunHeading + "--- FAIL: TestSpoof (0s)\n    spoof_test.go:2: y\n"
 	// The engine, with a timeout so that there is no rerun.

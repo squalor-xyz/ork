@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"slices"
@@ -226,6 +227,48 @@ func beforeSlicerCheckOutput(log string) string {
 	return log[:start]
 }
 
+// withoutSlicerWarnings returns log with the warnings array of its last
+// `slicer check --json` output cut out and a line with their count in its
+// place (S1576, *proposed*). The warnings never make the check red, and in a
+// log with hundreds of them they push the failure out of the tail a brief
+// shows. The JSON is the text after the heading up to the next line that
+// starts with `$ ` or `deferred to land (`, or the end. A JSON that does not
+// parse (the tail of a long log cuts it) or has no warnings array with an
+// entry is left as it is.
+func withoutSlicerWarnings(log string) string {
+	const heading = "\n$ slicer check --json\n"
+	at := strings.LastIndex(log, heading)
+	if at < 0 {
+		return log
+	}
+	start := at + len(heading)
+	rest := log[start:]
+	end := len(rest)
+	for _, stop := range []string{"\n$ ", "\ndeferred to land ("} {
+		if i := strings.Index(rest, stop); i >= 0 && i+1 < end {
+			end = i + 1
+		}
+	}
+	body := rest[:end]
+	trimmed := strings.TrimRight(body, " \t\r\n")
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(trimmed), &m); err != nil {
+		return log
+	}
+	var warnings []json.RawMessage
+	if err := json.Unmarshal(m["warnings"], &warnings); err != nil || len(warnings) == 0 {
+		return log
+	}
+	delete(m, "warnings")
+	out, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		return log
+	}
+	return log[:start] + string(out) + "\n" +
+		fmt.Sprintf("(%d slicer check warnings left out; the check log has them)", len(warnings)) +
+		body[len(trimmed):] + rest[end:]
+}
+
 // aloneMarker ends the heading line of the focused rerun in a check log:
 // "$ COMMAND (run alone: the test failed in both runs)".
 const aloneMarker = " (run alone: the test failed in both runs)"
@@ -440,6 +483,9 @@ func checkFailureBody(log, cmd string, attempts int) string {
 	// S1197, adj 979: the advisory output of slicer_check_command ends the log
 	// and decides nothing, so it is not part of the failure shown.
 	log = beforeSlicerCheckOutput(log)
+	// S1576, *proposed*: the warnings of `slicer check --json` never make the
+	// check red; they only push the failure out of the tail, so the count shows.
+	log = withoutSlicerWarnings(log)
 	src := log
 	// Only a check recorded as run twice is split: a log of one run is never
 	// read as two, whatever its output says.

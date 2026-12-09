@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1650,
+  "next_id": 1651,
   "preamble": "",
   "passes": [
     {
@@ -72058,10 +72058,25 @@
       "id": "S1576",
       "title": "leave the slicer check warnings out of the red-check output that a Landing blocked brief quotes",
       "short_title": "leave the slicer check warnings out of the red-check output that a Landing blocked brief quotes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3942e418-1fc3-417a-80d5-069d3e774074",
+          "kind": "",
+          "text": "**2026-12-09** — A red-check brief (Checks failed, Landing blocked) leaves the warnings array out of the slicer check JSON and adds one line with the count; unparsable JSON or JSON without warnings is shown as before; the check log on disk is untouched.",
+          "created_at": "2026-12-09T14:54:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -72079,7 +72094,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -74355,7 +74370,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74426,7 +74441,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74469,7 +74484,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "L",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74512,7 +74527,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74732,6 +74747,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-2ad6e6ab",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1650",
+      "title": "the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built",
+      "short_title": "the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1576",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f5c22435",
         "pass": "v1.4",
         "group": "",
         "reason": "",
