@@ -1,0 +1,39 @@
+{
+  "id": "S1659",
+  "title": "flag a slice that adds a new failure source to a wire field whose printer gives that field a fixed label",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-182022-f269b1d2, project ork, item S1619:\n\nflag a slice that adds a new failure source to a wire field whose printer gives that field a fixed label\n\nEvidence: auto.go:118 joins publishErr into Error; cli/auto.go:144 prints it as \"handoff error: \""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
