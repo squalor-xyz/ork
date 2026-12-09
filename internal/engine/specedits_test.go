@@ -119,7 +119,7 @@ func specEditsHarnessTar(t *testing.T, baseRaw string, baseExit int, archive []b
 			return []clitest.Route{
 				{Tool: "git", Args: []string{"-C", W, "status", "--porcelain=v1", "-z", "--untracked-files=all"}},
 				{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
-				diffRouteExact(W, "base"),
+				diffRouteExact(W, "base", "internal/tui/model.go"),
 				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
 				{Tool: "git", Args: []string{"-C", W, "archive", "--format=tar", "base", "--", ".slicer"}, File: tarPath},
 				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: work},

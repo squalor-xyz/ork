@@ -14926,3 +14926,6 @@
 {"when": "2026-12-09T02:38:04Z", "item": "S1620", "action": "add", "from": "", "to": "open", "note": "ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork"}
 {"when": "2026-12-09T02:38:04Z", "item": "S1620", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08: 'create a script to handle most of the hando", "by": "Jon Robbins"}
 {"when": "2026-12-09T02:40:03Z", "item": "S1620", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08: also cut the noise in the snapshot. Skip emp", "by": "Jon Robbins"}
+{"when": "2026-12-09T03:05:22Z", "item": "S1452", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T04:09:22Z", "item": "S1452", "action": "note", "from": "", "to": "", "note": "S1452 done: an implementer round with no change outside trac", "by": "Jon Robbins"}
+{"when": "2026-12-09T04:09:23Z", "item": "S1452", "action": "status", "from": "started", "to": "done", "note": "S1452 done: an implementer round with no change outside tracking files goes back to the implementer without checks, review or gate, and two such rounds in a row pause for the owner even when tracking files changed between them; go test ./... passes.", "by": "Jon Robbins"}

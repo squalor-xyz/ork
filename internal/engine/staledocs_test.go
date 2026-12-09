@@ -39,7 +39,7 @@ const staleDocsDesign = "# Design\n\nThe engine.\nRun `adj find` first.\n"
 // worktree holds files.
 func staleDocsHarness(t *testing.T, diff string, files map[string]string) *harness {
 	t.Helper()
-	return ucsReviewerHarness(t, files, "", func(W string) []clitest.Route {
+	return ucsReviewerHarness(t, files, "internal/roles/prompts/x.md\x00", func(W string) []clitest.Route {
 		return []clitest.Route{staleDocsDiffRoute(W, diff)}
 	})
 }
@@ -194,7 +194,7 @@ func TestStaleDocsHitLimit(t *testing.T) {
 func TestStaleDocsReviewerAndGateBriefs(t *testing.T) {
 	h := architectHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
-			return append(baseOverlayRoutes(W, "", "", staleDocsDiffRoute(W, staleDocsRemovedDiff)), ucsWorktree(P, W)...)
+			return append(baseOverlayRoutes(W, "internal/roles/prompts/x.md\x00", "", staleDocsDiffRoute(W, staleDocsRemovedDiff)), ucsWorktree(P, W)...)
 		}
 	})
 	ucsWrite(t, h, map[string]string{"docs/design.md": staleDocsDesign})
@@ -277,7 +277,7 @@ func TestStaleDocsAdvisory(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			h := newHarness(t, func(o *harnessOpts) {
 				o.routesFor = func(P, W string) []clitest.Route {
-					routes := baseOverlayRoutes(W, "", "", staleDocsDiffRoute(W, staleDocsRemovedDiff))
+					routes := baseOverlayRoutes(W, "internal/roles/prompts/x.md\x00", "", staleDocsDiffRoute(W, staleDocsRemovedDiff))
 					if tc.mutate != nil {
 						tc.mutate(routes)
 					}

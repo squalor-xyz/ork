@@ -34,7 +34,7 @@ const (
 // exits with Exit. When Seq is set it answers instead: the n-th call the route
 // matches (from 0) gets Seq[n], and every call past the end gets the last one.
 // The first route that matches wins, so a specific route goes before a
-// prefix route.
+// prefix route. An element of Args equal to AnyArg matches any argument.
 type Route struct {
 	Tool   string
 	Args   []string
@@ -258,11 +258,25 @@ func Run(m *testing.M) int {
 	return code
 }
 
+// AnyArg in a Route's Args matches any one argument, such as a worktree path
+// that a fixture does not know (S1452).
+const AnyArg = "{any}"
+
 func matches(r Route, args []string) bool {
 	if r.Prefix {
-		return len(args) >= len(r.Args) && equal(r.Args, args[:len(r.Args)])
+		if len(args) < len(r.Args) {
+			return false
+		}
+		args = args[:len(r.Args)]
+	} else if len(args) != len(r.Args) {
+		return false
 	}
-	return equal(r.Args, args)
+	for i, want := range r.Args {
+		if want != AnyArg && want != args[i] {
+			return false
+		}
+	}
+	return true
 }
 
 // nextCount returns how many times it was called before, counting in a file.

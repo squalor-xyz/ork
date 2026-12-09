@@ -67596,10 +67596,25 @@
       "id": "S1452",
       "title": "before starting a reviewer, stop the round when the slice branch has no commits, no worktree changes and no untracked files against its base",
       "short_title": "before starting a reviewer, stop the round when the slice branch has no commits, no worktree changes and no untracked files against its base",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "576adebd-2da3-498a-984e-df7ef283764d",
+          "kind": "",
+          "text": "**2026-12-09** — S1452 done: an implementer round with no change outside tracking files goes back to the implementer without checks, review or gate, and two such rounds in a row pause for the owner even when tracking files changed between them; go test ./... passes.",
+          "created_at": "2026-12-09T04:09:22Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -67617,7 +67632,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -261,7 +261,9 @@ func (e *Engine) roundLimit(rec runrec.Record) int {
 }
 
 // noProgress requires adjacent checks and implementer content fingerprints.
-// Missing fingerprints from older run records cannot prove no progress.
+// Missing fingerprints from older run records cannot prove no progress. Two
+// empty rounds need no equal fingerprints: tracking files may change between
+// them, and neither round changed a product file (S1452).
 func noProgress(rec runrec.Record) bool {
 	var trees [2]string
 	for i := len(rec.Roles) - 1; i >= 0; i-- {
@@ -271,7 +273,27 @@ func noProgress(rec runrec.Record) bool {
 			trees[d] = r.TreeSHA256
 		}
 	}
-	return trees[0] != "" && trees[0] == trees[1] && sameCheckLog(rec)
+	if trees[0] == "" || trees[1] == "" || !sameCheckLog(rec) {
+		return false
+	}
+	return trees[0] == trees[1] || emptyRounds(rec)
+}
+
+// emptyRoundCommand is the command of the round check record of an empty
+// implementer round (S1452).
+const emptyRoundCommand = "ork: empty round"
+
+// emptyRounds says the check records of this round and the previous one are
+// both empty rounds (S1452).
+func emptyRounds(rec runrec.Record) bool {
+	var empty [2]bool
+	for _, c := range rec.Checks {
+		d := rec.Round - c.Round
+		if c.Command == emptyRoundCommand && c.Log == fmt.Sprintf("checks-%d.log", c.Round) && d >= 0 && d < 2 {
+			empty[d] = true
+		}
+	}
+	return empty[0] && empty[1]
 }
 
 // sameCheckLog says the newest round check log (checks-N.log) hashes the same
@@ -458,8 +480,53 @@ func (e *Engine) endImplement(ctx context.Context, rec runrec.Record) error {
 	return e.run.Update(func(rr *runrec.Record) { rr.Feedback = nil; rr.State = runrec.StateChecks })
 }
 
+// emptyRoundLine is the one line of the checks log of an empty round (S1452).
+const emptyRoundLine = "ork: the implementer round changed no file outside .slicer/, decisions/ and landed-changed/ against the base; no check, review or gate ran. Make the slice's changes."
+
+// emptyRound says no path is outside the tracking paths the run writes on its
+// own: .slicer/, decisions/ and landed-changed/ (S1452). engineOnlyDiff treats
+// .slicer/ and landed-changed/ as tracking too; decisions/ is added here.
+func emptyRound(paths []string) bool {
+	for _, p := range paths {
+		if !strings.HasPrefix(p, ".slicer/") && !strings.HasPrefix(p, "decisions/") && !strings.HasPrefix(p, "landed-changed/") {
+			return false
+		}
+	}
+	return true
+}
+
+// emptyRoundBack returns an empty implementer round to the implementer with
+// emptyRoundLine as its feedback. No check, reviewer, UI pass, architect or gate
+// runs. The check record and the log let bumpRound see two such rounds in a
+// row as no progress (S1452).
+func (e *Engine) emptyRoundBack(ctx context.Context, rec runrec.Record) error {
+	logName := fmt.Sprintf("checks-%d.log", rec.Round)
+	text := emptyRoundLine + "\n"
+	logPath := filepath.Join(e.run.Dir(), logName)
+	err := os.WriteFile(logPath, []byte(text), 0o600)
+	if err == nil {
+		err = os.Chmod(logPath, 0o600)
+	}
+	if err != nil {
+		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateChecks, Reason: "check log: " + err.Error()})
+	}
+	err = e.run.Update(func(r *runrec.Record) {
+		r.Pending = nil
+		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: emptyRoundCommand, OK: false, Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(text)))})
+	})
+	if err != nil {
+		return err
+	}
+	return e.bumpRound(ctx, runrec.Feedback{Kind: "checks", File: logName}, emptyRoundLine)
+}
+
 func (e *Engine) checks(ctx context.Context) error {
 	rec := e.run.Snapshot()
+	// S1452: a round whose branch changed no file outside the tracking paths gets
+	// no check, review or gate. A failed git read keeps the round check.
+	if paths, err := e.branchPaths(ctx, rec); err == nil && emptyRound(paths) {
+		return e.emptyRoundBack(ctx, rec)
+	}
 	run, paused, err := e.runChecks(ctx, rec, runrec.StateChecks, "checks", e.roundCommand())
 	if paused || err != nil {
 		return err

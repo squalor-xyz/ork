@@ -950,7 +950,12 @@ slice.
   fix round's feedback. A red rerun that repeats the previous round's log again
   still starts the fix round, and the brief's "Checks failed" section opens with
   a notice that the output may be a replay and tells the implementer to run the
-  failing test itself and say in its report what it saw.
+  failing test itself and say in its report what it saw. *Proposed (S1452):*
+  before the round check, ork reads the branch's changes against the merge base.
+  When no file outside `.slicer/`, `decisions/` and `landed-changed/` changed,
+  no check, reviewer, UI pass, architect or gate runs, and the implementer gets
+  the round back with a one-line log. Two such rounds in a row pause for the
+  owner as a round with no progress does.
 
   *Proposed (S279, adj #178, `checks.outside-problems`):* a red `slicer check`
   does not make a round check red when the branch is behind its base branch

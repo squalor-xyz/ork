@@ -69,7 +69,7 @@ func goModImportsHarness(t *testing.T, setup func(W string)) *harness {
 	t.Helper()
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
-			return append(baseOverlayRoutes(W, "", ""), ucsWorktree(P, W)...)
+			return append(baseOverlayRoutes(W, "internal/x/x.go\x00", ""), ucsWorktree(P, W)...)
 		}
 	})
 	if err := os.MkdirAll(h.W, 0o755); err != nil {
@@ -169,7 +169,7 @@ func TestGoModuleImportsUnreadableGoModIsAdvisory(t *testing.T) {
 func TestGoModuleImportsOnlyForTheReviewer(t *testing.T) {
 	h := architectHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
-			return append(baseOverlayRoutes(W, "", ""), ucsWorktree(P, W)...)
+			return append(baseOverlayRoutes(W, "internal/x/x.go\x00", ""), ucsWorktree(P, W)...)
 		}
 	})
 	if err := os.MkdirAll(h.W, 0o755); err != nil {

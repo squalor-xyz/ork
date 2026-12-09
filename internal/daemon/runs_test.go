@@ -293,6 +293,11 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		clitest.Route{Tool: "slicer", Args: []string{"log", "--action", "status"}, Prefix: true, Stdout: "[]"},
 		// and the relay-run ledger, for the spec checks (S1506).
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--root", p.Path}, Stdout: `{"runs":[]}`},
+		// The branch read of a round (S1452): the merge base, and a product path
+		// changed, so a round here is not empty. Any other git call gets the
+		// catch-all below.
+		clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+		clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "base"}, Stdout: "internal/x/x.go\x00"},
 		clitest.Route{Tool: "git", Prefix: true},
 	}...)...)
 	lastFake = fake
