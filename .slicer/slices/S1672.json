@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/daemoncmds.go` (the S1641 `daemon` block in the projects show printer)\n- `internal/cli/render_test.go` (`renderProjectsShowCheckTools`, `TestRenderProjectsShowCheckToolsFixture`; new fixture `projects-show-no-daemon-path`)\n- `testdata/golden/cli-projects-show-no-daemon-path.txt` (new, through `go test ./internal/cli -update`)\n- `docs/guide.md` (the S1641 `was not found on the daemon's PATH` table row; the S1641 fixture sentence)\n- `docs/design.md` (the S1641 fixture sentence)\n- `landed-changed/S1672.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestProjectsShowDaemonBlockWithoutPath` (`internal/cli/render_test.go`, new): a reply with no `daemon_path` prints the row `PATH not reported (restart the daemon)` under `daemon` and no line starting `check_tools`.\n- `TestProjectsShowDaemonBlockWithoutCheckCommand` (new): a reply with a PATH, no check command and no `check_tools` prints `check_tools no check command`, not `check_tools found`.\n- `TestRenderProjectsShowCheckToolsFixture`: unchanged and green."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Also covers S1677 (same rows, same cause): the `daemon` block must not say `found` when nothing was checked.\n\n1. Write the Failing tests and watch them fail.\n2. `internal/cli/daemoncmds.go`, the S1641 `daemon` block: when `r.DaemonPath == \"\"` (a daemon older than the CLI sends no `daemon_path`), print the single row `PATH  not reported (restart the daemon)` and no `check_tools` row. When the PATH is reported and `p.CheckCommand == \"\"`, print `check_tools  no check command` instead of `found`. Otherwise unchanged. Comment it as S1672, *proposed*.\n3. `internal/cli/render_test.go`: add fixture `projects-show-no-daemon-path` (the `projects-show-check-tools` reply with `DaemonPath` and `CheckTools` empty), add it to `renderFixtureNames`, and write its golden with `go test ./internal/cli -update`. Review the golden diff: only the new file appears.\n4. `docs/guide.md`: extend the S1641 table row's last sentence: *proposed (S1672):* a daemon that reports no PATH shows `PATH not reported (restart the daemon)` and no `check_tools` row. Extend the S1641 fixture sentence in `docs/guide.md` and `docs/design.md` with the new fixture. Change existing lines only (AGENTS.md Editing).\n5. Changelog: `slicer changelog add S1672 --text 'ork projects show no longer says check_tools found when the daemon reported no PATH or the project has no check command.'`\n\nRoutine choices made in this spec: the wording `not reported (restart the daemon)` (from the finding) and `no check command`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- `ork projects show` never prints `check_tools found` when no check ran: a reply with no daemon PATH prints `PATH not reported (restart the daemon)` and no `check_tools` row; a project with no check command prints `check_tools no check command`.\n- A reply with a PATH and a check command prints as before (the `projects-show-check-tools` golden is unchanged).\n- The new `projects-show-no-daemon-path` fixture renders the no-PATH case; docs/guide.md states it as proposed with S1672.\n\nCommands:\n- `go test -count=1 -run 'TestProjectsShowDaemonBlock|TestRenderProjectsShow' ./internal/cli` exits 0.\n- `git diff --exit-code main -- testdata/golden/cli-projects-show-check-tools.txt` exits 0.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/daemoncmds.go` (the S1641 `daemon` block, the `check_tools` label)\n- `internal/cli/render_test.go` (`TestRenderProjectsShowCheckToolsFixture` and the S1672 tests that name the label)\n- `testdata/golden/cli-projects-show-check-tools.txt` (and the S1672 golden, through `go test ./internal/cli -update`)\n- `docs/guide.md` (the S1641 table row and fixture sentence, if they name the label)\n- `landed-changed/S1675.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRenderProjectsShowCheckToolsFixture` (`internal/cli/render_test.go`): expect the row `check_command \"dotnet\" not found on PATH (command: dotnet test)` and no line starting `check_tools`.\n- The S1672 tests (`TestProjectsShowDaemonBlockWithoutCheckCommand`): expect `check_command no check command`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Depends on S1672 (same rows).\n\n1. Write the Failing tests and watch them fail.\n2. `internal/cli/daemoncmds.go`: rename the row label `check_tools` to `check_command` in the `daemon` block; the rows hold every `CheckCommandProblems` line (missing tool, `shell syntax: ...`, a named file that does not exist), not only missing tools. Comment it as S1675, *proposed*. The JSON field `check_tools` in `internal/daemon/wire.go` is unchanged.\n3. Rewrite the goldens with `go test ./internal/cli -update` and review the diff: only the label changes.\n4. `docs/guide.md`: where the S1641 row or fixture sentence names the `check_tools` row, change it to `check_command` (existing lines only).\n5. Changelog: `slicer changelog add S1675 --text 'ork projects show labels the check command problems row check_command, since it lists syntax and missing-file problems as well as missing tools.'`\n\nRoutine choice: `check_command` over `check_static` (it matches the registry field the row checks)."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- `ork projects show` labels the daemon block's check rows `check_command`, for every problem `CheckCommandProblems` returns; no `check_tools` label is printed.\n- The `check_tools` JSON field is unchanged; only the label in text output changes.\n\nCommands:\n- `go test -count=1 -run 'TestRenderProjectsShow|TestProjectsShowDaemonBlock' ./internal/cli` exits 0.\n- `rg -n '\"check_tools\"' internal/cli/daemoncmds.go` exits 1.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

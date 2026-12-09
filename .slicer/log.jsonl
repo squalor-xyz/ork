@@ -15361,3 +15361,30 @@
 {"when": "2026-12-09T22:48:33Z", "item": "S1685", "action": "add", "from": "", "to": "open", "note": "Let a Check row in a subfolder project use `../` paths that stay inside the worktree"}
 {"when": "2026-12-09T22:48:34Z", "item": "S1685", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T22:48:34Z", "item": "S1685", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→2"}
+{"when": "2026-12-09T22:58:37Z", "item": "S1672", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T22:58:37Z", "item": "S1672", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T22:58:37Z", "item": "S1672", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T22:58:37Z", "item": "S1672", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T22:58:38Z", "item": "S1674", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T22:58:38Z", "item": "S1674", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T22:58:38Z", "item": "S1674", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T22:58:38Z", "item": "S1674", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T22:58:39Z", "item": "S1675", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T22:58:39Z", "item": "S1675", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T22:58:39Z", "item": "S1675", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T22:58:39Z", "item": "S1675", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T22:58:40Z", "item": "S1682", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T22:58:40Z", "item": "S1682", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T22:58:40Z", "item": "S1682", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T22:58:40Z", "item": "S1682", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T22:58:41Z", "item": "S1683", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T22:58:41Z", "item": "S1683", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T22:58:41Z", "item": "S1683", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T22:58:41Z", "item": "S1683", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T22:58:42Z", "item": "S1672", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T22:58:42Z", "item": "S1674", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T22:58:42Z", "item": "S1675", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T22:58:42Z", "item": "S1682", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T22:58:42Z", "item": "S1683", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T22:58:42Z", "item": "S1675", "action": "set", "from": "", "to": "", "note": "depends_on -→S1672"}
+{"when": "2026-12-09T22:58:52Z", "item": "S1683", "action": "edit", "from": "", "to": "", "note": "Failing tests"}

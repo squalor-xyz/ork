@@ -664,18 +664,18 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 610 | [S1669](slices/S1669.md) | Mark a Base overlay as unable to reach a test that reads the source with os.ReadFile, not only tests that list a directory |  | - |  |  | — |
 | 611 | [S1670](slices/S1670.md) | Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing |  | 1 |  | discovered from S1649 | — |
 | 612 | [S1671](slices/S1671.md) | give each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen |  | - |  | discovered from S1641 | — |
-| 613 | [S1672](slices/S1672.md) | `projects show` says `check_tools found` when no check ran |  | 1 |  | discovered from S1641 | — |
+| 613 | [S1672](slices/S1672.md) | `projects show` says `check_tools found` when no check ran | S | 1 |  | discovered from S1641 | — |
 | 614 | [S1673](slices/S1673.md) | A slice Check row like `sh -c 'dotnet build'` that exits 127 pauses with `sh was not found on the daemon's PATH` |  | 1 |  | discovered from S1641 | — |
-| 615 | [S1674](slices/S1674.md) | The pause reason says `(exit 127)` when the command never started |  | 1 |  | discovered from S1641 | — |
-| 616 | [S1675](slices/S1675.md) | The `check_tools` row can show problems that are not missing tools |  | 1 |  | discovered from S1641 | — |
+| 615 | [S1674](slices/S1674.md) | The pause reason says `(exit 127)` when the command never started | S | 1 |  | discovered from S1641 | — |
+| 616 | [S1675](slices/S1675.md) | The `check_tools` row can show problems that are not missing tools | S | 1 |  | discovered from S1641 | — |
 | 617 | [S1676](slices/S1676.md) | in Base overlays, mark a "Base bodies, this slice's API kept" line as unable to show red when the only test calls just new functions |  | - |  | discovered from S1641 | — |
 | 618 | [S1677](slices/S1677.md) | Print the `projects show` daemon block only when the daemon reports a PATH |  | 1 |  | discovered from S1641 | — |
 | 619 | [S1678](slices/S1678.md) | A Check row that expects any nonzero exit pauses on exit 127 |  | 1 |  | discovered from S1641 | — |
 | 620 | [S1679](slices/S1679.md) | name only the fixtures whose output the diff changes in the brief's CLI render mapping for cli.go |  | - |  | discovered from S1646 | — |
 | 621 | [S1680](slices/S1680.md) | Say on screen that a pass ran, and which project it was for. |  | - |  | discovered from S1646 | — |
 | 622 | [S1681](slices/S1681.md) | the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production |  | - |  | discovered from S1646 | — |
-| 623 | [S1682](slices/S1682.md) | Idle exit can cancel a manual pass for a project that is off |  | 1 |  | discovered from S1646 | — |
-| 624 | [S1683](slices/S1683.md) | Test that leaving `ork auto pass` does not cancel the pass |  | 1 |  | discovered from S1646 | — |
+| 623 | [S1682](slices/S1682.md) | Idle exit can cancel a manual pass for a project that is off | S | 1 |  | discovered from S1646 | — |
+| 624 | [S1683](slices/S1683.md) | Test that leaving `ork auto pass` does not cancel the pass | S | 1 |  | discovered from S1646 | — |
 | 625 | [S1684](slices/S1684.md) | Base overlays could flag that the brief.go overlay for internal/engine takes about 2 minutes because it runs the whole package |  | - |  | discovered from S1642 | — |
 | 626 | [S1685](slices/S1685.md) | Let a Check row in a subfolder project use `../` paths that stay inside the worktree |  | 2 |  | discovered from S1642 | — |
 
