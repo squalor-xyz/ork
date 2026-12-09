@@ -2,10 +2,13 @@
 {
   "id": 1111,
   "title": "S1646: what does the one-shot pass of ork auto run, and for which projects?",
-  "status": "open",
+  "status": "decided",
   "key": "launch.auto-one-shot",
   "asked_by": "Claude (spec-ahead)",
+  "decided_by": "Jon Robbins",
+  "via": "interactive question in the ork wave session, 2026-12-09",
   "created": "2026-12-09",
+  "decided_at": "2026-12-09",
   "context": "Owner decision 2026-12-09 (S1646 notes): fold ork tick into ork auto; one loop, and a one-shot pass is an option of ork auto. The daemon's autopilot pass (internal/daemon/auto.go, autoPass) already runs, per project with auto on: the wake steps (file later findings, tracking commit, push), recovery of infra-stopped runs, refill within the slot caps, spec-ahead, then the dashboard publish pages and the handoff, every 10 minutes. Landing is done per run by auto_land, and the daemon already rebuilds itself when behind main for projects with auto_rebuild on (internal/daemon/build.go, checkRebuild; adj 464), after a landing and at start. What a tick adds is running that pass on demand and a short printed report. Open: the command shape, which projects a one-shot pass covers, and whether the pass also calls the rebuild check.",
   "options": [
     {
@@ -25,6 +28,8 @@
     "label": "pass-any",
     "reasoning": "It reuses autoPass unchanged and gives the owner a manual tick for a project not yet on the autopilot; the rebuild already has its own drain (S1638) and can be added later."
   },
+  "decision": "pass-any",
+  "rationale": "Jon chose 'Any named project (Recommended)' for S1646 on 2026-12-09.",
   "refs": [
     "S1646"
   ],
@@ -46,6 +51,10 @@
           }
         ]
       }
+    },
+    {
+      "date": "2026-12-09",
+      "event": "decide"
     }
   ]
 }

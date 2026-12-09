@@ -2,10 +2,13 @@
 {
   "id": 1110,
   "title": "S1644: when the fast-forward pull before a slice filing cannot run or fails, what does ork do?",
-  "status": "open",
+  "status": "decided",
   "key": "filing.pull-before-file",
   "asked_by": "Claude (spec-ahead)",
+  "decided_by": "Jon Robbins",
+  "via": "interactive question in the ork wave session, 2026-12-09",
   "created": "2026-12-09",
+  "decided_at": "2026-12-09",
   "context": "Owner decision 2026-12-09 (S1644 notes): ork pulls (fast-forward only) in the project's main checkout before it files a slice; renumbering is left to a later slicer renumber. ork files slices in five places, all in the main checkout (proj.Path): tool feedback (internal/engine/toolfeedback.go, FileToolFeedback and FileDecidedToolFeedback), later findings (internal/engine/later.go, FileLater, also run by the daemon wake step), new slices (internal/engine/newslice.go, FileNewSlice) and carve slivers (internal/engine/carve.go, FileSliver). The pull can fail or not apply: the checkout has no upstream or is not on its base branch, main has diverged from origin (local commits not pushed), a dirty file would be overwritten, or the network is down. The S1644 Why lists this as an owner call.",
   "options": [
     {
@@ -25,6 +28,8 @@
     "label": "file-anyway",
     "reasoning": "A lost filing costs more than a rare ID clash, which the next push still catches; the skip and warning keep offline and diverged checkouts working."
   },
+  "decision": "file-anyway",
+  "rationale": "Jon chose 'File anyway (Recommended)' for S1644 on 2026-12-09.",
   "refs": [
     "S1644"
   ],
@@ -32,6 +37,10 @@
     {
       "date": "2026-12-09",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-09",
+      "event": "decide"
     }
   ]
 }
