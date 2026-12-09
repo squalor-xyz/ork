@@ -1,0 +1,39 @@
+{
+  "id": "S1664",
+  "title": "flag a spec Check line that runs `go test -run TestRenderCLIViews` with no -renders flag, since that test returns at once and proves nothing; name the TestRenderReportFixtures subtest instead",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The architect reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-190423-f3d7563f, project ork, item S1620:\n\nflag a spec Check line that runs `go test -run TestRenderCLIViews` with no -renders flag, since that test returns at once and proves nothing; name the TestRenderReportFixtures subtest instead\n\nEvidence: internal/cli/render_test.go:1347-1350 returns when *renders is empty; the S1620 Check lists `go test -count=1 -run TestRenderCLIViews ./internal/cli` and it ran in 0.002s with no subtests"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
