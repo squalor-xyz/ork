@@ -1,0 +1,39 @@
+{
+  "id": "S1648",
+  "title": "in \"Proposed text cites a decided record\", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-123423-12728a46, project ork, item S1544:\n\nin \"Proposed text cites a decided record\", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec\n\nEvidence: S1544 step 5 says \"(*proposed*, S1544; adj 1084, adj 1087)\" while the brief flags that line as citing decided records"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

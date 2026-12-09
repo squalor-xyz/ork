@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1648,
+  "next_id": 1649,
   "preamble": "",
   "passes": [
     {
@@ -74549,6 +74549,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1648",
+      "title": "in \"Proposed text cites a decided record\", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec",
+      "short_title": "in \"Proposed text cites a decided record\", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1544",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1c6723d6",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
