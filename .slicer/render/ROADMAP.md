@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1678 items · — 393 · done 907 · retired 378
+1678 items · — 392 · done 908 · retired 378
 
 ## v1.4
 
@@ -638,7 +638,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 584 | [S1642](slices/S1642.md) | Check rows: run folder and validation folder disagree for projects in a repo subfolder; backticked prose runs as a command | M | 2 |  |  | — |
 | 585 | [S1644](slices/S1644.md) | Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself | M | 2 |  |  | — |
 | 586 | [S1645](slices/S1645.md) | Daemon rebuild is required only when a landing changes code the daemon runs |  | 2 |  | Done by S721 (adj 761), which skips the rebuild for inert-only landings. Jon, 2026-12-09: retire as done. Reopen with a landing that rebuilt for inert files. | retired |
-| 587 | [S1646](slices/S1646.md) | ork auto pass: run one autopilot pass now, for the projects on auto or a named one | M | 2 |  |  | — |
+| 587 | [S1646](slices/S1646.md) | ork auto pass: run one autopilot pass now, for the projects on auto or a named one | M | 2 |  |  | done |
 | 588 | [S1647](slices/S1647.md) | Landing: install slicer merge drivers and render inside the merge step to cut tracking-commit churn | M | 2 |  |  | — |
 | 589 | [S1648](slices/S1648.md) | in "Proposed text cites a decided record", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec |  | - |  | discovered from S1544 | — |
 | 590 | [S1649](slices/S1649.md) | give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown | S | - |  |  | done |

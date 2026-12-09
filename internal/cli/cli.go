@@ -250,6 +250,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               settings say) for each project on it and saves
                               the handoff
   ork auto status [--json]    show each project's switch and its last pass
+  ork auto pass [PROJECT] [--json]
+                              run one autopilot pass now, for every project on
+                              it or for PROJECT even when off, then show the
+                              status (proposed, S1646; adj 1111)
   ork dashboard [--all | --project NAME] [--html [--out DIR]]
                               [--addr HOST:PORT] [--since DATE] [--release KEY]
                               [--static]

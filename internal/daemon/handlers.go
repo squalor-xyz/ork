@@ -374,6 +374,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 		return d.autoSet(p)
 	case MethodAutoStatus:
 		return d.autoStatus()
+	case MethodAutoPass:
+		var p AutoPassParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.autoPassNow(ctx, p)
 	}
 	return nil, &ipc.Error{Code: CodeUnknownMethod, Message: "unknown method " + method}
 }

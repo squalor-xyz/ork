@@ -12,18 +12,19 @@ import (
 	"github.com/squalor-xyz/ork/internal/daemon"
 )
 
-// auto is `ork auto on|off PROJECT` and `ork auto status [--json]` (S1594,
-// *proposed*; adj 1069, adj 1070): the autopilot allowlist and what the
-// daemon's last pass did for each project.
+// auto is `ork auto on|off PROJECT`, `ork auto status [--json]` and `ork auto
+// pass [PROJECT] [--json]` (S1594, S1646, *proposed*; adj 1069, adj 1070, adj
+// 1111): the autopilot allowlist, what the daemon's last pass did for each
+// project, and a pass run now.
 func (a *App) auto(ctx context.Context, o *output, args []string) int {
 	flags := flag.NewFlagSet("auto", flag.ContinueOnError)
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
 	pos, err := parse(flags, args)
 	if err != nil {
-		// "status" has a usage block of its own; on and off share the first.
+		// "status" and "pass" have a usage block of their own; on and off share the first.
 		words := "auto"
-		if len(args) > 0 && args[0] == "status" {
-			words = "auto status"
+		if len(args) > 0 && (args[0] == "status" || args[0] == "pass") {
+			words = "auto " + args[0]
 		}
 		return o.usage("%s: %v", words, err)
 	}
@@ -50,6 +51,25 @@ func (a *App) auto(ctx context.Context, o *output, args []string) int {
 		}
 		var res daemon.AutoStatusResult
 		if code := a.call(ctx, o, daemon.MethodAutoStatus, nil, &res); code != ExitOK {
+			return code
+		}
+		if o.json {
+			return o.printJSON(res)
+		}
+		printAutoStatus(o, res)
+		return ExitOK
+	case "pass":
+		// ork auto pass [PROJECT] (S1646, *proposed*; adj 1111): one pass now, for
+		// the projects on the autopilot or for PROJECT even when its switch is off.
+		if len(rest) > 1 {
+			return o.usage("auto pass takes at most one PROJECT")
+		}
+		var params daemon.AutoPassParams
+		if len(rest) == 1 {
+			params.Project = rest[0]
+		}
+		var res daemon.AutoStatusResult
+		if code := a.call(ctx, o, daemon.MethodAutoPass, params, &res); code != ExitOK {
 			return code
 		}
 		if o.json {

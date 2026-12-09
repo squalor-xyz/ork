@@ -134,6 +134,13 @@ func renderViews() []renderView {
 				`{"name":"ork","on":true,"last_pass":"2026-11-25T11:50:00Z","tracking":"committed","push":"ok","started":["S1"],"skipped":[{"item":"S2","reason":"adj 12"}],"retried":["ork-1"],"drafted":["S7"]},` +
 				`{"name":"slicer","on":false}],"publish":{"built_at":"2026-11-25T11:50:00Z","pages":2}}`}, nil), "auto", "status")
 		}},
+		// ork auto pass (S1646): the status after a pass for a project that is off
+		// and started S1, and one that is on with no pass.
+		{name: "auto-pass", text: func(t *testing.T) string {
+			return renderOK(t, fakeReplyApp(map[string]string{daemon.MethodAutoPass: `{"every_minutes":10,"projects":[` +
+				`{"name":"ork","on":false,"last_pass":"2026-11-25T12:00:00Z","tracking":"committed","push":"ok","started":["S1"]},` +
+				`{"name":"slicer","on":true}]}`}, nil), "auto", "pass", "ork")
+		}},
 		// ork handoff resume on a saved snapshot, and ork handoff note (S1620).
 		{name: "handoff-resume", text: renderHandoffResume},
 		{name: "handoff-note", text: renderHandoffNote},
@@ -832,6 +839,13 @@ func TestRenderReportFixtures(t *testing.T) {
 			t.Errorf("auto-status = %q, want %q", text, want)
 		}
 	})
+	t.Run("auto-pass", func(t *testing.T) {
+		text := renderViewText(t, "auto-pass")
+		const want = "ork off last pass 12:00 UTC (tracking committed, push ok) started S1\nslicer on no pass yet\npass every 10 minutes\n"
+		if text != want {
+			t.Errorf("auto-pass = %q, want %q", text, want)
+		}
+	})
 	t.Run("handoff-resume", func(t *testing.T) {
 		text := renderViewText(t, "handoff-resume")
 		requireRender(t, "handoff-resume", text, false, "- #3 2026-12-09 05:30 UTC note number 3\n- 2 more: ork handoff note list --project ork\n",
@@ -1423,7 +1437,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
