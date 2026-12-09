@@ -14961,3 +14961,21 @@
 {"when": "2026-12-09T03:06:16Z", "item": "S1618", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
 {"when": "2026-12-09T03:08:06Z", "item": "S1622", "action": "add", "from": "", "to": "open", "note": "give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt"}
 {"when": "2026-12-09T03:08:06Z", "item": "S1622", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T03:32:25Z", "item": "S1623", "action": "add", "from": "", "to": "open", "note": "Show the auto switch in ork projects show"}
+{"when": "2026-12-09T03:32:26Z", "item": "S1623", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T03:32:26Z", "item": "S1623", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-09T03:32:27Z", "item": "S1624", "action": "add", "from": "", "to": "open", "note": "Make ork auto status easier to read when a pass failed or the autopilot is off"}
+{"when": "2026-12-09T03:32:27Z", "item": "S1624", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T03:32:28Z", "item": "S1624", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-09T03:32:28Z", "item": "S1625", "action": "add", "from": "", "to": "open", "note": "Update slicer non-goals C05 and C16 for the autopilot allowlist"}
+{"when": "2026-12-09T03:32:29Z", "item": "S1625", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T03:32:29Z", "item": "S1625", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-09T03:58:59Z", "item": "S1626", "action": "add", "from": "", "to": "open", "note": "allow reads of a reference repository that the slice tells the implementer to check against"}
+{"when": "2026-12-09T03:59:00Z", "item": "S1626", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T03:59:01Z", "item": "S1627", "action": "add", "from": "", "to": "open", "note": "add go build to the allowed command forms"}
+{"when": "2026-12-09T03:59:01Z", "item": "S1627", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:01:02Z", "item": "S1226", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T04:01:59Z", "item": "S1628", "action": "add", "from": "", "to": "open", "note": "list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes"}
+{"when": "2026-12-09T04:02:00Z", "item": "S1628", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:08:35Z", "item": "S1629", "action": "add", "from": "", "to": "open", "note": "do not read dotted code identifiers in backticks as adj keys, and skip the cited-decision lookup when the project has no decision log"}
+{"when": "2026-12-09T04:08:36Z", "item": "S1629", "action": "promote", "from": "", "to": "", "note": ""}
