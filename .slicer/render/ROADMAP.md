@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1650 items · — 377 · done 895 · retired 378
+1650 items · — 376 · done 896 · retired 378
 
 ## v1.4
 
@@ -618,7 +618,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 564 | [S1618](slices/S1618.md) | autopilot recovery: each auto pass retries runs stopped by an infra error once and resumes runs paused on a usage stop after the vendor mark ends (adj 1070) | M | 2 |  | discovered from S1594 | — |
 | 565 | [S1619](slices/S1619.md) | autopilot spec-ahead and dashboard: each auto pass drafts specs when fewer than 8 slices are ready and rebuilds the dashboard publish pages, both inside the daemon (adj 1083) | L | 2 |  | discovered from S1594 | — |
 | 566 | [S1620](slices/S1620.md) | ork handoff: structured session notes (ork handoff note add\|list\|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork | L | - |  |  | — |
-| 567 | [S1621](slices/S1621.md) | when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go | S | - |  | discovered from S1594 | — |
+| 567 | [S1621](slices/S1621.md) | when a slice's Implement adds a CLI render fixture, flag Files that lack internal/engine/clifixtures.go, as is already done for new daemon Method constants and citekeys.go | S | - |  | discovered from S1594 | done |
 | 568 | [S1622](slices/S1622.md) | give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1594 | retired |
 | 569 | [S1623](slices/S1623.md) | Show the auto switch in ork projects show | S | 1 |  | discovered from S1594 | — |
 | 570 | [S1624](slices/S1624.md) | Make ork auto status easier to read when a pass failed or the autopilot is off |  | 1 |  | discovered from S1594 | — |

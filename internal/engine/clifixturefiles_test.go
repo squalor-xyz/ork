@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"context"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/squalor-xyz/ork/internal/clitest"
+)
+
+func cliFixtureWant(name string) string {
+	return "- `" + name + "` looks like a new CLI render fixture; `TestCLIRenderFixtureFilesCoverEveryFixture` needs it in `cliRenderFixtureFiles` in `internal/engine/clifixtures.go`, which Files does not list."
+}
+
+func TestCLIFixtureFindings(t *testing.T) {
+	const files = "- `internal/cli/render_test.go`"
+	const added = "8. internal/cli/render_test.go: add the `auto-status` fixture (renderAutoStatus)."
+	const table = "package engine\n\nvar cliRenderFixtureFiles = []CLIFixtureSource{{\"status\", []string{\"internal/cli/statusfmt.go\"}}}\n"
+	for _, tc := range []struct {
+		name, files, implement string
+		// table is the body of internal/engine/clifixtures.go; empty leaves
+		// the file out. dir makes the path a directory instead.
+		table string
+		dir   bool
+		want  []string
+	}{
+		{name: "new fixture", files: files, implement: added, table: table,
+			want: []string{cliFixtureWant("auto-status")}},
+		{name: "clifixtures listed", files: files + "\n- `internal/engine/clifixtures.go`", implement: added, table: table},
+		{name: "clifixtures listed with anchor", files: files + "\n- `internal/engine/clifixtures.go:36-81`", implement: added, table: table},
+		{name: "existing fixture", files: files, implement: "8. internal/cli/render_test.go: extend the `status` fixture.", table: table},
+		{name: "no render_test", files: files, implement: "8. Add the `auto-status` fixture.", table: table},
+		{name: "no word fixture", files: files, implement: "8. internal/cli/render_test.go: add `auto-status`.", table: table},
+		{name: "single word name", files: files, implement: "8. internal/cli/render_test.go: add the `dashboard` fixture.", table: table,
+			want: []string{cliFixtureWant("dashboard")}},
+		{name: "not a fixture name", files: files, implement: "8. internal/cli/render_test.go: add the `renderAutoStatus` fixture (`Auto-Status`, `a`, `x_y`).", table: table},
+		{name: "distinct names in order", files: files, implement: "8. internal/cli/render_test.go: add the `b-two` and `a-one` fixture.\n9. internal/cli/render_test.go: the `b-two` fixture prints it.", table: table,
+			want: []string{cliFixtureWant("b-two"), cliFixtureWant("a-one")}},
+		{name: "named outside Implement", files: files + " (`auto-status` fixture)", implement: "2. Change the brief.", table: table},
+		{name: "no clifixtures file"},
+		{name: "clifixtures is a directory", files: files, implement: added, dir: true},
+		{name: "table cannot be read", files: files, implement: added, table: "package engine\n\nvar other = 1\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			switch {
+			case tc.dir:
+				writeWireMethodFile(t, root, "internal/engine/clifixtures.go/x", "x")
+			case tc.table != "":
+				writeWireMethodFile(t, root, "internal/engine/clifixtures.go", tc.table)
+			}
+			raw := sectionsSliceJSON(t, "S1", [2]string{"Files", tc.files}, [2]string{"Implement", tc.implement})
+			if got := cliFixtureFindings(root, raw); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("got %q; want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCLIFixtureSection(t *testing.T) {
+	for name, findings := range map[string]map[string][]string{"nil": nil, "empty lists": {"S1": nil}} {
+		t.Run(name, func(t *testing.T) {
+			if got := cliFixtureSection(findings); got != nil {
+				t.Fatalf("empty findings: %+v", got)
+			}
+		})
+	}
+	got := cliFixtureSection(map[string][]string{"S2": {"- z"}, "S1": {"- x", "- y"}, "S0": nil})
+	want := &BriefSection{
+		Title: "New CLI render fixtures",
+		Body:  "- S1: x\n- S1: y\n- S2: z\n\nFor each line above, write a Finding: line after the slice's Ready: add `internal/engine/clifixtures.go` to Files and an Implement step that adds the fixture and the files that print it. This list is advisory.",
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v; want %+v", got, want)
+	}
+}
+
+func TestSpecCheckBriefListsNewCLIFixtures(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc"},
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
+				{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
+				{Tool: "slicer", Args: []string{"log"}, Prefix: true, Stdout: `[]`},
+				{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: sectionsSliceJSON(t, "S10",
+					[2]string{"Files", "- `internal/cli/render_test.go`"},
+					[2]string{"Implement", "8. internal/cli/render_test.go: add the `auto-status` fixture."})},
+				{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: specSliceJSON("S11", "eleven")},
+			}
+		}
+	})
+	writeWireMethodFile(t, h.P, "internal/engine/clifixtures.go", "package engine\n\nvar cliRenderFixtureFiles = []CLIFixtureSource{{\"status\", []string{\"internal/cli/statusfmt.go\"}}}\n")
+	var brief string
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		brief = req.Brief
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	const heading = "\n## New CLI render fixtures\n"
+	if n := strings.Count(brief, heading); n != 1 {
+		t.Fatalf("got %d CLI fixture sections, want 1:\n%s", n, brief)
+	}
+	_, body, _ := strings.Cut(brief, heading)
+	body, _, _ = strings.Cut(body, "\n## ")
+	if !strings.Contains(body, "- S10: `auto-status` looks like a new CLI render fixture;") {
+		t.Fatalf("missing CLI fixture finding: %s", body)
+	}
+	if strings.Contains(body, "S11") {
+		t.Fatalf("S11 has a finding: %s", body)
+	}
+}
