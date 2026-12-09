@@ -636,14 +636,14 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 582 | [S1640](slices/S1640.md) | Landing: resolve a modify/delete conflict on the slice's own JSON (.slicer/slices/ID.json) instead of pausing | M | 2 |  |  | done |
 | 583 | [S1641](slices/S1641.md) | Checks: exit 127 / executable-not-found pauses as a missing tool instead of burning a red round; show the daemon PATH | L | 2 |  |  | — |
 | 584 | [S1642](slices/S1642.md) | Check rows: run folder and validation folder disagree for projects in a repo subfolder; backticked prose runs as a command | M | 2 |  |  | — |
-| 585 | [S1644](slices/S1644.md) | Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself | `[needs-owner]` | 2 |  |  | — |
+| 585 | [S1644](slices/S1644.md) | Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself | M | 2 |  |  | — |
 | 586 | [S1645](slices/S1645.md) | Daemon rebuild is required only when a landing changes code the daemon runs |  | 2 |  | Done by S721 (adj 761), which skips the rebuild for inert-only landings. Jon, 2026-12-09: retire as done. Reopen with a landing that rebuilt for inert files. | retired |
-| 587 | [S1646](slices/S1646.md) | ork tick: one command lands passing runs, pushes main and prints the tick report | `[needs-owner]` | 2 |  |  | — |
+| 587 | [S1646](slices/S1646.md) | ork auto pass: run one autopilot pass now, for the projects on auto or a named one | M | 2 |  |  | — |
 | 588 | [S1647](slices/S1647.md) | Landing: install slicer merge drivers and render inside the merge step to cut tracking-commit churn | M | 2 |  |  | — |
 | 589 | [S1648](slices/S1648.md) | in "Proposed text cites a decided record", say when the slice's own Implement step dictates the proposed wording, so the reviewer need not weigh brief against spec |  | - |  | discovered from S1544 | — |
 | 590 | [S1649](slices/S1649.md) | give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown | S | - |  |  | — |
 | 591 | [S1650](slices/S1650.md) | the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built |  | - |  | discovered from S1576 | — |
-| 592 | [S1651](slices/S1651.md) | when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found | `[needs-owner]` | - |  | discovered from S1638 | — |
+| 592 | [S1651](slices/S1651.md) | when a slice reverses an earlier decision, list the docs lines that cite the superseded slice or decision (S777, adj 797, adj 798) so stale sentences outside the named rows are found | M | - |  | discovered from S1638 | — |
 | 593 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card |  | - |  | discovered from S1617 | — |
 | 594 | [S1653](slices/S1653.md) | Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices. |  | 1 |  | discovered from S1617 | — |
 | 595 | [S1654](slices/S1654.md) | Cover the refill's per-item failure paths |  | 1 |  | discovered from S1617 | — |

@@ -74787,10 +74787,8 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [
-          "needs-owner"
-        ],
+        "size": "M",
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -74837,8 +74835,8 @@
     },
     {
       "id": "S1646",
-      "title": "ork tick: one command lands passing runs, pushes main and prints the tick report",
-      "short_title": "ork tick: one command lands passing runs, pushes main and prints the tick report",
+      "title": "ork auto pass: run one autopilot pass now, for the projects on auto or a named one",
+      "short_title": "ork auto pass: run one autopilot pass now, for the projects on auto or a named one",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
@@ -74874,10 +74872,8 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [
-          "needs-owner"
-        ],
+        "size": "M",
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -75061,10 +75057,8 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [
-          "needs-owner"
-        ],
+        "size": "M",
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
