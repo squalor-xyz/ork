@@ -15219,3 +15219,5 @@
 {"when": "2026-12-09T18:44:40Z", "item": "S1660", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
 {"when": "2026-12-09T18:56:01Z", "item": "S1661", "action": "add", "from": "", "to": "open", "note": "flag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state"}
 {"when": "2026-12-09T18:56:02Z", "item": "S1661", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T19:26:22Z", "item": "S1662", "action": "add", "from": "", "to": "open", "note": "let a role read its own earlier report path, so a re-run can edit it instead of rebuilding it"}
+{"when": "2026-12-09T19:26:23Z", "item": "S1662", "action": "promote", "from": "", "to": "", "note": ""}
