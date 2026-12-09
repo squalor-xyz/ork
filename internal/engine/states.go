@@ -570,7 +570,7 @@ func (e *Engine) checks(ctx context.Context) error {
 	case batchedLast(rec) && gateFailedSinceReview(rec):
 		next = runrec.StateReview // the fix is reviewed and gated again (adj 1065)
 	case e.oneFindingSinceReview(rec):
-		next = runrec.StateReview // the review brings back the other findings (adj 1090)
+		next = runrec.StateReview // the review brings back the other findings (adj 1098)
 	}
 	return e.run.Update(func(r *runrec.Record) { r.State = next })
 }
@@ -1136,7 +1136,7 @@ func (e *Engine) review(ctx context.Context) error {
 		return e.run.Update(func(rr *runrec.Record) { rr.State = e.beforeGate(rec) })
 	case total > 1 && oneFindingVendor(vendor):
 		// The first tagged finding goes ahead of untagged prose, such as an
-		// intro line (adj 1091).
+		// intro line (adj 1099).
 		from, item := firstFixItem(rev, ui)
 		head, file := "Reviewer report", revFile
 		if from == ui {
@@ -1181,7 +1181,7 @@ func oneFindingVendor(vendor string) bool {
 }
 
 // oneFindingSinceReview reports a fix round that took one finding of several
-// and that no reviewer has finished a round after (S1226; adj 1090). The newest
+// and that no reviewer has finished a round after (S1226; adj 1098). The newest
 // finished review's findings file ends with ork's note when it was split, so a
 // red check round in between, or a restart, does not lose it.
 func (e *Engine) oneFindingSinceReview(rec runrec.Record) bool {

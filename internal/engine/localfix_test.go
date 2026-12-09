@@ -141,7 +141,7 @@ func localUIFixBrief(t *testing.T, reviewer, ui string) string {
 
 func TestLocalImplementerUIAndReviewerFindingsTakeOne(t *testing.T) {
 	t.Run("the reviewer first", func(t *testing.T) {
-		// Both reports tag their findings, so the reviewer's goes first (adj 1091).
+		// Both reports tag their findings, so the reviewer's goes first (adj 1099).
 		brief := localUIFixBrief(t, "- [fix] a.go:1 first finding.\n- [fix] b.go:2 second finding.", "- [fix] model.go:10 the hint clips")
 		want := "### Reviewer report (reviewer-1)\n\n- [fix] a.go:1 first finding.\n\n" + oneOfThree
 		if !strings.Contains(brief, want) {
@@ -163,7 +163,7 @@ func TestLocalImplementerUIAndReviewerFindingsTakeOne(t *testing.T) {
 }
 
 // The one finding is the first [fix] tagged one, not an untagged intro line
-// ahead of it (S1226; adj 1091).
+// ahead of it (S1226; adj 1099).
 func TestLocalImplementerFixRoundPrefersATaggedFinding(t *testing.T) {
 	t.Run("an intro line before tagged items", func(t *testing.T) {
 		_, brief := fixRoundBrief(t, "claude-local", "Most severe first.\n\n- [fix] a.go:1 one\n- [fix] a.go:2 two")

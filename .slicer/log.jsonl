@@ -15041,3 +15041,8 @@
 {"when": "2026-12-09T04:56:20Z", "item": "S1632", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T05:10:40Z", "item": "S1633", "action": "add", "from": "", "to": "open", "note": "ork api sym should accept --match like outline and refs, or the brief should not imply it"}
 {"when": "2026-12-09T05:10:41Z", "item": "S1633", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:29:17Z", "item": "S1634", "action": "add", "from": "", "to": "open", "note": "Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961)"}
+{"when": "2026-12-09T12:29:17Z", "item": "S1634", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:29:17Z", "item": "S1634", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T12:29:18Z", "item": "S1631", "action": "purge", "from": "open", "to": "", "note": "S1631 is not the most recent id"}
+{"when": "2026-12-09T12:29:25Z", "item": "S1634", "action": "edit", "from": "", "to": "", "note": "Why"}

@@ -628,9 +628,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 574 | [S1628](slices/S1628.md) | list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes |  | - |  | discovered from S1533 | — |
 | 575 | [S1629](slices/S1629.md) | ork api spec: skip the cited-decision lookup when the project has no decision log | S | - |  |  | — |
 | 576 | [S1630](slices/S1630.md) | Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself |  | - |  |  | — |
-| 577 | [S1631](slices/S1631.md) | Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961) | M | 2 |  |  | — |
-| 578 | [S1632](slices/S1632.md) | allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens |  | - |  |  | — |
-| 579 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it |  | - |  | discovered from S1533 | — |
+| 577 | [S1632](slices/S1632.md) | allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens |  | - |  |  | — |
+| 578 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it |  | - |  | discovered from S1533 | — |
+| 579 | [S1634](slices/S1634.md) | Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961) | M | 2 |  |  | — |
 
 ---
 

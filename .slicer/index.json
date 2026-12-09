@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1634,
+  "next_id": 1635,
   "preamble": "",
   "passes": [
     {
@@ -59844,7 +59844,7 @@
         {
           "id": "ac520b53-0351-4a96-92ca-da1c3774d0c3",
           "kind": "",
-          "text": "**2026-12-09** — S1226 fix round 1 applied: a claude-local or codex-local fix round takes the first tagged fix finding before untagged prose (adj 1091); engine suite 6832 passed, 0 failed, vet, gofmt, docscheck and slicer check clean.",
+          "text": "**2026-12-09** — S1226 fix round 1 applied: a claude-local or codex-local fix round takes the first tagged fix finding before untagged prose (adj 1099); engine suite 6832 passed, 0 failed, vet, gofmt, docscheck and slicer check clean.",
           "created_at": "2026-12-09T05:09:26Z",
           "attempt": 1,
           "by": "Jon Robbins",
@@ -73967,34 +73967,6 @@
       }
     },
     {
-      "id": "S1631",
-      "title": "Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961)",
-      "short_title": "Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961)",
-      "status": "open",
-      "has_slice": true,
-      "depends_on": [],
-      "note_records": [],
-      "claim": null,
-      "fields": {
-        "size": "M",
-        "flags": [],
-        "trees": [],
-        "trees_literal": false,
-        "findings": "",
-        "discovered_from": "",
-        "parent": "",
-        "cites": [],
-        "key": "",
-        "pass": "v1.4",
-        "group": "",
-        "reason": "",
-        "importance": 3,
-        "urgency": 3,
-        "effort": 2,
-        "attempts": 0
-      }
-    },
-    {
       "id": "S1632",
       "title": "allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens",
       "short_title": "allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens",
@@ -74047,6 +74019,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1634",
+      "title": "Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961)",
+      "short_title": "Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
         "attempts": 0
       }
     }

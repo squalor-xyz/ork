@@ -1295,11 +1295,11 @@ slice.
     fix round as its fix findings, without the others; an untagged one goes
     whole. A `claude-local` or `codex-local` implementer's fix round takes
     the first tagged fix finding only (untagged prose only when none is
-    tagged, adj 1091), the reviewer's before the UI pass's, when
+    tagged, adj 1099), the reviewer's before the UI pass's, when
     there are more than one (S1226; adj 1085, adj 1088;
     `internal/engine/states.go`, `oneFindingVendor`; `internal/engine/kinds.go`, `firstFixItem`). Green checks after such
     a round go back to review, not to the architect or the gate, and that
-    review brings back the rest (adj 1090; `internal/engine/states.go`,
+    review brings back the rest (adj 1098; `internal/engine/states.go`,
     `oneFindingSinceReview`).
   - *owner*: the finding is an owner question in the shape of S111: a title,
     `Options:` with 2 to 4 numbered labels, `Recommend: N - reason` (the dash

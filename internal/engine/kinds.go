@@ -37,13 +37,13 @@ type Triaged struct {
 	Fix       string   // the fix findings, empty when there are none
 	FixCount  int      // individual tagged findings and untagged list items or paragraphs (adj 855)
 	FixItems  []string // one entry per finding FixCount counts, in report order (S1226; adj 1085)
-	FixTagged []bool   // parallel to FixItems: the item is a [fix] tagged finding (S1226; adj 1091)
+	FixTagged []bool   // parallel to FixItems: the item is a [fix] tagged finding (S1226; adj 1099)
 	Owner     []Finding
 	Later     []Finding
 	Tagged    bool // the report carries at least one kind tag
 }
 
-// addFixItems appends fix items with the same tagged mark (S1226; adj 1091).
+// addFixItems appends fix items with the same tagged mark (S1226; adj 1099).
 func (t *Triaged) addFixItems(items []string, tagged bool) {
 	for _, it := range items {
 		t.FixItems = append(t.FixItems, it)
@@ -53,7 +53,7 @@ func (t *Triaged) addFixItems(items []string, tagged bool) {
 
 // firstFixItem is the one fix finding a one-finding fix round takes: the first
 // [fix] tagged item, reviewer items before UI ones, else the first item of
-// either (S1226; adj 1085, adj 1091). It returns the report the item is from,
+// either (S1226; adj 1085, adj 1099). It returns the report the item is from,
 // or nil when neither has one.
 func firstFixItem(a, b *Triaged) (from *Triaged, text string) {
 	for _, t := range []*Triaged{a, b} {
