@@ -15323,3 +15323,11 @@
 {"when": "2026-12-09T21:39:45Z", "item": "S1675", "action": "add", "from": "", "to": "open", "note": "The `check_tools` row can show problems that are not missing tools"}
 {"when": "2026-12-09T21:39:45Z", "item": "S1675", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T21:39:46Z", "item": "S1675", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:45:38Z", "item": "S1676", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark a \"Base bodies, this slice's API kept\" line as unable to show red when the only test calls just new functions"}
+{"when": "2026-12-09T21:45:38Z", "item": "S1676", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:46:12Z", "item": "S1677", "action": "add", "from": "", "to": "open", "note": "Print the `projects show` daemon block only when the daemon reports a PATH"}
+{"when": "2026-12-09T21:46:13Z", "item": "S1677", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:46:13Z", "item": "S1677", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:46:13Z", "item": "S1678", "action": "add", "from": "", "to": "open", "note": "A Check row that expects any nonzero exit pauses on exit 127"}
+{"when": "2026-12-09T21:46:14Z", "item": "S1678", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:46:14Z", "item": "S1678", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

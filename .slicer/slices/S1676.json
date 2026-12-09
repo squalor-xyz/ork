@@ -1,0 +1,39 @@
+{
+  "id": "S1676",
+  "title": "in Base overlays, mark a \"Base bodies, this slice's API kept\" line as unable to show red when the only test calls just new functions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-211510-23d36275, project ork, item S1641:\n\nin Base overlays, mark a \"Base bodies, this slice's API kept\" line as unable to show red when the only test calls just new functions\n\nEvidence: overlay-5-api passes TestStartExeUsesTheSavedPath because startEnv and startPath keep their branch bodies, so the line cannot reach the reverted StartExe wiring"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
