@@ -15074,3 +15074,6 @@
 {"when": "2026-12-09T12:40:42Z", "item": "S1638", "action": "add", "from": "", "to": "open", "note": "Daemon rebuild goes to the top of the queue: when a restart is needed, start nothing new, let running slots flush, restart, then resume the queue"}
 {"when": "2026-12-09T12:40:42Z", "item": "S1638", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T12:40:42Z", "item": "S1638", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T12:43:45Z", "item": "S1639", "action": "add", "from": "", "to": "open", "note": "mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay"}
+{"when": "2026-12-09T12:43:45Z", "item": "S1639", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:43:46Z", "item": "S1639", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1636", "by": "Jon Robbins"}
