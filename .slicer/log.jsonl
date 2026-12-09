@@ -15090,3 +15090,6 @@
 {"when": "2026-12-09T12:50:11Z", "item": "S1641", "action": "set", "from": "", "to": "", "note": "effort -→2"}
 {"when": "2026-12-09T12:50:11Z", "item": "S1642", "action": "set", "from": "", "to": "", "note": "effort -→2"}
 {"when": "2026-12-09T12:52:32Z", "item": "S1643", "action": "add", "from": "", "to": "open", "note": "leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix"}
+{"when": "2026-12-09T12:57:26Z", "item": "S1644", "action": "add", "from": "", "to": "open", "note": "Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself"}
+{"when": "2026-12-09T12:57:26Z", "item": "S1644", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T12:57:26Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Why"}
