@@ -131,7 +131,8 @@ func ValidateToolFeedback(f ToolFeedback) error {
 // item's id (empty when nothing was filed), whether the key already named it
 // (S723, *proposed*), the adj record id of the question asked about it (0 when
 // none was), the open items with a similar title, the done items with a
-// similar title (S765, *proposed*) and the failure, if any.
+// similar title (S765, *proposed*), the failure, if any, and the warning of the
+// pull before filing (S1644, adj 1110), set on the entry that triggered it.
 type ToolFeedbackResult struct {
 	Key      string
 	Filed    string
@@ -140,6 +141,7 @@ type ToolFeedbackResult struct {
 	Near     []string
 	Covered  []string // done items with a similar title (S765, *proposed*)
 	Err      error
+	Warning  string // the pull-before-filing warning, "" when none (S1644)
 }
 
 // ToolFeedbackAskKind is the kind that ork asks about in the target's adj
@@ -402,6 +404,7 @@ func FileDecidedToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir s
 	if len(rec.Refs) > 0 {
 		from = rec.Refs[0]
 	}
+	PullBeforeFiling(ctx, d, p.Path) // S1644, adj 1110: the filing goes on whatever it returns
 	added, err := d.Slicer.Add(ctx, w, p.Path, title, from, key)
 	if err != nil {
 		return "", fmt.Errorf("slicer add in %s: %w", p.Name, err)
@@ -457,6 +460,7 @@ func toolFeedbackWhy(t FeedbackTarget, f ToolFeedback, own registry.Project, ite
 // (S389, *proposed*), whose item is its one item or empty.
 func FileToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, own registry.Project, item string, src ToolFeedbackSource, entries []ToolFeedback) []ToolFeedbackResult {
 	out := make([]ToolFeedbackResult, len(entries))
+	pulled := map[string]bool{} // target paths already pulled in this call (S1644)
 	for i, f := range entries {
 		key := f.Key
 		if key == "" {
@@ -471,6 +475,12 @@ func FileToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, 
 			continue
 		}
 		t := ToolFeedbackTarget(own, item, d.Project, f)
+		if !pulled[t.Project.Path] {
+			// Once per target project (S1644, adj 1110); the filing goes on
+			// whatever the pull returns.
+			pulled[t.Project.Path] = true
+			out[i].Warning = PullBeforeFiling(ctx, d, t.Project.Path)
+		}
 		added, err := d.Slicer.Add(ctx, w, t.Project.Path, t.Title, t.DiscoveredFrom, key)
 		if err != nil {
 			out[i].Err = fmt.Errorf("slicer add in %s: %w", t.Project.Name, err)
@@ -534,6 +544,9 @@ func (e *Engine) fileToolFeedback(added []ToolFeedback) {
 	now := e.d.now()
 	e.run.Update(func(rr *runrec.Record) {
 		for _, res := range results {
+			if res.Warning != "" {
+				rr.FilingWarning = res.Warning // S1644: the last warning of the run
+			}
 			for i := range rr.ToolFeedback {
 				if rr.ToolFeedback[i].Key != res.Key {
 					continue

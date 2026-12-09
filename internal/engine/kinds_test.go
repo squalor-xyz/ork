@@ -565,6 +565,46 @@ func TestFileLaterRetriesAfterAFailedWhySection(t *testing.T) {
 	}
 }
 
+// The pull before a filing (S1644, adj 1110) runs first, and a pull that cannot
+// fast-forward does not stop the filing: the warning is kept on the run record.
+// The project's git is routed here (a diverged checkout); filingpull_test.go
+// runs the pull against real repositories.
+func TestFileLaterPullsFirstAndKeepsTheWarning(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"}, Stdout: "origin/main\n"},
+				{Tool: "git", Args: []string{"-C", P, "pull", "--ff-only"}, Exit: 128, Stderr: "fatal: Not possible to fast-forward, aborting.\n"},
+				{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S130","existing":false}`},
+				{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{"id":"S130"}`},
+			}
+		}
+	})
+	reviewerSays(h, review(laterFinding, "nothing", "nothing", "nothing"))
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	id, err := e.FileLater(context.Background(), 1)
+	if err != nil || id != "S130" {
+		t.Fatalf("FileLater = %q, %v; a failed pull must not stop the filing", id, err)
+	}
+	warning := e.Snapshot().FilingWarning
+	if !strings.HasPrefix(warning, "pull before filing: ") || !strings.Contains(warning, "fast-forward") || strings.Contains(warning, "\n") {
+		t.Errorf("FilingWarning = %q", warning)
+	}
+	var order []string
+	for _, c := range h.fake.Calls() {
+		switch {
+		case c.Tool == "git" && len(c.Args) > 2 && c.Args[2] == "pull":
+			order = append(order, "pull")
+		case c.Tool == "slicer" && len(c.Args) > 0 && c.Args[0] == "add":
+			order = append(order, "add")
+		}
+	}
+	if strings.Join(order, " ") != "pull add" {
+		t.Errorf("calls = %v, want the pull before the add", order)
+	}
+}
+
 // A blocker raised in the same round as another role's pause is asked once
 // that pause is answered: the queued blocker is shown before roles rerun.
 func TestBlockerBesideAnotherRolesPauseIsStillAsked(t *testing.T) {

@@ -72,6 +72,28 @@ func (l *Landings) AcquireWait(ctx context.Context, key string, onWait func()) (
 	}
 }
 
+// TryAcquire takes the project's landing slot only when it is free (S1644). It
+// never waits and never queues as a waiter; ok says the slot is now held, and
+// release frees it.
+func (l *Landings) TryAcquire(key string) (release func(), ok bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.slots == nil {
+		l.slots, l.wait = map[string]chan struct{}{}, map[string]int{}
+	}
+	slot := l.slots[key]
+	if slot == nil {
+		slot = make(chan struct{}, 1)
+		l.slots[key] = slot
+	}
+	select {
+	case slot <- struct{}{}:
+		return func() { <-slot }, true
+	default:
+		return nil, false
+	}
+}
+
 // waiters is how many landings of the project wait for the slot (for tests).
 func (l *Landings) waiters(key string) int {
 	l.mu.Lock()
