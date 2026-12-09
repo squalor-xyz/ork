@@ -1,0 +1,39 @@
+{
+  "id": "S1682",
+  "title": "Idle exit can cancel a manual pass for a project that is off",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 1 of ork run ork-20261209-221711-e62858aa for S1646 (discovered from S1646):\n\nIdle exit can cancel a manual pass for a project that is off\n- The idle timer counts a run, a wave or a project with auto on as busy (`daemon.go:220`), but not a pass in progress.\n- So `ork auto pass b`, with no project on and the client gone, can be cancelled if the pass runs longer than the idle timeout.\n- Fix: count a pass in progress as busy.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

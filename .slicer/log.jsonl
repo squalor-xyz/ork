@@ -15343,3 +15343,9 @@
 {"when": "2026-12-09T22:34:41Z", "item": "S1680", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T22:38:47Z", "item": "S1681", "action": "add", "from": "", "to": "open", "note": "the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production"}
 {"when": "2026-12-09T22:38:48Z", "item": "S1681", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T22:44:38Z", "item": "S1682", "action": "add", "from": "", "to": "open", "note": "Idle exit can cancel a manual pass for a project that is off"}
+{"when": "2026-12-09T22:44:39Z", "item": "S1682", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T22:44:39Z", "item": "S1682", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T22:44:39Z", "item": "S1683", "action": "add", "from": "", "to": "open", "note": "Test that leaving `ork auto pass` does not cancel the pass"}
+{"when": "2026-12-09T22:44:40Z", "item": "S1683", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T22:44:40Z", "item": "S1683", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
