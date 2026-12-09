@@ -10,18 +10,40 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
 
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/handoff"
+	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // MethodHandoffSave writes the session handoff snapshot (*proposed* wire,
 // S1585; adj 1061).
 const MethodHandoffSave = "handoff.save"
+
+// MethodHandoffNote adds, lists or finishes session notes (*proposed* wire,
+// S1620; adj 1080).
+const MethodHandoffNote = "handoff.note"
+
+// HandoffNoteParams is one note call. Op is "add", "list" or "done". add needs
+// Project and Text. list takes a Project, or lists every project's notes when
+// it is empty. done needs IDs.
+type HandoffNoteParams struct {
+	Op      string `json:"op"`
+	Project string `json:"project,omitempty"`
+	Text    string `json:"text,omitempty"`
+	IDs     []int  `json:"ids,omitempty"`
+}
+
+// HandoffNoteResult holds the notes the call touched, newest first: add the new
+// note, list the open ones, done the removed ones.
+type HandoffNoteResult struct {
+	Notes []handoff.Note `json:"notes"`
+}
 
 // Who asks for a save: the tick, with `ork handoff save`, or the daemon.
 const (
@@ -111,18 +133,32 @@ func (d *Daemon) buildHandoff(ctx context.Context, by string) (*handoff.Snapshot
 	for _, v := range status.VendorsOut {
 		snap.VendorsOut = append(snap.VendorsOut, handoff.VendorOut{Vendor: v.Vendor, Reason: v.Reason, Since: v.Since, Until: v.Until})
 	}
+	// The notes are read once; a failed read is an error of every project.
+	notes, notesErr := handoff.ReadNotes(filepath.Join(d.cfg.Paths.Dir, handoff.DirName))
 	selfHost := ""
 	for _, ps := range status.Projects {
 		if ps.SelfHost {
 			selfHost = ps.Path
 		}
-		snap.Projects = append(snap.Projects, d.handoffProject(ctx, ps))
+		snap.Projects = append(snap.Projects, d.handoffProject(ctx, ps, notes.Notes, notesErr))
 	}
 	return snap, selfHost, nil
 }
 
-func (d *Daemon) handoffProject(ctx context.Context, ps ProjectStatus) handoff.Project {
-	out := handoff.Project{Name: ps.Name, Path: ps.Path, BehindMain: ps.BehindMain}
+// projectNotes is the open notes of one project, newest first.
+func projectNotes(notes []handoff.Note, project string) []handoff.Note {
+	var out []handoff.Note
+	for _, n := range notes {
+		if project == "" || n.Project == project {
+			out = append(out, n)
+		}
+	}
+	slices.SortFunc(out, func(a, b handoff.Note) int { return b.ID - a.ID })
+	return out
+}
+
+func (d *Daemon) handoffProject(ctx context.Context, ps ProjectStatus, notes []handoff.Note, notesErr error) handoff.Project {
+	out := handoff.Project{Name: ps.Name, Path: ps.Path, BehindMain: ps.BehindMain, Notes: projectNotes(notes, ps.Name)}
 	for _, r := range ps.EngineRuns {
 		unlanded := r.State == runrec.StateCommitted && !r.Landed && !r.Dismissed
 		if runrec.IsFinal(r.State) && !unlanded {
@@ -156,8 +192,20 @@ func (d *Daemon) handoffProject(ctx context.Context, ps ProjectStatus) handoff.P
 	for _, a := range ps.Open {
 		out.OpenAsks = append(out.OpenAsks, handoff.Ask{ID: a.ID, Key: a.Key, Title: a.Title})
 	}
+	// A held item's ask is the first open record, in id order, that references it
+	// (adj 1081).
+	byID := slices.Clone(ps.Open)
+	slices.SortStableFunc(byID, func(a, b OpenRecord) int { return a.ID - b.ID })
 	for _, h := range ps.Held {
-		out.Held = append(out.Held, handoff.Held{ID: h.ID, Title: h.Title})
+		held := handoff.Held{ID: h.ID, Title: h.Title}
+		if i := slices.IndexFunc(byID, func(r OpenRecord) bool { return slices.Contains(r.Refs, h.ID) }); i >= 0 {
+			r := byID[i]
+			held.Ask = &handoff.HeldAsk{ID: r.ID, Key: r.Key, Title: r.Title, Recommendation: r.Recommendation}
+			for _, o := range r.Options {
+				held.Ask.Options = append(held.Ask.Options, handoff.AskOption{Label: o.Label, Summary: o.Summary})
+			}
+		}
+		out.Held = append(out.Held, held)
 	}
 	for _, q := range ps.SpecQuestions {
 		out.SpecQuestions = append(out.SpecQuestions, handoff.SpecQuestion{Item: q.Item, Keys: q.Keys})
@@ -168,6 +216,9 @@ func (d *Daemon) handoffProject(ctx context.Context, ps ProjectStatus) handoff.P
 		if e.Part == "items" || e.Part == "open" {
 			out.Errors = append(out.Errors, e.Part+": "+e.Message)
 		}
+	}
+	if notesErr != nil {
+		out.Errors = append(out.Errors, "notes: "+notesErr.Error())
 	}
 	// A group of runs whose project is gone has no checkout to read.
 	if ps.Path == "" {
@@ -193,6 +244,93 @@ func (d *Daemon) handoffProject(ctx context.Context, ps ProjectStatus) handoff.P
 		out.UnpushedError = err.Error()
 	}
 	return out
+}
+
+// handoffNote adds, lists or finishes session notes in notes.json beside the
+// snapshot (*proposed*, S1620; adj 1080). It holds the save lock while it reads
+// and writes the file, so a save never reads half a change. A change then asks
+// for a daemon save.
+func (d *Daemon) handoffNote(p HandoffNoteParams) (*HandoffNoteResult, error) {
+	switch p.Op {
+	case "add":
+		p.Text = strings.TrimSpace(p.Text)
+		if p.Project == "" {
+			return nil, badParams(errors.New("add needs a project"))
+		}
+		if p.Text == "" {
+			return nil, badParams(errors.New("add needs the text of the note"))
+		}
+	case "list":
+	case "done":
+		if len(p.IDs) == 0 {
+			return nil, badParams(errors.New("done needs at least one note id"))
+		}
+	default:
+		return nil, badParams(fmt.Errorf(`op must be "add", "list" or "done", got %q`, p.Op))
+	}
+	if d.cfg.Paths.Dir == "" {
+		return nil, errors.New("no state directory to keep notes in")
+	}
+	if p.Op == "add" {
+		f, err := d.loadRegistry()
+		if err != nil {
+			return nil, err
+		}
+		if _, ok := find(f, p.Project); !ok {
+			return nil, notFound(p.Project, f)
+		}
+	}
+
+	changed := false
+	res, err := func() (*HandoffNoteResult, error) {
+		d.runs.handoffs.saveMu.Lock()
+		defer d.runs.handoffs.saveMu.Unlock()
+		dir := filepath.Join(d.cfg.Paths.Dir, handoff.DirName)
+		f, err := handoff.ReadNotes(dir)
+		if err != nil {
+			return nil, err
+		}
+		switch p.Op {
+		case "list":
+			return &HandoffNoteResult{Notes: nonNil(projectNotes(f.Notes, p.Project))}, nil
+		case "add":
+			n := handoff.Note{ID: f.NextID, Project: p.Project, Text: p.Text, AddedAt: d.cfg.Clock.Now()}
+			f.NextID++
+			f.Notes = append(f.Notes, n)
+			if err := handoff.WriteNotes(dir, f); err != nil {
+				return nil, err
+			}
+			changed = true
+			return &HandoffNoteResult{Notes: []handoff.Note{n}}, nil
+		}
+		// done: every id must be an open note, or none is removed.
+		var gone, kept []handoff.Note
+		for _, n := range f.Notes {
+			if slices.Contains(p.IDs, n.ID) {
+				gone = append(gone, n)
+			} else {
+				kept = append(kept, n)
+			}
+		}
+		for _, id := range p.IDs {
+			if !slices.ContainsFunc(gone, func(n handoff.Note) bool { return n.ID == id }) {
+				return nil, &ipc.Error{Code: CodeNotFound, Message: fmt.Sprintf("no open note %d", id)}
+			}
+		}
+		f.Notes = kept
+		if err := handoff.WriteNotes(dir, f); err != nil {
+			return nil, err
+		}
+		changed = true
+		return &HandoffNoteResult{Notes: nonNil(projectNotes(gone, ""))}, nil
+	}()
+	if err != nil {
+		return nil, err
+	}
+	if changed {
+		d.runs.handoffs.request()
+	}
+	return res, nil
 }
 
 // daemonHandoff is the save the daemon makes on its own. A daemon with no state

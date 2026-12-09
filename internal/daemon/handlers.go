@@ -344,6 +344,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.handoffSave(ctx, p)
+	case MethodHandoffNote:
+		var p HandoffNoteParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.handoffNote(p)
 	case MethodVendorsList:
 		return d.listVendors()
 	case MethodVendorsSet:
@@ -588,7 +594,17 @@ func projectStatus(p registry.Project, s source.Snapshot, now time.Time) Project
 		EngineRuns:   s.EngineRuns,
 	}
 	for _, r := range s.Open.Value {
-		ps.Open = append(ps.Open, OpenRecord{ID: r.ID, Key: r.Key, Title: r.Title})
+		rec := OpenRecord{ID: r.ID, Key: r.Key, Title: r.Title, Refs: slices.Clone(r.Refs)}
+		for _, o := range r.Options {
+			rec.Options = append(rec.Options, OpenOption{Label: o.Label, Summary: o.Summary})
+		}
+		if rr := r.Recommendation; rr != nil {
+			rec.Recommendation = rr.Label
+			if rec.Recommendation == "" {
+				rec.Recommendation = rr.Text
+			}
+		}
+		ps.Open = append(ps.Open, rec)
 	}
 	for _, r := range ps.EngineRuns {
 		ps.NeedsYou += r.FindingNeeds(ps.EngineRuns...)

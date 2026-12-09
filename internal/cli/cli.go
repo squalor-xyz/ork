@@ -238,6 +238,12 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               save repeats; --scratch puts the markdown copy in
                               DIR (proposed, S1585)
   ork handoff resume          print the saved handoff; needs no daemon
+  ork handoff note add [--project NAME] TEXT
+  ork handoff note list [--project NAME]
+  ork handoff note done ID...
+                              keep session notes per project (the project at
+                              the working directory by default); each save
+                              shows the 10 newest per project (proposed, S1620)
   ork auto on|off PROJECT     put the project on the autopilot allowlist or take
                               it off; every 10 minutes the daemon runs the wake
                               steps (tracking commit, push, as the project's

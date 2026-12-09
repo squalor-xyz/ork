@@ -308,11 +308,23 @@ type ProjectStatus struct {
 	Errors        []PartError          `json:"errors,omitempty"`
 }
 
-// OpenRecord is a proposed status wire summary of an open adj record.
+// OpenRecord is a proposed status wire summary of an open adj record. Refs,
+// Options and Recommendation are the record's own (S1620, *proposed*; adj
+// 1081): Recommendation is the label of the recommended option, or the
+// recommendation's text when it has no label.
 type OpenRecord struct {
-	ID    int    `json:"id"`
-	Key   string `json:"key"`
-	Title string `json:"title"`
+	ID             int          `json:"id"`
+	Key            string       `json:"key"`
+	Title          string       `json:"title"`
+	Refs           []string     `json:"refs,omitempty"`
+	Options        []OpenOption `json:"options,omitempty"`
+	Recommendation string       `json:"recommendation,omitempty"`
+}
+
+// OpenOption is one answer an open record offers.
+type OpenOption struct {
+	Label   string `json:"label"`
+	Summary string `json:"summary,omitempty"`
 }
 
 // HeldItem is a proposed status wire summary of a needs-owner item.

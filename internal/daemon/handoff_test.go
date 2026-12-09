@@ -19,6 +19,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/handoff"
+	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -528,6 +529,281 @@ func TestHandoffQueueClosesWithTheRunManager(t *testing.T) {
 	d.runs.handoffs.wg.Wait()
 	if _, err := os.Stat(filepath.Join(root, "state", "handoff")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("a closed daemon saved: %v", err)
+	}
+}
+
+// askRecords are two open adj records: 1090 references S1619 and has options and
+// a recommendation, and 1091 references S5.
+func askRecords() []adjcli.Record {
+	return []adjcli.Record{
+		{ID: 1090, Key: "ops.autopilot-home", Title: "Where does autopilot run?", Refs: []string{"S1619"},
+			Options: []adjcli.Option{
+				{Label: "daemon", Summary: "inside the daemon", Tradeoffs: "more code in the daemon"},
+				{Label: "subprocess", Summary: "a child process"}},
+			Recommendation: &adjcli.Recommendation{Label: "daemon", Reasoning: "one process"}},
+		{ID: 1091, Key: "ui.x", Title: "Other", Refs: []string{"S5"}},
+	}
+}
+
+// Implement step 4 (S1620): status carries the refs, options and recommendation
+// of an open record, and a record with none encodes only id, key and title.
+func TestStatusOpenCarriesRefsAndOptions(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	useAdj(t, d)
+	src := d.cfg.Source.(*stubSource)
+	src.snaps = map[string]source.Snapshot{}
+	records := askRecords()
+	records = append(records, adjcli.Record{ID: 1092, Key: "free.text", Title: "Free",
+		Recommendation: &adjcli.Recommendation{Text: "ask later"}})
+	src.put("p", source.Snapshot{Open: source.Result[[]adjcli.Record]{Value: records}})
+	status, err := d.status(context.Background(), StatusParams{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	open := status.Projects[0].Open
+	if len(open) != 3 {
+		t.Fatalf("open = %+v", open)
+	}
+	want := OpenRecord{ID: 1090, Key: "ops.autopilot-home", Title: "Where does autopilot run?", Refs: []string{"S1619"},
+		Options:        []OpenOption{{Label: "daemon", Summary: "inside the daemon"}, {Label: "subprocess", Summary: "a child process"}},
+		Recommendation: "daemon"}
+	if !reflect.DeepEqual(open[0], want) {
+		t.Errorf("open[0] = %+v, want %+v", open[0], want)
+	}
+	if got, err := json.Marshal(open[1]); err != nil || string(got) != `{"id":1091,"key":"ui.x","title":"Other","refs":["S5"]}` {
+		t.Errorf("open[1] = %s, %v", got, err)
+	}
+	// With no label the recommendation is its text.
+	if open[2].Recommendation != "ask later" {
+		t.Errorf("open[2] = %+v", open[2])
+	}
+	bare, err := json.Marshal(projectStatus(registry.Project{Name: "p"}, source.Snapshot{
+		Open: source.Result[[]adjcli.Record]{Value: []adjcli.Record{{ID: 7, Key: "k", Title: "T"}}}}, time.Now()).Open)
+	if err != nil || string(bare) != `[{"id":7,"key":"k","title":"T"}]` {
+		t.Errorf("a bare record = %s, %v", bare, err)
+	}
+}
+
+// Implement step 5 (S1620, adj 1081): the first open record that references a
+// held item is its ask, and every open ask is still in the snapshot.
+func TestHandoffSaveLinksTheOpenAskToAHeldSlice(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	useAdj(t, d)
+	src := d.cfg.Source.(*stubSource)
+	src.snaps = map[string]source.Snapshot{}
+	flagged := slicercli.Fields{Flags: []string{"needs-owner"}}
+	records := append(askRecords(), adjcli.Record{ID: 1095, Key: "ops.later", Title: "Later", Refs: []string{"S1619"}})
+	src.put("p", source.Snapshot{
+		Items: source.Result[[]slicercli.Item]{Value: []slicercli.Item{
+			{ID: "S1619", Title: "Autopilot", Fields: flagged}, {ID: "S7", Title: "Seventh", Fields: flagged}}},
+		Open: source.Result[[]adjcli.Record]{Value: records},
+	})
+	saveHandoff(t, d, `{"by":"tick"}`)
+	got := onlyProject(t, readHandoff(t, d))
+	ask := &handoff.HeldAsk{ID: 1090, Key: "ops.autopilot-home", Title: "Where does autopilot run?",
+		Options:        []handoff.AskOption{{Label: "daemon", Summary: "inside the daemon"}, {Label: "subprocess", Summary: "a child process"}},
+		Recommendation: "daemon"}
+	want := []handoff.Held{{ID: "S1619", Title: "Autopilot", Ask: ask}, {ID: "S7", Title: "Seventh"}}
+	if !reflect.DeepEqual(got.Held, want) {
+		t.Errorf("held = %+v, want %+v", got.Held, want)
+	}
+	var ids []int
+	for _, a := range got.OpenAsks {
+		ids = append(ids, a.ID)
+	}
+	if !reflect.DeepEqual(ids, []int{1090, 1091, 1095}) {
+		t.Errorf("open asks = %v", ids)
+	}
+	md, err := os.ReadFile(filepath.Join(root, "state", "handoff", "handoff.md"))
+	if err != nil || !bytes.Contains(md, []byte("      daemon: inside the daemon (recommended)\n")) || bytes.Count(md, []byte("ask 1090")) != 1 {
+		t.Errorf("handoff.md = %s, %v", md, err)
+	}
+}
+
+// registerNoteProjects makes names the registered projects.
+func registerNoteProjects(t *testing.T, d *Daemon, root string, names ...string) {
+	t.Helper()
+	f := &registry.File{Version: registry.Version}
+	for _, name := range names {
+		f.Projects = append(f.Projects, registry.Project{Name: name, Path: filepath.Join(root, name)})
+	}
+	if err := registry.Save(d.cfg.RegistryPath, f); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// noteCall sends one handoff.note and returns its result and error code.
+func noteCall(t *testing.T, d *Daemon, p HandoffNoteParams) (HandoffNoteResult, string) {
+	t.Helper()
+	params, err := json.Marshal(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := d.handle(context.Background(), MethodHandoffNote, params)
+	if err != nil {
+		return HandoffNoteResult{}, ipc.ErrorOf(err).Code
+	}
+	data, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out HandoffNoteResult
+	if err := json.Unmarshal(data, &out); err != nil {
+		t.Fatal(err)
+	}
+	return out, ""
+}
+
+func noteIDs(notes []handoff.Note) []int {
+	ids := []int{}
+	for _, n := range notes {
+		ids = append(ids, n.ID)
+	}
+	return ids
+}
+
+// Implement step 5 (S1620, adj 1080): notes are kept per project in notes.json,
+// ids count up across projects, and done removes a note.
+func TestHandoffNoteAddListDone(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	registerNoteProjects(t, d, root, "ork", "slicer")
+	d.runs.handoffs.write = func(context.Context) error { return nil }
+
+	for i, c := range []struct{ project, text string }{{"ork", "a"}, {"ork", "b"}, {"slicer", "c"}} {
+		res, code := noteCall(t, d, HandoffNoteParams{Op: "add", Project: c.project, Text: c.text})
+		if code != "" || len(res.Notes) != 1 || res.Notes[0].ID != i+1 || res.Notes[0].Project != c.project || res.Notes[0].Text != c.text ||
+			time.Since(res.Notes[0].AddedAt) > time.Minute || res.Notes[0].AddedAt.IsZero() {
+			t.Errorf("add %q: %+v, %q", c.text, res, code)
+		}
+	}
+	if res, code := noteCall(t, d, HandoffNoteParams{Op: "add", Project: "ork", Text: "  d \n"}); code != "" || res.Notes[0].Text != "d" || res.Notes[0].ID != 4 {
+		t.Errorf("a padded text: %+v, %q", res, code)
+	}
+	if res, _ := noteCall(t, d, HandoffNoteParams{Op: "done", IDs: []int{4}}); !reflect.DeepEqual(noteIDs(res.Notes), []int{4}) {
+		t.Errorf("done 4: %+v", res)
+	}
+	if res, _ := noteCall(t, d, HandoffNoteParams{Op: "list", Project: "ork"}); !reflect.DeepEqual(noteIDs(res.Notes), []int{2, 1}) {
+		t.Errorf("list ork = %+v", res)
+	}
+	if res, _ := noteCall(t, d, HandoffNoteParams{Op: "list"}); !reflect.DeepEqual(noteIDs(res.Notes), []int{3, 2, 1}) {
+		t.Errorf("list all = %+v", res)
+	}
+	if res, code := noteCall(t, d, HandoffNoteParams{Op: "done", IDs: []int{1}}); code != "" || !reflect.DeepEqual(noteIDs(res.Notes), []int{1}) {
+		t.Errorf("done 1 = %+v, %q", res, code)
+	}
+	if res, _ := noteCall(t, d, HandoffNoteParams{Op: "list", Project: "ork"}); !reflect.DeepEqual(noteIDs(res.Notes), []int{2}) {
+		t.Errorf("list ork after done = %+v", res)
+	}
+	// One missing id fails the call and removes none.
+	if _, code := noteCall(t, d, HandoffNoteParams{Op: "done", IDs: []int{2, 99}}); code != CodeNotFound {
+		t.Errorf("done 99 code = %q", code)
+	}
+	if res, _ := noteCall(t, d, HandoffNoteParams{Op: "list"}); !reflect.DeepEqual(noteIDs(res.Notes), []int{3, 2}) {
+		t.Errorf("a failed done removed notes: %+v", res)
+	}
+	// An id is not reused after its note is done.
+	if res, _ := noteCall(t, d, HandoffNoteParams{Op: "add", Project: "slicer", Text: "e"}); res.Notes[0].ID != 5 {
+		t.Errorf("next id = %+v", res)
+	}
+	if _, code := noteCall(t, d, HandoffNoteParams{Op: "add", Project: "nope", Text: "x"}); code != CodeNotFound {
+		t.Errorf("add to an unregistered project code = %q", code)
+	}
+	for _, p := range []HandoffNoteParams{
+		{Op: "add", Project: "ork"}, {Op: "add", Project: "ork", Text: " \n\t"}, {Op: "add", Text: "x"}, {Op: "nope"}, {Op: ""},
+		{Op: "done"},
+	} {
+		if _, code := noteCall(t, d, p); code != CodeBadParams {
+			t.Errorf("%+v: code = %q", p, code)
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(root, "state", "handoff", handoff.NotesName))
+	if err != nil || !strings.Contains(string(data), `"next_id": 6`) {
+		t.Errorf("notes.json = %s, %v", data, err)
+	}
+}
+
+// Implement step 5 (S1620): a note change asks for one daemon save, and a list
+// asks for none.
+func TestHandoffNoteChangeSavesTheHandoff(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	realWrite := d.runs.handoffs.write
+	var saves atomic.Int32
+	d.runs.handoffs.write = func(ctx context.Context) error {
+		saves.Add(1)
+		return realWrite(ctx)
+	}
+	saved := filepath.Join(root, "state", "handoff", "handoff.json")
+
+	res, code := noteCall(t, d, HandoffNoteParams{Op: "add", Project: "p", Text: "fix the dashboard publish"})
+	if code != "" || len(res.Notes) != 1 {
+		t.Fatalf("add: %+v, %q", res, code)
+	}
+	d.runs.handoffs.wg.Wait()
+	if n := saves.Load(); n != 1 {
+		t.Fatalf("an add saved %d times", n)
+	}
+	s := readHandoff(t, d)
+	got := onlyProject(t, s)
+	if s.SavedBy != "daemon" || len(got.Notes) != 1 || got.Notes[0].Text != "fix the dashboard publish" || got.Notes[0].ID != 1 || got.Notes[0].Project != "p" {
+		t.Errorf("snapshot = %+v", s)
+	}
+	if md, err := os.ReadFile(filepath.Join(root, "state", "handoff", "handoff.md")); err != nil || !bytes.Contains(md, []byte("### Notes")) || !bytes.Contains(md, []byte("fix the dashboard publish")) {
+		t.Errorf("handoff.md = %s, %v", md, err)
+	}
+
+	if _, code := noteCall(t, d, HandoffNoteParams{Op: "list", Project: "p"}); code != "" {
+		t.Fatalf("list code %q", code)
+	}
+	d.runs.handoffs.wg.Wait()
+	if n := saves.Load(); n != 1 {
+		t.Errorf("a list saved: %d saves", n)
+	}
+	// A refused call saves nothing either.
+	noteCall(t, d, HandoffNoteParams{Op: "done", IDs: []int{99}})
+	noteCall(t, d, HandoffNoteParams{Op: "add", Project: "p", Text: " "})
+	d.runs.handoffs.wg.Wait()
+	if n := saves.Load(); n != 1 {
+		t.Errorf("a refused call saved: %d saves", n)
+	}
+
+	if _, code := noteCall(t, d, HandoffNoteParams{Op: "done", IDs: []int{1}}); code != "" {
+		t.Fatalf("done code %q", code)
+	}
+	d.runs.handoffs.wg.Wait()
+	if n := saves.Load(); n != 2 {
+		t.Errorf("a done saved %d times in all", n)
+	}
+	if _, err := os.Stat(saved); err != nil {
+		t.Fatal(err)
+	}
+	if got := onlyProject(t, readHandoff(t, d)); len(got.Notes) != 0 {
+		t.Errorf("a done note is still in the snapshot: %+v", got.Notes)
+	}
+}
+
+// Implement step 5 (S1620): a notes file that cannot be read is an error of the
+// project, and the save goes on.
+func TestHandoffSaveKeepsGoingWhenTheNotesFileIsBroken(t *testing.T) {
+	root := t.TempDir()
+	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	dir := filepath.Join(root, "state", "handoff")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, handoff.NotesName), []byte("{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	saveHandoff(t, d, `{"by":"tick"}`)
+	got := onlyProject(t, readHandoff(t, d))
+	if len(got.Errors) != 1 || !strings.HasPrefix(got.Errors[0], "notes: ") || got.Unpushed != 3 {
+		t.Errorf("project = %+v", got)
+	}
+	if _, code := noteCall(t, d, HandoffNoteParams{Op: "add", Project: "p", Text: "x"}); code == "" {
+		t.Error("an add over a broken notes file succeeded")
 	}
 }
 

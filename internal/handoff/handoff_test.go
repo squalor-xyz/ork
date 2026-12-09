@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -148,7 +149,8 @@ func TestMarkdownListsEverySection(t *testing.T) {
 	wantAll(t, "ready S6", lineWith(t, ready, "S6"), "Sixth", "wave 2")
 }
 
-// Implement step 2: an empty part says so, and a failed read says why.
+// Implement step 2 and 3: an empty part is left out, and a failed read says why
+// (S1620, adj 1082).
 func TestMarkdownSaysWhatIsEmptyOrUnread(t *testing.T) {
 	md := Markdown(Snapshot{SavedAt: time.Date(2026, 12, 8, 14, 17, 0, 0, testZone), SavedBy: "daemon",
 		VendorsOut: []VendorOut{{Vendor: "grok"}},
@@ -156,8 +158,15 @@ func TestMarkdownSaysWhatIsEmptyOrUnread(t *testing.T) {
 			Name: "gamma", Path: "/work/gamma", UnpushedError: "no upstream here", ReadyError: "slicer broke",
 			Errors: []string{"open: adj broke"},
 		}}})
-	for _, h := range []string{"Running", "Unlanded", "Open asks", "Ready"} {
-		wantAll(t, h, section(md, h), "none")
+	for _, l := range strings.Split(string(md), "\n") {
+		if strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(l), "- ")) == "none" {
+			t.Errorf("a none line: %q\n%s", l, md)
+		}
+	}
+	for _, h := range []string{"Running", "Unlanded", "Open asks", "Notes"} {
+		if slices.Contains(headings(md), h) {
+			t.Errorf("an empty %s subsection is written:\n%s", h, md)
+		}
 	}
 	wantAll(t, "Tick prompt", section(md, "Tick prompt"), "none stored")
 	// A vendor with no end time holds until the owner says it is back.
@@ -172,13 +181,215 @@ func TestMarkdownSaysWhatIsEmptyOrUnread(t *testing.T) {
 	if strings.Contains(section([]byte(gamma), "Unpushed"), "0 commits") {
 		t.Errorf("a failed unpushed read reads as 0:\n%s", gamma)
 	}
-	if strings.Contains(section([]byte(gamma), "Ready"), "none") {
-		t.Errorf("a failed ready read reads as none:\n%s", gamma)
-	}
+	wantAll(t, "failed unpushed read", section([]byte(gamma), "Unpushed"), "- not read: no upstream here")
+	wantAll(t, "failed ready read", section([]byte(gamma), "Ready"), "- not read: slicer broke")
 	// No vendor is out, and a project with no checkout has no count to show.
 	gone := Markdown(Snapshot{Projects: []Project{{Name: "gone"}}})
 	wantAll(t, "no vendor out", section(gone, "Caps and vendors"), "vendors out: none")
-	wantAll(t, "no checkout", section(gone, "Unpushed"), "not read")
+	if slices.Contains(headings(gone), "Unpushed") {
+		t.Errorf("a project with no checkout has an Unpushed subsection:\n%s", gone)
+	}
+}
+
+// Implement step 3 (S1620, adj 1082): an empty subsection is not written, and a
+// count of 0 with no error is empty.
+func TestMarkdownDropsEmptySubsections(t *testing.T) {
+	saved := time.Date(2026, 12, 8, 14, 17, 0, 0, testZone)
+	md := Markdown(Snapshot{SavedAt: saved, Projects: []Project{{Name: "p", Path: "/p",
+		Runs: []Run{{ID: "r1", Item: "S1", State: "implement"}}}}})
+	want := []string{"Saved", "Caps and vendors", "Tick prompt", "Project p", "Running"}
+	if got := headings(md); !reflect.DeepEqual(got, want) {
+		t.Errorf("headings = %q, want %q\n%s", got, want, md)
+	}
+	for _, l := range strings.Split(string(md), "\n") {
+		if strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(l), "- ")) == "none" {
+			t.Errorf("a none line: %q\n%s", l, md)
+		}
+	}
+	two := Markdown(Snapshot{SavedAt: saved, Projects: []Project{{Name: "p", Path: "/p", Unpushed: 2}}})
+	if got := strings.TrimSpace(section(two, "Unpushed")); got != "- 2 commits" {
+		t.Errorf("Unpushed 2 = %q\n%s", got, two)
+	}
+	if !slices.Contains(headings(two), "Project p") {
+		t.Errorf("a project with unpushed commits is idle:\n%s", two)
+	}
+}
+
+// Implement step 3 (S1620, adj 1082): a project with nothing to show is named on
+// one idle: line, and handoff.json keeps it.
+func TestMarkdownListsIdleProjectsOnOneLine(t *testing.T) {
+	snap := Snapshot{Version: Version, SavedAt: time.Date(2026, 12, 8, 14, 17, 0, 0, testZone), SavedBy: "tick",
+		Projects: []Project{
+			{Name: "ork", Path: "/work/ork", Runs: []Run{{ID: "r1", Item: "S1", State: "implement"}}},
+			{Name: "slicer", Path: "/work/slicer"},
+			{Name: "adjudicate", Path: "/work/adjudicate", ReadyError: "slicer: plan-parallel needs files_section on S5"},
+			{Name: "suite"},
+		}}
+	md := Markdown(snap)
+	text := string(md)
+	if got := headings(md); !reflect.DeepEqual(got, []string{"Saved", "Caps and vendors", "Tick prompt", "Project ork", "Running"}) {
+		t.Errorf("headings = %q\n%s", got, md)
+	}
+	if !strings.HasSuffix(text, "\n\nidle: slicer, adjudicate, suite\n") {
+		t.Errorf("no idle line at the end:\n%s", md)
+	}
+	if strings.Contains(text, "files_section") {
+		t.Errorf("the files_section error is written:\n%s", md)
+	}
+	if strings.Count(text, "idle:") != 1 {
+		t.Errorf("idle lines:\n%s", md)
+	}
+	snap.Projects = snap.Projects[:1]
+	if strings.Contains(string(Markdown(snap)), "idle:") {
+		t.Errorf("an idle line with no idle project:\n%s", Markdown(snap))
+	}
+
+	// handoff.json keeps every project and the error.
+	snap.Projects = []Project{
+		{Name: "ork", Path: "/work/ork", Runs: []Run{{ID: "r1", Item: "S1", State: "implement"}}},
+		{Name: "slicer", Path: "/work/slicer"},
+		{Name: "adjudicate", Path: "/work/adjudicate", ReadyError: "slicer: plan-parallel needs files_section on S5"},
+		{Name: "suite"},
+	}
+	dir := t.TempDir()
+	if err := Write(dir, snap, ""); err != nil {
+		t.Fatal(err)
+	}
+	got, err := Read(dir)
+	if err != nil || len(got.Projects) != 4 || got.Projects[2].ReadyError != snap.Projects[2].ReadyError {
+		t.Errorf("Read = %+v, %v", got, err)
+	}
+}
+
+// Implement step 3 (S1620, adj 1082): only the files_section error is dropped.
+func TestMarkdownKeepsOtherReadErrors(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		p    Project
+		want string
+	}{
+		{"ready", Project{Name: "p", ReadyError: "slicer broke"}, "- not read: slicer broke"},
+		{"unpushed", Project{Name: "p", UnpushedError: "no upstream"}, "- not read: no upstream"},
+		{"status part", Project{Name: "p", Errors: []string{"open: adj broke"}}, "- not read: open: adj broke"},
+	} {
+		md := Markdown(Snapshot{Projects: []Project{c.p}})
+		wantAll(t, c.name, string(md), c.want)
+		if !slices.Contains(headings(md), "Project p") || strings.Contains(string(md), "idle:") {
+			t.Errorf("%s: the project is idle:\n%s", c.name, md)
+		}
+	}
+	// The error that is dropped does not hide a second one.
+	md := Markdown(Snapshot{Projects: []Project{{Name: "p", ReadyError: "needs files_section", UnpushedError: "no upstream"}}})
+	if strings.Contains(string(md), "files_section") || !strings.Contains(string(md), "no upstream") {
+		t.Errorf("dropped the wrong error:\n%s", md)
+	}
+}
+
+// notes makes n open notes of one project, ids 1..n, as a project holds them:
+// newest first.
+func notes(n int) []Note {
+	var out []Note
+	for i := n; i >= 1; i-- {
+		out = append(out, Note{ID: i, Project: "p", Text: "note " + string(rune('a'+i-1)),
+			AddedAt: time.Date(2026, 12, 8, 10, i, 0, 0, time.UTC)})
+	}
+	return out
+}
+
+// Implement step 3 (S1620, adj 1080): a project shows its 10 newest notes and a
+// count of the rest.
+func TestMarkdownCapsNotesAtTen(t *testing.T) {
+	zoned := func(p Project) []byte {
+		return Markdown(Snapshot{SavedAt: time.Date(2026, 12, 8, 14, 17, 0, 0, testZone), Projects: []Project{p}})
+	}
+	all := notes(13)
+	all[0].Text = "line one\nline two"
+	md := zoned(Project{Name: "p", Path: "/p", Notes: all})
+	got := strings.Split(strings.TrimSpace(section(md, "Notes")), "\n")
+	if len(got) != 11 {
+		t.Fatalf("Notes = %q", got)
+	}
+	// 10:13 UTC is 05:13 in the snapshot's zone.
+	if got[0] != "- #13 2026-12-08 05:13 EST line one line two" || got[1] != "- #12 2026-12-08 05:12 EST note l" || got[9] != "- #4 2026-12-08 05:04 EST note d" {
+		t.Errorf("Notes = %q", got)
+	}
+	if got[10] != "- 3 more: ork handoff note list --project p" {
+		t.Errorf("more line = %q", got[10])
+	}
+	if strings.Contains(string(md), "#3 ") {
+		t.Errorf("a note past the cap is listed:\n%s", md)
+	}
+	// Notes come after Unpushed and before Open asks.
+	full := zoned(Project{Name: "p", Path: "/p", Unpushed: 1, Notes: notes(1),
+		OpenAsks: []Ask{{ID: 1, Key: "k", Title: "t"}}})
+	want := []string{"Saved", "Caps and vendors", "Tick prompt", "Project p", "Unpushed", "Notes", "Open asks"}
+	if h := headings(full); !reflect.DeepEqual(h, want) {
+		t.Errorf("headings = %q, want %q", h, want)
+	}
+
+	for _, n := range []int{10, 1} {
+		md := zoned(Project{Name: "p", Path: "/p", Notes: notes(n)})
+		if strings.Contains(string(md), "more") || strings.Count(section(md, "Notes"), "\n- #") != n {
+			t.Errorf("%d notes:\n%s", n, md)
+		}
+	}
+	// A project whose only content is one note is not idle.
+	md = zoned(Project{Name: "p", Path: "/p", Notes: notes(1)})
+	if !slices.Contains(headings(md), "Project p") || strings.Contains(string(md), "idle:") {
+		t.Errorf("a project with a note is idle:\n%s", md)
+	}
+}
+
+// heldAsk is record 1090 of S1619's held slice.
+func heldAsk() *HeldAsk {
+	return &HeldAsk{ID: 1090, Key: "ops.autopilot-home", Title: "Where does autopilot run?",
+		Options:        []AskOption{{Label: "daemon", Summary: "inside the daemon"}, {Label: "subprocess", Summary: "a child process"}},
+		Recommendation: "daemon"}
+}
+
+// Implement step 3 (S1620, adj 1081): the open ask that references a held slice
+// is under the slice, with its options.
+func TestMarkdownPutsTheLinkedAskUnderAHeldSlice(t *testing.T) {
+	md := Markdown(Snapshot{Projects: []Project{{Name: "p", Path: "/p",
+		OpenAsks: []Ask{{ID: 1090, Key: "ops.autopilot-home", Title: "Where does autopilot run?"}, {ID: 1091, Key: "ui.x", Title: "Other"}},
+		Held:     []Held{{ID: "S1619", Title: "Autopilot", Ask: heldAsk()}, {ID: "S7", Title: "Plain"}},
+	}}})
+	want := []string{
+		"- held S1619: Autopilot",
+		"      ask 1090 ops.autopilot-home: Where does autopilot run?",
+		"      daemon: inside the daemon (recommended)",
+		"      subprocess: a child process",
+	}
+	asks := strings.Split(strings.TrimSpace(section(md, "Open asks")), "\n")
+	at := slices.Index(asks, want[0])
+	if at < 0 || at+4 > len(asks) || !reflect.DeepEqual(asks[at:at+4], want) {
+		t.Fatalf("Open asks = %q, want %q in it", asks, want)
+	}
+	if strings.Count(string(md), "ask 1090") != 1 {
+		t.Errorf("record 1090 is listed twice:\n%s", md)
+	}
+	if !slices.Contains(asks, "- ask 1091 ui.x: Other") || !slices.Contains(asks, "- held S7: Plain") {
+		t.Errorf("Open asks = %q", asks)
+	}
+	if i := slices.Index(asks, "- held S7: Plain"); i+1 < len(asks) && strings.HasPrefix(asks[i+1], " ") {
+		t.Errorf("a held item with no ask has lines under it: %q", asks)
+	}
+
+	// A recommendation that names no option is said on its own line.
+	free := heldAsk()
+	free.Recommendation = "ask Jon in the morning"
+	md = Markdown(Snapshot{Projects: []Project{{Name: "p", Path: "/p", Held: []Held{{ID: "S1619", Title: "Autopilot", Ask: free}}}}})
+	wantAll(t, "free recommendation", string(md), "      subprocess: a child process\n      recommended: ask Jon in the morning\n")
+	if strings.Contains(string(md), "(recommended)") {
+		t.Errorf("an option is marked recommended:\n%s", md)
+	}
+	// No recommendation marks no option.
+	none := heldAsk()
+	none.Recommendation = ""
+	md = Markdown(Snapshot{Projects: []Project{{Name: "p", Path: "/p", Held: []Held{{ID: "S1619", Title: "Autopilot", Ask: none}}}}})
+	if strings.Contains(string(md), "recommended") {
+		t.Errorf("no recommendation was made:\n%s", md)
+	}
 }
 
 // Implement step 2: text from runs, asks and the prompt cannot add a heading or
@@ -273,9 +484,10 @@ func TestMarkdownPutsTheWaitUnderTheRunLine(t *testing.T) {
 	}
 }
 
-// Implement step 2: one commit is not "1 commits".
+// Implement step 2: one commit is not "1 commits". No commit is not written
+// (S1620, adj 1082).
 func TestMarkdownCountsOneCommit(t *testing.T) {
-	for n, want := range map[int]string{0: "- 0 commits", 1: "- 1 commit", 2: "- 2 commits"} {
+	for n, want := range map[int]string{0: "", 1: "- 1 commit", 2: "- 2 commits"} {
 		md := Markdown(Snapshot{Projects: []Project{{Name: "p", Path: "/p", Unpushed: n}}})
 		if got := strings.TrimSpace(section(md, "Unpushed")); got != want {
 			t.Errorf("%d: %q, want %q", n, got, want)

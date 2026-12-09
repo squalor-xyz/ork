@@ -27,6 +27,7 @@ The files ork owns. Everything else is read live from slicer, adj and git
 | The owner's vendor marks (S299, *proposed*), mode 0600 | `~/.local/state/ork/vendors-out.json` |
 | *Proposed (S1618):* the ids of the runs the autopilot retried once (adj 1086), a JSON list, mode 0600, replaced through a temporary file and rename; an id whose run is gone is dropped at the next write | `~/.local/state/ork/auto-retried.json` |
 | The session handoff snapshot as JSON and markdown, and the stored tick prompt (S1585, adj 1061, adj 1073, *proposed*), mode 0600; written by `ork handoff save` and by the daemon on each run state change, and kept until the next save | `~/.local/state/ork/handoff/handoff.json`, `handoff.md`, `prompt.md` |
+| The session notes (S1620, adj 1080, *proposed*), mode 0600: the open notes of every project and the next note id; written by `ork handoff note add` and `done`, and a done note is removed | `~/.local/state/ork/handoff/notes.json` |
 | The copy of the handoff markdown (S1585, adj 1061, *proposed*), mode 0600, replaced by each save | `.scratch/handoff-latest.md` in the checkout ork runs from when that directory exists, or `handoff-latest.md` in the `--scratch` directory |
 
 | Relay report display files | File |

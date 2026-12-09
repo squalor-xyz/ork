@@ -15,6 +15,8 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/handoff"
+	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/registry"
 )
 
 // handoffApp records the saves and answers each with what it was asked for.
@@ -131,6 +133,211 @@ func TestHandoffResumePrintsTheMarkdown(t *testing.T) {
 	}
 }
 
+// handoffNoteApp answers each handoff.note call with reply and records the
+// params. The registry holds one project, "ork", at /projects/ork, and the
+// working directory is that path.
+func handoffNoteApp(t *testing.T, sent *[]daemon.HandoffNoteParams, reply func(daemon.HandoffNoteParams) (daemon.HandoffNoteResult, error)) *App {
+	t.Helper()
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	path, err := registry.DefaultPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := &registry.File{Version: registry.Version, Projects: []registry.Project{{Name: "ork", Path: "/projects/ork"}}}
+	if err := registry.Save(path, file); err != nil {
+		t.Fatal(err)
+	}
+	return &App{
+		Socket: "/nonexistent/ork-note.sock",
+		Start:  func(context.Context) error { t.Error("a daemon was started"); return nil },
+		Getwd:  func() (string, error) { return "/projects/ork", nil },
+		Call: func(_ context.Context, method string, params, result any) error {
+			if method != daemon.MethodHandoffNote {
+				t.Errorf("method = %q", method)
+			}
+			p := params.(daemon.HandoffNoteParams)
+			*sent = append(*sent, p)
+			res, err := reply(p)
+			if err != nil {
+				return err
+			}
+			*result.(*daemon.HandoffNoteResult) = res
+			return nil
+		},
+	}
+}
+
+// Implement step 6: note add, list and done send handoff.note and print one
+// plain line for each result.
+func TestHandoffNoteCommands(t *testing.T) {
+	localZone(t)
+	at := time.Date(2026, 12, 8, 14, 17, 0, 0, time.UTC)
+	notes := []handoff.Note{
+		{ID: 4, Project: "ork", Text: "check the docs", AddedAt: at.Add(time.Hour)},
+		{ID: 3, Project: "slicer", Text: "ask Jon", AddedAt: at},
+	}
+	var sent []daemon.HandoffNoteParams
+	app := handoffNoteApp(t, &sent, func(p daemon.HandoffNoteParams) (daemon.HandoffNoteResult, error) {
+		switch p.Op {
+		case "add":
+			return daemon.HandoffNoteResult{Notes: []handoff.Note{{ID: 5, Project: p.Project, Text: p.Text, AddedAt: at}}}, nil
+		case "list":
+			return daemon.HandoffNoteResult{Notes: notes}, nil
+		}
+		for _, id := range p.IDs {
+			if id == 9 {
+				return daemon.HandoffNoteResult{}, &ipc.Error{Code: daemon.CodeNotFound, Message: "no open note 9"}
+			}
+		}
+		return daemon.HandoffNoteResult{Notes: notes}, nil
+	})
+
+	code, stdout, stderr := run(t, app, "handoff", "note", "add", "--project", "slicer", "ask", "Jon")
+	if code != 0 || stderr != "" || stdout != "note 5 added to slicer\n" {
+		t.Errorf("add: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	if want := (daemon.HandoffNoteParams{Op: "add", Project: "slicer", Text: "ask Jon"}); !reflect.DeepEqual(sent[0], want) {
+		t.Errorf("add sent %+v, want %+v", sent[0], want)
+	}
+
+	sent = nil
+	code, stdout, stderr = run(t, app, "handoff", "note", "list", "--project", "ork")
+	want := "#4 2026-12-08 17:17 T ork: check the docs\n#3 2026-12-08 16:17 T slicer: ask Jon\n"
+	if code != 0 || stderr != "" || stdout != want {
+		t.Errorf("list: exit %d, stdout %q, stderr %q; want %q", code, stdout, stderr, want)
+	}
+	if want := (daemon.HandoffNoteParams{Op: "list", Project: "ork"}); !reflect.DeepEqual(sent[0], want) {
+		t.Errorf("list sent %+v, want %+v", sent[0], want)
+	}
+
+	code, stdout, stderr = run(t, app, "handoff", "note", "list", "--project", "ork", "--json")
+	var got daemon.HandoffNoteResult
+	if err := json.Unmarshal([]byte(stdout), &got); err != nil {
+		t.Fatalf("list --json: exit %d, stdout %q, stderr %q: %v", code, stdout, stderr, err)
+	}
+	if code != 0 || len(got.Notes) != 2 || got.Notes[0].ID != 4 || got.Notes[1].Text != "ask Jon" {
+		t.Errorf("list --json: exit %d, result %+v", code, got)
+	}
+
+	sent = nil
+	code, stdout, stderr = run(t, app, "handoff", "note", "done", "3", "4")
+	if code != 0 || stderr != "" || stdout != "done: 3, 4\n" {
+		t.Errorf("done: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	if want := (daemon.HandoffNoteParams{Op: "done", IDs: []int{3, 4}}); !reflect.DeepEqual(sent[0], want) {
+		t.Errorf("done sent %+v, want %+v", sent[0], want)
+	}
+
+	code, stdout, stderr = run(t, app, "handoff", "note", "done", "9")
+	if code != 1 || stdout != "" || !strings.Contains(stderr, "no open note 9") {
+		t.Errorf("done of a missing note: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+
+	empty := handoffNoteApp(t, &sent, func(daemon.HandoffNoteParams) (daemon.HandoffNoteResult, error) {
+		return daemon.HandoffNoteResult{}, nil
+	})
+	code, stdout, stderr = run(t, empty, "handoff", "note", "list")
+	if code != 0 || stderr != "" || stdout != "no open notes\n" {
+		t.Errorf("empty list: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}
+
+// Implement step 6: a bad note command exits 2 and sends nothing.
+func TestHandoffNoteUsage(t *testing.T) {
+	var sent []daemon.HandoffNoteParams
+	app := handoffNoteApp(t, &sent, func(daemon.HandoffNoteParams) (daemon.HandoffNoteResult, error) {
+		return daemon.HandoffNoteResult{}, nil
+	})
+	for _, args := range [][]string{
+		{"handoff", "note"},
+		{"handoff", "note", "nonsense"},
+		{"handoff", "note", "add"},
+		{"handoff", "note", "add", "--project", "ork"},
+		{"handoff", "note", "list", "extra"},
+		{"handoff", "note", "done"},
+		{"handoff", "note", "done", "x"},
+		{"handoff", "note", "done", "0"},
+		{"handoff", "note", "done", "-2"},
+		{"handoff", "note", "done", "3", "3"},
+		{"handoff", "note", "done", "--project", "ork", "3"},
+	} {
+		code, stdout, stderr := run(t, app, args...)
+		if code != 2 || stdout != "" || !strings.Contains(stderr, "handoff note") {
+			t.Errorf("%q: exit %d, stdout %q, stderr %q", args, code, stdout, stderr)
+		}
+	}
+	if len(sent) != 0 {
+		t.Errorf("bad usage sent %+v", sent)
+	}
+}
+
+// Implement step 6: note list prints each note on one line, even when the stored
+// text holds a newline or runs of spaces.
+func TestHandoffNoteListPrintsOneLinePerNote(t *testing.T) {
+	localZone(t)
+	at := time.Date(2026, 12, 8, 14, 17, 0, 0, time.UTC)
+	var sent []daemon.HandoffNoteParams
+	app := handoffNoteApp(t, &sent, func(daemon.HandoffNoteParams) (daemon.HandoffNoteResult, error) {
+		return daemon.HandoffNoteResult{Notes: []handoff.Note{
+			{ID: 2, Project: "ork", Text: "first\nsecond  third\r\n", AddedAt: at},
+			{ID: 1, Project: "ork", Text: "plain", AddedAt: at},
+		}}, nil
+	})
+	code, stdout, stderr := run(t, app, "handoff", "note", "list", "--project", "ork")
+	want := "#2 2026-12-08 16:17 T ork: first second third\n#1 2026-12-08 16:17 T ork: plain\n"
+	if code != 0 || stderr != "" || stdout != want {
+		t.Errorf("list: exit %d, stdout %q, stderr %q; want %q", code, stdout, stderr, want)
+	}
+}
+
+// Implement step 6: `ork handoff` with no subcommand names every subcommand.
+func TestHandoffUsageNamesNote(t *testing.T) {
+	var sent []daemon.HandoffNoteParams
+	app := handoffNoteApp(t, &sent, func(daemon.HandoffNoteParams) (daemon.HandoffNoteResult, error) {
+		return daemon.HandoffNoteResult{}, nil
+	})
+	code, stdout, stderr := run(t, app, "handoff")
+	if code != 2 || stdout != "" || !strings.Contains(stderr, "handoff needs save, resume or note") {
+		t.Errorf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}
+
+// Implement step 6: with no --project, add and list use the registered project
+// at the working directory. Add needs one; list falls back to every project.
+func TestHandoffNoteDefaultsToTheCurrentProject(t *testing.T) {
+	var sent []daemon.HandoffNoteParams
+	app := handoffNoteApp(t, &sent, func(p daemon.HandoffNoteParams) (daemon.HandoffNoteResult, error) {
+		return daemon.HandoffNoteResult{Notes: []handoff.Note{{ID: 1, Project: p.Project, Text: p.Text}}}, nil
+	})
+	code, stdout, stderr := run(t, app, "handoff", "note", "add", "later")
+	if code != 0 || stderr != "" || stdout != "note 1 added to ork\n" {
+		t.Errorf("add: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	if code, _, stderr := run(t, app, "handoff", "note", "list"); code != 0 {
+		t.Errorf("list: exit %d, stderr %q", code, stderr)
+	}
+	want := []daemon.HandoffNoteParams{{Op: "add", Project: "ork", Text: "later"}, {Op: "list", Project: "ork"}}
+	if !reflect.DeepEqual(sent, want) {
+		t.Errorf("sent %+v, want %+v", sent, want)
+	}
+
+	sent = nil
+	app.Getwd = func() (string, error) { return "/somewhere/else", nil }
+	code, stdout, stderr = run(t, app, "handoff", "note", "add", "later")
+	if code != 1 || stdout != "" || !strings.Contains(stderr, "no registered project at /somewhere/else; name one with --project") {
+		t.Errorf("add elsewhere: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	if len(sent) != 0 {
+		t.Errorf("add elsewhere sent %+v", sent)
+	}
+	if code, _, stderr := run(t, app, "handoff", "note", "list"); code != 0 {
+		t.Errorf("list elsewhere: exit %d, stderr %q", code, stderr)
+	}
+	if want := []daemon.HandoffNoteParams{{Op: "list"}}; !reflect.DeepEqual(sent, want) {
+		t.Errorf("list elsewhere sent %+v, want %+v", sent, want)
+	}
+}
+
 func TestHandoffUsage(t *testing.T) {
 	for _, args := range [][]string{
 		{"handoff"},
@@ -144,7 +351,7 @@ func TestHandoffUsage(t *testing.T) {
 		}
 	}
 	want := wantBlocks(t, "handoff")
-	for _, entry := range []string{"  ork handoff save ", "  ork handoff resume "} {
+	for _, entry := range []string{"  ork handoff save ", "  ork handoff resume ", "  ork handoff note add ", "10 newest"} {
 		if !strings.Contains(want, entry) {
 			t.Errorf("no usage entry %q:\n%s", entry, want)
 		}

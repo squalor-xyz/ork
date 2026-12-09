@@ -1166,7 +1166,7 @@ slice.
     is the page `ork dashboard --html --out DIR` writes from a fixed daemon
     status and registry, and `dashboard-live` is one build of the page
     `ork dashboard` serves. The `dashboard-help` fixture is
-    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry. For a phone width, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures are the static dashboard page and the relay report page as text at 400 px, with the hidden phone columns dropped, a line of estimated column widths above each table, a `[breaks: ...]` or `[overflows: ...]` line for each cell wider than its column and a final count; it is an estimate, not a layout (`internal/cli/pagetext_test.go`, `pageTextAt`). *Proposed (S1594):* the `auto-status` fixture is `ork auto status` over a fixed daemon reply, with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one.
+    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry. For a phone width, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures are the static dashboard page and the relay report page as text at 400 px, with the hidden phone columns dropped, a line of estimated column widths above each table, a `[breaks: ...]` or `[overflows: ...]` line for each cell wider than its column and a final count; it is an estimate, not a layout (`internal/cli/pagetext_test.go`, `pageTextAt`). *Proposed (S1594):* the `auto-status` fixture is `ork auto status` over a fixed daemon reply, with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one. *Proposed (S1620):* the `handoff-resume` fixture is `ork handoff resume` on a saved snapshot, and the `handoff-note` fixture is `ork handoff note` add, list and done over fixed daemon replies.
 
     A relative `-renders` path
     is resolved against the module root (the worktree), not the package
@@ -5144,6 +5144,11 @@ ork handoff save [--prompt FILE] [--scratch DIR] [--json]
                             `handoffSave`; S1585, proposed; adj 1061)
 ork handoff resume [--json] print the saved snapshot, with no daemon call
                             (S1585, proposed)
+ork handoff note add [--project NAME] TEXT | list [--project NAME] | done ID...
+                            keep session notes per project in `notes.json`
+                            beside the snapshot, through the `handoff.note`
+                            method (`internal/daemon/handoff.go`,
+                            `handoffNote`; S1620, proposed; adj 1080)
 ork auto on|off PROJECT     put the project on the autopilot allowlist or take
                             it off (S1594, proposed; adj 1069, adj 1070)
 ork auto status [--json]    show each project's switch and its last pass
@@ -6149,8 +6154,8 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   awaiting approval, paused, or stopped and not superseded (`status.needs-you`,
   adj #69). A stopped run stops counting once a newer engine run exists for
   the same slice, ordered by created time (adj #92). The *proposed* optional
-  `open:[{id,key,title}]` and `held:[{id,title}]` fields list each open adj
-  record and needs-owner item; empty lists are omitted. The *proposed* optional
+  `open:[{id,key,title,refs?,options?,recommendation?}]` and `held:[{id,title}]` fields list each open adj
+  record (with the refs, options and recommendation the handoff links to a held slice, S1620; adj 1081) and needs-owner item; empty lists are omitted. The *proposed* optional
   `spec_questions:[{item,keys,list}]` field lists each item whose remembered
   spec check has open questions (`status.spec-questions`, adj #475, S340): the
   question keys (`#N` for a question with no key, as `ork wave start`

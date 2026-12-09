@@ -83,6 +83,7 @@ type Project struct {
 	Ready         []Ready        `json:"ready,omitempty"`
 	ReadyError    string         `json:"ready_error,omitempty"`
 	Errors        []string       `json:"errors,omitempty"`
+	Notes         []Note         `json:"notes,omitempty"` // S1620: every open note, newest first
 }
 
 // Run is one run that is not final, or is committed and not landed.
@@ -110,10 +111,29 @@ type Ask struct {
 	Title string `json:"title"`
 }
 
-// Held is an item that waits for the owner.
+// Held is an item that waits for the owner. Ask is the open adj record that
+// references it, when there is one (S1620, adj 1081).
 type Held struct {
-	ID    string `json:"id"`
-	Title string `json:"title"`
+	ID    string   `json:"id"`
+	Title string   `json:"title"`
+	Ask   *HeldAsk `json:"ask,omitempty"`
+}
+
+// HeldAsk is the open adj record linked to a held item: its options, and the
+// recommendation as the record's option label, or its text when it has no
+// label.
+type HeldAsk struct {
+	ID             int         `json:"id"`
+	Key            string      `json:"key,omitempty"`
+	Title          string      `json:"title"`
+	Options        []AskOption `json:"options,omitempty"`
+	Recommendation string      `json:"recommendation,omitempty"`
+}
+
+// AskOption is one answer an ask offers.
+type AskOption struct {
+	Label   string `json:"label"`
+	Summary string `json:"summary,omitempty"`
 }
 
 // SpecQuestion is an item with open spec-check questions.
@@ -162,10 +182,41 @@ func Markdown(s Snapshot) []byte {
 		fenced(&b, s.Prompt)
 	}
 
+	var idle []string
 	for _, p := range s.Projects {
+		if isIdle(p) {
+			idle = append(idle, line(p.Name))
+			continue
+		}
 		project(&b, p, at)
 	}
+	if len(idle) > 0 {
+		fmt.Fprintf(&b, "\nidle: %s\n", strings.Join(idle, ", "))
+	}
 	return b.Bytes()
+}
+
+// noteCap is how many open notes of a project a save shows (adj 1080).
+const noteCap = 10
+
+// filesSectionError is the part of a ready read's error that every project with
+// no files_section has. The markdown leaves it out (adj 1082).
+const filesSectionError = "needs files_section"
+
+// readError is the ready read's error that the markdown shows.
+func readError(p Project) string {
+	if strings.Contains(p.ReadyError, filesSectionError) {
+		return ""
+	}
+	return p.ReadyError
+}
+
+// isIdle is true when the markdown has nothing to show for p, after the drop
+// rules: a project with ready items is not idle.
+func isIdle(p Project) bool {
+	return !p.BehindMain && len(p.Runs) == 0 && p.Unpushed == 0 && p.UnpushedError == "" &&
+		len(p.OpenAsks) == 0 && len(p.Held) == 0 && len(p.SpecQuestions) == 0 && len(p.Notes) == 0 &&
+		len(p.Ready) == 0 && readError(p) == "" && len(p.Errors) == 0
 }
 
 func project(b *bytes.Buffer, p Project, at func(time.Time) string) {
@@ -191,23 +242,42 @@ func project(b *bytes.Buffer, p Project, at func(time.Time) string) {
 	list(b, "Running", running)
 	list(b, "Unlanded", unlanded)
 
-	unpushed := fmt.Sprintf("%d commits", p.Unpushed)
-	if p.Unpushed == 1 {
-		unpushed = "1 commit"
+	var unpushed []string
+	switch {
+	case p.UnpushedError != "":
+		unpushed = []string{"not read: " + line(p.UnpushedError)}
+	case p.Unpushed == 1:
+		unpushed = []string{"1 commit"}
+	case p.Unpushed > 0:
+		unpushed = []string{fmt.Sprintf("%d commits", p.Unpushed)}
 	}
-	if p.UnpushedError != "" {
-		unpushed = "not read: " + line(p.UnpushedError)
-	} else if p.Path == "" {
-		unpushed = "not read"
-	}
-	list(b, "Unpushed", []string{unpushed})
+	list(b, "Unpushed", unpushed)
 
+	var notes []string
+	for i, n := range p.Notes {
+		if i == noteCap {
+			notes = append(notes, fmt.Sprintf("%d more: ork handoff note list --project %s", len(p.Notes)-noteCap, line(p.Name)))
+			break
+		}
+		notes = append(notes, fmt.Sprintf("#%d %s %s", n.ID, at(n.AddedAt), line(n.Text)))
+	}
+	list(b, "Notes", notes)
+
+	// A held item's own ask is under the item, so it is not listed again.
+	linked := map[int]bool{}
+	for _, h := range p.Held {
+		if h.Ask != nil {
+			linked[h.Ask.ID] = true
+		}
+	}
 	var asks []string
 	for _, a := range p.OpenAsks {
-		asks = append(asks, fmt.Sprintf("ask %d %s: %s", a.ID, line(a.Key), line(a.Title)))
+		if !linked[a.ID] {
+			asks = append(asks, fmt.Sprintf("ask %d %s: %s", a.ID, line(a.Key), line(a.Title)))
+		}
 	}
 	for _, h := range p.Held {
-		asks = append(asks, fmt.Sprintf("held %s: %s", line(h.ID), line(h.Title)))
+		asks = append(asks, heldLine(h))
 	}
 	for _, q := range p.SpecQuestions {
 		asks = append(asks, fmt.Sprintf("spec questions on %s: %s", line(q.Item), line(strings.Join(q.Keys, ", "))))
@@ -215,13 +285,39 @@ func project(b *bytes.Buffer, p Project, at func(time.Time) string) {
 	list(b, "Open asks", asks)
 
 	var ready []string
-	if p.ReadyError != "" {
-		ready = append(ready, "not read: "+line(p.ReadyError))
+	if e := readError(p); e != "" {
+		ready = append(ready, "not read: "+line(e))
 	}
 	for _, r := range p.Ready {
 		ready = append(ready, fmt.Sprintf("%s (wave %d): %s", line(r.ID), r.Wave, line(r.Title)))
 	}
 	list(b, "Ready", ready)
+}
+
+// heldLine is a held item's line and, under it, the open ask that references it
+// with its options, the recommended one marked (adj 1081).
+func heldLine(h Held) string {
+	out := []string{fmt.Sprintf("held %s: %s", line(h.ID), line(h.Title))}
+	if a := h.Ask; a != nil {
+		out = append(out, fmt.Sprintf("ask %d %s: %s", a.ID, line(a.Key), line(a.Title)))
+		recommended := line(a.Recommendation)
+		named := false
+		for _, o := range a.Options {
+			l := line(o.Label)
+			if s := line(o.Summary); s != "" {
+				l += ": " + s
+			}
+			if recommended != "" && line(o.Label) == recommended {
+				l += " (recommended)"
+				named = true
+			}
+			out = append(out, l)
+		}
+		if recommended != "" && !named {
+			out = append(out, "recommended: "+recommended)
+		}
+	}
+	return strings.Join(out, under)
 }
 
 // runLine is a run's line and, under it, what it waits for: one line each, the
@@ -302,11 +398,12 @@ func lines(s string) []string {
 	return out
 }
 
+// list writes a subsection, or nothing when it has no lines.
 func list(b *bytes.Buffer, heading string, lines []string) {
-	fmt.Fprintf(b, "\n### %s\n\n", heading)
 	if len(lines) == 0 {
-		b.WriteString("none\n")
+		return
 	}
+	fmt.Fprintf(b, "\n### %s\n\n", heading)
 	for _, l := range lines {
 		fmt.Fprintf(b, "- %s\n", l)
 	}

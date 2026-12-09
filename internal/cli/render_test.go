@@ -23,6 +23,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/handoff"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/relayreport"
@@ -129,6 +130,9 @@ func renderViews() []renderView {
 				`{"name":"ork","on":true,"last_pass":"2026-11-25T11:50:00Z","tracking":"committed","push":"ok","started":["S1"],"skipped":[{"item":"S2","reason":"adj 12"}],"retried":["ork-1"],"drafted":["S7"]},` +
 				`{"name":"slicer","on":false}],"publish":{"built_at":"2026-11-25T11:50:00Z","pages":2}}`}, nil), "auto", "status")
 		}},
+		// ork handoff resume on a saved snapshot, and ork handoff note (S1620).
+		{name: "handoff-resume", text: renderHandoffResume},
+		{name: "handoff-note", text: renderHandoffNote},
 	}
 }
 
@@ -824,6 +828,97 @@ func TestRenderReportFixtures(t *testing.T) {
 			t.Errorf("auto-status = %q, want %q", text, want)
 		}
 	})
+	t.Run("handoff-resume", func(t *testing.T) {
+		text := renderViewText(t, "handoff-resume")
+		requireRender(t, "handoff-resume", text, false, "- #3 2026-12-09 05:30 UTC note number 3\n- 2 more: ork handoff note list --project ork\n",
+			"      file: one JSON file beside the snapshot (recommended)\n      adj: a record per note\n",
+			"- not read: slicer parallel: exit 1\n", "\nidle: agents, sluice\n", "- 2 commits\n")
+		requireRender(t, "handoff-resume", text, true, "note number 2\n", "needs files_section", "## Project agents", "### Held")
+	})
+	t.Run("handoff-note", func(t *testing.T) {
+		text := renderViewText(t, "handoff-note")
+		want := "$ ork handoff note add --project ork 'check the docs'\nnote 4 added to ork\n\n" +
+			"$ ork handoff note list\n#4 2026-12-09 15:30 UTC ork: check the docs\n#3 2026-12-09 14:05 UTC slicer: ask Jon about the cap\n\n" +
+			"$ ork handoff note done 9 (exit 1)\nork: no open note 9\n\n" +
+			"$ ork handoff note done 3 4\ndone: 3, 4\n\n" +
+			"$ ork handoff note list --project ork\nno open notes\n"
+		if text != want {
+			t.Errorf("handoff-note = %q, want %q", text, want)
+		}
+	})
+}
+
+// renderHandoffResume is ork handoff resume (S1620; adj 1080, 1081, 1082) on a
+// saved snapshot with a running run, a paused run with its question, an
+// unlanded run, a project with twelve notes, a held slice with its linked ask,
+// a project whose reads failed, and an idle project.
+func renderHandoffResume(t *testing.T) string {
+	state := t.TempDir()
+	t.Setenv("XDG_STATE_HOME", state)
+	saved := time.Date(2026, 12, 9, 15, 30, 0, 0, time.UTC)
+	var notes []handoff.Note
+	for id := 12; id >= 1; id-- {
+		notes = append(notes, handoff.Note{ID: id, Project: "ork", Text: fmt.Sprintf("note number %d", id), AddedAt: saved.Add(-time.Duration(13-id) * time.Hour)})
+	}
+	snap := handoff.Snapshot{
+		Version: handoff.Version, SavedAt: saved, SavedBy: "tick", BuildID: "abc1234",
+		Slots: handoff.Slots{CloudUsed: 2, CloudCap: 3, LocalUsed: 0, LocalCap: 1},
+		Projects: []handoff.Project{
+			{
+				Name: "ork", Path: "/projects/ork", Unpushed: 2,
+				Runs: []handoff.Run{
+					{ID: "ork-1", Item: "S1620", State: "running", Role: "implementer", Round: 1},
+					{ID: "ork-2", Item: "S1621", State: "paused", Question: "Keep the cap at 10?", QuestionKey: "notes.cap", Wait: "waiting for the owner" + handoff.NextSuffix + "ork answer ork-2 notes.cap TEXT"},
+					{ID: "ork-3", Item: "S1622", State: "committed", Branch: "S1622"},
+				},
+				Unlanded: []string{"ork-3"},
+				Notes:    notes,
+				Ready:    []handoff.Ready{{ID: "S1623", Title: "Name the idle line", Wave: 1}},
+			},
+			{
+				Name: "slicer", Path: "/projects/slicer",
+				Held: []handoff.Held{{ID: "S88", Title: "Pick the note store", Ask: &handoff.HeldAsk{
+					ID: 1090, Key: "notes.store", Title: "Where do notes live?",
+					Options:        []handoff.AskOption{{Label: "file", Summary: "one JSON file beside the snapshot"}, {Label: "adj", Summary: "a record per note"}},
+					Recommendation: "file",
+				}}},
+			},
+			{
+				Name: "adjudicate", Path: "/projects/adjudicate",
+				UnpushedError: "git: not a git repository", ReadyError: "slicer parallel: exit 1",
+			},
+			{Name: "agents", Path: "/projects/agents"},
+			{Name: "sluice", Path: "/projects/sluice"},
+		},
+	}
+	if err := handoff.Write(filepath.Join(state, "ork", "handoff"), snap, ""); err != nil {
+		t.Fatal(err)
+	}
+	return renderOK(t, &App{}, "handoff", "resume")
+}
+
+// renderHandoffNote is ork handoff note add, list and done (S1620; adj 1080):
+// an add, a list of two notes, a done that names a note that is not open, a
+// done, and the empty list. The times print in UTC.
+func renderHandoffNote(t *testing.T) string {
+	old := time.Local
+	time.Local = time.UTC
+	t.Cleanup(func() { time.Local = old })
+	// An empty registry: the list with no --project then names every project.
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	at := "2026-12-09T15:30:00Z"
+	two := `{"notes":[{"id":4,"project":"ork","text":"check the docs","added_at":"` + at + `"},{"id":3,"project":"slicer","text":"ask Jon about the cap","added_at":"2026-12-09T14:05:00Z"}]}`
+	reply := func(res string) *App {
+		return fakeReplyApp(map[string]string{daemon.MethodHandoffNote: res}, nil)
+	}
+	missing := fakeReplyApp(nil, map[string]error{daemon.MethodHandoffNote: &ipc.Error{Code: daemon.CodeNotFound, Message: "no open note 9"}})
+	return renderSteps(t,
+		renderStep{reply(`{"notes":[{"id":4,"project":"ork","text":"check the docs","added_at":"` + at + `"}]}`), []string{"handoff", "note", "add", "--project", "ork", "check the docs"}},
+		renderStep{reply(two), []string{"handoff", "note", "list"}},
+		renderStep{missing, []string{"handoff", "note", "done", "9"}},
+		renderStep{reply(two), []string{"handoff", "note", "done", "3", "4"}},
+		renderStep{reply(`{"notes":[]}`), []string{"handoff", "note", "list", "--project", "ork"}},
+	)
 }
 
 // renderAPI is ork api outline, sym, files and spec (S832; adj 823, adj 824) on
@@ -1270,7 +1365,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "handoff-resume", "handoff-note"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

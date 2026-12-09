@@ -1205,7 +1205,7 @@ over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing
 and one held slice. *Proposed (S1101):* both are built by `ork dashboard` from
 a fixed daemon status, and the `dashboard-help` fixture is
-`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status. To show a phone layout, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures render the static dashboard page and the relay report page as text at 400 px: they drop the columns the phone rules hide, put a `[width 400 px: ...]` line of estimated column widths above each table, flag each cell whose longest word (or whole text, for a nowrap cell) is wider than its column with a `[breaks: ...]` or `[overflows: ...]` line, and end with a count; the widths are an estimate at 6.5 px per character, not a layout. *Proposed (S1594):* the `auto-status` fixture is `ork auto status` with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one.
+`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Proposed (S1496; adj 1033):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status. To show a phone layout, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures render the static dashboard page and the relay report page as text at 400 px: they drop the columns the phone rules hide, put a `[width 400 px: ...]` line of estimated column widths above each table, flag each cell whose longest word (or whole text, for a nowrap cell) is wider than its column with a `[breaks: ...]` or `[overflows: ...]` line, and end with a count; the widths are an estimate at 6.5 px per character, not a layout. *Proposed (S1594):* the `auto-status` fixture is `ork auto status` with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one. *Proposed (S1620):* the `handoff-resume` fixture is `ork handoff resume` on a saved snapshot with a running and a paused run, twelve notes, a held slice with its ask, a failed read and an idle line, and the `handoff-note` fixture is `ork handoff note` add, list and done.
 
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
@@ -1662,6 +1662,21 @@ that fails leaves its field empty, says why, and the snapshot is still
 written. `resume` reads the file and needs no daemon; with `--json` it prints
 `handoff.json`.
 
+`ork handoff note add [--project NAME] TEXT`, `note list [--project NAME]` and
+`note done ID...` keep session notes per project in `notes.json` beside the
+snapshot (S1620, *proposed*; adj 1080, 1081, 1082). With no `--project`, `add` and `list` use the
+registered project at the working directory; `list` with none there lists every
+project, and `add` with none there fails. `done` removes the notes it names, and
+none of them if one is not open; a done note leaves no history. Each change
+asks for a save. `handoff.md` shows the 10 newest notes of a project with a
+`N more` line after them, and `handoff.json` keeps every open note (adj 1080).
+A held slice shows the options and the recommendation of the open adj record
+that references it (adj 1081). `handoff.md` drops every
+empty subsection, every `none` line and the `needs files_section` error, and
+puts the projects with nothing to show on one `idle:` line; `handoff.json` keeps
+everything (adj 1082). The tick prompt is stored and repeated as before (adj
+1073).
+
 ### Autopilot (S1594, proposed)
 
 `ork auto on PROJECT` puts a project on the autopilot allowlist and `ork auto
@@ -1748,7 +1763,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork --version
     ork status [--project P] [--summary]
     ork stats [PROJECT] [--since DATE] [--usage | --friction | --score] [--json]
-    ork handoff save [--prompt FILE] [--scratch DIR] [--json] | resume [--json]
+    ork handoff save [--prompt FILE] [--scratch DIR] [--json] | resume [--json] | note add|list|done
     ork auto on|off PROJECT | status [--json]
     ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
     ork show RUN [NAME]

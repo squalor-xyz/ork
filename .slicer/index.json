@@ -73854,7 +73854,7 @@
       "id": "S1620",
       "title": "ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork",
       "short_title": "ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -73885,6 +73885,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "eca062e3-bd4f-4531-a7a4-7ef01b594027",
+          "kind": "",
+          "text": "**2026-12-09** — Human checks at approval (S1620):\n- later: the handoff-resume render shows one Project section per project with content, an idle line, a Notes list of 10 lines plus 2 more, and the held slice's options under it.",
+          "created_at": "2026-12-09T19:57:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ce78fe91-50dc-41ff-861e-b878692834cd",
+          "kind": "",
+          "text": "**2026-12-09** — ork handoff note add, list and done keep per-project session notes in notes.json, and each handoff save shows the 10 newest notes, the linked adj ask under a held slice, no empty subsections and an idle: line; the architect round 2 report has no change-now finding, so this round changed nothing and the full suite is green.",
+          "created_at": "2026-12-09T19:57:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -73904,7 +73932,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
