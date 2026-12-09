@@ -14925,3 +14925,4 @@
 {"when": "2026-12-08T19:40:59Z", "item": "S1619", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
 {"when": "2026-12-09T02:38:04Z", "item": "S1620", "action": "add", "from": "", "to": "open", "note": "ork handoff: structured session notes (ork handoff note add|list|done) rendered as their own capped section in every save, with open held-slice questions and their options filled in by ork"}
 {"when": "2026-12-09T02:38:04Z", "item": "S1620", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08: 'create a script to handle most of the hando", "by": "Jon Robbins"}
+{"when": "2026-12-09T02:40:03Z", "item": "S1620", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-08: also cut the noise in the snapshot. Skip emp", "by": "Jon Robbins"}

@@ -73549,6 +73549,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0bd7ee6d-48a9-41ac-a831-58e186763f51",
+          "kind": "",
+          "text": "**2026-12-09** — Jon 2026-12-08: also cut the noise in the snapshot. Skip empty subsections and idle projects, and drop or shorten the repeated 'not read: ... needs files_section' error to one line (evidence: .scratch/handoff-latest.md of 2026-12-08 21:37, 13 project sections, most all 'none'). Keep it short, only the info needed.",
+          "created_at": "2026-12-09T02:40:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
