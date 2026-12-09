@@ -14984,3 +14984,5 @@
 {"when": "2026-12-09T04:08:36Z", "item": "S1629", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T04:10:09Z", "item": "S1630", "action": "add", "from": "", "to": "open", "note": "Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself"}
 {"when": "2026-12-09T04:10:10Z", "item": "S1630", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:39:39Z", "item": "S1631", "action": "add", "from": "", "to": "open", "note": "Owner session in ork: a pane where each owner request starts a fresh, bounded vendor session seeded with ork's snapshot, so the owner reads and answers inside ork instead of an outer Claude Code session (adj 1089-1092)"}
+{"when": "2026-12-09T04:39:39Z", "item": "S1631", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}

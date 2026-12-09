@@ -2,7 +2,7 @@
 {
   "id": 10,
   "title": "What is a workflow in ork?",
-  "status": "decided",
+  "status": "superseded",
   "key": "workflow.model",
   "asked_by": "claude",
   "decided_by": "jon",
@@ -25,6 +25,7 @@
   },
   "decision": "slice-relay",
   "rationale": "Owner interview 2026-10-18: one workflow kind, the slice relay, stages from slicer's contract.",
+  "superseded_by": 1089,
   "history": [
     {
       "date": "2026-10-18",
@@ -33,6 +34,11 @@
     {
       "date": "2026-10-18",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-08",
+      "event": "supersede",
+      "note": "by 1089"
     }
   ]
 }
