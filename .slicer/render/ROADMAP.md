@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1650 items · — 377 · done 895 · retired 378
+1650 items · — 376 · done 896 · retired 378
 
 ## v1.4
 
@@ -633,7 +633,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 579 | [S1634](slices/S1634.md) | codex-local: start every round fresh from the S1244 handoff, and record each round's end-of-turn context (adj 1094, adj 1095) | M | 2 |  |  | done |
 | 580 | [S1638](slices/S1638.md) | Daemon rebuild goes to the top of the queue: when a restart is needed, start nothing new, let running slots flush, restart, then resume the queue | M | - |  |  | — |
 | 581 | [S1639](slices/S1639.md) | mark a base-overlay result inconclusive when the package's tests run go build themselves, because the inner build ignores -overlay |  | - |  |  | — |
-| 582 | [S1640](slices/S1640.md) | Landing: resolve a modify/delete conflict on the slice's own JSON (.slicer/slices/ID.json) instead of pausing | M | 2 |  |  | — |
+| 582 | [S1640](slices/S1640.md) | Landing: resolve a modify/delete conflict on the slice's own JSON (.slicer/slices/ID.json) instead of pausing | M | 2 |  |  | done |
 | 583 | [S1641](slices/S1641.md) | Checks: exit 127 / executable-not-found pauses as a missing tool instead of burning a red round; show the daemon PATH | L | 2 |  |  | — |
 | 584 | [S1642](slices/S1642.md) | Check rows: run folder and validation folder disagree for projects in a repo subfolder; backticked prose runs as a command | M | 2 |  |  | — |
 | 585 | [S1644](slices/S1644.md) | Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself |  | 2 |  |  | — |

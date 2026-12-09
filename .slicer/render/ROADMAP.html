@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1650 items · — 377 · done 895 · retired 378</p>
+<p class="summary">1650 items · — 376 · done 896 · retired 378</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -633,7 +633,7 @@
 <tr class="done"><td>579</td><td>S1634</td><td>codex-local: start every round fresh from the S1244 handoff, and record each round&#x27;s end-of-turn context (adj 1094, adj 1095)</td><td>M</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>580</td><td>S1638</td><td>Daemon rebuild goes to the top of the queue: when a restart is needed, start nothing new, let running slots flush, restart, then resume the queue</td><td>M</td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>581</td><td>S1639</td><td>mark a base-overlay result inconclusive when the package&#x27;s tests run go build themselves, because the inner build ignores -overlay</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>582</td><td>S1640</td><td>Landing: resolve a modify/delete conflict on the slice&#x27;s own JSON (.slicer/slices/ID.json) instead of pausing</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>582</td><td>S1640</td><td>Landing: resolve a modify/delete conflict on the slice&#x27;s own JSON (.slicer/slices/ID.json) instead of pausing</td><td>M</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>583</td><td>S1641</td><td>Checks: exit 127 / executable-not-found pauses as a missing tool instead of burning a red round; show the daemon PATH</td><td>L</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>584</td><td>S1642</td><td>Check rows: run folder and validation folder disagree for projects in a repo subfolder; backticked prose runs as a command</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>585</td><td>S1644</td><td>Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself</td><td></td><td>2</td><td></td><td></td><td class="status">—</td></tr>

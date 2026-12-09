@@ -1649,7 +1649,20 @@ slice.
      deleted by them: stages 1 and 2) and the item's `done/` copy exists and
      holds no markers, so no `git rm` is needed. A path both sides modified
      (stages 1, 2 and 3) is no deletion; any other absent unmerged path stays
-     unmerged.
+     unmerged. *Proposed (S1640):* the base side is handled the same way. The
+     landing's tracking commit takes the item's `done/` copy with its deleted
+     slice JSON when the owner moved the file by hand in the main checkout. A
+     slice JSON deleted by the base (git's stage 3 is missing), with the
+     `done/` copy merged in from the base, gets the branch's edit merged into
+     that copy (`git merge-file`, the merge base as ancestor). A conflict
+     pauses naming the `done/` file, with `git show :2:OLD_FILE` for the
+     branch and `git show MERGE_HEAD:DONE_FILE` for the base; on `ork retry`
+     the copy is staged with the deletion. A modify/delete of any other file,
+     or of the item's slice JSON with no `done/` copy in the worktree, has no
+     markers: its pause says how to keep either side (`git rm -q --cached
+     FILE` or `git add FILE`; for the slice JSON `git rm -q FILE`, since a
+     file left in the worktree is staged again by the landing) and adds no
+     merge driver note.
 
      S716 (adj 853): on a fresh landing merge, before pausing, ork runs
      `git merge-file --diff3` on the three index stages of each unmerged file
