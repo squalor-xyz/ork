@@ -14984,3 +14984,46 @@
 {"when": "2026-12-09T04:08:36Z", "item": "S1629", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T04:10:09Z", "item": "S1630", "action": "add", "from": "", "to": "open", "note": "Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself"}
 {"when": "2026-12-09T04:10:10Z", "item": "S1630", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:24:05Z", "item": "S1631", "action": "add", "from": "", "to": "open", "note": "Manage a codex-local implementer's context: watch each turn's context tokens, and before it fills end the session, write a handoff and resume in a fresh session, as claude-local does (adj 335, adj 960, adj 961)"}
+{"when": "2026-12-09T04:24:05Z", "item": "S1631", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:24:05Z", "item": "S1631", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T04:24:08Z", "item": "S1631", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→2"}
+{"when": "2026-12-09T04:46:21Z", "item": "S1629", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:22Z", "item": "S1550", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:23Z", "item": "S1551", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:23Z", "item": "S1607", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:24Z", "item": "S1616", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:24Z", "item": "S1573", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:25Z", "item": "S1576", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:25Z", "item": "S1561", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:26Z", "item": "S1582", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:26Z", "item": "S1562", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T04:46:31Z", "item": "S1629", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1550", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1551", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1607", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1616", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1573", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1576", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1582", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:31Z", "item": "S1562", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T04:46:32Z", "item": "S1561", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-09T04:46:32Z", "item": "S1115", "action": "retire", "from": "open", "to": "retired", "note": "duplicate: SkipCodeNames (S993) already skips dotted code names; the no-decision-log part is S1629"}
+{"when": "2026-12-09T04:46:33Z", "item": "S1142", "action": "retire", "from": "open", "to": "retired", "note": "duplicate: SkipCodeNames (S993) already skips dotted code names; the no-decision-log part is S1629"}
+{"when": "2026-12-09T04:46:33Z", "item": "S1559", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1561 (Failing tests names must exist before review)"}
+{"when": "2026-12-09T04:46:34Z", "item": "S1580", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1582 (bare ork Check line flag at spec check)"}
+{"when": "2026-12-09T04:46:34Z", "item": "S1560", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1452 (done): empty-diff rounds already skip review"}
+{"when": "2026-12-09T04:46:34Z", "item": "S1572", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:35Z", "item": "S1574", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:35Z", "item": "S1578", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:36Z", "item": "S1583", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:36Z", "item": "S1584", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:37Z", "item": "S1592", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:37Z", "item": "S1599", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:38Z", "item": "S1609", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:38Z", "item": "S1622", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1564 (the combined quoted check command in the allowed forms)"}
+{"when": "2026-12-09T04:46:39Z", "item": "S1611", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1600 (ork api mutate)"}
+{"when": "2026-12-09T04:46:50Z", "item": "S1629", "action": "set", "from": "", "to": "", "note": "title do not read dotted code identifiers in backticks as adj keys, and skip the cited-decision lookup when the project has no decision log→ork api spec: skip the cited-decision lookup when the project has no decision log; short_title do not read dotted code identifiers in backticks as adj keys, and skip the cited-decision lookup when the project has no decision log→ork api spec: skip the cited-decision lookup when the project has no decision log"}
+{"when": "2026-12-09T04:46:56Z", "item": "S1453", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1561 (Failing tests names must exist in the worktree), which is specced"}
+{"when": "2026-12-09T04:56:20Z", "item": "S1632", "action": "add", "from": "", "to": "open", "note": "allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens"}
+{"when": "2026-12-09T04:56:20Z", "item": "S1632", "action": "promote", "from": "", "to": "", "note": ""}
