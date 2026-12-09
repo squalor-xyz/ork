@@ -1,0 +1,39 @@
+{
+  "id": "S1633",
+  "title": "ork api sym should accept --match like outline and refs, or the brief should not imply it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261209-040202-7c7164e3, project ork, item S1533:\n\nork api sym should accept --match like outline and refs, or the brief should not imply it\n\nEvidence: `ork api sym parse --match cli` -> \"ork: api sym: flag provided but not defined: -match\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

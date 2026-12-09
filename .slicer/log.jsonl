@@ -15030,3 +15030,5 @@
 {"when": "2026-12-09T04:46:56Z", "item": "S1453", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1561 (Failing tests names must exist in the worktree), which is specced"}
 {"when": "2026-12-09T04:56:20Z", "item": "S1632", "action": "add", "from": "", "to": "open", "note": "allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens"}
 {"when": "2026-12-09T04:56:20Z", "item": "S1632", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T05:10:40Z", "item": "S1633", "action": "add", "from": "", "to": "open", "note": "ork api sym should accept --match like outline and refs, or the brief should not imply it"}
+{"when": "2026-12-09T05:10:41Z", "item": "S1633", "action": "promote", "from": "", "to": "", "note": ""}
