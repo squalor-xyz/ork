@@ -1,0 +1,39 @@
+{
+  "id": "S1675",
+  "title": "The `check_tools` row can show problems that are not missing tools",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261209-211510-23d36275 for S1641 (discovered from S1641):\n\nThe `check_tools` row can show problems that are not missing tools\nCONFIRMED. `CheckCommandProblems` returns every `CheckFaults` line (`check.go:163-233`). That includes `shell syntax: ...` and `\"x\" does not exist in project directory`, which would show under the label `check_tools`. A label such as `check_command` or `check_static` would fit better.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
