@@ -71930,10 +71930,25 @@
       "id": "S1573",
       "title": "have deferredSection pick the last non-slice check record, so the gate brief keeps the deferred tracking problems when slice Check rows follow the round check",
       "short_title": "have deferredSection pick the last non-slice check record, so the gate brief keeps the deferred tracking problems when slice Check rows follow the round check",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8226826e-2c7d-4178-bab7-29fde8c0f687",
+          "kind": "",
+          "text": "**2026-12-09** — deferredSection now skips the slice's own Check rows and reads the newest round check record, so the gate brief keeps the Deferred tracking problems section; gateInCode no longer trims slice rows itself.",
+          "created_at": "2026-12-09T14:29:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -71951,7 +71966,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

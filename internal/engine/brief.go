@@ -638,15 +638,20 @@ func specAnswersSection(role, slice string, finish bool) *BriefSection {
 }
 
 // deferredSection tells a role about the slicer check problems the newest
-// round check deferred (adj 178, S279). It is nil when that check deferred
+// round check deferred (adj 178, S279), not counting the slice's own Check
+// rows, which are recorded after it (S1573). It is nil when that check deferred
 // nothing. The reviewer and the gate name the problems in their reports as
 // deferred, not as findings. The finish step's `--check` runs in the same
 // behind worktree, so the implementer is told it may be red on exactly these.
 func deferredSection(checks []runrec.CheckRecord, finish bool) *BriefSection {
-	if len(checks) == 0 || len(checks[len(checks)-1].Deferred) == 0 {
+	i := len(checks)
+	for i > 0 && checks[i-1].Slice {
+		i--
+	}
+	if i == 0 || len(checks[i-1].Deferred) == 0 {
 		return nil
 	}
-	last := checks[len(checks)-1]
+	last := checks[i-1]
 	body := "`slicer check` is red on the problems below. They name tracked items other than this slice, and the branch is behind its base branch, so main's code may be what fixes them. ork did not count them against this round. They are not findings against this diff: the landing merge and its re-check decide them.\n\n- " +
 		strings.Join(last.Deferred, "\n- ") + "\n\n"
 	if finish {

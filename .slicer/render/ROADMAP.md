@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1649 items · — 383 · done 889 · retired 377
+1649 items · — 382 · done 890 · retired 377
 
 ## v1.4
 
@@ -570,7 +570,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 516 | [S1570](slices/S1570.md) | skip a `Type.name` span in the struct field check when the slice's Implement declares it as a method |  | - |  | discovered from S1552 | — |
 | 517 | [S1571](slices/S1571.md) | mark a Files entry as existing when the file is already in the worktree, not as new |  | - |  | discovered from S1553 | — |
 | 518 | [S1572](slices/S1572.md) | ork-role-permissions: allow the exact project check command the brief lists, or drop it from the allowed list |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1555 | retired |
-| 519 | [S1573](slices/S1573.md) | have deferredSection pick the last non-slice check record, so the gate brief keeps the deferred tracking problems when slice Check rows follow the round check | S | - |  | discovered from S1552 | — |
+| 519 | [S1573](slices/S1573.md) | have deferredSection pick the last non-slice check record, so the gate brief keeps the deferred tracking problems when slice Check rows follow the round check | S | - |  | discovered from S1552 | done |
 | 520 | [S1574](slices/S1574.md) | drop the combined vet, test and gofmt command from the allowed forms in the brief, or allow it |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1552 | retired |
 | 521 | [S1575](slices/S1575.md) | Keep the in-code gate out of the dashboard's vendor rows |  | 1 |  | discovered from S1552 | — |
 | 522 | [S1576](slices/S1576.md) | leave the slicer check warnings out of the red-check output that a Landing blocked brief quotes | S | - |  | discovered from S1552 | — |
