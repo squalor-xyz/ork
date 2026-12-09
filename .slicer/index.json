@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1622,
+  "next_id": 1623,
   "preamble": "",
   "passes": [
     {
@@ -73647,6 +73647,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-95ffef47",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1622",
+      "title": "give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt",
+      "short_title": "give the role allow list a gate command with no quoted substitution, or one `ork api` verb that runs vet, tests and gofmt",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1594",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ca3172c8",
         "pass": "v1.4",
         "group": "",
         "reason": "",
