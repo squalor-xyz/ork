@@ -3714,7 +3714,7 @@ func TestSettingsSetDashboardArtifact(t *testing.T) {
 		t.Fatalf("saved: %+v, %v", saved, err)
 	}
 	code, stdout, _ = run(t, w.app, "settings", "show")
-	if code != ExitOK || !strings.HasSuffix(stdout, "file_answers=on\ndashboard_artifact="+slug+"\n") {
+	if code != ExitOK || !strings.Contains(stdout, "file_answers=on\ndashboard_artifact="+slug+"\n") {
 		t.Fatalf("show: exit %d: %q", code, stdout)
 	}
 	code, stdout, _ = run(t, w.app, "settings", "set", "--dashboard-artifact", "")
@@ -3722,7 +3722,7 @@ func TestSettingsSetDashboardArtifact(t *testing.T) {
 		t.Fatalf("clear: exit %d: %q", code, stdout)
 	}
 	code, stdout, _ = run(t, w.app, "settings", "show")
-	if code != ExitOK || !strings.HasSuffix(stdout, "file_answers=on\ndashboard_artifact=unset\n") {
+	if code != ExitOK || !strings.Contains(stdout, "file_answers=on\ndashboard_artifact=unset\n") {
 		t.Fatalf("show after clear: exit %d: %q", code, stdout)
 	}
 }
@@ -3799,8 +3799,9 @@ func TestDashboardPublishUsageText(t *testing.T) {
 		{[]string{"dashboard", "publish", "--help"}, []string{"ork dashboard publish [--out DIR]"}},
 		{[]string{"help", "settings"}, []string{
 			"[--dashboard-artifact SLUG]",
-			"stored and effective, and dashboard_artifact",
-			"change them; SLUG is the artifact of the published all-projects page; 0 or an empty SLUG clears one; allowed while runs are unfinished",
+			"stored and effective, dashboard_artifact and vendor_out_minutes",
+			"[--vendor-out-minutes VENDOR=N]...",
+			"change them; SLUG is the artifact of the published all-projects page; VENDOR=N sets how many minutes an automatic out mark of that vendor lasts (default 60, codex 120); 0 or an empty SLUG clears one; allowed while runs are unfinished",
 		}},
 		{[]string{"help", "projects"}, []string{"[--report-artifact SLUG]"}},
 	} {

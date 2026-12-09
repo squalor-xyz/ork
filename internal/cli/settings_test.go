@@ -36,14 +36,14 @@ func TestSettingsSetAndShow(t *testing.T) {
 	}
 
 	code, stdout, stderr = run(t, w.app, "settings", "show")
-	if code != 0 || stdout != "global_cap=6 (effective 6)\ndaemon_idle_minutes=unset (effective 10)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n" {
+	if code != 0 || stdout != "global_cap=6 (effective 6)\ndaemon_idle_minutes=unset (effective 10)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n"+outLineDefault+"\n" {
 		t.Fatalf("show: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
 	}
 
 	code, stdout, _ = run(t, w.app, "settings", "show", "--json")
 	var shown struct{ Settings daemon.SettingsResult }
 	mustJSON(t, stdout, &shown)
-	if code != 0 || shown.Settings != (daemon.SettingsResult{GlobalCap: 6, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 10, FileAnswers: true}) {
+	if code != 0 || !reflect.DeepEqual(shown.Settings, withOutDefaults(daemon.SettingsResult{GlobalCap: 6, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 10, FileAnswers: true})) {
 		t.Fatalf("show --json: exit %d: %s", code, stdout)
 	}
 	if !strings.Contains(stdout, `"settings": {`) || !strings.Contains(stdout, `"effective_global_cap": 6`) {
@@ -54,7 +54,7 @@ func TestSettingsSetAndShow(t *testing.T) {
 	code, stdout, _ = run(t, w.app, "settings", "set", "--daemon-idle-minutes", "20", "--json")
 	var set struct{ Settings daemon.SettingsResult }
 	mustJSON(t, stdout, &set)
-	if code != 0 || set.Settings != (daemon.SettingsResult{GlobalCap: 6, DaemonIdleMinutes: 20, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 20, FileAnswers: true}) {
+	if code != 0 || !reflect.DeepEqual(set.Settings, withOutDefaults(daemon.SettingsResult{GlobalCap: 6, DaemonIdleMinutes: 20, EffectiveGlobalCap: 6, EffectiveDaemonIdleMinutes: 20, FileAnswers: true})) {
 		t.Fatalf("set --json: exit %d: %s", code, stdout)
 	}
 
@@ -64,9 +64,46 @@ func TestSettingsSetAndShow(t *testing.T) {
 		t.Fatalf("clear: exit %d: %q", code, stdout)
 	}
 	code, stdout, _ = run(t, w.app, "settings", "show")
-	if code != 0 || stdout != "global_cap=unset (effective 2)\ndaemon_idle_minutes=20 (effective 20)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n" {
+	if code != 0 || stdout != "global_cap=unset (effective 2)\ndaemon_idle_minutes=20 (effective 20)\nowner=unset\nfile_answers=on\ndashboard_artifact=unset\n"+outLineDefault+"\n" {
 		t.Fatalf("show after clear: exit %d: %q", code, stdout)
 	}
+
+	// --vendor-out-minutes is repeatable, is stored, and shows with the effective lengths (S1533; adj 1043).
+	code, stdout, stderr = run(t, w.app, "settings", "set", "--vendor-out-minutes", "codex=120", "--vendor-out-minutes", "claude=30")
+	if code != 0 || stdout != "updated settings: vendor_out_minutes=claude=30,codex=120\n" {
+		t.Fatalf("set vendor-out-minutes: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	if saved, _ = registry.Load(w.regPath); !reflect.DeepEqual(saved.VendorOutMinutes, map[string]int{"claude": 30, "codex": 120}) {
+		t.Fatalf("saved: %v", saved.VendorOutMinutes)
+	}
+	code, stdout, _ = run(t, w.app, "settings", "show")
+	const stored = "vendor_out_minutes=claude=30,codex=120 (effective claude=30 claude-local=60 codex=120 codex-local=60 grok=60 grok-local=60)\n"
+	if code != 0 || !strings.HasSuffix(stdout, "dashboard_artifact=unset\n"+stored) {
+		t.Fatalf("show with lengths: exit %d: %q", code, stdout)
+	}
+	// 0 restores the default for that vendor.
+	code, stdout, _ = run(t, w.app, "settings", "set", "--vendor-out-minutes", "claude=0")
+	if code != 0 || stdout != "updated settings: vendor_out_minutes=codex=120\n" {
+		t.Fatalf("clear one: exit %d: %q", code, stdout)
+	}
+	code, stdout, _ = run(t, w.app, "settings", "set", "--vendor-out-minutes", "codex=0")
+	if code != 0 || stdout != "updated settings: vendor_out_minutes=unset\n" {
+		t.Fatalf("clear all: exit %d: %q", code, stdout)
+	}
+	// The daemon refuses a vendor it does not know.
+	code, _, stderr = run(t, w.app, "settings", "set", "--vendor-out-minutes", "gemini=10")
+	if code == 0 || !strings.Contains(stderr, "gemini") {
+		t.Fatalf("unknown vendor: exit %d: %q", code, stderr)
+	}
+}
+
+// outLineDefault is the settings show line when no length is stored (S1533).
+const outLineDefault = "vendor_out_minutes=unset (effective claude=60 claude-local=60 codex=120 codex-local=60 grok=60 grok-local=60)"
+
+// withOutDefaults sets the effective lengths of a result with nothing stored.
+func withOutDefaults(r daemon.SettingsResult) daemon.SettingsResult {
+	r.EffectiveVendorOutMinutes = map[string]int{"claude": 60, "claude-local": 60, "codex": 120, "codex-local": 60, "grok": 60, "grok-local": 60}
+	return r
 }
 
 // The owner and whether answers are filed are set and shown with the other
@@ -113,7 +150,11 @@ func TestSettingsUsage(t *testing.T) {
 	}{
 		{[]string{"settings"}, "settings needs show or set"},
 		{[]string{"settings", "nope"}, `unknown settings command "nope"`},
-		{[]string{"settings", "set"}, "needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers, --dashboard-artifact)"},
+		{[]string{"settings", "set"}, "needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers, --dashboard-artifact, --vendor-out-minutes)"},
+		{[]string{"settings", "set", "--vendor-out-minutes", "codex"}, "want VENDOR=N"},
+		{[]string{"settings", "set", "--vendor-out-minutes", "codex=x"}, "want VENDOR=N with N a whole number"},
+		{[]string{"settings", "set", "--vendor-out-minutes", "codex=-5"}, "want VENDOR=N with N a whole number"},
+		{[]string{"settings", "set", "--vendor-out-minutes", "=5"}, "want VENDOR=N"},
 		{[]string{"settings", "set", "--file-answers", "maybe"}, "--file-answers must be on or off"},
 		{[]string{"settings", "set", "--global-cap", "-1"}, "--global-cap must not be negative"},
 		{[]string{"settings", "set", "--daemon-idle-minutes", "-5"}, "--daemon-idle-minutes must not be negative"},

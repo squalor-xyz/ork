@@ -4,31 +4,31 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** any change to the handoff text (`handoff.Markdown`, `internal/handoff/handoff.go`) or to `ork handoff` itself; a fix for the long lines the fixture will show (a later UI slice may follow).",
   "sections": [
     {
       "heading": "Why",
-      "body": "Raised by the ui in round 1 of ork run ork-20261208-141700-9955286a for S1585 (discovered from S1585):\n\nAdd a CLI render fixture for ork handoff resume and save\nNo fixture in `TestRenderCLIViews` prints `internal/cli/handoff.go`, so the approval card cannot show the resume page. A fixture with a running run, a paused run with a real question block, an unlanded run and a failed read would show the long lines.\nImportance: 1\nUrgency: 1\nEffort: 1"
+      "body": "The UI pass of S1585 found that no fixture of `TestRenderCLIViews` prints `internal/cli/handoff.go`, so an approval card cannot show `ork handoff resume`. A fixture with a running run, a paused run with a real question block, an unlanded run and a failed read shows the long lines the owner reads after a restart. `ork handoff save` prints the written paths and is cheap to add beside it. Each fixture needs a row in the declared table `cliRenderFixtureFiles` (`internal/engine/clifixtures.go`, adj 729), which `TestCLIRenderFixtureFilesCoverEveryFixture` checks, and a name in both fixture lists.\n\nUI slice: it adds CLI render fixtures, so it gets the UI pass (rule u10)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/render_test.go` (`renderViews`: the `handoff-resume` and `handoff-save` fixtures; `renderFixtureNames`)\n- `internal/engine/clifixtures.go` (`cliRenderFixtureFiles` and `defaultRenderFixtureNames`)\n- `landed-changed/S1606.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRenderCLIViews` (`internal/cli/render_test.go`), new subtests `handoff-resume` and `handoff-save`:\n  - `handoff-resume` sets `XDG_STATE_HOME` to a temp dir and writes, with `handoff.Write`, a snapshot saved by `tick` at 2026-12-08 14:17 UTC with slots 2 of 3 cloud and 1 of 2 local, one vendor out, and one project with a running run (implementer round 2), a paused run with a two-line question and a question key, a committed unlanded run, one open ask, one held slice, one ready slice and one entry in `Errors` (a failed read). The text is the saved `handoff.md` and holds each of those.\n  - `handoff-save` answers `daemon.MethodHandoffSave` through `fakeReplyApp` with a result that has JSON, markdown and scratch paths, runs `ork handoff save --scratch DIR`, and prints the three paths.\n- `TestCLIRenderFixtureFilesCoverEveryFixture` (`internal/cli/render_test.go`): fails until both fixtures are in the table with `internal/cli/handoff.go`.\n- `TestUIPassBriefListsEveryRenderFixture` (`internal/cli/render_test.go`): fails until `defaultRenderFixtureNames` has both names."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Add the two fixtures to `renderViews` after `auto-status`, and their names to the end of `renderFixtureNames`. Watch the table and brief tests fail.\n2. `internal/engine/clifixtures.go`: append `{\"handoff-resume\", []string{\"internal/cli/handoff.go\"}}` and `{\"handoff-save\", []string{\"internal/cli/handoff.go\"}}` to `cliRenderFixtureFiles`, and both names to the end of `defaultRenderFixtureNames`.\n3. Run `go test ./internal/cli -run TestRenderCLIViews -renders DIR -render-fixture handoff-resume,handoff-save` for the UI pass and read both texts.\n4. No docs change.\n5. Changelog: `slicer changelog add S1606 --text 'CLI render fixtures handoff-resume and handoff-save show ork handoff output on approval cards.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- TestRenderCLIViews renders handoff-resume, with a running run, a paused run with its question, an unlanded run and a failed read, and handoff-save, with the three saved paths.\n- Both fixtures are in cliRenderFixtureFiles with internal/cli/handoff.go and in both fixture name lists.\n- No product code changes.\n\nCommands:\n- `go test -count=1 -run 'TestRenderCLIViews|TestCLIRenderFixtureFilesCoverEveryFixture|TestUIPassBriefListsEveryRenderFixture' ./internal/cli` exits 0.\n- `go test -count=1 -run 'TestCLIRenderFixtureFiles' ./internal/engine` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

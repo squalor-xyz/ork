@@ -311,12 +311,13 @@ func TestVendorOutExpiresAfterSixtyMinutesAndBackClearsIt(t *testing.T) {
 	clock := newVendorClock()
 	v := NewVendors(nil).WithClock(clock.Now)
 	at := clock.Now()
-	v.MarkOut("codex", "You've hit your usage limit", at)
+	// grok stands for a vendor with no own length (S1533: codex has one).
+	v.MarkOut("grok", "You've hit your usage limit", at)
 	v.MarkOut("claude", "limit", at.Add(time.Minute))
 	for _, name := range []string{"zed", "alpha", "mid"} {
 		v.MarkOut(name, "x", at)
 	}
-	if !v.IsOut("codex") || !v.IsOut("claude") || v.IsOut("other") {
+	if !v.IsOut("grok") || !v.IsOut("claude") || v.IsOut("other") {
 		t.Fatal("marked vendors must be out and others not")
 	}
 	out := v.Out()
@@ -324,23 +325,23 @@ func TestVendorOutExpiresAfterSixtyMinutesAndBackClearsIt(t *testing.T) {
 	for _, entry := range out {
 		names = append(names, entry.Vendor)
 	}
-	if strings.Join(names, ",") != "alpha,claude,codex,mid,zed" {
+	if strings.Join(names, ",") != "alpha,claude,grok,mid,zed" {
 		t.Fatalf("Out() must be sorted by vendor: %v", names)
 	}
 	for _, name := range []string{"zed", "alpha", "mid"} {
 		v.Back(name)
 	}
-	if codex := out[2]; codex.Reason != "You've hit your usage limit" || !codex.Since.Equal(at) || !codex.Until.Equal(at.Add(VendorOutFor)) {
-		t.Fatalf("codex entry: %+v", codex)
+	if grok := out[2]; grok.Reason != "You've hit your usage limit" || !grok.Since.Equal(at) || !grok.Until.Equal(at.Add(VendorOutFor)) {
+		t.Fatalf("grok entry: %+v", grok)
 	}
 
 	clock.Advance(59 * time.Minute)
-	if !v.IsOut("codex") {
-		t.Fatal("codex must be out at 59 minutes")
+	if !v.IsOut("grok") {
+		t.Fatal("grok must be out at 59 minutes")
 	}
 	clock.Advance(time.Minute)
-	if v.IsOut("codex") {
-		t.Fatal("codex must be back at 60 minutes")
+	if v.IsOut("grok") {
+		t.Fatal("grok must be back at 60 minutes")
 	}
 	if !v.IsOut("claude") {
 		t.Fatal("claude was marked a minute later and is still out")
@@ -356,15 +357,113 @@ func TestVendorOutExpiresAfterSixtyMinutesAndBackClearsIt(t *testing.T) {
 
 	// A second mark restarts the 60 minutes.
 	first := clock.Now()
-	v.MarkOut("codex", "again", first)
+	v.MarkOut("grok", "again", first)
 	clock.Advance(30 * time.Minute)
-	v.MarkOut("codex", "once more", clock.Now())
+	v.MarkOut("grok", "once more", clock.Now())
 	clock.Advance(45 * time.Minute)
-	if !v.IsOut("codex") {
+	if !v.IsOut("grok") {
 		t.Fatal("a repeated mark must restart the expiry")
 	}
 	if got := v.Out(); got[0].Reason != "once more" || !got[0].Since.Equal(first) || !got[0].Until.Equal(first.Add(30*time.Minute+VendorOutFor)) {
 		t.Fatalf("the newest reason and expiry stand, and Since stays: %+v", got)
+	}
+}
+
+// codexOutFor is how long an automatic mark of codex lasts with nothing stored
+// (S1533; adj 1043): the tests that wait for codex to be back advance by it.
+func codexOutFor() time.Duration {
+	return time.Duration(VendorOutMinutes(nil, "codex")) * time.Minute
+}
+
+// TestVendorOutLastsPerVendorMinutes covers S1533 (adj 1043): the length of an
+// automatic mark is per vendor, 120 for codex and 60 for the others, and the
+// stored minutes replace it.
+func TestVendorOutLastsPerVendorMinutes(t *testing.T) {
+	clock := newVendorClock()
+	v := NewVendors(nil).WithClock(clock.Now)
+	at := clock.Now()
+	lasts := func(vendor string) time.Duration {
+		t.Helper()
+		for _, entry := range v.Out() {
+			if entry.Vendor == vendor {
+				return entry.Until.Sub(entry.Since)
+			}
+		}
+		t.Fatalf("%s is not out", vendor)
+		return 0
+	}
+
+	v.MarkOut("codex", "x", at)
+	v.MarkOut("claude", "x", at)
+	if got := lasts("codex"); got != 120*time.Minute {
+		t.Fatalf("codex default: %v", got)
+	}
+	if got := lasts("claude"); got != 60*time.Minute {
+		t.Fatalf("claude default: %v", got)
+	}
+
+	// 0 means the default; a stored value applies to the next mark.
+	v.Back("codex")
+	v.Back("claude")
+	v.SetOutMinutes(map[string]int{"claude": 30, "codex": 0})
+	v.MarkOut("claude", "x", at)
+	v.MarkOut("codex", "x", at)
+	if got := lasts("claude"); got != 30*time.Minute {
+		t.Fatalf("claude stored 30: %v", got)
+	}
+	if got := lasts("codex"); got != 120*time.Minute {
+		t.Fatalf("codex stored 0 must be the default: %v", got)
+	}
+
+	// The stored map replaces the earlier one, and is cloned.
+	v.Back("codex")
+	v.Back("claude")
+	stored := map[string]int{"codex": 45}
+	v.SetOutMinutes(stored)
+	stored["codex"] = 5
+	v.MarkOut("codex", "x", at)
+	v.MarkOut("claude", "x", at)
+	if got := lasts("codex"); got != 45*time.Minute {
+		t.Fatalf("codex stored 45: %v", got)
+	}
+	if got := lasts("claude"); got != 60*time.Minute {
+		t.Fatalf("claude after the replace: %v", got)
+	}
+
+	// A renewed mark keeps the vendor's length.
+	clock.Advance(10 * time.Minute)
+	renewed := clock.Now()
+	v.MarkOut("codex", "again", renewed)
+	for _, entry := range v.Out() {
+		if entry.Vendor == "codex" && !entry.Until.Equal(renewed.Add(45*time.Minute)) {
+			t.Fatalf("renewed codex ends %v, want %v", entry.Until, renewed.Add(45*time.Minute))
+		}
+	}
+
+	// An owner mark is not touched by MarkOut.
+	v.Back("codex")
+	if err := v.MarkOutOwner("codex", "owner", at); err != nil {
+		t.Fatal(err)
+	}
+	v.MarkOut("codex", "x", clock.Now())
+	if out := v.Out(); len(out) != 2 || out[1].Vendor != "codex" || !out[1].Owner || !out[1].Until.IsZero() || out[1].Reason != "owner" {
+		t.Fatalf("an exit mark changed an owner mark: %+v", out)
+	}
+
+	// A nil *Vendors accepts SetOutMinutes.
+	var none *Vendors
+	none.SetOutMinutes(map[string]int{"codex": 1})
+}
+
+func TestVendorOutMinutesIsTheRuleOutForUses(t *testing.T) {
+	stored := map[string]int{"claude": 30, "codex": 0, "zed": 7}
+	for vendor, want := range map[string]int{"claude": 30, "codex": 120, "grok": 60, "zed": 7} {
+		if got := VendorOutMinutes(stored, vendor); got != want {
+			t.Errorf("VendorOutMinutes(%s) = %d, want %d", vendor, got, want)
+		}
+	}
+	if got := VendorOutMinutes(nil, "codex"); got != 120 {
+		t.Errorf("nil map codex = %d", got)
 	}
 }
 
@@ -419,7 +518,7 @@ func TestOwnerMarkHasNoExpiryAndBackReportsWhetherItWasOut(t *testing.T) {
 	// An exit mark that ran out is not "was out".
 	w := NewVendors(nil).WithClock(clock.Now)
 	w.MarkOut("codex", "x", clock.Now())
-	clock.Advance(VendorOutFor)
+	clock.Advance(codexOutFor())
 	if was, _ := w.Back("codex"); was {
 		t.Fatal("Back on an expired mark must say the vendor was not out")
 	}

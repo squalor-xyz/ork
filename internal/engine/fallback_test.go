@@ -834,7 +834,7 @@ func TestPlanSkipsGrokWhenVendorOut(t *testing.T) {
 func TestVendorThatIsBackIsUsedAgain(t *testing.T) {
 	h, vendors, clock := vendorHarness(t)
 	vendors.MarkOut("codex", "usage limit", clock.Now())
-	clock.Advance(VendorOutFor)
+	clock.Advance(codexOutFor())
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	if reqs := h.runner.requests(); reqs[0].Vendor != "codex" {
 		t.Fatalf("first round vendor %s, want codex after the 60 minutes", reqs[0].Vendor)
@@ -1253,7 +1253,7 @@ func chainResetRoundsPause(t *testing.T) (*harness, *Engine, *vendorClock) {
 
 func TestRetryAtARoundsPauseRestartsTheChain(t *testing.T) {
 	h, e, clock := chainResetRoundsPause(t)
-	clock.Advance(VendorOutFor)
+	clock.Advance(codexOutFor())
 	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
 	before := len(h.runner.requests())
 	if err := e.RetryNote(context.Background(), "", 2); err != nil {
@@ -1294,7 +1294,7 @@ func TestRetryOfAStoppedRunRestartsTheChain(t *testing.T) {
 		t.Fatal(err)
 	}
 	stopped := requireState(t, e, runrec.StateStopped)
-	clock.Advance(VendorOutFor)
+	clock.Advance(codexOutFor())
 	// Round 4's checks are red once, so a fix round runs before they pass.
 	h.checks.reset(append(redRounds("after the resume", 1), CheckOutput{OK: true, Output: "ok\n"})...)
 	before := len(h.runner.requests())
@@ -1332,7 +1332,7 @@ func TestRetrySamePauseKeepsTheStickyRow(t *testing.T) {
 		t.Fatalf("pause: %+v row %d, want a shape pause in round 2 on row 1", rec.Pending, currentEntry(rec, RoleImplementer, 1))
 	}
 	// Codex is back, so a reset to row 0 would pick it.
-	clock.Advance(VendorOutFor)
+	clock.Advance(codexOutFor())
 	broken.Store(false)
 	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
 	before := len(h.runner.requests())
@@ -1375,7 +1375,7 @@ func stickyRowPause(t *testing.T) (*harness, *Engine, *vendorClock) {
 func TestRetryRestartChainRestartsTheChainInsideARound(t *testing.T) {
 	h, e, clock := stickyRowPause(t)
 	// Codex is back, so a chain restart picks it again (adj 706).
-	clock.Advance(VendorOutFor)
+	clock.Advance(codexOutFor())
 	before := len(h.runner.requests())
 	if err := e.RetryWith(context.Background(), RetryOptions{RestartChain: true}); err != nil {
 		t.Fatal(err)
@@ -1433,7 +1433,7 @@ func TestCurrentEntryWalksOnlyTheRecordsFromChainFrom(t *testing.T) {
 
 func TestChainResetSurvivesReopen(t *testing.T) {
 	h, e, clock := chainResetRoundsPause(t)
-	clock.Advance(VendorOutFor)
+	clock.Advance(codexOutFor())
 	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
 	if err := e.RetryNote(context.Background(), "", 2); err != nil {
 		t.Fatal(err)
@@ -1474,7 +1474,7 @@ func TestChainResetAppliesToEveryRoleWithAFallback(t *testing.T) {
 	if got := currentEntry(rec, RoleReviewer, 1); got != 1 {
 		t.Fatalf("reviewer row %d before the retry, want 1 (claude)", got)
 	}
-	clock.Advance(VendorOutFor)
+	clock.Advance(codexOutFor())
 	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
 	before := len(h.runner.requests())
 	if err := e.RetryNote(context.Background(), "", 2); err != nil {

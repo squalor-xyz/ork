@@ -229,7 +229,7 @@ func TestHelpGroupsTheVendorMemoryNoteOnTheListLine(t *testing.T) {
 	w := newWorld(t, stubSource{})
 	_, stdout, _ := run(t, w.app, "help")
 	list := regexp.MustCompile(`(?m)^  ork vendor \[list\].*\n( {10,}.*\n)*`).FindString(stdout)
-	if !strings.Contains(strings.Join(strings.Fields(list), " "), "marks happen on their own and end after 60 minutes or at a restart; marks set with ork vendor out stay across a restart") || strings.Contains(list, "say the vendor is back") {
+	if !strings.Contains(strings.Join(strings.Fields(list), " "), "marks happen on their own and end after the vendor's out minutes (60 by default, codex 120) or at a restart; marks set with ork vendor out stay across a restart") || strings.Contains(list, "say the vendor is back") {
 		t.Fatalf("the list entry:\n%s", list)
 	}
 	back := regexp.MustCompile(`(?m)^  ork vendor back NAME.*\n( {10,}.*\n)*`).FindString(stdout)
