@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1649 items · — 379 · done 893 · retired 377
+1649 items · — 378 · done 894 · retired 377
 
 ## v1.4
 
@@ -604,7 +604,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 550 | [S1604](slices/S1604.md) | Show each child's status in the Sliver chain brief section | S | 1 |  | discovered from S1590 | done |
 | 551 | [S1605](slices/S1605.md) | flag a slice that declares a new daemon Method constant when its Files lack internal/engine/citekeys.go | S | - |  | discovered from S1585 | done |
 | 552 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save | S | 1 |  | discovered from S1585 | — |
-| 553 | [S1607](slices/S1607.md) | ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost | S | 1 |  | discovered from S1587 | — |
+| 553 | [S1607](slices/S1607.md) | ork stats --usage: print `-`, not `~-`, when no mid-sliver step has a cost | S | 1 |  | discovered from S1587 | done |
 | 554 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
 | 555 | [S1609](slices/S1609.md) | make the allowed combined vet, test and gofmt command runnable, or drop it from the allowed forms |  | - |  | duplicate of S1564 (the combined quoted check command in the allowed forms) · discovered from S1585 | retired |
 | 556 | [S1610](slices/S1610.md) | let `ork api outline` take a package directory, or name the Go files in it when given one | S | - |  | discovered from S1589 | done |

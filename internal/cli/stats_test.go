@@ -824,6 +824,11 @@ func TestStatsUsagePrintsChainsAndOutsideRuns(t *testing.T) {
 		}, findings + "\nsliver chains: 2 chains, 5 slivers, 3 mid slivers\n" +
 			"mid-sliver review and gate: 3 steps, 160 tokens, $0.75\n" +
 			"\noutside runs: not read: slicer: boom\n"},
+		{"no mid cost", func(r *daemon.UsageResult) {
+			r.Chains = daemon.UsageChains{Chains: 1, Slivers: 2, MidSlivers: 1, MidSteps: 2, MidTokens: 40}
+		}, findings + "\nsliver chains: 1 chain, 2 slivers, 1 mid sliver\n" +
+			"mid-sliver review and gate: 2 steps, 40 tokens, -\n" +
+			"\noutside runs: none\n"},
 		{"no mid steps", func(r *daemon.UsageResult) {
 			r.Chains = daemon.UsageChains{Chains: 1, Slivers: 1, MidCostKnown: true}
 		}, findings + "\nsliver chains: 1 chain, 1 sliver, 0 mid slivers\n\noutside runs: none\n"},

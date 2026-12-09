@@ -322,7 +322,7 @@ func printUsageChains(o *output, c daemon.UsageChains) {
 		return
 	}
 	cost := usageCostText(c.MidCostUSD)
-	if !c.MidCostKnown {
+	if c.MidCostUSD != nil && !c.MidCostKnown {
 		cost = "~" + cost
 	}
 	fmt.Fprintf(o.stdout, "mid-sliver review and gate: %d %s, %d %s, %s\n", c.MidSteps, plural(c.MidSteps, "step"), c.MidTokens, plural(c.MidTokens, "token"), cost)
