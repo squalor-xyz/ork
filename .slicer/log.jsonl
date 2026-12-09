@@ -15046,3 +15046,5 @@
 {"when": "2026-12-09T12:29:17Z", "item": "S1634", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-09T12:29:18Z", "item": "S1631", "action": "purge", "from": "open", "to": "", "note": "S1631 is not the most recent id"}
 {"when": "2026-12-09T12:29:25Z", "item": "S1634", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T04:39:39Z", "item": "S1631", "action": "add", "from": "", "to": "open", "note": "Owner session in ork: a pane where each owner request starts a fresh, bounded vendor session seeded with ork's snapshot, so the owner reads and answers inside ork instead of an outer Claude Code session (adj 1089-1092)"}
+{"when": "2026-12-09T04:39:39Z", "item": "S1631", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}

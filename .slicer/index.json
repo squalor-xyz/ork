@@ -74049,6 +74049,40 @@
         "effort": 2,
         "attempts": 0
       }
+    },
+    {
+      "id": "S1631",
+      "title": "Owner session in ork: a pane where each owner request starts a fresh, bounded vendor session seeded with ork's snapshot, so the owner reads and answers inside ork instead of an outer Claude Code session (adj 1089-1092)",
+      "short_title": "Owner session pane",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S1617",
+        "S1618",
+        "S1619"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "L",
+        "flags": [
+          "needs-owner"
+        ],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 3,
+        "attempts": 0
+      }
     }
   ],
   "epilogue": "",

@@ -1,0 +1,43 @@
+{
+  "id": "S1631",
+  "title": "Owner session in ork: a pane where each owner request starts a fresh, bounded vendor session seeded with ork's snapshot, so the owner reads and answers inside ork instead of an outer Claude Code session (adj 1089-1092)",
+  "lead": [
+    "*Proposed.* An Owner tab in ork where the owner types a request, ork starts one fresh vendor session for it from the role matrix, seeded with ork's own snapshot, and shows the reply. Follow-ups in the same thread resume that session until a context cap, then start fresh. ork, not the session, spawns, messages, closes, restarts and resumes the sessions."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon on 2026-12-08: \"instead of right now being in a claude session talking to you, i could be reading responses and answering inside of ork. then it can spawn, message, close, restart, resume, etc various subagents as needed. this is only worth it if it could help us to reduce our cloud usage, and code more functions directly into work.\"\n\nDecided by Jon on 2026-12-08 (chat reply \"1a, 2 yes, 3a, 4a\"):\n- adj 1089 (`workflow.model`, relay-plus-owner-session, supersedes adj 10): ork runs the slice relay plus one owner session kind that it launches. ork itself stays not an LLM. PROJECT.md's non-goals \"Not an LLM\" and \"One workflow kind\" must be updated to match.\n- adj 1090 (`owner-session.shape`, per-request): a pane where each request starts a fresh, bounded session seeded with an ork snapshot. It is not one persistent chat, and not commands only.\n- adj 1091 (`owner-session.timing`, after-autopilot): this waits on S1617, S1618 and S1619, and on a measurement of the outer-session work that remains after they land.\n- adj 1092 (`owner-session.vendor`, matrix): any vendor in the role matrix may run it, so a cheaper or local model can take routine requests.\n\nEvidence, read 2026-12-08:\n- S802's evidence (2026-11-25 to 2026-12-01): the outer Claude Code session ran 1663 turns (1624 on opus), 407.9M cache-read tokens, 245k per turn. Spec draft ran 3332 turns at 63k per turn, and spec check 1815 turns at 42k per turn. The outer session's routine was hand-built (`.scratch/wake.sh`, `tick.sh`, 166 `ork wait` calls). S802 was retired, and adj 809 (`stats.session-source`, option 3) keeps transcript measurement outside ork.\n- Moving the chat into ork saves nothing by itself. A savings case has two parts. Deterministic routine moves into code, which is autopilot's job (S1617 refill, S1618 recovery, S1619 spec-ahead and dashboard in the daemon, S1620 handoff notes). Each request then gets a small, fresh context instead of a growing one, as adj 335 does for local roles (a fresh session at 70K).\n- ork already launches a non-relay session from a lineup: `RunSpecDraft` (`internal/engine/specdraft.go`) runs one entry per lineup row until one finishes, with a read-only fingerprint and one resume on a malformed report. `handoff.Snapshot` and `Markdown` (`internal/handoff/handoff.go`) already build the cross-project state a seed needs.\n- `slicer find` for chat, conversation, interactive, outer session, owner session and SendMessage finds no open item for this.\n\nHold: the item is flagged needs-owner until S1617 to S1619 land and the outer-session work that remains has been measured with the method of S802's evidence (turns and cache-read tokens per day, outer session against ork-started), over at least one week of autopilot. Jon then confirms or drops this slice (adj 1091).\n\nOpen questions for that hold, each to be asked in adj before the spec is final:\n1. Which lineup row runs the session: the spec-check row, as `RunSpecDraft` uses, or a new row, which needs slicer's role matrix to accept it.\n2. What the session may do: read-only plus allowlisted `ork`, `slicer` and `adj` commands (*proposed*), or also edits in the main checkout. Code changes stay in slices either way.\n3. The context cap and token budget per request (`run.budgets`), and whether a follow-up resumes or starts fresh by default.\n4. Whether the session may ask ork to launch, stop or resume role runs, or only to propose them for one-key owner approval (*proposed*: propose only, per `scope.attended`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/ownersession.go` (new, *proposed*: `RunOwnerRequest`, modelled on `RunSpecDraft`: lineup fallback, seed, cap, resume, fresh start)\n- `internal/engine/ownersession_test.go` (new)\n- `internal/engine/runner.go` (a role name for the owner session next to `RoleSpecDraft`)\n- `internal/roles/prompts/owner-session.md` (new: ork's own prompt for the session, `roles.prompts`)\n- `internal/daemon/wire.go` (request, follow-up, close and restart methods)\n- `internal/daemon/handlers.go` (their handlers)\n- `internal/tui/owner.go` (new: the Owner tab, thread list and reply view)\n- `internal/tui/render_views_test.go` (an `owner-session` fixture)\n- `docs/tui.md` (the Owner tab)\n- `docs/design.md` (the owner session in the engine)\n- `docs/glossary.md` (the term owner session)\n- `PROJECT.md` (non-goals \"Not an LLM\" and \"One workflow kind\" to match adj 1089)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/ownersession_test.go`, with the fake runner the spec-draft tests use:\n\n- `TestOwnerRequestSeedsSnapshot`: the brief of a new request holds the `handoff.Markdown` text of the current snapshot and the owner's request text, and nothing from an earlier thread.\n- `TestOwnerRequestFallsBackAcrossLineup`: a rate-limited exit on the first lineup entry runs the next entry, as `RunSpecDraft` does.\n- `TestOwnerFollowUpResumesUnderCap`: a follow-up resumes the thread's vendor session while the last reported context is under the cap.\n- `TestOwnerFollowUpStartsFreshOverCap`: over the cap, the follow-up starts a fresh session seeded with the snapshot and the thread's last reply, and the run records the restart.\n- `TestOwnerSessionReadOnlyFingerprint`: a session that changes the checkout fails the request and keeps no reply.\n- `TestOwnerCloseEndsSession`: close stops the vendor process and marks the thread closed; a later follow-up on it is refused.\n\nIn `internal/tui`: `TestRenderTUIViews` with the new `owner-session` fixture at 80x24 and 120x40."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Before starting, confirm that the needs-owner hold is cleared and that the four open questions in Why are decided in adj. Apply those decisions where they differ from the *proposed* text here.\n2. Add the owner-session role name and prompt. Add `RunOwnerRequest` and the follow-up, close and restart paths in `internal/engine/ownersession.go`, reusing `RunSpecDraft`'s lineup fallback and read-only fingerprint.\n3. Add the daemon methods and handlers, and the Owner tab in the TUI.\n4. Update `docs/tui.md`, `docs/design.md`, `docs/glossary.md` and `PROJECT.md` to match adj 1089 to 1092.\n5. Changelog: `slicer changelog add ID --text '...'`."
+    },
+    {
+      "heading": "Check",
+      "body": "- `go test ./internal/engine -run 'TestOwner'` passes.\n- `go test ./internal/tui -run TestRenderTUIViews -renders DIR -render-fixture owner-session` writes the fixture views.\n- `go test ./...`, `go vet ./...` pass and `gofmt -l .` prints nothing.\n- `slicer check` and `adj lint` report no errors.\n- [HUMAN CHECK] In the TUI, open the Owner tab, ask \"what is waiting on me\", and see a reply built from the snapshot; ask a follow-up and see it continue the thread."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch."
+    }
+  ],
+  "notes": []
+}
