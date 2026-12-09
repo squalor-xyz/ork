@@ -5,6 +5,7 @@ package daemon
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -31,12 +32,16 @@ type autoState struct {
 	last       map[string]autoLast // by project name
 	handoffErr string
 	retried    map[string]bool // the runs the recovery step has retried, read from auto-retried.json at start (S1618)
+	publish    *AutoPublish    // the last build of the publish pages, nil before the first (S1619)
+	publishErr string          // the last build's error, empty when it built or had no pages to build
 }
 
 // autoLast is one project's last pass: res, or err when the wake call failed,
 // and what the refill step did (S1617, *proposed*): the slices it started and
 // skipped, and refillErr when the step was refused as a whole. The recovery step
-// (S1618, *proposed*) adds the runs it retried and recoverErr, its errors.
+// (S1618, *proposed*) adds the runs it retried and recoverErr, its errors. The
+// spec-ahead step (S1619, *proposed*) adds the slices it drafted and aheadErr,
+// its error; its skips join skipped.
 type autoLast struct {
 	at         time.Time
 	res        *WakeResult
@@ -46,7 +51,17 @@ type autoLast struct {
 	refillErr  string
 	retried    []string
 	recoverErr string
+	drafted    []string
+	aheadErr   string
 }
+
+// autoSpecBuffer and autoSpecBatch are the spec-ahead step's buffer and batch
+// (S1619, *proposed*; adj 972): draft when fewer than 8 slices are ready, at most
+// 5 at a time.
+const (
+	autoSpecBuffer = 8
+	autoSpecBatch  = 5
+)
 
 // autoSet puts a project on the autopilot allowlist or takes it off. Unfinished
 // runs do not block it: no run reads the switch. It holds the run lock through
@@ -93,12 +108,22 @@ func (d *Daemon) autoStatus() (AutoStatusResult, error) {
 				item.Tracking, item.Push = last.res.Tracking.State, last.res.Push.State
 				item.Error = wakeErrors(last.res)
 			}
-			item.Started, item.Skipped, item.Retried = last.started, last.skipped, last.retried
-			if last.refillErr != "" || last.recoverErr != "" {
-				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.recoverErr, last.refillErr}, func(s string) bool { return s == "" }), "; ")
+			item.Started, item.Skipped, item.Retried, item.Drafted = last.started, last.skipped, last.retried, last.drafted
+			if last.refillErr != "" || last.recoverErr != "" || last.aheadErr != "" {
+				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
 			}
 		}
 		out.Projects = append(out.Projects, item)
+	}
+	// A failed build keeps the last good build's time and count and carries its
+	// own error, so Error stays the handoff's alone.
+	if d.auto.publish != nil || d.auto.publishErr != "" {
+		built := AutoPublish{}
+		if d.auto.publish != nil {
+			built = *d.auto.publish
+		}
+		built.Error = d.auto.publishErr
+		out.Publish = &built
 	}
 	return out, nil
 }
@@ -123,9 +148,10 @@ func (d *Daemon) autoOn() bool {
 }
 
 // autoPass runs the wake steps, the recovery step (S1618, *proposed*) and then
-// the refill step (S1617, *proposed*) for each project with the switch on, in
-// registry order, and then saves the handoff once. A project's error is recorded
-// and does not stop the pass.
+// the refill step (S1617, *proposed*) and the spec-ahead step (S1619,
+// *proposed*) for each project with the switch on, in registry order. It then
+// rebuilds the dashboard publish pages once (autoPublish) and saves the handoff
+// once. A step's error is recorded and does not stop the other steps.
 func (d *Daemon) autoPass(ctx context.Context) {
 	f, err := d.loadRegistry()
 	if err != nil {
@@ -154,6 +180,15 @@ func (d *Daemon) autoPass(ctx context.Context) {
 		if refillErr != nil {
 			last.refillErr = ipc.ErrorOf(refillErr).Message
 		}
+		// The spec-ahead step runs after the refill, so a slice the refill is about
+		// to start is not drafted over (S1619).
+		var aheadSkipped []AutoSkip
+		var aheadErr error
+		last.drafted, aheadSkipped, aheadErr = d.specAhead(ctx, proj, autoSpecBuffer, autoSpecBatch)
+		last.skipped = append(last.skipped, aheadSkipped...)
+		if aheadErr != nil {
+			last.aheadErr = ipc.ErrorOf(aheadErr).Message
+		}
 		d.auto.mu.Lock()
 		if d.auto.last == nil {
 			d.auto.last = map[string]autoLast{}
@@ -164,6 +199,7 @@ func (d *Daemon) autoPass(ctx context.Context) {
 	if !on {
 		return
 	}
+	d.autoPublish(ctx, f)
 	text := ""
 	if err := d.daemonHandoff(ctx); err != nil {
 		text = err.Error()
@@ -171,6 +207,27 @@ func (d *Daemon) autoPass(ctx context.Context) {
 	d.auto.mu.Lock()
 	d.auto.handoffErr = text
 	d.auto.mu.Unlock()
+}
+
+// autoPublish rebuilds the dashboard publish pages once per pass when
+// dashboard_artifact or any project's report_artifact is set (S1619,
+// *proposed*; adj 1083), in reports/publish of the state directory. A session
+// still publishes them (adj 1063). A build error is kept for auto.status.
+func (d *Daemon) autoPublish(ctx context.Context, f *registry.File) {
+	if f.DashboardArtifact == "" && !slices.ContainsFunc(f.Projects, func(p registry.Project) bool { return p.ReportArtifact != "" }) {
+		return
+	}
+	list, err := d.dashboardPublish(ctx, filepath.Join(d.cfg.Paths.Dir, "reports", "publish"))
+	d.auto.mu.Lock()
+	defer d.auto.mu.Unlock()
+	d.auto.publishErr = ""
+	if err != nil {
+		d.auto.publishErr = err.Error()
+		return
+	}
+	if list != nil {
+		d.auto.publish = &AutoPublish{BuiltAt: list.BuiltAt, Pages: len(list.Pages)}
+	}
 }
 
 // autoLoop runs a pass every autoPassEvery until ctx ends. The pass runs on the

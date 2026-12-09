@@ -17,7 +17,6 @@ import (
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
-	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
 func TestWaveStartSpecCheckOffSkipsTheCheck(t *testing.T) {
@@ -2024,44 +2023,6 @@ func TestWaveSpecAheadNothingAppliedGetsNoNote(t *testing.T) {
 				t.Errorf("output:\n%s", out)
 			}
 		})
-	}
-}
-
-// TestSpecAheadPickRules covers the pick rules of Implement step 3 that the
-// command tests above do not reach: a claim, a status other than open, a
-// blocked slice, a slice counted twice and the batch limit.
-func TestSpecAheadPickRules(t *testing.T) {
-	var plan slicercli.ParallelPlan
-	const planJSON = `{"waves":[{"wave":1,"items":[{"id":"A"},{"id":"B"}]}],"unplaced":[{"id":"B"},{"id":"C"}],"blocked":[{"id":"U4","waiting_on":["A"]}],"unspecified":[{"id":"U1"},{"id":"U2"},{"id":"U3"},{"id":"U4"},{"id":"U5"},{"id":"U6"}]}`
-	if err := json.Unmarshal([]byte(planJSON), &plan); err != nil {
-		t.Fatal(err)
-	}
-	var items []slicercli.Item
-	const listJSON = `[{"id":"U1","status":"open","has_slice":true,"claim":{"owner":"x"}},{"id":"U2","status":"done","has_slice":true},{"id":"U4","status":"open","has_slice":true},{"id":"U3","status":"open","has_slice":true},{"id":"U5","status":"open","has_slice":true},{"id":"U6","status":"open","has_slice":true}]`
-	if err := json.Unmarshal([]byte(listJSON), &items); err != nil {
-		t.Fatal(err)
-	}
-	ready, pick := specAheadPick(&plan, items, 1)
-	if ready != 2 || !reflect.DeepEqual(pick, []string{"U3"}) {
-		t.Errorf("batch 1: ready %d, pick %v", ready, pick)
-	}
-	if _, pick := specAheadPick(&plan, items, 5); !reflect.DeepEqual(pick, []string{"U3", "U5", "U6"}) {
-		t.Errorf("batch 5: pick %v", pick)
-	}
-}
-
-// TestSpecAheadCountsOnlyPlacedSlices verifies that only slices placed in
-// a wave count toward the buffer: unplaced, held and blocked do not.
-func TestSpecAheadCountsOnlyPlacedSlices(t *testing.T) {
-	var plan slicercli.ParallelPlan
-	const planJSON = `{"waves":[{"wave":1,"items":[{"id":"A"},{"id":"B"}]}],"unplaced":[{"id":"C","reason":"no_files"},{"id":"D"}],"blocked":[{"id":"U","waiting_on":["A"]}],"held":[{"id":"H","flags":["hold"]}],"unspecified":[]}`
-	if err := json.Unmarshal([]byte(planJSON), &plan); err != nil {
-		t.Fatal(err)
-	}
-	var items []slicercli.Item
-	ready, _ := specAheadPick(&plan, items, 5)
-	if ready != 2 {
-		t.Errorf("ready %d, want 2", ready)
 	}
 }
 

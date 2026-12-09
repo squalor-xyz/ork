@@ -201,12 +201,119 @@ func TestAutoPassRunsWakeForAutoProjectsOnly(t *testing.T) {
 	if !reflect.DeepEqual(report.Projects, want) || report.Error != "" {
 		t.Errorf("status = %+v\nwant projects %+v and no error", report, want)
 	}
-	// One plan-parallel read is the handoff snapshot, one is the refill of a.
-	if got := snapshots() - before; got != 2 {
-		t.Errorf("the pass read %d plans of a, want 2: one handoff snapshot and one refill", got)
+	// One plan-parallel read is the handoff snapshot, one is the refill of a and
+	// one is the spec-ahead step (S1619).
+	if got := snapshots() - before; got != 3 {
+		t.Errorf("the pass read %d plans of a, want 3: one handoff snapshot, one refill and one spec-ahead", got)
 	}
 	if got := readHandoff(t, d).SavedBy; got != "daemon" {
 		t.Errorf("handoff saved by %q, want daemon", got)
+	}
+}
+
+// S1619 (adj 1083): a pass drafts specs for an auto project that has fewer than
+// eight ready slices and rebuilds the dashboard publish pages once. A second
+// project with auto off has the same plan and gets no draft.
+func TestAutoPassRunsSpecAheadAndPublish(t *testing.T) {
+	// The routes match any project root, so a draft for the second project would
+	// show as a second draft round.
+	rig, _ := aheadRig(t, aheadPlan([]string{"R1", "R2"}, "S1"), aheadList("S1"))
+	d := rig.d
+	d.cfg.Clock = &fakeClock{}
+	autoEdit(t, d, func(f *registry.File) {
+		f.DashboardArtifact = "ork-dash"
+		f.Projects[0].Auto = true
+		off := f.Projects[0]
+		off.Name, off.Path, off.Auto = "off", filepath.Join(t.TempDir(), "off"), false
+		f.Projects = append(f.Projects, off)
+	})
+
+	d.autoPass(context.Background())
+
+	report := autoReport(t, d)
+	if len(report.Projects) != 2 || !reflect.DeepEqual(report.Projects[0].Drafted, []string{"S1"}) {
+		t.Errorf("projects = %+v, want S1 drafted for the first project", report.Projects)
+	} else if len(report.Projects[1].Drafted) != 0 || report.Projects[1].On {
+		t.Errorf("the project with auto off = %+v, want no draft", report.Projects[1])
+	}
+	if len(rig.drafts) != 1 {
+		t.Errorf("the draft role ran %d times, want 1 (the auto project only)", len(rig.drafts))
+	}
+	if want := (&AutoPublish{BuiltAt: "2026-10-19T12:00:00Z", Pages: 1}); !reflect.DeepEqual(report.Publish, want) {
+		t.Errorf("publish = %+v, want %+v", report.Publish, want)
+	}
+	if got := len(rig.edits()); got != 4 {
+		t.Errorf("the pass applied %d sections, want 4", got)
+	}
+	if got := len(rig.notes()); got != 1 {
+		t.Errorf("the pass wrote %d notes, want 1", got)
+	}
+	dir := filepath.Join(d.cfg.Paths.Dir, "reports", "publish")
+	for _, name := range []string{"publish.json", filepath.Join("all", "dashboard.html")} {
+		if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
+			t.Errorf("the pass did not write %s: %v", name, err)
+		}
+	}
+}
+
+// S1619: a failed page build is reported on Publish.Error, not on the handoff's
+// Error, and a build that works afterwards clears it and keeps the new time.
+func TestAutoPassKeepsAPageBuildErrorApartFromTheHandoff(t *testing.T) {
+	rig, _ := aheadRig(t, aheadPlan(ready8, "S1"), aheadList("S1"))
+	d := rig.d
+	d.cfg.Clock = &fakeClock{}
+	autoEdit(t, d, func(f *registry.File) {
+		f.DashboardArtifact = "ork-dash"
+		f.Projects[0].Auto = true
+	})
+	// A file where the reports directory belongs stops every page write.
+	blocker := filepath.Join(d.cfg.Paths.Dir, "reports")
+	if err := os.MkdirAll(d.cfg.Paths.Dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(blocker, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	d.autoPass(context.Background())
+
+	report := autoReport(t, d)
+	if report.Publish == nil || report.Publish.Error == "" || report.Publish.BuiltAt != "" || report.Publish.Pages != 0 {
+		t.Errorf("publish = %+v, want an error and no build", report.Publish)
+	}
+	if report.Error != "" {
+		t.Errorf("the page build error reached the handoff error: %q", report.Error)
+	}
+
+	if err := os.Remove(blocker); err != nil {
+		t.Fatal(err)
+	}
+	d.autoPass(context.Background())
+
+	report = autoReport(t, d)
+	if want := (&AutoPublish{BuiltAt: "2026-10-19T12:00:00Z", Pages: 1}); !reflect.DeepEqual(report.Publish, want) {
+		t.Errorf("publish after a good build = %+v, want %+v", report.Publish, want)
+	}
+}
+
+// With neither artifact slug set the pass builds no pages and reports none.
+func TestAutoPassWithNoArtifactBuildsNoPages(t *testing.T) {
+	rig, _ := aheadRig(t, aheadPlan(ready8, "S1"), aheadList("S1"))
+	d := rig.d
+	d.cfg.Clock = &fakeClock{}
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = true })
+
+	d.autoPass(context.Background())
+
+	report := autoReport(t, d)
+	if report.Publish != nil {
+		t.Errorf("publish = %+v, want none", report.Publish)
+	}
+	if _, err := os.Stat(filepath.Join(d.cfg.Paths.Dir, "reports")); !os.IsNotExist(err) {
+		t.Errorf("the pass wrote reports: %v", err)
+	}
+	if len(report.Projects[0].Drafted) != 0 || len(rig.drafts) != 0 {
+		t.Errorf("a full buffer drafted: %+v", report.Projects[0])
 	}
 }
 

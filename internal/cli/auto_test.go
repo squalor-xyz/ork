@@ -37,10 +37,10 @@ func autoApp(t *testing.T, sent *[]daemon.AutoSetParams, status *daemon.AutoStat
 func TestAutoOnOffStatus(t *testing.T) {
 	var sent []daemon.AutoSetParams
 	status := &daemon.AutoStatusResult{EveryMinutes: 10, Projects: []daemon.AutoProject{
-		{Name: "ork", On: true, LastPass: "2026-12-08T14:07:30Z", Tracking: "committed", Push: "ok", Started: []string{"S1", "S2"}, Skipped: []daemon.AutoSkip{{Item: "S3", Reason: "adj 12"}}, Retried: []string{"ork-1"}},
+		{Name: "ork", On: true, LastPass: "2026-12-08T14:07:30Z", Tracking: "committed", Push: "ok", Started: []string{"S1", "S2"}, Skipped: []daemon.AutoSkip{{Item: "S3", Reason: "adj 12"}}, Retried: []string{"ork-1"}, Drafted: []string{"S7"}},
 		{Name: "slicer", On: false},
 		{Name: "waiting", On: true},
-	}}
+	}, Publish: &daemon.AutoPublish{BuiltAt: "2026-11-25T11:50:00Z", Pages: 2}}
 	app := autoApp(t, &sent, status)
 
 	code, stdout, stderr := run(t, app, "auto", "on", "p")
@@ -56,10 +56,11 @@ func TestAutoOnOffStatus(t *testing.T) {
 	}
 
 	code, stdout, stderr = run(t, app, "auto", "status")
-	const want = "ork on last pass 14:07 UTC (tracking committed, push ok) started S1, S2; skipped S3 (adj 12); retried ork-1\n" +
+	const want = "ork on last pass 14:07 UTC (tracking committed, push ok) started S1, S2; skipped S3 (adj 12); retried ork-1; drafted S7\n" +
 		"slicer off no pass yet\n" +
 		"waiting on no pass yet\n" +
-		"pass every 10 minutes\n"
+		"pass every 10 minutes\n" +
+		"pages built 11:50 UTC (2 pages)\n"
 	if code != 0 || stderr != "" || stdout != want {
 		t.Errorf("status: exit %d, stdout:\n%s\nstderr %q\nwant:\n%s", code, stdout, stderr, want)
 	}
@@ -108,6 +109,30 @@ func TestAutoStatusShowsErrors(t *testing.T) {
 		"handoff error: handoff: no space\n"
 	if code != 0 || stderr != "" || stdout != want {
 		t.Errorf("exit %d, stdout:\n%q\nstderr %q\nwant:\n%q", code, stdout, stderr, want)
+	}
+}
+
+// S1619: a failed page build has its own line, after the last good build's line
+// when there is one, and is never labelled as a handoff error.
+func TestAutoStatusShowsAPageBuildError(t *testing.T) {
+	projects := []daemon.AutoProject{{Name: "a", On: true, LastPass: "2026-12-08T14:05:00Z"}}
+	for _, tc := range []struct {
+		name    string
+		publish daemon.AutoPublish
+		want    string
+	}{
+		{"after a good build", daemon.AutoPublish{BuiltAt: "2026-11-25T11:50:00Z", Pages: 2, Error: "dashboard publish: all:\nno space"},
+			"pages built 11:50 UTC (2 pages)\npages build error: dashboard publish: all: no space\n"},
+		{"before the first", daemon.AutoPublish{Error: "dashboard publish: all: no space"},
+			"pages build error: dashboard publish: all: no space\n"},
+	} {
+		var sent []daemon.AutoSetParams
+		status := &daemon.AutoStatusResult{EveryMinutes: 10, Projects: projects, Publish: &tc.publish}
+		code, stdout, stderr := run(t, autoApp(t, &sent, status), "auto", "status")
+		want := "a on last pass 14:05 UTC\npass every 10 minutes\n" + tc.want
+		if code != 0 || stderr != "" || stdout != want {
+			t.Errorf("%s: exit %d, stdout:\n%q\nstderr %q\nwant:\n%q", tc.name, code, stdout, stderr, want)
+		}
 	}
 }
 

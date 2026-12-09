@@ -875,11 +875,24 @@ type AutoSetParams struct {
 
 // AutoStatusResult is the pass interval and every registered project in registry
 // order. Error is the last pass's failure to save the handoff (S1594,
-// *proposed*).
+// *proposed*), and only that. Publish is the last build of the dashboard pages
+// (S1619, *proposed*; adj 1083), nil before the first build or failed build of
+// this daemon.
 type AutoStatusResult struct {
 	EveryMinutes int           `json:"every_minutes"`
 	Projects     []AutoProject `json:"projects"`
 	Error        string        `json:"error,omitempty"`
+	Publish      *AutoPublish  `json:"publish,omitempty"`
+}
+
+// AutoPublish is when the autopilot pass last built the dashboard publish pages
+// and how many (S1619, *proposed*; adj 1083). BuiltAt is RFC 3339 UTC and empty
+// before the first good build. Error is the last build's failure, empty when it
+// built; BuiltAt and Pages then still name the last good build.
+type AutoPublish struct {
+	BuiltAt string `json:"built_at"`
+	Pages   int    `json:"pages"`
+	Error   string `json:"error,omitempty"`
 }
 
 // AutoProject is a project's switch and its last autopilot pass; auto.set
@@ -889,7 +902,8 @@ type AutoStatusResult struct {
 // *proposed*). Started lists the slices the last pass started and Skipped the
 // slices it left out, each with its reason (S1617, *proposed*; adj 1068, adj
 // 1071). Retried lists the runs the last pass retried or resumed (S1618,
-// *proposed*; adj 1070, adj 1086).
+// *proposed*; adj 1070, adj 1086). Drafted lists the slices the spec-ahead step
+// applied a draft to (S1619, *proposed*; adj 1083).
 type AutoProject struct {
 	Name     string     `json:"name"`
 	On       bool       `json:"on"`
@@ -900,6 +914,7 @@ type AutoProject struct {
 	Started  []string   `json:"started,omitempty"`
 	Skipped  []AutoSkip `json:"skipped,omitempty"`
 	Retried  []string   `json:"retried,omitempty"`
+	Drafted  []string   `json:"drafted,omitempty"`
 }
 
 // AutoSkip is a slice the autopilot pass did not start and why (S1617,

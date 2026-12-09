@@ -64,7 +64,8 @@ func (a *App) auto(ctx context.Context, o *output, args []string) int {
 
 // autoRefillText is what the last pass's refill step did (S1617, *proposed*):
 // "started S1, S2; skipped S3 (adj 12)", or empty when it did neither; the
-// runs the recovery step retried follow as "retried ork-1" (S1618, *proposed*).
+// runs the recovery step retried follow as "retried ork-1" (S1618, *proposed*),
+// and the slices the spec-ahead step drafted as "drafted S7" (S1619, *proposed*).
 func autoRefillText(p daemon.AutoProject) string {
 	var parts []string
 	if len(p.Started) > 0 {
@@ -87,6 +88,13 @@ func autoRefillText(p daemon.AutoProject) string {
 			ids[i] = plainLine(id)
 		}
 		parts = append(parts, "retried "+strings.Join(ids, ", "))
+	}
+	if len(p.Drafted) > 0 {
+		ids := make([]string, len(p.Drafted))
+		for i, id := range p.Drafted {
+			ids[i] = plainLine(id)
+		}
+		parts = append(parts, "drafted "+strings.Join(ids, ", "))
 	}
 	return strings.Join(parts, "; ")
 }
@@ -125,6 +133,18 @@ func printAutoStatus(o *output, res daemon.AutoStatusResult) {
 		fmt.Fprintln(o.stdout, line)
 	}
 	fmt.Fprintf(o.stdout, "pass every %d minutes\n", res.EveryMinutes)
+	if res.Publish != nil {
+		if res.Publish.BuiltAt != "" {
+			built := plainLine(res.Publish.BuiltAt)
+			if t, err := time.Parse(time.RFC3339, res.Publish.BuiltAt); err == nil {
+				built = t.UTC().Format("15:04 UTC")
+			}
+			fmt.Fprintf(o.stdout, "pages built %s (%d pages)\n", built, res.Publish.Pages)
+		}
+		if res.Publish.Error != "" {
+			fmt.Fprintln(o.stdout, "pages build error: "+plainLine(res.Publish.Error))
+		}
+	}
 	if res.Error != "" {
 		fmt.Fprintln(o.stdout, "handoff error: "+plainLine(res.Error))
 	}

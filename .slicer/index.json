@@ -73795,7 +73795,7 @@
       "id": "S1619",
       "title": "autopilot spec-ahead and dashboard: each auto pass drafts specs when fewer than 8 slices are ready and rebuilds the dashboard publish pages, both inside the daemon (adj 1083)",
       "short_title": "autopilot spec-ahead and dashboard: each auto pass drafts specs when fewer than 8 slices are ready and rebuilds the dashboard publish pages, both inside the daemon (adj 1083)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1594"
@@ -73807,6 +73807,20 @@
           "text": "**2026-12-09** — Jon 2026-12-08: run the steps inside the daemon (launch.autopilot-compose = in-daemon).",
           "created_at": "2026-12-09T02:46:05Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6c5d2e86-9adc-4a9d-8631-dcd71a9477ae",
+          "kind": "",
+          "text": "**2026-12-09** — the autopilot spec-ahead step now skips a slice whose draft question has any adj record (open, decided or closed) without redrafting or asking again; tests, vet, gofmt and docscheck pass.",
+          "created_at": "2026-12-09T19:03:00Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -73833,7 +73847,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

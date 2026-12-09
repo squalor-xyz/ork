@@ -9,16 +9,14 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
-	"slices"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
-	"github.com/squalor-xyz/ork/internal/handoff"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/relayreport"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
 // dashboard is ork dashboard (S1101, *proposed*; adj 924, 929, 932, 940,
@@ -122,21 +120,23 @@ func (a *App) dashboardHTML(ctx context.Context, o *output, out string, static b
 	return ExitOK
 }
 
-// publishList is publish.json (S1589; adj 1072): when ork built the pages and
-// one entry for each page, in build order.
-type publishList struct {
-	BuiltAt string        `json:"built_at"` // RFC 3339, UTC
-	Pages   []publishPage `json:"pages"`
-}
-
-// publishPage is one built static page and where the session that reads
-// publish.json publishes it (S1589; adj 1072). ork does not publish.
-type publishPage struct {
-	Page    string `json:"page"`              // "all" or "project"
-	Project string `json:"project,omitempty"` // set on a project page
-	Slug    string `json:"slug"`              // the artifact to publish to
-	As      string `json:"as"`                // the name the artifact serves it as
-	Path    string `json:"path"`              // the built page, absolute
+// reportConfig is what the report builders of the daemon package read, filled
+// from this process's tools and files (S1619, *proposed*): the registry, the run
+// store and slicer of the host, and the daemon status through dashboardStatus.
+// A warning goes to warnings.
+func (a *App) reportConfig(warnings io.Writer) (daemon.ReportConfig, error) {
+	paths, err := daemon.DefaultPaths()
+	if err != nil {
+		return daemon.ReportConfig{}, err
+	}
+	return daemon.ReportConfig{
+		Slicer:   slicercli.Client{Bin: a.Tools.Slicer},
+		Store:    &runrec.Store{Dir: filepath.Join(paths.Dir, "runs")},
+		Registry: loadRegistry,
+		Status:   a.dashboardStatus,
+		Now:      a.dashboardNow,
+		Warnings: warnings,
+	}, nil
 }
 
 // dashboardPublish is ork dashboard publish [--out DIR] (S1589; adj 1063,
@@ -144,7 +144,8 @@ type publishPage struct {
 // dashboard_artifact is set, and the static relay report of each project with
 // a report_artifact into DIR/projects/NAME, writes DIR/publish.json and prints
 // its path. DIR is reports/publish of ork's state directory unless --out names
-// one. An older publish.json goes first, so a failed build leaves none.
+// one. An older publish.json goes first, so a failed build leaves none. The
+// build is daemon.BuildPublish, which each autopilot pass also runs (S1619).
 func (a *App) dashboardPublish(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("dashboard publish", flag.ContinueOnError)
 	out := fs.String("out", "", "the directory the pages and publish.json go to")
@@ -167,51 +168,18 @@ func (a *App) dashboardPublish(ctx context.Context, o *output, args []string) in
 	if err != nil {
 		return o.failErr(err)
 	}
-	listPath := filepath.Join(dir, "publish.json")
-	if err := os.Remove(listPath); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return o.failErr(err)
-	}
-	file, err := loadRegistry()
+	cfg, err := a.reportConfig(o.stderr)
 	if err != nil {
 		return o.failErr(err)
 	}
-	hasReport := func(p registry.Project) bool { return p.ReportArtifact != "" }
-	if file.DashboardArtifact == "" && !slices.ContainsFunc(file.Projects, hasReport) {
+	list, err := daemon.BuildPublish(ctx, cfg, dir)
+	if err != nil {
+		return o.failErr(err)
+	}
+	if list == nil {
 		return o.failErr(errors.New("dashboard publish: no artifact slug is set; set one with ork settings set --dashboard-artifact SLUG or ork projects set NAME --report-artifact SLUG"))
 	}
-	list := publishList{BuiltAt: a.dashboardNow().UTC().Format(time.RFC3339)}
-	failed := func(page string, err error) int {
-		return o.failErr(fmt.Errorf("dashboard publish: %s: %w", page, err))
-	}
-	if file.DashboardArtifact != "" {
-		in, err := a.dashboardInput(ctx, o.stderr)
-		if err != nil {
-			return failed("all", err)
-		}
-		allDir := filepath.Join(dir, "all")
-		if _, err := relayreport.WriteDashboardStatic(allDir, relayreport.BuildDashboard(in, a.dashboardNow())); err != nil {
-			return failed("all", err)
-		}
-		list.Pages = append(list.Pages, publishPage{Page: "all", Slug: file.DashboardArtifact, As: "index.html", Path: filepath.Join(allDir, "dashboard.html")})
-	}
-	for _, p := range file.Projects {
-		if !hasReport(p) {
-			continue
-		}
-		projectDir := filepath.Join(dir, "projects", p.Name)
-		if _, err := a.writeProjectReport(ctx, p.Name, p.Path, "", "", projectDir, true, o.stderr); err != nil {
-			return failed(p.Name, err)
-		}
-		list.Pages = append(list.Pages, publishPage{Page: "project", Project: p.Name, Slug: p.ReportArtifact, As: "index.html", Path: filepath.Join(projectDir, "relay-report.html")})
-	}
-	data, err := json.MarshalIndent(list, "", "  ")
-	if err != nil {
-		return o.failErr(err)
-	}
-	if err := handoff.WriteFile(listPath, append(data, '\n')); err != nil {
-		return o.failErr(err)
-	}
-	fmt.Fprintln(o.stdout, listPath)
+	fmt.Fprintln(o.stdout, filepath.Join(dir, "publish.json"))
 	return ExitOK
 }
 
@@ -294,50 +262,9 @@ func (a *App) dashboardStatus(ctx context.Context) (daemon.StatusResult, error) 
 // cannot be read is named on warnings as "dashboard: run records: ERR" and the
 // readable ones stay.
 func (a *App) dashboardInput(ctx context.Context, warnings io.Writer) (relayreport.DashboardInput, error) {
-	file, err := loadRegistry()
+	cfg, err := a.reportConfig(warnings)
 	if err != nil {
 		return relayreport.DashboardInput{}, err
 	}
-	in := relayreport.DashboardInput{GlobalCap: file.GlobalCap}
-	paths, err := daemon.DefaultPaths()
-	if err != nil {
-		return relayreport.DashboardInput{}, err
-	}
-	stored, err := (&runrec.Store{Dir: filepath.Join(paths.Dir, "runs")}).List()
-	if err != nil {
-		fmt.Fprintf(warnings, "dashboard: run records: %v\n", err)
-	}
-	for _, run := range stored {
-		in.Records = append(in.Records, run.Snapshot())
-	}
-	caps := map[string]int{}
-	for _, p := range file.Projects {
-		caps[p.Name] = p.Cap
-	}
-	status, err := a.dashboardStatus(ctx)
-	if err != nil {
-		in.LiveError = "daemon: " + err.Error()
-		for _, p := range file.Projects {
-			in.Projects = append(in.Projects, relayreport.DashboardProject{Name: p.Name, Cap: p.Cap})
-		}
-		return in, nil
-	}
-	in.VendorsOut = status.VendorsOut
-	if s := status.Slots; s != nil {
-		in.Slots = &relayreport.SlotUse{CloudUsed: s.CloudUsed, CloudCap: s.CloudCap, LocalUsed: s.LocalUsed, LocalCap: s.LocalCap}
-	}
-	for _, p := range status.Projects {
-		dp := relayreport.DashboardProject{Name: p.Name, Cap: caps[p.Name], NeedsYou: p.NeedsYou, Unavailable: p.Unavailable, Runs: p.EngineRuns}
-		for _, r := range p.Open {
-			dp.Needs = append(dp.Needs, relayreport.DashboardNeed{Kind: "decision", ID: fmt.Sprintf("#%d", r.ID), Title: r.Key + ": " + r.Title})
-		}
-		for _, h := range p.Held {
-			dp.Needs = append(dp.Needs, relayreport.DashboardNeed{Kind: "held slice", ID: h.ID, Title: h.Title})
-		}
-		for _, q := range p.SpecQuestions {
-			dp.Needs = append(dp.Needs, relayreport.DashboardNeed{Kind: "spec question", ID: q.Item, Title: q.List})
-		}
-		in.Projects = append(in.Projects, dp)
-	}
-	return in, nil
+	return daemon.DashboardInput(ctx, cfg)
 }

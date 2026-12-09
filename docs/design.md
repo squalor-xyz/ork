@@ -76,8 +76,18 @@ ork (TUI)  ork status --json (CLI)
   `run.retry` does and calls `ownerRunReply`, so the retry is the owner's
   (adj 1086). The run ids it retried are stored in `auto-retried.json` in the
   state directory before the retry starts (`autoRetriedAdd`), so a run gets
-  one retry across restarts. The next timer is
-  set when a pass ends, so passes do not overlap. While any project has `auto`
+  one retry across restarts. *Proposed (S1619):* after the refill comes the
+  spec-ahead step (`internal/daemon/specahead.go`, `specAhead`; adj 1083). When
+  `SpecAheadPick` counts fewer than 8 slices placed in a wave, it drafts the next
+  5 unspecced slices (`specDraft`), applies each section with no problem
+  (`specDraftApply`), puts the spec-ahead note on the slice and runs `specCheck`.
+  A draft with an owner question is filed in adj as `autopilot.ITEM-draft`
+  (`engine.AskRecord`) and the slice is skipped; a question still open skips the
+  slice with no new draft. Once per pass, when `dashboard_artifact` or a
+  `report_artifact` is set, the pass builds the publish pages
+  (`internal/daemon/dashpublish.go`, `dashboardPublish`; adj 1063), through the
+  code that `ork dashboard publish` uses. A session still publishes them. The
+  next timer is set when a pass ends, so passes do not overlap. While any project has `auto`
   set the daemon does not idle-exit; a registry it cannot read counts as none.
   The pass results are held in memory and are gone after a restart. A daemon
   that exits lets a tracking commit in flight finish, so git leaves no
