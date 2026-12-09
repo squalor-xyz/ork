@@ -151,6 +151,9 @@ type SpecView struct {
 	// ProposedDecided lists Implement lines that say proposed (S881) or held
 	// (S982) while citing a decided record.
 	ProposedDecided []string `json:"proposed_decided,omitempty"`
+	// NoDecisionLog is true when no lookup ran because the project has no
+	// decision log (S1629, *proposed*): Keys is then empty.
+	NoDecisionLog bool `json:"no_decision_log,omitempty"`
 }
 
 // specResolved is the citation scan shared by the brief section and the spec view.
@@ -174,19 +177,28 @@ func SpecCitedDecisions(raw []byte, check func(string) (string, *adjcli.Record, 
 	return resolved.section()
 }
 
-// SpecViewOf reads one slice from raw and resolves the keys it cites.
+// SpecViewOf reads one slice from raw and resolves the keys it cites. A nil
+// check and show mean the project has no decision log: no lookup runs, Keys is
+// empty and NoDecisionLog is true (S1629, *proposed*).
 func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (SpecView, error) {
 	detail, err := specOne(raw)
-	if err != nil {
-		return SpecView{}, err
-	}
-	resolved, _, err := resolveSpecCites(raw, check, show)
 	if err != nil {
 		return SpecView{}, err
 	}
 	sections := detail.Slice.Sections
 	if sections == nil {
 		sections = []slicercli.Section{}
+	}
+	if check == nil && show == nil {
+		return SpecView{
+			ID: detail.Slice.ID, Title: detail.Slice.Title,
+			Sections: sections, Boundary: detail.Slice.Boundary,
+			Keys: []SpecKey{}, NoDecisionLog: true,
+		}, nil
+	}
+	resolved, _, err := resolveSpecCites(raw, check, show)
+	if err != nil {
+		return SpecView{}, err
 	}
 	keys := resolved.keys
 	if keys == nil {
@@ -259,6 +271,9 @@ const specTextIntro = "Each line is an adj key or record this slice cites and it
 // sentence; check-incomplete lines stay. It returns "" when the slice cites
 // nothing and every read worked.
 func specTextCited(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) string {
+	if check == nil && show == nil {
+		return specTextNoLog(raw)
+	}
 	resolved, _, err := resolveSpecCites(raw, check, show)
 	if err != nil {
 		return "## Cited decisions\n\n" + specTextIntro + "\nCheck incomplete: slice text could not be read.\n"
@@ -276,6 +291,37 @@ func specTextCited(raw []byte, check func(string) (string, *adjcli.Record, error
 		b.WriteString("\nCheck incomplete: " + item + ".\n")
 	}
 	return b.String()
+}
+
+// specTextNoLog is the Cited decisions section of the ork api spec text view
+// in a project with no decision log (S1629, *proposed*). It runs the citation
+// scan of resolveSpecCites with no lookups and returns "" when the slice cites
+// no key and no number.
+func specTextNoLog(raw []byte) string {
+	details, err := specDetails(raw)
+	if err != nil {
+		return ""
+	}
+	text := specCitationText(details)
+	cites := false
+	for _, num := range decisionIDs(outsideCodeSpans(text)) {
+		if id, _ := strconv.Atoi(num); id > 0 {
+			cites = true
+			break
+		}
+	}
+	if !cites {
+		for _, match := range pathKeyMatches(text) {
+			if adjKeyCandidate(match[1]) {
+				cites = true
+				break
+			}
+		}
+	}
+	if !cites {
+		return ""
+	}
+	return "## Cited decisions\n\nThis project has no decision log (.adjudicate.json), so cited keys were not looked up.\n"
 }
 
 // specBoundaryText returns boundary with a leading "**Not in this slice:**"

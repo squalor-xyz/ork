@@ -932,6 +932,8 @@ func renderAPI(t *testing.T) string {
 	if err := os.WriteFile(filepath.Join(dir, "sample.go"), []byte(apiSample), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	// S1629: a project with a decision log, so ork api spec runs its lookups.
+	apiSpecDecisionLog(t, dir)
 	spec, err := json.Marshal(map[string]any{
 		"id": "S10", "title": "Spec view", "has_slice": true,
 		"slice": map[string]any{

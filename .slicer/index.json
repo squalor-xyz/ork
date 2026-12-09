@@ -74193,10 +74193,25 @@
       "id": "S1629",
       "title": "ork api spec: skip the cited-decision lookup when the project has no decision log",
       "short_title": "ork api spec: skip the cited-decision lookup when the project has no decision log",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3a6b8cf0-4121-454f-9447-066121dd29c9",
+          "kind": "",
+          "text": "**2026-12-09** — ork api spec looks up no adj key in a project with no .adjudicate.json, prints one no-decision-log line under Cited decisions when the slice cites a key or number, and sets no_decision_log with an empty keys list in --json; projects with the file are unchanged.",
+          "created_at": "2026-12-09T21:13:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -74214,7 +74229,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

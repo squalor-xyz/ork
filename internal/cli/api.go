@@ -313,6 +313,11 @@ func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
 	show := func(n int) (*adjcli.Record, error) {
 		return (adjcli.Client{Bin: a.Tools.Adj}).Show(ctx, root, n)
 	}
+	// S1629 (*proposed*): no .adjudicate.json means no decision log, so no
+	// lookup runs. Any other stat error keeps the lookups.
+	if _, err := os.Stat(filepath.Join(root, ".adjudicate.json")); errors.Is(err, os.ErrNotExist) {
+		check, show = nil, nil
+	}
 	if o.json {
 		view, err := engine.SpecViewOf(raw, check, show)
 		if err != nil {

@@ -1901,7 +1901,10 @@ the checkout lacks, prints no note.
 the status of every adj key they cite. It has no 150-line cap and needs no
 daemon. The spec draft and spec check briefs carry those key lines and keep
 the Slice JSON. *Proposed (S834):* the text view leaves out a section with no
-body and a boundary that holds only the label, and `--json` keeps both.
+body and a boundary that holds only the label, and `--json` keeps both. *Proposed
+(S1629):* in a project with no `.adjudicate.json` it looks up no key and,
+when the slice cites a key or number, says so in one line (`--json` sets
+`no_decision_log` and lists no keys).
 
 *Decided (S983, adj 983, `launch.spec-check-slicer-config`):* `ork api config
 KEY` runs `slicer config KEY --json` on the current directory's project and

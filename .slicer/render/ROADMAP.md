@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1665 items · — 383 · done 904 · retired 378
+1665 items · — 382 · done 905 · retired 378
 
 ## v1.4
 
@@ -626,7 +626,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 572 | [S1626](slices/S1626.md) | allow reads of a reference repository that the slice tells the implementer to check against |  | - |  |  | — |
 | 573 | [S1627](slices/S1627.md) | add go build to the allowed command forms |  | - |  |  | — |
 | 574 | [S1628](slices/S1628.md) | list the test files outside a slice's Files that use a constant or quote a help string the slice's Implement changes |  | - |  | discovered from S1533 | — |
-| 575 | [S1629](slices/S1629.md) | ork api spec: skip the cited-decision lookup when the project has no decision log | S | - |  |  | — |
+| 575 | [S1629](slices/S1629.md) | ork api spec: skip the cited-decision lookup when the project has no decision log | S | - |  |  | done |
 | 576 | [S1630](slices/S1630.md) | Let the path hook allow a listed Check command to name a read-only reference path the brief grants, or have ork run that Check itself |  | - |  |  | — |
 | 577 | [S1632](slices/S1632.md) | allow a SLICER_PY_SRC grant, or let the brief's cited read-only path be used in Bash command tokens |  | - |  |  | — |
 | 578 | [S1633](slices/S1633.md) | ork api sym should accept --match like outline and refs, or the brief should not imply it |  | - |  | discovered from S1533 | — |

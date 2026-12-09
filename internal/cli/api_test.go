@@ -630,6 +630,15 @@ func apiSpecRaw(t *testing.T) string {
 	return string(b)
 }
 
+// apiSpecDecisionLog marks root as a project with a decision log (S1629), so
+// ork api spec runs its adj lookups.
+func apiSpecDecisionLog(t *testing.T, root string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(root, ".adjudicate.json"), []byte("{}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func apiSpecRoutes(root string) []clitest.Route {
 	return []clitest.Route{
 		{Tool: "adj", Args: []string{"show", "7", "--json", "--root", root}, Stdout: apiShow7},
@@ -641,6 +650,7 @@ func apiSpecRoutes(root string) []clitest.Route {
 
 func TestAPISpecPrintsSectionsAndKeyLines(t *testing.T) {
 	root := t.TempDir()
+	apiSpecDecisionLog(t, root)
 	raw := apiSpecRaw(t)
 	routes := append([]clitest.Route{{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw}}, apiSpecRoutes(root)...)
 	fake := clitest.Install(t, routes...)
@@ -710,6 +720,7 @@ func TestAPISpecPrintsSectionsAndKeyLines(t *testing.T) {
 
 func TestAPISpecLeavesOutCodeNames(t *testing.T) {
 	root := t.TempDir()
+	apiSpecDecisionLog(t, root)
 	if err := os.MkdirAll(filepath.Join(root, "w"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -759,6 +770,7 @@ func TestAPISpecLeavesOutCodeNames(t *testing.T) {
 
 func TestAPISpecHasItsOwnIntro(t *testing.T) {
 	root := t.TempDir()
+	apiSpecDecisionLog(t, root)
 	raw := apiSpecRaw(t)
 	routes := append([]clitest.Route{{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw}}, apiSpecRoutes(root)...)
 	fake := clitest.Install(t, routes...)
@@ -1017,6 +1029,7 @@ func TestAPISpecOmitsPaddedLabelOnlyBoundary(t *testing.T) {
 
 func TestAPISpecJSONOmitsDecisionText(t *testing.T) {
 	root := t.TempDir()
+	apiSpecDecisionLog(t, root)
 	raw := apiSpecRaw(t)
 	routes := append([]clitest.Route{{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw}}, apiSpecRoutes(root)...)
 	fake := clitest.Install(t, routes...)
@@ -1078,6 +1091,7 @@ func TestAPISpecJSONOmitsDecisionText(t *testing.T) {
 
 func TestAPISpecKeepsSectionsWhenAKeyCannotBeRead(t *testing.T) {
 	root := t.TempDir()
+	apiSpecDecisionLog(t, root)
 	doc := map[string]any{
 		"id": "S10", "title": "Spec view",
 		"slice": map[string]any{
@@ -1161,6 +1175,7 @@ func TestAPISpecFailsWhenTheSliceCannotBeRead(t *testing.T) {
 
 func TestAPISpecNeedsNoDaemon(t *testing.T) {
 	root := t.TempDir()
+	apiSpecDecisionLog(t, root)
 	raw := apiSpecRaw(t)
 	routes := append([]clitest.Route{{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw}}, apiSpecRoutes(root)...)
 	fake := clitest.Install(t, routes...)
@@ -1179,6 +1194,105 @@ func TestAPISpecNeedsNoDaemon(t *testing.T) {
 	code, stdout, stderr := run(t, app, "api", "spec", "S10")
 	if code != 0 || stderr != "" || !strings.Contains(stdout, "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry") {
 		t.Fatalf("exit %d stderr %q\n%s", code, stderr, stdout)
+	}
+}
+
+// TestAPISpecWithoutDecisionLogSkipsAdj covers S1629: a root with no
+// .adjudicate.json gets no adj call, no Check incomplete line and one
+// no-decision-log line under Cited decisions.
+func TestAPISpecWithoutDecisionLogSkipsAdj(t *testing.T) {
+	root := t.TempDir()
+	doc := map[string]any{
+		"id": "S10", "title": "Spec view", "has_slice": true,
+		"slice": map[string]any{
+			"id": "S10", "title": "Spec view",
+			"sections": []map[string]string{
+				{"heading": "Why", "body": "See `storage.engine` and adj 7."},
+				{"heading": "Files", "body": "The files live here."},
+			},
+		},
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: string(raw)},
+	)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	want := "## Cited decisions\n\nThis project has no decision log (.adjudicate.json), so cited keys were not looked up.\n"
+	if !strings.HasSuffix(stdout, want) {
+		t.Fatalf("output does not end with the no-decision-log section:\n%q", stdout)
+	}
+	for _, heading := range []string{"## Why\n\nSee `storage.engine` and adj 7.", "## Files\n\nThe files live here."} {
+		if !strings.Contains(stdout, heading) {
+			t.Fatalf("output lacks %q\n%s", heading, stdout)
+		}
+	}
+	if strings.Contains(stdout, "Check incomplete") {
+		t.Fatalf("output holds a Check incomplete line:\n%s", stdout)
+	}
+	if calls := fake.CallsTo("adj"); len(calls) != 0 {
+		t.Fatalf("adj calls %v", calls)
+	}
+	code, stdout, stderr = run(t, app, "api", "spec", "S10", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("json exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var view struct {
+		NoDecisionLog bool       `json:"no_decision_log"`
+		Keys          []struct{} `json:"keys"`
+	}
+	mustJSON(t, stdout, &view)
+	if !view.NoDecisionLog || view.Keys == nil || len(view.Keys) != 0 || !strings.Contains(stdout, `"keys": []`) && !strings.Contains(stdout, `"keys":[]`) {
+		t.Fatalf("json view %+v\n%s", view, stdout)
+	}
+	if calls := fake.CallsTo("adj"); len(calls) != 0 {
+		t.Fatalf("adj calls after json %v", calls)
+	}
+}
+
+// TestAPISpecWithoutDecisionLogCitingNothingPrintsNoSection covers S1629
+// Implement step 2: a slice that cites no key and no number prints no Cited
+// decisions section, as before.
+func TestAPISpecWithoutDecisionLogCitingNothingPrintsNoSection(t *testing.T) {
+	root := t.TempDir()
+	doc := map[string]any{
+		"id": "S10", "title": "Spec view", "has_slice": true,
+		"slice": map[string]any{
+			"id": "S10", "title": "Spec view",
+			"sections": []map[string]string{{"heading": "Why", "body": "Nothing is cited here."}},
+		},
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: string(raw)},
+	)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" || strings.Contains(stdout, "Cited decisions") || !strings.Contains(stdout, "Nothing is cited here.") {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
 	}
 }
 
