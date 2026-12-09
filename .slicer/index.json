@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1650,
+  "next_id": 1651,
   "preamble": "",
   "passes": [
     {
@@ -74340,7 +74340,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74411,7 +74411,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74454,7 +74454,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "L",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74497,7 +74497,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -74717,6 +74717,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-2ad6e6ab",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1650",
+      "title": "the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built",
+      "short_title": "the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1576",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f5c22435",
         "pass": "v1.4",
         "group": "",
         "reason": "",
