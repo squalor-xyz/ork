@@ -1,0 +1,39 @@
+{
+  "id": "S1670",
+  "title": "Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-212605-b6416d5e for S1649 (discovered from S1649):\n\nReview the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing\nThey ask outline to read .py files, or the brief to name the languages outline reads. Outline now reads .py (`codemap.go:104`), and this slice names the languages in every brief. Each one may now be done or superseded.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

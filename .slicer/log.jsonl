@@ -15254,3 +15254,86 @@
 {"when": "2026-12-09T21:56:38Z", "item": "S1641", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-09T22:13:50Z", "item": "S1641", "action": "note", "from": "", "to": "", "note": "A check that exits 127 for a bare command name, or whose too", "by": "Jon Robbins"}
 {"when": "2026-12-09T22:13:51Z", "item": "S1641", "action": "status", "from": "started", "to": "done", "note": "A check that exits 127 for a bare command name, or whose tool is not found, now pauses and names the tool, the shell's line and the daemon PATH with no round or red row spent (a name with a slash stays a red round, adj 1113); ork status and ork projects show show the daemon PATH and whether the check commands resolve; an auto-started daemon keeps the PATH of the last ork daemon restart.", "by": "Jon Robbins"}
+{"when": "2026-12-09T21:15:42Z", "item": "S1649", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-09 (spec batch 4, .scratch/specs/questions-batc", "by": "Jon Robbins"}
+{"when": "2026-12-09T21:15:42Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-09T21:15:42Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T21:15:42Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:15:43Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:15:43Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T21:15:43Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:15:44Z", "item": "S1649", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-09T21:18:28Z", "item": "S1669", "action": "add", "from": "", "to": "open", "note": "Mark a Base overlay as unable to reach a test that reads the source with os.ReadFile, not only tests that list a directory"}
+{"when": "2026-12-09T21:18:29Z", "item": "S1669", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:18:29Z", "item": "S1644", "action": "note", "from": "", "to": "", "note": "Spec-ahead 2026-12-09: held for adj 1110 (filing.pull-before", "by": "Claude (spec-ahead)"}
+{"when": "2026-12-09T21:18:29Z", "item": "S1646", "action": "note", "from": "", "to": "", "note": "Spec-ahead 2026-12-09: held for adj 1111 (launch.auto-one-sh", "by": "Claude (spec-ahead)"}
+{"when": "2026-12-09T21:18:30Z", "item": "S1651", "action": "note", "from": "", "to": "", "note": "Spec-ahead 2026-12-09: held for adj 1112 (roles.superseded-c", "by": "Claude (spec-ahead)"}
+{"when": "2026-12-09T21:18:30Z", "item": "S1644", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-09T21:18:30Z", "item": "S1646", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-09T21:18:30Z", "item": "S1651", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-09T21:19:24Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-09T21:19:24Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T21:19:25Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:19:25Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:19:25Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T21:19:25Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:19:26Z", "item": "S1647", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-09T21:19:37Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:19:47Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:19:47Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:23:26Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-09T21:23:26Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T21:23:27Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:23:27Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:23:27Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T21:23:27Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:23:28Z", "item": "S1644", "action": "set", "from": "", "to": "", "note": "size -→M; flags needs-owner→-"}
+{"when": "2026-12-09T21:23:46Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T21:23:46Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:24:35Z", "item": "S1646", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-09T21:24:35Z", "item": "S1646", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T21:24:35Z", "item": "S1646", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:24:35Z", "item": "S1646", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:24:36Z", "item": "S1646", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T21:24:36Z", "item": "S1646", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:24:36Z", "item": "S1646", "action": "set", "from": "", "to": "", "note": "size -→M; flags needs-owner→-"}
+{"when": "2026-12-09T21:24:40Z", "item": "S1646", "action": "set", "from": "", "to": "", "note": "title ork tick: one command lands passing runs, pushes main and prints the tick report→ork auto pass: run one autopilot pass now, for the projects on auto or a named one; short_title ork tick: one command lands passing runs, pushes main and prints the tick report→ork auto pass: run one autopilot pass now, for the projects on auto or a named one"}
+{"when": "2026-12-09T21:25:22Z", "item": "S1651", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-09T21:25:22Z", "item": "S1651", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-09T21:25:23Z", "item": "S1651", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-09T21:25:23Z", "item": "S1651", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T21:25:23Z", "item": "S1651", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-09T21:25:23Z", "item": "S1651", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:25:24Z", "item": "S1651", "action": "set", "from": "", "to": "", "note": "size -→M; flags needs-owner→-"}
+{"when": "2026-12-09T21:25:32Z", "item": "S1644", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:25:32Z", "item": "S1646", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:25:32Z", "item": "S1647", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:25:33Z", "item": "S1649", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:25:33Z", "item": "S1651", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-09T21:26:10Z", "item": "S1649", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T21:39:34Z", "item": "S1649", "action": "note", "from": "", "to": "", "note": "Every role's brief Helpers section now says ork api outline ", "by": "Jon Robbins"}
+{"when": "2026-12-09T21:39:35Z", "item": "S1649", "action": "status", "from": "started", "to": "done", "note": "Every role's brief Helpers section now says ork api outline reads only Go, JavaScript, Python and Markdown files and to use Grep and Read in line ranges otherwise; go vet, go test ./..., gofmt and docscheck are green.", "by": "Jon Robbins"}
+{"when": "2026-12-09T21:37:25Z", "item": "S1670", "action": "add", "from": "", "to": "open", "note": "Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing"}
+{"when": "2026-12-09T21:37:26Z", "item": "S1670", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:37:26Z", "item": "S1670", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:38:28Z", "item": "S1671", "action": "add", "from": "", "to": "open", "note": "give each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen"}
+{"when": "2026-12-09T21:38:28Z", "item": "S1671", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:40Z", "item": "S1672", "action": "add", "from": "", "to": "open", "note": "`projects show` says `check_tools found` when no check ran"}
+{"when": "2026-12-09T21:39:41Z", "item": "S1672", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:41Z", "item": "S1672", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:39:42Z", "item": "S1673", "action": "add", "from": "", "to": "open", "note": "A slice Check row like `sh -c 'dotnet build'` that exits 127 pauses with `sh was not found on the daemon's PATH`"}
+{"when": "2026-12-09T21:39:42Z", "item": "S1673", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:43Z", "item": "S1673", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-09T21:39:43Z", "item": "S1674", "action": "add", "from": "", "to": "open", "note": "The pause reason says `(exit 127)` when the command never started"}
+{"when": "2026-12-09T21:39:44Z", "item": "S1674", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:44Z", "item": "S1674", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:39:45Z", "item": "S1675", "action": "add", "from": "", "to": "open", "note": "The `check_tools` row can show problems that are not missing tools"}
+{"when": "2026-12-09T21:39:45Z", "item": "S1675", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:39:46Z", "item": "S1675", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:45:38Z", "item": "S1676", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark a \"Base bodies, this slice's API kept\" line as unable to show red when the only test calls just new functions"}
+{"when": "2026-12-09T21:45:38Z", "item": "S1676", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:46:12Z", "item": "S1677", "action": "add", "from": "", "to": "open", "note": "Print the `projects show` daemon block only when the daemon reports a PATH"}
+{"when": "2026-12-09T21:46:13Z", "item": "S1677", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:46:13Z", "item": "S1677", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-09T21:46:13Z", "item": "S1678", "action": "add", "from": "", "to": "open", "note": "A Check row that expects any nonzero exit pauses on exit 127"}
+{"when": "2026-12-09T21:46:14Z", "item": "S1678", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T21:46:14Z", "item": "S1678", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

@@ -1,0 +1,39 @@
+{
+  "id": "S1678",
+  "title": "A Check row that expects any nonzero exit pauses on exit 127",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-211510-23d36275 for S1641 (discovered from S1641):\n\nA Check row that expects any nonzero exit pauses on exit 127\nAt `internal/engine/states.go:1903`, only `row.exit != 127` is exempt. A row that expects any nonzero exit (`row.nonzero`) and gets 127 pauses as a missing tool instead of passing. PLAUSIBLE: I traced it, no probe.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

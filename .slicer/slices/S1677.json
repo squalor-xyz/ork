@@ -1,0 +1,39 @@
+{
+  "id": "S1677",
+  "title": "Print the `projects show` daemon block only when the daemon reports a PATH",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261209-211510-23d36275 for S1641 (discovered from S1641):\n\nPrint the `projects show` daemon block only when the daemon reports a PATH\n`internal/cli/daemoncmds.go:526-534` always prints the `daemon` block. When `CheckTools` is empty it prints `check_tools found`. That happens for a daemon older than the CLI, which sends no `daemon_path` or `check_tools`, and for a project with no check command. In both cases nothing was checked, but the row says \"found\". PLAUSIBLE: I traced the code but did not run it. The spec text (step 7) asks for exactly this, so it is not a `[fix]` now.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

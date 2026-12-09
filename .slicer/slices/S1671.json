@@ -1,6 +1,6 @@
 {
-  "id": "S1649",
-  "title": "give ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown",
+  "id": "S1671",
+  "title": "give each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-124318-43ead430, project prism, item S66:\n\ngive ork api outline support for .cs files, or say in the brief that it covers only Go, JS, Python and Markdown\n\nEvidence: ork api outline on Analyzer.cs returned \"outline reads a .go, .js, .py or .md file\""
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-211510-23d36275, project ork, item S1641:\n\ngive each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen\n\nEvidence: S1641 adds the MissingToolReason pause text, but no fixture shows a paused run with it"
     },
     {
       "heading": "Files",
