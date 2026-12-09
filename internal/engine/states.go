@@ -850,6 +850,25 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		}
 	}
 
+	// S1561 (*proposed*): a round check is also red when a Go test the slice's
+	// Failing tests names is declared in no _test.go file of the worktree. The
+	// replay of the round check is asked too, so it cannot pass what the round
+	// check failed. The full check, the landing re-check, a worktree without a
+	// go.mod (the slice is not even read) and a slice that cannot be read are not
+	// asked.
+	if state == runrec.StateChecks && (prefix == "checks" || prefix == replayPrefix) && isGoWorktree(rec.Worktree) {
+		if raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item); err == nil {
+			for _, name := range missingNamedTests(rec.Worktree, failingTestNames(string(raw))) {
+				line := fmt.Sprintf("Failing tests names %s, which no _test.go file in the worktree declares.", name)
+				fmt.Fprintf(&log, "\n%s\n", line)
+				ok = false
+				if failure == "" {
+					failure = line
+				}
+			}
+		}
+	}
+
 	logName := fmt.Sprintf("%s-%d.log", prefix, rec.Round)
 	logPath := filepath.Join(e.run.Dir(), logName)
 	err = os.WriteFile(logPath, []byte(log.String()), 0o600)
