@@ -1,0 +1,39 @@
+{
+  "id": "S1684",
+  "title": "Base overlays could flag that the brief.go overlay for internal/engine takes about 2 minutes because it runs the whole package",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-221654-2050f2fc, project ork, item S1642:\n\nBase overlays could flag that the brief.go overlay for internal/engine takes about 2 minutes because it runs the whole package\n\nEvidence: overlay-2 full package run took 113.640s"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

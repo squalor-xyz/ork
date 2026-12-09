@@ -15352,3 +15352,8 @@
 {"when": "2026-12-09T22:44:39Z", "item": "S1683", "action": "add", "from": "", "to": "open", "note": "Test that leaving `ork auto pass` does not cancel the pass"}
 {"when": "2026-12-09T22:44:40Z", "item": "S1683", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T22:44:40Z", "item": "S1683", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-09T22:48:25Z", "item": "S1684", "action": "add", "from": "", "to": "open", "note": "Base overlays could flag that the brief.go overlay for internal/engine takes about 2 minutes because it runs the whole package"}
+{"when": "2026-12-09T22:48:25Z", "item": "S1684", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T22:48:33Z", "item": "S1685", "action": "add", "from": "", "to": "open", "note": "Let a Check row in a subfolder project use `../` paths that stay inside the worktree"}
+{"when": "2026-12-09T22:48:34Z", "item": "S1685", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-09T22:48:34Z", "item": "S1685", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→2"}
