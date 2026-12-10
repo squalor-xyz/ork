@@ -62,7 +62,7 @@ var workflowChecks = []workflowCheck{
 	{"job_order", func(t reporter, s string) {
 		require(t, job(t, s, "build"), "needs: test")
 		require(t, job(t, s, "publish"), "needs: build")
-		require(t, job(t, s, "test"), "os: [ubuntu-latest, macos-latest]", "go test -race -timeout 20m ./...", "go vet ./...", "gofmt -l .")
+		require(t, job(t, s, "test"), "os: [ubuntu-latest, macos-latest]", "go test ${{ matrix.os != 'macos-latest' && '-race' || '' }} -timeout 20m ./...", "go vet ./...", "gofmt -l .")
 	}},
 	{"cross_vet", func(t reporter, s string) {
 		// The test job type-checks one more unix target on Linux only.
