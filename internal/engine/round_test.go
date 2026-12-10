@@ -480,40 +480,34 @@ func crossesTheLimit(ctx context.Context, req Request) (Result, error) {
 }
 
 // S841: an implementer session that passes the limit with the stat it started
-// with made no tracked edit, so it gets no fresh session.
+// with made no tracked edit, so it gets no fresh session. A restart that
+// follows a changed stat is kept; the next session that passes the limit with
+// the stat it started with ends the round.
 func TestUnchangedDiffStatEndsTheImplementerRound(t *testing.T) {
-	h := newHarness(t, withDiff)
-	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
-	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: crossesTheLimit}
-	h.deps.Runner = hr
-	rec := h.start().Snapshot()
-	if rec.State != runrec.StateStopped || !strings.Contains(rec.Reason, "diff stat unchanged") {
-		t.Fatalf("state %q reason %q, want stopped with diff stat unchanged", rec.State, rec.Reason)
-	}
-	if len(rec.Roles) != 1 || rec.Roles[0].Exit != "error" || len(rec.Roles[0].Restarts) != 0 {
-		t.Fatalf("roles = %+v, want one error role without restarts", rec.Roles)
-	}
-	if n := len(hr.requests()); n != 1 {
-		t.Fatalf("%d sessions started, want 1", n)
-	}
-}
-
-// S841: a restart that follows a changed stat is kept; the next session that
-// passes the limit with the stat it started with ends the round.
-func TestLaterUnchangedDiffStatEndsTheImplementerRound(t *testing.T) {
-	h := newHarness(t, withChangedFirstStat, withDiff)
-	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
-	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: crossesTheLimit}
-	h.deps.Runner = hr
-	rec := h.start().Snapshot()
-	if rec.State != runrec.StateStopped || !strings.Contains(rec.Reason, "diff stat unchanged") {
-		t.Fatalf("state %q reason %q, want stopped with diff stat unchanged", rec.State, rec.Reason)
-	}
-	if len(rec.Roles) != 1 || rec.Roles[0].Exit != "error" || len(rec.Roles[0].Restarts) != 1 {
-		t.Fatalf("roles = %+v, want one error role with one restart", rec.Roles)
-	}
-	if n := len(hr.requests()); n != 2 {
-		t.Fatalf("%d sessions started, want 2", n)
+	for _, tc := range []struct {
+		name     string
+		opts     []func(*harnessOpts)
+		restarts int
+	}{
+		{"TestUnchangedDiffStatEndsTheImplementerRound", []func(*harnessOpts){withDiff}, 0},
+		{"TestLaterUnchangedDiffStatEndsTheImplementerRound", []func(*harnessOpts){withChangedFirstStat, withDiff}, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t, tc.opts...)
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+			hr := &hangRunner{silent: onlyRole(RoleImplementer), script: crossesTheLimit}
+			h.deps.Runner = hr
+			rec := h.start().Snapshot()
+			if rec.State != runrec.StateStopped || !strings.Contains(rec.Reason, "diff stat unchanged") {
+				t.Fatalf("state %q reason %q, want stopped with diff stat unchanged", rec.State, rec.Reason)
+			}
+			if len(rec.Roles) != 1 || rec.Roles[0].Exit != "error" || len(rec.Roles[0].Restarts) != tc.restarts {
+				t.Fatalf("roles = %+v, want one error role with %d restarts", rec.Roles, tc.restarts)
+			}
+			if n := len(hr.requests()); n != tc.restarts+1 {
+				t.Fatalf("%d sessions started, want %d", n, tc.restarts+1)
+			}
+		})
 	}
 }
 
@@ -576,67 +570,58 @@ func TestUnreadableStartStatDoesNotStartTheCodexLocalImplementer(t *testing.T) {
 // S1275, adj 975: a failed git status at the handoff of a claude-local
 // implementer or part round pauses before any session starts.
 func TestUnreadableHandoffStatusPausesTheLocalRound(t *testing.T) {
-	h := newHarness(t, func(o *harnessOpts) {
-		o.routesFor = func(P, W string) []clitest.Route {
-			// The implementer's round is the first to read the worktree status,
-			// so a plain failing route fails only the handoff read.
-			return []clitest.Route{
-				{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"}, Exit: 1},
-				{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Stdout: stat},
-			}
-		}
-	})
-	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
-	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: crossesTheLimit}
-	h.deps.Runner = hr
-	rec := h.start().Snapshot()
-	if rec.State != runrec.StatePaused {
-		t.Fatalf("state %q, want paused", rec.State)
-	}
-	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError {
-		t.Fatalf("pending: %+v, want PendingError", rec.Pending)
-	}
-	if rec.Pending.Role != RoleImplementer {
-		t.Fatalf("pending.Role %q, want %q", rec.Pending.Role, RoleImplementer)
-	}
-	if !strings.Contains(rec.Pending.Reason, "handoff: git status") {
-		t.Fatalf("pending.Reason %q, want \"handoff: git status\"", rec.Pending.Reason)
-	}
-	if n := len(hr.requests()); n != 0 {
-		t.Fatalf("%d sessions started, want 0", n)
-	}
-}
-
-// S1275, adj 975: the same for a claude-local part round.
-func TestUnreadableHandoffStatusPausesTheLocalPart(t *testing.T) {
-	// The lead is a cloud implementer: its round reads `git status --porcelain`
-	// only for DirtyPaths (S1031), which leaves it nil on a failure and does not
-	// pause. Every read fails, so the first read that matters is the part's
-	// handoff read, the one that pauses.
-	h, _ := splitHarness(t, "M", []string{partOne}, func(o *harnessOpts) {
+	// The implementer's round is the first to read the worktree status, so a
+	// plain failing route fails only the handoff read. In the part case the lead
+	// is a cloud implementer: its round reads `git status --porcelain` only for
+	// DirtyPaths (S1031), which leaves it nil on a failure and does not pause.
+	// Every read fails, so the first read that matters is the part's handoff
+	// read, the one that pauses. The second case is S1275's claude-local part
+	// round.
+	failingStatus := func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{
 				{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"}, Exit: 1},
 				{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Stdout: stat},
 			}
 		}
-	})
-	h.cfg.Lineup[RolePart] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
-	rec := h.start().Snapshot()
-	if rec.State != runrec.StatePaused {
-		t.Fatalf("state %q, want paused", rec.State)
 	}
-	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError {
-		t.Fatalf("pending: %+v, want PendingError", rec.Pending)
-	}
-	if rec.Pending.Role != RolePart {
-		t.Fatalf("pending.Role %q, want %q", rec.Pending.Role, RolePart)
-	}
-	if !strings.Contains(rec.Pending.Reason, "handoff: git status") {
-		t.Fatalf("pending.Reason %q, want \"handoff: git status\"", rec.Pending.Reason)
-	}
-	if n := len(requestsOf(h, RolePart)); n != 0 {
-		t.Fatalf("%d part requests sent, want 0", n)
+	for _, tc := range []struct {
+		name  string
+		role  string
+		setup func(t *testing.T) (*harness, func() int)
+	}{
+		{"TestUnreadableHandoffStatusPausesTheLocalRound", RoleImplementer, func(t *testing.T) (*harness, func() int) {
+			h := newHarness(t, failingStatus)
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+			hr := &hangRunner{silent: onlyRole(RoleImplementer), script: crossesTheLimit}
+			h.deps.Runner = hr
+			return h, func() int { return len(hr.requests()) }
+		}},
+		{"TestUnreadableHandoffStatusPausesTheLocalPart", RolePart, func(t *testing.T) (*harness, func() int) {
+			h, _ := splitHarness(t, "M", []string{partOne}, failingStatus)
+			h.cfg.Lineup[RolePart] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+			return h, func() int { return len(requestsOf(h, RolePart)) }
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h, sessions := tc.setup(t)
+			rec := h.start().Snapshot()
+			if rec.State != runrec.StatePaused {
+				t.Fatalf("state %q, want paused", rec.State)
+			}
+			if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError {
+				t.Fatalf("pending: %+v, want PendingError", rec.Pending)
+			}
+			if rec.Pending.Role != tc.role {
+				t.Fatalf("pending.Role %q, want %q", rec.Pending.Role, tc.role)
+			}
+			if !strings.Contains(rec.Pending.Reason, "handoff: git status") {
+				t.Fatalf("pending.Reason %q, want \"handoff: git status\"", rec.Pending.Reason)
+			}
+			if n := sessions(); n != 0 {
+				t.Fatalf("%d sessions started, want 0", n)
+			}
+		})
 	}
 }
 
@@ -748,14 +733,6 @@ func freshSessionRoundWith(t *testing.T, vendor string, tokens int, onFirst func
 	return e, h, requests, out
 }
 
-func TestFreshLocalImplementerReadsNoteInsteadOfAnchors(t *testing.T) {
-	_, _, requests, _ := freshSessionRound(t, "claude-local", 70001)
-	_, fresh, _ := strings.Cut(requests[1].Brief, "## Fresh local session")
-	if !strings.Contains(fresh, "Read the progress note first; do not reread the files listed in its anchor log") {
-		t.Fatal("restart does not use the note instead of rereading anchors")
-	}
-}
-
 func appendReadLog(t *testing.T, req Request, entries ...string) {
 	t.Helper()
 	for _, entry := range entries {
@@ -856,14 +833,6 @@ func TestMissingReadLogIsEmpty(t *testing.T) {
 	}
 }
 
-// A local role that read nothing gets no empty section.
-func TestRestartBriefOmitsAnEmptyReadLog(t *testing.T) {
-	_, _, requests, _ := freshSessionRound(t, "claude-local", 70001)
-	if strings.Contains(requests[1].Brief, "## Already read") {
-		t.Fatal("restart brief holds a read log section for a role that read nothing")
-	}
-}
-
 func TestCloudRoleHasNoReadLog(t *testing.T) {
 	var logPath string
 	e, _, requests, out := freshSessionRoundWith(t, "claude", 70001, func(req Request) { logPath = req.ReadLog })
@@ -905,7 +874,9 @@ func TestFreshLocalImplementerWithoutSavedProgress(t *testing.T) {
 }
 
 func TestFreshSessionRestoresTheBrief(t *testing.T) {
-	for _, part := range []string{"original", "progress", "stat", "resume", "instructions", "no-project-scratch", "no-scratch-permission", "accounting"} {
+	// The last two parts are the old TestFreshLocalImplementerReadsNoteInsteadOfAnchors
+	// and TestRestartBriefOmitsAnEmptyReadLog, which ran this scenario too.
+	for _, part := range []string{"original", "progress", "stat", "resume", "instructions", "no-project-scratch", "no-scratch-permission", "accounting", "TestFreshLocalImplementerReadsNoteInsteadOfAnchors", "TestRestartBriefOmitsAnEmptyReadLog"} {
 		t.Run(part, func(t *testing.T) {
 			e, h, requests, out := freshSessionRound(t, "claude-local", 70001)
 			if !out.ok || len(requests) != 2 {
@@ -945,6 +916,15 @@ func TestFreshSessionRestoresTheBrief(t *testing.T) {
 				role := e.Snapshot().Roles[1]
 				if role.Tokens != 1123 || role.CostUSD != 0.6 {
 					t.Fatalf("session usage was lost: %+v", role)
+				}
+			case "TestFreshLocalImplementerReadsNoteInsteadOfAnchors":
+				_, fresh, _ := strings.Cut(requests[1].Brief, "## Fresh local session")
+				if !strings.Contains(fresh, "Read the progress note first; do not reread the files listed in its anchor log") {
+					t.Fatal("restart does not use the note instead of rereading anchors")
+				}
+			case "TestRestartBriefOmitsAnEmptyReadLog":
+				if strings.Contains(requests[1].Brief, "## Already read") {
+					t.Fatal("restart brief holds a read log section for a role that read nothing")
 				}
 			}
 		})
@@ -1345,50 +1325,42 @@ func TestShapeProblemRetriesOnceOnItsOwn(t *testing.T) {
 		}
 		return res, nil
 	}
-	e := h.start()
-	requireState(t, e, runrec.StateAwaitingApproval)
-	reqs := shapeRequests(h, RoleImplementer)
-	if len(reqs) != 2 {
-		t.Fatalf("implementer calls = %d, want 2", len(reqs))
-	}
-	if reqs[0].Round != reqs[1].Round || reqs[1].Resume != "sess-implementer" {
-		t.Fatalf("retry changed round or session: %+v", reqs[1])
-	}
-	for _, want := range []string{"## Report shape", `no "Tests: N passed, M failed" line`} {
-		if !strings.Contains(reqs[1].Brief, want) {
-			t.Errorf("retry brief missing %q", want)
-		}
-	}
-	if strings.Contains(reqs[1].Brief, "## Owner note") {
-		t.Error("automatic retry attached an owner note")
-	}
-}
-
-func TestShapeRetryLabelsOnlyTheRetryAttempt(t *testing.T) {
-	h := newHarness(t)
-	h.runner.script = func(req Request, n int) (Result, error) {
-		res := defaultResult(req)
-		if n == 0 {
-			res.Report = "Done.\n" + ownerNone
-		}
-		return res, nil
-	}
 	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
-	var attempts []runrec.RoleRecord
-	for _, role := range rec.Roles {
-		if role.Role == RoleImplementer && role.Round == 1 {
-			attempts = append(attempts, role)
+	// Both old tests ran this one scenario.
+	t.Run("TestShapeProblemRetriesOnceOnItsOwn", func(t *testing.T) {
+		reqs := shapeRequests(h, RoleImplementer)
+		if len(reqs) != 2 {
+			t.Fatalf("implementer calls = %d, want 2", len(reqs))
 		}
-	}
-	if len(attempts) != 2 {
-		t.Fatalf("implementer attempts = %d, want 2", len(attempts))
-	}
-	if attempts[0].ShapeRetry != nil {
-		t.Fatalf("the refused attempt carries the retry label: %+v", attempts[0].ShapeRetry)
-	}
-	if attempts[1].ShapeRetry == nil {
-		t.Fatal("the retry attempt lost its retry label")
-	}
+		if reqs[0].Round != reqs[1].Round || reqs[1].Resume != "sess-implementer" {
+			t.Fatalf("retry changed round or session: %+v", reqs[1])
+		}
+		for _, want := range []string{"## Report shape", `no "Tests: N passed, M failed" line`} {
+			if !strings.Contains(reqs[1].Brief, want) {
+				t.Errorf("retry brief missing %q", want)
+			}
+		}
+		if strings.Contains(reqs[1].Brief, "## Owner note") {
+			t.Error("automatic retry attached an owner note")
+		}
+	})
+	t.Run("TestShapeRetryLabelsOnlyTheRetryAttempt", func(t *testing.T) {
+		var attempts []runrec.RoleRecord
+		for _, role := range rec.Roles {
+			if role.Role == RoleImplementer && role.Round == 1 {
+				attempts = append(attempts, role)
+			}
+		}
+		if len(attempts) != 2 {
+			t.Fatalf("implementer attempts = %d, want 2", len(attempts))
+		}
+		if attempts[0].ShapeRetry != nil {
+			t.Fatalf("the refused attempt carries the retry label: %+v", attempts[0].ShapeRetry)
+		}
+		if attempts[1].ShapeRetry == nil {
+			t.Fatal("the retry attempt lost its retry label")
+		}
+	})
 }
 
 func TestShapeProblemPausesWhenTheRetryIsStillWrong(t *testing.T) {
@@ -1440,39 +1412,57 @@ func TestAutomaticShapeRetryDoesNotUseARound(t *testing.T) {
 	}
 }
 
+// Every reporting role gets the automatic retry for a report with no Owner
+// needed section (the shape case) and for a free-text Owner needed section.
 func TestShapeRetryAppliesToEveryReportingRole(t *testing.T) {
-	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI} {
-		t.Run(role, func(t *testing.T) {
-			h := newHarness(t)
-			if role == RoleUI {
-				h = uiHarness(t, tuiFiles)
-			}
-			if role == RoleArchitect {
-				h.cfg.Lineup[role] = h.cfg.Lineup[RoleReviewer]
-			}
-			calls := 0
-			h.runner.script = func(req Request, n int) (Result, error) {
-				res := defaultResult(req)
-				if req.Role == RoleArchitect {
-					res.Report = architectReport
+	for _, kind := range []struct {
+		name    string
+		roles   []string
+		corrupt func(report string) string
+		freeTxt bool
+	}{
+		{"TestShapeRetryAppliesToEveryReportingRole", []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI},
+			func(r string) string { return strings.Split(r, ownerHeading)[0] }, false},
+		{"TestFreeTextOwnerNeededRetriesForEveryReportingRole", []string{RoleReviewer, RoleGate, RoleUI, RoleArchitect},
+			func(r string) string { return strings.Replace(r, "none\n", question+"\n", 1) }, true},
+	} {
+		for _, role := range kind.roles {
+			t.Run(kind.name+"/"+role, func(t *testing.T) {
+				h := newHarness(t)
+				if role == RoleUI {
+					h = uiHarness(t, tuiFiles)
 				}
-				if req.Role == role {
-					calls++
-					if calls == 1 {
-						res.Report = strings.Split(res.Report, ownerHeading)[0]
+				if role == RoleArchitect {
+					h.cfg.Lineup[role] = h.cfg.Lineup[RoleReviewer]
+				}
+				calls := 0
+				h.runner.script = func(req Request, n int) (Result, error) {
+					res := defaultResult(req)
+					if req.Role == RoleArchitect {
+						res.Report = architectReport
 					}
+					if req.Role == role {
+						calls++
+						if calls == 1 {
+							res.Report = kind.corrupt(res.Report)
+						}
+					}
+					return res, nil
 				}
-				return res, nil
-			}
-			requireState(t, h.start(), runrec.StateAwaitingApproval)
-			reqs := shapeRequests(h, role)
-			if len(reqs) != 2 {
-				t.Fatalf("%s calls = %d, want 2", role, len(reqs))
-			}
-			if reqs[0].Round != reqs[1].Round || reqs[1].Resume != "sess-"+role || !strings.Contains(reqs[1].Brief, "## Report shape") {
-				t.Fatalf("%s retry lost round/session/brief", role)
-			}
-		})
+				rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+				reqs := shapeRequests(h, role)
+				if len(reqs) != 2 {
+					t.Fatalf("%s calls = %d, want 2", role, len(reqs))
+				}
+				if kind.freeTxt {
+					if len(rec.Questions) != 0 {
+						t.Fatalf("questions: %+v", rec.Questions)
+					}
+				} else if reqs[0].Round != reqs[1].Round || reqs[1].Resume != "sess-"+role || !strings.Contains(reqs[1].Brief, "## Report shape") {
+					t.Fatalf("%s retry lost round/session/brief", role)
+				}
+			})
+		}
 	}
 }
 
@@ -1496,40 +1486,29 @@ func reviewerReports(h *harness, sess string, reports ...string) {
 	}
 }
 
+// The vendor gave no session id in the second case, so the retry resumes
+// nothing. A brief with no session also lists the earlier reports, the refused
+// one whole, so only the section itself shows what the check fix is for.
 func TestShapeRetryBriefCarriesTheCauseAndTheFindingText(t *testing.T) {
-	h := newHarness(t)
-	reviewerReports(h, "sess-reviewer", review(misnumbered, "nothing", "nothing", "nothing"), cleanReview)
-	requireState(t, h.start(), runrec.StateAwaitingApproval)
-	reqs := shapeRequests(h, RoleReviewer)
-	if len(reqs) != 2 {
-		t.Fatalf("reviewer calls = %d, want 2", len(reqs))
-	}
-	section := shapeSection(reqs[1].Brief)
-	for _, want := range []string{"option 2 is numbered 3", "[owner] Which format?", "1. json: machine readable", "3. text: human readable", "Recommend: 1 - tools read it"} {
-		if !strings.Contains(section, want) {
-			t.Errorf("Report shape section lacks %q:\n%s", want, section)
-		}
-	}
-}
-
-func TestShapeRetryBriefHoldsWithoutAResumableSession(t *testing.T) {
-	h := newHarness(t)
-	// The vendor gave no session id, so the retry resumes nothing.
-	reviewerReports(h, "", review(misnumbered, "nothing", "nothing", "nothing"), cleanReview)
-	requireState(t, h.start(), runrec.StateAwaitingApproval)
-	reqs := shapeRequests(h, RoleReviewer)
-	if len(reqs) != 2 || reqs[1].Resume != "" {
-		t.Fatalf("reviewer requests %+v, want 2 and no resumed session", reqs)
-	}
-	// The error quotes only the offending line; the finding's other lines are in
-	// the brief only because it carries the finding.
-	// A brief with no session also lists the earlier reports, the refused one
-	// whole, so only the section itself shows what the check fix is for.
-	section := shapeSection(reqs[1].Brief)
-	for _, want := range []string{"option 2 is numbered 3", "[owner] Which format?", "1. json: machine readable", "Recommend: 1 - tools read it"} {
-		if !strings.Contains(section, want) {
-			t.Errorf("Report shape section lacks %q:\n%s", want, section)
-		}
+	for _, tc := range []struct{ name, session string }{
+		{"TestShapeRetryBriefCarriesTheCauseAndTheFindingText", "sess-reviewer"},
+		{"TestShapeRetryBriefHoldsWithoutAResumableSession", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			reviewerReports(h, tc.session, review(misnumbered, "nothing", "nothing", "nothing"), cleanReview)
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			reqs := shapeRequests(h, RoleReviewer)
+			if len(reqs) != 2 || (tc.session == "" && reqs[1].Resume != "") {
+				t.Fatalf("reviewer requests %+v, want 2 and, without a session, no resumed session", reqs)
+			}
+			section := shapeSection(reqs[1].Brief)
+			for _, want := range []string{"option 2 is numbered 3", "[owner] Which format?", "1. json: machine readable", "3. text: human readable", "Recommend: 1 - tools read it"} {
+				if !strings.Contains(section, want) {
+					t.Errorf("Report shape section lacks %q:\n%s", want, section)
+				}
+			}
+		})
 	}
 }
 
@@ -2157,54 +2136,22 @@ func TestFreeTextOwnerNeededAfterAShapePauseIsAccepted(t *testing.T) {
 	}
 }
 
-func TestFreeTextOwnerNeededRetriesForEveryReportingRole(t *testing.T) {
-	for _, role := range []string{RoleReviewer, RoleGate, RoleUI, RoleArchitect} {
-		t.Run(role, func(t *testing.T) {
-			h := newHarness(t)
-			if role == RoleUI {
-				h = uiHarness(t, tuiFiles)
-			}
-			if role == RoleArchitect {
-				h.cfg.Lineup[role] = h.cfg.Lineup[RoleReviewer]
-			}
-			calls := 0
-			h.runner.script = func(req Request, n int) (Result, error) {
-				res := defaultResult(req)
-				if req.Role == RoleArchitect {
-					res.Report = architectReport
-				}
-				if req.Role == role {
-					calls++
-					if calls == 1 {
-						res.Report = strings.Replace(res.Report, "none\n", question+"\n", 1)
-					}
-				}
-				return res, nil
-			}
-			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
-			reqs := shapeRequests(h, role)
-			if len(reqs) != 2 {
-				t.Fatalf("%s calls = %d, want 2", role, len(reqs))
-			}
-			if len(rec.Questions) != 0 {
-				t.Fatalf("questions: %+v", rec.Questions)
-			}
-		})
+// askingWithoutTestsFirst is a runner script: the implementer asks the owner
+// and leaves out the Tests line in its first report, then adds the line.
+func askingWithoutTestsFirst(req Request, n int) (Result, error) {
+	res := defaultResult(req)
+	if req.Role == RoleImplementer {
+		res.Report = "Diff stat.\n\n## Owner needed\n\n" + retryQuestion
+		if n > 0 {
+			res.Report = "Diff stat.\n\nTests: 12 passed, 0 failed\n\n## Owner needed\n\n" + retryQuestion
+		}
 	}
+	return res, nil
 }
 
 func TestShapeProblemWithAQuestionRetriesOnce(t *testing.T) {
 	h := newHarness(t)
-	h.runner.script = func(req Request, n int) (Result, error) {
-		res := defaultResult(req)
-		if req.Role == RoleImplementer {
-			res.Report = "Diff stat.\n\n## Owner needed\n\n" + retryQuestion
-			if n > 0 {
-				res.Report = "Diff stat.\n\nTests: 12 passed, 0 failed\n\n## Owner needed\n\n" + retryQuestion
-			}
-		}
-		return res, nil
-	}
+	h.runner.script = askingWithoutTestsFirst
 	rec := requireState(t, h.start(), runrec.StatePaused)
 	reqs := shapeRequests(h, RoleImplementer)
 	if len(reqs) != 2 {
@@ -2231,16 +2178,7 @@ func TestShapeProblemWithAQuestionRetriesOnce(t *testing.T) {
 // (S1562, *proposed*; Implement step 2).
 func TestShapeRetryWithOtherRolesAnswersYieldsToThem(t *testing.T) {
 	h := newHarness(t)
-	h.runner.script = func(req Request, n int) (Result, error) {
-		res := defaultResult(req)
-		if req.Role == RoleImplementer {
-			res.Report = "Diff stat.\n\n## Owner needed\n\n" + retryQuestion
-			if n > 0 {
-				res.Report = "Diff stat.\n\nTests: 12 passed, 0 failed\n\n## Owner needed\n\n" + retryQuestion
-			}
-		}
-		return res, nil
-	}
+	h.runner.script = askingWithoutTestsFirst
 	e, err := New(context.Background(), h.deps, h.cfg)
 	if err != nil {
 		t.Fatal(err)

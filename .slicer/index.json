@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1724,
+  "next_id": 1726,
   "preamble": "",
   "passes": [
     {
@@ -77303,12 +77303,27 @@
       "id": "S1712",
       "title": "Tests pass 2: engine engine_test.go and round_test.go, table run-scenario families (target -850 lines)",
       "short_title": "Tests pass 2: engine engine_test.go and round_test.go, table run-scenario families (target -850 lines)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1702"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f814ce5a-5766-485d-ba30-f39eb8a67665",
+          "kind": "",
+          "text": "**2026-12-10** — Merged the resumed-brief, launch-tracking, red-loop, shape-retry, free-text, fresh-session, diff-stat and unreadable-handoff scenario families in internal/engine/engine_test.go and round_test.go into tables and dropped 4 duplicate scenarios; net -113 lines, engine coverage 93.4%, no production change.",
+          "created_at": "2026-12-10T19:06:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -77326,7 +77341,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -77711,6 +77726,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1724",
+      "title": "include the implementer report under Earlier reports or drop the sentence that points to it",
+      "short_title": "include the implementer report under Earlier reports or drop the sentence that points to it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1712",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7675bd9f",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1725",
+      "title": "Describe the new-function sentence of the API-kept line in `docs/design.md`",
+      "short_title": "Describe the new-function sentence of the API-kept line in `docs/design.md`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1689",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261210-185819-6393e8c6-later-1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

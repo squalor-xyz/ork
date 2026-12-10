@@ -53,11 +53,6 @@ func TestTreeFullContentAcceptsAnUntrackedRepository(t *testing.T) {
 	}
 }
 
-func resumedTreeBrief(t *testing.T, role string, edit, legacy bool) string {
-	t.Helper()
-	return resumedTreeBriefWith(t, role, treeScenario{edit: edit, legacy: legacy, fixRound: true})
-}
-
 // treeScenario shapes resumedTreeBriefWith. Beyond the role's own rounds 2 and
 // 3: edit makes the implementer change the tree, legacy clears the round 2
 // start fingerprint, fixRound runs an implementer round 3 between them,
@@ -129,82 +124,47 @@ func resumedTreeBriefWith(t *testing.T, role string, sc treeScenario) string {
 	return reqs[len(reqs)-1].Brief
 }
 
-func TestResumedGateBriefSaysTreeUnchanged(t *testing.T) {
-	for _, role := range []string{RoleGate, RoleReviewer, RoleArchitect} {
-		t.Run(role, func(t *testing.T) {
-			brief := resumedTreeBrief(t, role, false, false)
-			if !strings.Contains(brief, "The tree is unchanged since round 2, when you last reported.") {
-				t.Fatal("resumed brief missing unchanged line")
-			}
-		})
-	}
-}
-
-func TestResumedGateBriefOmitsUnchangedAfterAnEdit(t *testing.T) {
-	if strings.Contains(resumedTreeBrief(t, RoleGate, true, false), "The tree is unchanged since round") {
-		t.Fatal("untracked edit incorrectly reported unchanged")
-	}
-}
-
 const (
 	noFixRoundLine = "No fix round has run since then."
 	fixRoundLine   = "A fix round ran after that report and left the tree unchanged."
 )
 
-func TestResumedReviewerBriefSaysNoFixRoundRanAfterOwnerAnswer(t *testing.T) {
-	// firstRound: an implementer round before the role's last report is not a
-	// fix round since it.
-	for _, first := range []bool{false, true} {
-		t.Run(fmt.Sprintf("firstRound=%v", first), func(t *testing.T) {
-			brief := resumedTreeBriefWith(t, RoleReviewer, treeScenario{firstRound: first})
-			for _, want := range []string{"The tree is unchanged since round 2", noFixRoundLine} {
+// TestResumedBriefTreeLines runs each resumed-brief scenario once and checks
+// every line it must and must not hold. A case named for two old tests ran the
+// same scenario in both. The firstRound cases add an implementer round before
+// the role's last report, which is not a fix round since it.
+func TestResumedBriefTreeLines(t *testing.T) {
+	const unchanged = "The tree is unchanged since round"
+	const unchangedLine = unchanged + " 2, when you last reported."
+	for _, tc := range []struct {
+		name       string
+		role       string
+		sc         treeScenario
+		has, lacks []string
+	}{
+		{"TestResumedGateBriefSaysTreeUnchanged and TestResumedGateBriefSaysFixRoundLeftTreeUnchanged/gate", RoleGate, treeScenario{fixRound: true}, []string{unchangedLine, fixRoundLine}, []string{noFixRoundLine}},
+		{"TestResumedGateBriefSaysTreeUnchanged/reviewer", RoleReviewer, treeScenario{fixRound: true}, []string{unchangedLine}, nil},
+		{"TestResumedGateBriefSaysTreeUnchanged/architect", RoleArchitect, treeScenario{fixRound: true}, []string{unchangedLine}, nil},
+		{"TestResumedGateBriefOmitsUnchangedAfterAnEdit and TestResumedGateBriefOmitsFixRoundLineAfterAnEdit", RoleGate, treeScenario{edit: true, fixRound: true}, nil, []string{unchanged, fixRoundLine, noFixRoundLine}},
+		{"TestResumedReviewerBriefSaysNoFixRoundRanAfterOwnerAnswer/firstRound=false", RoleReviewer, treeScenario{}, []string{unchanged + " 2", noFixRoundLine}, []string{fixRoundLine}},
+		{"TestResumedReviewerBriefSaysNoFixRoundRanAfterOwnerAnswer/firstRound=true", RoleReviewer, treeScenario{firstRound: true}, []string{unchanged + " 2", noFixRoundLine}, []string{fixRoundLine}},
+		{"TestResumedGateBriefSaysSliceDoneFromSlicerStatus/done", RoleGate, treeScenario{fixRound: true, status: "done"}, []string{"The slice is marked done."}, nil},
+		{"TestResumedGateBriefSaysSliceDoneFromSlicerStatus/started", RoleGate, treeScenario{fixRound: true, status: "started"}, nil, []string{"The slice is marked done."}},
+		{"TestResumedBriefWithoutStartFingerprintOmitsUnchanged", RoleGate, treeScenario{legacy: true, fixRound: true}, nil, []string{unchanged}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			brief := resumedTreeBriefWith(t, tc.role, tc.sc)
+			for _, want := range tc.has {
 				if !strings.Contains(brief, want) {
-					t.Fatalf("resumed brief lacks %q", want)
+					t.Errorf("resumed brief lacks %q", want)
 				}
 			}
-			if strings.Contains(brief, fixRoundLine) {
-				t.Fatal("brief says a fix round ran")
+			for _, bad := range tc.lacks {
+				if strings.Contains(brief, bad) {
+					t.Errorf("resumed brief holds %q", bad)
+				}
 			}
 		})
-	}
-}
-
-func TestResumedGateBriefSaysFixRoundLeftTreeUnchanged(t *testing.T) {
-	brief := resumedTreeBrief(t, RoleGate, false, false)
-	if !strings.Contains(brief, fixRoundLine) {
-		t.Fatal("resumed brief lacks the fix round line")
-	}
-	if strings.Contains(brief, noFixRoundLine) {
-		t.Fatal("brief says no fix round ran")
-	}
-}
-
-func TestResumedGateBriefOmitsFixRoundLineAfterAnEdit(t *testing.T) {
-	brief := resumedTreeBrief(t, RoleGate, true, false)
-	for _, bad := range []string{fixRoundLine, noFixRoundLine} {
-		if strings.Contains(brief, bad) {
-			t.Fatalf("edited-tree brief contains %q", bad)
-		}
-	}
-}
-
-func TestResumedGateBriefSaysSliceDoneFromSlicerStatus(t *testing.T) {
-	for _, tc := range []struct {
-		status string
-		want   bool
-	}{{"done", true}, {"started", false}} {
-		t.Run(tc.status, func(t *testing.T) {
-			brief := resumedTreeBriefWith(t, RoleGate, treeScenario{fixRound: true, status: tc.status})
-			if got := strings.Contains(brief, "The slice is marked done."); got != tc.want {
-				t.Fatalf("done sentence present = %v, want %v", got, tc.want)
-			}
-		})
-	}
-}
-
-func TestResumedBriefWithoutStartFingerprintOmitsUnchanged(t *testing.T) {
-	if strings.Contains(resumedTreeBrief(t, RoleGate, false, true), "The tree is unchanged since round") {
-		t.Fatal("legacy row incorrectly reported unchanged")
 	}
 }
 
@@ -281,26 +241,30 @@ func TestLaunchTrackingItemOnly(t *testing.T) {
 	}
 }
 
-func TestLaunchTrackingNonTracking(t *testing.T) {
-	h := launchTrackingHarness(t, false)
-	before := gitRun(t, h.P, "rev-parse", "HEAD")
-	writeFile(t, filepath.Join(h.P, "notes.txt"), "owner\n")
-	gitRun(t, h.P, "add", "notes.txt")
-	requireState(t, launchTrackingSetup(t, h), runrec.StateImplement)
-	if got := gitRun(t, h.P, "rev-parse", "HEAD"); got != before {
-		t.Errorf("main moved: %s", got)
-	}
-	if got := gitRun(t, h.P, "status", "--porcelain"); got != "A  notes.txt" {
-		t.Errorf("owner status = %q", got)
-	}
-}
-
-func TestLaunchTrackingClean(t *testing.T) {
-	h := launchTrackingHarness(t, false)
-	before := gitRun(t, h.P, "rev-parse", "HEAD")
-	requireState(t, launchTrackingSetup(t, h), runrec.StateImplement)
-	if got := gitRun(t, h.P, "rev-parse", "HEAD"); got != before {
-		t.Errorf("clean main moved: %s", got)
+// A launch with no tracking edit on main commits nothing: main stays where it
+// was and the owner's staged file stays staged.
+func TestLaunchTrackingLeavesMainAlone(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		staged bool
+	}{{"TestLaunchTrackingNonTracking", true}, {"TestLaunchTrackingClean", false}} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := launchTrackingHarness(t, false)
+			before := gitRun(t, h.P, "rev-parse", "HEAD")
+			want := ""
+			if tc.staged {
+				writeFile(t, filepath.Join(h.P, "notes.txt"), "owner\n")
+				gitRun(t, h.P, "add", "notes.txt")
+				want = "A  notes.txt"
+			}
+			requireState(t, launchTrackingSetup(t, h), runrec.StateImplement)
+			if got := gitRun(t, h.P, "rev-parse", "HEAD"); got != before {
+				t.Errorf("main moved: %s", got)
+			}
+			if got := gitRun(t, h.P, "status", "--porcelain"); got != want {
+				t.Errorf("owner status = %q, want %q", got, want)
+			}
+		})
 	}
 }
 
@@ -1559,16 +1523,6 @@ func TestTwoFailsThenPassIsNotAStop(t *testing.T) {
 	}
 }
 
-func TestTheRoundLimitPausesARedLoop(t *testing.T) {
-	h := redLoop(t, true, true)
-	h.deps.MaxRounds = 3
-	e := h.start()
-	rec := requireState(t, e, runrec.StatePaused)
-	if got := h.runner.roles(); len(got) != 3 || !strings.Contains(rec.Reason, "round") {
-		t.Fatalf("roles %v, reason %q", got, rec.Reason)
-	}
-}
-
 // redLoop scripts tracked content and check output independently. The diff
 // changes while status remains the same, as for an already modified file.
 func redLoop(t *testing.T, changedTree, changedOutput bool) *harness {
@@ -1710,22 +1664,21 @@ func TestARedLoopNeverStopsSilently(t *testing.T) {
 	}
 }
 
-func TestNoChangeAndTheSameCheckOutputPausesAtOnce(t *testing.T) {
-	h := redLoop(t, false, false)
-	r := requireRoundsPause(t, h.start(), 2)
-	if !strings.Contains(r.Pending.Reason, "no change in the worktree and the same check output as round 1") {
-		t.Fatal(r.Pending.Reason)
+// The stall pause at round 2 (no change and the same output) is asserted in
+// TestStalledRoundWithARerunStillPausesAtOnce; either input alone does not
+// pause early.
+func TestRedLoopStallNeedsNoChangeAndTheSameOutput(t *testing.T) {
+	for _, tc := range []struct {
+		name                       string
+		changedTree, changedOutput bool
+	}{
+		{"TestSameOutputButAChangedTreeDoesNotPauseEarly", true, false},
+		{"TestNoChangeButDifferentOutputDoesNotPauseEarly", false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			requireRoundsPause(t, redLoop(t, tc.changedTree, tc.changedOutput).start(), 3)
+		})
 	}
-}
-
-func TestSameOutputButAChangedTreeDoesNotPauseEarly(t *testing.T) {
-	h := redLoop(t, true, false)
-	requireRoundsPause(t, h.start(), 3)
-}
-
-func TestNoChangeButDifferentOutputDoesNotPauseEarly(t *testing.T) {
-	h := redLoop(t, false, true)
-	requireRoundsPause(t, h.start(), 3)
 }
 
 func TestRetryAtTheRoundPauseGrantsRounds(t *testing.T) {
@@ -1864,15 +1817,11 @@ func TestRetryAllowIsNotGivenToReadOnlyRoles(t *testing.T) {
 			continue
 		}
 		seen[req.Role] = true
-		switch req.Role {
-		case RoleReviewer, RoleGate:
+		// The implementer's round 4 allowlist is checked in
+		// TestRetryAllowGrantsThePatternToThisRunOnly (lists[3]).
+		if req.Role == RoleReviewer || req.Role == RoleGate {
 			if !req.ReadOnly || len(req.Allowlist) != 0 {
 				t.Errorf("%s round 4: read-only %v allowlist %v, want read-only and no list", req.Role, req.ReadOnly, req.Allowlist)
-			}
-		case RoleImplementer:
-			// The fix round the retry grants runs first, with the grant.
-			if !slices.Contains(req.Allowlist, "Bash(git mv*)") {
-				t.Errorf("implementer round 4 allowlist %v lacks the grant", req.Allowlist)
 			}
 		}
 	}

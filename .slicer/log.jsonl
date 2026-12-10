@@ -15722,6 +15722,9 @@
 {"when": "2026-12-10T18:56:18Z", "item": "S1708", "action": "status", "from": "started", "to": "done", "note": "S1708 merged the per-role brief phrase tests and check-warning tests in internal/engine/brief_test.go into table tests (net -333 lines, every case still a subtest), with no production change, engine coverage at 93.4% and all tests passing.", "by": "Jon Robbins"}
 {"when": "2026-12-10T15:50:10Z", "item": "S1723", "action": "add", "from": "", "to": "open", "note": "for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors"}
 {"when": "2026-12-10T15:50:10Z", "item": "S1723", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T15:57:36Z", "item": "S1712", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T19:06:49Z", "item": "S1712", "action": "note", "from": "", "to": "", "note": "Merged the resumed-brief, launch-tracking, red-loop, shape-r", "by": "Jon Robbins"}
+{"when": "2026-12-10T19:06:49Z", "item": "S1712", "action": "status", "from": "started", "to": "done", "note": "Merged the resumed-brief, launch-tracking, red-loop, shape-retry, free-text, fresh-session, diff-stat and unreadable-handoff scenario families in internal/engine/engine_test.go and round_test.go into tables and dropped 4 duplicate scenarios; net -113 lines, engine coverage 93.4%, no production change.", "by": "Jon Robbins"}
 {"when": "2026-12-10T18:55:07Z", "item": "S1667", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
 {"when": "2026-12-10T18:55:10Z", "item": "pass.v1.5", "action": "prose", "from": "", "to": "v1.5", "note": "add-pass"}
 {"when": "2026-12-10T18:55:10Z", "item": "S1092", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
@@ -16125,3 +16128,8 @@
 {"when": "2026-12-10T18:59:09Z", "item": "S1689", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T19:09:21Z", "item": "S1689", "action": "note", "from": "", "to": "", "note": "The API-kept line of Base overlays now names the functions t", "by": "Jon Robbins"}
 {"when": "2026-12-10T19:09:21Z", "item": "S1689", "action": "status", "from": "started", "to": "done", "note": "The API-kept line of Base overlays now names the functions the branch adds and says a test that calls only them still passes under it; a file that adds no function keeps its line unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-10T19:00:04Z", "item": "S1724", "action": "add", "from": "", "to": "open", "note": "include the implementer report under Earlier reports or drop the sentence that points to it"}
+{"when": "2026-12-10T19:00:05Z", "item": "S1724", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T19:05:32Z", "item": "S1725", "action": "add", "from": "", "to": "open", "note": "Describe the new-function sentence of the API-kept line in `docs/design.md`"}
+{"when": "2026-12-10T19:05:33Z", "item": "S1725", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T19:05:33Z", "item": "S1725", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
