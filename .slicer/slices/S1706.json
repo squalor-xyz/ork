@@ -1,10 +1,10 @@
 {
   "id": "S1706",
-  "title": "Tests: merge near-duplicate tests in roles, codemap, docscheck, registry and agent/claude",
+  "title": "Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/roles/roles_test.go`\n- `internal/codemap/codemap_test.go`\n- `internal/docscheck/cite_test.go`\n- `internal/registry/registry_test.go`\n- `internal/agent/claude/claude_test.go`"
+      "body": "- `internal/codemap/codemap_test.go`\n- `internal/docscheck/cite_test.go`\n- `internal/registry/registry_test.go`\n- `internal/agent/claude/claude_test.go`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": "Merge each group into one table test; covering test is the merged table.\n1. internal/roles/roles_test.go: TestImplementerPromptTestsEveryImplementStep + TestLeadPromptTestsEveryImplementStep; TestSpecDraftPromptUsesCitedDecisions + TestSpecCheckPromptUsesCitedDecisions.\n2. internal/codemap/codemap_test.go: TestResolveFilesNamedHeadingMoved + TestResolveFilesNamedParagraphMoved; TestResolveFilesNamedSymbolWhenRangeDrifted + TestResolveFilesNamedSymbolBeatsOverlap + TestResolveFilesNamedSymbolFirstIdentifier; TestResolveFilesGoSymbol + TestResolveFilesNoSymbol + TestResolveFilesDotSlash.\n3. internal/docscheck/cite_test.go: TestGuideAndDesignSymbolCitationsResolve + TestParityAndDiagramsSymbolCitationsResolve.\n4. internal/registry/registry_test.go: TestVersion1FileRefusesVersion2Field + TestVersion2UnknownKeyRefused.\n5. internal/agent/claude/claude_test.go: TestDenialDetailOfABashCallIsItsCommand + TestDenialDetailOfAWriteIsItsPathNeverItsContent.\nroles prompt phrase tests are not cut here (owner question in S1699).\n\nFor each test you delete or merge: confirm first that the named covering test exists and asserts the same behavior; if it does not, keep the test and say so in the report. A merge keeps every case as a table row (t.Run with the old test name as the case name) and changes no assertion. Change no production code."
+      "body": "Merge each group into one table test; covering test is the merged table.\n2. internal/codemap/codemap_test.go: TestResolveFilesNamedHeadingMoved + TestResolveFilesNamedParagraphMoved; TestResolveFilesNamedSymbolWhenRangeDrifted + TestResolveFilesNamedSymbolBeatsOverlap + TestResolveFilesNamedSymbolFirstIdentifier; TestResolveFilesGoSymbol + TestResolveFilesNoSymbol + TestResolveFilesDotSlash.\n3. internal/docscheck/cite_test.go: TestGuideAndDesignSymbolCitationsResolve + TestParityAndDiagramsSymbolCitationsResolve.\n4. internal/registry/registry_test.go: TestVersion1FileRefusesVersion2Field + TestVersion2UnknownKeyRefused.\n5. internal/agent/claude/claude_test.go: TestDenialDetailOfABashCallIsItsCommand + TestDenialDetailOfAWriteIsItsPathNeverItsContent.\ninternal/roles is out of scope: S1714 replaces its phrase tests with goldens (adj 1118).\n\nFor each test you delete or merge: confirm first that the named covering test exists and asserts the same behavior; if it does not, keep the test and say so in the report. A merge keeps every case as a table row (t.Run with the old test name as the case name) and changes no assertion. Change no production code."
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria:\n- Every test this slice merges keeps each old case as a subtest, and the report names it.\n- Statement coverage does not drop more than 0.3 points below the baseline (main at 2b595ac03, `go test -count=1 -cover`): roles 70.7, codemap 76.8, registry 92.9, agent/claude 93.0.\n- No production (non _test.go) file changes.\n\n- `go test -count=1 -cover ./internal/codemap`\n- `go test -count=1 -cover ./internal/roles`\n- `go test -count=1 -cover ./internal/registry`\n- `go test -count=1 -cover ./internal/agent/claude`\n- `go test -count=1 ./internal/docscheck`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+      "body": "Acceptance criteria:\n- Every test this slice merges keeps each old case as a subtest, and the report names it.\n- Statement coverage does not drop more than 0.3 points below the baseline (main at 2b595ac03, `go test -count=1 -cover`): codemap 76.8, registry 92.9, agent/claude 93.0.\n- No production (non _test.go) file changes.\n\n- `go test -count=1 -cover ./internal/codemap`\n- `go test -count=1 -cover ./internal/registry`\n- `go test -count=1 -cover ./internal/agent/claude`\n- `go test -count=1 ./internal/docscheck`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
     },
     {
       "heading": "Git",

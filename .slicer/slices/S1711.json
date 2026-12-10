@@ -1,0 +1,39 @@
+{
+  "id": "S1711",
+  "title": "Tests pass 2: tui tui_test.go and waves_test.go, cut view text the goldens pin (target -950 lines)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Second pass per adj 1117. internal/tui/tui_test.go (3166 lines, 120 strings.Contains) and internal/tui/waves_test.go (2642 lines, 129 strings.Contains) assert text of rendered views; testdata/golden holds 24 waves-* goldens plus overview, running and others. A Contains check on a state a golden renders repeats the golden. Target: tui_test.go -450, waves_test.go -500.\n\nOwner rule adj 1116 (tests.keep-rule, Jon 2026-12-10): keep every test that definitively prevents breakage or bad behavior; strip tests that are questionable or whose behavior another level (unit, integration, golden) already verifies. When unsure, keep. Audit: S1699, .scratch/s1699-audit.md on main."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/tui_test.go`\n- `internal/tui/waves_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. internal/tui/waves_test.go: for each test that renders a waves view and checks text, find the golden that renders the same model state (waves, waves-saved-list, waves-launched, waves-item, waves-sitting-*, waves-fallbacks, waves-checking, waves-limited, waves-target, waves-ticked); delete it when the golden holds every asserted string, naming the golden test. Keep tests of key handling and state changes.\n2. internal/tui/tui_test.go: same for overview, running and help views; merge the small families (TestNoSlicer*, TestNoBell*, TestNeedsYou*, TestMouseKey*, TestViewKeys*) into tables.\nNo golden file changes. The target is a goal, not a quota.\n\nFor each test you delete or merge: confirm first that the named covering test exists and asserts the same behavior; if it does not, keep the test and say so in the report. A merge keeps every case as a table row (t.Run with the old test name as the case name) and changes no assertion. Change no production code."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Every test this slice deletes is listed in the report with its covering test, and each covering test still exists and passes.\n- Statement coverage of `internal/tui` does not drop more than 0.3 points below the baseline 94.8% (main at 2b595ac03, `go test -count=1 -cover`).\n- No production (non _test.go) file changes; every merged case still runs as a subtest.\n\n- `go test -count=1 -cover ./internal/tui`\n- `go test -count=1 ./internal/tui -run TestGolden -v`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

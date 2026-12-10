@@ -15568,3 +15568,59 @@
 {"when": "2026-12-10T12:54:07Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-10T12:54:07Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T12:54:08Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:10:55Z", "item": "S1707", "action": "add", "from": "", "to": "open", "note": "Tests pass 2: daemon runs_test.go, table the run-plan family and cut repeats (target -1200 lines)"}
+{"when": "2026-12-10T13:10:55Z", "item": "S1707", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:10:55Z", "item": "S1707", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T13:10:55Z", "item": "S1707", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:10:55Z", "item": "S1707", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:10:56Z", "item": "S1707", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:10:56Z", "item": "S1708", "action": "add", "from": "", "to": "open", "note": "Tests pass 2: engine brief_test.go, table per-role brief phrase tests (target -1000 lines)"}
+{"when": "2026-12-10T13:10:56Z", "item": "S1708", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:10:56Z", "item": "S1708", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T13:10:56Z", "item": "S1708", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:10:56Z", "item": "S1708", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:10:57Z", "item": "S1708", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:10:57Z", "item": "S1709", "action": "add", "from": "", "to": "open", "note": "Tests pass 2: projects set is tested twice, in cli_test.go and daemon_test.go (target -1200 lines)"}
+{"when": "2026-12-10T13:10:57Z", "item": "S1709", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:10:57Z", "item": "S1709", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T13:10:57Z", "item": "S1709", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:10:58Z", "item": "S1709", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:10:58Z", "item": "S1709", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:10:58Z", "item": "S1710", "action": "add", "from": "", "to": "open", "note": "Tests pass 2: engine baseoverlay_test.go, table the base-overlay generator cases (target -700 lines)"}
+{"when": "2026-12-10T13:10:58Z", "item": "S1710", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:10:58Z", "item": "S1710", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T13:10:58Z", "item": "S1710", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:10:59Z", "item": "S1710", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:10:59Z", "item": "S1710", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:10:59Z", "item": "S1711", "action": "add", "from": "", "to": "open", "note": "Tests pass 2: tui tui_test.go and waves_test.go, cut view text the goldens pin (target -950 lines)"}
+{"when": "2026-12-10T13:10:59Z", "item": "S1711", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:10:59Z", "item": "S1711", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T13:10:59Z", "item": "S1711", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:11:00Z", "item": "S1711", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:11:00Z", "item": "S1711", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:11:00Z", "item": "S1712", "action": "add", "from": "", "to": "open", "note": "Tests pass 2: engine engine_test.go and round_test.go, table run-scenario families (target -850 lines)"}
+{"when": "2026-12-10T13:11:00Z", "item": "S1712", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:11:00Z", "item": "S1712", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T13:11:01Z", "item": "S1712", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:11:01Z", "item": "S1712", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:11:01Z", "item": "S1712", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:11:01Z", "item": "S1713", "action": "add", "from": "", "to": "open", "note": "Tests pass 2: relayreport dashboard_test.go, table page-section tests (target -450 lines)"}
+{"when": "2026-12-10T13:11:01Z", "item": "S1713", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:11:01Z", "item": "S1713", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T13:11:02Z", "item": "S1713", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:11:02Z", "item": "S1713", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:11:02Z", "item": "S1713", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:11:02Z", "item": "S1714", "action": "add", "from": "", "to": "open", "note": "Tests: pin each roles prompt with a golden and cut the 64 prompt phrase tests"}
+{"when": "2026-12-10T13:11:02Z", "item": "S1714", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:11:02Z", "item": "S1714", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T13:11:03Z", "item": "S1714", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:11:03Z", "item": "S1714", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:11:03Z", "item": "S1714", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:11:16Z", "item": "S1709", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:11:16Z", "item": "S1706", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:11:16Z", "item": "S1706", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:11:17Z", "item": "S1706", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T13:11:17Z", "item": "S1706", "action": "set", "from": "", "to": "", "note": "title Tests: merge near-duplicate tests in roles, codemap, docscheck, registry and agent/claude→Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude; size -→S; short_title Tests: merge near-duplicate tests in roles, codemap, docscheck, registry and agent/claude→Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude"}
+{"when": "2026-12-10T13:11:17Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:11:17Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:11:18Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Files"}

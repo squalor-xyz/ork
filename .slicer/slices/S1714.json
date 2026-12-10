@@ -1,0 +1,39 @@
+{
+  "id": "S1714",
+  "title": "Tests: pin each roles prompt with a golden and cut the 64 prompt phrase tests",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner decision adj 1118 (tests.prompt-golden, Jon 2026-12-10): one golden per prompt file pins the whole text, and the phrase tests in internal/roles are cut. internal/roles/roles_test.go has 95 tests; 64 assert phrases in the embedded prompts under internal/roles/prompts.\n\nOwner rule adj 1116 (tests.keep-rule, Jon 2026-12-10): keep every test that definitively prevents breakage or bad behavior; strip tests that are questionable or whose behavior another level (unit, integration, golden) already verifies. When unsure, keep. Audit: S1699, .scratch/s1699-audit.md on main."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/roles/roles_test.go`\n- `internal/roles/testdata/golden`\n- `AGENTS.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. internal/roles/roles_test.go: add TestPromptGoldens with an -update flag: for each prompt the package loads (architect, carve, gate, implementer, implementer-local, lead, local-system, part, reviewer, spec-check, spec-draft, ui), compare the loaded text with internal/roles/testdata/golden/NAME.md; write the files with `go test ./internal/roles -update`.\n2. Same file: delete every test whose only assertions are strings.Contains (or absence) on prompt text; covering test: TestPromptGoldens. Keep tests of loader behavior, placeholders, the role list and the kinds (kinds_test.go).\n3. AGENTS.md Project Commands: add the `go test ./internal/roles -update` line beside the TUI and CLI golden lines.\n\nFor each test you delete or merge: confirm first that the named covering test exists and asserts the same behavior; if it does not, keep the test and say so in the report. A merge keeps every case as a table row (t.Run with the old test name as the case name) and changes no assertion. Change no production code."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Every test this slice deletes is listed in the report with its covering test, and each covering test still exists and passes.\n- Statement coverage of `internal/roles` does not drop more than 0.3 points below the baseline 70.7% (main at 2b595ac03, `go test -count=1 -cover`).\n- No production (non _test.go) file changes; every merged case still runs as a subtest.\n\n- `go test -count=1 -cover ./internal/roles`\n- `go test -count=1 ./internal/roles -run TestPromptGoldens -v`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
