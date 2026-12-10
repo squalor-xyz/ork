@@ -15510,3 +15510,8 @@
 {"when": "2026-12-10T12:44:08Z", "item": "S1696", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-10T12:44:08Z", "item": "S1696", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T12:44:08Z", "item": "S1696", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:44:35Z", "item": "S1697", "action": "add", "from": "", "to": "open", "note": "allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour"}
+{"when": "2026-12-10T12:44:36Z", "item": "S1697", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:44:56Z", "item": "S1698", "action": "add", "from": "", "to": "open", "note": "docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached"}
+{"when": "2026-12-10T12:44:56Z", "item": "S1698", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:44:57Z", "item": "S1698", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

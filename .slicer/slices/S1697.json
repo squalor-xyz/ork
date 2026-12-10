@@ -1,0 +1,39 @@
+{
+  "id": "S1697",
+  "title": "allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-124152-4b2370cb, project slicer-go, item S78:\n\nallow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour\n\nEvidence: the slice asks to match Python `Path.resolve()`, but running Python against a scratch directory was denied, so the parity claim for the edge case stays PLAUSIBLE"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1698",
+  "title": "docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261210-123453-bb65b31a for S1690 (discovered from S1690):\n\ndocs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached\n`docs/guide.md:1728` describes the stderr line `running one pass for PROJECT...` (S1680) but not the new closing line. The implementer's report says \"no doc describes this stderr line\", which misses this paragraph. `docs/guide.md` is not in the slice's Files list.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

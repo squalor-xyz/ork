@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1697,
+  "next_id": 1699,
   "preamble": "",
   "passes": [
     {
@@ -76581,6 +76581,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1697",
+      "title": "allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour",
+      "short_title": "allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-296a821f",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1698",
+      "title": "docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached",
+      "short_title": "docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1690",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261210-123453-bb65b31a-later-2",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
