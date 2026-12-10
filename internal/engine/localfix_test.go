@@ -78,13 +78,15 @@ func requireAllFindings(t *testing.T, brief string) {
 }
 
 func TestLocalImplementerFixRoundTakesOneFinding(t *testing.T) {
-	_, brief := fixRoundBrief(t, "claude-local", threeFindings)
-	requireOneFinding(t, brief)
-}
-
-func TestCodexLocalFixRoundTakesOneFinding(t *testing.T) {
-	_, brief := fixRoundBrief(t, "codex-local", threeFindings)
-	requireOneFinding(t, brief)
+	for _, tc := range []struct{ name, vendor string }{
+		{"TestLocalImplementerFixRoundTakesOneFinding", "claude-local"},
+		{"TestCodexLocalFixRoundTakesOneFinding", "codex-local"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, brief := fixRoundBrief(t, tc.vendor, threeFindings)
+			requireOneFinding(t, brief)
+		})
+	}
 }
 
 // ork:passes-on-base

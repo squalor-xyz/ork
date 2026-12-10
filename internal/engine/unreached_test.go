@@ -180,16 +180,26 @@ func TestSliceTestNames(t *testing.T) {
 	}
 }
 
-func TestUnreachedChangesSectionIncompleteWhenTheTestsFail(t *testing.T) {
-	tmp := t.TempDir()
-	h := unreachedHarness(t, tmp, 1, 0)
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
-	if section == nil {
-		t.Fatal("no Unreached changes section")
-	}
-	want := "Check incomplete for ./internal/x: the added or changed tests did not pass with coverage; trace it yourself."
-	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
-		t.Errorf("lines = %q, want %q", lines, want)
+func TestUnreachedChangesSectionIncomplete(t *testing.T) {
+	for _, tc := range []struct {
+		name               string
+		testExit, diffExit int
+		want               string
+	}{
+		{"TestUnreachedChangesSectionIncompleteWhenTheTestsFail", 1, 0, "Check incomplete for ./internal/x: the added or changed tests did not pass with coverage; trace it yourself."},
+		{"TestUnreachedChangesSectionIncompleteWhenTheDiffFails", 0, 1, "Check incomplete for internal/x/x.go: its diff could not be read."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tmp := t.TempDir()
+			h := unreachedHarness(t, tmp, tc.testExit, tc.diffExit)
+			section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+			if section == nil {
+				t.Fatal("no Unreached changes section")
+			}
+			if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{tc.want}) {
+				t.Errorf("lines = %q, want %q", lines, tc.want)
+			}
+		})
 	}
 }
 
@@ -221,19 +231,6 @@ func TestUnreachedChangesSectionIncompleteWithoutGoMod(t *testing.T) {
 	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
 	if section == nil || section.Body != "Check incomplete: go.mod could not be read; trace it yourself." {
 		t.Errorf("section = %+v, want the go.mod Check incomplete line", section)
-	}
-}
-
-func TestUnreachedChangesSectionIncompleteWhenTheDiffFails(t *testing.T) {
-	tmp := t.TempDir()
-	h := unreachedHarness(t, tmp, 0, 1)
-	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
-	if section == nil {
-		t.Fatal("no Unreached changes section")
-	}
-	want := "Check incomplete for internal/x/x.go: its diff could not be read."
-	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
-		t.Errorf("lines = %q, want %q", lines, want)
 	}
 }
 

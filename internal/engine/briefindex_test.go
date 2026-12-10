@@ -90,47 +90,43 @@ func checkIndexSnippet(t *testing.T, src string, prompts []string) []string {
 	return indexHeadingFindings(fset, f, prompts)
 }
 
-func TestBriefIndexLintFlagsAHeadingThePromptContains(t *testing.T) {
-	got := checkIndexSnippet(t, `package p
+func TestBriefIndexLintHeadings(t *testing.T) {
+	for _, tc := range []struct {
+		name, src string
+		prompts   []string
+		want      []string
+	}{
+		{"TestBriefIndexLintFlagsAHeadingThePromptContains", `package p
 
 import "strings"
 
 func f(got string) int {
 	return strings.Index(got, "## Done when")
 }
-`, []string{"Use the brief's `## Done when` section as the checklist."})
-	want := []string{`6: "## Done when"`}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("findings = %q, want %q", got, want)
-	}
-}
-
-func TestBriefIndexLintFlagsAnAnchoredHeadingAtALineStart(t *testing.T) {
-	got := checkIndexSnippet(t, `package p
+`, []string{"Use the brief's `## Done when` section as the checklist."}, []string{`6: "## Done when"`}},
+		{"TestBriefIndexLintFlagsAnAnchoredHeadingAtALineStart", `package p
 
 import "strings"
 
 func f(got string) int {
 	return strings.Index(got, "\n## Report\n")
 }
-`, []string{"Write it.\n## Report\nbody\n"})
-	want := []string{`6: "\n## Report\n"`}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("findings = %q, want %q", got, want)
-	}
-}
-
-func TestBriefIndexLintAcceptsAnAnchoredHeadingTheProseOnlyMentions(t *testing.T) {
-	got := checkIndexSnippet(t, `package p
+`, []string{"Write it.\n## Report\nbody\n"}, []string{`6: "\n## Report\n"`}},
+		{"TestBriefIndexLintAcceptsAnAnchoredHeadingTheProseOnlyMentions", `package p
 
 import "strings"
 
 func f(got string) int {
 	return strings.Index(got, "\n## Done when\n")
 }
-`, []string{"Use the brief's `## Done when` section as the checklist."})
-	if len(got) != 0 {
-		t.Fatalf("findings = %q, want none", got)
+`, []string{"Use the brief's `## Done when` section as the checklist."}, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := checkIndexSnippet(t, tc.src, tc.prompts)
+			if len(got)+len(tc.want) > 0 && !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("findings = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
 

@@ -235,19 +235,17 @@ func requireOnlyTheAcceptedGateHasAVerdict(t *testing.T, h *harness) {
 	}
 }
 
-func TestV12GateOwnerNeededClosesTheStepWithoutAVerdict(t *testing.T) {
-	h, _ := runGatePause(t, gatePauseCases[0], true)
-	requireOnlyTheAcceptedGateHasAVerdict(t, h)
-}
-
-func TestV12GateTriageShapeErrorClosesTheStepWithoutAVerdict(t *testing.T) {
-	h, _ := runGatePause(t, gatePauseCases[1], true)
-	requireOnlyTheAcceptedGateHasAVerdict(t, h)
-}
-
-func TestV12GateBlockerFindingClosesTheStepWithoutAVerdict(t *testing.T) {
-	h, _ := runGatePause(t, gatePauseCases[2], true)
-	requireOnlyTheAcceptedGateHasAVerdict(t, h)
+func TestV12GatePauseClosesTheStepWithoutAVerdict(t *testing.T) {
+	for i, name := range []string{
+		"TestV12GateOwnerNeededClosesTheStepWithoutAVerdict",
+		"TestV12GateTriageShapeErrorClosesTheStepWithoutAVerdict",
+		"TestV12GateBlockerFindingClosesTheStepWithoutAVerdict",
+	} {
+		t.Run(name, func(t *testing.T) {
+			h, _ := runGatePause(t, gatePauseCases[i], true)
+			requireOnlyTheAcceptedGateHasAVerdict(t, h)
+		})
+	}
 }
 
 // No exit path closes a gate step twice or leaves it open.

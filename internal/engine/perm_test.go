@@ -161,15 +161,17 @@ func TestRolePermissionAddsTheRunsGrants(t *testing.T) {
 	}
 }
 
-func TestReadOnlyAllowlistIncludesAdjLint(t *testing.T) {
-	if !slices.Contains(LocalReadOnlyAllowlist("/w"), "Bash(adj lint*)") {
-		t.Fatal("read-only allowlist missing Bash(adj lint*)")
-	}
-}
-
-func TestReadOnlyAllowlistIncludesSlicerCheck(t *testing.T) {
-	if !slices.Contains(LocalReadOnlyAllowlist("/w"), "Bash(slicer check*)") {
-		t.Fatal("read-only allowlist missing Bash(slicer check*)")
+func TestReadOnlyAllowlistIncludesEntries(t *testing.T) {
+	for _, tc := range []struct{ name, entry string }{
+		{"TestReadOnlyAllowlistIncludesAdjLint", "Bash(adj lint*)"},
+		{"TestReadOnlyAllowlistIncludesSlicerCheck", "Bash(slicer check*)"},
+		{"TestReadOnlyAllowlistIncludesOrkAPI", "Bash(ork api *)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !slices.Contains(LocalReadOnlyAllowlist("/w"), tc.entry) {
+				t.Fatalf("read-only allowlist missing %s", tc.entry)
+			}
+		})
 	}
 }
 
@@ -524,12 +526,6 @@ func TestReadOnlyAllowlistRefusesGitWritesEndingInASubcommand(t *testing.T) {
 				})
 			}
 		}
-	}
-}
-
-func TestReadOnlyAllowlistIncludesOrkAPI(t *testing.T) {
-	if !slices.Contains(LocalReadOnlyAllowlist("/w"), "Bash(ork api *)") {
-		t.Fatal("LocalReadOnlyAllowlist lacks Bash(ork api *)")
 	}
 }
 

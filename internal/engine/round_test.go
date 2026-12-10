@@ -2474,30 +2474,24 @@ func secondImplementerRequest(t *testing.T, h *harness) Request {
 
 // S1244 (adj 960): a claude-local round never resumes. Fix rounds, automatic
 // shape retries and answered questions all start a fresh session.
-func TestClaudeLocalRoundNeverResumes(t *testing.T) {
-	for _, hist := range resumeHistories() {
-		t.Run(hist.name, func(t *testing.T) {
-			h := newHarness(t)
-			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
-			again := hist.run(t, h)
-			if again.Vendor != "claude-local" || again.Resume != "" {
-				t.Fatalf("second claude-local implementer: vendor %q resume %q, want a fresh session", again.Vendor, again.Resume)
-			}
-		})
-	}
-}
-
 // S1634 (adj 1095): a codex-local round never resumes either. Fix rounds,
 // automatic shape retries, answered questions and connection retries all start
 // a fresh session.
-func TestCodexLocalRoundNeverResumes(t *testing.T) {
-	for _, hist := range resumeHistories() {
-		t.Run(hist.name, func(t *testing.T) {
-			h := newHarness(t)
-			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "codex-local", Model: "qwen"}}
-			again := hist.run(t, h)
-			if again.Vendor != "codex-local" || again.Resume != "" {
-				t.Fatalf("second codex-local implementer: vendor %q resume %q, want a fresh session", again.Vendor, again.Resume)
+func TestLocalRoundNeverResumes(t *testing.T) {
+	for _, tc := range []struct{ name, vendor, model string }{
+		{"TestClaudeLocalRoundNeverResumes", "claude-local", "local"},
+		{"TestCodexLocalRoundNeverResumes", "codex-local", "qwen"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, hist := range resumeHistories() {
+				t.Run(hist.name, func(t *testing.T) {
+					h := newHarness(t)
+					h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: tc.vendor, Model: tc.model}}
+					again := hist.run(t, h)
+					if again.Vendor != tc.vendor || again.Resume != "" {
+						t.Fatalf("second %s implementer: vendor %q resume %q, want a fresh session", tc.vendor, again.Vendor, again.Resume)
+					}
+				})
 			}
 		})
 	}
