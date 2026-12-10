@@ -1,0 +1,39 @@
+{
+  "id": "S1688",
+  "title": "Stop autoLoop taking an auto.pass request after its context ends, and land TestAutoPassNowWhenTheLoopStops",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner decision daemon.auto-pass-stop (adj 1114, option 1): fix the loop-stop race in its own slice and land the loop-stop test with it. In `autoLoop` (`internal/daemon/auto.go`) the select can take a request from `now` after its context has ended, so a pass runs while the daemon stops, and `autoPassNow` waits on `req.done` without watching `stopped`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/auto.go` (`autoLoop`, `autoPassNow`)\n- `internal/daemon/auto_test.go` (new test beside `TestAutoPassNowClientLeavingWhileQueued`)\n- `landed-changed/S1688.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAutoPassNowWhenTheLoopStops` (`internal/daemon/auto_test.go`, new): use the `TestAutoPassNowClientLeavingWhileQueued` rig. The loop is in a's timed pass (a's pre-push hook holds until the release file exists). Call `d.handle` for `auto.pass` on project b with a live context in a goroutine. Cancel the loop's context, then write the release file. The call returns an error that contains `the daemon is stopping`, within 10 s, and b's hook never runs. On main the loop's select may take the request after its context ended, so the test fails in some runs; the Check runs it with `-count=20` so the race shows."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `autoLoop`, in the `case req := <-now:` branch, check `ctx.Err()` first. When the context has ended, do not run the pass and do not close `req.done`; return (the deferred cleanup closes `stopped`).\n2. In `autoPassNow`, the second select (waiting on `req.done`) also watches `stopped` and returns the same `auto.pass: the daemon is stopping` error.\n3. Update the `autoLoop` and `autoPassNow` doc comments to say a request taken after the loop's context ended is not run.\n4. Add the test above.\n5. Changelog: `slicer changelog add S1688 --text 'ork auto pass no longer runs a pass while the daemon stops; the call says the daemon is stopping.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- An `auto.pass` request that reaches the loop after its context ended does not run a pass and returns the \"daemon is stopping\" error.\n- `TestAutoPassNowWhenTheLoopStops` passes in every one of 20 runs.\n- The earlier `TestAutoPassNow` tests still pass.\n\nCommands:\n- `go test -count=20 -run 'TestAutoPassNowWhenTheLoopStops' ./internal/daemon` exits 0.\n- `go test -count=1 -run 'TestAutoPassNow' ./internal/daemon` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

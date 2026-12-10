@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/filingpull.go` (`PullBeforeFiling`, `filingPulls`)\n- `internal/engine/filingpull_test.go` (`TestPullBeforeFilingRepeatsAfterAFailedPull`, renamed and inverted)\n- `internal/daemon/wake.go` (the comment above the `PullBeforeFiling` call)\n- `landed-changed/S1686.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestPullBeforeFilingHoldsOffAfterAFailedPull` (`internal/engine/filingpull_test.go`, replaces `TestPullBeforeFilingRepeatsAfterAFailedPull`): on a diverged checkout, two calls 1 s apart run one pull, and both return the same `pull before filing: ...` warning. After 61 s a third call pulls again.\n- `TestPullBeforeFilingWarnsOnceOnStderr` (new): the two calls above write the warning to stderr once (capture `os.Stderr` with a pipe in the test, or route the write through a package variable the test swaps; routine choice for the implementer)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `filingPulls`, keep per checkout the time of the last pull attempt and, when it failed, its warning.\n2. In `PullBeforeFiling`, within `filingPullEvery` of the last attempt, return the kept warning (empty after a success) without running git and without writing to stderr again. A failed pull now holds the next one off for 60 s, as a successful one does (routine choice: of the two proposals in Why, this one also covers the tool-feedback loop and keeps one rule; the warning is still returned to each caller, so no filing loses it).\n3. Update the `filingPullEvery`, `filingPulls` and `PullBeforeFiling` comments, and the comment at the `PullBeforeFiling` call in `internal/daemon/wake.go`: the loop's `FileLater` calls skip the pull by the 60-second rule, after a failed pull too.\n4. `docs/design.md` already says \"at most once a minute\"; no docs change.\n5. Changelog: `slicer changelog add S1686 --text 'A failed pull before filing is not retried for a minute, so a wake that files many findings warns once.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A failed pull before filing is not run again within 60 s for the same checkout; each caller in that window still gets the warning.\n- The warning is written to stderr once per attempt, not once per filing.\n- A successful pull keeps its 60-second hold, and the other `PullBeforeFiling` tests still pass.\n\nCommands:\n- `go test -count=1 -run 'TestPullBeforeFiling|TestFile.*PullsFirst|TestFileToolFeedback' ./internal/engine` exits 0.\n- `rg -n 'TestPullBeforeFilingRepeatsAfterAFailedPull' internal` exits 1.\n- `go test -count=1 ./internal/daemon` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "M",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go` (`sliceChecks`, `checkRows`, `plainCheckRow`, `checkStage`)\n- `internal/engine/states.go` (the slice Check step that calls `sliceChecks` and `e.CheckDir`)\n- `internal/engine/round.go` and `internal/engine/citedpaths.go` (the other `sliceChecks` callers; signature only)\n- `internal/engine/checkreuse_test.go` (new test beside `TestSliceChecksRunFromTheProjectFolder`)\n- `internal/engine/slicechecks_test.go` (a unit test of `checkStage`)\n- `docs/design.md` (the S1642 sentence on slice Check rows)\n- `landed-changed/S1685.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestSliceChecksRunParentPathsInsideTheWorktree` (`internal/engine/checkreuse_test.go`, new): with `newReuseRun` on a Check row that runs cat ../shared/x.txt and `reuseSetup{subfolder: true}` and `shared/x.txt` written at the worktree root, the row runs (NotRun empty, OK) and its log holds the file's content. On main the row is marked `not run by ork: orchestrator`.\n- `TestCheckStageJudgesPathsFromTheRowFolder` (`internal/engine/slicechecks_test.go`, new): `checkStage` with the worktree `W` and the row folder `W/sub`: `cat ../shared/x.txt` runs; `cat ../../outside.txt` is `not run by ork: orchestrator`; an absolute path outside `W` is still refused; with the row folder equal to `W`, `cat ../x` is refused as today."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Give `checkStage` a third argument, `dir`, the folder the row runs in. A relative path word is joined to `dir`, not to the worktree; the cleaned result must still be inside the worktree (same `filepath.Rel` test against `worktree`). Thread `dir` through `plainCheckRow`, `checkRows` and `sliceChecks`.\n2. In `internal/engine/states.go`, compute `dir` with `e.CheckDir` before `sliceChecks`, and pass it. The `DIR` substitution stays the worktree root (adj 724).\n3. Callers without a check folder (`round.go` brief admission, `citedpaths.go`) pass the worktree as `dir`, which keeps today's result for them (routine choice; a later slice can thread the folder there if a brief shows the mismatch).\n4. In `docs/design.md`, extend the S1642 sentence on slice Check rows (change the existing line, do not insert a bare line): a relative path in a row is read from the project folder and must stay inside the worktree.\n5. Changelog: `slicer changelog add S1685 --text 'A Check row in a subfolder project may use ../ paths that stay inside the worktree.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- In a subfolder project, a Check row whose `../` path resolves inside the worktree runs.\n- A row whose path resolves outside the worktree is still not run by ork.\n- A project at the repository root behaves as before.\n\nCommands:\n- `go test -count=1 -run 'TestSliceChecksRunParentPathsInsideTheWorktree|TestCheckStageJudgesPathsFromTheRowFolder|TestSliceChecksRunFromTheProjectFolder' ./internal/engine` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
