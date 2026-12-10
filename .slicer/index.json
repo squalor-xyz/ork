@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1699,
+  "next_id": 1700,
   "preamble": "",
   "passes": [
     {
@@ -76637,6 +76637,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1699",
+      "title": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones",
+      "short_title": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

@@ -15515,3 +15515,6 @@
 {"when": "2026-12-10T12:44:56Z", "item": "S1698", "action": "add", "from": "", "to": "open", "note": "docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached"}
 {"when": "2026-12-10T12:44:56Z", "item": "S1698", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T12:44:57Z", "item": "S1698", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-10T12:46:34Z", "item": "S1699", "action": "add", "from": "", "to": "open", "note": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones"}
+{"when": "2026-12-10T12:46:34Z", "item": "S1699", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:46:34Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Why"}
