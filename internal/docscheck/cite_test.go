@@ -78,19 +78,29 @@ func TestGuideAndDesignHaveNoLineCitationsOfGoFiles(t *testing.T) {
 	}
 }
 
-func TestGuideAndDesignSymbolCitationsResolve(t *testing.T) {
+func TestSymbolCitationsResolve(t *testing.T) {
 	root := filepath.Join("..", "..")
-	for _, doc := range []string{"docs/guide.md", "docs/design.md"} {
-		data, err := os.ReadFile(filepath.Join(root, doc))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(parseSymbolCitations(string(data))) == 0 {
-			t.Errorf("no symbol citations in %s", doc)
-		}
-		for _, err := range checkSymbolCitations(root, doc, string(data)) {
-			t.Error(err)
-		}
+	for _, tc := range []struct {
+		name string
+		docs []string
+	}{
+		{"TestGuideAndDesignSymbolCitationsResolve", []string{"docs/guide.md", "docs/design.md"}},
+		{"TestParityAndDiagramsSymbolCitationsResolve", []string{"docs/orchestrator-parity.md", "docs/diagrams.md"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, doc := range tc.docs {
+				data, err := os.ReadFile(filepath.Join(root, doc))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(parseSymbolCitations(string(data))) == 0 {
+					t.Errorf("no symbol citations in %s", doc)
+				}
+				for _, err := range checkSymbolCitations(root, doc, string(data)) {
+					t.Error(err)
+				}
+			}
+		})
 	}
 }
 
@@ -101,22 +111,6 @@ func TestParityAndDiagramsHaveNoLineCitationsOfGoFiles(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, err := range checkGoLineCitations(doc, string(data)) {
-			t.Error(err)
-		}
-	}
-}
-
-func TestParityAndDiagramsSymbolCitationsResolve(t *testing.T) {
-	root := filepath.Join("..", "..")
-	for _, doc := range []string{"docs/orchestrator-parity.md", "docs/diagrams.md"} {
-		data, err := os.ReadFile(filepath.Join(root, doc))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(parseSymbolCitations(string(data))) == 0 {
-			t.Errorf("no symbol citations in %s", doc)
-		}
-		for _, err := range checkSymbolCitations(root, doc, string(data)) {
 			t.Error(err)
 		}
 	}

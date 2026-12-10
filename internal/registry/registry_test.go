@@ -325,12 +325,21 @@ func TestVersion1FileLoadsAndSavesAsVersion3(t *testing.T) {
 	}
 }
 
-func TestVersion1FileRefusesVersion2Field(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "projects.json")
-	writeFile(t, path, []byte(`{"version": 1, "daemon_idle_minutes": 5, "projects": []}`))
-	_, err := Load(path)
-	if err == nil || !strings.Contains(err.Error(), "daemon_idle_minutes") {
-		t.Fatalf("a version 1 file with a version 2 key must fail naming it: %v", err)
+func TestOldVersionFileRefusesAKeyItDoesNotHold(t *testing.T) {
+	for _, tc := range []struct{ name, file, key, msg string }{
+		{"TestVersion1FileRefusesVersion2Field", `{"version": 1, "daemon_idle_minutes": 5, "projects": []}`,
+			"daemon_idle_minutes", "a version 1 file with a version 2 key must fail naming it"},
+		{"TestVersion2UnknownKeyRefused", `{"version": 2, "daemon_idle_minute": 5, "projects": []}`,
+			"daemon_idle_minute", "an unknown key must fail naming it"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "projects.json")
+			writeFile(t, path, []byte(tc.file))
+			_, err := Load(path)
+			if err == nil || !strings.Contains(err.Error(), tc.key) {
+				t.Fatalf("%s: %v", tc.msg, err)
+			}
+		})
 	}
 }
 
@@ -378,15 +387,6 @@ func TestOwnerAndFileAnswersAreWrittenOnlyWhenSet(t *testing.T) {
 	}
 	if !(&File{}).FileAnswersOn() {
 		t.Fatal("an absent file_answers must mean on")
-	}
-}
-
-func TestVersion2UnknownKeyRefused(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "projects.json")
-	writeFile(t, path, []byte(`{"version": 2, "daemon_idle_minute": 5, "projects": []}`))
-	_, err := Load(path)
-	if err == nil || !strings.Contains(err.Error(), "daemon_idle_minute") {
-		t.Fatalf("an unknown key must fail naming it: %v", err)
 	}
 }
 

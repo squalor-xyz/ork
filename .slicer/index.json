@@ -76958,10 +76958,25 @@
       "id": "S1706",
       "title": "Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude",
       "short_title": "Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "16a6736c-b6ca-485c-b6c3-f6354bc46c47",
+          "kind": "",
+          "text": "**2026-12-10** — Merged 14 near-duplicate tests into 6 table tests across codemap, docscheck, registry and agent/claude; every old case is a subtest; coverage unchanged (76.8 / 92.9 / 93.0); no production file changed.",
+          "created_at": "2026-12-10T14:04:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -76979,7 +76994,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

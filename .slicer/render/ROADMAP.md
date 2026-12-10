@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1716 items · — 410 · done 926 · retired 380
+1716 items · — 409 · done 927 · retired 380
 
 ## v1.4
 
@@ -698,7 +698,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 644 | [S1703](slices/S1703.md) | Tests: cut tui view-text tests a golden already pins, merge duplicate tui tests |  | - |  | discovered from S1699 | done |
 | 645 | [S1704](slices/S1704.md) | Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests |  | - |  | discovered from S1699 | done |
 | 646 | [S1705](slices/S1705.md) | Tests: cut daemon run-start refusal tests that re-check engine Check-entry rules |  | - |  | discovered from S1699 | — |
-| 647 | [S1706](slices/S1706.md) | Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude | S | - |  | discovered from S1699 | — |
+| 647 | [S1706](slices/S1706.md) | Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude | S | - |  | discovered from S1699 | done |
 | 648 | [S1707](slices/S1707.md) | Tests pass 2: daemon runs_test.go, table the run-plan family and cut repeats (target -1200 lines) | M | - |  | discovered from S1699 | — |
 | 649 | [S1708](slices/S1708.md) | Tests pass 2: engine brief_test.go, table per-role brief phrase tests (target -1000 lines) | M | - |  | discovered from S1699 | — |
 | 650 | [S1709](slices/S1709.md) | Tests pass 2: projects set is tested twice, in cli_test.go and daemon_test.go (target -1200 lines) | M | - |  | discovered from S1699 | — |
