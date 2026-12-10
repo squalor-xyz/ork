@@ -74,7 +74,7 @@ func TestBaseOverlayAPIKeptLine(t *testing.T) {
 	req, body, _ := overlayVetResult(t, h)
 	file := filepath.Join(req.TMPDir, "overlay-1-api.json")
 	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(file) + " -count=1 ./internal/x"
-	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `" + command + "`"
+	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `" + command + "`. New functions keep their branch body here (`label`), so a test that calls only them still passes; run the plain revert command above for such a test."
 	if !strings.Contains(body, wantOverlayTestLine(h, req, "TestOne", 1)+"\n"+want+"\n") {
 		t.Errorf("missing consecutive API sub-line: %s", body)
 	}
