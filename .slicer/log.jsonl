@@ -16286,3 +16286,10 @@
 {"when": "2026-12-10T21:19:53Z", "item": "S1739", "action": "add", "from": "", "to": "open", "note": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it"}
 {"when": "2026-12-10T21:19:57Z", "item": "S1739", "action": "note", "from": "", "to": "", "note": "2026-12-10 16:19-16:21, run ork-20261210-201806-007ffd7a (S1", "by": "Jon Robbins"}
 {"when": "2026-12-10T21:54:00Z", "item": "S1733", "action": "note", "from": "", "to": "", "note": "2026-12-10 16:53: codex-local (qwen3.6-35b-a3b) implementer ", "by": "Jon Robbins"}
+{"when": "2026-12-10T22:36:44Z", "item": "S1740", "action": "add", "from": "", "to": "open", "note": "document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup"}
+{"when": "2026-12-10T22:36:45Z", "item": "S1740", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T22:40:26Z", "item": "S1741", "action": "add", "from": "", "to": "open", "note": "the brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings"}
+{"when": "2026-12-10T22:40:27Z", "item": "S1741", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T22:40:34Z", "item": "S1742", "action": "add", "from": "", "to": "open", "note": "The slicer check section silently disappears when the round check log is over 64 KiB"}
+{"when": "2026-12-10T22:40:34Z", "item": "S1742", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T22:40:34Z", "item": "S1742", "action": "set", "from": "", "to": "", "note": "effort -→1"}
