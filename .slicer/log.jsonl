@@ -15660,3 +15660,31 @@
 {"when": "2026-12-10T14:09:34Z", "item": "S1701", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:28:48Z", "item": "S1701", "action": "note", "from": "", "to": "", "note": "S1701 cut 3 engine brief tests that TestCloudImplementerByte", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:28:48Z", "item": "S1701", "action": "status", "from": "started", "to": "done", "note": "S1701 cut 3 engine brief tests that TestCloudImplementerByteBaseline pins and merged 3 pairs of near-duplicate brief tests into table tests; internal/engine coverage is 93.4% (baseline 93.3%), no production file changed.", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:04:07Z", "item": "S1705", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:20:45Z", "item": "S1705", "action": "note", "from": "", "to": "", "note": "Cut one daemon run-start refusal test and merged four near-d", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:20:46Z", "item": "S1705", "action": "status", "from": "started", "to": "done", "note": "Cut one daemon run-start refusal test and merged four near-duplicate daemon tests into two table tests; the test whose named covering test does not match is kept; daemon coverage stays 90.6% and the full suite passes.", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:06:05Z", "item": "S1714", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:19:13Z", "item": "S1714", "action": "note", "from": "", "to": "", "note": "Added TestPromptGoldens (12 whole-text goldens in internal/r", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:19:13Z", "item": "S1714", "action": "status", "from": "started", "to": "done", "note": "Added TestPromptGoldens (12 whole-text goldens in internal/roles/testdata/golden, rewritten by go test ./internal/roles -update), cut the 64 prompt phrase tests, and added the -update line to AGENTS.md; roles coverage stays 70.7% and the full suite is green.", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:18:41Z", "item": "S1717", "action": "add", "from": "", "to": "open", "note": "macOS: TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt fails; a reverted file that does not build is offered test commands"}
+{"when": "2026-12-10T14:18:41Z", "item": "S1717", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T14:18:41Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T14:18:41Z", "item": "S1718", "action": "add", "from": "", "to": "open", "note": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out"}
+{"when": "2026-12-10T14:18:41Z", "item": "S1718", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T14:18:41Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T14:21:41Z", "item": "S1719", "action": "add", "from": "", "to": "open", "note": "CI: a nightly macOS test job (adj 1120)"}
+{"when": "2026-12-10T14:21:41Z", "item": "S1719", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T14:21:41Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T14:23:08Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T14:23:08Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:23:09Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T14:23:09Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T14:23:09Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:23:13Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T14:23:13Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-10T14:27:32Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T14:27:32Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T14:27:33Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:27:37Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:27:38Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:27:38Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Check"}

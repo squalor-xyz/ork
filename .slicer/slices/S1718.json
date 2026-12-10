@@ -1,0 +1,39 @@
+{
+  "id": "S1718",
+  "title": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "In release dry run 48561738705, internal/engine on macos-latest hit the 20m -timeout (it took 700s on 2026-12-05); on ubuntu it took 570s. The hang was in TestPartThatChangesAFileOutsideItsListFailsTheRound. This blocks the v1.4.0 tag."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/harness_test.go`\n- `internal/engine/land_test.go`\n- `internal/engine/baseoverlay_test.go`\n- `internal/engine/roundoverlay_test.go`\n- `internal/engine/split_test.go`\n- `internal/engine/*_test.go` (other test files that gain `t.Parallel`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "Measured on this linux host (6 CPUs), 2026-12-10: `go test ./internal/engine -race -count=1 -json` took 279 s wall (package Elapsed 271.6 s). 2264 top-level tests; their Elapsed values sum to 270.1 s, so the run is fully serial: no test in `internal/engine` calls `t.Parallel`. No single test dominates: the slowest is 3.2 s (`TestBriefWriteTargetsAreInsideTheAllowedSetForEveryRole`), only 20 tests take 1 s or more (33.2 s together), and the `TestBaseOverlay*` tests sum to 37.5 s and `TestLand*` to 23.2 s. The cost is the long tail of tests that each build a temp git repository and spawn git and go subprocesses. The macOS timeout in run 48561738705 was the whole package running out of time; `TestPartThatChangesAFileOutsideItsListFailsTheRound` was only the test running at the 20 m mark (0 s in the panic). Script: `.scratch/s1718/top.py` reads the `-json` output.\n\nThe blocker for `t.Parallel` is `t.Setenv` (52 calls; it panics in a parallel test). Most set the same git identity: `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_NOSYSTEM`, `GIT_AUTHOR_*` and `GIT_COMMITTER_*` (for example `newLandEnv` in `internal/engine/land_test.go` and the harness in `internal/engine/harness_test.go`).\n\n1. Move the git identity env into the existing `TestMain` in `internal/engine/harness_test.go`: before `m.Run()`, create one temp dir, set `GIT_CONFIG_GLOBAL` to an empty file in it, `GIT_CONFIG_NOSYSTEM=1`, and the author and committer name and email to the values the helpers use today; remove it after `m.Run()`. Remove those `t.Setenv` calls from the helpers (`newLandEnv` and every other helper or test that sets only these keys). Keep a `t.Setenv` that a test needs for its own behaviour (`PATH`, `HOME`, `TMPDIR`, `ORK_LOCAL_FRESH_TOKENS`, the `CHECK_*` and trace keys); those tests stay serial.\n2. Add `t.Parallel()` as the first line of every top-level test in `internal/engine` that, after step 1, does not call `t.Setenv` or `t.Chdir` directly or through a helper, and does not write package-level variables or shared files. Start with the files that hold the most time: `internal/engine/baseoverlay_test.go`, `internal/engine/land_test.go`, `internal/engine/roundoverlay_test.go`, `internal/engine/split_test.go`, then the rest. A test that panics with \"test using t.Setenv ... can not use t.Parallel\" or races under `-race` loses its `t.Parallel` call. Do not add `t.Parallel` to subtests unless the parent test already runs them independently.\n3. Do not change `-timeout 20m` in `.github/workflows/ci.yml` or `.github/workflows/release.yml`, and do not change product code in `internal/engine`.\n4. Record the new time: run the timing command below twice and put both wall times in the handoff."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- On linux under -race, internal/engine runs in less than half of the measured 279 s: under 140 s wall for go test ./internal/engine -race -count=1 on the same host.\n- The package passes three times in a row under -race with no data race and no t.Setenv panic.\n- The release and CI -timeout 20m values are unchanged, and no product code changes.\n\nGates:\n- `go test ./internal/engine -race -count=3`\n- `bash -c 's=$(date +%s); go test ./internal/engine -race -count=1 >/dev/null && test $(( $(date +%s) - s )) -lt 140'`\n- `test -z \"$(git diff main -- .github internal/engine ':(exclude)internal/engine/*_test.go')\"`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

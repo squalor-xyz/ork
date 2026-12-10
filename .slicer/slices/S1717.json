@@ -1,0 +1,39 @@
+{
+  "id": "S1717",
+  "title": "macOS: TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt fails; a reverted file that does not build is offered test commands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Release dry run 48561738705 (macos-latest, 2026-12-10): roundoverlay_test.go:237 got an -overlay test command for x/a.go instead of 'does not build: ... undefined: B'. It passes on ubuntu, and CI runs ubuntu only, so macOS regressions surface only at release. Find why the does-not-build probe passes on darwin (for example a /var vs /private/var temp path, the build cache, or the overlay JSON path) and fix the product code or the test. This blocks the v1.4.0 tag."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go`\n- `internal/engine/roundoverlay.go`\n- `internal/engine/roundoverlay_test.go`\n- `internal/engine/baseoverlay_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRoundOverlayKeysMatchThroughASymlinkedWorktree` (new): fails on linux before the fix, passes after it.\n- `TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt`: fails on macos-latest (run 48561738705)."
+    },
+    {
+      "heading": "Implement",
+      "body": "Cause (reproduced on linux in .scratch/s1717): on macOS `t.TempDir()` is under `/var/folders/...`, and `/var` is a symlink to `/private/var`. Overlay keys are built as `filepath.Join(rec.Worktree, p)` (`writeRevCopy` in `internal/engine/baseoverlay.go`), so they hold the `/var/...` path. `go -C DIR` changes into DIR and then reads its working directory as the resolved `/private/var/...` path, so the key matches no package file and go ignores the overlay without an error. `go vet -overlay` then vets the current file, passes, and `roundOverlaySection` offers test commands. Reproduction: module in `real/m`, symlink `link -> real`, overlay keyed by `link/m/x/a.go`: `go -C link/m vet -overlay ov.json ./x` exits 0; keyed by the resolved path it fails with `undefined: B`.\n\n1. In `internal/engine/baseoverlay.go`, add a helper `overlayKey(worktree, p string) string` that returns `filepath.Join(resolved, filepath.FromSlash(p))`, where `resolved` is `filepath.EvalSymlinks(worktree)` when that succeeds and `worktree` otherwise. Use it in `writeRevCopy` for the returned key, and at every other place in `internal/engine` that builds an overlay Replace key from `rec.Worktree` (find them with `rg -n \"Replace|writeOverlayJSON|writeSourceOverlay\" internal/engine`). Do not change the `go -C` path printed in commands. No `runtime.GOOS` check: the code is the same on every OS.\n2. In `internal/engine/roundoverlay_test.go`, add `TestRoundOverlayKeysMatchThroughASymlinkedWorktree`: the same setup as `TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt`, but with the worktree reached through a symlink (create the real directory under `t.TempDir()`, `os.Symlink` it, and point the record's Worktree at the link; extend `roundOverlayEnv` with an option if needed). Assert the one entry starts with \"- `x/a.go`: does not build: \" and contains `undefined: B`. Call `t.Skip` only when `os.Symlink` fails.\n3. Update test expectations that compare a Replace map against `filepath.Join(W, ...)` (the `baseOverlayReplace` callers in `internal/engine/roundoverlay_test.go` and `internal/engine/baseoverlay_test.go`) to resolve `W` with `filepath.EvalSymlinks` first, so they also pass on macOS, where `t.TempDir()` is a symlinked path."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- An overlay Replace key names the worktree file by its symlink-resolved path, so the overlay applies when the worktree path holds a symlink (macOS /var).\n- TestRoundOverlayKeysMatchThroughASymlinkedWorktree fails before the fix and passes after it on linux; TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt passes.\n- Printed go -C commands are unchanged; no code branches on runtime.GOOS.\n\nGates:\n- `go test ./internal/engine -run 'TestRoundOverlay|TestBaseOverlay' -count=1`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

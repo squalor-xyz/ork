@@ -12,16 +12,18 @@ import (
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
-// S1041 (adj 919): a claude or claude-local reviewer and gate get read-only
-// git check-ignore pinned to the worktree; the other read-only roles do not.
-func TestClaudeRunnerGivesReviewerAndGateCheckIgnore(t *testing.T) {
-	assertReviewerAndGateOnlyEntry(t, "Bash(git -C /work/tree check-ignore*)")
-}
-
-// S1098 (adj 917): a claude or claude-local reviewer and gate get
-// python3 -m unittest; the other read-only roles do not.
-func TestClaudeRunnerGivesReviewerAndGatePythonUnittest(t *testing.T) {
-	assertReviewerAndGateOnlyEntry(t, "Bash(python3 -m unittest*)")
+// A claude or claude-local reviewer and gate get one extra read-only entry; the
+// other read-only roles do not. S1041 (adj 919): read-only git check-ignore
+// pinned to the worktree. S1098 (adj 917): python3 -m unittest.
+func TestClaudeRunnerGivesReviewerAndGateReadOnlyEntries(t *testing.T) {
+	for _, tc := range []struct{ name, entry string }{
+		{"TestClaudeRunnerGivesReviewerAndGateCheckIgnore", "Bash(git -C /work/tree check-ignore*)"},
+		{"TestClaudeRunnerGivesReviewerAndGatePythonUnittest", "Bash(python3 -m unittest*)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			assertReviewerAndGateOnlyEntry(t, tc.entry)
+		})
+	}
 }
 
 // assertReviewerAndGateOnlyEntry checks that a read-only claude or
