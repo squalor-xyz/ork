@@ -1,0 +1,39 @@
+{
+  "id": "S1729",
+  "title": "Find out why TestPullBeforeFilingWarnsOnceOnStderr is flaky",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 2 of ork run ork-20261210-190923-4282dc85 for S1693 (discovered from S1693):\n\nFind out why TestPullBeforeFilingWarnsOnceOnStderr is flaky\nThe implementer reports it once saw the stderr warning twice instead of once (`filingpull_test.go:257`). That failure blocked a landing, and the test passes when run again.\nImportance: 2\nUrgency: 2\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
