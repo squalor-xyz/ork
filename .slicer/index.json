@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1734,
+  "next_id": 1738,
   "preamble": "",
   "passes": [
     {
@@ -78167,6 +78167,34 @@
         "group": "",
         "reason": "",
         "importance": 3,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1737",
+      "title": "Fix text file busy race in the replaceFake test helper",
+      "short_title": "Fix text file busy race in the replaceFake test helper",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1668",
+        "parent": "",
+        "cites": [],
+        "key": "s1668-replacefake-etxtbsy",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
         "urgency": 2,
         "effort": 1,
         "attempts": 0
