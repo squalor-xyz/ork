@@ -98,6 +98,7 @@ const baseOverlayAddedFirstNote = "Test lines for tests this slice added come fi
 // S1046, S1025: name the file scope and the branch bodies of added functions.
 const baseOverlayAPIKeptIntro = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test. It reverts this file only: every other changed file stays as on the branch, so a test whose new behavior lives in another changed file still passes under it; use that file's own entry. A function this slice added keeps its branch body, so a test that calls only an entirely new function still passes under it; such a test turns red only under the plain revert command."
 const baseOverlayAPIKeptLineFormat = "\n  - Base bodies, this slice's API kept (%s from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `%s`"
+const baseOverlayAPIKeptNewFuncsFormat = ". New functions keep their branch body here (%s), so a test that calls only them still passes; run the plain revert command above for such a test."
 const baseOverlayAPIKeptFailFormat = "\n  - Base bodies, this slice's API kept (%s from the branch): does not build: %s."
 
 // S1064, adj 1026: a base call builds against a signature that gained
@@ -546,7 +547,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		if !hasBase || !hasBranch {
 			continue
 		}
-		source, names, err := apiKeptSource(candidate.file, base, branch)
+		source, names, newFuncs, err := apiKeptSource(candidate.file, base, branch)
 		if err != nil {
 			continue
 		}
@@ -567,6 +568,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				} else {
 					command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(pkg))
 					entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptLineFormat, quoted, command)
+					if len(newFuncs) > 0 {
+						entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptNewFuncsFormat, "`"+strings.Join(newFuncs, "`, `")+"`")
+					}
 					apiListed = true
 				}
 			}

@@ -107,34 +107,44 @@ func checkMerge900(t *testing.T, merge func(string, []byte, []byte) ([]byte, []s
 	return out
 }
 
+// apiKeptNames900 adapts apiKeptSource to checkMerge900, which compares the kept names.
+func apiKeptNames900(file string, base, branch []byte) ([]byte, []string, error) {
+	out, names, _, err := apiKeptSource(file, base, branch)
+	return out, names, err
+}
+
 func TestAPIKeptSourceKeepsAChangedSignatureWithTheBaseBody(t *testing.T) {
-	checkMerge900(t, apiKeptSource, "package x\n\nfunc f(a int) int { return a }\n", "package x\n\nfunc f(a int, on bool) int {\n\tif on {\n\t\treturn a + 1\n\t}\n\treturn a\n}\n", []string{"f"}, map[string]string{"f": "func f(a int, on bool) int { return a }"}, nil)
+	checkMerge900(t, apiKeptNames900, "package x\n\nfunc f(a int) int { return a }\n", "package x\n\nfunc f(a int, on bool) int {\n\tif on {\n\t\treturn a + 1\n\t}\n\treturn a\n}\n", []string{"f"}, map[string]string{"f": "func f(a int, on bool) int { return a }"}, nil)
 }
 
 func TestAPIKeptSourceAppendsNewDeclarationsAndTheirImports(t *testing.T) {
-	out := checkMerge900(t, apiKeptSource, apiBase900, apiBranch900, []string{"prefix", "label"}, map[string]string{"Show": "func Show(n int) string { return fmt.Sprint(n) }", "prefix": "const prefix = \"n\"", "label": "func label(n int) string { return prefix + strings.Repeat(\"!\", n) }"}, []string{"fmt", "strings"})
+	_, _, newFuncs, err := apiKeptSource("x.go", []byte(apiBase900), []byte(apiBranch900))
+	if err != nil || !slices.Equal(newFuncs, []string{"label"}) {
+		t.Errorf("new functions = %q, %v; want [label]", newFuncs, err)
+	}
+	out := checkMerge900(t, apiKeptNames900, apiBase900, apiBranch900, []string{"prefix", "label"}, map[string]string{"Show": "func Show(n int) string { return fmt.Sprint(n) }", "prefix": "const prefix = \"n\"", "label": "func label(n int) string { return prefix + strings.Repeat(\"!\", n) }"}, []string{"fmt", "strings"})
 	if !bytes.Contains(out, []byte("// label is new.")) {
 		t.Error("new declaration lost doc comment")
 	}
 }
 
 func TestAPIKeptSourceKeysMethodsByReceiver(t *testing.T) {
-	checkMerge900(t, apiKeptSource, "package x\n\ntype T struct{}\n\nfunc (t *T) m() int { return 1 }\n", "package x\n\ntype T struct{}\n\nfunc (t *T) m(k int) int { return k }\n\nfunc (t T) n() {}\n", []string{"T.m", "T.n"}, map[string]string{"T.m": "func (t *T) m(k int) int { return 1 }", "T.n": "func (t T) n() {}", "T": "type T struct{}"}, nil)
+	checkMerge900(t, apiKeptNames900, "package x\n\ntype T struct{}\n\nfunc (t *T) m() int { return 1 }\n", "package x\n\ntype T struct{}\n\nfunc (t *T) m(k int) int { return k }\n\nfunc (t T) n() {}\n", []string{"T.m", "T.n"}, map[string]string{"T.m": "func (t *T) m(k int) int { return 1 }", "T.n": "func (t T) n() {}", "T": "type T struct{}"}, nil)
 }
 
 func TestAPIKeptSourceNothingToKeep(t *testing.T) {
-	out, names, err := apiKeptSource("x.go", []byte("package x\nfunc f() int { return 1 }"), []byte("package x\nfunc f() int { return 2 }"))
-	if out != nil || names != nil || err != nil {
-		t.Errorf("nothing to keep = %q, %q, %v", out, names, err)
+	out, names, newFuncs, err := apiKeptSource("x.go", []byte("package x\nfunc f() int { return 1 }"), []byte("package x\nfunc f() int { return 2 }"))
+	if out != nil || names != nil || newFuncs != nil || err != nil {
+		t.Errorf("nothing to keep = %q, %q, %q, %v", out, names, newFuncs, err)
 	}
 }
 
 func TestAPIKeptSourceDropsAnImportOnlyTheRevertedBodiesUsed(t *testing.T) {
-	checkMerge900(t, apiKeptSource, "package x\nfunc f() string { return \"base\" }", "package x\nimport \"strings\"\nfunc f() string { return strings.Repeat(\"x\", 2) }\nfunc extra() {}", []string{"extra"}, map[string]string{"f": "func f() string { return \"base\" }", "extra": "func extra() {}"}, nil)
+	checkMerge900(t, apiKeptNames900, "package x\nfunc f() string { return \"base\" }", "package x\nimport \"strings\"\nfunc f() string { return strings.Repeat(\"x\", 2) }\nfunc extra() {}", []string{"extra"}, map[string]string{"f": "func f() string { return \"base\" }", "extra": "func extra() {}"}, nil)
 }
 
 func TestAPIKeptSourceNamesAVersionedImportByItsPackage(t *testing.T) {
-	checkMerge900(t, apiKeptSource, "package x\n", "package x\nimport \"charm.land/lipgloss/v2\"\nfunc style() lipgloss.Style { return lipgloss.NewStyle() }", []string{"style"}, map[string]string{"style": "func style() lipgloss.Style { return lipgloss.NewStyle() }"}, []string{"charm.land/lipgloss/v2"})
+	checkMerge900(t, apiKeptNames900, "package x\n", "package x\nimport \"charm.land/lipgloss/v2\"\nfunc style() lipgloss.Style { return lipgloss.NewStyle() }", []string{"style"}, map[string]string{"style": "func style() lipgloss.Style { return lipgloss.NewStyle() }"}, []string{"charm.land/lipgloss/v2"})
 }
 
 func TestAPIKeptSourceErrors(t *testing.T) {
@@ -143,7 +153,7 @@ func TestAPIKeptSourceErrors(t *testing.T) {
 		{"implicit-const", "package x\nconst A = 0", "package x\nconst (\nA = iota\nB\n)"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if _, _, err := apiKeptSource("x.go", []byte(tc.base), []byte(tc.branch)); err == nil {
+			if _, _, _, err := apiKeptSource("x.go", []byte(tc.base), []byte(tc.branch)); err == nil {
 				t.Error("expected merge error")
 			}
 		})

@@ -16125,6 +16125,9 @@
 {"when": "2026-12-10T18:55:10Z", "item": "S1677", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
 {"when": "2026-12-10T18:55:10Z", "item": "S1685", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
 {"when": "2026-12-10T18:55:10Z", "item": "S1698", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
+{"when": "2026-12-10T18:59:09Z", "item": "S1689", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T19:09:21Z", "item": "S1689", "action": "note", "from": "", "to": "", "note": "The API-kept line of Base overlays now names the functions t", "by": "Jon Robbins"}
+{"when": "2026-12-10T19:09:21Z", "item": "S1689", "action": "status", "from": "started", "to": "done", "note": "The API-kept line of Base overlays now names the functions the branch adds and says a test that calls only them still passes under it; a file that adds no function keeps its line unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-10T19:00:04Z", "item": "S1724", "action": "add", "from": "", "to": "open", "note": "include the implementer report under Earlier reports or drop the sentence that points to it"}
 {"when": "2026-12-10T19:00:05Z", "item": "S1724", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T19:05:32Z", "item": "S1725", "action": "add", "from": "", "to": "open", "note": "Describe the new-function sentence of the API-kept line in `docs/design.md`"}
@@ -16133,3 +16136,9 @@
 {"when": "2026-12-10T19:09:27Z", "item": "S1693", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T19:17:00Z", "item": "S1693", "action": "note", "from": "", "to": "", "note": "Base overlays now run the automatic revert pass with the -co", "by": "Jon Robbins"}
 {"when": "2026-12-10T19:17:01Z", "item": "S1693", "action": "status", "from": "started", "to": "done", "note": "Base overlays now run the automatic revert pass with the -count the Check uses for the package (capped at 20) and name it in the pass note; with no such Check line the go calls and note are unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-10T19:09:23Z", "item": "S1685", "action": "note", "from": "", "to": "", "note": "ork run refused: the spec's example paths (/home/jon/code/ou", "by": "Jon Robbins"}
+{"when": "2026-12-10T19:16:30Z", "item": "S1726", "action": "add", "from": "", "to": "open", "note": "name the docs/design.md paragraph that describes a changed function in the brief, so a reviewer can check for doc drift without searching"}
+{"when": "2026-12-10T19:16:31Z", "item": "S1726", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T19:16:39Z", "item": "S1727", "action": "add", "from": "", "to": "open", "note": "docs/design.md: say that the automatic Base overlays pass run uses the Check's -count, up to 20"}
+{"when": "2026-12-10T19:16:39Z", "item": "S1727", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T19:16:40Z", "item": "S1727", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

@@ -142,15 +142,15 @@ func fixImports(file string, src, other []byte) ([]byte, error) {
 	return format.Source(applyDeclEdits(src, edits))
 }
 
-func apiKeptSource(file string, base, branch []byte) ([]byte, []string, error) {
+func apiKeptSource(file string, base, branch []byte) ([]byte, []string, []string, error) {
 	bset, rset := token.NewFileSet(), token.NewFileSet()
 	b, err := parser.ParseFile(bset, file, base, parser.ParseComments)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	r, err := parser.ParseFile(rset, file, branch, parser.ParseComments)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	baseNames := make(map[string]bool)
 	branchFuncs := make(map[string]*ast.FuncDecl)
@@ -160,7 +160,7 @@ func apiKeptSource(file string, base, branch []byte) ([]byte, []string, error) {
 		}
 	}
 	var edits []declEdit
-	var names, appended []string
+	var names, appended, newFuncs []string
 	for _, d := range b.Decls {
 		switch d := d.(type) {
 		case *ast.FuncDecl:
@@ -192,6 +192,7 @@ func apiKeptSource(file string, base, branch []byte) ([]byte, []string, error) {
 				continue
 			}
 			keys = []string{key}
+			newFuncs = append(newFuncs, key)
 			if d.Doc != nil {
 				start = d.Doc.Pos()
 			}
@@ -208,7 +209,7 @@ func apiKeptSource(file string, base, branch []byte) ([]byte, []string, error) {
 						continue
 					}
 					if v, ok := spec.(*ast.ValueSpec); ok && d.Tok == token.CONST && len(v.Values) == 0 {
-						return nil, nil, fmt.Errorf("%s: cannot extract implicit const %s", file, strings.Join(keys, ", "))
+						return nil, nil, nil, fmt.Errorf("%s: cannot extract implicit const %s", file, strings.Join(keys, ", "))
 					}
 					appended = append(appended, d.Tok.String()+" "+string(branch[rset.Position(spec.Pos()).Offset:rset.Position(spec.End()).Offset]))
 					names = append(names, keys...)
@@ -226,14 +227,14 @@ func apiKeptSource(file string, base, branch []byte) ([]byte, []string, error) {
 		names = append(names, keys...)
 	}
 	if len(names) == 0 {
-		return nil, nil, nil
+		return nil, nil, nil, nil
 	}
 	merged := applyDeclEdits(base, edits)
 	if len(appended) > 0 {
 		merged = append(merged, []byte("\n\n"+strings.Join(appended, "\n\n"))...)
 	}
 	out, err := fixImports(file, merged, branch)
-	return out, names, err
+	return out, names, newFuncs, err
 }
 
 // funcSignature is what wiringRevertSource compares of one function or method.

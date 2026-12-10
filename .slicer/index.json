@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1726,
+  "next_id": 1728,
   "preamble": "",
   "passes": [
     {
@@ -76202,7 +76202,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "04b8e728-1da3-4a7d-8f95-3004440f7d0e",
+          "kind": "",
+          "text": "**2026-12-10** — ork run refused: the spec's example paths (/home/jon/code/outside.txt, ../shared/x.txt, ../x) are read as cited files (adj 1029). Put them in a form the path check skips, or mark them as examples.",
+          "created_at": "2026-12-10T19:09:23Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -76356,10 +76371,25 @@
       "id": "S1689",
       "title": "The Base overlays \"Base bodies, this slice's API kept\" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry.",
       "short_title": "The Base overlays \"Base bodies, this slice's API kept\" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "71f97d18-f991-47c3-8adb-f0f0d18b00ab",
+          "kind": "",
+          "text": "**2026-12-10** — The API-kept line of Base overlays now names the functions the branch adds and says a test that calls only them still passes under it; a file that adds no function keeps its line unchanged.",
+          "created_at": "2026-12-10T19:09:21Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -76377,7 +76407,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -77776,6 +77806,62 @@
         "parent": "",
         "cites": [],
         "key": "ork-20261210-185819-6393e8c6-later-1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1726",
+      "title": "name the docs/design.md paragraph that describes a changed function in the brief, so a reviewer can check for doc drift without searching",
+      "short_title": "name the docs/design.md paragraph that describes a changed function in the brief, so a reviewer can check for doc drift without searching",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1693",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0026cdc8",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1727",
+      "title": "docs/design.md: say that the automatic Base overlays pass run uses the Check's -count, up to 20",
+      "short_title": "docs/design.md: say that the automatic Base overlays pass run uses the Check's -count, up to 20",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1693",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261210-190923-4282dc85-later-1",
         "pass": "v1.5",
         "group": "",
         "reason": "",

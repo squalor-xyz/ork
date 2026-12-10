@@ -25,6 +25,23 @@ func TestBaseOverlayAPIKeptIntroNamesItsScope(t *testing.T) {
 	}
 }
 
+func TestBaseOverlayAPIKeptLineNamesNewFunctions(t *testing.T) {
+	const sentence = ". New functions keep their branch body here (`label`), so a test that calls only them still passes; run the plain revert command above for such a test."
+	h := apiHarness900(t, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	line := apiKeptLine1046(body)
+	if !strings.HasSuffix(line, "`"+sentence) {
+		t.Errorf("API-kept line = %q, want suffix %q after the command", line, sentence)
+	}
+
+	h = overlayBaseSourceHarness(t, map[string]string{"internal/x/a.go": "package x\n\nfunc f(a int, on bool) int {\n\tif on {\n\t\treturn a + 1\n\t}\n\treturn a\n}\n", "internal/x/a_test.go": "package x\nfunc TestOne(t *T) {}\n"}, map[string]string{"internal/x/a.go": "package x\n\nfunc f(a int) int { return a }\n"}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	_, body, _ = overlayVetResult(t, h)
+	line = apiKeptLine1046(body)
+	if line == "" || strings.Contains(line, "New functions keep their branch body") {
+		t.Errorf("signature-only API-kept line = %q, want a line without the new-function sentence", line)
+	}
+}
+
 func TestBaseOverlayAPIKeptFailPointsToThePlainRevert(t *testing.T) {
 	checkAPIKeptFailure1046(t, true)
 }
