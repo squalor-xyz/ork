@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1691 items · — 399 · done 914 · retired 378
+1691 items · — 398 · done 915 · retired 378
 
 ## v1.4
 
@@ -680,7 +680,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 626 | [S1685](slices/S1685.md) | Let a Check row in a subfolder project use `../` paths that stay inside the worktree | M | 2 |  | discovered from S1642 | — |
 | 627 | [S1686](slices/S1686.md) | Wake with a failed pull re-runs the pull, and its warning, for every finding filed | S | 1 |  | discovered from S1644 | — |
 | 628 | [S1687](slices/S1687.md) | the Checks failed block should be regenerated from the current slicer check after each spec edit, so a fixed failure is not repeated in the next round |  | - |  | discovered from S1683 | — |
-| 629 | [S1688](slices/S1688.md) | Stop autoLoop taking an auto.pass request after its context ends, and land TestAutoPassNowWhenTheLoopStops | S | 1 |  | discovered from S1683 | — |
+| 629 | [S1688](slices/S1688.md) | Stop autoLoop taking an auto.pass request after its context ends, and land TestAutoPassNowWhenTheLoopStops | S | 1 |  | discovered from S1683 | done |
 | 630 | [S1689](slices/S1689.md) | The Base overlays "Base bodies, this slice's API kept" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry. |  | - |  | discovered from S1647 | — |
 | 631 | [S1690](slices/S1690.md) | `ork auto pass`: the "running one pass" line still prints when the daemon refuses or cannot be reached. |  | 1 |  | discovered from S1680 | — |
 | 632 | [S1691](slices/S1691.md) | Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir |  | - |  | discovered from S1688 | — |

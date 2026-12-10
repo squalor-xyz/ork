@@ -232,7 +232,9 @@ type autoNowReq struct {
 // autoPassNow serves auto.pass (S1646, *proposed*; adj 1111): one pass now, for
 // the projects with the switch on or for the named project whatever its switch.
 // The loop runs it, on its own context, so it never overlaps the timed pass and
-// a client that leaves does not cancel it. The reply is the status after it.
+// a client that leaves does not cancel it. The reply is the status after it. A
+// request the loop takes after its context ended is not run: the call returns
+// the daemon-is-stopping error (S1688, adj 1114).
 // With no loop running (a daemon under test) it runs the pass itself.
 func (d *Daemon) autoPassNow(ctx context.Context, p AutoPassParams) (AutoStatusResult, error) {
 	f, err := d.loadRegistry()
@@ -263,6 +265,8 @@ func (d *Daemon) autoPassNow(ctx context.Context, p AutoPassParams) (AutoStatusR
 	}
 	select {
 	case <-req.done:
+	case <-stopped:
+		return AutoStatusResult{}, errors.New("auto.pass: the daemon is stopping")
 	case <-ctx.Done():
 		return AutoStatusResult{}, ctx.Err()
 	}
@@ -293,7 +297,8 @@ func (d *Daemon) autoPublish(ctx context.Context, f *registry.File) {
 // autoLoop runs a pass every autoPassEvery until ctx ends. The pass runs on the
 // loop's goroutine, not on the timer's, so two passes never overlap. A request
 // from autoPassNow (S1646, *proposed*) runs there too, and the timer restarts
-// after it, as after any pass.
+// after it, as after any pass. A request taken after ctx ended is not run; the
+// loop returns and closes stopped (S1688).
 func (d *Daemon) autoLoop(ctx context.Context) {
 	now, stopped := make(chan autoNowReq), make(chan struct{})
 	d.auto.mu.Lock()
@@ -318,6 +323,11 @@ func (d *Daemon) autoLoop(ctx context.Context) {
 			d.autoPass(ctx)
 		case req := <-now:
 			timer.Stop()
+			if ctx.Err() != nil {
+				// Taken after the context ended: run nothing and leave req.done
+				// open; autoPassNow sees stopped close.
+				return
+			}
 			d.autoPassFor(ctx, req.project)
 			close(req.done)
 		}

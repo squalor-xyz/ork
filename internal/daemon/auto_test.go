@@ -554,6 +554,64 @@ func TestAutoPassNowClientLeavingWhileQueued(t *testing.T) {
 	}
 }
 
+// S1688 (adj 1114): an auto.pass request queued while the loop's pass runs is not
+// run when the loop's context ends first; the call says the daemon is stopping.
+func TestAutoPassNowWhenTheLoopStops(t *testing.T) {
+	d, aPath, bPath := autoNowRig(t)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	scratch := t.TempDir()
+	inA, inB, release := filepath.Join(scratch, "in-a"), filepath.Join(scratch, "in-b"), filepath.Join(scratch, "release")
+	pushHooks := map[string]string{
+		aPath: "#!/bin/sh\n: > '" + inA + "'\nwhile [ ! -f '" + release + "' ]; do sleep 0.02; done\n",
+		bPath: "#!/bin/sh\n: > '" + inB + "'\n",
+	}
+	for path, script := range pushHooks {
+		trackingGit(t, path, "commit", "-q", "--allow-empty", "-m", "ahead")
+		hook := filepath.Join(path, ".git", "hooks", "pre-push")
+		trackingWrite(t, hook, script)
+		if err := os.Chmod(hook, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exists := func(p string) bool {
+		_, err := os.Stat(p)
+		return err == nil
+	}
+	loopCtx, stopLoop := context.WithCancel(context.Background())
+	loopDone := make(chan struct{})
+	go func() { defer close(loopDone); d.autoLoop(loopCtx) }()
+	defer func() {
+		stopLoop()
+		trackingWrite(t, release, "x")
+		<-loopDone
+	}()
+	waitFor(t, "pass timer armed", func() bool { return clock.Pending() == 1 })
+	clock.Advance(10 * time.Minute)
+	waitFor(t, "the loop's pass in a's push", func() bool { return exists(inA) })
+
+	replied := make(chan error, 1)
+	go func() {
+		_, err := d.handle(context.Background(), MethodAutoPass, json.RawMessage(`{"project":"b"}`))
+		replied <- err
+	}()
+	settle()
+	stopLoop()
+	trackingWrite(t, release, "x")
+	select {
+	case err := <-replied:
+		if err == nil || !strings.Contains(err.Error(), "the daemon is stopping") {
+			t.Errorf("auto.pass error = %v, want it to say the daemon is stopping", err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("auto.pass did not return after the loop stopped")
+	}
+	<-loopDone
+	if exists(inB) {
+		t.Error("b's push ran for an auto.pass taken after the loop's context ended")
+	}
+}
+
 // S1619 (adj 1083): a pass drafts specs for an auto project that has fewer than
 // eight ready slices and rebuilds the dashboard publish pages once. A second
 // project with auto off has the same plan and gets no draft.
