@@ -1134,7 +1134,8 @@ slice.
     `stats-friction` (`ork stats --friction`: the report with
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
-    builds), `status-rebuild-released` (S1400, *proposed*; `ork status` after
+    builds), `status-rebuild-queued` (S1655, *proposed*; a queued run waits for
+    the rebuild), `status-rebuild-released` (S1400, *proposed*; `ork status` after
     the hold limit released role starts), `api` (`ork api outline`, `sym`,
     `files` and `spec` on one sample file and slice, then *proposed (S1375)*
     `ork api config` printing a string, a list, `--json` and a refused key),

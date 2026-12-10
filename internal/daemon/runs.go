@@ -3190,6 +3190,7 @@ func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 	}
 	runs := []EngineRun{}
 	var heldAll []runrec.Record // read once, and only when a queued run is held
+	restartPending := d.rebuildHoldsStarts()
 	for _, r := range stored {
 		rec := r.Snapshot()
 		var byRole map[string]engine.Live
@@ -3254,6 +3255,10 @@ func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 			if on := waitingOn(rec, heldAll); len(on) > 0 {
 				wait = "waits on " + strings.Join(on, ", ")
 			}
+		}
+		if rec.State == runrec.StateQueued && wait == "" && restartPending {
+			// No start goes on while a restart is pending (S1655, S1638).
+			wait = engine.HoldReason
 		}
 		if permission := d.firstPermissionLocked(rec.ID); permission != nil {
 			question = permission.question

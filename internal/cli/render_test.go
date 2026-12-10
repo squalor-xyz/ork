@@ -106,6 +106,9 @@ func renderViews() []renderView {
 		{name: "status-rebuild-building", text: func(t *testing.T) string {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
 		}},
+		{name: "status-rebuild-queued", text: func(t *testing.T) string {
+			return renderOK(t, renderStatusApp(t, renderStatusRebuildQueuedReply), "status")
+		}},
 		{name: "status-rebuild-released", text: func(t *testing.T) string {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildReleasedReply), "status")
 		}},
@@ -1192,6 +1195,13 @@ const renderStatusReleaseTargetReply = `{"build_id":"dev","projects":[{"name":"o
 const renderStatusRebuildBuildingReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
 "rebuild":{"state":"building","message":"rebuild pending: building"}}]}`
 
+// renderStatusRebuildQueuedReply is renderStatusRebuildBuildingReply with one
+// queued run that waits for the rebuild (S1655).
+const renderStatusRebuildQueuedReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
+"rebuild":{"state":"building","message":"rebuild pending: building"},
+"engine_runs":[
+{"id":"ork-20261125-131040-71aa","item":"S510","state":"queued","wave":"wave-20261125-ab","wait":"waiting for daemon rebuild"}]}]}`
+
 // renderStatusRebuildReleasedReply is a status whose daemon passed the drain hold
 // limit and released role starts while two roles still run (S1400, S1365).
 const renderStatusRebuildReleasedReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
@@ -1371,6 +1381,19 @@ func TestRenderStatusRebuildFixtures(t *testing.T) {
 	}
 }
 
+// The status-rebuild-queued fixture (S1655) prints the wait of a queued run
+// while the restart is pending, on the run's own rows.
+func TestRenderStatusRebuildQueuedFixture(t *testing.T) {
+	text := renderViewText(t, "status-rebuild-queued")
+	lines := strings.Split(text, "\n")
+	if !slices.Contains(lines, "  rebuild pending: building") {
+		t.Errorf("no rebuild line:\n%s", text)
+	}
+	if !slices.Contains(lines, "  ork-20261125-131040-71aa S510 queued (wait: waiting for daemon rebuild)") {
+		t.Errorf("the queued run's row does not say it waits for the daemon rebuild:\n%s", text)
+	}
+}
+
 // summaryRealFixture is summaryFixture with the ids, titles and paths of a
 // real project, so a width problem shows (adj 517).
 func summaryRealFixture() daemon.ProjectStatus {
@@ -1542,7 +1565,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

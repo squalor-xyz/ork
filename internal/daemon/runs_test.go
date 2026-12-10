@@ -3145,6 +3145,40 @@ func TestRebuildReleasedHoldLetsRunsStart(t *testing.T) {
 	w.expectStart(t, "S1")
 }
 
+// S1655: while a restart is pending a queued run with room under the caps says it
+// waits for the daemon rebuild. With no drain it says nothing, and a member that
+// waits on another run still says what it waits on.
+func TestQueuedRunSaysItWaitsForTheRestart(t *testing.T) {
+	w := newWaveRig(t, 10, 10)
+	for _, rec := range []runrec.Record{
+		{ID: "q-plain", Project: "p", Item: "S1", State: runrec.StateQueued},
+		{ID: "q-member", Project: "p", Item: "S2", State: runrec.StateQueued, After: []string{"S9"}},
+	} {
+		if _, err := w.store.Create(rec); err != nil {
+			t.Fatal(err)
+		}
+	}
+	waits := func() map[string]string {
+		got := map[string]string{}
+		for _, row := range w.d.engineRuns("p") {
+			got[row.ID] = row.Wait
+		}
+		return got
+	}
+	w.setRebuild(w.p.Path, RebuildDraining)
+	got := waits()
+	if got["q-plain"] != engine.HoldReason {
+		t.Errorf("queued run wait %q during a drain, want %q", got["q-plain"], engine.HoldReason)
+	}
+	if got["q-member"] != "waits on S9 (no run)" {
+		t.Errorf("queued member wait %q during a drain, want waits on S9 (no run)", got["q-member"])
+	}
+	w.setRebuild("", "")
+	if got := waits(); got["q-plain"] != "" {
+		t.Errorf("queued run wait %q with no drain, want none", got["q-plain"])
+	}
+}
+
 func TestQueuedRunCountsAsBusy(t *testing.T) {
 	w := newWaveRig(t, 1, 0)
 	// A busy run whose record rests fills the only slot, so S1 queues. It is

@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/runs.go` (`engineRunsRead`, the wait text of a queued run beside the S342 \"waits on\" rule)\n- `internal/daemon/build.go` (`rebuildHoldsStarts`; read only)\n- `internal/engine/hold.go` (`HoldReason`; read only)\n- `internal/daemon/runs_test.go` (new test beside the S1638 tests that use `setRebuild`)\n- `internal/cli/render_test.go` (`renderViews`, `renderFixtureNames`: new fixture `status-rebuild-queued`)\n- `internal/engine/clifixtures.go` (`CLIRenderFixtureFiles` entry and `defaultRenderFixtureNames` for the new fixture)\n- `testdata/golden/` (the new fixture's golden, written with `go test ./internal/cli -update`)\n- `docs/guide.md:1388` (the `rebuild pending` troubleshooting row)\n- `landed-changed/S1655.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/daemon/runs.go` (`engineRunsRead`, the wait text of a queued run beside the S342 \"waits on\" rule)\n- `internal/daemon/build.go` (`rebuildHoldsStarts`; read only)\n- `internal/engine/hold.go` (`HoldReason`; read only)\n- `internal/daemon/runs_test.go` (new test beside the S1638 tests that use `setRebuild`)\n- `internal/cli/render_test.go` (`renderViews`, `renderFixtureNames`: new fixture `status-rebuild-queued`)\n- `internal/engine/clifixtures.go` (`CLIRenderFixtureFiles` entry and `defaultRenderFixtureNames` for the new fixture)\n- `internal/engine/brief_test.go` (the two expected fixture-name lists name the new fixture)\n- `docs/guide.md` (the `rebuild pending` troubleshooting row; the render fixture list)\n- `docs/design.md` (the render fixture list)\n- `landed-changed/S1655.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

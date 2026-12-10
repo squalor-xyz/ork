@@ -75267,10 +75267,25 @@
       "id": "S1655",
       "title": "Say why a run is queued while a daemon restart is pending.",
       "short_title": "Say why a run is queued while a daemon restart is pending.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8a1b8ce7-b784-4226-9fe8-2d596fc05cab",
+          "kind": "",
+          "text": "**2026-12-10** — ork status now shows the wait `waiting for daemon rebuild` on a queued run while a daemon restart is pending, with the new `status-rebuild-queued` CLI render fixture, docs and changelog entry; full suite, vet and gofmt green.",
+          "created_at": "2026-12-10T19:47:32Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -75288,7 +75303,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
