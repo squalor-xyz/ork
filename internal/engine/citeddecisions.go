@@ -323,7 +323,7 @@ func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), 
 // label, and the cited-key lines. It skips a section with an empty body and a
 // boundary that holds only the label. There is no line cap.
 // S974 reports when every section is empty or the slice has no sections.
-func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (string, error) {
+func SpecText(root string, raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (string, error) {
 	detail, err := specOne(raw)
 	if err != nil {
 		return "", err
@@ -360,7 +360,7 @@ func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), sh
 		b.WriteString(strings.TrimSpace(detail.Slice.Boundary))
 		b.WriteByte('\n')
 	}
-	if cited := specTextCited(raw, check, show); cited != "" {
+	if cited := specTextCited(root, raw, check, show); cited != "" {
 		if b.Len() > 0 {
 			b.WriteByte('\n')
 		}
@@ -377,9 +377,9 @@ const specTextIntro = "Each line is an adj key or record this slice cites and it
 // (S835, adj 863). It opens with specTextIntro and never writes the advisory
 // sentence; check-incomplete lines stay. It returns "" when the slice cites
 // nothing and every read worked.
-func specTextCited(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) string {
+func specTextCited(root string, raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) string {
 	if check == nil && show == nil {
-		return specTextNoLog(raw)
+		return specTextNoLog(root, raw)
 	}
 	resolved, _, err := resolveSpecCites(raw, check, show)
 	if err != nil {
@@ -403,8 +403,9 @@ func specTextCited(raw []byte, check func(string) (string, *adjcli.Record, error
 // specTextNoLog is the Cited decisions section of the ork api spec text view
 // in a project with no decision log (S1629, *proposed*). It runs the citation
 // scan of resolveSpecCites with no lookups and returns "" when the slice cites
-// no key and no number.
-func specTextNoLog(raw []byte) string {
+// no key and no number. A key match that is a Go code name under root or a
+// wire method name is not a cite, as in the lookup path (S1668, *proposed*).
+func specTextNoLog(root string, raw []byte) string {
 	details, err := specDetails(raw)
 	if err != nil {
 		return ""
@@ -419,7 +420,7 @@ func specTextNoLog(raw []byte) string {
 	}
 	if !cites {
 		for _, match := range pathKeyMatches(text) {
-			if adjKeyCandidate(match[1]) {
+			if adjKeyCandidate(match[1]) && !codeName(root, match[1]) && !IsWireMethod(match[1]) {
 				cites = true
 				break
 			}

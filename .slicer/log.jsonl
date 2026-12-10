@@ -16212,6 +16212,9 @@
 {"when": "2026-12-10T20:10:55Z", "item": "S1654", "action": "status", "from": "started", "to": "done", "note": "Three tests in internal/daemon/autorefill_test.go cover the refill's planRun skip, whole-wave startWave refusal and per-item start error; no product change.", "by": "Jon Robbins"}
 {"when": "2026-12-10T20:10:49Z", "item": "S1730", "action": "add", "from": "", "to": "open", "note": "the brief's cp rule could show one example command so a reviewer does not name a destination file"}
 {"when": "2026-12-10T20:10:49Z", "item": "S1730", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T20:12:16Z", "item": "S1668", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T20:18:39Z", "item": "S1668", "action": "note", "from": "", "to": "", "note": "ork api spec in a project with no decision log no longer cou", "by": "Jon Robbins"}
+{"when": "2026-12-10T20:18:40Z", "item": "S1668", "action": "status", "from": "started", "to": "done", "note": "ork api spec in a project with no decision log no longer counts a Go code name (watch.touch) or a wire method name as a cited key; a real dotted key or adj number still prints the no-decision-log line; no adj call runs.", "by": "Jon Robbins"}
 {"when": "2026-12-10T20:13:31Z", "item": "S1731", "action": "add", "from": "", "to": "open", "note": "Record the approval hook's deny reason with each denied call and show it in ork show"}
 {"when": "2026-12-10T20:13:31Z", "item": "S1732", "action": "add", "from": "", "to": "open", "note": "codex-local and codex rounds that exit non-ok keep an exit log and name the exit code"}
 {"when": "2026-12-10T20:13:31Z", "item": "S1733", "action": "add", "from": "", "to": "open", "note": "A local role's report-shape retry brief gives a fill-in report skeleton"}
@@ -16265,3 +16268,20 @@
 {"when": "2026-12-10T20:17:47Z", "item": "S1666", "action": "note", "from": "", "to": "", "note": "adj 1132 (Jon, 2026-12-10): dismiss refuses to delete a bran", "by": "Jon Robbins"}
 {"when": "2026-12-10T21:28:29Z", "item": "S1731", "action": "note", "from": "", "to": "", "note": "ork show prints each shown denied call's approval-hook deny ", "by": "Jon Robbins"}
 {"when": "2026-12-10T21:28:29Z", "item": "S1731", "action": "status", "from": "open", "to": "done", "note": "ork show prints each shown denied call's approval-hook deny reason under its denied line, numbered by the call's place on that line, and the design doc describes it; no allow or deny rule changed.", "by": "Jon Robbins"}
+{"when": "2026-12-10T20:19:00Z", "item": "S1666", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-10T20:19:01Z", "item": "S1666", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T20:19:01Z", "item": "S1666", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T20:27:18Z", "item": "S1737", "action": "add", "from": "", "to": "open", "note": "Fix text file busy race in the replaceFake test helper"}
+{"when": "2026-12-10T20:27:18Z", "item": "S1737", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T20:27:18Z", "item": "S1737", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T20:22:26Z", "item": "S1734", "action": "add", "from": "", "to": "open", "note": "retry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure"}
+{"when": "2026-12-10T20:22:27Z", "item": "S1734", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T20:25:12Z", "item": "S1735", "action": "add", "from": "", "to": "open", "note": "retry a red landing check once before returning the slice to the implementer, since a text file busy exec failure in a fake-script test is not code the slice changed"}
+{"when": "2026-12-10T20:25:13Z", "item": "S1735", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T20:27:01Z", "item": "S1736", "action": "add", "from": "", "to": "open", "note": "before returning a slice for a red check, rerun the failing test once, and do not resend an identical failure text as a new round"}
+{"when": "2026-12-10T20:27:02Z", "item": "S1736", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T20:27:21Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "2026-12-10 15:27: second case, S1731 run ork-20261210-201806", "by": "Jon Robbins"}
+{"when": "2026-12-10T21:19:33Z", "item": "S1738", "action": "add", "from": "", "to": "open", "note": "warn when a slice changes a CLI view's output but no render fixture uses the new field"}
+{"when": "2026-12-10T21:19:34Z", "item": "S1738", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T21:19:53Z", "item": "S1739", "action": "add", "from": "", "to": "open", "note": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it"}
+{"when": "2026-12-10T21:19:57Z", "item": "S1739", "action": "note", "from": "", "to": "", "note": "2026-12-10 16:19-16:21, run ork-20261210-201806-007ffd7a (S1", "by": "Jon Robbins"}

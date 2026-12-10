@@ -1263,6 +1263,64 @@ func TestAPISpecWithoutDecisionLogSkipsAdj(t *testing.T) {
 	}
 }
 
+// TestAPISpecWithoutDecisionLogSkipsCodeNames covers S1668: with no decision
+// log, a slice that names only a Go code name prints no Cited decisions
+// section, and a slice that cites a real dotted key still prints the
+// no-decision-log line. No adj call runs.
+func TestAPISpecWithoutDecisionLogSkipsCodeNames(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "w.go"), []byte("package w\n\nfunc touch() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	spec := func(id, why string) string {
+		raw, err := json.Marshal(map[string]any{
+			"id": id, "title": "Spec view", "has_slice": true,
+			"slice": map[string]any{
+				"id": id, "title": "Spec view",
+				"sections": []map[string]string{{"heading": "Why", "body": why}},
+			},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: spec("S10", "See `watch.touch`.")},
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S11", "--json", "--lean", "--root", root}, Stdout: spec("S11", "See `storage.engine`.")},
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S12", "--json", "--lean", "--root", root}, Stdout: spec("S12", "See `daemon.info`.")},
+	)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if strings.Contains(stdout, "## Cited decisions") || strings.Contains(stdout, "not looked up") {
+		t.Fatalf("code name counted as a cite:\n%s", stdout)
+	}
+	code, stdout, stderr = run(t, app, "api", "spec", "S12")
+	if code != 0 || stderr != "" || strings.Contains(stdout, "## Cited decisions") {
+		t.Fatalf("wire method counted as a cite: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	code, stdout, stderr = run(t, app, "api", "spec", "S11")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if !strings.HasSuffix(stdout, "## Cited decisions\n\nThis project has no decision log (.adjudicate.json), so cited keys were not looked up.\n") {
+		t.Fatalf("real key lacks the no-decision-log line:\n%q", stdout)
+	}
+	if calls := fake.CallsTo("adj"); len(calls) != 0 {
+		t.Fatalf("adj calls %v", calls)
+	}
+}
+
 // TestAPISpecWithoutDecisionLogCitingNothingPrintsNoSection covers S1629
 // Implement step 2: a slice that cites no key and no number prints no Cited
 // decisions section, as before.

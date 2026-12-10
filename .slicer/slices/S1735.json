@@ -1,0 +1,39 @@
+{
+  "id": "S1735",
+  "title": "retry a red landing check once before returning the slice to the implementer, since a text file busy exec failure in a fake-script test is not code the slice changed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-201123-c2f2bee5, project ork, item S1668:\n\nretry a red landing check once before returning the slice to the implementer, since a text file busy exec failure in a fake-script test is not code the slice changed\n\nEvidence: TestCheckLandingSortsAndDeduplicates failed once with fork/exec fakes/gitw: text file busy, then passed alone and in three later full runs with no code change; two fix rounds were spent on it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1737",
+  "title": "Fix text file busy race in the replaceFake test helper",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "TestCheckLandingSortsAndDeduplicates (internal/engine/landcheck_test.go) failed once with fork/exec fakes/gitw: text file busy. replaceFake (internal/engine/land_test.go) removes, writes and chmods a fake script, and a parallel test that forks while the file is open for writing holds the write descriptor, so the exec fails with ETXTBSY. The test passes alone and in later full runs. Fix: write the script under a temp name and rename it into place, or retry the exec on ETXTBSY. Raised by the owner answer in round 3 of ork run ork-20261210-201123-c2f2bee5 for S1668 (owner chose a follow-up slice)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
