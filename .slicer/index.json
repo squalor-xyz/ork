@@ -78180,7 +78180,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a7d75dbc-443e-4b5a-a19c-627794445829",
+          "kind": "",
+          "text": "**2026-12-10** — 2026-12-10 16:53: codex-local (qwen3.6-35b-a3b) implementer produced no report twice, then a report of random multilingual tokens (implementer-1-attempt-3.md). The local model output is corrupt; run stopped. S1606's silent local deaths today may share the cause.",
+          "created_at": "2026-12-10T21:54:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",

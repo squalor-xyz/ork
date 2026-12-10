@@ -16285,3 +16285,4 @@
 {"when": "2026-12-10T21:19:34Z", "item": "S1738", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T21:19:53Z", "item": "S1739", "action": "add", "from": "", "to": "open", "note": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it"}
 {"when": "2026-12-10T21:19:57Z", "item": "S1739", "action": "note", "from": "", "to": "", "note": "2026-12-10 16:19-16:21, run ork-20261210-201806-007ffd7a (S1", "by": "Jon Robbins"}
+{"when": "2026-12-10T21:54:00Z", "item": "S1733", "action": "note", "from": "", "to": "", "note": "2026-12-10 16:53: codex-local (qwen3.6-35b-a3b) implementer ", "by": "Jon Robbins"}
