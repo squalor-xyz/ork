@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `docs/guide.md:1728` (the S1646 paragraph on `ork auto pass`)\n- `landed-changed/S1698.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `docs/guide.md`, extend line 1728 (the S1646 paragraph; change the existing line, do not insert a bare line, see AGENTS.md Editing): after the clause on `running one pass for PROJECT...`, say that when the daemon refuses the pass or cannot be reached, the command ends with the stderr line `no pass ran` and a nonzero exit, and that a command cancelled while the pass runs prints no such line, because the pass keeps running in the daemon (S1690; `internal/cli/auto.go`, the `auto pass` case of the auto command).\n2. Changelog: `slicer changelog add S1698 --text 'docs/guide.md says that ork auto pass ends with no pass ran when the daemon refuses the pass or cannot be reached.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- `docs/guide.md` names the `no pass ran` line of `ork auto pass` and when it is printed.\n- The text matches `internal/cli/auto.go`: printed on a refused or failed call, not on a cancelled command, never with --json.\n- No code changes.\n\nCommands:\n- `rg -n 'no pass ran' docs/guide.md` prints at least one line.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
