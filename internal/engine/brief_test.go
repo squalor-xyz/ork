@@ -1939,25 +1939,20 @@ func TestImplementerBriefLabelsAnOrkRunCheckLineNotToRun(t *testing.T) {
 	}
 }
 
-func TestImplementerBriefStillRunsDIRCheckLines(t *testing.T) {
-	const entry = "`go -C DIR test -run TestX ./internal/cli` passes."
-	got := implementerBriefWithCheck(t, "- "+entry)
-	if want := "Run or report blocked: " + entry; !strings.Contains(got, want) {
-		t.Errorf("Done-when lacks %q", want)
-	}
-	if strings.Contains(got, "Ork runs this line after the round") {
-		t.Error("a focused test line was relabeled")
-	}
-}
-
-func TestImplementerBriefKeepsRunOrReportBlockedForOrchestratorLines(t *testing.T) {
-	const entry = "`go test ./... | tee out` passes."
-	got := implementerBriefWithCheck(t, "- "+entry)
-	if want := "Run or report blocked: " + entry; !strings.Contains(got, want) {
-		t.Errorf("Done-when lacks %q", want)
-	}
-	if strings.Contains(got, "Ork runs this line after the round") {
-		t.Error("an orchestrator-run line was labeled as run by ork")
+func TestImplementerBriefKeepsRunOrReportBlockedLines(t *testing.T) {
+	for _, tc := range []struct{ name, entry, relabeled string }{
+		{"TestImplementerBriefStillRunsDIRCheckLines", "`go -C DIR test -run TestX ./internal/cli` passes.", "a focused test line was relabeled"},
+		{"TestImplementerBriefKeepsRunOrReportBlockedForOrchestratorLines", "`go test ./... | tee out` passes.", "an orchestrator-run line was labeled as run by ork"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := implementerBriefWithCheck(t, "- "+tc.entry)
+			if want := "Run or report blocked: " + tc.entry; !strings.Contains(got, want) {
+				t.Errorf("Done-when lacks %q", want)
+			}
+			if strings.Contains(got, "Ork runs this line after the round") {
+				t.Error(tc.relabeled)
+			}
+		})
 	}
 }
 
@@ -2201,16 +2196,6 @@ func TestBuildBriefCarriesTheBriefParts(t *testing.T) {
 			t.Fatalf("%q is missing or out of order after offset %d", want, pos)
 		}
 		pos += i + len(want)
-	}
-}
-
-func TestBuildBriefWithoutEarlierReportsOrSections(t *testing.T) {
-	got, err := BuildBrief(baseBrief())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(got, "Earlier reports") {
-		t.Error("an Earlier reports heading with nothing under it")
 	}
 }
 
@@ -3282,10 +3267,6 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 	}
 }
 
-func TestImplementerDoneWhenNamesTheExactReportLines(t *testing.T) {
-	requireChecklistText(t, baseBrief(), "Tests: N passed, M failed", "## Owner needed", "nothing may follow the counts", "skipped tests go under item 6", "report parts in the prompt", "docs")
-}
-
 func TestImplementerDoneWhenListsTheSlicesFailingTestsAndChecks(t *testing.T) {
 	in := baseBrief()
 	in.SliceJSON = `{"slice":{"sections":[{"heading":"Failing tests","body":"- TestA\n- TestB"},{"heading":"Check","body":"- go test ./alpha\n- go test ./beta\n- [HUMAN CHECK] look"}]}}`
@@ -3466,10 +3447,6 @@ func TestAFailedOwnerDecisionKeyCheckAddsASoftLine(t *testing.T) {
 			t.Errorf("%s brief says not found for an unreadable check", r.Role)
 		}
 	}
-}
-
-func TestDoneWhenSaysWhatToWriteWhenACheckCannotRun(t *testing.T) {
-	requireChecklistText(t, baseBrief(), "denied or impossible check", "item 6", "verbatim command and denial text", "counts of tests actually run", "never a made-up zero", "ork re-runs the checks outside the sandbox")
 }
 
 func TestFixRoundDoneWhenListsEachFinding(t *testing.T) {
@@ -3895,12 +3872,15 @@ func TestReviewerDoneWhenOldAllowlistNoteIsReviewerOnly(t *testing.T) {
 	}
 }
 
-func TestBriefNamesAPITestsCIPath(t *testing.T) {
-	testBriefNamesAPITests(t, "ork api tests --ci-path")
-}
-
-func TestBriefNamesAPITestsForCountingRoles(t *testing.T) {
-	testBriefNamesAPITests(t, "ork api tests")
+func TestBriefNamesAPITests(t *testing.T) {
+	for _, tc := range []struct{ name, phrase string }{
+		{"TestBriefNamesAPITestsCIPath", "ork api tests --ci-path"},
+		{"TestBriefNamesAPITestsForCountingRoles", "ork api tests"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			testBriefNamesAPITests(t, tc.phrase)
+		})
+	}
 }
 
 func testBriefNamesAPITests(t *testing.T, phrase string) {
@@ -4014,69 +3994,42 @@ func TestBriefHelpersSayNoRoot(t *testing.T) {
 	}
 }
 
-// TestBriefHelpersSayRepeatMatch checks that every role's Helpers section says
-// to repeat --match and never to put a pipe in it (S1348).
-func TestBriefHelpersSayRepeatMatch(t *testing.T) {
-	const phrase = "Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe."
-	for _, tc := range []struct {
-		name, role, vendor string
-		lead, readOnly     bool
-	}{
-		{"cloud implementer", RoleImplementer, "claude", false, false},
-		{"lead", RoleImplementer, "claude", true, false},
-		{"part", RolePart, "claude", false, false},
-		{"reviewer", RoleReviewer, "claude", false, true},
-		{"gate", RoleGate, "claude", false, true},
-		{"architect", RoleArchitect, "claude", false, true},
-		{"ui", RoleUI, "claude", false, true},
-		{"claude-local implementer", RoleImplementer, "claude-local", false, false},
-		{"spec draft", RoleSpecDraft, "claude", false, true},
-		{"spec check", RoleSpecCheck, "claude", false, true},
+// TestBriefHelpersSayPhrases checks that every role's Helpers section says to
+// repeat --match and never to put a pipe in it (S1348), and which files ork api
+// outline reads (S1649).
+func TestBriefHelpersSayPhrases(t *testing.T) {
+	for _, tc := range []struct{ name, phrase string }{
+		{"TestBriefHelpersSayRepeatMatch", "Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe."},
+		{"TestBriefHelpersNameOutlineLanguages", "ork api outline reads only Go, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges."},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			in := baseBrief()
-			in.Role, in.Vendor, in.Lead, in.ReadOnly = tc.role, tc.vendor, tc.lead, tc.readOnly
-			got, err := BuildBrief(in)
-			if err != nil {
-				t.Fatal(err)
-			}
-			body, _ := section(got, "## Helpers")
-			if !strings.Contains(body, phrase) {
-				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
-			}
-		})
-	}
-}
-
-// TestBriefHelpersNameOutlineLanguages checks that every role's Helpers section
-// says which files ork api outline reads (S1649).
-func TestBriefHelpersNameOutlineLanguages(t *testing.T) {
-	const phrase = "ork api outline reads only Go, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges."
-	for _, tc := range []struct {
-		name, role, vendor string
-		lead, readOnly     bool
-	}{
-		{"cloud implementer", RoleImplementer, "claude", false, false},
-		{"lead", RoleImplementer, "claude", true, false},
-		{"part", RolePart, "claude", false, false},
-		{"reviewer", RoleReviewer, "claude", false, true},
-		{"gate", RoleGate, "claude", false, true},
-		{"architect", RoleArchitect, "claude", false, true},
-		{"ui", RoleUI, "claude", false, true},
-		{"claude-local implementer", RoleImplementer, "claude-local", false, false},
-		{"spec draft", RoleSpecDraft, "claude", false, true},
-		{"spec check", RoleSpecCheck, "claude", false, true},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			in := baseBrief()
-			in.Role, in.Vendor, in.Lead, in.ReadOnly = tc.role, tc.vendor, tc.lead, tc.readOnly
-			got, err := BuildBrief(in)
-			if err != nil {
-				t.Fatal(err)
-			}
-			body, _ := section(got, "## Helpers")
-			if !strings.Contains(body, phrase) {
-				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
+			for _, rc := range []struct {
+				name, role, vendor string
+				lead, readOnly     bool
+			}{
+				{"cloud implementer", RoleImplementer, "claude", false, false},
+				{"lead", RoleImplementer, "claude", true, false},
+				{"part", RolePart, "claude", false, false},
+				{"reviewer", RoleReviewer, "claude", false, true},
+				{"gate", RoleGate, "claude", false, true},
+				{"architect", RoleArchitect, "claude", false, true},
+				{"ui", RoleUI, "claude", false, true},
+				{"claude-local implementer", RoleImplementer, "claude-local", false, false},
+				{"spec draft", RoleSpecDraft, "claude", false, true},
+				{"spec check", RoleSpecCheck, "claude", false, true},
+			} {
+				t.Run(rc.name, func(t *testing.T) {
+					in := baseBrief()
+					in.Role, in.Vendor, in.Lead, in.ReadOnly = rc.role, rc.vendor, rc.lead, rc.readOnly
+					got, err := BuildBrief(in)
+					if err != nil {
+						t.Fatal(err)
+					}
+					body, _ := section(got, "## Helpers")
+					if !strings.Contains(body, tc.phrase) {
+						t.Fatalf("helpers section lacks %q\n%s", tc.phrase, body)
+					}
+				})
 			}
 		})
 	}

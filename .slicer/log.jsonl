@@ -15657,6 +15657,9 @@
 {"when": "2026-12-10T13:37:30Z", "item": "S1716", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T13:55:03Z", "item": "S1716", "action": "note", "from": "", "to": "", "note": "the three flaky daemon tests now join the daemon's backgroun", "by": "Jon Robbins"}
 {"when": "2026-12-10T13:55:03Z", "item": "S1716", "action": "status", "from": "started", "to": "done", "note": "the three flaky daemon tests now join the daemon's background handoff save before they swap os.Stderr or the adj client; the target tests pass 20 times under -race with no DATA RACE, and the full suite and -race on internal/daemon are green.", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:09:34Z", "item": "S1701", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:28:48Z", "item": "S1701", "action": "note", "from": "", "to": "", "note": "S1701 cut 3 engine brief tests that TestCloudImplementerByte", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:28:48Z", "item": "S1701", "action": "status", "from": "started", "to": "done", "note": "S1701 cut 3 engine brief tests that TestCloudImplementerByteBaseline pins and merged 3 pairs of near-duplicate brief tests into table tests; internal/engine coverage is 93.4% (baseline 93.3%), no production file changed.", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:04:07Z", "item": "S1705", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:20:45Z", "item": "S1705", "action": "note", "from": "", "to": "", "note": "Cut one daemon run-start refusal test and merged four near-d", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:20:46Z", "item": "S1705", "action": "status", "from": "started", "to": "done", "note": "Cut one daemon run-start refusal test and merged four near-duplicate daemon tests into two table tests; the test whose named covering test does not match is kept; daemon coverage stays 90.6% and the full suite passes.", "by": "Jon Robbins"}
@@ -15682,3 +15685,13 @@
 {"when": "2026-12-10T14:24:40Z", "item": "S1707", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:43:11Z", "item": "S1707", "action": "note", "from": "", "to": "", "note": "S1707 cut internal/daemon/runs_test.go by 188 lines (113 add", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:43:11Z", "item": "S1707", "action": "status", "from": "started", "to": "done", "note": "S1707 cut internal/daemon/runs_test.go by 188 lines (113 added, 301 removed): gate-chain tests tabled, three redundant run-start tests deleted, rig setup moved into helpers. The -1200 target is not met; the rule allows no more safe cuts.", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:27:32Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T14:27:32Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T14:27:33Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:27:37Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:27:38Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:27:38Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:38:58Z", "item": "S1713", "action": "retire", "from": "open", "to": "retired", "note": "Audit found nothing in scope to cut under adj 1116 (the table merge grew the file; reverted per tests.dashboard-table-merge). Closed by hand because a no-change round cannot pass the empty-round check (S1694)."}
+{"when": "2026-12-10T14:38:59Z", "item": "S1694", "action": "note", "from": "", "to": "", "note": "Second case 2026-12-10: S1713 (test cleanup) found nothing t", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:42:57Z", "item": "S1720", "action": "add", "from": "", "to": "open", "note": "ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list"}
+{"when": "2026-12-10T14:42:57Z", "item": "S1720", "action": "promote", "from": "", "to": "", "note": ""}
