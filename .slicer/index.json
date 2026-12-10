@@ -76393,6 +76393,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "3e5fd86a-c72d-4709-8fd1-ac4518ecb292",
+          "kind": "",
+          "text": "**2026-12-10** — adj 1115 (roles.dead-process) decided by Jon 2026-12-10: retry the round once on the same vendor, pause if it dies again.",
+          "created_at": "2026-12-10T12:30:33Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
