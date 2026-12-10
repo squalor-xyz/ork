@@ -800,6 +800,77 @@ func TestProjectsAddListRemoveSaveTheRegistry(t *testing.T) {
 	}
 }
 
+// mergeDriverRepo is a git repo whose .slicer/.gitattributes names the
+// slicer-index merge driver, with no global git config in the way.
+func mergeDriverRepo(t *testing.T, e *env) string {
+	t.Helper()
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(e.dir, "gitconfig"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	repo := filepath.Join(e.dir, "drivers")
+	if err := os.MkdirAll(filepath.Join(repo, ".slicer"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(repo, ".slicer", ".gitattributes"), []byte("index.json merge=slicer-index\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("git", "-C", repo, "init", "-q").CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v\n%s", err, out)
+	}
+	return repo
+}
+
+// TestProjectsAddConfiguresMergeDrivers: projects.add runs slicer setup-git and
+// its lines for a project with unconfigured merge drivers (S1647).
+func TestProjectsAddConfiguresMergeDrivers(t *testing.T) {
+	e := newEnv(t)
+	e.writeRegistry(t, 7)
+	repo := mergeDriverRepo(t, e)
+	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"setup-git", "--root", repo}, Stdout: "git config merge.slicer-index.driver true\n"})
+	e.deps = &engine.Deps{Slicer: slicercli.Client{Bin: fake.Bin("slicer")}}
+	e.start(t)
+	c := e.dial(t)
+
+	p, err := c.AddProject(context.Background(), repo, "")
+	if err != nil || p.Name != "drivers" || p.Path != repo {
+		t.Fatalf("add: %+v, %v", p, err)
+	}
+	out, err := exec.Command("git", "-C", repo, "config", "--get", "merge.slicer-index.driver").CombinedOutput()
+	if got := strings.TrimSpace(string(out)); err != nil || got != "true" {
+		t.Errorf("merge.slicer-index.driver = %q, %v; want true", got, err)
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 1 {
+		t.Errorf("slicer calls: %+v", calls)
+	}
+}
+
+// TestProjectsAddSucceedsWhenSetupGitFails: a failed setup-git does not stop
+// the add (S1647).
+func TestProjectsAddSucceedsWhenSetupGitFails(t *testing.T) {
+	e := newEnv(t)
+	e.writeRegistry(t, 7)
+	repo := mergeDriverRepo(t, e)
+	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"setup-git", "--root", repo}, Stderr: "setup-git broke", Exit: 1})
+	e.deps = &engine.Deps{Slicer: slicercli.Client{Bin: fake.Bin("slicer")}}
+	e.start(t)
+	c := e.dial(t)
+
+	p, err := c.AddProject(context.Background(), repo, "")
+	if err != nil || p.Name != "drivers" {
+		t.Fatalf("add: %+v, %v", p, err)
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 1 {
+		t.Errorf("setup-git was not tried: %+v", calls)
+	}
+	list, err := c.Projects(context.Background())
+	if err != nil || len(list) != 1 || list[0].Name != "drivers" {
+		t.Fatalf("list: %+v, %v", list, err)
+	}
+	saved, err := registry.Load(e.regPath)
+	if err != nil || len(saved.Projects) != 1 || saved.Projects[0].Path != repo {
+		t.Fatalf("saved registry: %+v, %v", saved, err)
+	}
+}
+
 func TestProjectsRmRefusesAnUnfinishedRun(t *testing.T) {
 	states := []string{
 		runrec.StateSetup, runrec.StateImplement, runrec.StateChecks,

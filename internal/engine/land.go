@@ -312,6 +312,7 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 	if err != nil {
 		return pauseWith("git merge-base: " + err.Error())
 	}
+	rendered := false // the render output is already in the merge commit
 	if !has {
 		if e.mergeInProgress(ctx, W) {
 			// A merge that stopped on conflicts is still open: the run was
@@ -319,7 +320,7 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 			if done, err := e.settleMerge(ctx, rec, base, true); !done {
 				return false, err
 			}
-		} else if _, err := e.gitWrite(ctx, W, "merge", "-m", "Merge "+base+" into "+B, base); err != nil {
+		} else if _, err := e.gitWrite(ctx, W, "merge", "-m", "Merge "+base+" into "+B, "--no-commit", base); err != nil {
 			// ork aborts nothing: the conflict stays in the worktree for the owner.
 			files, ferr := e.unmergedFiles(ctx, W)
 			if ferr != nil || len(files) == 0 {
@@ -328,21 +329,38 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 			if done, err := e.settleMerge(ctx, rec, base, false); !done {
 				return false, err
 			}
+		} else if e.mergeInProgress(ctx, W) {
+			// S1647 (*proposed*): a clean merge stopped before its commit (no
+			// fast-forward), so the render output goes into the merge commit and
+			// no separate render commit follows. A crash before the commit leaves
+			// a merge in progress with no unmerged files, which the retry settles.
+			if err := e.d.Slicer.Render(ctx, e.wr, W); err != nil {
+				return pauseWith("slicer render: " + err.Error())
+			}
+			if _, err := e.gitWrite(ctx, W, "add", "-A"); err != nil {
+				return pauseWith("git add: " + err.Error())
+			}
+			if _, err := e.gitWrite(ctx, W, "commit", "-m", "Merge "+base+" into "+B); err != nil {
+				return pauseWith("git commit: " + err.Error())
+			}
+			rendered = true
 		}
 	}
-	if err := e.d.Slicer.Render(ctx, e.wr, W); err != nil {
-		return pauseWith("slicer render: " + err.Error())
-	}
-	status, err := e.treeStatus(ctx, W)
-	if err != nil {
-		return pauseWith(err.Error())
-	}
-	if strings.TrimSpace(status) != "" {
-		if _, err := e.gitWrite(ctx, W, "add", "-A"); err != nil {
-			return pauseWith("git add: " + err.Error())
+	if !rendered {
+		if err := e.d.Slicer.Render(ctx, e.wr, W); err != nil {
+			return pauseWith("slicer render: " + err.Error())
 		}
-		if _, err := e.gitWrite(ctx, W, "commit", "-m", "Render after merging "+base+" into "+B); err != nil {
-			return pauseWith("git commit: " + err.Error())
+		status, err := e.treeStatus(ctx, W)
+		if err != nil {
+			return pauseWith(err.Error())
+		}
+		if strings.TrimSpace(status) != "" {
+			if _, err := e.gitWrite(ctx, W, "add", "-A"); err != nil {
+				return pauseWith("git add: " + err.Error())
+			}
+			if _, err := e.gitWrite(ctx, W, "commit", "-m", "Render after merging "+base+" into "+B); err != nil {
+				return pauseWith("git commit: " + err.Error())
+			}
 		}
 	}
 	run, paused, err := e.runChecks(ctx, e.run.Snapshot(), runrec.StateLand, "land-checks", e.proj.CheckCommand)

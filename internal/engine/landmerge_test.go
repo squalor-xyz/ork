@@ -1161,8 +1161,13 @@ func TestLandCleanMergeIsUnchanged(t *testing.T) {
 	env.moveBase("base.txt", "from main\n")
 	env.approve()
 	requireState(t, env.e, runrec.StateCommitted)
-	if got := countCalls(env, "W: commit -m Merge"); got != 0 {
-		t.Errorf("ork committed a merge git had already committed: %d", got)
+	// S1647: git stops before the merge commit, and ork commits it once, after
+	// the render, so no separate render commit follows.
+	if got := countCalls(env, "W: commit -m Merge main into "+item); got != 1 {
+		t.Errorf("ork made %d merge commits, want 1", got)
+	}
+	if got := countCalls(env, "W: commit -m Render"); got != 0 {
+		t.Errorf("ork made %d render commits after a clean merge", got)
 	}
 }
 

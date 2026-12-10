@@ -59,6 +59,32 @@ func MissingMergeDrivers(ctx context.Context, dir, git string) ([]string, error)
 	return missing, nil
 }
 
+// ConfigureMergeDrivers (S1647, *proposed*) configures the slicer merge drivers
+// a project names and has not set. With none missing it runs nothing. Else it
+// runs `slicer setup-git --root DIR` and then the lines it prints, with sh -e
+// -c in DIR, as ork doctor --fix does. An empty slicerBin means slicer.
+func ConfigureMergeDrivers(ctx context.Context, slicerBin, gitBin, dir string) error {
+	missing, err := MissingMergeDrivers(ctx, dir, gitBin)
+	if err != nil || len(missing) == 0 {
+		return err
+	}
+	if slicerBin == "" {
+		slicerBin = "slicer"
+	}
+	res, err := clirun.Run(ctx, clirun.Call{Bin: slicerBin, Args: []string{"setup-git", "--root", dir}, Timeout: 10 * time.Second})
+	if err != nil {
+		return fmt.Errorf("slicer setup-git: %w", err)
+	}
+	commands := strings.TrimSpace(string(res.Stdout))
+	if commands == "" {
+		return nil
+	}
+	if _, err := clirun.Run(ctx, clirun.Call{Bin: "sh", Args: []string{"-e", "-c", commands}, Dir: dir, Timeout: 10 * time.Second}); err != nil {
+		return fmt.Errorf("configure merge drivers: %w", err)
+	}
+	return nil
+}
+
 // MissingDriversPrefix starts both plan warnings about merge drivers, `merge
 // drivers missing: ...` and `merge drivers: ERR`, so the TUI launch confirm can
 // show either by the check line (S348).
