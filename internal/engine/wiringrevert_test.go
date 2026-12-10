@@ -106,11 +106,27 @@ func TestWiringRevertSourcePassesTheZeroValue(t *testing.T) {
 	checkWiringRewrite(t, got, names, "package x\n\nfunc g() { f(1, *new([]string)) }\n", "f")
 }
 
-func TestWiringRevertSourceHandlesALeadingParameterAndAMethod(t *testing.T) {
-	got, names := wiringSource(t, "package x\n\nfunc g(v *T) {\n\tf(1)\n\tv.m(1)\n}\n",
-		"package x\n\ntype T struct{}\n\nfunc f(a int) {}\n\nfunc (t *T) m(a int) {}\n",
-		"package x\n\ntype T struct{}\n\nfunc f(ctx string, a int) {}\n\nfunc (t *T) m(a int, b bool) {}\n")
-	checkWiringRewrite(t, got, names, "package x\n\nfunc g(v *T) {\n\tf(*new(string), 1)\n\tv.m(1, *new(bool))\n}\n", "T.m", "f")
+func TestWiringRevertSourceRewritesPositions(t *testing.T) {
+	for _, tc := range []struct {
+		name, src, base, branch, want string
+		wantNames                     []string
+	}{
+		{"TestWiringRevertSourceHandlesALeadingParameterAndAMethod",
+			"package x\n\nfunc g(v *T) {\n\tf(1)\n\tv.m(1)\n}\n",
+			"package x\n\ntype T struct{}\n\nfunc f(a int) {}\n\nfunc (t *T) m(a int) {}\n",
+			"package x\n\ntype T struct{}\n\nfunc f(ctx string, a int) {}\n\nfunc (t *T) m(a int, b bool) {}\n",
+			"package x\n\nfunc g(v *T) {\n\tf(*new(string), 1)\n\tv.m(1, *new(bool))\n}\n", []string{"T.m", "f"}},
+		{"TestWiringRevertSourceFillsEveryAddedPosition",
+			"package x\n\nfunc g() {\n\tn()\n\tp(p(1, 2), 3)\n}\n",
+			"package x\n\nfunc n() {}\n\nfunc p(a, b int) int { return a }\n",
+			"package x\n\nfunc n(c int, d string) {}\n\nfunc p(a int, c bool, b int) int { return a }\n",
+			"package x\n\nfunc g() {\n\tn(*new(int), *new(string))\n\tp(p(1, *new(bool), 2), *new(bool), 3)\n}\n", []string{"n", "p"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, names := wiringSource(t, tc.src, tc.base, tc.branch)
+			checkWiringRewrite(t, got, names, tc.want, tc.wantNames...)
+		})
+	}
 }
 
 func TestWiringRevertSourceAddsTheImportTheTypeNeeds(t *testing.T) {
@@ -151,13 +167,6 @@ func TestWiringRevertSourceKeepsAVariadicTail(t *testing.T) {
 		"package x\n\nfunc v(a int, xs ...int) {}\n\nfunc w(a int) {}\n",
 		"package x\n\nfunc v(a int, s string, xs ...int) {}\n\nfunc w(a int, xs ...string) {}\n")
 	checkWiringRewrite(t, got, names, "package x\n\nfunc g() {\n\tv()\n\tv(1, *new(string))\n\tv(1, *new(string), 2, 3)\n\tw(1)\n}\n", "v")
-}
-
-func TestWiringRevertSourceFillsEveryAddedPosition(t *testing.T) {
-	got, names := wiringSource(t, "package x\n\nfunc g() {\n\tn()\n\tp(p(1, 2), 3)\n}\n",
-		"package x\n\nfunc n() {}\n\nfunc p(a, b int) int { return a }\n",
-		"package x\n\nfunc n(c int, d string) {}\n\nfunc p(a int, c bool, b int) int { return a }\n")
-	checkWiringRewrite(t, got, names, "package x\n\nfunc g() {\n\tn(*new(int), *new(string))\n\tp(p(1, *new(bool), 2), *new(bool), 3)\n}\n", "n", "p")
 }
 
 func TestWiringRevertSourceReadsEachDeclaringBranchFile(t *testing.T) {
