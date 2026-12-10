@@ -76518,6 +76518,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "d4c0075d-1a72-4cff-a470-c0a6d654f83e",
+          "kind": "",
+          "text": "**2026-12-10** — Evidence 2026-12-10: S1606 run ork-20261210-185939-e71be62e showed 'working: implementer round 5' with no output for 8m and no codex process alive (ps shows none); same pattern in rounds 1 and 3. ork never noticed the role was gone.",
+          "created_at": "2026-12-10T20:00:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
