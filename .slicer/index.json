@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1692,
+  "next_id": 1693,
   "preamble": "",
   "passes": [
     {
@@ -76332,6 +76332,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1692",
+      "title": "the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines",
+      "short_title": "the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1651",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5ce21361",
         "pass": "v1.4",
         "group": "",
         "reason": "",
