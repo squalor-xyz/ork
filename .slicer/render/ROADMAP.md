@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1693 items · — 399 · done 916 · retired 378
+1693 items · — 398 · done 917 · retired 378
 
 ## v1.4
 
@@ -664,7 +664,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 610 | [S1669](slices/S1669.md) | Mark a Base overlay as unable to reach a test that reads the source with os.ReadFile, not only tests that list a directory |  | - |  |  | — |
 | 611 | [S1670](slices/S1670.md) | Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing |  | 1 |  | discovered from S1649 | — |
 | 612 | [S1671](slices/S1671.md) | give each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen |  | - |  | discovered from S1641 | — |
-| 613 | [S1672](slices/S1672.md) | `projects show` says `check_tools found` when no check ran | S | 1 |  | discovered from S1641 | — |
+| 613 | [S1672](slices/S1672.md) | `projects show` says `check_tools found` when no check ran | S | 1 |  | discovered from S1641 | done |
 | 614 | [S1673](slices/S1673.md) | A slice Check row like `sh -c 'dotnet build'` that exits 127 pauses with `sh was not found on the daemon's PATH` |  | 1 |  | discovered from S1641 | — |
 | 615 | [S1674](slices/S1674.md) | The pause reason says `(exit 127)` when the command never started | S | 1 |  | discovered from S1641 | done |
 | 616 | [S1675](slices/S1675.md) | The `check_tools` row can show problems that are not missing tools | S | 1 |  | discovered from S1641 | — |

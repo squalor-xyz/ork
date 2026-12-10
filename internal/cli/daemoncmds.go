@@ -522,13 +522,22 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 	})
 
 	// S1641 (*proposed*): the PATH the daemon runs checks with, and whether the
-	// first word of each check command resolves on it.
+	// first word of each check command resolves on it. S1672 (*proposed*): a
+	// daemon that sent no PATH checked nothing, so it gets no check_tools row,
+	// and a project with neither a check nor a round check command has no tool
+	// to find.
 	rows = [][2]string{{"PATH", text(r.DaemonPath)}}
-	if len(r.CheckTools) == 0 {
+	switch {
+	case r.DaemonPath == "":
+		rows = [][2]string{{"PATH", "not reported (restart the daemon)"}}
+	case len(r.CheckTools) > 0:
+		for _, problem := range r.CheckTools {
+			rows = append(rows, [2]string{"check_tools", plain(problem)})
+		}
+	case p.CheckCommand == "" && p.RoundCheckCommand == "":
+		rows = append(rows, [2]string{"check_tools", "no check command"})
+	default:
 		rows = append(rows, [2]string{"check_tools", "found"})
-	}
-	for _, problem := range r.CheckTools {
-		rows = append(rows, [2]string{"check_tools", plain(problem)})
 	}
 	fmt.Fprintln(w)
 	block("daemon", rows)
