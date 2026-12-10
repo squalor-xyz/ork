@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1729 items · — 384 · done 944 · retired 401
+1729 items · — 383 · done 945 · retired 401
 
 ## v1.5
 
@@ -420,7 +420,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 366 | [S1661](slices/S1661.md) | flag a daemon adj filing helper that treats only state open as already filed while AskRecord refuses every existing state |  | - |  | discovered from S1619 | — |
 | 367 | [S1662](slices/S1662.md) | let a role read its own earlier report path, so a re-run can edit it instead of rebuilding it |  | - |  | discovered from S1620 | — |
 | 368 | [S1663](slices/S1663.md) | The brief's Render line names -render-print for CLI views, but the CLI test binary has no such flag; name the CLI render flags separately from the TUI ones |  | - |  | discovered from S1620 | — |
-| 369 | [S1664](slices/S1664.md) | flag a spec Check line that runs `go test -run TestRenderCLIViews` with no -renders flag, since that test returns at once and proves nothing; name the TestRenderReportFixtures subtest instead |  | - |  | discovered from S1620 | — |
+| 369 | [S1664](slices/S1664.md) | flag a spec Check line that runs `go test -run TestRenderCLIViews` with no -renders flag, since that test returns at once and proves nothing; name the TestRenderReportFixtures subtest instead |  | - |  | discovered from S1620 | done |
 | 370 | [S1665](slices/S1665.md) | Close S1606 as covered once S1620 lands |  | 1 |  | discovered from S1620 | — |
 | 371 | [S1666](slices/S1666.md) | Release a dismissed run's worktree and allow retry with a different implementer | S | 2 |  |  | — |
 | 372 | [S1667](slices/S1667.md) | Stabilize local implementer runs (claude-local, codex-local) | M | 2 |  |  | — |
