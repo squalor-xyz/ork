@@ -2965,7 +2965,7 @@ was already red.
     once through the CLI in the project's main checkout, lists each record id
     once in id order as `adj N (key KEY, STATUS): TITLE`, and adds the
     decision and rationale of a decided record only. A failed read adds an
-    incomplete-check notice. The section is advisory and never blocks the run. S1061 (adj 989, `spec.cited-fixture-ids`): in this section and the spec draft and spec check section, an `adj N` or `decision N` that appears only inside backticked spans or fenced code of the slice is not read; keys are found as before.
+    incomplete-check notice. The section is advisory and never blocks the run. S1061 (adj 989, `spec.cited-fixture-ids`): in this section and the spec draft and spec check section, an `adj N` or `decision N` that appears only inside backticked spans or fenced code of the slice is not read; keys are found as before. *Proposed (S1651, adj 1112, `roles.superseded-citations`):* the implementer and reviewer briefs also get a `## Superseded citations` section, built at brief time (`internal/engine/citeddecisions.go`, `supersededCitationsSection`). For each cited record whose status is superseded, it lists every line of the `.md` files under `docs/` that cites `adj N` or a slice in the record's refs, other than the run's own item, as `PATH:LINE: TEXT` in path and line order (whole-word match, text cut at 160 characters), up to 40 lines and then a count line. It is left out when no cited record is superseded or no line matches. The role judges whether a listed line is stale.
 
     (S781, adj 868, `review.proposed-decided-implementer`): in an implementer
     or part brief whose section lists a decided record, the section ends with

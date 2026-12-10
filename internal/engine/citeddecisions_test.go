@@ -4,6 +4,9 @@ package engine
 
 import (
 	"context"
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -425,6 +428,233 @@ func TestCitedDecisionsBriefNoCitations(t *testing.T) {
 	}
 	if reads := citedAdjReads(h); len(reads) != 0 {
 		t.Fatalf("adj reads without citations: %v", reads)
+	}
+}
+
+const supersededIntro = "These docs lines cite a superseded decision that this slice cites, or a slice in its refs (S1651, adj 1112). Check that each still holds after this slice; rewrite a line that states the old decision."
+
+// supersededHarness starts a harness whose slice cites adj 797, which adj
+// answers with status and refs. docs maps a path under the worktree to its text.
+func supersededHarness(t *testing.T, status, refs string, docs map[string]string) *harness {
+	t.Helper()
+	h := supersededCited(t, "Because (adj 797).", func(P string) []clitest.Route {
+		show := fmt.Sprintf(`{"id":797,"title":"When does the hold start","status":%q,"key":"selfhost.rebuild-hold-timing","refs":%s}`, status, refs)
+		return []clitest.Route{{Tool: "adj", Args: []string{"show", "797", "--json", "--root", P}, Stdout: show}}
+	})
+	writeDocs(t, h, docs)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	return h
+}
+
+// supersededCited is citedHarness with a worktree that already exists, so the
+// docs files written into it are read.
+func supersededCited(t *testing.T, why string, adjRoutes func(P string) []clitest.Route) *harness {
+	t.Helper()
+	h, _ := citedHarness(t, why, true, func(P string) []clitest.Route {
+		return append(presentWorktreeRoutes(P, filepath.Join(P, ".worktrees", item)), adjRoutes(P)...)
+	})
+	h.mkWorktree()
+	return h
+}
+
+func writeDocs(t *testing.T, h *harness, docs map[string]string) {
+	t.Helper()
+	for path, text := range docs {
+		full := filepath.Join(h.W, filepath.FromSlash(path))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// supersededBodies returns the Superseded citations section body of each brief
+// ("" when it has none), keyed by role.
+func supersededBodies(t *testing.T, h *harness, roles ...string) map[string][]string {
+	t.Helper()
+	out := map[string][]string{}
+	for _, req := range h.runner.requests() {
+		body := ""
+		if _, rest, ok := strings.Cut(req.Brief, "## Superseded citations\n\n"); ok {
+			body, _, _ = strings.Cut(rest, "\n## ")
+		}
+		out[req.Role] = append(out[req.Role], strings.TrimRight(body, "\n"))
+	}
+	for _, role := range roles {
+		if len(out[role]) == 0 {
+			t.Fatalf("role %s did not run: %v", role, h.runner.roles())
+		}
+	}
+	return out
+}
+
+const supersededGuide = "# Guide\n" +
+	"The hold starts after the build (adj 797).\n" +
+	"Build-first timing came from S777.\n" +
+	"Another slice, S7770, is not it.\n" +
+	"Nor is adj 7970.\n"
+
+func TestSupersededCitationsListDocsLines(t *testing.T) {
+	h := supersededHarness(t, "superseded", `["S777"]`, map[string]string{
+		"docs/guide.md": supersededGuide,
+		// Only .md files under docs/ are read.
+		"docs/notes.txt": "adj 797 in a text file\n",
+		"README.md":      "adj 797 outside docs\n",
+	})
+	want := supersededIntro + "\n\n" +
+		"docs/guide.md:2: The hold starts after the build (adj 797).\n" +
+		"docs/guide.md:3: Build-first timing came from S777."
+	for role, bodies := range supersededBodies(t, h, RoleImplementer, RoleReviewer) {
+		if role != RoleImplementer && role != RoleReviewer {
+			continue
+		}
+		for _, body := range bodies {
+			if body != want {
+				t.Errorf("%s section =\n%s\nwant\n%s", role, body, want)
+			}
+		}
+	}
+}
+
+func TestSupersededCitationsOrderByPathThenLine(t *testing.T) {
+	h := supersededHarness(t, "superseded", `["S777"]`, map[string]string{
+		"docs/b.md":     "x\nS777 in b\n",
+		"docs/a/z.md":   "adj 797 in a/z\n",
+		"docs/a-b.md":   "S777 in a-b\n",
+		"docs/guide.md": "adj 797 first\nS777 second\n",
+	})
+	want := supersededIntro + "\n\n" +
+		"docs/a-b.md:1: S777 in a-b\n" +
+		"docs/a/z.md:1: adj 797 in a/z\n" +
+		"docs/b.md:2: S777 in b\n" +
+		"docs/guide.md:1: adj 797 first\n" +
+		"docs/guide.md:2: S777 second"
+	for _, body := range supersededBodies(t, h, RoleImplementer)[RoleImplementer] {
+		if body != want {
+			t.Errorf("section =\n%s\nwant\n%s", body, want)
+		}
+	}
+}
+
+func TestSupersededCitationsCutLongLines(t *testing.T) {
+	long := "  adj 797 " + strings.Repeat("é", 300) + "  "
+	h := supersededHarness(t, "superseded", `[]`, map[string]string{"docs/guide.md": long + "\n"})
+	want := "docs/guide.md:1: " + string([]rune("adj 797 " + strings.Repeat("é", 300))[:160])
+	for _, body := range supersededBodies(t, h, RoleImplementer)[RoleImplementer] {
+		if !strings.HasSuffix(body, want) {
+			t.Errorf("section does not end with the line cut to 160 characters:\n%s", body)
+		}
+	}
+}
+
+// ork:passes-on-base
+// A decided record lists nothing: the test asserts that no section appears.
+func TestSupersededCitationsOmittedWhenNothingIsSuperseded(t *testing.T) {
+	h := supersededHarness(t, "decided", `["S777"]`, map[string]string{"docs/guide.md": supersededGuide})
+	for role, bodies := range supersededBodies(t, h, RoleImplementer, RoleReviewer, RoleGate) {
+		for _, body := range bodies {
+			if body != "" {
+				t.Errorf("%s brief has a superseded citations section:\n%s", role, body)
+			}
+		}
+	}
+	for _, req := range h.runner.requests() {
+		if strings.Contains(req.Brief, "Superseded citations") {
+			t.Errorf("%s brief names the section", req.Role)
+		}
+	}
+}
+
+// ork:passes-on-base
+// Guards against a section with an intro and no lines.
+func TestSupersededCitationsOmittedWhenNoLineMatches(t *testing.T) {
+	h := supersededHarness(t, "superseded", `["S777"]`, map[string]string{"docs/guide.md": "Nothing here.\nadj 7970 and S7770.\n"})
+	for _, req := range h.runner.requests() {
+		if strings.Contains(req.Brief, "Superseded citations") {
+			t.Errorf("%s brief names the section", req.Role)
+		}
+	}
+}
+
+func TestSupersededCitationsOnlyForImplementerAndReviewer(t *testing.T) {
+	h := supersededHarness(t, "superseded", `["S777"]`, map[string]string{"docs/guide.md": supersededGuide})
+	bodies := supersededBodies(t, h, RoleImplementer, RoleReviewer, RoleGate)
+	for _, role := range []string{RoleImplementer, RoleReviewer} {
+		for _, body := range bodies[role] {
+			if body == "" {
+				t.Errorf("%s brief lacks the section", role)
+			}
+		}
+	}
+	for _, body := range bodies[RoleGate] {
+		if body != "" {
+			t.Errorf("gate brief has a superseded citations section:\n%s", body)
+		}
+	}
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleGate && strings.Contains(req.Brief, "Superseded citations") {
+			t.Errorf("gate brief names the section")
+		}
+	}
+}
+
+func TestSupersededCitationsCapAt40Lines(t *testing.T) {
+	var guide strings.Builder
+	for i := 1; i <= 45; i++ {
+		fmt.Fprintf(&guide, "Line %d cites adj 797.\n", i)
+	}
+	h := supersededHarness(t, "superseded", `["S777"]`, map[string]string{"docs/guide.md": guide.String()})
+	for _, body := range supersededBodies(t, h, RoleImplementer, RoleReviewer)[RoleImplementer] {
+		listed := 0
+		for _, line := range strings.Split(body, "\n") {
+			if strings.HasPrefix(line, "docs/guide.md:") {
+				listed++
+			}
+		}
+		if listed != 40 {
+			t.Errorf("%d lines listed, want 40:\n%s", listed, body)
+		}
+		if !strings.HasSuffix(body, "\n5 more lines are not listed; search docs/ for adj 797 and S777.") {
+			t.Errorf("section lacks the count line:\n%s", body)
+		}
+		if !strings.Contains(body, "docs/guide.md:40: Line 40 cites adj 797.") || strings.Contains(body, "docs/guide.md:41:") {
+			t.Errorf("section does not stop after line 40:\n%s", body)
+		}
+	}
+}
+
+func TestSupersededCitationsSkipTheSliceItself(t *testing.T) {
+	h := supersededHarness(t, "superseded", `["S777", "`+item+`"]`, map[string]string{
+		"docs/guide.md": "adj 797 here\nS777 here\n" + item + " is this run\n",
+	})
+	want := supersededIntro + "\n\n" +
+		"docs/guide.md:1: adj 797 here\n" +
+		"docs/guide.md:2: S777 here"
+	for _, body := range supersededBodies(t, h, RoleImplementer, RoleReviewer)[RoleImplementer] {
+		if body != want {
+			t.Errorf("section =\n%s\nwant\n%s", body, want)
+		}
+	}
+}
+
+// TestSupersededCitationsReadKeyOnlyRecordByID covers a record the slice cites
+// only by key: the check answer lacks its refs, so ork reads it by id.
+func TestSupersededCitationsReadKeyOnlyRecordByID(t *testing.T) {
+	h := supersededCited(t, "Because [selfhost.rebuild-hold-timing].", func(P string) []clitest.Route {
+		rec := `{"id":797,"title":"When","status":"superseded","key":"selfhost.rebuild-hold-timing"}`
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"check", "selfhost.rebuild-hold-timing", "--json", "--root", P}, Stdout: `{"closed":[` + rec + `]}`},
+			{Tool: "adj", Args: []string{"show", "797", "--json", "--root", P}, Stdout: `{"id":797,"title":"When","status":"superseded","key":"selfhost.rebuild-hold-timing","refs":["S777"]}`},
+		}
+	})
+	writeDocs(t, h, map[string]string{"docs/guide.md": "S777 timing\n"})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, body := range supersededBodies(t, h, RoleImplementer)[RoleImplementer] {
+		if !strings.HasSuffix(body, "docs/guide.md:1: S777 timing") {
+			t.Errorf("section lacks the S777 line:\n%s", body)
+		}
 	}
 }
 

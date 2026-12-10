@@ -1,0 +1,39 @@
+{
+  "id": "S1692",
+  "title": "the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-003158-5be165bf, project ork, item S1651:\n\nthe reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines\n\nEvidence: slicer check --root WORKTREE printed 44.1KB of warnings, none about S1651"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
