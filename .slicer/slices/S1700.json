@@ -1,0 +1,39 @@
+{
+  "id": "S1700",
+  "title": "For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-123441-cbd3f408, project ork, item S1684:\n\nFor a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new\n\nEvidence: baseoverlay.go:491-495 listed as unreached but the diff only re-indents them under `if entry.passed`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -15504,3 +15504,67 @@
 {"when": "2026-12-10T12:34:58Z", "item": "S1690", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T12:54:42Z", "item": "S1690", "action": "note", "from": "", "to": "", "note": "ork auto pass writes `no pass ran` after a refused or unreac", "by": "Jon Robbins"}
 {"when": "2026-12-10T12:54:42Z", "item": "S1690", "action": "status", "from": "started", "to": "done", "note": "ork auto pass writes `no pass ran` after a refused or unreachable call, but not when the command was cancelled (the cancel error shows alone) and not with --json; go vet, go test and gofmt are clean.", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:34:46Z", "item": "S1684", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:49:57Z", "item": "S1684", "action": "note", "from": "", "to": "", "note": "Base overlay entries whose automatic package run took 60s or", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:49:58Z", "item": "S1684", "action": "status", "from": "started", "to": "done", "note": "Base overlay entries whose automatic package run took 60s or more now end with \"The full package run took Ns; add -run NAME before the package to run one test.\"; faster runs and the go calls are unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:42:56Z", "item": "S1695", "action": "add", "from": "", "to": "open", "note": "give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered"}
+{"when": "2026-12-10T12:42:57Z", "item": "S1695", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:43:45Z", "item": "S1696", "action": "add", "from": "", "to": "open", "note": "CI red: TestSpecCheckFlagsABareOrkCheckLine passes only when ork is installed on PATH"}
+{"when": "2026-12-10T12:43:45Z", "item": "S1696", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:43:45Z", "item": "S1696", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:43:46Z", "item": "S1696", "action": "note", "from": "", "to": "", "note": "Proposed fix (test only): in TestSpecCheckFlagsABareOrkCheck", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:44:08Z", "item": "S1696", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:44:08Z", "item": "S1696", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:44:08Z", "item": "S1696", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:44:35Z", "item": "S1697", "action": "add", "from": "", "to": "open", "note": "allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour"}
+{"when": "2026-12-10T12:44:36Z", "item": "S1697", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:44:56Z", "item": "S1698", "action": "add", "from": "", "to": "open", "note": "docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached"}
+{"when": "2026-12-10T12:44:56Z", "item": "S1698", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:44:57Z", "item": "S1698", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-10T12:46:34Z", "item": "S1699", "action": "add", "from": "", "to": "open", "note": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones"}
+{"when": "2026-12-10T12:46:34Z", "item": "S1699", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:46:34Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:47:36Z", "item": "S1700", "action": "add", "from": "", "to": "open", "note": "For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new"}
+{"when": "2026-12-10T12:47:36Z", "item": "S1700", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:47:47Z", "item": "S1699", "action": "note", "from": "", "to": "", "note": "Owner (2026-12-10, adj 1116 tests.keep-rule): (1) an opus au", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:53:36Z", "item": "S1701", "action": "add", "from": "", "to": "open", "note": "Tests: cut engine brief phrase tests the cloud-brief hash already pins, merge duplicate brief tests"}
+{"when": "2026-12-10T12:53:36Z", "item": "S1701", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:53:36Z", "item": "S1701", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:53:36Z", "item": "S1701", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:53:36Z", "item": "S1701", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:53:37Z", "item": "S1701", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:53:37Z", "item": "S1702", "action": "add", "from": "", "to": "open", "note": "Tests: merge near-duplicate engine tests into tables (slicechecks, perm, round, contract, anchors)"}
+{"when": "2026-12-10T12:53:37Z", "item": "S1702", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:53:37Z", "item": "S1702", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:53:37Z", "item": "S1702", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:53:38Z", "item": "S1702", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:53:38Z", "item": "S1702", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:53:38Z", "item": "S1703", "action": "add", "from": "", "to": "open", "note": "Tests: cut tui view-text tests a golden already pins, merge duplicate tui tests"}
+{"when": "2026-12-10T12:53:38Z", "item": "S1703", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:53:38Z", "item": "S1703", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:53:38Z", "item": "S1703", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:53:39Z", "item": "S1703", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:53:39Z", "item": "S1703", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:53:39Z", "item": "S1704", "action": "add", "from": "", "to": "open", "note": "Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests"}
+{"when": "2026-12-10T12:53:39Z", "item": "S1704", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:53:39Z", "item": "S1704", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:53:40Z", "item": "S1704", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:53:40Z", "item": "S1704", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:53:40Z", "item": "S1704", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:53:41Z", "item": "S1705", "action": "add", "from": "", "to": "open", "note": "Tests: cut daemon run-start refusal tests that re-check engine Check-entry rules"}
+{"when": "2026-12-10T12:53:41Z", "item": "S1705", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:53:41Z", "item": "S1705", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:53:41Z", "item": "S1705", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:53:41Z", "item": "S1705", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:53:41Z", "item": "S1705", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:53:42Z", "item": "S1706", "action": "add", "from": "", "to": "open", "note": "Tests: merge near-duplicate tests in roles, codemap, docscheck, registry and agent/claude"}
+{"when": "2026-12-10T12:53:42Z", "item": "S1706", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:53:42Z", "item": "S1706", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:53:42Z", "item": "S1706", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:53:42Z", "item": "S1706", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:53:43Z", "item": "S1706", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-10T12:53:51Z", "item": "S1704", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:53:51Z", "item": "S1706", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:54:07Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T12:54:07Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T12:54:08Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Files"}

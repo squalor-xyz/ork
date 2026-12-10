@@ -32,6 +32,11 @@ const baseOverlayLimit = 20
 const baseOverlayVetTimeout = 2 * time.Minute
 const baseOverlayTestTimeout = 2 * time.Minute
 
+// baseOverlaySlowRun is the package run time from which an entry says the run
+// was slow and points to -run NAME (S1684).
+const baseOverlaySlowRun = 60 * time.Second
+const baseOverlaySlowRunFormat = " The full package run took %ds; add -run NAME before the package to run one test."
+
 const baseOverlayPassNote = "Passes in full with this file reverted: no test in the package fails for this change, so no test in this package covers it."
 
 // baseOverlayGuardMarker is the doc-comment line (`// ork:passes-on-base`) with
@@ -254,6 +259,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		file, overlay, head, tail string
 		index                     int
 		passed, diskRead          bool
+		took                      time.Duration
 	}
 	var built []builtOverlay
 	type apiCandidate struct {
@@ -351,10 +357,11 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(packageArg(p)))
 		head := line + ": `" + command + "`"
 		passed := false
+		var took time.Duration
 		if len(revertedTests) > 0 {
 			head += ". Tests this slice added in `" + strings.Join(revertedTests, "`, `") + "` do not run."
 		} else {
-			passed = e.overlayPackagePasses(ctx, rec, overlayFile, packageArg(p))
+			passed, took = e.overlayPackagePasses(ctx, rec, overlayFile, packageArg(p))
 		}
 		var entry string
 		diskRead := false
@@ -426,7 +433,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				entry += fmt.Sprintf("\n  - Product file only, with this slice's tests kept (a test that needs a new symbol fails to build, which shows it is red): `go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(productOverlay), ShellWord(packageArg(p)))
 			}
 		}
-		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), passed: passed, diskRead: diskRead})
+		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), passed: passed, diskRead: diskRead, took: took})
 		entries = append(entries, head+entry)
 		commands++
 	}
@@ -471,18 +478,28 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	// The pass note is scoped to the package; it points to the importer lines
 	// and names the listed importers that do not build (S659, adj 723).
 	for _, entry := range built {
-		if !entry.passed {
+		slow := entry.took >= baseOverlaySlowRun
+		if !entry.passed && !slow {
 			continue
 		}
-		note := ". " + baseOverlayDiskReadEntryNote
-		if !entry.diskRead {
-			note = ". " + baseOverlayPassNote
-			if listedImporters[entry.file] > 0 {
-				note += " " + baseOverlayImporterPointer
+		note := ""
+		if entry.passed {
+			note = ". " + baseOverlayDiskReadEntryNote
+			if !entry.diskRead {
+				note = ". " + baseOverlayPassNote
+				if listedImporters[entry.file] > 0 {
+					note += " " + baseOverlayImporterPointer
+				}
+				if failed := failedImporters[entry.file]; len(failed) > 0 {
+					note += " " + fmt.Sprintf(baseOverlayImporterFailFormat, strings.Join(failed, ", "))
+				}
 			}
-			if failed := failedImporters[entry.file]; len(failed) > 0 {
-				note += " " + fmt.Sprintf(baseOverlayImporterFailFormat, strings.Join(failed, ", "))
+		}
+		if slow {
+			if note == "" {
+				note = "."
 			}
+			note += fmt.Sprintf(baseOverlaySlowRunFormat, int(entry.took/time.Second))
 		}
 		entries[entry.index] = entry.head + note + entry.tail
 	}
@@ -1130,12 +1147,14 @@ func (e *Engine) baseOverlayImporters(ctx context.Context, rec runrec.Record) (m
 
 // overlayPackagePasses annotates only completed, successful test runs. Any
 // failure, including an unavailable tool or deadline, leaves the entry plain.
-func (e *Engine) overlayPackagePasses(ctx context.Context, rec runrec.Record, overlayFile, pkg string) bool {
+// It also returns how long the run took (S1684).
+func (e *Engine) overlayPackagePasses(ctx context.Context, rec runrec.Record, overlayFile, pkg string) (bool, time.Duration) {
+	start := e.d.now()
 	_, err := clirun.Run(ctx, clirun.Call{
 		Bin: e.d.goBin(), Args: []string{"-C", rec.Worktree, "test", "-overlay", overlayFile, "-count=1", pkg},
 		Timeout: baseOverlayTestTimeout,
 	})
-	return err == nil
+	return err == nil, e.d.now().Sub(start)
 }
 
 // overlayVetOutput runs go vet with the overlay. failed is true only when vet

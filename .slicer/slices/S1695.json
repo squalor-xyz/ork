@@ -1,0 +1,39 @@
+{
+  "id": "S1695",
+  "title": "give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261210-123453-bb65b31a, project ork, item S1690:\n\ngive the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered\n\nEvidence: the brief's fixture table maps auto.go to auto-pass and auto-status, which print stdout only, so `no pass ran` had to be written by hand from the test's expected text"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
