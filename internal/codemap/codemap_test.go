@@ -810,25 +810,21 @@ func resolveGoRoot(t *testing.T) string {
 	return root
 }
 
-func TestResolveFilesGoSymbol(t *testing.T) {
-	root := resolveGoRoot(t)
-	_, got, code := ResolveFiles(root, "S1", "- `p.go:4-5`\n")
-	const want = "S1\n" +
-		"p.go  8 lines\n" +
-		"  4-5  func  F  3-5\n"
-	if code != 0 || got != want {
-		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
-	}
-}
-
-func TestResolveFilesNoSymbol(t *testing.T) {
-	root := resolveGoRoot(t)
-	_, got, code := ResolveFiles(root, "S1", "- `p.go:6`\n")
-	const want = "S1\n" +
-		"p.go  8 lines\n" +
-		"  6-6  no symbol\n"
-	if code != 0 || got != want {
-		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+func TestResolveFilesGoCitations(t *testing.T) {
+	for _, tc := range []struct{ name, body, want string }{
+		{"TestResolveFilesGoSymbol", "- `p.go:4-5`\n",
+			"S1\np.go  8 lines\n  4-5  func  F  3-5\n"},
+		{"TestResolveFilesNoSymbol", "- `p.go:6`\n",
+			"S1\np.go  8 lines\n  6-6  no symbol\n"},
+		{"TestResolveFilesDotSlash", "- `./p.go:4-5`\n",
+			"S1\np.go  8 lines\n  4-5  func  F  3-5\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, got, code := ResolveFiles(resolveGoRoot(t), "S1", tc.body)
+			if code != 0 || got != tc.want {
+				t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, tc.want)
+			}
+		})
 	}
 }
 
@@ -855,16 +851,25 @@ func TestResolveFilesOverlapsWhenRangeDrifted(t *testing.T) {
 			{Start: 4, End: 7, Note: "overlaps", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
 }
 
-func TestResolveFilesNamedSymbolWhenRangeDrifted(t *testing.T) {
-	checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:20-25` (`G`)\n",
-		"S1\np.go  8 lines\n  20-25  moved  func  G  7-8\n",
-		[]anchorDoc{{Start: 20, End: 25, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
-}
-
-func TestResolveFilesNamedSymbolBeatsOverlap(t *testing.T) {
-	checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:4-7` (`G`)\n",
-		"S1\np.go  8 lines\n  4-7  moved  func  G  7-8\n",
-		[]anchorDoc{{Start: 4, End: 7, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
+func TestResolveFilesNamedSymbolMoved(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, want string
+		anchors          []anchorDoc
+	}{
+		{"TestResolveFilesNamedSymbolWhenRangeDrifted", "- `p.go:20-25` (`G`)\n",
+			"S1\np.go  8 lines\n  20-25  moved  func  G  7-8\n",
+			[]anchorDoc{{Start: 20, End: 25, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}}},
+		{"TestResolveFilesNamedSymbolBeatsOverlap", "- `p.go:4-7` (`G`)\n",
+			"S1\np.go  8 lines\n  4-7  moved  func  G  7-8\n",
+			[]anchorDoc{{Start: 4, End: 7, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}}},
+		{"TestResolveFilesNamedSymbolFirstIdentifier", "- `p.go:20-25` (`bad-name`, `G`, `F`)\n",
+			"S1\np.go  8 lines\n  20-25  moved  func  G  7-8\n",
+			[]anchorDoc{{Start: 20, End: 25, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			checkResolvedFiles(t, resolveGoRoot(t), tc.body, tc.want, tc.anchors)
+		})
+	}
 }
 
 func TestResolveFilesNamedSymbolUnknownFallsBack(t *testing.T) {
@@ -1004,12 +1009,6 @@ func TestResolveFilesOverlapsCappedAtThree(t *testing.T) {
 		[]anchorDoc{{Start: 2, End: 12, Note: "overlaps", Kind: "func", Name: "A", SymbolStart: 3, SymbolEnd: 3},
 			{Start: 2, End: 12, Note: "overlaps", Kind: "func", Name: "B", SymbolStart: 5, SymbolEnd: 5},
 			{Start: 2, End: 12, Note: "overlaps", Kind: "func", Name: "C", SymbolStart: 7, SymbolEnd: 7}})
-}
-
-func TestResolveFilesNamedSymbolFirstIdentifier(t *testing.T) {
-	checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:20-25` (`bad-name`, `G`, `F`)\n",
-		"S1\np.go  8 lines\n  20-25  moved  func  G  7-8\n",
-		[]anchorDoc{{Start: 20, End: 25, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
 }
 
 func TestResolveFilesOverlapsInnermost(t *testing.T) {
@@ -1171,11 +1170,24 @@ func namedMDRoot(t *testing.T) string {
 	return root
 }
 
-func TestResolveFilesNamedHeadingMoved(t *testing.T) {
-	checkResolvedFiles(t, namedMDRoot(t), "- `named.md:5` (13. Keys at a glance, the table)",
-		"S1\nnamed.md  17 lines\n  5-5  h2  9. Run a wave  3-6\n  5-5  moved  h2  13. Keys at a glance  7-10\n",
-		[]anchorDoc{{Start: 5, End: 5, Kind: "h2", Name: "9. Run a wave", SymbolStart: 3, SymbolEnd: 6},
-			{Start: 5, End: 5, Note: "moved", Kind: "h2", Name: "13. Keys at a glance", SymbolStart: 7, SymbolEnd: 10}})
+func TestResolveFilesNamedMarkdownMoved(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, want string
+		anchors          []anchorDoc
+	}{
+		{"TestResolveFilesNamedHeadingMoved", "- `named.md:5` (13. Keys at a glance, the table)",
+			"S1\nnamed.md  17 lines\n  5-5  h2  9. Run a wave  3-6\n  5-5  moved  h2  13. Keys at a glance  7-10\n",
+			[]anchorDoc{{Start: 5, End: 5, Kind: "h2", Name: "9. Run a wave", SymbolStart: 3, SymbolEnd: 6},
+				{Start: 5, End: 5, Note: "moved", Kind: "h2", Name: "13. Keys at a glance", SymbolStart: 7, SymbolEnd: 10}}},
+		{"TestResolveFilesNamedParagraphMoved", "- `named.md:13-14` (after the S852 paragraph)",
+			"S1\nnamed.md  17 lines\n  13-14  h2  14. Commands at a glance  11-17\n  13-14  moved  paragraph  *Proposed (S852):* when x.  16-17\n",
+			[]anchorDoc{{Start: 13, End: 14, Kind: "h2", Name: "14. Commands at a glance", SymbolStart: 11, SymbolEnd: 17},
+				{Start: 13, End: 14, Note: "moved", Kind: "paragraph", Name: "*Proposed (S852):* when x.", SymbolStart: 16, SymbolEnd: 17}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			checkResolvedFiles(t, namedMDRoot(t), tc.body, tc.want, tc.anchors)
+		})
+	}
 }
 
 func TestResolveFilesNamedHeadingHolds(t *testing.T) {
@@ -1195,13 +1207,6 @@ func TestResolveFilesNamedHeadingHolds(t *testing.T) {
 func TestResolveFilesNamedHeadingPastTheEnd(t *testing.T) {
 	checkResolvedText(t, namedMDRoot(t), "- `named.md:40-42` (13. Keys at a glance)",
 		"S1\nnamed.md  17 lines\n  40-42  moved  h2  13. Keys at a glance  7-10\n")
-}
-
-func TestResolveFilesNamedParagraphMoved(t *testing.T) {
-	checkResolvedFiles(t, namedMDRoot(t), "- `named.md:13-14` (after the S852 paragraph)",
-		"S1\nnamed.md  17 lines\n  13-14  h2  14. Commands at a glance  11-17\n  13-14  moved  paragraph  *Proposed (S852):* when x.  16-17\n",
-		[]anchorDoc{{Start: 13, End: 14, Kind: "h2", Name: "14. Commands at a glance", SymbolStart: 11, SymbolEnd: 17},
-			{Start: 13, End: 14, Note: "moved", Kind: "paragraph", Name: "*Proposed (S852):* when x.", SymbolStart: 16, SymbolEnd: 17}})
 }
 
 func TestResolveFilesNamedParagraphHolds(t *testing.T) {
@@ -1391,17 +1396,6 @@ func TestResolveFilesDirectory(t *testing.T) {
 	}
 	_, got, code := ResolveFiles(root, "S1", "- `sub`\n")
 	const want = "S1\nsub  not a file\n"
-	if code != 0 || got != want {
-		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
-	}
-}
-
-func TestResolveFilesDotSlash(t *testing.T) {
-	root := resolveGoRoot(t)
-	_, got, code := ResolveFiles(root, "S1", "- `./p.go:4-5`\n")
-	const want = "S1\n" +
-		"p.go  8 lines\n" +
-		"  4-5  func  F  3-5\n"
 	if code != 0 || got != want {
 		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
 	}

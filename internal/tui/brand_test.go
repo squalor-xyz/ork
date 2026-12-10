@@ -108,16 +108,6 @@ func TestHelpStartsWithMark(t *testing.T) {
 		}
 	}
 }
-func TestHelpKeepsQuitVisible(t *testing.T) {
-	m := goldenModel(NewTheme(true), 100, 30)
-	m.showHelp = true
-	if !strings.Contains(stripANSI(m.screen()), "q quit") {
-		t.Fatal(m.screen())
-	}
-	if strings.Contains(m.screen(), "▄") {
-		t.Fatal("mark at 100x30")
-	}
-}
 
 func stripANSI(s string) string { return sgr.ReplaceAllString(s, "") }
 

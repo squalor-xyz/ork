@@ -15639,6 +15639,9 @@
 {"when": "2026-12-10T13:26:19Z", "item": "S1699", "action": "status", "from": "started", "to": "done", "note": "Added the adj 1116 test-keep rule to AGENTS.md Working Rules and the reviewer prompt (B) Test gaps bullet; go vet, go test ./... (7007 passed) and gofmt are clean.", "by": "Jon Robbins"}
 {"when": "2026-12-10T13:32:34Z", "item": "S1715", "action": "add", "from": "", "to": "open", "note": "the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it"}
 {"when": "2026-12-10T13:32:34Z", "item": "S1715", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:33:38Z", "item": "S1703", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T13:51:14Z", "item": "S1703", "action": "note", "from": "", "to": "", "note": "S1703 deleted TestHelpKeepsQuitVisible (covered by TestGolde", "by": "Jon Robbins"}
+{"when": "2026-12-10T13:51:15Z", "item": "S1703", "action": "status", "from": "started", "to": "done", "note": "S1703 deleted TestHelpKeepsQuitVisible (covered by TestGoldenVersionAndHelp help-100x30) and merged three test pairs into table tests with the old names as subtests; internal/tui coverage stays 94.8%, no production file changed.", "by": "Jon Robbins"}
 {"when": "2026-12-10T13:36:01Z", "item": "S1716", "action": "add", "from": "", "to": "open", "note": "CI flaky: daemon tests race with background handoff and answer-filing goroutines that outlive them"}
 {"when": "2026-12-10T13:36:01Z", "item": "S1716", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T13:36:01Z", "item": "S1716", "action": "edit", "from": "", "to": "", "note": "Why"}
@@ -15648,3 +15651,9 @@
 {"when": "2026-12-10T13:47:38Z", "item": "S1702", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:07:51Z", "item": "S1702", "action": "note", "from": "", "to": "", "note": "Merged 25 near-duplicate engine tests into 12 table tests (o", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:07:51Z", "item": "S1702", "action": "status", "from": "started", "to": "done", "note": "Merged 25 near-duplicate engine tests into 12 table tests (one subtest per old test name, no assertion changed, no production file touched); engine coverage 93.4% (baseline 93.3%), full suite, vet and gofmt green.", "by": "Jon Robbins"}
+{"when": "2026-12-10T13:54:40Z", "item": "S1706", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:04:36Z", "item": "S1706", "action": "note", "from": "", "to": "", "note": "Merged 14 near-duplicate tests into 6 table tests across cod", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:04:36Z", "item": "S1706", "action": "status", "from": "started", "to": "done", "note": "Merged 14 near-duplicate tests into 6 table tests across codemap, docscheck, registry and agent/claude; every old case is a subtest; coverage unchanged (76.8 / 92.9 / 93.0); no production file changed.", "by": "Jon Robbins"}
+{"when": "2026-12-10T13:37:30Z", "item": "S1716", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T13:55:03Z", "item": "S1716", "action": "note", "from": "", "to": "", "note": "the three flaky daemon tests now join the daemon's backgroun", "by": "Jon Robbins"}
+{"when": "2026-12-10T13:55:03Z", "item": "S1716", "action": "status", "from": "started", "to": "done", "note": "the three flaky daemon tests now join the daemon's background handoff save before they swap os.Stderr or the adj client; the target tests pass 20 times under -race with no DATA RACE, and the full suite and -race on internal/daemon are green.", "by": "Jon Robbins"}

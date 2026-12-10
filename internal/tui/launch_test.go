@@ -941,31 +941,27 @@ func TestLaunchStartsWithTheDefaults(t *testing.T) {
 	}
 }
 
-func TestPlanTextShowsTheArchitectRow(t *testing.T) {
-	for _, present := range []bool{false, true} {
-		h, l := launchHarness(t)
-		if present {
-			l.plan.Lineup["architect"] = []runrec.LineupEntry{{Vendor: "codex", Model: "sol", Effort: "high"}}
-			l.plan.Permissions["architect"] = engine.Permission{ReadOnly: true}
-		}
-		launchConfirmed(t, h)
-		if strings.Contains(h.view(), "architect: codex sol high") != present {
-			t.Fatalf("present=%v: %s", present, h.view())
-		}
-	}
-}
-
-func TestLaunchPlanShowsUIPassRow(t *testing.T) {
-	for _, present := range []bool{false, true} {
-		h, l := launchHarness(t)
-		if present {
-			l.plan.Lineup["ui"] = []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
-			l.plan.Permissions["ui"] = engine.Permission{ReadOnly: true}
-		}
-		launchConfirmed(t, h)
-		if strings.Contains(h.view(), "ui: claude opus medium") != present {
-			t.Fatalf("present=%v: %s", present, h.view())
-		}
+func TestLaunchPlanShowsOptionalRoleRows(t *testing.T) {
+	for _, tc := range []struct {
+		name, role, row string
+		entry           runrec.LineupEntry
+	}{
+		{"TestPlanTextShowsTheArchitectRow", "architect", "architect: codex sol high", runrec.LineupEntry{Vendor: "codex", Model: "sol", Effort: "high"}},
+		{"TestLaunchPlanShowsUIPassRow", "ui", "ui: claude opus medium", runrec.LineupEntry{Vendor: "claude", Model: "opus", Effort: "medium"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, present := range []bool{false, true} {
+				h, l := launchHarness(t)
+				if present {
+					l.plan.Lineup[tc.role] = []runrec.LineupEntry{tc.entry}
+					l.plan.Permissions[tc.role] = engine.Permission{ReadOnly: true}
+				}
+				launchConfirmed(t, h)
+				if strings.Contains(h.view(), tc.row) != present {
+					t.Fatalf("present=%v: %s", present, h.view())
+				}
+			}
+		})
 	}
 }
 

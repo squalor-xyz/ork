@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1716 items · — 410 · done 926 · retired 380
+1716 items · — 407 · done 929 · retired 380
 
 ## v1.4
 
@@ -695,10 +695,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 641 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new |  | - |  | discovered from S1684 | — |
 | 642 | [S1701](slices/S1701.md) | Tests: cut engine brief phrase tests the cloud-brief hash already pins, merge duplicate brief tests |  | - |  | discovered from S1699 | — |
 | 643 | [S1702](slices/S1702.md) | Tests: merge near-duplicate engine tests into tables (slicechecks, perm, round, contract, anchors) |  | - |  | discovered from S1699 | done |
-| 644 | [S1703](slices/S1703.md) | Tests: cut tui view-text tests a golden already pins, merge duplicate tui tests |  | - |  | discovered from S1699 | — |
+| 644 | [S1703](slices/S1703.md) | Tests: cut tui view-text tests a golden already pins, merge duplicate tui tests |  | - |  | discovered from S1699 | done |
 | 645 | [S1704](slices/S1704.md) | Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests |  | - |  | discovered from S1699 | done |
 | 646 | [S1705](slices/S1705.md) | Tests: cut daemon run-start refusal tests that re-check engine Check-entry rules |  | - |  | discovered from S1699 | — |
-| 647 | [S1706](slices/S1706.md) | Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude | S | - |  | discovered from S1699 | — |
+| 647 | [S1706](slices/S1706.md) | Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude | S | - |  | discovered from S1699 | done |
 | 648 | [S1707](slices/S1707.md) | Tests pass 2: daemon runs_test.go, table the run-plan family and cut repeats (target -1200 lines) | M | - |  | discovered from S1699 | — |
 | 649 | [S1708](slices/S1708.md) | Tests pass 2: engine brief_test.go, table per-role brief phrase tests (target -1000 lines) | M | - |  | discovered from S1699 | — |
 | 650 | [S1709](slices/S1709.md) | Tests pass 2: projects set is tested twice, in cli_test.go and daemon_test.go (target -1200 lines) | M | - |  | discovered from S1699 | — |
@@ -708,7 +708,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 654 | [S1713](slices/S1713.md) | Tests pass 2: relayreport dashboard_test.go, table page-section tests (target -450 lines) | S | - |  | discovered from S1699 | — |
 | 655 | [S1714](slices/S1714.md) | Tests: pin each roles prompt with a golden and cut the 64 prompt phrase tests | M | - |  | discovered from S1699 | — |
 | 656 | [S1715](slices/S1715.md) | the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it |  | - |  | discovered from S1687 | — |
-| 657 | [S1716](slices/S1716.md) | CI flaky: daemon tests race with background handoff and answer-filing goroutines that outlive them |  | 2 |  | discovered from S1696 | — |
+| 657 | [S1716](slices/S1716.md) | CI flaky: daemon tests race with background handoff and answer-filing goroutines that outlive them |  | 2 |  | discovered from S1696 | done |
 
 ---
 

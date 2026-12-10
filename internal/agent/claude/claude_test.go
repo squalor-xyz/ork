@@ -316,17 +316,22 @@ func denialWithInput(t *testing.T, tool string, input map[string]any) Denial {
 	return Denial{ToolName: tool, ToolInput: raw}
 }
 
-func TestDenialDetailOfABashCallIsItsCommand(t *testing.T) {
-	d := denialWithInput(t, "Bash", map[string]any{"command": "git push origin main", "description": "push"})
-	if got := d.Detail(); got != "git push origin main" {
-		t.Errorf("detail %q, want the command", got)
-	}
-}
-
-func TestDenialDetailOfAWriteIsItsPathNeverItsContent(t *testing.T) {
-	d := denialWithInput(t, "Write", map[string]any{"file_path": "/work/notes.txt", "content": "TOKEN=secret\n"})
-	if got := d.Detail(); got != "/work/notes.txt" {
-		t.Errorf("detail %q, want the file path only", got)
+func TestDenialDetailOfACall(t *testing.T) {
+	for _, tc := range []struct {
+		name, tool, want, msg string
+		input                 map[string]any
+	}{
+		{"TestDenialDetailOfABashCallIsItsCommand", "Bash", "git push origin main", "the command",
+			map[string]any{"command": "git push origin main", "description": "push"}},
+		{"TestDenialDetailOfAWriteIsItsPathNeverItsContent", "Write", "/work/notes.txt", "the file path only",
+			map[string]any{"file_path": "/work/notes.txt", "content": "TOKEN=secret\n"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d := denialWithInput(t, tc.tool, tc.input)
+			if got := d.Detail(); got != tc.want {
+				t.Errorf("detail %q, want %s", got, tc.msg)
+			}
+		})
 	}
 }
 
