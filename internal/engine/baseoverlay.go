@@ -39,6 +39,11 @@ const baseOverlaySlowRunFormat = " The full package run took %ds; add -run NAME 
 
 const baseOverlayPassNote = "Passes in full with this file reverted: no test in the package fails for this change, so no test in this package covers it."
 
+// baseOverlayMaxCount caps the -count of the automatic pass run, which takes
+// the -count the slice's Check runs the package with (S1693).
+const baseOverlayMaxCount = 20
+const baseOverlayPassCountFormat = "Passes in full with this file reverted (run %d times, as the Check runs it):"
+
 // baseOverlayGuardMarker is the doc-comment line (`// ork:passes-on-base`) with
 // which a test says it passes on the base by design, as a guard against
 // over-skipping or as a test that asserts that something does not happen
@@ -257,7 +262,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	// the note is put in once the importer lines are known (S659).
 	type builtOverlay struct {
 		file, overlay, head, tail string
-		index                     int
+		index, count              int
 		passed, diskRead          bool
 		took                      time.Duration
 	}
@@ -358,10 +363,11 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		head := line + ": `" + command + "`"
 		passed := false
 		var took time.Duration
+		count := checkTestCount(checkBody, packageArg(p))
 		if len(revertedTests) > 0 {
 			head += ". Tests this slice added in `" + strings.Join(revertedTests, "`, `") + "` do not run."
 		} else {
-			passed, took = e.overlayPackagePasses(ctx, rec, overlayFile, packageArg(p))
+			passed, took = e.overlayPackagePasses(ctx, rec, overlayFile, packageArg(p), count)
 		}
 		var entry string
 		diskRead := false
@@ -433,7 +439,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				entry += fmt.Sprintf("\n  - Product file only, with this slice's tests kept (a test that needs a new symbol fails to build, which shows it is red): `go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(productOverlay), ShellWord(packageArg(p)))
 			}
 		}
-		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), passed: passed, diskRead: diskRead, took: took})
+		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), count: count, passed: passed, diskRead: diskRead, took: took})
 		entries = append(entries, head+entry)
 		commands++
 	}
@@ -487,6 +493,10 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			note = ". " + baseOverlayDiskReadEntryNote
 			if !entry.diskRead {
 				note = ". " + baseOverlayPassNote
+				if entry.count > 1 {
+					_, rest, _ := strings.Cut(baseOverlayPassNote, ":")
+					note = ". " + fmt.Sprintf(baseOverlayPassCountFormat, entry.count) + rest
+				}
 				if listedImporters[entry.file] > 0 {
 					note += " " + baseOverlayImporterPointer
 				}
@@ -1148,10 +1158,10 @@ func (e *Engine) baseOverlayImporters(ctx context.Context, rec runrec.Record) (m
 // overlayPackagePasses annotates only completed, successful test runs. Any
 // failure, including an unavailable tool or deadline, leaves the entry plain.
 // It also returns how long the run took (S1684).
-func (e *Engine) overlayPackagePasses(ctx context.Context, rec runrec.Record, overlayFile, pkg string) (bool, time.Duration) {
+func (e *Engine) overlayPackagePasses(ctx context.Context, rec runrec.Record, overlayFile, pkg string, count int) (bool, time.Duration) {
 	start := e.d.now()
 	_, err := clirun.Run(ctx, clirun.Call{
-		Bin: e.d.goBin(), Args: []string{"-C", rec.Worktree, "test", "-overlay", overlayFile, "-count=1", pkg},
+		Bin: e.d.goBin(), Args: []string{"-C", rec.Worktree, "test", "-overlay", overlayFile, "-count=" + strconv.Itoa(count), pkg},
 		Timeout: baseOverlayTestTimeout,
 	})
 	return err == nil, e.d.now().Sub(start)
@@ -1327,6 +1337,43 @@ func notInBase(err error) bool {
 	}
 	stderr := string(exit.Result.Stderr)
 	return strings.Contains(stderr, "does not exist in") || strings.Contains(stderr, "exists on disk, but not in")
+}
+
+// checkTestCount is the largest -count above 1 that a `go test` command of the
+// Check body (with or without -C DIR) runs pkg with, which a command naming
+// ./... does for every package. It returns 1 when there is none, and at most
+// baseOverlayMaxCount (S1693).
+func checkTestCount(checkBody, pkg string) int {
+	count := 1
+	for _, c := range checkBodyCommands(checkBody) {
+		words := strings.Fields(c.command)
+		if len(words) < 2 || words[0] != "go" {
+			continue
+		}
+		rest := words[1:]
+		if rest[0] == "-C" && len(rest) >= 2 {
+			rest = rest[2:]
+		}
+		if len(rest) == 0 || rest[0] != "test" {
+			continue
+		}
+		named := false
+		n := 1
+		for _, w := range rest[1:] {
+			if w == pkg || w == "./..." {
+				named = true
+			}
+			if v, ok := strings.CutPrefix(w, "-count="); ok {
+				if parsed, err := strconv.Atoi(v); err == nil && parsed > n {
+					n = parsed
+				}
+			}
+		}
+		if named {
+			count = max(count, n)
+		}
+	}
+	return min(count, baseOverlayMaxCount)
 }
 
 // packageArg is the go package argument for the directory of file p.

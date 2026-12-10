@@ -903,6 +903,58 @@ func TestBaseOverlayMarksPackagePassWithFileReverted(t *testing.T) {
 	}
 }
 
+// TestCheckTestCount: the -count a slice's Check runs a package with, for the
+// automatic base-overlay pass run (S1693, Implement 1).
+func TestCheckTestCount(t *testing.T) {
+	for _, tc := range []struct {
+		name, check, pkg string
+		want             int
+	}{
+		{"no go test line", "- `go vet ./...` exits 0.", "./internal/cli", 1},
+		{"empty body", "", "./internal/cli", 1},
+		{"named package", "- `go test -count=20 -run TestX ./internal/cli` exits 0.", "./internal/cli", 20},
+		{"other package", "- `go test -count=20 -run TestX ./internal/cli` exits 0.", "./internal/engine", 1},
+		{"all packages", "- `go test -count=5 ./...` exits 0.", "./internal/engine", 5},
+		{"largest of two", "- `go test -count=3 ./internal/x` exits 0.\n- `go test -count=7 ./internal/x` exits 0.", "./internal/x", 7},
+		{"with -C", "- `go -C /w test -count=4 ./internal/x` exits 0.", "./internal/x", 4},
+		{"capped", "- `go test -count=500 ./internal/x` exits 0.", "./internal/x", 20},
+		{"zero", "- `go test -count=0 ./internal/x` exits 0.", "./internal/x", 1},
+		{"not a number", "- `go test -count=x ./internal/x` exits 0.", "./internal/x", 1},
+		{"one", "- `go test -count=1 ./internal/x` exits 0.", "./internal/x", 1},
+		{"not go test", "- `go vet -count=9 ./internal/x` exits 0.", "./internal/x", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := checkTestCount(tc.check, tc.pkg); got != tc.want {
+				t.Errorf("checkTestCount(%q, %q) = %d, want %d", tc.check, tc.pkg, got, tc.want)
+			}
+		})
+	}
+}
+
+// TestBaseOverlayPassRunUsesTheCheckCount: the automatic pass run carries the
+// -count the Check runs the package with, and the pass note names it (S1693,
+// Implement 2-4).
+func TestBaseOverlayPassRunUsesTheCheckCount(t *testing.T) {
+	const check = "- `go test -count=20 -run TestA ./internal/x` exits 0."
+	h := overlayPassHarness(t, "internal/x/a.go\x00", false, clitest.Reply{}, clitest.Reply{})
+	e := &Engine{d: h.deps, proj: h.proj}
+	tmp := t.TempDir()
+	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, check)
+	if section == nil {
+		t.Fatal("no Base overlays section")
+	}
+	want := "- `internal/x/a.go`: `" + baseOverlayCommand(h.W, tmp, 1, "internal/x") + "`. " +
+		"Passes in full with this file reverted (run 20 times, as the Check runs it): " + strings.TrimPrefix(overlayPassWant, "Passes in full with this file reverted: ")
+	if got := baseOverlayEntries(section.Body); !reflect.DeepEqual(got, []string{want}) {
+		t.Errorf("entries = %q, want %q", got, []string{want})
+	}
+	tests := baseOverlayReviewerCalls(h, "-C", h.W, "test")
+	wantTests := [][]string{{"-C", h.W, "test", "-overlay", filepath.Join(tmp, "overlay-1.json"), "-count=20", "./internal/x"}}
+	if !reflect.DeepEqual(tests, wantTests) {
+		t.Errorf("test calls = %v, want %v", tests, wantTests)
+	}
+}
+
 // TestBaseOverlayFlagsASlowPackageRun: an entry whose automatic package run took
 // a minute or more says so and points to -run NAME (S1684, Implement 1-3).
 func TestBaseOverlayFlagsASlowPackageRun(t *testing.T) {
