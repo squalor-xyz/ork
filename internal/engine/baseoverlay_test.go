@@ -361,6 +361,7 @@ func TestBaseOverlayTestFileRevertForAGuardInAnotherFile(t *testing.T) {
 }
 
 func TestBaseOverlayTestFileRevertNeedsAnAddedTestElsewhere(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct{ name, other, base, aBase, changed string }{
 		{"qualifying", testFileGuard943, overlayBaseAbsent, testFileBase943, "internal/x/a_test.go\x00internal/x/guard_test.go\x00"},
 		{"unchanged tests", testFileGuard943, testFileGuard943, testFileBase943, "internal/x/a_test.go\x00internal/x/guard_test.go\x00"},
@@ -3165,6 +3166,7 @@ func overlayDiskReadHead(h *harness, req Request, file string, n int) string {
 }
 
 func TestBaseOverlayMarksATestThatReadsItsSourceWithOsReadFile(t *testing.T) {
+	t.Parallel()
 	t.Run("marked", func(t *testing.T) {
 		source := "package x\n" +
 			"func TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n" +
@@ -3452,6 +3454,7 @@ func fastFakeTimedOutSection(t *testing.T) (*BriefSection, context.Context) {
 // than the cap is run.
 // ork:passes-on-base
 func TestBaseOverlayNoFastFakeLine(t *testing.T) {
+	t.Parallel()
 	fast := clitest.Reply{Stdout: "--- PASS: TestFake (0.00s)\n"}
 	cases := []struct {
 		name, source string

@@ -84,6 +84,7 @@ func TestTestsThatFailTwiceAndPassAloneDoNotSpendAFixRound(t *testing.T) {
 const packageCall = "go test -count=1 github.com/x/y/broken"
 
 func TestTouchedPackagePassesAloneAndAsAPackageSoTheRoundGoesOnFlagged(t *testing.T) {
+	t.Parallel()
 	for name, changed := range map[string]string{
 		"a file of the package":      "internal/broken/x.go",
 		"a file of an imported dir":  "internal/dep/x.go",

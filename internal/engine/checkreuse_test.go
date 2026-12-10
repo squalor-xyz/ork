@@ -33,8 +33,6 @@ type reuseRun struct {
 func newReuseRun(t *testing.T, command, body string, s reuseSetup) reuseRun {
 	t.Helper()
 	h := sliceChecksHarness(t, body)
-	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "gitconfig"))
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	r := reuseRun{h: h, trace: filepath.Join(t.TempDir(), "trace")}
 	tools := map[string]string{"go": "", "gofmt": ""}
 	for name, tail := range s.tools {

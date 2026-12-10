@@ -214,14 +214,6 @@ func launchTrackingHarness(t *testing.T, subfolder bool, extra ...func(*harnessO
 	h := newHarness(t, append([]func(*harnessOpts){func(o *harnessOpts) {
 		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: `[]`})
 	}}, extra...)...)
-	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "gitconfig"))
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
-	for _, key := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
-		t.Setenv(key, "Test")
-	}
-	for _, key := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
-		t.Setenv(key, "test@example.invalid")
-	}
 	gitRun(t, h.P, "init", "-q", "-b", "main")
 	if subfolder {
 		h.proj.Path = filepath.Join(h.P, "project")
@@ -691,7 +683,7 @@ func TestRedChecksSendTheImplementerBackWithoutSpendingAReview(t *testing.T) {
 func roundCheckHarness(t *testing.T) *harness {
 	t.Helper()
 	toolsOnPath(t, "full", "fast")
-	return newHarness(t, func(o *harnessOpts) {
+	return newHarness(t, serialHarness, func(o *harnessOpts) {
 		o.project = func(p *registry.Project) { p.CheckCommand, p.RoundCheckCommand = "full", "fast" }
 	})
 }
@@ -701,6 +693,7 @@ func roundCheckHarness(t *testing.T) *harness {
 // check function runs in its place, so the tools never run.
 func toolsOnPath(t *testing.T, names ...string) {
 	t.Helper()
+	serial(t)
 	dir := t.TempDir()
 	for _, name := range names {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"), 0o755); err != nil {
@@ -1318,7 +1311,7 @@ func TestDeferredSectionSkipsSliceRows(t *testing.T) {
 // The slice has a Check row, so the gate brief is built after a slice row is
 // the last check record (S1573).
 func TestReviewerAndGateBriefsNameTheDeferredProblems(t *testing.T) {
-	h := newHarness(t, func(o *harnessOpts) {
+	h := newHarness(t, serialHarness, func(o *harnessOpts) {
 		o.routes = []clitest.Route{{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: checksSpec("- `go test ./pkg`")}}
 		o.routesFor = func(P, w string) []clitest.Route {
 			return []clitest.Route{branchIs(w, true), {Tool: "slicer", Args: []string{"check", "--json", "--root", w},

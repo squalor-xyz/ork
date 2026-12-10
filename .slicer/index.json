@@ -77409,10 +77409,25 @@
       "id": "S1718",
       "title": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out",
       "short_title": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3ca3d953-ea10-4783-b560-01dc4da4fab2",
+          "kind": "",
+          "text": "**2026-12-10** — internal/engine tests run in 111.9 s and 131.2 s under -race (baseline 279 s); -race -count=3, go vet, gofmt and go test ./... pass, with no product code changed.",
+          "created_at": "2026-12-10T15:29:54Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -77430,7 +77445,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

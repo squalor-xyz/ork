@@ -30,7 +30,7 @@ func recordDepsKeyed(t *testing.T, status, key, checkOut string) (Deps, *clitest
 	if checkOut != "" {
 		routes = append(routes, clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: checkOut})
 	}
-	f := clitest.Install(t, routes...)
+	f := clitest.InstallParallel(t, routes...)
 	return Deps{Adj: adjcli.Client{Bin: f.Bin("adj")}, Now: func() time.Time { return time.Date(2026, 10, 30, 0, 0, 0, 0, time.UTC) }}, f
 }
 
@@ -130,7 +130,7 @@ func TestAskRecordChecksTheKeyBeforeAsking(t *testing.T) {
 			if state != "not found" && state != "no key" {
 				out = fmt.Sprintf(`{%q:[{"id":9,"key":"a.b"}]}`, state)
 			}
-			f := clitest.Install(t, clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: out}, clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"})
+			f := clitest.InstallParallel(t, clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: out}, clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"})
 			c := AskRecordConfig{Project: registry.Project{Path: t.TempDir()}, Spec: adjcli.AskSpec{Title: "Title", Key: "a.b"}}
 			if state == "no key" {
 				c.Spec.Key = ""

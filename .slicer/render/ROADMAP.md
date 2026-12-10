@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1719 items · — 406 · done 932 · retired 381
+1719 items · — 405 · done 933 · retired 381
 
 ## v1.4
 
@@ -710,7 +710,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 656 | [S1715](slices/S1715.md) | the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it |  | - |  | discovered from S1687 | — |
 | 657 | [S1716](slices/S1716.md) | CI flaky: daemon tests race with background handoff and answer-filing goroutines that outlive them |  | 2 |  | discovered from S1696 | done |
 | 658 | [S1717](slices/S1717.md) | macOS: TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt fails; a reverted file that does not build is offered test commands |  | 2 |  |  | — |
-| 659 | [S1718](slices/S1718.md) | macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out |  | 2 |  |  | — |
+| 659 | [S1718](slices/S1718.md) | macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out |  | 2 |  |  | done |
 | 660 | [S1719](slices/S1719.md) | CI: a nightly macOS test job (adj 1120) |  | 1 |  |  | — |
 
 ---

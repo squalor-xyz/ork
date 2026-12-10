@@ -102,6 +102,25 @@ func (f *Fake) CallsTo(tool string) []Call {
 // The test must not run in parallel, because it sets environment variables.
 func Install(t *testing.T, routes ...Route) *Fake {
 	t.Helper()
+	fake := InstallParallel(t, routes...)
+	t.Setenv(envRoutes, filepath.Join(fake.Dir, "routes.json"))
+	t.Setenv(envLog, fake.logPath)
+	// A fake started from a test binary built with -race (the fallback of
+	// fakeBinary) would sleep one second at exit, which is 30 seconds for a
+	// test that makes 30 calls.
+	if os.Getenv("GORACE") == "" {
+		t.Setenv("GORACE", "atexit_sleep_ms=0")
+	}
+	return fake
+}
+
+// InstallParallel creates the fakes for the test without setting an
+// environment variable, so the test may run in parallel. A fake finds its
+// routes beside itself, which works only when no Install is active and the
+// test starts it by its absolute path (Fake.Bin), not through PATH. The test binary's own
+// environment should hold GORACE=atexit_sleep_ms=0 (see Install).
+func InstallParallel(t *testing.T, routes ...Route) *Fake {
+	t.Helper()
 	exe, err := fakeBinary()
 	if err != nil {
 		t.Fatal(err)
@@ -120,23 +139,22 @@ func Install(t *testing.T, routes ...Route) *Fake {
 	if err := os.WriteFile(routesPath, data, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	logPath := filepath.Join(dir, "calls.log")
-	t.Setenv(envRoutes, routesPath)
-	t.Setenv(envLog, logPath)
-	// A fake started from a test binary built with -race (the fallback of
-	// fakeBinary) would sleep one second at exit, which is 30 seconds for a
-	// test that makes 30 calls.
-	if os.Getenv("GORACE") == "" {
-		t.Setenv("GORACE", "atexit_sleep_ms=0")
-	}
-	return &Fake{Dir: dir, logPath: logPath}
+	return &Fake{Dir: dir, logPath: filepath.Join(dir, "calls.log")}
 }
 
 // Main must be the first call in TestMain. When the process was started as a
 // fake CLI it serves the call and exits; otherwise it returns.
 func Main() {
-	routesPath := os.Getenv(envRoutes)
+	routesPath, logPath := os.Getenv(envRoutes), os.Getenv(envLog)
 	tool := filepath.Base(os.Args[0])
+	if routesPath == "" && filepath.IsAbs(os.Args[0]) {
+		// No Install is active and the fake was started by its absolute path:
+		// it serves the routes beside it, as InstallParallel set them (S1718).
+		dir := filepath.Dir(os.Args[0])
+		if _, err := os.Stat(filepath.Join(dir, "routes.json")); err == nil {
+			routesPath, logPath = filepath.Join(dir, "routes.json"), filepath.Join(dir, "calls.log")
+		}
+	}
 	if routesPath == "" || (tool != "slicer" && tool != "adj" && tool != "git" && tool != "go") {
 		recordBuild()
 		return
@@ -146,7 +164,7 @@ func Main() {
 	// time logs itself and takes its Seq reply, so a reply is the call's place in
 	// the log and no two calls get the same one.
 	release = lock(filepath.Join(filepath.Dir(routesPath), "lock"))
-	if logPath := os.Getenv(envLog); logPath != "" {
+	if logPath != "" {
 		line, _ := json.Marshal(Call{Tool: tool, Args: args})
 		if f, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
 			f.Write(append(line, '\n'))

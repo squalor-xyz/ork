@@ -38,15 +38,8 @@ type pullEnv struct {
 
 func newPullEnv(t *testing.T) *pullEnv {
 	t.Helper()
+	parallel(t)
 	root := t.TempDir()
-	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(root, "gitconfig"))
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
-	for _, k := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
-		t.Setenv(k, "Test")
-	}
-	for _, k := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
-		t.Setenv(k, "test@example.invalid")
-	}
 	p := &pullEnv{t: t, root: root, origin: filepath.Join(root, "origin.git"), A: filepath.Join(root, "a"), B: filepath.Join(root, "b"),
 		now: time.Date(2026, 12, 9, 12, 0, 0, 0, time.UTC)}
 	if err := os.MkdirAll(p.A, 0o755); err != nil {

@@ -33,6 +33,26 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+	// The git identity of every test is set once for the process, so a test
+	// can run in parallel: t.Setenv is not allowed there (S1718).
+	gitConfig := filepath.Join(dir, "gitconfig")
+	if err := os.WriteFile(gitConfig, nil, 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	for k, v := range map[string]string{
+		"GIT_CONFIG_GLOBAL": gitConfig, "GIT_CONFIG_NOSYSTEM": "1",
+		"GIT_AUTHOR_NAME": "Test", "GIT_COMMITTER_NAME": "Test",
+		"GIT_AUTHOR_EMAIL": "test@example.invalid", "GIT_COMMITTER_EMAIL": "test@example.invalid",
+		// A fake that runs as a race-built test binary would sleep one second
+		// at exit (see clitest.Install).
+		"GORACE": "atexit_sleep_ms=0",
+	} {
+		if k == "GORACE" && os.Getenv(k) != "" {
+			continue
+		}
+		os.Setenv(k, v)
+	}
 	for name, body := range map[string]string{"slicer": fakeSlicerScript, "gitw": fakeGitScript, "newslice": newSliceFakeScript} {
 		sharedFakes[name] = filepath.Join(dir, name)
 		if err := os.WriteFile(sharedFakes[name], []byte(body), 0o755); err != nil {
@@ -43,6 +63,39 @@ func TestMain(m *testing.M) {
 	code := clitest.Run(m)
 	os.RemoveAll(dir)
 	os.Exit(code)
+}
+
+// decidedTests holds the tests that parallel or serial has already decided.
+var decidedTests sync.Map
+
+// decide records that t is decided and reports whether it was not before.
+func decide(t *testing.T) bool {
+	if _, done := decidedTests.LoadOrStore(t, true); done {
+		return false
+	}
+	t.Cleanup(func() { decidedTests.Delete(t) })
+	return true
+}
+
+// parallel lets a top-level test run alongside the others. A helper that
+// builds the test's fixtures calls it first, so a test that uses the helper
+// runs in parallel without a line of its own, and a test that calls two such
+// helpers pauses once. A subtest does not pause: its parent runs the subtests
+// one after another. A test that needs t.Setenv or t.Chdir calls serial first,
+// so a helper that calls parallel leaves it alone (S1718).
+func parallel(t *testing.T) {
+	t.Helper()
+	if strings.Contains(t.Name(), "/") || !decide(t) {
+		return
+	}
+	t.Parallel()
+}
+
+// serial keeps the test out of parallel, for a test that calls t.Setenv or
+// t.Chdir (they panic in a parallel test).
+func serial(t *testing.T) {
+	t.Helper()
+	decide(t)
 }
 
 const (
@@ -195,7 +248,12 @@ type harnessOpts struct {
 	exclude   *string       // contents of .git/info/exclude; nil means the file does not exist
 	contract  int           // relay contract version the fake slicer prints: 12 (default) or 13
 	clockStep time.Duration // how far Deps.Now moves on each call; zero means one second
+	serial    bool          // the test sets the environment: the harness neither runs it in parallel nor leaves the fakes' routes out of it
 }
+
+// serialHarness is the option of a test that calls t.Setenv or t.Chdir after
+// newHarness, or runs a fake by name through PATH (S1718).
+func serialHarness(o *harnessOpts) { o.serial = true }
 
 // diffRoute includes the run's own tracking paths before changed (adj 600, adj 602).
 // Use diffRouteExact for a diff that must list no tracking paths.
@@ -297,6 +355,11 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 	for _, f := range opts {
 		f(&o)
 	}
+	if o.serial {
+		serial(t)
+	} else {
+		parallel(t)
+	}
 	root := t.TempDir()
 	P := filepath.Join(root, "ork")
 	if err := os.MkdirAll(filepath.Join(P, ".git", "info"), 0o755); err != nil {
@@ -392,7 +455,11 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 		g("-C", P, "worktree", "remove", W),
 		g("-C", P, "branch", "-d", branch),
 	)
-	fake := clitest.Install(t, routes...)
+	install := clitest.InstallParallel
+	if o.serial {
+		install = clitest.Install
+	}
+	fake := install(t, routes...)
 	h := &harness{t: t, fake: fake, proj: proj, P: P, W: W,
 		store:  &runrec.Store{Dir: filepath.Join(root, "state", "runs"), Now: (&fakeClock{t: time.Date(2026, 10, 19, 16, 0, 0, 0, time.UTC)}).Now},
 		runner: &fakeRunner{}, checks: &fakeChecks{}, proc: &fakeProc{alive: map[int]bool{}}, sleep: &fakeSleep{}}

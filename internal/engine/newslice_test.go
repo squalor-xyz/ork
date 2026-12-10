@@ -17,8 +17,9 @@ import (
 
 // newSliceFakeScript captures the outline while promote can still read it.
 // It is written once per test binary (see sharedFakes) and finds its files
-// from $CAPTURE, so every test can share it.
+// beside the link it was started by, so every test can share it.
 const newSliceFakeScript = `#!/bin/sh
+CAPTURE="${0%/*}/capture"
 printf '%s\n' "$*" >> "$CAPTURE.calls"
 case "$1" in
 add) printf '%s' '{"id":"S184"}' ;;
@@ -27,7 +28,8 @@ promote) cp -p "$4" "$CAPTURE"; printf '%s' "$4" > "$CAPTURE.path"; printf '%s' 
 esac
 `
 
-// newSliceCapture links that fake into a temp directory and sets CAPTURE.
+// newSliceCapture links that fake into a temp directory and returns the path
+// of the file it captures to.
 func newSliceCapture(t *testing.T) (Deps, NewSliceConfig, string) {
 	t.Helper()
 	dir := t.TempDir()
@@ -36,7 +38,6 @@ func newSliceCapture(t *testing.T) (Deps, NewSliceConfig, string) {
 		t.Fatal(err)
 	}
 	capture := filepath.Join(dir, "capture")
-	t.Setenv("CAPTURE", capture)
 	return Deps{Slicer: slicercli.Client{Bin: bin}, Now: func() time.Time { return time.Date(2026, 10, 30, 0, 0, 0, 0, time.UTC) }}, NewSliceConfig{Project: registry.Project{Path: dir}, Title: "Title", Why: "Owner text", TempDir: dir}, capture
 }
 func TestFileNewSliceAddsThenPromotesAWhySection(t *testing.T) {

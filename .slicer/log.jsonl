@@ -15690,3 +15690,6 @@
 {"when": "2026-12-10T14:27:38Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T14:38:58Z", "item": "S1713", "action": "retire", "from": "open", "to": "retired", "note": "Audit found nothing in scope to cut under adj 1116 (the table merge grew the file; reverted per tests.dashboard-table-merge). Closed by hand because a no-change round cannot pass the empty-round check (S1694)."}
 {"when": "2026-12-10T14:38:59Z", "item": "S1694", "action": "note", "from": "", "to": "", "note": "Second case 2026-12-10: S1713 (test cleanup) found nothing t", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:39:22Z", "item": "S1718", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:29:54Z", "item": "S1718", "action": "note", "from": "", "to": "", "note": "internal/engine tests run in 111.9 s and 131.2 s under -race", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:29:55Z", "item": "S1718", "action": "status", "from": "started", "to": "done", "note": "internal/engine tests run in 111.9 s and 131.2 s under -race (baseline 279 s); -race -count=3, go vet, gofmt and go test ./... pass, with no product code changed.", "by": "Jon Robbins"}

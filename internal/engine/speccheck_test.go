@@ -450,6 +450,7 @@ func TestSpecCheckAtTheRepoRootIsUnchanged(t *testing.T) {
 }
 
 func TestProjectPrefix(t *testing.T) {
+	serial(t) // a subtest sets GIT_CEILING_DIRECTORIES
 	h := specRepoHarness(t, "b")
 	for _, tc := range []struct{ dir, want string }{
 		{h.P, ""},

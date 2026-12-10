@@ -163,7 +163,7 @@ func TestLaunchTrackingListedSlices(t *testing.T) {
 			}
 			writeFile(t, filepath.Join(h.P, ".slicer/slices/S903.json"), "owner\n")
 			wantDirty = append(wantDirty, "?? .slicer/slices/S903.json")
-			fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", h.P}, Stdout: `[{"id":"S900","has_slice":true},{"id":"S901","has_slice":true},{"id":"S903","has_slice":false}]`})
+			fake := clitest.InstallParallel(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", h.P}, Stdout: `[{"id":"S900","has_slice":true},{"id":"S901","has_slice":true},{"id":"S903","has_slice":false}]`})
 			e := &Engine{proj: h.proj, d: h.deps}
 			e.d.Slicer = slicercli.Client{Bin: fake.Bin("slicer")}
 			reason := e.commitLaunchTracking(context.Background(), "S900")
@@ -218,7 +218,7 @@ func TestLaunchTrackingCommitsRetireMoves(t *testing.T) {
 	writeFile(t, filepath.Join(h.P, ".slicer/index.json"), `[{"id":"S502","status":"retired"}]`+"\n")
 	writeFile(t, filepath.Join(h.P, ".slicer/slices/S700.json"), "owner\n")
 	writeFile(t, filepath.Join(h.P, ".slicer/render/slices/S700.md"), "owner\n")
-	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", h.P}, Stdout: `[]`})
+	fake := clitest.InstallParallel(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", h.P}, Stdout: `[]`})
 	e := &Engine{proj: h.proj, d: h.deps}
 	e.d.Slicer = slicercli.Client{Bin: fake.Bin("slicer")}
 	if reason := e.commitLaunchTracking(context.Background(), "S900"); reason != "" {
@@ -248,7 +248,7 @@ func TestLaunchTrackingLeavesInPlaceDoneEdit(t *testing.T) {
 	writeFile(t, filepath.Join(h.P, ".slicer/slices/done/S100.json"), "{\"note\":1}\n")
 	writeFile(t, filepath.Join(h.P, ".slicer/render/slices/S100.md"), "# S100 note\n")
 	writeFile(t, filepath.Join(h.P, ".slicer/index.json"), `[{"id":"S100"}]`+"\n")
-	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", h.P}, Stdout: `[]`})
+	fake := clitest.InstallParallel(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", h.P}, Stdout: `[]`})
 	e := &Engine{proj: h.proj, d: h.deps}
 	e.d.Slicer = slicercli.Client{Bin: fake.Bin("slicer")}
 	if reason := e.commitLaunchTracking(context.Background(), "S900"); reason != "" {
@@ -299,7 +299,7 @@ func landingTrackingIndex(t *testing.T) *landEnv {
 	writeFile(t, filepath.Join(env.P, ".slicer/index.json"), `[{"id":"S900","has_slice":true}]`+"\n")
 	writeFile(t, filepath.Join(env.P, ".slicer/slices/S900.json"), "{}\n")
 	writeFile(t, filepath.Join(env.P, ".slicer/render/slices/S900.md"), "# S900\n")
-	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", env.P}, Stdout: `[{"id":"S900","has_slice":true}]`})
+	fake := clitest.InstallParallel(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", env.P}, Stdout: `[{"id":"S900","has_slice":true}]`})
 	env.e.d.Slicer = slicercli.Client{Bin: fake.Bin("slicer")}
 	return env
 }
@@ -620,7 +620,7 @@ func TestLandCommitsTheItemsOwnAndSharedTrackingFiles(t *testing.T) {
 	}
 	gitRun(t, env.W, "add", ".slicer")
 	gitRun(t, env.W, "commit", "-qm", "slice tracking")
-	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", env.P}, Stdout: `[]`})
+	fake := clitest.InstallParallel(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", env.P}, Stdout: `[]`})
 	env.e.d.Slicer = slicercli.Client{Bin: fake.Bin("slicer")}
 	committed, reason := env.e.checkMain(context.Background(), env.P, "main", item, "S5", true)
 	got := gitRun(t, env.P, "show", "--format=", "--name-only", "HEAD")

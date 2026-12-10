@@ -25,6 +25,7 @@ func citedSlice(t *testing.T, beside *string, words ...string) func(*harnessOpts
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
 	return func(o *harnessOpts) {
+		o.serial = true
 		o.routesFor = func(P, W string) []clitest.Route {
 			*beside = filepath.Dir(P)
 			for _, name := range []string{"sib/ids.py", "sib/more.py", "docs/x.md"} {

@@ -14,8 +14,7 @@ import (
 
 func TestMergeDrivers(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(dir, "global"))
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Parallel()
 	gitRun(t, dir, "init", "-q")
 	check := func(want []string) {
 		t.Helper()
@@ -36,8 +35,6 @@ func TestMergeDrivers(t *testing.T) {
 // lines slicer setup-git prints, in the project directory (S1647).
 func TestConfigureMergeDriversRunsSetupGitLines(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(dir, "global"))
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	gitRun(t, dir, "init", "-q")
 	writeFile(t, filepath.Join(dir, ".slicer", ".gitattributes"), "index.json merge=slicer-index\n")
 	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"setup-git", "--root", dir}, Stdout: "git config merge.slicer-index.driver true\n"})
@@ -60,8 +57,6 @@ func TestConfigureMergeDriversRunsSetupGitLines(t *testing.T) {
 // ork:passes-on-base
 func TestConfigureMergeDriversSkipsWhenNoneMissing(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(dir, "global"))
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	gitRun(t, dir, "init", "-q")
 	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"setup-git"}, Prefix: true, Stdout: "git config merge.slicer-index.driver true\n"})
 	if err := ConfigureMergeDrivers(context.Background(), fake.Bin("slicer"), "git", dir); err != nil {
