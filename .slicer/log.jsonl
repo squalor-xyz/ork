@@ -15451,3 +15451,6 @@
 {"when": "2026-12-10T00:32:03Z", "item": "S1651", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T00:50:07Z", "item": "S1651", "action": "note", "from": "", "to": "", "note": "Implementer and reviewer briefs now list the docs lines that", "by": "Jon Robbins"}
 {"when": "2026-12-10T00:50:07Z", "item": "S1651", "action": "status", "from": "started", "to": "done", "note": "Implementer and reviewer briefs now list the docs lines that cite a superseded adj record the slice cites, or a slice in its refs (capped at 40 lines, whole-word matching, the run's own item excluded). The new tests, the full suite, `go vet` and `gofmt` are green.", "by": "Jon Robbins"}
+{"when": "2026-12-10T00:43:07Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "Second occurrence 00:37-00:42Z same run: implementer round 3", "by": "Jon Robbins"}
+{"when": "2026-12-10T00:50:00Z", "item": "S1692", "action": "add", "from": "", "to": "open", "note": "the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines"}
+{"when": "2026-12-10T00:50:01Z", "item": "S1692", "action": "promote", "from": "", "to": "", "note": ""}

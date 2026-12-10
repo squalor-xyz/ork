@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1692,
+  "next_id": 1693,
   "preamble": "",
   "passes": [
     {
@@ -76319,7 +76319,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3e23385e-b9a8-46fa-a74f-4be42b49dfb6",
+          "kind": "",
+          "text": "**2026-12-10** — Second occurrence 00:37-00:42Z same run: implementer round 3 (codex-local qwen) exited ok with a one-line report, round 2 checks red 'ork: empty round', then shape-retry attempt 2 hung 5m with no process. Workaround: stopped and restarted S1688 with --implementer claude:sonnet:medium.",
+          "created_at": "2026-12-10T00:43:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -76331,6 +76346,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1692",
+      "title": "the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines",
+      "short_title": "the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1651",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5ce21361",
         "pass": "v1.4",
         "group": "",
         "reason": "",
