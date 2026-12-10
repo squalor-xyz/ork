@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1729 items · — 383 · done 945 · retired 401
+1729 items · — 382 · done 946 · retired 401
 
 ## v1.5
 
@@ -410,7 +410,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 356 | [S1650](slices/S1650.md) | the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built |  | - |  | discovered from S1576 | — |
 | 357 | [S1652](slices/S1652.md) | flag a CLI render fixture whose line is wider than 80 columns on the approval card |  | - |  | discovered from S1617 | — |
 | 358 | [S1653](slices/S1653.md) | Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices. |  | 1 |  | discovered from S1617 | — |
-| 359 | [S1654](slices/S1654.md) | Cover the refill's per-item failure paths |  | 1 |  | discovered from S1617 | — |
+| 359 | [S1654](slices/S1654.md) | Cover the refill's per-item failure paths |  | 1 |  | discovered from S1617 | done |
 | 360 | [S1655](slices/S1655.md) | Say why a run is queued while a daemon restart is pending. |  | 1 |  | discovered from S1638 | done |
 | 361 | [S1656](slices/S1656.md) | allow go build -o into the reviewer temp dir so a reviewer can run the CLI against a scratch project |  | - |  |  | — |
 | 362 | [S1657](slices/S1657.md) | flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns |  | - |  | discovered from S1618 | — |

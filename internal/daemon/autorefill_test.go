@@ -485,6 +485,78 @@ func TestAutoPassKeepsTheSpecCheckOwnerText(t *testing.T) {
 	}
 }
 
+// refillPlanFails makes slicer's relay-roles recommend fail for the item, so
+// planRun refuses it.
+func refillPlanFails(item string) clitest.Route {
+	return clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend", item}, Prefix: true, Stderr: "no roles for " + item, Exit: 1}
+}
+
+// A slice whose plan fails is skipped with the plan error as the reason and is
+// never spec checked; the others go on.
+func TestAutoRefillSkipsAnItemWhosePlanFails(t *testing.T) {
+	rig := newRefillRig(t, 3, refillPlan("S1", "S2"), []string{"S1", "S2"}, refillPlanFails("S1"))
+
+	started, skipped := rig.refill(t)
+
+	rig.expect(t, "S2")
+	rig.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S2"}) || len(skipped) != 1 || skipped[0].Item != "S1" ||
+		!strings.Contains(skipped[0].Reason, "no roles for S1") {
+		t.Errorf("started %v skipped %v, want [S2] and S1 with the plan error", started, skipped)
+	}
+	if got := rig.checkedItems(); !reflect.DeepEqual(got, []string{"S2"}) {
+		t.Errorf("spec checked %v, want only S2", got)
+	}
+}
+
+// A wave that startWave refuses as a whole starts nothing, and autoRefill
+// returns the refusal with the skips it gathered before the wave.
+func TestAutoRefillReturnsAWholeWaveRefusal(t *testing.T) {
+	// The wave suggestion defers a second engine slice to its own wave when it
+	// reads the Files, but a read that fails leaves the item plain. So the first
+	// slicer show of each item fails and the later ones return the engine Files.
+	var routes []clitest.Route
+	for _, id := range []string{"S1", "S2"} {
+		body := fmt.Sprintf(`{"id":%q,"title":"T","slice":{"id":%q,"title":"T","sections":[{"heading":"Files","body":"- `+"`internal/daemon/x.go`"+`"}]}}`, id, id)
+		routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"show", id}, Prefix: true,
+			Seq: []clitest.Reply{{Stderr: "slicer is busy", Exit: 1}, {Stdout: body}}})
+	}
+	rig := newRefillRig(t, 3, refillPlan("S1", "S2", "S3"), []string{"S1", "S2", "S3"}, append(routes, refillPlanFails("S3"))...)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	started, skipped, err := rig.d.autoRefill(context.Background(), proj)
+
+	if err == nil || !strings.Contains(err.Error(), EngineConflict("S1", "S2")) {
+		t.Fatalf("autoRefill error = %v, want %q (started %v skipped %v checked %v)", err, EngineConflict("S1", "S2"), started, skipped, rig.checkedItems())
+	}
+	rig.expectNone(t)
+	if len(started) != 0 {
+		t.Errorf("started %v, want none", started)
+	}
+	if len(skipped) != 1 || skipped[0].Item != "S3" || !strings.Contains(skipped[0].Reason, "no roles for S3") {
+		t.Errorf("skipped %v, want S3 with the plan error", skipped)
+	}
+}
+
+// A wave member that startWave could not start is skipped with its error as the
+// reason; the member that started is listed as started.
+func TestAutoRefillSkipsAnItemTheWaveCouldNotStart(t *testing.T) {
+	rig := newRefillRig(t, 3, refillPlan("S1", "S2"), []string{"S1", "S2"})
+	rig.hold(t, "S1", false) // a run already owns S1's worktree
+
+	started, skipped := rig.refill(t)
+
+	rig.expect(t, "S2")
+	rig.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S2"}) || len(skipped) != 1 || skipped[0].Item != "S1" ||
+		!strings.Contains(skipped[0].Reason, "already owns") {
+		t.Errorf("started %v skipped %v, want [S2] and S1 with the start error", started, skipped)
+	}
+}
+
 // noSpec rewrites the item's slicer show output so it has no slice spec.
 func (r *refillRig) noSpec(t *testing.T, id string) {
 	t.Helper()

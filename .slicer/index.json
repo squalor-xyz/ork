@@ -75254,10 +75254,25 @@
       "id": "S1654",
       "title": "Cover the refill's per-item failure paths",
       "short_title": "Cover the refill's per-item failure paths",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "002ad236-90f5-4d3c-8a4b-7f33f280a3bf",
+          "kind": "",
+          "text": "**2026-12-10** — Three tests in internal/daemon/autorefill_test.go cover the refill's planRun skip, whole-wave startWave refusal and per-item start error; no product change.",
+          "created_at": "2026-12-10T20:10:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -75275,7 +75290,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

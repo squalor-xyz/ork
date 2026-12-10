@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1729 items · — 383 · done 945 · retired 401</p>
+<p class="summary">1729 items · — 382 · done 946 · retired 401</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -410,7 +410,7 @@
 <tr class="open"><td>356</td><td>S1650</td><td>the spec check should compare a parse-based slice against the tail ork applies before writing the log, so that a slice whose input is always cut is flagged before it is built</td><td></td><td>-</td><td></td><td>discovered from S1576</td><td class="status">—</td></tr>
 <tr class="open"><td>357</td><td>S1652</td><td>flag a CLI render fixture whose line is wider than 80 columns on the approval card</td><td></td><td>-</td><td></td><td>discovered from S1617</td><td class="status">—</td></tr>
 <tr class="open"><td>358</td><td>S1653</td><td>Keep the `ork auto status` project line readable at 80 columns when a pass starts or skips several slices.</td><td></td><td>1</td><td></td><td>discovered from S1617</td><td class="status">—</td></tr>
-<tr class="open"><td>359</td><td>S1654</td><td>Cover the refill&#x27;s per-item failure paths</td><td></td><td>1</td><td></td><td>discovered from S1617</td><td class="status">—</td></tr>
+<tr class="done"><td>359</td><td>S1654</td><td>Cover the refill&#x27;s per-item failure paths</td><td></td><td>1</td><td></td><td>discovered from S1617</td><td class="status">done</td></tr>
 <tr class="done"><td>360</td><td>S1655</td><td>Say why a run is queued while a daemon restart is pending.</td><td></td><td>1</td><td></td><td>discovered from S1638</td><td class="status">done</td></tr>
 <tr class="open"><td>361</td><td>S1656</td><td>allow go build -o into the reviewer temp dir so a reviewer can run the CLI against a scratch project</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>362</td><td>S1657</td><td>flag tests in a slice that put a run into d.runs.runs by hand to stand in for a daemon restart, instead of calling recoverRuns</td><td></td><td>-</td><td></td><td>discovered from S1618</td><td class="status">—</td></tr>
