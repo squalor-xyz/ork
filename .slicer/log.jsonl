@@ -16130,3 +16130,4 @@
 {"when": "2026-12-10T19:05:32Z", "item": "S1725", "action": "add", "from": "", "to": "open", "note": "Describe the new-function sentence of the API-kept line in `docs/design.md`"}
 {"when": "2026-12-10T19:05:33Z", "item": "S1725", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T19:05:33Z", "item": "S1725", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-10T19:09:23Z", "item": "S1685", "action": "note", "from": "", "to": "", "note": "ork run refused: the spec's example paths (/home/jon/code/ou", "by": "Jon Robbins"}
