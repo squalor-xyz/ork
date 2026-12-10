@@ -1,0 +1,39 @@
+{
+  "id": "S1742",
+  "title": "The slicer check section silently disappears when the round check log is over 64 KiB",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261210-215437-63222faa for S1692 (discovered from S1692):\n\nThe slicer check section silently disappears when the round check log is over 64 KiB\n`ReadReport` keeps the first 64 KiB of the log (`internal/engine/report.go:66-76`). The `slicer check --json` block comes at the end of the log, so a longer log cuts the JSON, the parse fails at `failures.go:276`, and no section is added. The row then goes back to \"Implementer-runnable\", which is the old behaviour.\nMy probe (`TestProbeBigLog`, overlay in my temp dir) built a 72,113-byte log with 600 warnings. It printed `section added: false`. CONFIRMED.\nThis run's check log is about 47 KB, so it still fits. It will stop fitting as the number of open items with empty sections grows, or when a failing `go test` adds a lot of output.\nFix: read the tail of the log, or the log's own `slicer check` block without the 64 KiB cap, for this section.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

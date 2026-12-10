@@ -1,0 +1,39 @@
+{
+  "id": "S1741",
+  "title": "the brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-215437-63222faa, project ork, item S1692:\n\nthe brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings\n\nEvidence: failures.go:239-254 was listed as unreached, but it is the refactored body of withoutSlicerWarnings, which TestCheckFailureBodyLeavesOutSlicerWarnings already covers"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -16289,3 +16289,10 @@
 {"when": "2026-12-10T22:22:12Z", "item": "S1692", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T22:41:41Z", "item": "S1692", "action": "note", "from": "", "to": "", "note": "a reviewer or gate brief shows ork's own slicer check result", "by": "Jon Robbins"}
 {"when": "2026-12-10T22:41:41Z", "item": "S1692", "action": "status", "from": "started", "to": "done", "note": "a reviewer or gate brief shows ork's own slicer check result for the run item only (problems and warnings naming the item, a count of the rest) and lists the slice's `slicer check` Check row under \"Check commands ork runs\" as run by ork; the implementer brief is unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-10T22:36:44Z", "item": "S1740", "action": "add", "from": "", "to": "open", "note": "document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup"}
+{"when": "2026-12-10T22:36:45Z", "item": "S1740", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T22:40:26Z", "item": "S1741", "action": "add", "from": "", "to": "open", "note": "the brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings"}
+{"when": "2026-12-10T22:40:27Z", "item": "S1741", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T22:40:34Z", "item": "S1742", "action": "add", "from": "", "to": "open", "note": "The slicer check section silently disappears when the round check log is over 64 KiB"}
+{"when": "2026-12-10T22:40:34Z", "item": "S1742", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T22:40:34Z", "item": "S1742", "action": "set", "from": "", "to": "", "note": "effort -→1"}
