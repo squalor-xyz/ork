@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/auto.go` (the `pass` case of the auto command)\n- `internal/cli/render_test.go` (the `auto-pass` fixture and its expected text)\n- `docs/guide.md` (the *Proposed (S1646)* `ork auto pass` sentence)\n- `landed-changed/S1680.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestAutoPassSaysWhatItRuns` (`internal/cli/render_test.go` or the CLI test file that holds the auto tests, new): with `fakeReplyApp` for `auto.pass`, `run(t, app, \"auto\", \"pass\", \"ork\")` writes `running one pass for ork...` as the first stderr line, and `run(t, app, \"auto\", \"pass\")` writes `running one pass for the projects on the autopilot...`. With `--json`, stderr is empty. Stdout is the status lines, as today."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In the `pass` case of `internal/cli/auto.go`, before `a.call`, when not `o.json`, write one line on `o.stderr`: `running one pass for PROJECT...` (PROJECT through `plainLine`), or `running one pass for the projects on the autopilot...` with no PROJECT.\n2. Stdout stays the `printAutoStatus` lines, so the `auto-pass` render text does not change. If the render fixture captures stderr, update its expected text instead.\n3. In `docs/guide.md`, extend the *Proposed (S1646)* `ork auto pass` sentence (do not insert a bare line; AGENTS.md editing rule): it first says on stderr which pass it runs.\n4. Changelog: `slicer changelog add S1680 --text 'ork auto pass says on stderr which pass it is running before the daemon replies.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- `ork auto pass PROJECT` prints a `running one pass for PROJECT...` line on stderr before it waits on the daemon; with no PROJECT it names the autopilot projects.\n- `--json` output and stdout are unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestAutoPassSaysWhatItRuns|TestRenderCLIViews' ./internal/cli` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/auto.go` (doc comment of `autoPassNow`)\n- `landed-changed/S1681.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None: a comment-only slice. The reviewer's question is answered where it is asked, beside the code, instead of in every brief (routine choice: ork's brief does not carry per-function facts)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In the doc comment of `autoPassNow` (`internal/daemon/auto.go`), replace \"With no loop running (a daemon under test) it runs the pass itself.\" with a sentence that says the daemon always starts `autoLoop` (`internal/daemon/daemon.go`, `Run`, the `d.autoLoop(ctx)` goroutine), so in production the request always goes to the loop; the inline `d.autoPassFor` path runs only for a daemon under test that has not started the loop.\n2. No code change.\n3. Changelog: `slicer changelog add S1681 --text 'The auto.pass code comment says which path runs in the daemon.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- The `autoPassNow` comment names `autoLoop` as always started by the daemon and the inline path as test-only.\n- No change outside `internal/daemon/auto.go` comments and the changelog entry.\n\nCommands:\n- `rg -n 'always starts' internal/daemon/auto.go` exits 0.\n- `git diff --name-only main -- internal | rg -v '^internal/daemon/auto.go$'` exits 1.\n- `go vet ./...` exits 0.\n- `go test ./internal/daemon` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
