@@ -76176,10 +76176,25 @@
       "id": "S1686",
       "title": "Wake with a failed pull re-runs the pull, and its warning, for every finding filed",
       "short_title": "Wake with a failed pull re-runs the pull, and its warning, for every finding filed",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "aee0ba96-6fec-4563-9d6a-89696e7570ed",
+          "kind": "",
+          "text": "**2026-12-10** — A failed pull before filing is held off for 60 s, as a successful one is, so a wake that files many findings runs the pull once and warns once on stderr, and each caller in that window still gets the warning.",
+          "created_at": "2026-12-10T01:47:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -76197,7 +76212,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

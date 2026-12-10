@@ -112,8 +112,9 @@ func (d *Daemon) wakeFileLater(ctx context.Context, proj registry.Project) WakeS
 		}
 	}
 	// One pull before the loop (S1644, adj 1110): the FileLater calls in the loop
-	// skip it by the 60-second rule. The filing goes on whatever it returns, and
-	// a warning goes on the step, whatever the step's state.
+	// skip it by the 60-second rule, after a failed pull too (S1686), and get
+	// the same warning. The filing goes on whatever it returns, and a warning
+	// goes on the step, whatever the step's state.
 	var warning string
 	if len(todo) > 0 {
 		warning = engine.PullBeforeFiling(ctx, d.runDeps(proj), proj.Path)

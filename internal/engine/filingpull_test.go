@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -224,15 +225,66 @@ func TestPullBeforeFilingDoesNotRepeat(t *testing.T) {
 	}
 }
 
-func TestPullBeforeFilingRepeatsAfterAFailedPull(t *testing.T) {
+// Implement step 2: a failed pull holds the next one off for a minute too, and
+// each caller in that minute gets the same warning.
+func TestPullBeforeFilingHoldsOffAfterAFailedPull(t *testing.T) {
 	p := newPullEnv(t)
 	p.commitIn(p.A, "local.txt", false)
 	p.commitIn(p.B, "remote.txt", true)
-	PullBeforeFiling(context.Background(), p.deps, p.A)
+	first := PullBeforeFiling(context.Background(), p.deps, p.A)
+	if !strings.HasPrefix(first, "pull before filing: ") {
+		t.Fatalf("warning = %q, want it to start with \"pull before filing: \"", first)
+	}
+	p.now = p.now.Add(time.Second)
+	if got := PullBeforeFiling(context.Background(), p.deps, p.A); got != first {
+		t.Errorf("warning = %q, want the same %q", got, first)
+	}
+	if n := p.pulls(); n != 1 {
+		t.Fatalf("pulls within a minute of a failed pull = %d, want 1", n)
+	}
+	p.now = p.now.Add(60 * time.Second)
 	PullBeforeFiling(context.Background(), p.deps, p.A)
 	if n := p.pulls(); n != 2 {
-		t.Errorf("pulls after a failed pull = %d, want 2: only a successful pull holds the next one off", n)
+		t.Fatalf("pulls after a minute = %d, want 2", n)
 	}
+}
+
+// Implement step 2: the two calls of the hold test write the warning to stderr
+// once, not once per filing.
+func TestPullBeforeFilingWarnsOnceOnStderr(t *testing.T) {
+	p := newPullEnv(t)
+	p.commitIn(p.A, "local.txt", false)
+	p.commitIn(p.B, "remote.txt", true)
+	stderr := captureStderr(t, func() {
+		PullBeforeFiling(context.Background(), p.deps, p.A)
+		p.now = p.now.Add(time.Second)
+		PullBeforeFiling(context.Background(), p.deps, p.A)
+	})
+	if n := strings.Count(stderr, "pull before filing: "); n != 1 {
+		t.Errorf("stderr holds the warning %d times, want 1: %q", n, stderr)
+	}
+}
+
+// captureStderr returns what f writes to os.Stderr.
+func captureStderr(t *testing.T, f func()) string {
+	t.Helper()
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	old := os.Stderr
+	defer func() { os.Stderr = old }()
+	os.Stderr = w
+	done := make(chan string)
+	go func() {
+		data, _ := io.ReadAll(r)
+		done <- string(data)
+	}()
+	f()
+	os.Stderr = old
+	w.Close()
+	return <-done
 }
 
 func TestLandingsTryAcquireTakesAFreeSlotOnly(t *testing.T) {

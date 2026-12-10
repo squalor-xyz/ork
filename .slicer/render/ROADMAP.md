@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1693 items · — 399 · done 916 · retired 378
+1693 items · — 398 · done 917 · retired 378
 
 ## v1.4
 
@@ -678,7 +678,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 624 | [S1683](slices/S1683.md) | Test that leaving `ork auto pass` does not cancel the pass | S | 1 |  | discovered from S1646 | done |
 | 625 | [S1684](slices/S1684.md) | Base overlays could flag that the brief.go overlay for internal/engine takes about 2 minutes because it runs the whole package |  | - |  | discovered from S1642 | — |
 | 626 | [S1685](slices/S1685.md) | Let a Check row in a subfolder project use `../` paths that stay inside the worktree | M | 2 |  | discovered from S1642 | — |
-| 627 | [S1686](slices/S1686.md) | Wake with a failed pull re-runs the pull, and its warning, for every finding filed | S | 1 |  | discovered from S1644 | — |
+| 627 | [S1686](slices/S1686.md) | Wake with a failed pull re-runs the pull, and its warning, for every finding filed | S | 1 |  | discovered from S1644 | done |
 | 628 | [S1687](slices/S1687.md) | the Checks failed block should be regenerated from the current slicer check after each spec edit, so a fixed failure is not repeated in the next round |  | - |  | discovered from S1683 | — |
 | 629 | [S1688](slices/S1688.md) | Stop autoLoop taking an auto.pass request after its context ends, and land TestAutoPassNowWhenTheLoopStops | S | 1 |  | discovered from S1683 | done |
 | 630 | [S1689](slices/S1689.md) | The Base overlays "Base bodies, this slice's API kept" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry. |  | - |  | discovered from S1647 | — |
