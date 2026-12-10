@@ -15501,3 +15501,9 @@
 {"when": "2026-12-10T12:34:06Z", "item": "S1694", "action": "add", "from": "", "to": "open", "note": "A run cannot close a slice as refuted: the empty-round check fails every no-code round"}
 {"when": "2026-12-10T12:34:06Z", "item": "S1694", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T12:34:06Z", "item": "S1694", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:42:56Z", "item": "S1695", "action": "add", "from": "", "to": "open", "note": "give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered"}
+{"when": "2026-12-10T12:42:57Z", "item": "S1695", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:43:45Z", "item": "S1696", "action": "add", "from": "", "to": "open", "note": "CI red: TestSpecCheckFlagsABareOrkCheckLine passes only when ork is installed on PATH"}
+{"when": "2026-12-10T12:43:45Z", "item": "S1696", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:43:45Z", "item": "S1696", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:43:46Z", "item": "S1696", "action": "note", "from": "", "to": "", "note": "Proposed fix (test only): in TestSpecCheckFlagsABareOrkCheck", "by": "Jon Robbins"}

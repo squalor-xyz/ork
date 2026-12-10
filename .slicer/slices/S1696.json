@@ -1,0 +1,39 @@
+{
+  "id": "S1696",
+  "title": "CI red: TestSpecCheckFlagsABareOrkCheckLine passes only when ork is installed on PATH",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "CI has failed on main since 2026-12-09 (last green 14:17Z). In CI no ork binary is on PATH, so the spec check adds 'Check entry \"ork status\": first word \"ork\" is not a runnable command' beside the expected bare-ork finding, and the test's DeepEqual fails. Reproduce: run the test with ~/.local/bin removed from PATH."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
