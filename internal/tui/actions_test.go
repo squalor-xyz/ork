@@ -229,11 +229,20 @@ func TestActionConfirmNo(t *testing.T) {
 	}
 }
 
-func TestActionRetryQuestion(t *testing.T) {
-	h := actionHarness(t, "paused", "question")
-	_, cmd := h.m.Update(press("t"))
-	if v := h.view(); cmd != nil || !strings.Contains(v, "answer with: ork answer engine TEXT") || strings.Contains(v, "[y/N]") {
-		t.Fatalf("question must direct the owner to answer without retry:\n%s", v)
+func TestActionRefusalsAskForNoConfirmation(t *testing.T) {
+	for _, tc := range []struct {
+		name, state, pending, key, want, msg string
+	}{
+		{"TestActionRetryQuestion", "paused", "question", "t", "answer with: ork answer engine TEXT", "question must direct the owner to answer without retry"},
+		{"TestActionStopStopped", "stopped", "", "x", "run is already stopped; clear with: ork dismiss engine", "stopped run must refuse stop with a reason"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := actionHarness(t, tc.state, tc.pending)
+			_, cmd := h.m.Update(press(tc.key))
+			if v := h.view(); cmd != nil || !strings.Contains(v, tc.want) || strings.Contains(v, "[y/N]") {
+				t.Fatalf("%s:\n%s", tc.msg, v)
+			}
+		})
 	}
 }
 
@@ -442,14 +451,6 @@ func TestActionOtherRunWhileRetryPending(t *testing.T) {
 				t.Fatalf("other run action must remain available:\n%s", v)
 			}
 		})
-	}
-}
-
-func TestActionStopStopped(t *testing.T) {
-	h := actionHarness(t, "stopped", "")
-	_, cmd := h.m.Update(press("x"))
-	if v := h.view(); cmd != nil || !strings.Contains(v, "run is already stopped; clear with: ork dismiss engine") || strings.Contains(v, "[y/N]") {
-		t.Fatalf("stopped run must refuse stop with a reason:\n%s", v)
 	}
 }
 

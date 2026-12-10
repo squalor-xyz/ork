@@ -163,13 +163,30 @@ func TestReportTitleNamesTheFileOnce(t *testing.T) {
 	}
 }
 
-func TestPaneReportListItemsHangTheirContinuation(t *testing.T) {
-	h, _ := reportHarness(t)
-	h.deliver(press("p"))
-	h.m.pane.reports[h.m.pane.reportName] = renderFetch{done: true, text: "- one two three four five six\n1. alpha beta gamma delta epsilon\n  - nested words wrap here too"}
-	want := []string{"- one two three four", "  five six", "1. alpha beta gamma", "   delta epsilon", "  - nested words", "    wrap here too"}
-	if got := h.m.reportLines(20); !reflect.DeepEqual(got, want) {
-		t.Fatalf("lines %#v, want %#v", got, want)
+func TestPaneReportLinesAtWidth20(t *testing.T) {
+	for _, tc := range []struct {
+		name, text string
+		want       []string
+	}{
+		{
+			"TestPaneReportListItemsHangTheirContinuation",
+			"- one two three four five six\n1. alpha beta gamma delta epsilon\n  - nested words wrap here too",
+			[]string{"- one two three four", "  five six", "1. alpha beta gamma", "   delta epsilon", "  - nested words", "    wrap here too"},
+		},
+		{
+			"TestPaneReportWrapsProseAndClipsTables",
+			"\x1b[31mOne two three four five six seven eight nine ten\x1b[0m\n\n| column one | column two | tail |\nDone.",
+			[]string{"One two three four", "five six seven eight", "nine ten", "", "| column one | co...", "Done."},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h, _ := reportHarness(t)
+			h.deliver(press("p"))
+			h.m.pane.reports[h.m.pane.reportName] = renderFetch{done: true, text: tc.text}
+			if got := h.m.reportLines(20); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("lines %#v, want %#v", got, tc.want)
+			}
+		})
 	}
 }
 
@@ -389,16 +406,6 @@ func TestPaneReportHintOnApprovalAt100x30(t *testing.T) {
 		}
 	}
 	checkGolden(t, "report-approval-100x30.txt", h.m.View().Content)
-}
-
-func TestPaneReportWrapsProseAndClipsTables(t *testing.T) {
-	h, _ := reportHarness(t)
-	h.deliver(press("p"))
-	h.m.pane.reports[h.m.pane.reportName] = renderFetch{done: true, text: "\x1b[31mOne two three four five six seven eight nine ten\x1b[0m\n\n| column one | column two | tail |\nDone."}
-	want := []string{"One two three four", "five six seven eight", "nine ten", "", "| column one | co...", "Done."}
-	if got := h.m.reportLines(20); !reflect.DeepEqual(got, want) {
-		t.Fatalf("lines %#v, want %#v", got, want)
-	}
 }
 
 func reportPerformanceText(prose bool) string {
