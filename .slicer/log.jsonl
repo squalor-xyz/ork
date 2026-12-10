@@ -15436,3 +15436,6 @@
 {"when": "2026-12-10T00:07:52Z", "item": "S1685", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-10T00:21:01Z", "item": "S1689", "action": "add", "from": "", "to": "open", "note": "The Base overlays \"Base bodies, this slice's API kept\" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry."}
 {"when": "2026-12-10T00:21:02Z", "item": "S1689", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T00:24:35Z", "item": "S1690", "action": "add", "from": "", "to": "open", "note": "`ork auto pass`: the \"running one pass\" line still prints when the daemon refuses or cannot be reached."}
+{"when": "2026-12-10T00:24:35Z", "item": "S1690", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T00:24:36Z", "item": "S1690", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

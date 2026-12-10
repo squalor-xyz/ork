@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1690,
+  "next_id": 1691,
   "preamble": "",
   "passes": [
     {
@@ -76238,6 +76238,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1690",
+      "title": "`ork auto pass`: the \"running one pass\" line still prints when the daemon refuses or cannot be reached.",
+      "short_title": "`ork auto pass`: the \"running one pass\" line still prints when the daemon refuses or cannot be reached.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1680",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261210-001410-cf40765b-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
