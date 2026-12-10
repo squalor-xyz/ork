@@ -2150,6 +2150,10 @@ func TestRecoverySkipsBadRuns(t *testing.T) {
 				if err := d.recoverRuns(context.Background()); err != nil {
 					t.Errorf("bad run blocks startup: %v", err)
 				}
+				// The pause during recovery queued a handoff save that reads
+				// os.Stderr: join it before captureRunErrors puts os.Stderr back
+				// (S1716).
+				d.runs.handoffs.wg.Wait()
 			})
 			if !strings.Contains(log, want) {
 				t.Errorf("recovery stderr %q lacks %q", log, want)
