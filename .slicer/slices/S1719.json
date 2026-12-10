@@ -1,0 +1,39 @@
+{
+  "id": "S1719",
+  "title": "CI: a nightly macOS test job (adj 1120)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 1120 (Jon, 2026-12-10): add a scheduled daily job on macos-latest that runs go test -race, go vet and the gofmt check, so a macOS regression surfaces within a day rather than at the release dry run. Update docs/release.md, whose adj 907 paragraph says macOS is tested only by the release workflow."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
