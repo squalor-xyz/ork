@@ -1,0 +1,39 @@
+{
+  "id": "S1743",
+  "title": "flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261210-225415-5002f031, project ork, item S1694:\n\nflag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review\n\nEvidence: refuted_claim added in internal/runrec/record.go:549, docs/state.md not in S1694 Files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
