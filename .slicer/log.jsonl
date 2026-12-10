@@ -15666,3 +15666,6 @@
 {"when": "2026-12-10T14:18:41Z", "item": "S1718", "action": "add", "from": "", "to": "open", "note": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out"}
 {"when": "2026-12-10T14:18:41Z", "item": "S1718", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T14:18:41Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T14:21:41Z", "item": "S1719", "action": "add", "from": "", "to": "open", "note": "CI: a nightly macOS test job (adj 1120)"}
+{"when": "2026-12-10T14:21:41Z", "item": "S1719", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T14:21:41Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Why"}
