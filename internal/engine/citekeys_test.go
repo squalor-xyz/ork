@@ -584,7 +584,7 @@ func TestSpecCitedDecisionsMergeFillsTheDecision(t *testing.T) {
 func TestAPISpecLinesOmitTheDecision(t *testing.T) {
 	check, show, _, _ := citeKeysFakes(nil)
 	raw := citeKeysSlice(t, citeKeysWhy)
-	text, err := SpecText(raw, check, show)
+	text, err := SpecText("", raw, check, show)
 	if err != nil {
 		t.Fatal(err)
 	}

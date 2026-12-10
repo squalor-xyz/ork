@@ -75691,10 +75691,25 @@
       "id": "S1668",
       "title": "ork api spec: drop code names from the no-decision-log cite scan",
       "short_title": "ork api spec: drop code names from the no-decision-log cite scan",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d7a22316-55a1-4176-99d0-8944555d8f98",
+          "kind": "",
+          "text": "**2026-12-10** — ork api spec in a project with no decision log no longer counts a Go code name (watch.touch) or a wire method name as a cited key; a real dotted key or adj number still prints the no-decision-log line; no adj call runs.",
+          "created_at": "2026-12-10T20:18:39Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -75712,7 +75727,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -325,7 +325,7 @@ func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
 		}
 		return o.printJSON(view)
 	}
-	text, err := engine.SpecText(raw, check, show)
+	text, err := engine.SpecText(root, raw, check, show)
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
 	}

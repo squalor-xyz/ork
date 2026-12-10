@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1730 items · — 382 · done 947 · retired 401
+1730 items · — 381 · done 948 · retired 401
 
 ## v1.5
 
@@ -424,7 +424,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 370 | [S1665](slices/S1665.md) | Close S1606 as covered once S1620 lands |  | 1 |  | discovered from S1620 | — |
 | 371 | [S1666](slices/S1666.md) | Release a dismissed run's worktree and allow retry with a different implementer | S | 2 |  |  | — |
 | 372 | [S1667](slices/S1667.md) | Stabilize local implementer runs (claude-local, codex-local) | M | 2 |  |  | — |
-| 373 | [S1668](slices/S1668.md) | ork api spec: drop code names from the no-decision-log cite scan |  | 1 |  | discovered from S1629 | — |
+| 373 | [S1668](slices/S1668.md) | ork api spec: drop code names from the no-decision-log cite scan |  | 1 |  | discovered from S1629 | done |
 | 374 | [S1669](slices/S1669.md) | Mark a Base overlay as unable to reach a test that reads the source with os.ReadFile, not only tests that list a directory |  | - |  |  | — |
 | 375 | [S1670](slices/S1670.md) | Review the likely-duplicate items S1143, S1147, S1149, S1183, S1186 and S1191 for closing |  | 1 |  | discovered from S1649 | — |
 | 376 | [S1671](slices/S1671.md) | give each pause-reason text that a slice adds a CLI or TUI render fixture, so the UI pass can see it on screen |  | - |  | discovered from S1641 | — |
