@@ -240,16 +240,6 @@ func TestApproveFixCheckAndStopAreUnchanged(t *testing.T) {
 	}
 }
 
-func TestUsageNamesTheWaitFlag(t *testing.T) {
-	var out, errs bytes.Buffer
-	(&App{}).Run(context.Background(), []string{"help"}, &out, &errs)
-	for _, want := range []string{"ork answer RUN TEXT [--wait]", "ork retry RUN [TEXT] [--wait]"} {
-		if !strings.Contains(out.String(), want) {
-			t.Errorf("help omits %q:\n%s", want, &out)
-		}
-	}
-}
-
 func TestAnswerEarlyReplyJSON(t *testing.T) {
 	_, code, stdout, stderr := ownerCalls(t, "answer", "r1", "text", "--json")
 	var rec struct{ ID, State string }
@@ -286,19 +276,6 @@ func TestRetryTakesAnOptionalNote(t *testing.T) {
 	calls, code, _, stderr = ownerCalls(t, "retry", "r1", "  ")
 	if code != ExitUsage || len(calls) != 0 || !strings.Contains(stderr, "retry TEXT is empty") {
 		t.Errorf("retry with a blank note: code %d, stderr %q, calls %q", code, stderr, calls)
-	}
-}
-
-func TestUsageNamesRetry(t *testing.T) {
-	var out, errs bytes.Buffer
-	(&App{}).Run(context.Background(), []string{"help"}, &out, &errs)
-	if !strings.Contains(out.String(), "ork retry RUN [TEXT]") {
-		t.Fatalf("help omits retry: %s", &out)
-	}
-	for _, line := range strings.Split(out.String(), "\n") {
-		if strings.Contains(line, "ork retry RUN") && len(line) > 80 {
-			t.Errorf("usage line over 80 columns: %q", line)
-		}
 	}
 }
 

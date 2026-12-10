@@ -327,17 +327,3 @@ func TestOwnerCommandHintsOnlyANotFoundError(t *testing.T) {
 		t.Fatalf("exit %d errs %q", code, errs.String())
 	}
 }
-
-func TestUsageSaysWhichIDRunIs(t *testing.T) {
-	var out, errs bytes.Buffer
-	if code := (&App{}).Run(context.Background(), []string{"help"}, &out, &errs); code != ExitOK {
-		t.Fatalf("help: code %d: %s", code, errs.String())
-	}
-	flat := strings.Join(strings.Fields(out.String()), " ")
-	if want := "RUN is the ork- id that starts a run's row in ork status"; !strings.Contains(flat, want) {
-		t.Fatalf("help lacks %q:\n%s", want, out.String())
-	}
-	if want := "projects, needs-you counts, runs in progress and active relays"; !strings.Contains(flat, want) {
-		t.Fatalf("help lacks the status line %q:\n%s", want, out.String())
-	}
-}

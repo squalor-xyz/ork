@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1715,
+  "next_id": 1716,
   "preamble": "",
   "passes": [
     {
@@ -76703,7 +76703,7 @@
       "id": "S1699",
       "title": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones",
       "short_title": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76713,6 +76713,20 @@
           "text": "**2026-12-10** — Owner (2026-12-10, adj 1116 tests.keep-rule): (1) an opus audit writes a keep/cut list per package; S1699 is the parent and each package gets a child slice removing tests, gated by go test plus a coverage comparison; (2) add the rule to AGENTS.md and the reviewer role prompt so a reviewer flags a new test that duplicates coverage at another level.",
           "created_at": "2026-12-10T12:47:47Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "75274ee0-01c1-4a42-8e23-79b2dfa495d6",
+          "kind": "",
+          "text": "**2026-12-10** — Added the adj 1116 test-keep rule to AGENTS.md Working Rules and the reviewer prompt (B) Test gaps bullet; go vet, go test ./... (7007 passed) and gofmt are clean.",
+          "created_at": "2026-12-10T13:26:19Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -76739,7 +76753,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -76858,10 +76872,25 @@
       "id": "S1704",
       "title": "Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests",
       "short_title": "Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ec66bb08-7c5e-4ae7-966d-80714d06978e",
+          "kind": "",
+          "text": "**2026-12-10** — Added TestUsageTextGolden with testdata/golden/usage.txt, deleted 17 usage-text phrase tests (each listed with its covering test below), merged ten render fixture tests into three table tests; internal/cli coverage 94.6% (baseline 94.5%), no production file changed, full suite green.",
+          "created_at": "2026-12-10T13:30:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -76879,7 +76908,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -77163,6 +77192,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1715",
+      "title": "the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it",
+      "short_title": "the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1687",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9a7cb12c",
         "pass": "v1.4",
         "group": "",
         "reason": "",

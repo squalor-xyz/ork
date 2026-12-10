@@ -1351,27 +1351,23 @@ func TestProjectsShowDaemonBlockWithRoundCheckOnly(t *testing.T) {
 	}
 }
 
-// The status-rebuild-building fixture (S785) prints the building line under the
-// project line, indented by two spaces, and not the drain line.
-func TestRenderStatusRebuildBuildingFixture(t *testing.T) {
-	text := renderViewText(t, "status-rebuild-building")
-	if !slices.Contains(strings.Split(text, "\n"), "  rebuild pending: building") {
-		t.Errorf("no indented building line:\n%s", text)
-	}
-	if strings.Contains(text, "waiting for") {
-		t.Errorf("the building fixture prints a drain line:\n%s", text)
-	}
-}
-
-// The status-rebuild-released fixture (S1400) prints the released line under the
-// project line, indented by two spaces, and not the drain line.
-func TestRenderStatusRebuildReleasedFixture(t *testing.T) {
-	text := renderViewText(t, "status-rebuild-released")
-	if !slices.Contains(strings.Split(text, "\n"), "  rebuild pending: hold released; restarts when no role runs") {
-		t.Errorf("no indented released line:\n%s", text)
-	}
-	if strings.Contains(text, "waiting for") {
-		t.Errorf("the released fixture prints a drain line:\n%s", text)
+// The status-rebuild-building fixture (S785) and the status-rebuild-released
+// fixture (S1400) print their rebuild line under the project line, indented by
+// two spaces, and not the drain line.
+func TestRenderStatusRebuildFixtures(t *testing.T) {
+	for _, tc := range []struct{ name, fixture, line, word string }{
+		{"TestRenderStatusRebuildBuildingFixture", "status-rebuild-building", "  rebuild pending: building", "building"},
+		{"TestRenderStatusRebuildReleasedFixture", "status-rebuild-released", "  rebuild pending: hold released; restarts when no role runs", "released"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			text := renderViewText(t, tc.fixture)
+			if !slices.Contains(strings.Split(text, "\n"), tc.line) {
+				t.Errorf("no indented %s line:\n%s", tc.word, text)
+			}
+			if strings.Contains(text, "waiting for") {
+				t.Errorf("the %s fixture prints a drain line:\n%s", tc.word, text)
+			}
+		})
 	}
 }
 
@@ -1818,17 +1814,20 @@ func TestRenderProjectsSetFixture(t *testing.T) {
 	assertRenderLine(t, "projects-set", `updated demo: push=on, bell=off, ui_doc="docs/ui.md", ui_pass_skills="frontend-design,ux-review", cap=3, permissions=implementer: 1 pattern added, 1 already listed (preset go)`)
 }
 
-// The label an emptied vendor prints (S192): the unset call and its summary line.
-func TestRenderProjectsSetFixtureNoKeysLabel(t *testing.T) {
-	assertRenderLine(t, "projects-set", "$ ork projects set demo --unset-vendor-env 'codex:K'")
-	assertRenderLine(t, "projects-set", "updated demo: vendor_env=codex:(no keys)")
-}
-
-// The list flags (S1431): the call with --env-line and --ref-bundle and the
-// summary words it prints for them.
-func TestRenderProjectsSetFixtureListFlags(t *testing.T) {
-	assertRenderLine(t, "projects-set", "$ ork projects set demo --env-line 'Go 1.27' --env-line 'Shell: zsh' --ref-bundle /home/jon/code/squalor-xyz/slicer/src/slicer/errors.py --ref-bundle /home/jon/code/squalor-xyz/slicer/src/slicer/cli_track.py")
-	assertRenderLine(t, "projects-set", "updated demo: environment_lines=2 lines, ref_bundle=2 files")
+// Each case is the call and the summary line the projects-set fixture holds
+// for one flag. The no-keys case is the label an emptied vendor prints (S192);
+// the list-flags case is the call with --env-line and --ref-bundle and the
+// summary words it prints for them (S1431).
+func TestRenderProjectsSetFixtureFlags(t *testing.T) {
+	for _, tc := range []struct{ name, call, summary string }{
+		{"TestRenderProjectsSetFixtureNoKeysLabel", "$ ork projects set demo --unset-vendor-env 'codex:K'", "updated demo: vendor_env=codex:(no keys)"},
+		{"TestRenderProjectsSetFixtureListFlags", "$ ork projects set demo --env-line 'Go 1.27' --env-line 'Shell: zsh' --ref-bundle /home/jon/code/squalor-xyz/slicer/src/slicer/errors.py --ref-bundle /home/jon/code/squalor-xyz/slicer/src/slicer/cli_track.py", "updated demo: environment_lines=2 lines, ref_bundle=2 files"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			assertRenderLine(t, "projects-set", tc.call)
+			assertRenderLine(t, "projects-set", tc.summary)
+		})
+	}
 }
 
 // The list rows of projects show (S1431): the ref bundle, environment line and
@@ -1864,9 +1863,27 @@ func TestRenderProjectsShowFixture(t *testing.T) {
 	}
 }
 
-// The run error: the no-check refusal of ork run.
-func TestRenderProjectsSetRefusalsFixture(t *testing.T) {
-	assertRenderLine(t, "projects-set-refusals", "ork: project demo: no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set demo --check CMD, or start with --allow-no-check)")
+// Each case is one line of one fixture. The comment on a case says what the
+// line is.
+func TestRenderFixtureLine(t *testing.T) {
+	for _, tc := range []struct{ name, fixture, line string }{
+		// The run error: the no-check refusal of ork run.
+		{"TestRenderProjectsSetRefusalsFixture", "projects-set-refusals", "ork: project demo: no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set demo --check CMD, or start with --allow-no-check)"},
+		// The S337 line a wave start prints with no terminal and no --yes.
+		{"TestRenderWaveStartFixture", "wave-start", "not started: input is not a terminal to confirm on; rerun with --yes, or with --questions to see the spec questions"},
+		// A queued run's row.
+		{"TestRenderStatusQueuedHeldFixture", "status-queued-held", "  ork-20261125-131040-71aa S510 queued"},
+		// A held item with a real-length title, wrapped to its own line.
+		{"TestRenderSummaryRealFixture", "summary-real", "  S512 Rewrite the launcher configuration so a self-host daemon keeps its build"},
+		// The confirmation line of a projects setup step that ran.
+		{"TestRenderProjectsSetupFixture", "projects-setup", "ran: adj init (adj on)"},
+		// A line of projects show, which the fake daemon reply made.
+		{"TestRenderFakeReplyFixture", "fake-reply", "unavailable  slicer relay-roles show failed (unavailable)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			assertRenderLine(t, tc.fixture, tc.line)
+		})
+	}
 }
 
 // The daemon's refusal of an unknown role (S192): the call exits 1 and the
@@ -1874,11 +1891,6 @@ func TestRenderProjectsSetRefusalsFixture(t *testing.T) {
 func TestRenderProjectsSetRefusalsFixturePermissionsKey(t *testing.T) {
 	assertRenderLine(t, "projects-set-refusals", "$ ork projects set demo --allow 'bogus=Read' (exit 1)")
 	assertRenderLine(t, "projects-set-refusals", `ork: permissions.bogus: unknown role "bogus" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui)`)
-}
-
-// The S337 line a wave start prints with no terminal and no --yes.
-func TestRenderWaveStartFixture(t *testing.T) {
-	assertRenderLine(t, "wave-start", "not started: input is not a terminal to confirm on; rerun with --yes, or with --questions to see the spec questions")
 }
 
 // The held line of an item the spec check holds on a Check finding, and the
@@ -1895,11 +1907,6 @@ func TestRenderWaveStartFindingFixture(t *testing.T) {
 	if strings.Contains(text, "Start this wave?") {
 		t.Errorf("wave-start-finding has a confirm prompt:\n%s", text)
 	}
-}
-
-// A queued run's row.
-func TestRenderStatusQueuedHeldFixture(t *testing.T) {
-	assertRenderLine(t, "status-queued-held", "  ork-20261125-131040-71aa S510 queued")
 }
 
 // The relay row of the engine fixture.
@@ -1931,11 +1938,6 @@ func TestRenderShowFixtureNextIsBackticked(t *testing.T) {
 			t.Errorf("show has a bare next: command: %q", line)
 		}
 	}
-}
-
-// A held item with a real-length title, wrapped to its own line.
-func TestRenderSummaryRealFixture(t *testing.T) {
-	assertRenderLine(t, "summary-real", "  S512 Rewrite the launcher configuration so a self-host daemon keeps its build")
 }
 
 // The release target line of a run with a target and a planned wave, and of a
@@ -2245,22 +2247,12 @@ func TestRenderAPITestsFixture(t *testing.T) {
 	}
 }
 
-// The confirmation line of a projects setup step that ran.
-func TestRenderProjectsSetupFixture(t *testing.T) {
-	assertRenderLine(t, "projects-setup", "ran: adj init (adj on)")
-}
-
 // The "$ ork ARGS" header quotes an argument that has a space, is empty or has a
 // shell metacharacter, so the line is the command that ran.
 func TestRenderStepHeaderQuotesArguments(t *testing.T) {
 	assertRenderLine(t, "projects-set-refusals", "$ ork projects set demo --round-check 'make fast' (exit 1)")
 	assertRenderLine(t, "projects-set", "$ ork projects set demo --dry-run --ui-doc '' --ui-pass-skills '' --cap 0")
 	assertRenderLine(t, "projects-set", "$ ork projects set demo --push on --bell off --cap 3 --ui-doc docs/ui.md --ui-pass-skills 'frontend-design,ux-review' --preset go --allow 'implementer=Bash(gofmt *)'")
-}
-
-// A line of projects show, which the fake daemon reply made.
-func TestRenderFakeReplyFixture(t *testing.T) {
-	assertRenderLine(t, "fake-reply", "unavailable  slicer relay-roles show failed (unavailable)")
 }
 
 // The text block of one run's wait: a question pause with its decision key, a

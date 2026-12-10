@@ -135,15 +135,6 @@ func TestOrkApproveFromTheShellWithChecks(t *testing.T) {
 	}
 }
 
-func TestUsageNamesCheckAndFix(t *testing.T) {
-	_, out, _ := runCLI(&App{}, "help")
-	for _, want := range []string{"ork check RUN N", "ork fix RUN TEXT"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("help omits %q:\n%s", want, out)
-		}
-	}
-}
-
 // A refusal keeps the daemon's code in --json and prints its text as it is.
 func TestOrkRefusalPrintsTheTextAndKeepsTheCode(t *testing.T) {
 	log := &callLog{reply: func(string, any) (string, error) {

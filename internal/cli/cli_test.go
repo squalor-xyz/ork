@@ -2099,16 +2099,6 @@ func TestProjectsSetSlicerCheck(t *testing.T) {
 	}
 }
 
-// The help names --slicer-check in the projects set synopsis and says what it does (S1197).
-func TestUsageNamesSlicerCheck(t *testing.T) {
-	flat := strings.Join(strings.Fields(usageText), " ")
-	for _, want := range []string{"[--slicer-check CMD]", "--slicer-check runs after the installed slicer check in every check and is logged for the reviewer, never the gate;"} {
-		if !strings.Contains(flat, want) {
-			t.Errorf("the usage text lacks %q", want)
-		}
-	}
-}
-
 // --round-check sets the round check command beside --check (S285, *proposed*).
 // The daemon refuses it while the project has no check command.
 func TestProjectsSetRoundCheck(t *testing.T) {
@@ -2343,17 +2333,6 @@ func TestProjectsSetNeedsAtLeastOneFlagNamesAutoLand(t *testing.T) {
 	}
 }
 
-func TestUsageTextNamesProjectsSetAutoLand(t *testing.T) {
-	if !strings.Contains(usageText, "[--auto-land on|off]") {
-		t.Errorf("usage lacks [--auto-land on|off]:\n%s", usageText)
-	}
-	for _, line := range strings.Split(usageText, "\n") {
-		if len(line) > 80 {
-			t.Errorf("usage line of %d columns: %q", len(line), line)
-		}
-	}
-}
-
 // --auto-rebuild on|off sets the daemon's own rebuild of a self-host project
 // (S431, *proposed*; adj 464). The daemon refuses on for a project that is not
 // self-host, or has no build command.
@@ -2394,17 +2373,6 @@ func TestProjectsSetNeedsAtLeastOneFlagNamesBell(t *testing.T) {
 	code, _, stderr := run(t, w.app, "projects", "set", "p")
 	if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, "--bell") {
 		t.Fatalf("exit %d: %q", code, stderr)
-	}
-}
-
-func TestUsageTextNamesProjectsSetBell(t *testing.T) {
-	if !strings.Contains(usageText, "[--bell on|off]") {
-		t.Errorf("usage lacks [--bell on|off]:\n%s", usageText)
-	}
-	for _, line := range strings.Split(usageText, "\n") {
-		if len(line) > 80 {
-			t.Errorf("usage line of %d columns: %q", len(line), line)
-		}
 	}
 }
 
@@ -2586,31 +2554,6 @@ func TestProjectsShowPrintsAuto(t *testing.T) {
 		at := slices.IndexFunc(block, func(line string) bool { return strings.HasPrefix(line, "auto_land ") })
 		if at < 0 || at+1 >= len(block) || block[at+1] != tc.want {
 			t.Fatalf("%s: want %q immediately after the auto_land line, got %q", tc.name, tc.want, block)
-		}
-	}
-}
-
-func TestUsageNamesWake(t *testing.T) {
-	if !strings.Contains(usageText, "[--wake]") || !strings.Contains(usageText, "[--wake-commit on|off]") || !strings.Contains(usageText, "[--file-later on|off]") {
-		t.Fatalf("usage lacks the wake flags:\n%s", usageText)
-	}
-	if !strings.Contains(strings.Join(strings.Fields(usageText), " "), "commits tracking files and pushes") {
-		t.Fatalf("the wait description does not name the wake:\n%s", usageText)
-	}
-	for _, line := range strings.Split(usageText, "\n") {
-		if len(line) > 80 {
-			t.Errorf("usage line of %d columns: %q", len(line), line)
-		}
-	}
-}
-
-func TestUsageTextNamesProjectsSetDryRun(t *testing.T) {
-	if !strings.Contains(usageText, "[--dry-run]") {
-		t.Errorf("usage lacks [--dry-run]:\n%s", usageText)
-	}
-	for _, line := range strings.Split(usageText, "\n") {
-		if len(line) > 80 {
-			t.Errorf("usage line of %d columns: %q", len(line), line)
 		}
 	}
 }
@@ -3381,17 +3324,6 @@ func TestProjectsShowUsage(t *testing.T) {
 				t.Fatalf("a usage error called the daemon: %+v", calls)
 			}
 		})
-	}
-}
-
-func TestUsageTextNamesProjectsShow(t *testing.T) {
-	if !strings.Contains(usageText, "  ork projects show NAME") {
-		t.Errorf("usage lacks ork projects show NAME:\n%s", usageText)
-	}
-	for _, line := range strings.Split(usageText, "\n") {
-		if len(line) > 80 {
-			t.Errorf("usage line of %d columns: %q", len(line), line)
-		}
 	}
 }
 

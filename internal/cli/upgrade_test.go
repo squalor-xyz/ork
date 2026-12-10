@@ -623,17 +623,6 @@ func TestDoctorNoteLinesFitEightyColumns(t *testing.T) {
 	})
 }
 
-func TestUsageTextNamesTheUpgradeFlagAndFitsEightyColumns(t *testing.T) {
-	if !strings.Contains(usageText, "(slicer, adj and ork with --upgrade)") {
-		t.Errorf("usage lacks the --upgrade wording:\n%s", usageText)
-	}
-	for _, line := range strings.Split(usageText, "\n") {
-		if len(line) > 80 {
-			t.Errorf("usage line of %d columns: %q", len(line), line)
-		}
-	}
-}
-
 func TestDoctorNeverRunsAnUpgradeCommand(t *testing.T) {
 	for _, o := range []struct {
 		name  string

@@ -251,17 +251,6 @@ func TestSpecCheckStepIsVisible(t *testing.T) {
 	}
 }
 
-func TestUsageSaysTheFlagsDoNotSkipTheSpecCheck(t *testing.T) {
-	if !strings.Contains(strings.Join(strings.Fields(usageText), " "), "--well-specified and --split do not skip the spec check.") {
-		t.Error("help omits flags do not skip the spec check")
-	}
-	for _, line := range strings.Split(usageText, "\n") {
-		if len(line) > 80 {
-			t.Errorf("usage line is %d columns: %s", len(line), line)
-		}
-	}
-}
-
 func TestWaveStartLaunchLinesNameTheItemAndTheNextCommands(t *testing.T) {
 	for _, broken := range []bool{false, true} {
 		t.Run(fmt.Sprint(broken), func(t *testing.T) {

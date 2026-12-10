@@ -444,25 +444,6 @@ func TestRolesMatrixCopyShowsTheDaemonsError(t *testing.T) {
 	}
 }
 
-func TestUsageNamesRolesMatrixCopy(t *testing.T) {
-	_, stdout, _ := run(t, noDaemon(t), "help")
-	if !strings.Contains(stdout, "ork roles matrix copy FROM (TO... | --all) [--dry-run] [--yes]") {
-		t.Fatalf("usage does not name roles matrix copy:\n%s", stdout)
-	}
-	for _, line := range strings.Split(stdout, "\n") {
-		if len(line) > 80 {
-			t.Errorf("usage line over 80 columns: %q", line)
-		}
-	}
-}
-
-func TestUsageNamesRolesMatrix(t *testing.T) {
-	_, stdout, _ := run(t, noDaemon(t), "help")
-	if !strings.Contains(stdout, "ork roles matrix P") {
-		t.Fatalf("usage does not name roles matrix:\n%s", stdout)
-	}
-}
-
 func TestMatrixCopyWrappedFailure(t *testing.T) {
 	var out strings.Builder
 	printMatrixCopy(&out, daemon.MatrixCopyResult{Projects: []daemon.MatrixCopyProject{{Project: "target", Status: daemon.CopyFailed, Error: &ipc.Error{Code: "stale_preview", Message: strings.Repeat("changed ", 20) + "preview again, then copy"}}}})

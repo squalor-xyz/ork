@@ -32,6 +32,12 @@ func golden(t *testing.T, name, got string) {
 	}
 }
 
+// TestUsageTextGolden pins the whole usage text: every command, flag and
+// description line. TestLaunchUsageFitsEightyColumns keeps the width.
+func TestUsageTextGolden(t *testing.T) {
+	golden(t, "usage.txt", usageText)
+}
+
 func prepareDoctorGolden(t *testing.T, env *upEnv) {
 	t.Helper()
 	// Optional local launchers must not come from the host PATH. These vendor
