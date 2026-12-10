@@ -1,0 +1,39 @@
+{
+  "id": "S1693",
+  "title": "for a slice whose Check runs a test with -count=N, run the base-overlay revert with the same -count so a race test is not reported as \"Passes in full with this file reverted\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261210-004259-50c61226, project ork, item S1688:\n\nfor a slice whose Check runs a test with -count=N, run the base-overlay revert with the same -count so a race test is not reported as \"Passes in full with this file reverted\"\n\nEvidence: brief said overlay-1 passes in full; the same overlay with -count=20 failed 9 of 20 runs at auto_test.go:604"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

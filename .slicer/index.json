@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1693,
+  "next_id": 1694,
   "preamble": "",
   "passes": [
     {
@@ -76374,6 +76374,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-5ce21361",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1693",
+      "title": "for a slice whose Check runs a test with -count=N, run the base-overlay revert with the same -count so a race test is not reported as \"Passes in full with this file reverted\"",
+      "short_title": "for a slice whose Check runs a test with -count=N, run the base-overlay revert with the same -count so a race test is not reported as \"Passes in full with this file reverted\"",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1688",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5dc8a025",
         "pass": "v1.4",
         "group": "",
         "reason": "",

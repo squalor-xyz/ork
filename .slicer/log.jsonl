@@ -15454,3 +15454,5 @@
 {"when": "2026-12-10T00:43:07Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "Second occurrence 00:37-00:42Z same run: implementer round 3", "by": "Jon Robbins"}
 {"when": "2026-12-10T00:50:00Z", "item": "S1692", "action": "add", "from": "", "to": "open", "note": "the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines"}
 {"when": "2026-12-10T00:50:01Z", "item": "S1692", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T00:50:57Z", "item": "S1693", "action": "add", "from": "", "to": "open", "note": "for a slice whose Check runs a test with -count=N, run the base-overlay revert with the same -count so a race test is not reported as \"Passes in full with this file reverted\""}
+{"when": "2026-12-10T00:50:57Z", "item": "S1693", "action": "promote", "from": "", "to": "", "note": ""}
