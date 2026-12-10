@@ -1,0 +1,39 @@
+{
+  "id": "S1720",
+  "title": "ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-142435-fb63b6b3, project ork, item S1707:\n\nork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list\n\nEvidence: output listed \"3-1818 h1 Roadmap\" and \"51-717 h2 v1.4\" for .slicer/render/ROADMAP.md, which are tracking renders, not slice changes"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

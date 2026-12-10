@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1720,
+  "next_id": 1721,
   "preamble": "",
   "passes": [
     {
@@ -76537,7 +76537,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1aed22ee-bcd3-4dc9-abad-0cb79c193195",
+          "kind": "",
+          "text": "**2026-12-10** — Second case 2026-12-10: S1713 (test cleanup) found nothing to cut and asked to close with no diff; retired by hand.",
+          "created_at": "2026-12-10T14:38:59Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -77046,12 +77061,27 @@
       "id": "S1707",
       "title": "Tests pass 2: daemon runs_test.go, table the run-plan family and cut repeats (target -1200 lines)",
       "short_title": "Tests pass 2: daemon runs_test.go, table the run-plan family and cut repeats (target -1200 lines)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1705"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2c85ccc1-1bc4-49b5-bb42-6ecc31dd6072",
+          "kind": "",
+          "text": "**2026-12-10** — S1707 cut internal/daemon/runs_test.go by 188 lines (113 added, 301 removed): gate-chain tests tabled, three redundant run-start tests deleted, rig setup moved into helpers. The -1200 target is not met; the rule allows no more safe cuts.",
+          "created_at": "2026-12-10T14:43:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -77069,7 +77099,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -77222,7 +77252,7 @@
       "id": "S1713",
       "title": "Tests pass 2: relayreport dashboard_test.go, table page-section tests (target -450 lines)",
       "short_title": "Tests pass 2: relayreport dashboard_test.go, table page-section tests (target -450 lines)",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -77239,7 +77269,7 @@
         "key": "",
         "pass": "v1.4",
         "group": "",
-        "reason": "",
+        "reason": "Audit found nothing in scope to cut under adj 1116 (the table merge grew the file; reverted per tests.dashboard-table-merge). Closed by hand because a no-change round cannot pass the empty-round check (S1694).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -77458,6 +77488,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1720",
+      "title": "ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list",
+      "short_title": "ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1707",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-00a04865",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
