@@ -15442,3 +15442,6 @@
 {"when": "2026-12-10T00:24:35Z", "item": "S1690", "action": "add", "from": "", "to": "open", "note": "`ork auto pass`: the \"running one pass\" line still prints when the daemon refuses or cannot be reached."}
 {"when": "2026-12-10T00:24:35Z", "item": "S1690", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T00:24:36Z", "item": "S1690", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-10T00:28:39Z", "item": "S1691", "action": "add", "from": "", "to": "open", "note": "Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir"}
+{"when": "2026-12-10T00:28:39Z", "item": "S1691", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T00:28:39Z", "item": "S1691", "action": "edit", "from": "", "to": "", "note": "Why"}
