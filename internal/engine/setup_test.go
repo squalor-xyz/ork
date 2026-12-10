@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/registry"
 )
 
@@ -29,6 +30,57 @@ func TestMergeDrivers(t *testing.T) {
 	gitRun(t, dir, "config", "merge.slicer-index.driver", "true")
 	gitRun(t, dir, "config", "merge.slicer-generated.driver", "true")
 	check(nil)
+}
+
+// TestConfigureMergeDriversRunsSetupGitLines: ConfigureMergeDrivers runs the
+// lines slicer setup-git prints, in the project directory (S1647).
+func TestConfigureMergeDriversRunsSetupGitLines(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(dir, "global"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	gitRun(t, dir, "init", "-q")
+	writeFile(t, filepath.Join(dir, ".slicer", ".gitattributes"), "index.json merge=slicer-index\n")
+	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"setup-git", "--root", dir}, Stdout: "git config merge.slicer-index.driver true\n"})
+	if err := ConfigureMergeDrivers(context.Background(), fake.Bin("slicer"), "git", dir); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := MissingMergeDrivers(context.Background(), dir, "git"); err != nil || len(got) != 0 {
+		t.Errorf("missing drivers after configure = %v, %v", got, err)
+	}
+	if got := gitRun(t, dir, "config", "--get", "merge.slicer-index.driver"); got != "true" {
+		t.Errorf("merge.slicer-index.driver = %q, want true", got)
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 1 {
+		t.Errorf("slicer calls: %+v", calls)
+	}
+}
+
+// TestConfigureMergeDriversSkipsWhenNoneMissing: with no slicer attributes, and
+// with every driver set, slicer is not called (S1647).
+// ork:passes-on-base
+func TestConfigureMergeDriversSkipsWhenNoneMissing(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(dir, "global"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	gitRun(t, dir, "init", "-q")
+	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"setup-git"}, Prefix: true, Stdout: "git config merge.slicer-index.driver true\n"})
+	if err := ConfigureMergeDrivers(context.Background(), fake.Bin("slicer"), "git", dir); err != nil {
+		t.Fatal(err)
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 0 {
+		t.Errorf("no .slicer/.gitattributes: slicer calls %+v", calls)
+	}
+	writeFile(t, filepath.Join(dir, ".slicer", ".gitattributes"), "index.json merge=slicer-index\n")
+	gitRun(t, dir, "config", "merge.slicer-index.driver", "true")
+	if err := ConfigureMergeDrivers(context.Background(), fake.Bin("slicer"), "git", dir); err != nil {
+		t.Fatal(err)
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 0 {
+		t.Errorf("every driver set: slicer calls %+v", calls)
+	}
+	if got := gitRun(t, dir, "config", "--get", "merge.slicer-index.driver"); got != "true" {
+		t.Errorf("driver changed: %q", got)
+	}
 }
 
 func TestMissingDriversWarning(t *testing.T) {

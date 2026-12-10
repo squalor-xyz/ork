@@ -117,7 +117,9 @@ Enter means No. Yes runs the commands in that project and changes the clone's
 git configuration (S328, adj 288 and 289). Success replaces the missing finding
 with `merge drivers configured: NAME, NAME`; the project shows `[ok]` when no
 other warning remains. With `--json`, commands are in
-`merge_driver_commands`; confirmation prompts go to stderr.
+`merge_driver_commands`; confirmation prompts go to stderr. *Proposed (S1647):*
+doctor still covers projects added before `ork projects add` configured drivers
+(section 4).
 
 The run plan names missing merge drivers too, in the same words, as
 `warning: merge drivers missing: NAME, NAME (fix: ...)` in `ork run` and
@@ -149,7 +151,9 @@ while the project has unfinished runs; slicer steps defer to slicer.
 
 After `slicer init`, run `slicer setup-git` and run the `git config` lines it
 prints in the same project. They configure slicer's merge drivers once per
-clone, including the generated files and index used during landing.
+clone, including the generated files and index used during landing. *Proposed
+(S1647):* `ork projects add` runs `slicer setup-git` and its lines itself when
+the project's drivers are missing; a failure does not stop the add.
 
 Add it in either way:
 

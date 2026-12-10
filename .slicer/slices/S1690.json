@@ -1,0 +1,39 @@
+{
+  "id": "S1690",
+  "title": "`ork auto pass`: the \"running one pass\" line still prints when the daemon refuses or cannot be reached.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261210-001410-cf40765b for S1680 (discovered from S1680):\n\n`ork auto pass`: the \"running one pass\" line still prints when the daemon refuses or cannot be reached.\nThe line is written before `a.call` (`auto.go:72-80`). When the daemon refuses, for example with `no project has auto on; name a PROJECT` (`auto_test.go:175-181`), stderr first says a pass is running and then shows the refusal. The same happens when the daemon is down. The two lines read as if a pass started. Note text: \"ork auto pass: word the stderr line as an attempt, or follow a refusal with a line saying no pass ran.\" PLAUSIBLE: I inferred the stderr order from the code. The test only checks that the stderr text includes the refusal.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

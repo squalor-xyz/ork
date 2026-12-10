@@ -479,13 +479,18 @@ func TestLandMergesBaseWhenMoved(t *testing.T) {
 	if got := gitRun(t, env.P, "show", "main:feature.txt"); got != "the slice" {
 		t.Errorf("feature.txt on main: %q", got)
 	}
-	// slicer render ran in the worktree after the merge and its output was
-	// committed before the fast-forward.
+	// slicer render ran once in the worktree inside the merge, and its output is
+	// in the merge commit: no separate render commit (S1647).
 	if got := gitRun(t, env.P, "show", "main:rendered.txt"); got != "render" {
 		t.Errorf("rendered.txt on main: %q", got)
 	}
-	if msg := gitRun(t, env.P, "log", "-1", "--format=%s", "main"); msg != "Render after merging main into "+item {
+	if msg := gitRun(t, env.P, "log", "-1", "--format=%s", "main"); msg != "Merge main into "+item {
 		t.Errorf("tip commit: %q", msg)
+	}
+	for _, s := range strings.Split(gitRun(t, env.P, "log", "--format=%s", "main"), "\n") {
+		if strings.HasPrefix(s, "Render after merging") {
+			t.Errorf("render commit on main: %q", s)
+		}
 	}
 	// The re-check ran once, in the worktree, on the merged and rendered tree,
 	// while the base branch had not moved yet.

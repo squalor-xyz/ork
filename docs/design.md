@@ -1621,7 +1621,11 @@ slice.
      merge -m "Merge BASE into BRANCH" BASE` in the worktree, then `slicer
      render`, a commit of what render rewrote, and a re-run of the project
      check command (never `round_check_command`, S285) and `slicer check`.
-     With no move, none of this runs. The
+     With no move, none of this runs. *Proposed (S1647):* a clean merge that
+     is not a fast-forward runs with `--no-commit`, ork runs `slicer render`
+     and commits both as `Merge BASE into BRANCH`, so no separate render
+     commit follows. A fast-forward and a conflicted merge keep the separate
+     `Render after merging` commit. The
      run record's `land_recheck` is set before the merge and cleared by a
      green re-check (or by the hand-off to the fix round). A retry with it set
      merges the base if it is not in yet (a crash between marker and merge),

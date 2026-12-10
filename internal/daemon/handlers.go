@@ -295,7 +295,7 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 		if err := decode(params, &p); err != nil {
 			return nil, err
 		}
-		return d.addProject(p)
+		return d.addProject(ctx, p)
 	case MethodProjectsRm:
 		var p RemoveProjectParams
 		if err := decode(params, &p); err != nil {
@@ -673,7 +673,7 @@ func projectStatus(p registry.Project, s source.Snapshot, now time.Time) Project
 	return ps
 }
 
-func (d *Daemon) addProject(p AddProjectParams) (registry.Project, error) {
+func (d *Daemon) addProject(ctx context.Context, p AddProjectParams) (registry.Project, error) {
 	if !filepath.IsAbs(p.Path) {
 		return registry.Project{}, &ipc.Error{Code: CodeInvalidPath, Message: fmt.Sprintf("path %q is not absolute", p.Path)}
 	}
@@ -698,19 +698,29 @@ func (d *Daemon) addProject(p AddProjectParams) (registry.Project, error) {
 		proj.Adj = true
 	}
 
-	d.regMu.Lock()
-	defer d.regMu.Unlock()
-	f, err := d.loadRegistry()
+	err := func() error {
+		d.regMu.Lock()
+		defer d.regMu.Unlock()
+		f, err := d.loadRegistry()
+		if err != nil {
+			return err
+		}
+		if _, dup := find(f, name); dup {
+			return &ipc.Error{Code: CodeDuplicateName, Message: fmt.Sprintf("a project named %q is already registered", name)}
+		}
+		f.Projects = append(f.Projects, proj)
+		if err := registry.Save(d.registryPath(), f); err != nil {
+			return &ipc.Error{Code: CodeRegistry, Message: err.Error()}
+		}
+		return nil
+	}()
 	if err != nil {
 		return registry.Project{}, err
 	}
-	if _, dup := find(f, name); dup {
-		return registry.Project{}, &ipc.Error{Code: CodeDuplicateName, Message: fmt.Sprintf("a project named %q is already registered", name)}
-	}
-	f.Projects = append(f.Projects, proj)
-	if err := registry.Save(d.registryPath(), f); err != nil {
-		return registry.Project{}, &ipc.Error{Code: CodeRegistry, Message: err.Error()}
-	}
+	// S1647 (*proposed*): configure the slicer merge drivers the project names.
+	// The project is added either way: a failure stays silent here, and ork
+	// doctor and the run plan still name the drivers that are missing.
+	_ = engine.ConfigureMergeDrivers(ctx, d.runDeps(proj).Slicer.Bin, d.runs.deps.GitBin, proj.Path)
 	return proj, nil
 }
 
