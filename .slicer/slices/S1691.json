@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "M",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "2026-12-10 ~00:14Z: S1688 run ork-20261210-001423-aab34683, implementer codex-local/qwen3.6-35b-a3b. ork status showed 'implementer round 1, 13m (last output 13m ago)' while no codex exec process existed, the worktree was unchanged, and runs/<id>/tmp/implementer-1 stayed empty. ork never noticed; the owner had to stop the run by hand. ork should notice the role process exit (or a silence past a limit) and pause or retry the round."
+      "body": "2026-12-10 ~00:14Z: S1688 run ork-20261210-001423-aab34683, implementer codex-local/qwen3.6-35b-a3b. ork status showed 'implementer round 1, 13m (last output 13m ago)' while no codex exec process existed, the worktree was unchanged, and runs/<id>/tmp/implementer-1 stayed empty. ork never noticed; the owner had to stop the run by hand. ork should notice the role process exit (or a silence past a limit) and pause or retry the round.\n\nGoal (adj 1127, runs.role-died: retry once, then pause; adj 1115, roles.dead-process): ork notices a role whose process group is gone while the round still counts as running, reruns that round once on the same row, and pauses as lost if it dies again. Today `watchRole` in `internal/engine/watchdog.go` gives a local role only the 90-minute absolute limit (`LocalRoleAfter`), so a dead local role shows \"running\" for up to 90 minutes (evidence notes above)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/watchdog.go` (`watchRole`, `roleWatch`, `endHungRound`)\n- `internal/engine/engine.go` (`Deps`: new `ProcessAlive func(pgid int) bool`)\n- `internal/engine/round.go` (the `OnStart` hook that stores `PGID`; the round end that calls `endHungRound`)\n- `internal/daemon/` where engine `Deps` are built (`runDeps`): the real `ProcessAlive` (`syscall.Kill(-pgid, 0)` is not `ESRCH`)\n- `internal/engine/deadrole_test.go` (new)\n- `docs/design.md` (the watchdog paragraph)\n- `landed-changed/S1691.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestDeadRoleRerunsOnce` (`internal/engine/deadrole_test.go`, new): a fake runner reports a PGID through `OnStart` and then blocks until its context ends; `Deps.ProcessAlive` returns false for that PGID. The watchdog ends the round, the record has the role exit `died` with a reason naming the process group, and the same role, round and row run again at once with no pause.\n- `TestDeadRoleTwicePauses` (same file): the rerun dies the same way; the run pauses with `PendingLost` and a reason that says the role's process died twice in round N.\n- `TestDeadRoleNotBeforePGID` (same file): a role that has not reported a PGID is never judged dead; a live PGID keeps the round running."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/engine/engine.go`: add `ProcessAlive func(pgid int) bool` to `Deps`; nil means always alive (tests and callers that do not set it keep today's behavior).\n2. `internal/engine/watchdog.go`: `watchRole` also takes a `pgid func() int` (read from the role's record). It runs for every role, local ones included, ticking every `maxHungCheck` at most. On a tick where `pgid() > 0` and `ProcessAlive(pgid)` is false on two ticks in a row, it marks the watch `died` and calls `kill()`.\n3. Round end (beside `endHungRound`): a died round records exit `died`, reason `ROLE round N died: process group G is gone`, and ends its ledger step fail. If the role's records for this round hold no earlier `died` exit, it reruns the round on the same row at once (no pause, no fallback). Otherwise it pauses `PendingLost` with reason `ROLE round N died twice: process group G is gone`, so `ork retry` reruns it with the \"Earlier process lost\" section.\n4. `internal/daemon`: set `ProcessAlive` in the engine deps to a check with `syscall.Kill(-pgid, 0)`; only `syscall.ESRCH` means gone.\n5. `docs/design.md`: extend the watchdog paragraph (change an existing line) with the dead-process rule, *proposed* (S1691, adj 1127).\n6. Changelog: `slicer changelog add S1691 --text 'ork notices a role whose process died mid-round, reruns the round once, and pauses if it dies again.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A role whose process group is gone while its round still runs is ended within about two watchdog ticks.\n- The first such death reruns the round on the same row with no pause; a second death in the same round pauses the run as lost with a reason naming the process group.\n- A role with no PGID yet, or a live one, is never ended by this check; the hung and 90-minute local limits work as before.\n\nCommands:\n- `go test -count=1 -run 'TestDeadRole' ./internal/engine` exits 0.\n- `go test -count=1 -run 'Hung|Watchdog' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

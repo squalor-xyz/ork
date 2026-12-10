@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-003158-5be165bf, project ork, item S1651:\n\nthe reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines\n\nEvidence: slicer check --root WORKTREE printed 44.1KB of warnings, none about S1651"
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-003158-5be165bf, project ork, item S1651:\n\nthe reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines\n\nEvidence: slicer check --root WORKTREE printed 44.1KB of warnings, none about S1651\n\nGoal (adj 1129, runs.filter-slicer-check: yes): a reviewer or gate brief whose slice lists `slicer check` shows ork's own `slicer check --json` result for the run's item only, and lists that Check row under \"Check commands ork runs\", so the role does not rerun it and read 44 KB of other items' warnings (run ork-20261210-003158-5be165bf, S1651)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go` (`checkCommandSections`: the `slicer check` row; a new \"slicer check for ITEM\" section)\n- `internal/engine/failures.go` (`withoutSlicerWarnings`: reuse its parse of the last `slicer check --json` block)\n- `internal/engine/states.go` (`problemItem`, read only; `slicerCheckCommand`)\n- `internal/engine/slicercheckbrief_test.go` (new)\n- `docs/design.md` (the reviewer brief sections)\n- `landed-changed/S1692.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestSlicerCheckForItem` (`internal/engine/slicercheckbrief_test.go`, new): from a checks log whose last `slicer check --json` block has `ok`, three problems and 200 warnings, only two of them naming the item, the function returns the ok value, the problems and warnings whose `problemItem` is the item, and the counts left out; a log with no such block gives nothing.\n- `TestReviewerBriefListsSlicerCheckForItem` (same file): a reviewer brief for a slice whose Check has a `slicer check` row holds a \"slicer check for ITEM\" section with only that item's lines and the left-out counts, and the row is listed under \"Check commands ork runs\" with the note that ork ran it; an implementer brief is unchanged."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/engine/failures.go`: factor the parse in `withoutSlicerWarnings` into `lastSlicerCheck(log string) (map[string]json.RawMessage, bool)`; `withoutSlicerWarnings` keeps its behavior.\n2. New `slicerCheckForItem(log, item string) (ok bool, own []string, otherProblems, otherWarnings int, found bool)`: keeps the problems and warnings (strings) whose `problemItem` equals the item (case-insensitive); counts the rest.\n3. `internal/engine/brief.go`: for a reviewer or gate brief, read the newest checks log of the run; when found, add a section \"slicer check for ITEM\": `ok: true|false`, the item's own lines, and \"(N problems and M warnings for other items left out)\". In `checkCommandSections`, for those roles a row whose words are `slicer check` with optional `--json`, `--lean` or `--root X` goes under \"Check commands ork runs\" with \" (ork ran it; see the slicer check for ITEM section)\".\n4. `docs/design.md`: extend the reviewer brief section list (change an existing line), *proposed* (S1692, adj 1129).\n5. Changelog: `slicer changelog add S1692 --text 'A reviewer or gate brief shows ork slicer check result for the run item only, and does not ask the role to rerun slicer check.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A reviewer or gate brief shows the run's own `slicer check` result, with only the run item's problems and warnings and a count of the rest.\n- The slice's `slicer check` Check row is listed as run by ork for those roles.\n- An implementer brief and the checks log itself do not change.\n\nCommands:\n- `go test -count=1 -run 'TestSlicerCheckForItem|TestReviewerBriefListsSlicerCheckForItem' ./internal/engine` exits 0.\n- `go test -count=1 -run 'SlicerWarnings' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
