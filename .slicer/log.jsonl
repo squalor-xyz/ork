@@ -16305,3 +16305,5 @@
 {"when": "2026-12-10T23:22:55Z", "item": "S1694", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-10T23:30:09Z", "item": "S1694", "action": "note", "from": "", "to": "", "note": "Reviewer disagreements now pass through normal finding triag", "by": "Jon Robbins"}
 {"when": "2026-12-10T23:30:10Z", "item": "S1694", "action": "status", "from": "started", "to": "done", "note": "Reviewer disagreements now pass through normal finding triage, and the refuted-report prompt matches the branch-wide check.", "by": "Jon Robbins"}
+{"when": "2026-12-10T23:21:42Z", "item": "S1743", "action": "add", "from": "", "to": "open", "note": "flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review"}
+{"when": "2026-12-10T23:21:42Z", "item": "S1743", "action": "promote", "from": "", "to": "", "note": ""}
