@@ -241,6 +241,51 @@ func TestApprovalRecordsLocalReads(t *testing.T) {
 	}
 }
 
+// S1731 (adj 1125): a call the approval hook denies keeps the policy's deny
+// reason in the run record, so a denial can be traced to its rule.
+func TestApprovalDenyKeepsReason(t *testing.T) {
+	d, req := approvalRun(t)
+	token, finish := d.registerApproval(context.Background(), req, claude.ApprovalPolicy{Worktree: req.Worktree, Allowlist: []string{"Read"}})
+	raw, _ := json.Marshal(map[string]any{"file_path": "/etc/passwd"})
+	a, err := approvalRequest(d, context.Background(), ApprovalParams{Session: token, Call: claude.ToolCall{ToolName: "Read", ToolInput: raw}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Decision != "deny" || a.Reason == "" {
+		t.Fatalf("outside read: %+v", a)
+	}
+	got := finish()
+	want := []runrec.DeniedCommand{{Tool: "Read", Command: "/etc/passwd", Reason: a.Reason}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("denials = %+v, want %+v", got, want)
+	}
+}
+
+// S1731, owner answer 1 (runrec.denied-reason-cap): the run record keeps at most
+// 200 characters of a deny reason, "..." included, as the command is capped. The
+// vendor still gets the whole reason from the hook.
+func TestApprovalDenyReasonIsCapped(t *testing.T) {
+	d, req := approvalRun(t)
+	token, finish := d.registerApproval(context.Background(), req, claude.ApprovalPolicy{Worktree: req.Worktree, Allowlist: []string{"Read"}})
+	long := "/" + strings.Repeat("deep/", 60) + "file.txt"
+	raw, _ := json.Marshal(map[string]any{"file_path": long})
+	a, err := approvalRequest(d, context.Background(), ApprovalParams{Session: token, Call: claude.ToolCall{ToolName: "Read", ToolInput: raw}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Decision != "deny" || len([]rune(a.Reason)) <= 200 || !strings.Contains(a.Reason, long) {
+		t.Fatalf("outside read: want a long deny reason with the whole path, got %+v", a)
+	}
+	got := finish()
+	if len(got) != 1 {
+		t.Fatalf("denials = %+v, want one", got)
+	}
+	r := got[0].Reason
+	if n := len([]rune(r)); n != 200 || !strings.HasSuffix(r, "...") || r != string([]rune(a.Reason)[:197])+"..." {
+		t.Errorf("recorded reason is %d characters, want the first 197 of the hook reason and \"...\": %q", n, r)
+	}
+}
+
 // S370: the owner judges an allow from every token of the command, so the
 // question keeps a short title and carries the whole command in Detail, on the
 // run row (status) and on run.show.

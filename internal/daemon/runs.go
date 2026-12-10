@@ -3470,6 +3470,9 @@ type ShowRole struct {
 	ExitLog     string    `json:"exit_log,omitempty"` // the role's exit log (S1218, *proposed*)
 	Denied      int       `json:"denied,omitempty"`
 	DeniedFirst []string  `json:"denied_first,omitempty"`
+	// DeniedReasons is parallel to DeniedFirst: the deny reason of each shown
+	// denial, "" when it has none (S1731).
+	DeniedReasons []string `json:"denied_reasons,omitempty"`
 }
 
 // ShowFinding is an owner or later finding with its full text.
@@ -3601,6 +3604,10 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 		denials := roleDenials(role)
 		row.Denied = len(denials)
 		row.DeniedFirst = denials[:min(len(denials), maxShownDenials)]
+		// S1731: the same shown calls, with the reason each one has ("" for none).
+		for _, dc := range role.DeniedCommands[:min(len(role.DeniedCommands), maxShownDenials)] {
+			row.DeniedReasons = append(row.DeniedReasons, dc.Reason)
+		}
 		reply.Roles = append(reply.Roles, row)
 		if role.Report != "" {
 			reply.LatestReport = role.Report

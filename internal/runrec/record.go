@@ -156,10 +156,13 @@ func (r RoleRecord) Running() bool { return r.EndedAt.IsZero() }
 
 // DeniedCommand is one tool call the vendor refused. Command is the Bash
 // command, or the file path of a file tool, capped at 200 characters
-// (claude.Denial.Detail). It can hold secrets (docs/state.md).
+// (claude.Denial.Detail). It can hold secrets (docs/state.md). Reason is the
+// approval hook's deny reason for the call, empty when the vendor refused it
+// alone (S1731).
 type DeniedCommand struct {
 	Tool    string `json:"tool"`
 	Command string `json:"command,omitempty"`
+	Reason  string `json:"reason,omitempty"`
 }
 
 // Text is the line status and the TUI show for a denial: "Tool: command", or

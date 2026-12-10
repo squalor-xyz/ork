@@ -319,7 +319,7 @@ Cloud Claude also receives conservative
 recursive rm deny rules; their runtime behavior is unprobed.
 
 *Proposed (S346; adj 479):* when a run's implementer was denied a call that you
-want to allow (`ork show RUN` names the denied calls), retry the run with the
+want to allow (`ork show RUN` names the denied calls and, *proposed* (S1731), the reason the approval hook gave for each shown one), retry the run with the
 pattern: `ork retry RUN --allow "Bash(git mv*)"`. Repeat `--allow` to grant
 several. The grant goes to that run's implementer only (and the lead or parts of
 a split run, less the slicer writes for a part); the reviewer, the gate and the

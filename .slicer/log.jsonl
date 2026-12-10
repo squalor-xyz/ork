@@ -16263,3 +16263,5 @@
 {"when": "2026-12-10T20:16:24Z", "item": "S1733", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T20:16:27Z", "item": "S1694", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T20:17:47Z", "item": "S1666", "action": "note", "from": "", "to": "", "note": "adj 1132 (Jon, 2026-12-10): dismiss refuses to delete a bran", "by": "Jon Robbins"}
+{"when": "2026-12-10T21:28:29Z", "item": "S1731", "action": "note", "from": "", "to": "", "note": "ork show prints each shown denied call's approval-hook deny ", "by": "Jon Robbins"}
+{"when": "2026-12-10T21:28:29Z", "item": "S1731", "action": "status", "from": "open", "to": "done", "note": "ork show prints each shown denied call's approval-hook deny reason under its denied line, numbered by the call's place on that line, and the design doc describes it; no allow or deny rule changed.", "by": "Jon Robbins"}

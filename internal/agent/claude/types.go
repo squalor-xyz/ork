@@ -94,8 +94,15 @@ func (d Denial) Detail() string {
 		}
 		return r
 	}, strings.NewReplacer("\r", " ", "\n", " ").Replace(text))
+	return CapText(text)
+}
+
+// CapText cuts text to at most 200 characters, "..." included, when it is
+// longer (adj #105). A recorded denial's command and deny reason both use it
+// (S1731).
+func CapText(text string) string {
 	if r := []rune(text); len(r) > denialDetailMax {
-		text = string(r[:denialDetailMax-3]) + "..."
+		return string(r[:denialDetailMax-3]) + "..."
 	}
 	return text
 }

@@ -5825,7 +5825,7 @@ says of a run, as file names and text fields, never file text: `id`, `item`,
 `state`, `reason`, `next`, `pending` (`kind`, `state`, `role`, `round`,
 `reason`, `question`, `ask`, `key`; no owner retry note), `roles[]` (`role`,
 `round`, `attempt`, `exit`, `report`, `denied` as a count and `denied_first`
-as the first three denied commands), `checks[]` (`round`, `command`, `ok`, `seconds`, `log`, `deferred`;
+as the first three denied commands, `denied_reasons` parallel to it (*proposed*, S1731)), `checks[]` (`round`, `command`, `ok`, `seconds`, `log`, `deferred`;
 not the record's log hash), `findings[]` (`n`, `kind`, `title`, `text`, `ask`, `answer`,
 `filed`) and `latest_report`. For a paused run `reason` is the whole stored
 pause reason, without the `; next: ...` suffix that `ork status` adds, and
@@ -5841,7 +5841,7 @@ its whole reason, the question with its numbered options and `Recommend`
 when the kind is `question`, the next command, each role attempt with its
 report name, a `cause:` line when the attempt ended in an exit other than ok
 and its cause was recorded (S864, *proposed*), and, when it had denials,
-`denied N:` and the first three, the
+`denied N:` and the first three, each with a `reason N:` line when the hook gave one (*proposed*, S1731), the
 checks with their log names, the findings with their text and, for a paused
 run, `latest_report` (the pending role and round's newest report when it has
 one, else the last report of the run) under a `-- NAME --` rule, followed by

@@ -78077,10 +78077,25 @@
       "id": "S1731",
       "title": "Record the approval hook's deny reason with each denied call and show it in ork show",
       "short_title": "Record the approval hook's deny reason with each denied call and show it in ork show",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "95e36b50-2fa9-4ad9-a607-e60763ae3337",
+          "kind": "",
+          "text": "**2026-12-10** — ork show prints each shown denied call's approval-hook deny reason under its denied line, numbered by the call's place on that line, and the design doc describes it; no allow or deny rule changed.",
+          "created_at": "2026-12-10T21:28:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",

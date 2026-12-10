@@ -241,6 +241,26 @@ func TestRunShowRolesCarryAttemptAndDenials(t *testing.T) {
 	}
 }
 
+// S1731: DeniedReasons is parallel to DeniedFirst, the same first calls.
+func TestRunShowDenyReasonsFollowTheShownDenials(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	denied := []runrec.DeniedCommand{{Tool: "Bash", Command: "a", Reason: "why a"}, {Tool: "Bash", Command: "b"}, {Tool: "Edit", Command: "c", Reason: "why c"}, {Tool: "Bash", Command: "d", Reason: "why d"}, {Tool: "Bash", Command: "e", Reason: "why e"}}
+	_, err := store.Create(runrec.Record{ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateReview, Roles: []runrec.RoleRecord{
+		{Role: "reviewer", Round: 1, Report: "reviewer-1.md", DeniedCommands: denied},
+		{Role: "gate", Round: 1, Denials: []string{"Bash"}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := showShow(t, d, "r1")
+	if reasons := strings.Join(got.Roles[0].DeniedReasons, "|"); reasons != "why a||why c" {
+		t.Errorf("shown reasons %q, want the reasons of the first three denials", reasons)
+	}
+	if len(got.Roles[1].DeniedReasons) != 0 {
+		t.Errorf("a record without denied_commands has reasons: %q", got.Roles[1].DeniedReasons)
+	}
+}
+
 func TestRunShowNamesTheLatestReportOfThePendingRole(t *testing.T) {
 	d, store, p := runDaemon(t, nil)
 	roles := []runrec.RoleRecord{

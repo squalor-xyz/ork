@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1733 items · — 384 · done 947 · retired 402
+1733 items · — 383 · done 948 · retired 402
 
 ## v1.5
 
@@ -458,7 +458,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 404 | [S1728](slices/S1728.md) | cut the landing-blocked output to the failing test lines, because the slicer check warning list (hundreds of lines about unrelated empty slices) buries them |  | - |  | discovered from S1693 | — |
 | 405 | [S1729](slices/S1729.md) | Find out why TestPullBeforeFilingWarnsOnceOnStderr is flaky |  | 2 |  | discovered from S1693 | — |
 | 406 | [S1730](slices/S1730.md) | the brief's cp rule could show one example command so a reviewer does not name a destination file |  | - |  | discovered from S1654 | — |
-| 407 | [S1731](slices/S1731.md) | Record the approval hook's deny reason with each denied call and show it in ork show | S | 1 |  | discovered from S1667 | — |
+| 407 | [S1731](slices/S1731.md) | Record the approval hook's deny reason with each denied call and show it in ork show | S | 1 |  | discovered from S1667 | done |
 | 408 | [S1732](slices/S1732.md) | codex-local and codex rounds that exit non-ok keep an exit log and name the exit code | S | 1 |  | discovered from S1667 | — |
 | 409 | [S1733](slices/S1733.md) | A local role's report-shape retry brief gives a fill-in report skeleton | S | 1 |  | discovered from S1667 | — |
 

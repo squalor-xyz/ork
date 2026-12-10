@@ -208,6 +208,28 @@ func TestClaudeRunnerCountsApprovalDenials(t *testing.T) {
 	}
 }
 
+// S1731: a hook denial keeps its reason whether or not the vendor also reported
+// it. The vendor's copy takes the hook's reason and is counted once, and a hook
+// denial the vendor did not report keeps its reason as it is.
+func TestClaudeRunnerKeepsTheHookReasonOfEachDenial(t *testing.T) {
+	duplicated := runrec.DeniedCommand{Tool: "Read", Command: "long.go", Reason: "outside worktree"}
+	hookOnly := runrec.DeniedCommand{Tool: "Write", Command: "/x.txt", Reason: "permitted directories only"}
+	duplicate := claude.Denial{ToolName: "Read", ToolInput: json.RawMessage(`{"file_path":"long.go"}`)}
+	r := claudeRunner{
+		approval: func(context.Context, engine.Request, []string, string) (string, func() []runrec.DeniedCommand, error) {
+			return "hook", func() []runrec.DeniedCommand { return []runrec.DeniedCommand{duplicated, hookOnly} }, nil
+		},
+		round: func(context.Context, claude.Spec) (claude.Round, error) {
+			return claude.Round{Denials: []claude.Denial{duplicate}}, context.DeadlineExceeded
+		},
+	}
+	want := []runrec.DeniedCommand{duplicated, hookOnly}
+	got, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local"})
+	if !errors.Is(err, context.DeadlineExceeded) || got.ApprovalDenials != 2 || !reflect.DeepEqual(got.Denials, want) {
+		t.Fatalf("approval count=%d denials=%+v err=%v; want count 2 and denials=%+v", got.ApprovalDenials, got.Denials, err, want)
+	}
+}
+
 // deniedRoundRunner is a claude-local runner whose approval hook reports hooks
 // and whose round is a denied, failed round with vendor denials and the given
 // result text and api_error (S1410).

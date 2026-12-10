@@ -278,7 +278,7 @@ func (d *Daemon) approveTool(ctx context.Context, p ApprovalParams) (claude.Appr
 	}
 	if answer.Decision == "deny" {
 		d.runs.mu.Lock()
-		s.denials = append(s.denials, runrec.DeniedCommand{Tool: p.Call.ToolName, Command: (claude.Denial{ToolInput: p.Call.ToolInput}).Detail()})
+		s.denials = append(s.denials, runrec.DeniedCommand{Tool: p.Call.ToolName, Command: (claude.Denial{ToolInput: p.Call.ToolInput}).Detail(), Reason: claude.CapText(answer.Reason)})
 		d.runs.mu.Unlock()
 	}
 	return answer, nil

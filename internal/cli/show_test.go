@@ -458,6 +458,29 @@ func TestShowOverTheDaemonSocket(t *testing.T) {
 	}
 }
 
+// S1731 (adj 1125): each shown denial's reason prints on its own line under the
+// denied line, numbered by the call's place on that line (adj 1134); a denial
+// with no reason prints no reason line.
+func TestShowPrintsDenyReasons(t *testing.T) {
+	show := daemon.ShowReply{ID: "r1", Roles: []daemon.ShowRole{
+		{Role: "implementer", Round: 1, Attempt: 1, Exit: "ok", Report: "implementer-1.md", Denied: 2,
+			DeniedFirst: []string{"Read: /etc/passwd", "Bash: rm x"}, DeniedReasons: []string{"", "only paths \x1b[31minside\x1b[0m the worktree"}},
+	}}
+	code, out, errs := runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1")
+	if code != ExitOK || errs != "" {
+		t.Fatalf("code %d, stderr %q", code, errs)
+	}
+	// The number is the call's place on the denied line (adj 1134), so the reason
+	// of the second call is 2 even though no reason line is printed for the first.
+	want := "    denied 2: Read: /etc/passwd, Bash: rm x\n      reason 2: only paths inside the worktree\n"
+	if !strings.Contains(out, want) || strings.ContainsRune(out, 0x1b) {
+		t.Errorf("reason lines: want %q, got %q", want, out)
+	}
+	if strings.Count(out, "      reason ") != 1 {
+		t.Errorf("unexpected reason lines: %q", out)
+	}
+}
+
 // Free text from a run record (a reason, a finding, a denied command) can hold
 // terminal controls; ork show draws none of them.
 func TestShowDropsTerminalControls(t *testing.T) {

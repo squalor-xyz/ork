@@ -1132,8 +1132,11 @@ An older ork refuses a `run.json` with `dismissed_at` because `Store.Open`
 uses strict keys (`DisallowUnknownFields`).
 
 A role's `denials` lists the tool name of each permission denial the vendor
-reported. `denied_commands` (S45, adj #105) holds one `{tool, command}` entry
-per denial, in the same order. `command` is the Bash command of a Bash call,
+reported. `denied_commands` (S45, adj #105) holds one `{tool, command, reason}`
+entry per denial, in the same order. `reason` (*proposed*, S1731) is
+the approval hook's deny reason for the call, capped to 200 characters with
+`...` as `command` is, and left out when the vendor refused it alone.
+`command` is the Bash command of a Bash call,
 or the file path (`tool_input.file_path`) of a file tool. It never holds file
 content, and it is left out for a denial with neither. A recorded command can
 hold secrets, so it is capped, not scrubbed. CR and LF become spaces, then
@@ -1147,7 +1150,8 @@ directory (the check logs, and a report ork saves from the vendor result) at
 mode 0600, and writes an existing file back at 0600 (adj #106). A record with no
 denied commands is written as before, and the version stays 1. A pre-S45 ork
 refuses a run.json that holds `denied_commands`, because it refuses unknown
-keys.
+keys. A pre-S1731 ork likewise refuses a run.json that holds a denied command's
+`reason`.
 
 For a paused `question`, `ork answer RUN TEXT` resumes the role with the
 answer. For a `shape`, `error`, `lost` or `interrupted` pause, `ork retry RUN`

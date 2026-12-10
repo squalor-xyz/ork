@@ -216,10 +216,14 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	hookDenials := finishApproval()
 	result.ApprovalDenials = len(hookDenials)
 	matched := 0
-	for _, denial := range result.Denials {
-		for i, hook := range hookDenials {
-			if hook == denial {
-				hookDenials = append(hookDenials[:i], hookDenials[i+1:]...)
+	for i := range result.Denials {
+		denial := &result.Denials[i]
+		for j, hook := range hookDenials {
+			// The vendor's copy has no reason, so match on the call alone and
+			// give the copy the hook's reason (S1731).
+			if hook.Tool == denial.Tool && hook.Command == denial.Command {
+				denial.Reason = hook.Reason
+				hookDenials = append(hookDenials[:j], hookDenials[j+1:]...)
 				matched++
 				break
 			}
