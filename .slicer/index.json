@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1731,
+  "next_id": 1734,
   "preamble": "",
   "passes": [
     {
@@ -75641,7 +75641,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "S",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -75663,7 +75663,7 @@
       "id": "S1667",
       "title": "Stabilize local implementer runs (claude-local, codex-local)",
       "short_title": "Stabilize local implementer runs (claude-local, codex-local)",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -75680,7 +75680,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Split per adj 1125 (local.stream-cap-split: split, keep the 64 KB cap of adj 962) into S1731 (deny reasons), S1732 (codex exit log), S1733 (local shape-retry skeleton). The cap change is dropped. Evidence items 4 (owner asks for in-worktree reads) and 5 (fix findings not applied) are not filed: S1731 first records why calls are denied.",
         "importance": 3,
         "urgency": 2,
         "effort": 2,
@@ -76566,7 +76566,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -76580,7 +76580,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -76594,7 +76594,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -76608,7 +76608,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -76694,7 +76694,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -76708,7 +76708,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -78055,6 +78055,90 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1731",
+      "title": "Record the approval hook's deny reason with each denied call and show it in ork show",
+      "short_title": "Record the approval hook's deny reason with each denied call and show it in ork show",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1667",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1732",
+      "title": "codex-local and codex rounds that exit non-ok keep an exit log and name the exit code",
+      "short_title": "codex-local and codex rounds that exit non-ok keep an exit log and name the exit code",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1667",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1733",
+      "title": "A local role's report-shape retry brief gives a fill-in report skeleton",
+      "short_title": "A local role's report-shape retry brief gives a fill-in report skeleton",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1667",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }
