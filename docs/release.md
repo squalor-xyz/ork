@@ -27,7 +27,8 @@ release keeps its notes and receives replacement assets with `--clobber`.
 ubuntu-latest on every push to main and every pull request.
 *Decided (adj 1120):* `.github/workflows/macos-nightly.yml` runs the same
 steps on macos-latest every night and on demand (`workflow_dispatch`), and the
-release workflow also tests macOS.
+release workflow also tests macOS. On macOS both run `go test` without
+`-race` (adj 1123).
 
 After landing, the owner first runs `workflow_dispatch` from the Actions tab.
 This proposed dry run tests and builds, retains the archives and checksums
