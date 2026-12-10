@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1720 items · — 406 · done 933 · retired 381
+1720 items · — 405 · done 934 · retired 381
 
 ## v1.4
 
@@ -711,7 +711,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 657 | [S1716](slices/S1716.md) | CI flaky: daemon tests race with background handoff and answer-filing goroutines that outlive them |  | 2 |  | discovered from S1696 | done |
 | 658 | [S1717](slices/S1717.md) | macOS: TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt fails; a reverted file that does not build is offered test commands |  | 2 |  |  | — |
 | 659 | [S1718](slices/S1718.md) | macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out |  | 2 |  |  | — |
-| 660 | [S1719](slices/S1719.md) | CI: a nightly macOS test job (adj 1120) |  | 1 |  |  | — |
+| 660 | [S1719](slices/S1719.md) | CI: a nightly macOS test job (adj 1120) |  | 1 |  |  | done |
 | 661 | [S1720](slices/S1720.md) | ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list |  | - |  | discovered from S1707 | — |
 
 ---

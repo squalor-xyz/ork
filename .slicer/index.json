@@ -77452,10 +77452,25 @@
       "id": "S1719",
       "title": "CI: a nightly macOS test job (adj 1120)",
       "short_title": "CI: a nightly macOS test job (adj 1120)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "12afcccc-f8c0-4dd2-aec1-ffd7f6757443",
+          "kind": "",
+          "text": "**2026-12-10** — Added the macOS nightly workflow (daily 07:00 UTC cron plus workflow_dispatch, macos-latest, same steps and action SHAs as ci.yml) and updated docs/release.md to cite adj 1120; vet, tests and gofmt are green on this host.",
+          "created_at": "2026-12-10T15:13:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -77473,7 +77488,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
