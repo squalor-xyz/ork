@@ -75851,12 +75851,27 @@
       "id": "S1675",
       "title": "The `check_tools` row can show problems that are not missing tools",
       "short_title": "The `check_tools` row can show problems that are not missing tools",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1672"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "31ebc9ac-3aa6-46be-a9a0-a6701da21def",
+          "kind": "",
+          "text": "**2026-12-10** — ork projects show labels the daemon block's check rows check_command for every CheckCommandProblems line, and the JSON field check_tools is unchanged.",
+          "created_at": "2026-12-10T02:37:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -75874,7 +75889,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

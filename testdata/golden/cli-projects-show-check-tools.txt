@@ -40,8 +40,8 @@ owner                jon
 file_answers         on
 
 daemon
-PATH         /usr/local/bin:/usr/bin:/bin
-check_tools  "dotnet" not found on PATH (command: dotnet test)
+PATH           /usr/local/bin:/usr/bin:/bin
+check_command  "dotnet" not found on PATH (command: dotnet test)
 
 slicer config
 implement_finish  done

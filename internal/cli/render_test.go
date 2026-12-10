@@ -1240,10 +1240,15 @@ func TestRenderProjectsShowCheckToolsFixture(t *testing.T) {
 	for _, want := range [][]string{
 		{"daemon"},
 		{"PATH", "/usr/local/bin:/usr/bin:/bin"},
-		{"check_tools", `"dotnet"`, "not", "found", "on", "PATH", "(command:", "dotnet", "test)"},
+		{"check_command", `"dotnet"`, "not", "found", "on", "PATH", "(command:", "dotnet", "test)"},
 	} {
 		if !slices.ContainsFunc(rows, func(row []string) bool { return slices.Equal(row, want) }) {
 			t.Errorf("no row %q:\n%s", want, text)
+		}
+	}
+	for _, row := range rows {
+		if len(row) > 0 && row[0] == "check_tools" {
+			t.Errorf("daemon block has a check_tools row %q:\n%s", row, text)
 		}
 	}
 	golden(t, "cli-projects-show-check-tools.txt", text)
@@ -1285,7 +1290,8 @@ func projectsShowDaemonBlock(text string) []string {
 }
 
 // TestProjectsShowDaemonBlockWithoutPath: a reply with no daemon_path prints the
-// PATH as not reported and no check_tools row (S1672).
+// PATH as not reported and no check_command row (S1672, label S1675).
+// ork:passes-on-base
 func TestProjectsShowDaemonBlockWithoutPath(t *testing.T) {
 	text := renderViewText(t, "projects-show-no-daemon-path")
 	block := projectsShowDaemonBlock(text)
@@ -1294,16 +1300,16 @@ func TestProjectsShowDaemonBlockWithoutPath(t *testing.T) {
 		t.Errorf("no %q row under daemon:\n%s", strings.Join(want, " "), text)
 	}
 	for _, line := range block {
-		if strings.HasPrefix(line, "check_tools") {
-			t.Errorf("daemon block has a check_tools row %q:\n%s", line, text)
+		if strings.HasPrefix(line, "check_command") {
+			t.Errorf("daemon block has a check_command row %q:\n%s", line, text)
 		}
 	}
 	golden(t, "cli-projects-show-no-daemon-path.txt", text)
 }
 
 // TestProjectsShowDaemonBlockWithoutCheckCommand: a reply with a PATH, a project
-// with no check command and no check_tools prints no check command, not found
-// (S1672).
+// with no check command and no check_command prints no check command, not found
+// (S1672, label S1675).
 func TestProjectsShowDaemonBlockWithoutCheckCommand(t *testing.T) {
 	reply, err := json.Marshal(daemon.ProjectsShowResult{
 		Project:    registry.Project{Name: "prism", Path: "/home/jon/code/prism"},
@@ -1317,15 +1323,15 @@ func TestProjectsShowDaemonBlockWithoutCheckCommand(t *testing.T) {
 	}
 	app := fakeReplyApp(map[string]string{daemon.MethodProjectsShow: string(reply)}, nil)
 	text := renderSteps(t, renderStep{app, []string{"projects", "show", "prism"}})
-	want := []string{"check_tools", "no", "check", "command"}
+	want := []string{"check_command", "no", "check", "command"}
 	if !slices.ContainsFunc(projectsShowDaemonBlock(text), func(line string) bool { return slices.Equal(strings.Fields(line), want) }) {
 		t.Errorf("no %q row under daemon:\n%s", strings.Join(want, " "), text)
 	}
 }
 
 // TestProjectsShowDaemonBlockWithRoundCheckOnly: a project that sets only a round
-// check command is checked by the daemon, so with a PATH and no check_tools it
-// prints found, not no check command (S1672).
+// check command is checked by the daemon, so with a PATH and no check_command it
+// prints found, not no check command (S1672, label S1675).
 func TestProjectsShowDaemonBlockWithRoundCheckOnly(t *testing.T) {
 	reply, err := json.Marshal(daemon.ProjectsShowResult{
 		Project:    registry.Project{Name: "prism", Path: "/home/jon/code/prism", RoundCheckCommand: "make check"},
@@ -1339,7 +1345,7 @@ func TestProjectsShowDaemonBlockWithRoundCheckOnly(t *testing.T) {
 	}
 	app := fakeReplyApp(map[string]string{daemon.MethodProjectsShow: string(reply)}, nil)
 	text := renderSteps(t, renderStep{app, []string{"projects", "show", "prism"}})
-	want := []string{"check_tools", "found"}
+	want := []string{"check_command", "found"}
 	if !slices.ContainsFunc(projectsShowDaemonBlock(text), func(line string) bool { return slices.Equal(strings.Fields(line), want) }) {
 		t.Errorf("no %q row under daemon:\n%s", strings.Join(want, " "), text)
 	}
