@@ -15701,3 +15701,7 @@
 {"when": "2026-12-10T14:45:55Z", "item": "S1719", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T15:13:49Z", "item": "S1719", "action": "note", "from": "", "to": "", "note": "Added the macOS nightly workflow (daily 07:00 UTC cron plus ", "by": "Jon Robbins"}
 {"when": "2026-12-10T15:13:50Z", "item": "S1719", "action": "status", "from": "started", "to": "done", "note": "Added the macOS nightly workflow (daily 07:00 UTC cron plus workflow_dispatch, macos-latest, same steps and action SHAs as ci.yml) and updated docs/release.md to cite adj 1120; vet, tests and gofmt are green on this host.", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:17:36Z", "item": "S1721", "action": "add", "from": "", "to": "open", "note": "have the report check accept a Tests line with a trailing note, or say so in the prompt"}
+{"when": "2026-12-10T15:17:36Z", "item": "S1721", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T15:28:18Z", "item": "S1722", "action": "add", "from": "", "to": "open", "note": "in the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay"}
+{"when": "2026-12-10T15:28:18Z", "item": "S1722", "action": "promote", "from": "", "to": "", "note": ""}
