@@ -1,0 +1,39 @@
+{
+  "id": "S1709",
+  "title": "Tests pass 2: projects set is tested twice, in cli_test.go and daemon_test.go (target -1200 lines)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Second pass per adj 1117. internal/cli/cli_test.go (3879 lines) has 41 TestProjectsSet* tests and internal/daemon/daemon_test.go (3183 lines) has 35. Validation is checked at both levels: RefusesUnknownField, ValidatesUIDoc, RefusesAnUnfinishedRun, Bell, AutoLand, UIPassSkills, UIPassRows, SpecCheckRows, RefBundle, Allow appear in both. The daemon owns validation; the cli owns flag parsing and printing. Target: cli_test.go -800, daemon_test.go -400.\n\nOwner rule adj 1116 (tests.keep-rule, Jon 2026-12-10): keep every test that definitively prevents breakage or bad behavior; strip tests that are questionable or whose behavior another level (unit, integration, golden) already verifies. When unsure, keep. Audit: S1699, .scratch/s1699-audit.md on main."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/cli_test.go`\n- `internal/daemon/daemon_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. internal/cli/cli_test.go: delete a TestProjectsSet* test whose assertion is a validation result the daemon decides (unknown field, UI doc, unfinished run, skill names, bad values reaching the daemon); covering test: the matching internal/daemon/daemon_test.go TestProjectsSet* test (for example TestProjectsSetRefusesUnknownField, TestProjectsSetValidatesUIDoc, TestProjectsSetRefusesAnUnfinishedRun, TestProjectsSetUIPassSkillsStrictNames). Keep cli tests of flag parsing, usage errors (exit 2), dry-run output text and secret masking in output (TestProjectsSetNeverPrintsVendorEnvValues).\n2. Merge the on/off and bad-value pairs that stay (Bell, AutoLand, AutoRebuild) into one table.\n3. internal/daemon/daemon_test.go: merge TestProjectsSetBell + TestProjectsSetBellWhileARunIsUnfinished + TestProjectsSetAutoLand + TestProjectsSetAutoLandWhileARunIsUnfinished, and the field-validation tests, into tables.\nThe target is a goal, not a quota.\n\nFor each test you delete or merge: confirm first that the named covering test exists and asserts the same behavior; if it does not, keep the test and say so in the report. A merge keeps every case as a table row (t.Run with the old test name as the case name) and changes no assertion. Change no production code."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Every test this slice deletes is listed in the report with its covering test, and each covering test still exists and passes.\n- Statement coverage of `internal/cli` does not drop more than 0.3 points below the baseline 94.5% and of `internal/daemon` more than 0.3 below 90.6% (main at 2b595ac03, `go test -count=1 -cover`).\n- No production (non _test.go) file changes; every merged case still runs as a subtest.\n\n- `go test -count=1 -cover ./internal/cli`\n- `go test -count=1 -cover ./internal/daemon`\n- `go test -count=1 ./internal/daemon -run TestProjectsSet -v`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

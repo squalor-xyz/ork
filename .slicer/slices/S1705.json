@@ -1,0 +1,39 @@
+{
+  "id": "S1705",
+  "title": "Tests: cut daemon run-start refusal tests that re-check engine Check-entry rules",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "internal/daemon/runs_test.go (5610 lines) has three spec-rig tests that each see the daemon refuse one kind of bad Check entry; engine unit tests cover each rule. One daemon test is enough for the wiring. Est. 2 tests cut, 2 merged, 80-120 lines.\n\nOwner rule adj 1116 (tests.keep-rule, Jon 2026-12-10): keep every test that definitively prevents breakage or bad behavior; strip tests that are questionable or whose behavior another level (unit, integration, golden) already verifies. When unsure, keep. Audit: S1699, .scratch/s1699-audit.md on main."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs_test.go`\n- `internal/daemon/checkignore_test.go`\n- `internal/daemon/ledger_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. internal/daemon/runs_test.go: keep TestRunStartRefusesAMissingCheckPathArgument as the wiring test. Delete TestRunStartRefusesANonCommandCheckEntry (covering: internal/engine/brief_test.go TestCheckBodyCommandWarningsFlagsEntryWithoutBackticks) and TestRunStartRefusesACheckEntryThatNamesASecondCommand (covering: internal/engine/brief_test.go TestSliceCheckCommandWarningsFlagsASecondCommandOutsideTheBackticks), each only if it asserts nothing daemon-specific beyond the refusal and its warning text.\n2. Merge into table tests: internal/daemon/checkignore_test.go TestClaudeRunnerGivesReviewerAndGateCheckIgnore + TestClaudeRunnerGivesReviewerAndGatePythonUnittest; internal/daemon/ledger_test.go TestRunEndLedgerRefusesAnActiveRun + TestRunEndLedgerRefusesAnEndedRun.\n\nFor each test you delete or merge: confirm first that the named covering test exists and asserts the same behavior; if it does not, keep the test and say so in the report. A merge keeps every case as a table row (t.Run with the old test name as the case name) and changes no assertion. Change no production code."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Every test this slice deletes is listed in the report with its covering test, and each covering test still exists and passes.\n- Statement coverage of `internal/daemon` does not drop more than 0.3 points below the baseline 90.6% (main at 2b595ac03, `go test -count=1 -cover`).\n- No production (non _test.go) file changes; every merged case still runs as a subtest.\n\n- `go test -count=1 -cover ./internal/daemon`\n- `go test -count=1 ./internal/daemon -run TestRunStartRefusesAMissingCheckPathArgument -v`\n- `go test -count=1 ./internal/engine -run TestCheckBodyCommandWarningsFlagsEntryWithoutBackticks -v`\n- `go test -count=1 ./internal/engine -run TestSliceCheckCommandWarningsFlagsASecondCommandOutsideTheBackticks -v`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

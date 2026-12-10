@@ -62,16 +62,21 @@ var cleanReview = review("nothing", "nothing", "nothing", "nothing")
 
 func findingsReview(a string) string { return review(a, "nothing", "nothing", "nothing") }
 
-// fakeClock moves one second on every call.
+// fakeClock moves one second on every call, or step when step is set.
 type fakeClock struct {
-	mu sync.Mutex
-	t  time.Time
+	mu   sync.Mutex
+	t    time.Time
+	step time.Duration
 }
 
 func (c *fakeClock) Now() time.Time {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.t = c.t.Add(time.Second)
+	step := c.step
+	if step == 0 {
+		step = time.Second
+	}
+	c.t = c.t.Add(step)
 	return c.t
 }
 
@@ -187,8 +192,9 @@ type harnessOpts struct {
 	routes    []clitest.Route                   // answered before the defaults
 	routesFor func(P, W string) []clitest.Route // the same, for routes that name the paths
 	project   func(*registry.Project)
-	exclude   *string // contents of .git/info/exclude; nil means the file does not exist
-	contract  int     // relay contract version the fake slicer prints: 12 (default) or 13
+	exclude   *string       // contents of .git/info/exclude; nil means the file does not exist
+	contract  int           // relay contract version the fake slicer prints: 12 (default) or 13
+	clockStep time.Duration // how far Deps.Now moves on each call; zero means one second
 }
 
 // diffRoute includes the run's own tracking paths before changed (adj 600, adj 602).
@@ -390,7 +396,7 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 	h := &harness{t: t, fake: fake, proj: proj, P: P, W: W,
 		store:  &runrec.Store{Dir: filepath.Join(root, "state", "runs"), Now: (&fakeClock{t: time.Date(2026, 10, 19, 16, 0, 0, 0, time.UTC)}).Now},
 		runner: &fakeRunner{}, checks: &fakeChecks{}, proc: &fakeProc{alive: map[int]bool{}}, sleep: &fakeSleep{}}
-	clock := &fakeClock{t: time.Date(2026, 10, 19, 16, 12, 0, 0, time.UTC)}
+	clock := &fakeClock{t: time.Date(2026, 10, 19, 16, 12, 0, 0, time.UTC), step: o.clockStep}
 	h.deps = Deps{
 		Runner: h.runner, Slicer: slicercli.Client{Bin: fake.Bin("slicer")}, GitBin: fake.Bin("git"), GoBin: fake.Bin("go"),
 		Store: h.store, Check: h.checks.Run, Proc: h.proc, Now: clock.Now, Sleep: h.sleep.Sleep,

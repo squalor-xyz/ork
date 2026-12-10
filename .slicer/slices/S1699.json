@@ -1,0 +1,39 @@
+{
+  "id": "S1699",
+  "title": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner request (Jon, 2026-12-10): the suite should not be overly complicated. Today it has about 210K lines of _test.go against 96K lines of code, and 7028 Test functions. Keep every test that definitively prevents breakage or bad behavior. Strip tests that are questionable, or whose behavior is already verified at a lower level (unit) or a higher level (integration or golden). Scope is ork; the owner wants the same principle for every project."
+    },
+    {
+      "heading": "Files",
+      "body": "- `AGENTS.md`\n- `internal/roles/prompts/reviewer.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "Parent of S1701-S1714 (S1707-S1713 are the per-file second pass, adj 1117; S1714 the roles prompt goldens, adj 1118) (one child per package or cluster; audit in .scratch/s1699-audit.md, 2026-12-10). This slice adds the rule; the children cut tests.\n\n1. AGENTS.md, Working Rules: add one bullet, decided by adj 1116 (tests.keep-rule), not marked proposed: \"Add a test only when it guards a behavior that no test at another level already verifies (a unit test below it, or an integration or golden test above it). Keep every test that definitively prevents breakage or bad behavior; a test that is questionable or repeats another level's check is cut (adj 1116).\"\n2. internal/roles/prompts/reviewer.md, section (B) Test gaps: extend the bullet with one sentence: \"Flag a new test that only repeats a behavior another test already verifies at a lower (unit) or higher (integration or golden) level, naming that covering test, as a `[fix]` to drop or merge the new test (adj 1116).\"\n3. No new phrase test: S1714 (adj 1118) pins reviewer.md with a golden and depends on this slice.\nNo engine code change: the reviewer prompt text lives in internal/roles/prompts, embedded by internal/roles/roles.go; internal/engine only builds the brief around it."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- AGENTS.md Working Rules has the adj 1116 bullet, worded as decided (no proposed marker).\n- The reviewer prompt's (B) Test gaps bullet tells the reviewer to flag a new test that duplicates coverage at another level and to name the covering test.\n\n- `rg -n \"adj 1116\" AGENTS.md internal/roles/prompts/reviewer.md`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

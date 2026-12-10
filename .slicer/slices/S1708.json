@@ -1,0 +1,39 @@
+{
+  "id": "S1708",
+  "title": "Tests pass 2: engine brief_test.go, table per-role brief phrase tests (target -1000 lines)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Second pass per adj 1117. internal/engine/brief_test.go: 5034 lines, 182 tests, 254 strings.Contains. After S1701 cuts the tests the hash baseline pins, many remaining tests assert one phrase for one role in pairs or triples (TestReviewerBriefSaysItMayWriteItsTempDir / TestArchitectBriefSaysItMayWriteItsTempDir, TestArchitectBriefSaysItMayCopyIntoItsTempDir / TestReviewerBriefSaysItMayCopyIntoItsTempDir, TestReviewerBriefMovesARendersDirToTheTempDir / TestGateBriefMovesARendersDirToTheTempDir, TestReadOnlyBriefsNameThe* x4, TestSliceCheckCommandWarnings* x12). Target: -1000 lines (about 20 percent).\n\nOwner rule adj 1116 (tests.keep-rule, Jon 2026-12-10): keep every test that definitively prevents breakage or bad behavior; strip tests that are questionable or whose behavior another level (unit, integration, golden) already verifies. When unsure, keep. Audit: S1699, .scratch/s1699-audit.md on main."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. internal/engine/brief_test.go: merge each role-pair or phrase family into one table keyed by role and phrase: the temp-dir write/copy tests, the renders-dir tests, the TestReadOnlyBriefsNameThe* tests, the run-pipe tests (TestBriefsScopeTheRunPipeRuleToUnquotedPipes, TestReadOnlyBriefsNameTheRunPipeRule, TestGateBriefQuotesARunPatternWithAPipe, TestSpecCheckBriefQuotesARunPatternWithAPipe), the resumed-brief tests (TestResumedBrief*), the local-implementer tests (TestLocalImplementer*).\n2. Same file: merge the TestSliceCheckCommandWarnings* and TestCheckCommands* cases into one table of input and expected warnings.\n3. Delete a phrase test only when another kept test asserts the same phrase for the same input; name it.\nThe target is a goal, not a quota.\n\nFor each test you delete or merge: confirm first that the named covering test exists and asserts the same behavior; if it does not, keep the test and say so in the report. A merge keeps every case as a table row (t.Run with the old test name as the case name) and changes no assertion. Change no production code."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Every test this slice deletes is listed in the report with its covering test, and each covering test still exists and passes.\n- Statement coverage of `internal/engine` does not drop more than 0.3 points below the baseline 93.3% (main at 2b595ac03, `go test -count=1 -cover`).\n- No production (non _test.go) file changes; every merged case still runs as a subtest.\n\n- `go test -count=1 -cover ./internal/engine`\n- `go test -count=1 ./internal/engine -run TestCloudImplementerByteBaseline -v`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
