@@ -1,0 +1,39 @@
+{
+  "id": "S1689",
+  "title": "The Base overlays \"Base bodies, this slice's API kept\" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-000535-098c6512, project ork, item S1647:\n\nThe Base overlays \"Base bodies, this slice's API kept\" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry.\n\nEvidence: overlay-3-api run of TestConfigureMergeDriversRunsSetupGitLines returned ok 0.092s"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

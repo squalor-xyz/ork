@@ -15434,3 +15434,5 @@
 {"when": "2026-12-10T00:07:47Z", "item": "S1686", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-10T00:07:47Z", "item": "S1686", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T00:07:52Z", "item": "S1685", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-10T00:21:01Z", "item": "S1689", "action": "add", "from": "", "to": "open", "note": "The Base overlays \"Base bodies, this slice's API kept\" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry."}
+{"when": "2026-12-10T00:21:02Z", "item": "S1689", "action": "promote", "from": "", "to": "", "note": ""}
