@@ -15639,3 +15639,9 @@
 {"when": "2026-12-10T13:26:19Z", "item": "S1699", "action": "status", "from": "started", "to": "done", "note": "Added the adj 1116 test-keep rule to AGENTS.md Working Rules and the reviewer prompt (B) Test gaps bullet; go vet, go test ./... (7007 passed) and gofmt are clean.", "by": "Jon Robbins"}
 {"when": "2026-12-10T13:32:34Z", "item": "S1715", "action": "add", "from": "", "to": "open", "note": "the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it"}
 {"when": "2026-12-10T13:32:34Z", "item": "S1715", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:36:01Z", "item": "S1716", "action": "add", "from": "", "to": "open", "note": "CI flaky: daemon tests race with background handoff and answer-filing goroutines that outlive them"}
+{"when": "2026-12-10T13:36:01Z", "item": "S1716", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T13:36:01Z", "item": "S1716", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T13:36:02Z", "item": "S1716", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-10T13:36:02Z", "item": "S1716", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T13:36:02Z", "item": "S1716", "action": "edit", "from": "", "to": "", "note": "Files"}
