@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/citeddecisions.go` (`SpecText`, `specTextCited`, `specTextNoLog`)\n- `internal/engine/citekeys.go` (`codeName`, `IsWireMethod`; read only)\n- `internal/cli/api.go` (the `api spec` case that calls `engine.SpecText`)\n- `internal/engine/citekeys_test.go` (the existing `SpecText` call; signature only)\n- `internal/cli/api_test.go` (new test beside `TestAPISpecWithoutDecisionLogSkipsAdj`)\n- `landed-changed/S1668.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestAPISpecWithoutDecisionLogSkipsCodeNames` (`internal/cli/api_test.go`, new): a root with no .adjudicate.json and a Go file `w.go` that declares `func touch() {}`; the slice Why cites only `watch.touch` (backticked, no adj number). `ork api spec S10` exits 0, prints no `## Cited decisions` section and makes no adj call. A second slice in the same test that cites `storage.engine` still prints the no-decision-log line. On main the first slice prints \"cited keys were not looked up\"."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/citeddecisions.go`, give `SpecText` a leading `root string` argument (the project root, as `SkipCodeNames` takes it) and pass it through `specTextCited` to `specTextNoLog`. Routine choice: this is the smallest way to reach the root; the only callers are `internal/cli/api.go` and one test.\n2. In `specTextNoLog`, skip a key match when `codeName(root, key)` is true or `IsWireMethod(key)` is true, as the lookup path does (`ErrCodeName` and the `IsWireMethod` skip in the same file). Adj record numbers are counted as today.\n3. In `internal/cli/api.go`, pass `root` to `engine.SpecText`. Update the `SpecText` call in `internal/engine/citekeys_test.go` to pass a root (the test's temp dir or \"\").\n4. The JSON view (`SpecViewOf`) is unchanged.\n5. Changelog: `slicer changelog add S1668 --text 'ork api spec in a project without a decision log no longer counts a Go code name such as watch.touch as a cited key.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- In a project with no .adjudicate.json, a slice that names only a Go code name prints no Cited decisions section in `ork api spec`.\n- A slice that cites a real dotted key or an adj number still prints the no-decision-log line.\n- No adj call runs in either case.\n\nCommands:\n- `go test -count=1 -run 'TestAPISpecWithoutDecisionLog' ./internal/cli` exits 0.\n- `go test -count=1 ./internal/engine ./internal/cli` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
