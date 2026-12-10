@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1716 items · — 407 · done 929 · retired 380
+1716 items · — 406 · done 930 · retired 380
 
 ## v1.4
 
@@ -693,7 +693,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 639 | [S1698](slices/S1698.md) | docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached |  | 1 |  | discovered from S1690 | — |
 | 640 | [S1699](slices/S1699.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones |  | - |  |  | done |
 | 641 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new |  | - |  | discovered from S1684 | — |
-| 642 | [S1701](slices/S1701.md) | Tests: cut engine brief phrase tests the cloud-brief hash already pins, merge duplicate brief tests |  | - |  | discovered from S1699 | — |
+| 642 | [S1701](slices/S1701.md) | Tests: cut engine brief phrase tests the cloud-brief hash already pins, merge duplicate brief tests |  | - |  | discovered from S1699 | done |
 | 643 | [S1702](slices/S1702.md) | Tests: merge near-duplicate engine tests into tables (slicechecks, perm, round, contract, anchors) |  | - |  | discovered from S1699 | done |
 | 644 | [S1703](slices/S1703.md) | Tests: cut tui view-text tests a golden already pins, merge duplicate tui tests |  | - |  | discovered from S1699 | done |
 | 645 | [S1704](slices/S1704.md) | Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests |  | - |  | discovered from S1699 | done |
