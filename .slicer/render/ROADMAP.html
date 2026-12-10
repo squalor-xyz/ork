@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1693 items · — 396 · done 919 · retired 378</p>
+<p class="summary">1693 items · — 395 · done 919 · retired 379</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -670,7 +670,7 @@
 <tr class="done"><td>616</td><td>S1675</td><td>The `check_tools` row can show problems that are not missing tools</td><td>S</td><td>1</td><td></td><td>discovered from S1641</td><td class="status">done</td></tr>
 <tr class="open"><td>617</td><td>S1676</td><td>in Base overlays, mark a &quot;Base bodies, this slice&#x27;s API kept&quot; line as unable to show red when the only test calls just new functions</td><td></td><td>-</td><td></td><td>discovered from S1641</td><td class="status">—</td></tr>
 <tr class="open"><td>618</td><td>S1677</td><td>Print the `projects show` daemon block only when the daemon reports a PATH</td><td></td><td>1</td><td></td><td>discovered from S1641</td><td class="status">—</td></tr>
-<tr class="open"><td>619</td><td>S1678</td><td>A Check row that expects any nonzero exit pauses on exit 127</td><td></td><td>1</td><td></td><td>discovered from S1641</td><td class="status">—</td></tr>
+<tr class="retired"><td>619</td><td>S1678</td><td>A Check row that expects any nonzero exit pauses on exit 127</td><td></td><td>1</td><td></td><td>Covered by S1641 (states.go missingToolName exempts row.nonzero). Jon chose &#x27;Close S1678, keep S1673&#x27; on 2026-12-10. · discovered from S1641</td><td class="status">retired</td></tr>
 <tr class="open"><td>620</td><td>S1679</td><td>name only the fixtures whose output the diff changes in the brief&#x27;s CLI render mapping for cli.go</td><td></td><td>-</td><td></td><td>discovered from S1646</td><td class="status">—</td></tr>
 <tr class="done"><td>621</td><td>S1680</td><td>Say on screen that a pass ran, and which project it was for.</td><td>S</td><td>-</td><td></td><td>discovered from S1646</td><td class="status">done</td></tr>
 <tr class="open"><td>622</td><td>S1681</td><td>the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production</td><td>S</td><td>-</td><td></td><td>discovered from S1646</td><td class="status">—</td></tr>

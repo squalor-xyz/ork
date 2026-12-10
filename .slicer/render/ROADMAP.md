@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1693 items · — 396 · done 919 · retired 378
+1693 items · — 395 · done 919 · retired 379
 
 ## v1.4
 
@@ -670,7 +670,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 616 | [S1675](slices/S1675.md) | The `check_tools` row can show problems that are not missing tools | S | 1 |  | discovered from S1641 | done |
 | 617 | [S1676](slices/S1676.md) | in Base overlays, mark a "Base bodies, this slice's API kept" line as unable to show red when the only test calls just new functions |  | - |  | discovered from S1641 | — |
 | 618 | [S1677](slices/S1677.md) | Print the `projects show` daemon block only when the daemon reports a PATH |  | 1 |  | discovered from S1641 | — |
-| 619 | [S1678](slices/S1678.md) | A Check row that expects any nonzero exit pauses on exit 127 |  | 1 |  | discovered from S1641 | — |
+| 619 | [S1678](slices/S1678.md) | A Check row that expects any nonzero exit pauses on exit 127 |  | 1 |  | Covered by S1641 (states.go missingToolName exempts row.nonzero). Jon chose 'Close S1678, keep S1673' on 2026-12-10. · discovered from S1641 | retired |
 | 620 | [S1679](slices/S1679.md) | name only the fixtures whose output the diff changes in the brief's CLI render mapping for cli.go |  | - |  | discovered from S1646 | — |
 | 621 | [S1680](slices/S1680.md) | Say on screen that a pass ran, and which project it was for. | S | - |  | discovered from S1646 | done |
 | 622 | [S1681](slices/S1681.md) | the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production | S | - |  | discovered from S1646 | — |

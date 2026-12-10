@@ -15496,3 +15496,4 @@
 {"when": "2026-12-10T01:54:09Z", "item": "S1690", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T01:54:09Z", "item": "S1693", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T12:30:33Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "adj 1115 (roles.dead-process) decided by Jon 2026-12-10: ret", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:30:40Z", "item": "S1678", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1641 (states.go missingToolName exempts row.nonzero). Jon chose 'Close S1678, keep S1673' on 2026-12-10."}
