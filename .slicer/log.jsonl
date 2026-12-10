@@ -16142,3 +16142,4 @@
 {"when": "2026-12-10T19:16:39Z", "item": "S1727", "action": "add", "from": "", "to": "open", "note": "docs/design.md: say that the automatic Base overlays pass run uses the Check's -count, up to 20"}
 {"when": "2026-12-10T19:16:39Z", "item": "S1727", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T19:16:40Z", "item": "S1727", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-10T19:22:16Z", "item": "S1693", "action": "note", "from": "", "to": "", "note": "Base overlays run the automatic revert pass with the -count ", "by": "Jon Robbins"}
