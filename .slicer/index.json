@@ -76533,6 +76533,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "d4c0075d-1a72-4cff-a470-c0a6d654f83e",
+          "kind": "",
+          "text": "**2026-12-10** — Evidence 2026-12-10: S1606 run ork-20261210-185939-e71be62e showed 'working: implementer round 5' with no output for 8m and no codex process alive (ps shows none); same pattern in rounds 1 and 3. ork never noticed the role was gone.",
+          "created_at": "2026-12-10T20:00:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -76800,10 +76814,25 @@
       "id": "S1698",
       "title": "docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached",
       "short_title": "docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4dcb381a-e3c4-451a-89c0-aaacb2779b01",
+          "kind": "",
+          "text": "**2026-12-10** — docs/guide.md says that ork auto pass ends with no pass ran and a nonzero exit when the daemon refuses the pass or cannot be reached, prints no such line when the command is cancelled, and prints neither stderr line with --json.",
+          "created_at": "2026-12-10T20:00:39Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -76821,7 +76850,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
