@@ -540,7 +540,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		if err != nil {
 			continue
 		}
-		key := filepath.Join(rec.Worktree, filepath.FromSlash(candidate.file))
+		key := overlayKey(rec.Worktree, candidate.file)
 		pkg := packageArg(candidate.file)
 		start := base
 		if len(names) > 0 {
@@ -685,7 +685,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		if err != nil {
 			continue
 		}
-		key := filepath.Join(rec.Worktree, filepath.FromSlash(f))
+		key := overlayKey(rec.Worktree, f)
 		branch, err := os.ReadFile(key)
 		if err != nil {
 			continue
@@ -769,7 +769,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				continue
 			}
 			overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-testfile-%d.json", revertCount+1))
-			if writeOverlayJSON(overlayFile, map[string]string{filepath.Join(rec.Worktree, filepath.FromSlash(f)): copy}) != nil {
+			if writeOverlayJSON(overlayFile, map[string]string{overlayKey(rec.Worktree, f): copy}) != nil {
 				continue
 			}
 			revertCount++
@@ -1281,7 +1281,20 @@ func (e *Engine) writeRevCopy(ctx context.Context, rec runrec.Record, dir, rev, 
 	default:
 		return false, "", "", err
 	}
-	return isNew, filepath.Join(rec.Worktree, filepath.FromSlash(p)), replacement, nil
+	return isNew, overlayKey(rec.Worktree, p), replacement, nil
+}
+
+// overlayKey is the Replace key for the worktree file p. `go -C DIR` reads its
+// working directory as the symlink-resolved path (macOS t.TempDir() is under
+// /var, a link to /private/var), and go ignores an overlay key that matches no
+// package file, so the key uses the resolved worktree path. The `go -C` path
+// printed in a command stays as it is.
+func overlayKey(worktree, p string) string {
+	resolved, err := filepath.EvalSymlinks(worktree)
+	if err != nil {
+		resolved = worktree
+	}
+	return filepath.Join(resolved, filepath.FromSlash(p))
 }
 
 // writeSourceOverlay writes source to copyFile and an overlay file that maps

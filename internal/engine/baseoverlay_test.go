@@ -82,7 +82,7 @@ func TestBaseOverlayAPIKeptLine(t *testing.T) {
 		t.Error("API intro not listed once")
 	}
 	merged := filepath.Join(req.TMPDir, "api", "internal/x/a.go")
-	if got, want := baseOverlayReplace(t, file), map[string]string{filepath.Join(h.W, "internal/x/a.go"): merged}; !reflect.DeepEqual(got, want) {
+	if got, want := baseOverlayReplace(t, file), map[string]string{wantOverlayKey(h.W, "internal/x/a.go"): merged}; !reflect.DeepEqual(got, want) {
 		t.Errorf("API Replace = %v, want %v", got, want)
 	}
 	got, err := os.ReadFile(merged)
@@ -191,7 +191,7 @@ func TestBaseOverlayFixtureRevertForATestFileWithoutAProductEntry(t *testing.T) 
 		t.Errorf("missing fixture lines: %s", body)
 	}
 	merged := filepath.Join(req.TMPDir, "fixture", "internal/y/y_test.go")
-	if got, want := baseOverlayReplace(t, file), map[string]string{filepath.Join(h.W, "internal/y/y_test.go"): merged}; !reflect.DeepEqual(got, want) {
+	if got, want := baseOverlayReplace(t, file), map[string]string{wantOverlayKey(h.W, "internal/y/y_test.go"): merged}; !reflect.DeepEqual(got, want) {
 		t.Errorf("fixture Replace = %v, want %v", got, want)
 	}
 	got, err := os.ReadFile(merged)
@@ -341,7 +341,7 @@ func TestBaseOverlayTestFileRevertForAGuardInAnotherFile(t *testing.T) {
 		t.Error("missing guard sub-line")
 	}
 	copy := filepath.Join(req.TMPDir, "testfile", "internal/x/a_test.go")
-	if got := baseOverlayReplace(t, file); !reflect.DeepEqual(got, map[string]string{filepath.Join(h.W, "internal/x/a_test.go"): copy}) {
+	if got := baseOverlayReplace(t, file); !reflect.DeepEqual(got, map[string]string{wantOverlayKey(h.W, "internal/x/a_test.go"): copy}) {
 		t.Errorf("test file Replace = %v", got)
 	}
 	if got, err := os.ReadFile(copy); err != nil || string(got) != testFileBase943 {
@@ -1320,7 +1320,7 @@ func TestBaseOverlayTestOnlyOffersMutationOverlay(t *testing.T) {
 		t.Fatalf("mutation lines = %q, want one with %q", lines, want)
 	}
 	copyPath := filepath.Join(tmp, "mutation", "1", "internal", "x", "x.go")
-	if got, wantReplace := baseOverlayReplace(t, overlay), map[string]string{filepath.Join(h.W, "internal", "x", "x.go"): copyPath}; !reflect.DeepEqual(got, wantReplace) {
+	if got, wantReplace := baseOverlayReplace(t, overlay), map[string]string{wantOverlayKey(h.W, "internal", "x", "x.go"): copyPath}; !reflect.DeepEqual(got, wantReplace) {
 		t.Errorf("overlay Replace = %v, want %v", got, wantReplace)
 	}
 	if got, err := os.ReadFile(copyPath); err != nil || string(got) != "package x\n\nfunc C() {}\nfunc D() {}\n" {
@@ -1623,7 +1623,7 @@ func TestBaseOverlayAllTogetherWhenEverySingleFileFails(t *testing.T) {
 	}
 	wantReplace := map[string]string{}
 	for _, p := range []string{"internal/x/a.go", "internal/y/b.go"} {
-		wantReplace[filepath.Join(h.W, p)] = filepath.Join(req.TMPDir, "base", p)
+		wantReplace[wantOverlayKey(h.W, p)] = filepath.Join(req.TMPDir, "base", p)
 	}
 	if got := baseOverlayReplace(t, overlay); !reflect.DeepEqual(got, wantReplace) {
 		t.Errorf("combined Replace = %v, want %v", got, wantReplace)
@@ -1725,7 +1725,7 @@ func TestBaseOverlayAllTogetherMapsNewFileToEmpty(t *testing.T) {
 		}
 	})
 	req, body, _ := overlayVetResult(t, h)
-	want := map[string]string{filepath.Join(h.W, "internal/x/a.go"): filepath.Join(req.TMPDir, "base/internal/x/a.go"), filepath.Join(h.W, "internal/x/new.go"): ""}
+	want := map[string]string{wantOverlayKey(h.W, "internal/x/a.go"): filepath.Join(req.TMPDir, "base/internal/x/a.go"), wantOverlayKey(h.W, "internal/x/new.go"): ""}
 	if got := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-all.json")); !reflect.DeepEqual(got, want) {
 		t.Errorf("mixed Replace = %v, want %v", got, want)
 	}
@@ -1784,7 +1784,7 @@ func TestBaseOverlaySectionForChangedGoFile(t *testing.T) {
 	if err != nil || string(got) != source {
 		t.Errorf("base copy = %q, %v; want %q", got, err, source)
 	}
-	want := map[string]string{filepath.Join(h.W, "internal/x/x.go"): filepath.Join(req.TMPDir, "base", "internal/x/x.go")}
+	want := map[string]string{wantOverlayKey(h.W, "internal/x/x.go"): filepath.Join(req.TMPDir, "base", "internal/x/x.go")}
 	if replace := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")); !reflect.DeepEqual(replace, want) {
 		t.Errorf("overlay-1.json Replace = %v, want %v", replace, want)
 	}
@@ -1890,7 +1890,7 @@ func TestBaseOverlayNewFileMapsToEmpty(t *testing.T) {
 		t.Errorf("a new file is not an incomplete check:\n%s", body)
 	}
 	replace := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json"))
-	if value, ok := replace[filepath.Join(h.W, "internal/x/new.go")]; !ok || value != "" || len(replace) != 1 {
+	if value, ok := replace[wantOverlayKey(h.W, "internal/x/new.go")]; !ok || value != "" || len(replace) != 1 {
 		t.Errorf("overlay-1.json Replace = %q, want the new file mapped to the empty string", replace)
 	}
 	if _, err := os.Stat(filepath.Join(req.TMPDir, "base")); !errors.Is(err, os.ErrNotExist) {
@@ -2173,10 +2173,20 @@ func namedVetReplies(replies ...clitest.Reply) func(string) []clitest.Reply {
 	return func(string) []clitest.Reply { return replies }
 }
 
+// wantOverlayKey is the Replace key an overlay holds for a file of the
+// worktree w: the symlink-resolved worktree path (macOS t.TempDir() is under
+// /var, a link to /private/var), joined with parts.
+func wantOverlayKey(w string, parts ...string) string {
+	if resolved, err := filepath.EvalSymlinks(w); err == nil {
+		w = resolved
+	}
+	return filepath.Join(append([]string{w}, parts...)...)
+}
+
 func baseOverlayWantReplace(h *harness, tmp string, files ...string) map[string]string {
 	want := map[string]string{}
 	for _, p := range files {
-		want[filepath.Join(h.W, p)] = filepath.Join(tmp, "base", p)
+		want[wantOverlayKey(h.W, p)] = filepath.Join(tmp, "base", p)
 	}
 	return want
 }
@@ -2361,8 +2371,8 @@ func TestBaseOverlayNamedFileClosureKeepsNewFileNote(t *testing.T) {
 		t.Errorf("entries = %q, want first %q", entries, want)
 	}
 	wantReplace := map[string]string{
-		filepath.Join(h.W, "internal/x/a.go"): "",
-		filepath.Join(h.W, "internal/x/b.go"): filepath.Join(req.TMPDir, "base", "internal/x/b.go"),
+		wantOverlayKey(h.W, "internal/x/a.go"): "",
+		wantOverlayKey(h.W, "internal/x/b.go"): filepath.Join(req.TMPDir, "base", "internal/x/b.go"),
 	}
 	if got := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")); !reflect.DeepEqual(got, wantReplace) {
 		t.Errorf("overlay-1 = %v, want %v", got, wantReplace)
@@ -2399,7 +2409,7 @@ func TestBaseOverlayTestFileClosureHidesANewTestFile(t *testing.T) {
 		clitest.Reply{Exit: 1, Stderr: "internal/x/a_test.go:201:12: pane.page undefined"}, clitest.Reply{}))
 	req, _, entries := overlayVetResult(t, h)
 	want := baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go")
-	want[filepath.Join(h.W, "internal/x/a_test.go")] = ""
+	want[wantOverlayKey(h.W, "internal/x/a_test.go")] = ""
 	if got := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")); !reflect.DeepEqual(got, want) {
 		t.Errorf("overlay-1 = %v, want %v", got, want)
 	}
@@ -3025,7 +3035,7 @@ func checkProductOverlay(t *testing.T, newProduct bool) {
 	file := filepath.Join(req.TMPDir, "overlay-1-product.json")
 	want := baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go")
 	if newProduct {
-		want[filepath.Join(h.W, "internal/x/a.go")] = ""
+		want[wantOverlayKey(h.W, "internal/x/a.go")] = ""
 	}
 	if got := baseOverlayReplace(t, file); !reflect.DeepEqual(got, want) {
 		t.Fatalf("product Replace = %v, want %v", got, want)

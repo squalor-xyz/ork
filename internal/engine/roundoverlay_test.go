@@ -185,7 +185,7 @@ func TestRoundOverlayRevertsOnlyTheFixRoundChange(t *testing.T) {
 	}
 	replace := baseOverlayReplace(t, overlay)
 	copyPath := filepath.Join(tmp, "round-2", "x", "a.go")
-	if want := map[string]string{filepath.Join(W, "x", "a.go"): copyPath}; !reflect.DeepEqual(replace, want) {
+	if want := map[string]string{wantOverlayKey(W, "x", "a.go"): copyPath}; !reflect.DeepEqual(replace, want) {
 		t.Fatalf("Replace = %v, want %v", replace, want)
 	}
 	if got := readFileString(t, copyPath); !strings.Contains(got, "return 2") || strings.Contains(got, "B()") {
@@ -211,7 +211,7 @@ func TestRoundOverlayHidesAFileNewInTheRound(t *testing.T) {
 	if got, want := roundOverlayLines(section.Body), []string{"- `x/c.go`: `go -C " + ShellWord(W) + " test -overlay " + ShellWord(overlay) + " -count=1 ./x`"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("entries = %q, want %q", got, want)
 	}
-	if got, want := baseOverlayReplace(t, overlay), map[string]string{filepath.Join(W, "x", "c.go"): ""}; !reflect.DeepEqual(got, want) {
+	if got, want := baseOverlayReplace(t, overlay), map[string]string{wantOverlayKey(W, "x", "c.go"): ""}; !reflect.DeepEqual(got, want) {
 		t.Errorf("Replace = %v, want %v", got, want)
 	}
 }
@@ -238,6 +238,55 @@ func TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt(t *testing.T) {
 	}
 	if strings.Contains(section.Body, "-overlay") && strings.Contains(section.Body, "Test `TestB`") {
 		t.Errorf("a file that does not build offers test commands:\n%s", section.Body)
+	}
+}
+
+// TestRoundOverlayKeysMatchThroughASymlinkedWorktree: `go -C DIR` reads its
+// working directory as the symlink-resolved path (macOS t.TempDir() is under
+// /var, a link to /private/var), so a Replace key built from the unresolved
+// worktree path matches no package file and go ignores the overlay.
+func TestRoundOverlayKeysMatchThroughASymlinkedWorktree(t *testing.T) {
+	env := roundOverlayEnv(t)
+	W, ctx := env.W, context.Background()
+	tree, err := env.e.worktreeTree(ctx, W, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(W, "x", "a.go"), roundOverlayA+"\nfunc B() int { return 3 }\n")
+	writeFile(t, filepath.Join(W, "x", "a_test.go"), roundOverlayTestA+"\nfunc TestB(t *testing.T) { _ = B() }\n")
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(W, link); err != nil {
+		t.Skipf("symlinks are not available: %v", err)
+	}
+	rec := roundOverlayRecord(env, tree)
+	rec.Worktree = link
+
+	section := env.e.roundOverlaySection(ctx, rec, t.TempDir())
+	if section == nil {
+		t.Fatal("no section")
+	}
+	entries := roundOverlayLines(section.Body)
+	if len(entries) != 1 || !strings.HasPrefix(entries[0], "- `x/a.go`: does not build: ") || !strings.Contains(entries[0], "undefined: B") {
+		t.Errorf("entries = %q", entries)
+	}
+}
+
+// TestMutationOverlayKeyMatchesThroughASymlinkedWorktree covers the mutation
+// overlay (S697), which keys its Replace map the same way (S1717): deleting
+// the function body of x/a.go must fail go vet when the worktree is a link.
+func TestMutationOverlayKeyMatchesThroughASymlinkedWorktree(t *testing.T) {
+	env := roundOverlayEnv(t)
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(env.W, link); err != nil {
+		t.Skipf("symlinks are not available: %v", err)
+	}
+	rec := env.run.Snapshot()
+	rec.Worktree = link
+
+	// Line 3 is the func A line; the test file still calls A().
+	_, _, problem := env.e.buildMutationOverlay(context.Background(), rec, t.TempDir(), 1, lineDeletion{path: "x/a.go", from: 3, to: 3})
+	if !strings.HasPrefix(problem, "does not build with those lines deleted: ") {
+		t.Errorf("problem = %q", problem)
 	}
 }
 
