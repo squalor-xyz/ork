@@ -76632,10 +76632,25 @@
       "id": "S1692",
       "title": "the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines",
       "short_title": "the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b842d5d9-10aa-4f14-9db0-be4ddb5d3a76",
+          "kind": "",
+          "text": "**2026-12-10** — a reviewer or gate brief shows ork's own slicer check result for the run item only (problems and warnings naming the item, a count of the rest) and lists the slice's `slicer check` Check row under \"Check commands ork runs\" as run by ork; the implementer brief is unchanged.",
+          "created_at": "2026-12-10T22:41:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -76653,7 +76668,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

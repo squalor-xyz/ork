@@ -155,6 +155,10 @@ type BriefInput struct {
 	// Handoff is a claude-local or codex-local implementer or part round's
 	// handoff (S1244, adj 960; S1634, adj 1095); nil for every other round.
 	Handoff *Handoff
+	// SlicerCheckSection says Sections holds the run's own slicer check result
+	// for the item (addSlicerCheckForItem, S1692, adj 1129). A slicer check row
+	// is then listed as run by ork, not left for the role to run.
+	SlicerCheckSection bool
 }
 
 // testEmptyPart is a check part of the form test -z "$(X)"; X is group 1.
@@ -1168,6 +1172,66 @@ func formatDirection(goals *slicercli.Goals, duplicates, touching, rest []direct
 	return b.String()
 }
 
+// addSlicerCheckForItem adds the "slicer check for ITEM" section to a reviewer's
+// or gate's brief (S1692, adj 1129): ork's own `slicer check --json` result for
+// the run's item, from the run's newest check log that is not a slice row. It
+// lists the item's problems and warnings and counts the others. It sets
+// in.SlicerCheckSection when it adds the section; a log that cannot be read or
+// has no such output adds nothing.
+func addSlicerCheckForItem(in *BriefInput, runDir string, rec runrec.Record) {
+	var check *runrec.CheckRecord
+	for i := len(rec.Checks) - 1; i >= 0; i-- {
+		if !rec.Checks[i].Slice {
+			check = &rec.Checks[i]
+			break
+		}
+	}
+	if check == nil {
+		return
+	}
+	text, err := ReadReport(runDir, check.Log)
+	if err != nil {
+		return
+	}
+	ok, own, otherProblems, otherWarnings, found := slicerCheckForItem(text, rec.Item)
+	if !found {
+		return
+	}
+	var b strings.Builder
+	fmt.Fprintf(&b, "ok: %t\n\n", ok)
+	for _, line := range own {
+		fmt.Fprintf(&b, "- %s\n", line)
+	}
+	if len(own) > 0 {
+		b.WriteString("\n")
+	}
+	fmt.Fprintf(&b, "(%d problems and %d warnings for other items left out)", otherProblems, otherWarnings)
+	in.Sections = append(in.Sections, BriefSection{Title: "slicer check for " + rec.Item, Body: b.String()})
+	in.SlicerCheckSection = true
+}
+
+// slicerCheckRow says a Check line is `slicer check`, with optional --json,
+// --lean or --root X (S1692, adj 1129).
+func slicerCheckRow(command string) bool {
+	words := strings.Fields(command)
+	if len(words) < 2 || words[0] != "slicer" || words[1] != "check" {
+		return false
+	}
+	for i := 2; i < len(words); i++ {
+		switch words[i] {
+		case "--json", "--lean":
+		case "--root":
+			i++
+			if i == len(words) {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
+}
+
 // checkCommandSections uses the implementer's resolved allowlist, not the gate's.
 func checkCommandSections(in BriefInput) string {
 	var specs []json.RawMessage
@@ -1205,6 +1269,9 @@ func checkCommandSections(in BriefInput) string {
 				command = display
 			}
 			switch {
+			case in.SlicerCheckSection && slicerCheckRow(entry.command):
+				// S1692: ork ran this `slicer check`; the slicer check for ITEM section holds its result.
+				byOrk = append(byOrk, command+" (ork ran it; see the slicer check for "+in.SliceID+" section)")
 			case isRunnable:
 				if sandboxDenied {
 					command += " (denied in your read-only sandbox: do not run it; judge it from the implementer's report and the checks ork runs)"

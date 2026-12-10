@@ -948,6 +948,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return fail("reviewer check evidence", err)
 		}
 		in.Sections = append(in.Sections, section)
+		addSlicerCheckForItem(&in, e.run.Dir(), rec)
 		// S865 (adj 878): tests the merge base already failed.
 		if s := baseRedSection(rec.Checks); s != nil {
 			in.Sections = append(in.Sections, *s)
@@ -1038,6 +1039,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return fail("gate check evidence", err)
 		}
 		in.Sections = append(in.Sections, section)
+		addSlicerCheckForItem(&in, e.run.Dir(), rec)
 		if s := baseRedSection(rec.Checks); s != nil {
 			in.Sections = append(in.Sections, *s)
 		}

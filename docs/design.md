@@ -2758,8 +2758,15 @@ The reviewer receives the same `Ork round check result` section as the gate
 (S629, adj 646): round, command, log name, success status and captured log,
 including failing lines. It uses the same report reader and 64 KiB truncation.
 The reviewer is not told to run the suite. *Proposed (S921):* when the check
-passed, the section also says that ork ran it outside every role's sandbox and
-that it replaces an earlier report's count of sandbox-limited failures.
+passed, the section also says that ork ran it outside every role's sandbox,
+and that this result replaces an earlier report's count of sandbox-limited
+failures. *Decided (S1692, adj 1129, `runs.filter-slicer-check`):* a reviewer
+or gate brief also gets a `slicer check for ITEM` section. It is ork's own
+`slicer check --json` result from the run's newest round check log: `ok`, the
+problems and warnings that name the item, and a count of the others left out.
+A `slicer check` Check line is then listed under "Check commands ork runs" with
+a note that ork ran it, so the role does not run it again
+(`internal/engine/brief.go`, `addSlicerCheckForItem`).
 
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round

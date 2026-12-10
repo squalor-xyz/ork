@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1739 items · — 388 · done 949 · retired 402
+1739 items · — 387 · done 950 · retired 402
 
 ## v1.5
 
@@ -436,7 +436,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 382 | [S1685](slices/S1685.md) | Let a Check row in a subfolder project use `../` paths that stay inside the worktree | M | 2 |  | discovered from S1642 | — |
 | 383 | [S1689](slices/S1689.md) | The Base overlays "Base bodies, this slice's API kept" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry. |  | - |  | discovered from S1647 | done |
 | 384 | [S1691](slices/S1691.md) | Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir | M | 2 |  | discovered from S1688 | — |
-| 385 | [S1692](slices/S1692.md) | the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines | S | 1 |  | discovered from S1651 | — |
+| 385 | [S1692](slices/S1692.md) | the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines | S | 1 |  | discovered from S1651 | done |
 | 386 | [S1693](slices/S1693.md) | for a slice whose Check runs a test with -count=N, run the base-overlay revert with the same -count so a race test is not reported as "Passes in full with this file reverted" |  | - |  | discovered from S1688 | done |
 | 387 | [S1694](slices/S1694.md) | A run cannot close a slice as refuted: the empty-round check fails every no-code round | M | 2 |  | discovered from S1682 | — |
 | 388 | [S1695](slices/S1695.md) | give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered |  | - |  | discovered from S1690 | — |
