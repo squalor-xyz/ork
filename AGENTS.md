@@ -36,6 +36,11 @@ before any other dependency. Every new Go file starts with
   this workspace. The sibling repos `../slicer`, `../adjudicate` and
   `../agents` may be read for citations, not written.
 - Do not change directory. Use absolute paths and `git -C`.
+- Add a test only when it guards a behavior that no test at another level
+  already verifies (a unit test below it, or an integration or golden test
+  above it). Keep every test that definitively prevents breakage or bad
+  behavior; a test that is questionable or repeats another level's check is cut
+  (adj 1116).
 
 ## Discovery
 

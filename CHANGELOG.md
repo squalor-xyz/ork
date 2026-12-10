@@ -2,6 +2,187 @@
 
 ## Unreleased
 
+## v1.4.0 (2026-12-10)
+
+- Fixed the CI-red test TestSpecCheckFlagsABareOrkCheckLine, which passed only when ork was installed on PATH; it now puts a fake ork on PATH and is hermetic.
+- ork auto pass says no pass ran when the daemon refuses the pass or cannot be reached.
+- ork auto pass no longer runs a pass while the daemon stops; the call says the daemon is stopping.
+- A failed pull before filing is not retried for a minute, so a wake that files many findings warns once.
+- Base overlays say when a file entry full package run took a minute or more, and point to -run NAME.
+- Tests cover an ork auto pass client that leaves: the pass still finishes, and a queued request is dropped.
+- ork auto pass says on stderr which pass it is running before the daemon replies.
+- ork projects show labels the check command problems row check_command, since it lists syntax and missing-file problems as well as missing tools.
+- A slice Check row whose command could not start pauses with (not found), not (exit 127).
+- ork projects show no longer says check_tools found when the daemon reported no PATH or the project has no check command.
+- Implementer and reviewer briefs list the docs lines that cite a superseded decision the slice cites, or a slice in its refs, so stale sentences are found.
+- Briefs say ork api outline reads only Go, JavaScript, Python and Markdown files.
+- ork projects add configures the slicer merge drivers itself, and a landing that merges the base renders inside the merge commit instead of adding a separate render commit.
+- ork auto pass [PROJECT] runs one autopilot pass now, for every project on the autopilot or for the named project even when it is off, and prints the auto status.
+- ork pulls the main checkout (fast-forward only) before it files a slice, so a slice filed on another PC is seen first; a failed pull is kept as a warning and the filing goes on.
+- Slice Check rows now run and are validated from the project folder inside the worktree, and only a backticked span that starts a row runs; the spec check warns on a later span that looks like a command.
+- A check that cannot find its tool (exit 127) now pauses and names the tool and the daemon PATH instead of spending a round; ork status and ork projects show show the daemon PATH, and a daemon started on demand keeps the PATH of the last ork daemon restart.
+- Landing no longer pauses when main moved the slice JSON to done/ while the branch edited it: the tracking commit takes the done/ copy and ork merges the branch edit into it; a modify/delete pause now says how to stage the deletion.
+- A pending daemon rebuild holds role starts from the start of the drain, before the build, and admits no new or queued run until the daemon has restarted; queued runs then start in their old order.
+- A codex-local role never resumes a session; its implementer and part rounds start from the S1244 handoff, and each round records its end-of-turn context as context_tokens (adj 1094, adj 1095).
+- ork api spec looks up no adj key in a project with no .adjudicate.json, and says so in one line.
+- ork projects show prints the auto switch in the projects.json block.
+- The spec check flags a new CLI render fixture whose slice does not list internal/engine/clifixtures.go in Files.
+- ork handoff note add, list and done keep session notes per project; each handoff save shows the 10 newest, the options of the adj ask linked to a held slice, and no empty subsections or idle project sections (adj 1080, 1081, 1082).
+- ork auto: each autopilot pass drafts specs when fewer than 8 slices are ready and rebuilds the dashboard publish pages, inside the daemon; a session still publishes them.
+- ork auto: each autopilot pass retries once a run stopped or paused by an infra error, and a run stopped on a rate limit or out of credits once its vendor is back, within the caps (adj 1086).
+- ork auto: each autopilot pass starts the next planned wave slices that the spec check finds ready, within the free cloud and local slots; a spec question is filed in adj and that slice is skipped.
+- The spec check no longer reads http.MethodGet and other package-qualified Method names as new daemon wire methods.
+- ork api outline DIR now outlines each Go, JavaScript, Python or Markdown file directly in DIR.
+- ork stats --usage prints - and not ~- for a chain with no mid-sliver cost.
+- The spec check flags a slice that adds a daemon Method constant without internal/engine/citekeys.go in its Files.
+- The Sliver chain brief section shows each earlier sliver with its slicer status, so a sliver that is not done is not called committed.
+- The spec check now shows Finding lines written under a slice that also has an owner question.
+- The approval card names an implementer move to the next row after two gate FAILs on one row as `role switched: implementer FROM to TO (gate FAIL twice)`, with FROM and TO as vendor, model and effort.
+- ork auto on|off|status: projects on the autopilot allowlist get a daemon pass every 10 minutes that commits tracking, pushes and saves the handoff.
+- Copy the files a slice cites outside the worktree into the role temp dir and name the copies in the brief, for every vendor (adj 1079).
+- A sliver chain now runs only the code checks on each sliver and one review and one gate on the combined diff; ork run --review-each-sliver keeps the old per-sliver review (adj 1064, adj 1066).
+- `ork dashboard publish` builds the static all-projects page and the relay report of each project with an artifact slug, and lists them in `publish.json`. Set the slugs with `ork settings set --dashboard-artifact SLUG` and `ork projects set NAME --report-artifact SLUG`.
+- ork spec draft now refuses a Check that opens with a command, a Files item with no backticked path and a Failing tests section with no test name, and its JSON scores the current spec with the same checks (S1588).
+- ork stats --usage now counts sliver chains and their mid-sliver review and gate steps, and the spec checks recorded in the slicer ledger (S1587).
+- A gate after a fix round runs on the matrix row a Fix-round gate row rule names (sonnet low for ork), then on the Gate rows (adj 1052).
+- ork handoff save writes a snapshot of runs, worktrees, caps, vendor outs, open asks and the ready queue, and ork handoff resume prints it; the daemon saves it on every run state change (adj 1061).
+- The spec check flags a Check line that runs bare ork in a checkout with cmd/ork, and names the go -C DIR run ./cmd/ork form.
+- A red-check brief leaves out the slicer check warnings and gives their count, so the failure stays in view.
+- The gate brief keeps the Deferred tracking problems section when the slice has its own Check rows.
+- A landed run now frees its role temp directories and refs copies at the next retention pass; its record stays for the 8-day dashboard window (S1568, adj 1056).
+- The 7-day landing grid of the dashboard no longer draws the hours outside its 168-hour window.
+- A check command with quotes or a substitution is no longer listed as an allowed form; the implementer brief names its parts to run one at a time (adj 1096).
+- The relay report counts a spec check as failed only once it has ended with an outcome other than pass, so a running check no longer shows as failed (S1563).
+- A report-shape retry no longer tells a role to keep its owner question as it was when the brief also lists the owner answers given to other roles.
+- The round check is red when a Go test the slice names in Failing tests is not declared in the worktree.
+- A slice check row that repeats a green project check on the same tree, such as go test ./... at the gate and at landing, reuses that result instead of running the suite again (S1555).
+- ork stats --usage and ork stats --score read each role report from its file, so fix rounds with no fix finding, the findings per role and the score count real findings (S1554).
+- The implementer brief names a missing changelog entry and its slicer changelog add command, so a forgotten entry no longer costs a fix round at the gate (S1553).
+- A clean first round passes the gate in code with no model call; the card, the ledger and ork stats --usage show it as an ork in-code gate (S1552).
+- ork show RUN NAME accepts a report name without its .md suffix.
+- Cited decisions lists every number in a list such as adj 926, 946, 947 or adj 960 and 961.
+- On a phone the dashboard Runs table keeps its Project column, so the same slice in two projects can be told apart (adj 1047).
+- The local-implementer carve now states each sliver effort and files the slivers only when every one is effort 1 (rule u6); otherwise the spec check holds the slice for a cloud implementer (adj 1087).
+- The UI pass gets dashboard-text-400 and report-text-400: the dashboard and relay report pages as text at 400 px, with estimated column widths and a flag on each cell that would break inside a word or overflow (S1539, adj 1057).
+- ork api outline reads a JavaScript file and lists its named functions.
+- On a phone the static bar charts hide totals and week labels that would overlap at the larger text.
+- On a phone the dashboard day table hides Tokens and Cost, and its dates and the role names of Roles and models no longer break inside a word.
+- An automatic vendor-out mark lasts the vendor out minutes: 120 for codex and 60 for the others by default, set with ork settings set --vendor-out-minutes VENDOR=N.
+- Two gate FAILs on one implementer row now move the next round to the next cloud row of the lineup; the run stops at the second FAIL on the last row instead of the third FAIL in total (S1530, adj 1058, adj 1059).
+- The relay report shows spec-check churn: spec checks per day split into first checks and re-checks, and the slices checked most, from the slicer relay-run ledger (adj 1034).
+- The all-projects dashboard shows landings per hour over the last 7 days as a day-by-hour grid, with landings a day and an hour and the busiest hour (adj 1034). ork now also keeps every finished run updated in the last 8 days, beside the latest 100 (adj 1050).
+- The relay report draws a 14-day burndown of the target release (open slices at the end of each day), counted from slicer log (adj 1034).
+- ork status data carries the cloud and local slots in use, and the all-projects dashboard shows them against the global cap and the local pool as meters (adj 1034).
+- Both dashboard pages draw vendor failure windows of the last 24 hours as a strip per vendor, out-of-credits windows hatched, above the vendor table.
+- The relay report page draws runs per day, rounds per run, the local trial and fallback paths as charts, with no script.
+- On a phone-width screen the dashboard pages hide secondary table columns, tighten padding and draw chart labels large enough to read.
+- The relay report page uses the squalor palette, font and label like the all-projects page, both dashboard pages show the ork mark beside the label (adj 945, adj 1035), and the relay report drops the stale S916 models line.
+- The relay report page no longer embeds a copy of its rows (relay-report.json holds them), the What is left section shows counts by state and the first 10 slices, and ork dashboard --project NAME --html --static writes a page with no script or refresh (adj 1033).
+- The static dashboard page (--html --static) draws landings, role steps and failed steps per day for the last 14 days as small SVG charts, with no script.
+- ork dashboard --html --static writes a small all-projects page with no script, no embedded data and no refresh, for copies published to a phone (adj 1033).
+- A Files note that names several Go symbols in backticks now resolves every one of them, in the moved-anchors section as well as in Files changed after the spec.
+- Claude roles can now read the paths outside the worktree that a slice cites, read-only, and run its env-prefixed Check lines in-round; a cited path that does not exist fails the launch (adj 1029).
+- The spec-check section Files changed after the spec lists only commits that touch the passages a Files entry names, or a path newest five with a count, with short subjects, instead of every commit.
+- A go test Check line whose -run pattern runs no matching test or subtest is now red, instead of passing on exit 0.
+- claude-local roles get CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000 (30 minutes) instead of Claude Code default 5 minutes, so a slow first token on a busy local server no longer ends the round.
+- ork wave spec-ahead counts only the slices a wave can place toward its buffer, so slices with no Files no longer make the buffer look full.
+- A read-only Claude architect may copy worktree files into its own temp directory with the pinned cp grant, as the reviewer and gate do, so it can run go test -overlay probes (adj 1025).
+- An implementer round that leaves no change outside tracking files goes back to the implementer without a check, review or gate.
+- docs/guide.md and the docs/design.md projects set synopsis list --ref-bundle, and the guide names every flag allowed while runs are unfinished.
+- A projects-show CLI render fixture and a projects-set step with --env-line and --ref-bundle let a UI pass show the list rows and summary words.
+- ork records the worktree as a git tree at the start of each implementer fix round, and the reviewer and gate get Fix round overlays that revert only that round change, so a new fix-round test can be shown red without reverting earlier rounds (adj 1015).
+- ork projects set NAME --ref-bundle PATH names reference files that ork copies read-only into every run refs dir at launch, beside any copies staged by hand (adj 1014).
+- The TUI rebuild render fixtures also write a render at the widest width where the rebuild notice is cut, so the UI pass sees the short form without guessing a size.
+- An implementer of a Go project may run its CLI with go run ./cmd/NAME, with HOME and the XDG config and state dirs set to its own temp dir.
+- The Unreached changes section of the reviewer brief also runs the tests a slice changed, not only the ones it added, so a line only a changed test reaches is no longer listed as unreached.
+- A Claude round that fails with only ork approval-hook denials is classified by its result (for example the API timeout) instead of permission denied, so a claude-local round no longer falls back to cloud because of ork corrective denials.
+- The spec check no longer lists a git diff whose revision is a command substitution, such as $(git merge-base main HEAD), as a two-dot diff.
+- claude-local roles get API_TIMEOUT_MS=1800000 (30 minutes) instead of Claude Code default 10 minutes, and the shared local pool holds two runs instead of four.
+- A slice may list write forms with their expected decision in an optional Not covered section; the reviewer and gate checklists then get one Probe row per bullet (adj 1005).
+- Rewrapped the **Drain.** item in `docs/design.md` to lines of at most 80 columns; no wording or behaviour changed.
+- The rebuild hold doc comments in `internal/daemon/runs.go` and `internal/engine/hold.go` now say that no spec check role waits at the hold (S1365; adj 997). Comment-only; no behaviour change.
+- The TUI render fixture rebuild-released and the CLI render fixture status-rebuild-released show the daemon rebuild line after the drain hold limit (rebuild pending: hold released; restarts when no role runs).
+- The spec draft and spec check briefs name the chosen option of each decided record in their Cited decisions lines, so a spec role need not run adj check to learn it.
+- The Proposed text cites decided check no longer flags a record that a step only quotes to locate existing text (the paragraph that starts with a quoted opening, or a marker the step removes), or a line that says No *Proposed* marker.
+- The api CLI render fixture now shows ork api config: a string, a list, the --json form and a refused key.
+- A claude-local Edit whose old_string carries one extra leading tab per line (copied from the Read line prefix) is denied at once with the fix, and the local system prompt says the Read tab is not part of the file and that ork api is a Bash command.
+- A daemon rebuild no longer holds spec checks (so the spec lock and ork tracking commit stay free), and it releases its hold on role starts after 20 minutes; the daemon then restarts at the first moment no role runs.
+- A claude-local Bash call that writes a file from the shell (sed -i, a redirect, tee, python -c) or reads the home directory is denied at once with a corrective reason instead of waiting for an owner answer.
+- ork answer on a busy run with no waiting permission call now says so and names the last call: its number, how it ended and how long ago.
+- When uncommitted changes in a reused worktree block setup, the pause now suggests git stash push or git restore, not a commit that would stop the branch fast-forwarding to main.
+- A claude-local Bash call that pipes read-only commands (head, tail, cat, grep, wc, sort, uniq, cut, git diff/log/show/status, ork api) inside the worktree and ends in a bounded head, tail or wc is allowed at once instead of waiting for an owner answer.
+- Brief lint test: the grant sites are cited by symbol, and a test checks that they still exist.
+- ork api outline takes --match more than once and keeps items that match any of the texts; every brief says --match is plain text, so a role does not write --match a|b|c.
+- A retried or resumed first implementer round no longer tells the role to run slicer start when an earlier attempt already started the slice.
+- Role tool feedback about a harness tool (Bash, Read, Edit, Write, Grep, Glob, adj, the sandbox or the allowlist) is filed in the ork project, not in the project of the run (adj 1016).
+- TestPartsRunInParallelOnlyWhenFilesAreDisjoint no longer depends on sleep timing: parts that may overlap wait for each other before they end.
+- Fix a data race in the daemon tests: the status and snapshot run-list error tests wait for background cache reads before they restore os.Stderr.
+- The spec check brief lists each git diff A B or A..B in a slice Implement or Check section, and suggests A...B where the spec means what the second side changed.
+- A Check line whose command is followed by "exits N" or "exits nonzero" is green only on that exit, so an absence check such as rg ... exits 1 (no match) passes.
+- docs/design.md no longer marks the S993 cited-name rule as proposed; adj 861 decides it.
+- Cited decisions no longer lists a js or css file name, such as dashboard.js, as a not-found adj key (adj 1011).
+- On the dashboard, a step with no end on a stopped, paused or committed run no longer counts as running to now, so it no longer stretches the run timeline.
+- A dashboard project filter that leaves out the project of the open run now closes the run detail.
+- The dashboard run detail is drawn again only when the chosen run changes, so sorting or filtering no longer has a screen reader read the whole panel again.
+- The UI pass can render the all-projects dashboard as text with the dashboard-text fixture: no markup or script, and each chart as one line.
+- A Go test runs node --check on the dashboard and report page JavaScript, and skips when node is not on PATH.
+- The Trends section of the web dashboard says "No run history for PROJECT." when the project filter leaves it empty.
+- A project has the same color in the Landings by hour and Trends charts of the web dashboard.
+- A click on the Trends brush without a drag no longer narrows the dashboard charts to one day.
+- Each Trends chart on the web dashboard is one tab stop; the arrow keys move between its days.
+- A test pins that a claude-local implementer or part round pauses before any session starts when git status fails at its start (adj 975).
+- The Base overlays section runs go test -v on each added test that launches a fake subprocess and flags one that passes in under 5 ms, so the reviewer checks it really reached the fake.
+- An exit log marks an empty stderr or stream tail as (empty) instead of leaving the header bare.
+- A spec check whose ork command exits now stops: the daemon releases the spec lock, and the spec-check step fails with a reason that says the command exited.
+- A claude-local implementer gets its own role prompt of at most 5,500 bytes, about 40 percent of the cloud prompt, with the same rules and report shape.
+- A claude-local round always starts a fresh session with a short handoff (diff stat, changed files, progress note, open findings) instead of resuming.
+- A claude-local round ends at a 90,000-token turn or a message over 64 KB of text, records its prompt size, and restarts at 70,000 tokens from the short handoff.
+- When uncommitted changes in a reused worktree block the setup fast-forward, the pause now names the files and says to commit or discard them, then ork retry.
+- A local implementer report over 64 KB counts as an error exit and falls back to the next row, and the run plan warns when an implementer chain has only local rows.
+- With no TUI attached, a read of a cached part older than its interval reads it again first, so ork status no longer lists adj asks decided with the adj CLI as open (adj 1017).
+- ork api tests lists each skipped top-level test by package and name (Skipped test: lines, skipped_tests in --json), not only the count.
+- A claude-local or codex-local implementer fix round now takes one review finding at a time; the reviewer reviews the whole diff again after each round (adj 1085, adj 1088).
+- The claude-local approval hook allows an allowlisted Bash call that ends in a trailing 2>&1 instead of asking the owner; other redirects still ask.
+- Implementer, reviewer and architect briefs now name the staged read-only reference copies in the run refs dir and list their files, and Claude roles may read that dir (adj 959).
+- A malformed Decision key now names the key and the allowed characters in the shape error, and every role prompt states them (lowercase letters, digits and -, dot-joined; no _, capitals or spaces).
+- The Proposed text cites a decided record check no longer flags a sentence whose only proposed marker is a slice marker such as (S1101, *proposed*) that cites no record.
+- ork show names an exit log for an implementer round that ends in an error: the end of its stderr and streamed text, redacted, kept in the run directory.
+- Fixed a flaky daemon test: TestProjectsSetAutoRebuildRules now waits for the rebuild check and drain it starts before its temp directories are removed.
+- The web dashboard lists every recorded run; a click on one shows its role steps and a timeline with waits, fix rounds and gate retries.
+- The web dashboard has all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a range brush.
+- The web dashboard has a roles and models table (steps, OK share, landed runs, tokens, cost, hours) with 24 h, 7 d and all-time, project and role filters.
+- The web dashboard uses the squalor palette and type; a click on a project filters every section to it, tables sort by any column, and the view stays as it was across reloads.
+- The web dashboard data (dashboard.json) carries every run record as per-step, per-run, per-day and per-model rows for the deep dives.
+- A project can set ork projects set NAME --slicer-check CMD: the command runs in the worktree after the installed slicer check in every check and its output is logged for the reviewer; the installed slicer check stays the gate.
+- Files anchors moved after the spec now lists every anchor on a Files line, not only the first.
+- Entries of the slicer feedback log are asked under the key and tool slicer stored for them, so an entry slicer keyed for another tool gets the same key in ork.
+- ork api outline, sym and refs read the run reference copies named in ORK_REFS_DIR and print their absolute paths; ork now sets ORK_REFS_DIR for Claude rounds that have a refs dir (adj 988, adj 1023).
+- Spec draft and spec check briefs for a project without adj now say so, so the role does not run adj commands that fail there.
+- ork stats --report and ork stats --serve are removed; use ork dashboard --project NAME (add --html for the static page). The old flags print the replacement and exit 2.
+- The web dashboard shows vendor availability (vendors out now and failure windows in the last 24 hours) and usage per vendor and model across all projects.
+- A test now compares the role brief with what each runner grants, and three UI pass brief conditions check read-only as the runners do.
+- Role briefs and the gate prompt now say that only an unquoted pipe in a go test -run pattern is denied, and that a listed Check command with a quoted pattern runs as listed.
+- The Files anchors moved ranges count every commit that reached the main checkout after the spec was written, including slice commits dated before it.
+- The anchor checks in spec-check and worker briefs now read a quoted text followed by its line number, and name the line that holds the text when it has moved.
+- Base overlays offers a wiring-only revert for a changed call: the base file with the zero value passed for each parameter the slice added.
+- Cited decisions no longer reads an adj id that a slice names only inside backticks, such as test fixture ids (adj 989).
+- ork api outline, sym, refs and files print a note when internal/codemap in the checkout differs from the commit the running ork was built at, so stale output is flagged.
+- The spec check brief now lists each backticked Type.Field span whose struct, declared in a Files Go path, has no such field, json name or method, so a wrong field name is caught before a run (adj 986).
+- A backticked word in the expected output of a Check line is no longer sorted or run as its own command; only spans joined to a command by a comma, and, or or then count.
+- The Check lint flags an entry under Commands: that has no backticked command, instead of dropping it without a word.
+- The Base overlays section of a review brief now warns that a new test can fail on the base only because a hook it relies on is nil there, so the reviewer reads the first failure message.
+- The spec brief Cited decisions no longer lists a code name such as watch.touch as a missing adj key when ork api sym finds it in the project.
+- New read-only `ork api config KEY` prints one slicer config value of the project, so a spec check can confirm a cited value such as changelog_categories (adj 983).
+- ork api outline and ork api sym now read Python files: top-level functions and classes, and class methods as Class.name.
+- A gate on Claude or claude-local may now write files in its own temp directory and copy worktree files there with cp, as its prompt says, so its revert probes work (adj 982).
+- The reviewer brief lists changed product lines that none of the slice new tests reaches, from a coverage run of those tests, so an early return before the tested branch shows up.
+- The relay report page shows vendor failure windows with short MM-DD HH:MM start and end times, so the table stays readable on a phone.
+- The relay report page counts its snapshot age again every minute, so a live page left open no longer shows the age it had at load.
+- In a test-only change, the reviewer brief marks each focused test the implementer mutation table names and gives a ready command that reruns that deletion.
+- The relay report data file and page show work and effectiveness by role and model from slicer relay-run stats by_model.
+- ork wave spec-ahead PROJECT [--buffer N] [--batch K] drafts, applies and spec-checks the next unspecced slices when fewer than N are ready, and notes each applied draft as not reviewed (adj 972, adj 857).
+- Grok is retired from the role matrix ahead of the account end on 2026-12-09: every cloud Grok row now follows a Claude row, is marked retired and is pinned to `grok-4.7`, so reviewer, gate and architect start on Claude and no run plan reads the grok model list for these rows. `grok-local` stays. The guide says how to hold a cancelled vendor out with `ork vendor out NAME` (adj 380, adj 381, adj 1028).
+
 ## v1.3.0 (2026-12-04)
 
 - ork dashboard serves the web dashboard for all projects on 127.0.0.1 (or one project with --project NAME); --html writes a static page instead.
