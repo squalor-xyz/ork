@@ -76732,7 +76732,7 @@
       "id": "S1694",
       "title": "A run cannot close a slice as refuted: the empty-round check fails every no-code round",
       "short_title": "A run cannot close a slice as refuted: the empty-round check fails every no-code round",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76742,6 +76742,20 @@
           "text": "**2026-12-10** — Second case 2026-12-10: S1713 (test cleanup) found nothing to cut and asked to close with no diff; retired by hand.",
           "created_at": "2026-12-10T14:38:59Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2c2fcd30-9d9d-4960-865f-72e43a660cb2",
+          "kind": "",
+          "text": "**2026-12-10** — Reviewer disagreements now pass through normal finding triage, and the refuted-report prompt matches the branch-wide check.",
+          "created_at": "2026-12-10T23:30:09Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -76768,7 +76782,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

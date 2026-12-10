@@ -546,6 +546,7 @@ func (r *Record) CloseFriction(kind string, now time.Time) int {
 
 // Record is the content of run.json.
 type Record struct {
+	RefutedClaim     string                   `json:"refuted_claim,omitempty"`
 	Friction         []FrictionEvent          `json:"friction,omitempty"`       // relay friction events (S727, *proposed*; adj 772)
 	RebuildResume    bool                     `json:"rebuild_resume,omitempty"` // held role start to retry once after an auto-rebuild (adj 467)
 	RoundLimit       int                      `json:"round_limit,omitempty"`    // proposed: durable owner grant

@@ -253,6 +253,18 @@ func (c Client) NoteBy(ctx context.Context, w runrec.Writer, root, id, text, own
 	return err
 }
 
+// Retire closes a refuted slice with its reviewer reason.
+func (c Client) Retire(ctx context.Context, w runrec.Writer, root, id, reason string) error {
+	if err := checkID("item", id); err != nil {
+		return err
+	}
+	if strings.TrimSpace(reason) == "" {
+		return errors.New("retire reason must not be empty")
+	}
+	_, err := c.write(ctx, w, root, "retire", id, "--reason", reason, "--render")
+	return err
+}
+
 // Done runs `slicer done ID --note=NOTE [--owner=OWNER] --render --check
 // --json --root ROOT`: the finish step of implement_finish "done" (S384,
 // *proposed*). A failed check makes slicer exit 1, which is an error here.

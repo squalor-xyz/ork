@@ -732,17 +732,18 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S949 asks for one Mutation line per mutation in report part 5.
 			// S1222 states the allowed Decision key characters.
 			// S1071 scopes the -run pipe rule to an unquoted pipe.
+			// S1694 adds the refuted-report line to the implementer prompt.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
-				want = "b989ea03a9ea967394dfe0c79144ab2e225393797599e14da66674364ce141fd"
+				want = "1a31e1204ce6e2832c6ca75b1cbc20f9862dbecae8de1fdc812b525652d1f310"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "52a6b628b81d406593f12d66d6555e5bdd9c2366f42d47ce03a5afb832eb625a"
+				want = "72c61e4b5e087f89f844ea8e341f5db0a16fe09f3751a6e0a241896528adc7b3"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "9921bb6b750013c4df5c98080a245f4347c5cec197308c6753b52365cf244206"
+				want = "824fe4b48eb18814b3579215625cdc81a1132d2ed8749170738ba4b360dc04ff"
 			default:
 				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}

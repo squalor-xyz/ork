@@ -662,6 +662,11 @@ The version stays 1; an older ork refuses a `run.json` with `friction` because
 `Store.Open` uses strict keys. ork keeps only the latest finished runs
 (`state.runs-retention`), so the report covers the runs still on disk.
 
+*Proposed (S1694):* `refuted_claim` holds the implementer reason set by checks
+for an empty branch and is cleared on reviewer disagreement. It is omitted when
+empty. The version stays 1; an older ork refuses this field because `Store.Open`
+uses strict keys.
+
 `state` and the role fields are ork's own record of the processes it
 started. They are not a copy of slicer state. The ledger link is
 `relay_run`, and `orchestrator_step` is ork's own step in it.

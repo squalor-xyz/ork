@@ -533,9 +533,25 @@ func (e *Engine) emptyRoundBack(ctx context.Context, rec runrec.Record) error {
 
 func (e *Engine) checks(ctx context.Context) error {
 	rec := e.run.Snapshot()
+	_, reportText := e.roundReport(rec, RoleImplementer)
+	report, err := CheckReport(RoleImplementer, false, reportText)
+	claim := ""
+	if err == nil {
+		claim = report.Refuted
+	}
 	// S1452: a round whose branch changed no file outside the tracking paths gets
 	// no check, review or gate. A failed git read keeps the round check.
-	if paths, err := e.branchPaths(ctx, rec); err == nil && emptyRound(paths) {
+	paths, pathsErr := e.branchPaths(ctx, rec)
+	if claim != "" {
+		if pathsErr != nil {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateChecks, Reason: "refuted claim: " + pathsErr.Error()})
+		}
+		if !emptyRound(paths) {
+			return e.pause(runrec.Pending{Kind: runrec.PendingShape, State: runrec.StateImplement, Role: RoleImplementer, Round: rec.Round, Reason: "Refuted: requires an empty round"})
+		}
+		return e.run.Update(func(r *runrec.Record) { r.RefutedClaim = claim; r.State = runrec.StateReview })
+	}
+	if pathsErr == nil && emptyRound(paths) {
 		return e.emptyRoundBack(ctx, rec)
 	}
 	run, paused, err := e.runChecks(ctx, rec, runrec.StateChecks, "checks", e.roundCommand())
@@ -1048,6 +1064,9 @@ func (e *Engine) review(ctx context.Context) error {
 	rec := e.run.Snapshot()
 	rounds := []round{{role: RoleReviewer, n: rec.Round, state: runrec.StateReview, task: rec.Item + " reviewer",
 		sections: []BriefSection{{Title: "Review", Body: "Review the slice's diff in the worktree. Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. You may not change the tree. The implementer's report is under Earlier reports."}}}}
+	if rec.RefutedClaim != "" {
+		rounds[0].sections = append(rounds[0].sections, BriefSection{Title: "Refuted claim", Body: rec.RefutedClaim + "\n\nVerify this claim against the code. Only if it holds, write `Refuted: WHY` in your report; otherwise report findings as usual."})
+	}
 	if section := deferredSection(rec.Checks, false); section != nil {
 		rounds[0].sections = append(rounds[0].sections, *section)
 	}
@@ -1156,6 +1175,18 @@ func (e *Engine) review(ctx context.Context) error {
 	// findings were kept, or asked, when each report was read.
 	rec = e.run.Snapshot()
 	revFile, revText := e.roundReport(rec, RoleReviewer)
+	if rec.RefutedClaim != "" {
+		rep, err := CheckReport(RoleReviewer, false, revText)
+		if err == nil && rep.Refuted != "" {
+			if err := e.d.Slicer.Retire(ctx, e.wr, e.proj.Path, rec.Item, "refuted (ork run "+rec.ID+"): "+rep.Refuted); err != nil {
+				return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateReview, Reason: "slicer retire: " + err.Error()})
+			}
+			return e.stop(ctx, "retired: "+rep.Refuted)
+		}
+		if err := e.run.Update(func(r *runrec.Record) { r.RefutedClaim = "" }); err != nil {
+			return err
+		}
+	}
 	// Every report here was accepted by its round: its own shape, or the owner's
 	// choice to keep owner findings that have no options (S298, *proposed*).
 	rev := triaged(triage(revText, true))
@@ -1171,6 +1202,9 @@ func (e *Engine) review(ctx context.Context) error {
 	}
 	switch {
 	case rev.Fix == "" && ui.Fix == "":
+		if rec.RefutedClaim != "" {
+			return e.bumpRound(ctx, runrec.Feedback{Kind: "findings", File: revFile})
+		}
 		return e.run.Update(func(rr *runrec.Record) { rr.State = e.beforeGate(rec) })
 	case total > 1 && oneFindingVendor(vendor):
 		// The first tagged finding goes ahead of untagged prose, such as an

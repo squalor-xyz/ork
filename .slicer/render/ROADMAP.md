@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1742 items · — 389 · done 951 · retired 402
+1742 items · — 388 · done 952 · retired 402
 
 ## v1.5
 
@@ -438,7 +438,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 384 | [S1691](slices/S1691.md) | Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir | M | 2 |  | discovered from S1688 | — |
 | 385 | [S1692](slices/S1692.md) | the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines | S | 1 |  | discovered from S1651 | done |
 | 386 | [S1693](slices/S1693.md) | for a slice whose Check runs a test with -count=N, run the base-overlay revert with the same -count so a race test is not reported as "Passes in full with this file reverted" |  | - |  | discovered from S1688 | done |
-| 387 | [S1694](slices/S1694.md) | A run cannot close a slice as refuted: the empty-round check fails every no-code round | M | 2 |  | discovered from S1682 | — |
+| 387 | [S1694](slices/S1694.md) | A run cannot close a slice as refuted: the empty-round check fails every no-code round | M | 2 |  | discovered from S1682 | done |
 | 388 | [S1695](slices/S1695.md) | give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered |  | - |  | discovered from S1690 | — |
 | 389 | [S1697](slices/S1697.md) | allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour |  | - |  |  | — |
 | 390 | [S1698](slices/S1698.md) | docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached |  | 1 |  | discovered from S1690 | done |

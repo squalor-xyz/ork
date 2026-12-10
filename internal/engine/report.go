@@ -87,6 +87,7 @@ type ToolFeedback = runrec.ToolFeedback
 
 // Report is what the engine reads from a role's report.
 type Report struct {
+	Refuted         string // reason the slice premise is false
 	Outcome         string // verified outcome for the plain v13 finish step
 	Ask             *OwnerQuestion
 	Verdict         string // "PASS" or "FAIL" for a gate, else empty
@@ -228,6 +229,18 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 	var rep Report
 	var problems []string
 	text, rep.ToolFeedback = splitToolFeedback(role, text)
+	if role == RoleImplementer || role == RoleReviewer {
+		count := 0
+		for _, line := range strings.Split(text, "\n") {
+			if strings.HasPrefix(line, "Refuted:") {
+				count++
+				rep.Refuted = strings.TrimSpace(strings.TrimPrefix(line, "Refuted:"))
+			}
+		}
+		if count > 1 || (count == 1 && rep.Refuted == "") {
+			problems = append(problems, "need at most one non-empty Refuted: line")
+		}
+	}
 	if role == RoleImplementer && !finish && len(needsOutcome) > 0 && needsOutcome[0] {
 		matches := outcomeLine.FindAllStringSubmatch(text, -1)
 		if len(matches) != 1 || strings.TrimSpace(matches[0][1]) == "" {

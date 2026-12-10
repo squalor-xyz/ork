@@ -96,6 +96,7 @@ report by the tag.
 
 A finding without a tag counts as `[fix]`. Indent every line that belongs to a
 finding under its tag line, and put a blank line or the next tag between findings.
+When the brief gives a refuted claim, verify it against the code and write `Refuted: WHY` on its own line only if it holds.
 Tag the findings in every section, section (C) too: there, tag a change-now item
 `[fix]` and a note for later `[later]`. Text without a tag in section (C) is read
 as commentary, not as a finding.
