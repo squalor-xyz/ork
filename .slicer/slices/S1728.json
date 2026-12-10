@@ -1,0 +1,39 @@
+{
+  "id": "S1728",
+  "title": "cut the landing-blocked output to the failing test lines, because the slicer check warning list (hundreds of lines about unrelated empty slices) buries them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-190923-4282dc85, project ork, item S1693:\n\ncut the landing-blocked output to the failing test lines, because the slicer check warning list (hundreds of lines about unrelated empty slices) buries them\n\nEvidence: the round brief held the failing test line plus about 300 lines of S1xxx / Implement, Check: empty warnings"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

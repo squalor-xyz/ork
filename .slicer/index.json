@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1728,
+  "next_id": 1729,
   "preamble": "",
   "passes": [
     {
@@ -77853,6 +77853,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1728",
+      "title": "cut the landing-blocked output to the failing test lines, because the slicer check warning list (hundreds of lines about unrelated empty slices) buries them",
+      "short_title": "cut the landing-blocked output to the failing test lines, because the slicer check warning list (hundreds of lines about unrelated empty slices) buries them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1693",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1798497a",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
