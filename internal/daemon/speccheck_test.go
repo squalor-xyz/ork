@@ -664,6 +664,11 @@ func TestSpecCheckAppendsAProposedFindingAfterCheckWarnings(t *testing.T) {
 }
 
 func TestSpecCheckFlagsABareOrkCheckLine(t *testing.T) {
+	binDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(binDir, "ork"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	rig := proposedUntilRig(t, true)
 	proj, err := rig.d.registered("p")
 	if err != nil {

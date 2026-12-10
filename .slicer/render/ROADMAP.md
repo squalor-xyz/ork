@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1696 items · — 397 · done 919 · retired 380
+1696 items · — 396 · done 920 · retired 380
 
 ## v1.4
 
@@ -688,7 +688,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 634 | [S1693](slices/S1693.md) | for a slice whose Check runs a test with -count=N, run the base-overlay revert with the same -count so a race test is not reported as "Passes in full with this file reverted" |  | - |  | discovered from S1688 | — |
 | 635 | [S1694](slices/S1694.md) | A run cannot close a slice as refuted: the empty-round check fails every no-code round |  | - |  | discovered from S1682 | — |
 | 636 | [S1695](slices/S1695.md) | give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered |  | - |  | discovered from S1690 | — |
-| 637 | [S1696](slices/S1696.md) | CI red: TestSpecCheckFlagsABareOrkCheckLine passes only when ork is installed on PATH |  | - |  | discovered from S1641 | — |
+| 637 | [S1696](slices/S1696.md) | CI red: TestSpecCheckFlagsABareOrkCheckLine passes only when ork is installed on PATH |  | - |  | discovered from S1641 | done |
 
 ---
 

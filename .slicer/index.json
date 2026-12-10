@@ -76545,7 +76545,7 @@
       "id": "S1696",
       "title": "CI red: TestSpecCheckFlagsABareOrkCheckLine passes only when ork is installed on PATH",
       "short_title": "CI red: TestSpecCheckFlagsABareOrkCheckLine passes only when ork is installed on PATH",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76555,6 +76555,20 @@
           "text": "**2026-12-10** — Proposed fix (test only): in TestSpecCheckFlagsABareOrkCheckLine (internal/daemon/speccheck_test.go), put a fake executable ork in a t.TempDir() and t.Setenv PATH to it plus the existing PATH, so the test is hermetic. Check: go test ./internal/daemon -run TestSpecCheckFlagsABareOrkCheckLine with ~/.local/bin removed from PATH passes; go vet ./... && go test ./... && test -z \"$(gofmt -l .)\".",
           "created_at": "2026-12-10T12:43:46Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "735eb8e7-bc0e-400e-95d8-e8c7d8ad2078",
+          "kind": "",
+          "text": "**2026-12-10** — TestSpecCheckFlagsABareOrkCheckLine now puts a fake executable ork on PATH, so it passes whether or not ork is installed; no production change.",
+          "created_at": "2026-12-10T13:13:21Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -76581,7 +76595,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],
