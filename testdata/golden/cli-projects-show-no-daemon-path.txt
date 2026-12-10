@@ -1,0 +1,53 @@
+$ ork projects show prism
+ork (projects.json)
+name                  prism
+path                  /home/jon/code/prism
+adj                   off
+push                  off
+wake_commit           off
+file_later            off
+bell                  on
+auto_land             on
+auto                  off
+cap                   unset
+check_command         dotnet test
+round_check_command   unset
+build_command         unset
+contract_probe        unset
+slicer_check_command  unset
+no_verify_check       off
+check_minutes         unset
+budget_minutes        unset
+budget_tokens         unset
+worktree_pattern      unset
+branch_pattern        unset
+ui_doc                unset
+help_command          unset
+report_artifact       unset
+ui_pass_skills        unset
+spec_check_rows       unset
+ui_pass_rows          unset
+notify_command        unset
+environment_line      unset
+ref_bundle            unset
+permission            unset
+vendor_env            unset
+
+ork (global)
+global_cap           3 (effective 3)
+daemon_idle_minutes  unset (effective 10)
+owner                jon
+file_answers         on
+
+daemon
+PATH  not reported (restart the daemon)
+
+slicer config
+implement_finish  done
+
+slicer relay-roles
+unavailable  not read
+
+adj
+enabled      on
+config_file  present
