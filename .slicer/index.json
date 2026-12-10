@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1730,
+  "next_id": 1731,
   "preamble": "",
   "passes": [
     {
@@ -75564,10 +75564,25 @@
       "id": "S1664",
       "title": "flag a spec Check line that runs `go test -run TestRenderCLIViews` with no -renders flag, since that test returns at once and proves nothing; name the TestRenderReportFixtures subtest instead",
       "short_title": "flag a spec Check line that runs `go test -run TestRenderCLIViews` with no -renders flag, since that test returns at once and proves nothing; name the TestRenderReportFixtures subtest instead",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e6a1643e-9381-4f6e-b871-e71e630a1a09",
+          "kind": "",
+          "text": "**2026-12-10** — The spec check brief gains a \"Render tests that render nothing\" section for Check rows that run TestRenderCLIViews or TestRenderTUIViews without -renders (or -render-print for the TUI test), judged per && part, advisory only.",
+          "created_at": "2026-12-10T20:07:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -75585,7 +75600,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -78012,6 +78027,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1730",
+      "title": "the brief's cp rule could show one example command so a reviewer does not name a destination file",
+      "short_title": "the brief's cp rule could show one example command so a reviewer does not name a destination file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1654",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-df99dc64",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

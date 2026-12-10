@@ -16200,6 +16200,9 @@
 {"when": "2026-12-10T19:47:32Z", "item": "S1655", "action": "note", "from": "", "to": "", "note": "ork status now shows the wait `waiting for daemon rebuild` o", "by": "Jon Robbins"}
 {"when": "2026-12-10T19:47:33Z", "item": "S1655", "action": "status", "from": "started", "to": "done", "note": "ork status now shows the wait `waiting for daemon rebuild` on a queued run while a daemon restart is pending, with the new `status-rebuild-queued` CLI render fixture, docs and changelog entry; full suite, vet and gofmt green.", "by": "Jon Robbins"}
 {"when": "2026-12-10T19:50:58Z", "item": "S1606", "action": "note", "from": "", "to": "", "note": "2026-12-10: implementer hung twice (no output 12m and 18m, r", "by": "Jon Robbins"}
+{"when": "2026-12-10T19:56:06Z", "item": "S1664", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T20:07:24Z", "item": "S1664", "action": "note", "from": "", "to": "", "note": "The spec check brief gains a \"Render tests that render nothi", "by": "Jon Robbins"}
+{"when": "2026-12-10T20:07:24Z", "item": "S1664", "action": "status", "from": "started", "to": "done", "note": "The spec check brief gains a \"Render tests that render nothing\" section for Check rows that run TestRenderCLIViews or TestRenderTUIViews without -renders (or -render-print for the TUI test), judged per && part, advisory only.", "by": "Jon Robbins"}
 {"when": "2026-12-10T19:56:15Z", "item": "S1698", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T20:00:39Z", "item": "S1698", "action": "note", "from": "", "to": "", "note": "docs/guide.md says that ork auto pass ends with no pass ran ", "by": "Jon Robbins"}
 {"when": "2026-12-10T20:00:40Z", "item": "S1698", "action": "status", "from": "started", "to": "done", "note": "docs/guide.md says that ork auto pass ends with no pass ran and a nonzero exit when the daemon refuses the pass or cannot be reached, prints no such line when the command is cancelled, and prints neither stderr line with --json.", "by": "Jon Robbins"}
@@ -16207,3 +16210,5 @@
 {"when": "2026-12-10T20:01:30Z", "item": "S1654", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T20:10:55Z", "item": "S1654", "action": "note", "from": "", "to": "", "note": "Three tests in internal/daemon/autorefill_test.go cover the ", "by": "Jon Robbins"}
 {"when": "2026-12-10T20:10:55Z", "item": "S1654", "action": "status", "from": "started", "to": "done", "note": "Three tests in internal/daemon/autorefill_test.go cover the refill's planRun skip, whole-wave startWave refusal and per-item start error; no product change.", "by": "Jon Robbins"}
+{"when": "2026-12-10T20:10:49Z", "item": "S1730", "action": "add", "from": "", "to": "open", "note": "the brief's cp rule could show one example command so a reviewer does not name a destination file"}
+{"when": "2026-12-10T20:10:49Z", "item": "S1730", "action": "promote", "from": "", "to": "", "note": ""}

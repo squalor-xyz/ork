@@ -3045,6 +3045,14 @@ was already red.
     (S981):* a bare / word, such as a separator in a message template or a Go
     string, is not listed.
 
+    (S1664, *proposed*): the spec check brief lists under
+    `## Render tests that render nothing` each part of a Check row that runs
+    `go test` with a `-run` pattern naming `TestRenderCLIViews` or
+    `TestRenderTUIViews` and holds no `-renders` flag (for the TUI test,
+    `-render-print` also counts), since the test returns at once and checks
+    nothing. The list is advisory
+    (`internal/engine/rendertestflags.go`, `renderTestFlagFindings`).
+
     (S914, *proposed*): the spec check brief lists under
     `## Paths a slice worktree lacks` each relative path in a slice's Files,
     Implement, Failing tests or Check text that `git check-ignore` reports as

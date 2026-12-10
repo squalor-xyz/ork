@@ -450,6 +450,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	vendorLines := map[string][]string{}
 	anchorLines := map[string][]string{}
 	absLines := map[string][]string{}
+	renderLines := map[string][]string{}
 	changedLines := map[string][]string{}
 	ignoredLines := map[string][]string{}
 	driftLines := map[string][]string{}
@@ -487,6 +488,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		vendorLines[id] = vendorCommandLines(ImplementBody(string(raw)))
 		anchorLines[id] = anchorQuoteFindings(root, ImplementBody(string(raw)), sliceChecklistSections(string(raw))["Files"])
 		absLines[id] = absPathCommandFindings(root, string(raw))
+		renderLines[id] = renderTestFlagFindings(string(raw))
 		changedLines[id] = filesChangedAfterSpec(ctx, d, root, id, raw)
 		c := specPathCandidates(string(raw))
 		ignoredLines[id] = ignoredPathFindings(root, c, gitIgnoredPaths(ctx, d, root, c))
@@ -535,6 +537,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := absPathCommandsSection(absLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := renderTestFlagsSection(renderLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := filesChangedSection(changedLines); s != nil {
