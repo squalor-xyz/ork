@@ -304,49 +304,70 @@ func printsNothingRow(t *testing.T, body, tool, script string) (runrec.CheckReco
 }
 
 // S419 (adj 468): a "prints nothing" rg that finds nothing exits 1 and passes.
+// S1315 (checks.expected-exit, adj 980): a line that says its command exits 1
+// is green on exit 1, the S1309 absence check.
 func TestPrintsNothingRgNoMatchPasses(t *testing.T) {
-	row, log := printsNothingRow(t, "- `rg -n ZZZ docs` prints nothing.", "rg", "exit 1")
-	if !row.OK || row.Exit != 1 || row.NotRun != "" {
-		t.Errorf("row = %+v, want OK on the no-match exit 1\n%s", row, log)
+	for _, tc := range []struct{ name, body string }{
+		{"TestPrintsNothingRgNoMatchPasses", "- `rg -n ZZZ docs` prints nothing."},
+		{"TestCheckExpectedExit1Passes", "- `rg -n ZZZ docs` exits 1 (no match)."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			row, log := printsNothingRow(t, tc.body, "rg", "exit 1")
+			if !row.OK || row.Exit != 1 || row.NotRun != "" {
+				t.Errorf("row = %+v, want OK on the no-match exit 1\n%s", row, log)
+			}
+		})
 	}
 }
 
+// The expected-exit forms are red on an exit that breaks the line (S1315).
 func TestPrintsNothingRgMatchFails(t *testing.T) {
-	row, log := printsNothingRow(t, "- `rg -n ZZZ docs` prints nothing.", "rg", "echo docs/a.md:1:ZZZ")
-	if row.OK || !strings.Contains(log, "check must print nothing") {
-		t.Errorf("row = %+v, want red with the must-print-nothing line\n%s", row, log)
+	for _, tc := range []struct{ name, body, tool, script, want string }{
+		{"TestPrintsNothingRgMatchFails", "- `rg -n ZZZ docs` prints nothing.", "rg", "echo docs/a.md:1:ZZZ", "check must print nothing"},
+		{"TestCheckExpectedExit1FailsOnExit0", "- `rg -n ZZZ docs` exits 1 (no match).", "rg", "echo docs/a.md:1:ZZZ", "check expects exit 1"},
+		{"TestCheckExpectedNonzeroFailsOnExit0", "- `gofmt -l .` exits nonzero.", "gofmt", "true", "check expects a nonzero exit"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			row, log := printsNothingRow(t, tc.body, tc.tool, tc.script)
+			if row.OK || !strings.Contains(log, tc.want) {
+				t.Errorf("row = %+v, want red with the %q line\n%s", row, tc.want, log)
+			}
+		})
 	}
 }
 
 func TestPrintsNothingRgErrorFails(t *testing.T) {
-	row, log := printsNothingRow(t, "- `rg -n ZZZ docs` prints nothing.", "rg", "exit 2")
-	if row.OK || row.Exit != 2 || !strings.Contains(log, "exit 2") {
-		t.Errorf("row = %+v, want red naming exit 2\n%s", row, log)
-	}
-}
-
-func TestPrintsNothingOtherCommandExit1Fails(t *testing.T) {
-	row, log := printsNothingRow(t, "- `gofmt -l .` prints nothing.", "gofmt", "exit 1")
-	if row.OK || row.Exit != 1 || !strings.Contains(log, "exit 1") {
-		t.Errorf("row = %+v, want red naming exit 1\n%s", row, log)
+	for _, tc := range []struct {
+		name, body, tool, script string
+		exit                     int
+	}{
+		{"TestPrintsNothingRgErrorFails", "- `rg -n ZZZ docs` prints nothing.", "rg", "exit 2", 2},
+		{"TestPrintsNothingOtherCommandExit1Fails", "- `gofmt -l .` prints nothing.", "gofmt", "exit 1", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			row, log := printsNothingRow(t, tc.body, tc.tool, tc.script)
+			if row.OK || row.Exit != tc.exit || !strings.Contains(log, fmt.Sprintf("exit %d", tc.exit)) {
+				t.Errorf("row = %+v, want red naming exit %d\n%s", row, tc.exit, log)
+			}
+		})
 	}
 }
 
 // S1481: go test exits 0 when -run selects nothing, so ork looks for a
 // "=== RUN" line that matches every level of the pattern.
-func TestGoTestRunNoMatchingSubtestFails(t *testing.T) {
-	row, log := printsNothingRow(t, "- `go test -count=1 -run TestParity/merge ./parity`", "go",
-		"echo '=== RUN   TestParity'\necho '=== RUN   TestParity/split'\necho '--- PASS: TestParity (0.00s)'\necho 'ok  x/parity 0.01s'")
-	if row.OK || row.NotRun != "" || !strings.Contains(log, "check ran no test that matches -run TestParity/merge\n") {
-		t.Errorf("row = %+v, want red naming the pattern\n%s", row, log)
-	}
-}
-
-func TestGoTestRunNoTopLevelTestFails(t *testing.T) {
-	row, log := printsNothingRow(t, "- `go test -run TestMissing ./x`", "go",
-		"echo 'testing: warning: no tests to run'\necho 'ok  x 0.01s [no tests to run]'")
-	if row.OK || row.NotRun != "" || !strings.Contains(log, "check ran no test that matches -run TestMissing\n") {
-		t.Errorf("row = %+v, want red naming the pattern\n%s", row, log)
+func TestGoTestRunNoMatchFails(t *testing.T) {
+	for _, tc := range []struct{ name, body, script, pattern string }{
+		{"TestGoTestRunNoMatchingSubtestFails", "- `go test -count=1 -run TestParity/merge ./parity`",
+			"echo '=== RUN   TestParity'\necho '=== RUN   TestParity/split'\necho '--- PASS: TestParity (0.00s)'\necho 'ok  x/parity 0.01s'", "TestParity/merge"},
+		{"TestGoTestRunNoTopLevelTestFails", "- `go test -run TestMissing ./x`",
+			"echo 'testing: warning: no tests to run'\necho 'ok  x 0.01s [no tests to run]'", "TestMissing"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			row, log := printsNothingRow(t, tc.body, "go", tc.script)
+			if row.OK || row.NotRun != "" || !strings.Contains(log, "check ran no test that matches -run "+tc.pattern+"\n") {
+				t.Errorf("row = %+v, want red naming the pattern\n%s", row, log)
+			}
+		})
 	}
 }
 
@@ -539,22 +560,6 @@ func TestCheckExpectedExitWording(t *testing.T) {
 	}
 }
 
-// S1315 (checks.expected-exit, adj 980): a line that says its command exits 1
-// is green on exit 1, the S1309 absence check.
-func TestCheckExpectedExit1Passes(t *testing.T) {
-	row, log := printsNothingRow(t, "- `rg -n ZZZ docs` exits 1 (no match).", "rg", "exit 1")
-	if !row.OK || row.Exit != 1 || row.NotRun != "" {
-		t.Errorf("row = %+v, want OK on the stated exit 1\n%s", row, log)
-	}
-}
-
-func TestCheckExpectedExit1FailsOnExit0(t *testing.T) {
-	row, log := printsNothingRow(t, "- `rg -n ZZZ docs` exits 1 (no match).", "rg", "echo docs/a.md:1:ZZZ")
-	if row.OK || !strings.Contains(log, "check expects exit 1") {
-		t.Errorf("row = %+v, want red with the expects-exit-1 line\n%s", row, log)
-	}
-}
-
 // TestCheckExpectedExitWrongCodeFails guards that an expected exit 1 does not
 // turn every nonzero exit green.
 // ork:passes-on-base
@@ -569,13 +574,6 @@ func TestCheckExpectedNonzeroPasses(t *testing.T) {
 	row, log := printsNothingRow(t, "- `gofmt -l .` exits nonzero.", "gofmt", "echo bad; exit 3")
 	if !row.OK || row.Exit != 3 {
 		t.Errorf("row = %+v, want OK on a nonzero exit\n%s", row, log)
-	}
-}
-
-func TestCheckExpectedNonzeroFailsOnExit0(t *testing.T) {
-	row, log := printsNothingRow(t, "- `gofmt -l .` exits nonzero.", "gofmt", "true")
-	if row.OK || !strings.Contains(log, "check expects a nonzero exit") {
-		t.Errorf("row = %+v, want red with the expects-nonzero line\n%s", row, log)
 	}
 }
 
@@ -901,16 +899,19 @@ func requireCheckCommands(t *testing.T, body string, want ...string) {
 }
 
 // S407: bullets under "Acceptance criteria:" are prose, never commands.
-func TestSliceChecksSkipAcceptanceCriteria(t *testing.T) {
-	requireCheckCommands(t, "Acceptance criteria:\n- the run prints `friction` once\n\nCommands:\n- `true` exits 0.", "true")
+func TestSliceChecksAcceptanceCriteriaAreProse(t *testing.T) {
+	for _, tc := range []struct{ name, body, want string }{
+		{"TestSliceChecksSkipAcceptanceCriteria", "Acceptance criteria:\n- the run prints `friction` once\n\nCommands:\n- `true` exits 0.", "true"},
+		{"TestSliceChecksCriteriaWithoutCommandsLine", "- `true` exits 0.\n\nAcceptance criteria:\n- the run prints `friction` once\n- and `nothing-here` too", "true"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			requireCheckCommands(t, tc.body, tc.want)
+		})
+	}
 }
 
 func TestSliceChecksWithoutCriteriaUnchanged(t *testing.T) {
 	requireCheckCommands(t, "- `true` exits 0.\n- `go vet ./...` exits 0.", "true", "go vet ./...")
-}
-
-func TestSliceChecksCriteriaWithoutCommandsLine(t *testing.T) {
-	requireCheckCommands(t, "- `true` exits 0.\n\nAcceptance criteria:\n- the run prints `friction` once\n- and `nothing-here` too", "true")
 }
 
 // S1008: backticked words in a Check line's expected output are not commands.

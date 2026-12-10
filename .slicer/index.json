@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1717,
+  "next_id": 1719,
   "preamble": "",
   "passes": [
     {
@@ -76816,10 +76816,25 @@
       "id": "S1702",
       "title": "Tests: merge near-duplicate engine tests into tables (slicechecks, perm, round, contract, anchors)",
       "short_title": "Tests: merge near-duplicate engine tests into tables (slicechecks, perm, round, contract, anchors)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1b62a64e-91db-428d-9212-c030785a5bc1",
+          "kind": "",
+          "text": "**2026-12-10** — Merged 25 near-duplicate engine tests into 12 table tests (one subtest per old test name, no assertion changed, no production file touched); engine coverage 93.4% (baseline 93.3%), full suite, vet and gofmt green.",
+          "created_at": "2026-12-10T14:07:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -76837,7 +76852,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -76973,10 +76988,25 @@
       "id": "S1706",
       "title": "Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude",
       "short_title": "Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "16a6736c-b6ca-485c-b6c3-f6354bc46c47",
+          "kind": "",
+          "text": "**2026-12-10** — Merged 14 near-duplicate tests into 6 table tests across codemap, docscheck, registry and agent/claude; every old case is a subtest; coverage unchanged (76.8 / 92.9 / 93.0); no production file changed.",
+          "created_at": "2026-12-10T14:04:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -76994,7 +77024,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -77205,12 +77235,27 @@
       "id": "S1714",
       "title": "Tests: pin each roles prompt with a golden and cut the 64 prompt phrase tests",
       "short_title": "Tests: pin each roles prompt with a golden and cut the 64 prompt phrase tests",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1699"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d4219016-d44d-4d2b-8791-ad24fc4fed28",
+          "kind": "",
+          "text": "**2026-12-10** — Added TestPromptGoldens (12 whole-text goldens in internal/roles/testdata/golden, rewritten by go test ./internal/roles -update), cut the 64 prompt phrase tests, and added the -update line to AGENTS.md; roles coverage stays 70.7% and the full suite is green.",
+          "created_at": "2026-12-10T14:19:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -77228,7 +77273,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -77300,6 +77345,62 @@
         "urgency": 3,
         "effort": 2,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S1717",
+      "title": "macOS: TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt fails; a reverted file that does not build is offered test commands",
+      "short_title": "macOS: TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt fails; a reverted file that does not build is offered test commands",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1718",
+      "title": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out",
+      "short_title": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
       }
     }
   ],

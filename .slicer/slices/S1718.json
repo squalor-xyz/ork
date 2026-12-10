@@ -1,0 +1,39 @@
+{
+  "id": "S1718",
+  "title": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "In release dry run 48561738705, internal/engine on macos-latest hit the 20m -timeout (it took 700s on 2026-12-05); on ubuntu it took 570s. The hang was in TestPartThatChangesAFileOutsideItsListFailsTheRound. This blocks the v1.4.0 tag."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

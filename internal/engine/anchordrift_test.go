@@ -139,42 +139,31 @@ func TestAnchorDriftFindingsNamesEveryTarget(t *testing.T) {
 	}
 }
 
-func TestFileAnchorDriftNamesTheTarget(t *testing.T) {
-	var root string
-	h := newHarness(t, func(o *harnessOpts) {
-		o.routesFor = func(P, W string) []clitest.Route {
-			root = W
-			routes := driftRoutes(t, W, item, "base1", "@@ -10,0 +11,3 @@", 0)
-			if err := os.WriteFile(filepath.Join(W, "internal/x.go"), []byte("package x\n\nfunc F() {}\n"), 0644); err != nil {
-				t.Fatal(err)
-			}
-			return routes
-		}
-	})
-	got := fileAnchorDrift(context.Background(), h.deps, root, root, item, "- `internal/x.go:50-55` (`F`)")
-	want := "- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it."
-	if !reflect.DeepEqual(got, []string{want}) {
-		t.Fatalf("findings = %q; want %q", got, want)
-	}
-}
-
 // S1492: every symbol the bullet names is resolved in the checkout.
-func TestFileAnchorDriftNamesEveryTarget(t *testing.T) {
-	var root string
-	h := newHarness(t, func(o *harnessOpts) {
-		o.routesFor = func(P, W string) []clitest.Route {
-			root = W
-			routes := driftRoutes(t, W, item, "base1", "@@ -10,0 +11,3 @@", 0)
-			if err := os.WriteFile(filepath.Join(W, "internal/x.go"), []byte("package x\n\nfunc F() {}\n\nfunc G() {}\n"), 0644); err != nil {
-				t.Fatal(err)
+func TestFileAnchorDriftNamesTheTarget(t *testing.T) {
+	for _, tc := range []struct{ name, source, bullet, want string }{
+		{"TestFileAnchorDriftNamesTheTarget", "package x\n\nfunc F() {}\n", "- `internal/x.go:50-55` (`F`)",
+			"- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it."},
+		{"TestFileAnchorDriftNamesEveryTarget", "package x\n\nfunc F() {}\n\nfunc G() {}\n", "- `internal/x.go:50-55` (`F`, `G`)",
+			"- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it. The bullet names func `G`, now at `internal/x.go:5`; the moved range does not hold all of it."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var root string
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route {
+					root = W
+					routes := driftRoutes(t, W, item, "base1", "@@ -10,0 +11,3 @@", 0)
+					if err := os.WriteFile(filepath.Join(W, "internal/x.go"), []byte(tc.source), 0644); err != nil {
+						t.Fatal(err)
+					}
+					return routes
+				}
+			})
+			got := fileAnchorDrift(context.Background(), h.deps, root, root, item, tc.bullet)
+			if !reflect.DeepEqual(got, []string{tc.want}) {
+				t.Fatalf("findings = %q; want %q", got, tc.want)
 			}
-			return routes
-		}
-	})
-	got := fileAnchorDrift(context.Background(), h.deps, root, root, item, "- `internal/x.go:50-55` (`F`, `G`)")
-	want := "- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it. The bullet names func `G`, now at `internal/x.go:5`; the moved range does not hold all of it."
-	if !reflect.DeepEqual(got, []string{want}) {
-		t.Fatalf("findings = %q; want %q", got, want)
+		})
 	}
 }
 

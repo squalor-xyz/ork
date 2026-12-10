@@ -1,0 +1,39 @@
+{
+  "id": "S1717",
+  "title": "macOS: TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt fails; a reverted file that does not build is offered test commands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Release dry run 48561738705 (macos-latest, 2026-12-10): roundoverlay_test.go:237 got an -overlay test command for x/a.go instead of 'does not build: ... undefined: B'. It passes on ubuntu, and CI runs ubuntu only, so macOS regressions surface only at release. Find why the does-not-build probe passes on darwin (for example a /var vs /private/var temp path, the build cache, or the overlay JSON path) and fix the product code or the test. This blocks the v1.4.0 tag."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
