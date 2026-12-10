@@ -1897,6 +1897,7 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 			var stderr []byte
 			var stdin []byte
 			missing, missingDetail := "", "" // S1641: the tool a stage could not find, and what it printed
+			notStarted := false              // S1674: the stage's command never started (not found), so no exit code
 			deadline := sliceCheckNow().Add(timeout)
 			stages := append([][]string{row.argv}, row.pipe...)
 			for _, argv := range stages {
@@ -1909,7 +1910,7 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 				stderr = append(stderr, res.Stderr...)
 				var stageExit *clirun.ExitError
 				if errors.Is(runErr, exec.ErrNotFound) {
-					missing, missingDetail = argv[0], runErr.Error()
+					missing, missingDetail, notStarted = argv[0], runErr.Error(), true
 					break
 				}
 				// adj 1113 (checks.missing-tool-scope): an exit 127 the row does not
@@ -1932,7 +1933,11 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 				return checkRun{}, false, ctx.Err()
 			}
 			if missing != "" {
-				return pause(errors.New(MissingToolReason(missing, missingDetail)))
+				reason := MissingToolReason(missing, missingDetail)
+				if notStarted {
+					reason = NotStartedReason(missing, missingDetail)
+				}
+				return pause(errors.New(reason))
 			}
 			var exitErr *clirun.ExitError
 			var timeoutErr *clirun.TimeoutError

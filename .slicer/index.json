@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1686,
+  "next_id": 1688,
   "preamble": "",
   "passes": [
     {
@@ -74766,7 +74766,7 @@
       "id": "S1644",
       "title": "Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself",
       "short_title": "Filing: ork pulls before it files a slice, or detects an ID clash and renumbers itself",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -74811,6 +74811,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7888e93f-1f0f-4e67-8ed0-4a9b8730db59",
+          "kind": "",
+          "text": "**2026-12-09** — Pull before filing is done for every filing path and the daemon wake File step, and docs/state.md now documents the run record field filing_warning; the full suite passes with 6982 passed and 0 failed, and vet, gofmt and docscheck are clean.",
+          "created_at": "2026-12-09T23:35:27Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -74830,7 +74844,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -75751,10 +75765,25 @@
       "id": "S1674",
       "title": "The pause reason says `(exit 127)` when the command never started",
       "short_title": "The pause reason says `(exit 127)` when the command never started",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "61e85280-027a-45ed-8573-3bdac8c6c3ee",
+          "kind": "",
+          "text": "**2026-12-09** — A slice Check row whose command could not start pauses with (not found), not (exit 127); the exit-127 path and the round check pause are unchanged.",
+          "created_at": "2026-12-09T23:56:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -75772,7 +75801,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -76097,6 +76126,62 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1686",
+      "title": "Wake with a failed pull re-runs the pull, and its warning, for every finding filed",
+      "short_title": "Wake with a failed pull re-runs the pull, and its warning, for every finding filed",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1644",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261209-225630-efdeb163-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1687",
+      "title": "the Checks failed block should be regenerated from the current slicer check after each spec edit, so a fixed failure is not repeated in the next round",
+      "short_title": "the Checks failed block should be regenerated from the current slicer check after each spec edit, so a fixed failure is not repeated in the next round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1683",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-cee53a26",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

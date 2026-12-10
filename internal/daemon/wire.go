@@ -865,7 +865,9 @@ type WakeParams struct {
 // WakeStep is one step of a wake. State is off, ok, nothing_to_commit,
 // committed, nothing_to_file, filed or error. Empty fields are omitted. Files
 // is present only for committed. IDs is present only for a file step that
-// filed at least one slice.
+// filed at least one slice. Warning is present only for a file step whose pull
+// before filing failed or was skipped for a landing (S1644, adj 1110); the
+// slices were filed anyway.
 type WakeStep struct {
 	State   string   `json:"state"`
 	Hash    string   `json:"hash,omitempty"`
@@ -873,6 +875,7 @@ type WakeStep struct {
 	Files   int      `json:"files,omitempty"`
 	IDs     []string `json:"ids,omitempty"`
 	Error   string   `json:"error,omitempty"`
+	Warning string   `json:"warning,omitempty"`
 }
 
 // WakeResult is the push, tracking and file steps of a wake. A registered

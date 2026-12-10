@@ -111,6 +111,13 @@ func (d *Daemon) wakeFileLater(ctx context.Context, proj registry.Project) WakeS
 			}
 		}
 	}
+	// One pull before the loop (S1644, adj 1110): the FileLater calls in the loop
+	// skip it by the 60-second rule. The filing goes on whatever it returns, and
+	// a warning goes on the step, whatever the step's state.
+	var warning string
+	if len(todo) > 0 {
+		warning = engine.PullBeforeFiling(ctx, d.runDeps(proj), proj.Path)
+	}
 	var ids, errs []string
 	for _, item := range todo {
 		reply, err := d.fileFinding(ctx, RunAction{Run: item.run, Finding: item.n})
@@ -130,12 +137,12 @@ func (d *Daemon) wakeFileLater(ctx context.Context, proj registry.Project) WakeS
 		errs = append(errs, listErr.Error())
 	}
 	if len(errs) > 0 {
-		return WakeStep{State: "error", IDs: ids, Error: strings.Join(errs, "; ")}
+		return WakeStep{State: "error", IDs: ids, Error: strings.Join(errs, "; "), Warning: warning}
 	}
 	if len(ids) == 0 {
-		return WakeStep{State: "nothing_to_file"}
+		return WakeStep{State: "nothing_to_file", Warning: warning}
 	}
-	return WakeStep{State: "filed", IDs: ids}
+	return WakeStep{State: "filed", IDs: ids, Warning: warning}
 }
 
 // wakeBranch reads the checkout the way CommitTrackingFiles does and compares

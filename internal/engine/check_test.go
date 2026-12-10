@@ -479,3 +479,18 @@ func TestMissingToolDetail(t *testing.T) {
 		t.Errorf("no detail, no output clause: %q", got)
 	}
 }
+
+// S1674 (*proposed*): a command that never started says (not found), not
+// (exit 127), since no exit code happened.
+func TestNotStartedReasonSaysNotFound(t *testing.T) {
+	got := NotStartedReason("dotnet", "")
+	if !strings.HasPrefix(got, "dotnet was not found on the daemon's PATH (not found)") {
+		t.Errorf("reason: %q", got)
+	}
+	if strings.Contains(got, "exit 127") {
+		t.Errorf("a command that never started has no exit code: %q", got)
+	}
+	if !strings.Contains(got, "ork daemon restart") {
+		t.Errorf("reason lost the fix: %q", got)
+	}
+}

@@ -1407,7 +1407,7 @@ slice.
     the owner confirms in the pane (`run.file`), or, when `file_later` is on
     (S809, adj 808, decided), a wake files every open later finding through
     `run.file`. With the setting off, the owner files them with `ork file RUN N`
-    or the run pane. Then ork itself runs
+    or the run pane. *Proposed (S1644):* before it files, ork runs `git pull --ff-only` in the main checkout (`internal/engine/filingpull.go`, `PullBeforeFiling`), only when the checkout is on `main` with an upstream, at most once a minute, and not during a landing; a failed pull does not stop the filing (adj 1110, decided), and its one-line warning is kept as the run record's `filing_warning` (the wake's file step has `warning`). Then ork itself runs
     `slicer add TITLE --discovered-from ITEM --key RUN-later-N --render` in
     the project's main checkout, and `slicer promote ID --file later-N.md`
     with a Why section made from the finding, both as `writes[]` entries. The
@@ -2234,7 +2234,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     that item and promotes nothing, so the same proposal in a later run files
     nothing new. The entry gets `filed` (the item id) and `filed_at`. The
     writes are logged in `writes[]` like any other slicer write
-    (`internal/engine/toolfeedback.go`, `FileToolFeedback`).
+    (`internal/engine/toolfeedback.go`, `FileToolFeedback`). *Proposed (S1644):* ork first pulls the target project's main checkout fast-forward only, once per target in a call, by the same rules as for a later finding (`PullBeforeFiling`), and files anyway when the pull fails (adj 1110, decided), keeping the warning as the run record's `filing_warning`.
   - **Possible duplicates** (adj 493 `feedback.near-duplicates`, alongside
     adj 414's exact-key rule). After a safe-kind entry files a new slice, ork
     lists the target project's items and adds one note on the new

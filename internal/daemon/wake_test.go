@@ -488,6 +488,86 @@ func TestProjectWakeFilesEachOpenLaterFinding(t *testing.T) {
 	}
 }
 
+// wakePullRepos gives project p (path P) a bare origin and a second clone that
+// pushes a commit, the other PC of S1644. With diverge set, p also has a local
+// commit that origin does not, so the fast-forward pull fails.
+func wakePullRepos(t *testing.T, P string, diverge bool) (second string) {
+	t.Helper()
+	bare := filepath.Join(t.TempDir(), "origin.git")
+	trackingGit(t, filepath.Dir(bare), "init", "-q", "--bare", "-b", "main", bare)
+	trackingGit(t, P, "remote", "add", "origin", bare)
+	trackingGit(t, P, "push", "-q", "-u", "origin", "HEAD")
+	second = filepath.Join(t.TempDir(), "second")
+	trackingGit(t, filepath.Dir(second), "clone", "-q", bare, second)
+	trackingWrite(t, filepath.Join(second, "other.txt"), "other\n")
+	trackingGit(t, second, "add", "-A")
+	trackingGit(t, second, "commit", "-q", "-m", "other pc")
+	trackingGit(t, second, "push", "-q", "origin", "main")
+	if diverge {
+		trackingWrite(t, filepath.Join(P, "local.txt"), "local\n")
+		trackingGit(t, P, "add", "local.txt")
+		trackingGit(t, P, "commit", "-q", "-m", "local")
+	}
+	return second
+}
+
+func wakeFileLaterDaemon(t *testing.T) (*Daemon, string) {
+	t.Helper()
+	d, P := trackingDaemonWith(t,
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Seq: []clitest.Reply{
+			{Stdout: `{"id":"S901","existing":false}`},
+			{Stdout: `{"id":"S902","existing":false}`},
+		}},
+		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
+	)
+	wakeSettings(t, d, `{"name":"p","file_later":true}`)
+	wakePutRun(t, d, runrec.Record{ID: "r-pull", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{
+		wakeLaterFinding("Alpha"), wakeLaterFinding("Beta"),
+	}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
+	return d, P
+}
+
+// S1644, adj 1110: a pull that cannot fast-forward does not stop the filing;
+// its warning is on the File step.
+func TestWakeFileLaterCarriesThePullWarning(t *testing.T) {
+	d, P := wakeFileLaterDaemon(t)
+	wakePullRepos(t, P, true)
+	head := trackingGit(t, P, "rev-parse", "HEAD")
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := wakeStep(t, out, "file")
+	if file["state"] != "filed" || strings.Join(wakeIDs(file), ",") != "S901,S902" {
+		t.Fatalf("file %v", file)
+	}
+	warning, _ := file["warning"].(string)
+	if !strings.HasPrefix(warning, "pull before filing: ") || strings.Contains(warning, "\n") {
+		t.Errorf("file warning = %q", warning)
+	}
+	if got := trackingGit(t, P, "rev-parse", "HEAD"); got != head {
+		t.Errorf("HEAD moved to %s", got)
+	}
+}
+
+// S1644: a checkout that can fast-forward is pulled before the filing and the
+// File step has no warning.
+func TestWakeFileLaterPullsBeforeFiling(t *testing.T) {
+	d, P := wakeFileLaterDaemon(t)
+	second := wakePullRepos(t, P, false)
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := wakeStep(t, out, "file")
+	if file["state"] != "filed" || file["warning"] != nil {
+		t.Fatalf("file %v", file)
+	}
+	if got, want := trackingGit(t, P, "rev-parse", "HEAD"), trackingGit(t, second, "rev-parse", "HEAD"); got != want {
+		t.Errorf("HEAD = %s, want the other PC's %s", got, want)
+	}
+}
+
 func TestProjectWakeFileLaterWithNothingOpen(t *testing.T) {
 	d, _ := trackingDaemon(t)
 	wakeSettings(t, d, `{"name":"p","file_later":true}`)

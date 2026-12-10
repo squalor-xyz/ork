@@ -154,6 +154,11 @@ func (e *Engine) FileLater(ctx context.Context, n int) (string, error) {
 	if f.Filed != "" {
 		return "", fmt.Errorf("finding %d is already filed as %s", n, f.Filed)
 	}
+	// The pull comes first and never stops the filing (S1644, adj 1110): a
+	// failed pull is kept on the run record as a warning.
+	if warning := PullBeforeFiling(ctx, e.d, e.proj.Path); warning != "" {
+		e.run.Update(func(rr *runrec.Record) { rr.FilingWarning = warning })
+	}
 	added, err := e.d.Slicer.Add(ctx, e.wr, e.proj.Path, f.Title, rec.Item, rec.ID+"-later-"+strconv.Itoa(n))
 	if err != nil {
 		return "", fmt.Errorf("slicer add: %w", err)
