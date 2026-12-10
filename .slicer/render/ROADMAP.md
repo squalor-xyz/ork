@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1688 items · — 398 · done 912 · retired 378
+1688 items · — 397 · done 913 · retired 378
 
 ## v1.4
 
@@ -672,7 +672,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 618 | [S1677](slices/S1677.md) | Print the `projects show` daemon block only when the daemon reports a PATH |  | 1 |  | discovered from S1641 | — |
 | 619 | [S1678](slices/S1678.md) | A Check row that expects any nonzero exit pauses on exit 127 |  | 1 |  | discovered from S1641 | — |
 | 620 | [S1679](slices/S1679.md) | name only the fixtures whose output the diff changes in the brief's CLI render mapping for cli.go |  | - |  | discovered from S1646 | — |
-| 621 | [S1680](slices/S1680.md) | Say on screen that a pass ran, and which project it was for. | S | - |  | discovered from S1646 | — |
+| 621 | [S1680](slices/S1680.md) | Say on screen that a pass ran, and which project it was for. | S | - |  | discovered from S1646 | done |
 | 622 | [S1681](slices/S1681.md) | the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production | S | - |  | discovered from S1646 | — |
 | 623 | [S1682](slices/S1682.md) | Idle exit can cancel a manual pass for a project that is off | S | 1 |  | discovered from S1646 | — |
 | 624 | [S1683](slices/S1683.md) | Test that leaving `ork auto pass` does not cancel the pass | S | 1 |  | discovered from S1646 | done |

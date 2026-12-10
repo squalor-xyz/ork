@@ -68,6 +68,14 @@ func (a *App) auto(ctx context.Context, o *output, args []string) int {
 		if len(rest) == 1 {
 			params.Project = rest[0]
 		}
+		// The daemon replies after the pass, which can take long: say which pass runs (S1680).
+		if !o.json {
+			if params.Project == "" {
+				fmt.Fprintln(o.stderr, "running one pass for the projects on the autopilot...")
+			} else {
+				fmt.Fprintf(o.stderr, "running one pass for %s...\n", plainLine(params.Project))
+			}
+		}
 		var res daemon.AutoStatusResult
 		if code := a.call(ctx, o, daemon.MethodAutoPass, params, &res); code != ExitOK {
 			return code

@@ -1721,7 +1721,7 @@ no adj, or with `file_answers` off, files nothing. Once per pass,
 when `dashboard_artifact` or a `report_artifact` is set, it also builds the pages
 that `ork dashboard publish` builds, and `ork auto status` shows when, or the
 build's error on a `pages build error:` line. A session still publishes them
-(adj 1063). *Proposed (S1646):* `ork auto pass [PROJECT]` runs one pass now (adj 1111), for the projects on the list or for PROJECT even when its switch is off, and prints the `ork auto status` lines; it never changes the switch, never overlaps the timed pass (it waits for a pass in progress) and keeps running if you leave the command, and the 10-minute timer restarts after it. With no PROJECT and none on the list it is refused.
+(adj 1063). S1646: `ork auto pass [PROJECT]` runs one pass now (adj 1111, decided), for the projects on the list or for PROJECT even when its switch is off; it first says on stderr which pass it runs (`running one pass for PROJECT...`, S1680), then prints the `ork auto status` lines; it never changes the switch, never overlaps the timed pass (it waits for a pass in progress) and keeps running if you leave the command, and the 10-minute timer restarts after it. With no PROJECT and none on the list it is refused.
 
 ### Web dashboard (S1101, proposed)
 

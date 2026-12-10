@@ -93,6 +93,26 @@ func TestAutoOnOffStatus(t *testing.T) {
 	}
 }
 
+// S1680: ork auto pass says on stderr which pass it runs before it waits on the
+// daemon, and stays silent on stderr with --json.
+func TestAutoPassSaysWhatItRuns(t *testing.T) {
+	app := fakeReplyApp(map[string]string{daemon.MethodAutoPass: `{"every_minutes":10,"projects":[{"name":"ork","on":true}]}`}, nil)
+	const wantOut = "ork on no pass yet\npass every 10 minutes\n"
+
+	code, stdout, stderr := run(t, app, "auto", "pass", "ork")
+	if code != 0 || stdout != wantOut || stderr != "running one pass for ork...\n" {
+		t.Errorf("pass ork: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	code, stdout, stderr = run(t, app, "auto", "pass")
+	if code != 0 || stdout != wantOut || stderr != "running one pass for the projects on the autopilot...\n" {
+		t.Errorf("pass: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	code, stdout, stderr = run(t, app, "auto", "pass", "ork", "--json")
+	if code != 0 || stderr != "" || !strings.HasPrefix(stdout, "{") {
+		t.Errorf("pass --json: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}
+
 // S1646 (adj 1111): ork auto pass sends auto.pass with the named project (none
 // when no project is named) and prints what ork auto status prints for the reply.
 func TestAutoPassCommand(t *testing.T) {
@@ -123,11 +143,11 @@ func TestAutoPassCommand(t *testing.T) {
 		"pass every 10 minutes\n"
 
 	code, stdout, stderr := run(t, app, "auto", "pass", "b")
-	if code != 0 || stderr != "" || stdout != want {
+	if code != 0 || stderr != "running one pass for b...\n" || stdout != want {
 		t.Errorf("pass b: exit %d, stdout:\n%s\nstderr %q\nwant:\n%s", code, stdout, stderr, want)
 	}
 	code, stdout, stderr = run(t, app, "auto", "pass")
-	if code != 0 || stderr != "" || stdout != want {
+	if code != 0 || stderr != "running one pass for the projects on the autopilot...\n" || stdout != want {
 		t.Errorf("pass: exit %d, stdout:\n%s\nstderr %q", code, stdout, stderr)
 	}
 	if wantSent := []string{`{"project":"b"}`, `{}`}; !reflect.DeepEqual(sent, wantSent) {

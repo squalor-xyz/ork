@@ -137,9 +137,15 @@ func renderViews() []renderView {
 		// ork auto pass (S1646): the status after a pass for a project that is off
 		// and started S1, and one that is on with no pass.
 		{name: "auto-pass", text: func(t *testing.T) string {
-			return renderOK(t, fakeReplyApp(map[string]string{daemon.MethodAutoPass: `{"every_minutes":10,"projects":[` +
+			// The view is stdout; stderr holds the line that says which pass runs (S1680).
+			app := fakeReplyApp(map[string]string{daemon.MethodAutoPass: `{"every_minutes":10,"projects":[` +
 				`{"name":"ork","on":false,"last_pass":"2026-11-25T12:00:00Z","tracking":"committed","push":"ok","started":["S1"]},` +
-				`{"name":"slicer","on":true}]}`}, nil), "auto", "pass", "ork")
+				`{"name":"slicer","on":true}]}`}, nil)
+			code, out, errs := run(t, app, "auto", "pass", "ork")
+			if code != ExitOK || errs != "running one pass for ork...\n" {
+				t.Fatalf("ork auto pass ork: exit %d, stderr %q", code, errs)
+			}
+			return out
 		}},
 		// ork handoff resume on a saved snapshot, and ork handoff note (S1620).
 		{name: "handoff-resume", text: renderHandoffResume},
