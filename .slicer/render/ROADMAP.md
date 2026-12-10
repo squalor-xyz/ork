@@ -471,8 +471,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 417 | [S1741](slices/S1741.md) | the brief's "Unreached changes" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings |  | - |  | discovered from S1692 | — |
 | 418 | [S1742](slices/S1742.md) | The slicer check section silently disappears when the round check log is over 64 KiB |  | 1 |  | discovered from S1692 | — |
 | 419 | [S1743](slices/S1743.md) | flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review |  | - |  | discovered from S1694 | — |
-| 420 | S1744 | Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7) |  | 2 |  |  | — |
-| 421 | S1745 | A refuted-close retires the slice even after the owner answers proceed |  | 1 |  |  | — |
+| 420 | [S1744](slices/S1744.md) | Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7) | M | 2 | daemon,engine,cli |  | — |
+| 421 | [S1745](slices/S1745.md) | A refuted-close retires the slice even after the owner answers proceed | S | 1 | engine |  | — |
 
 ---
 

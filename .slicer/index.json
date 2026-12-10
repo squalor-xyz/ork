@@ -78560,8 +78560,10 @@
       "title": "Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7)",
       "short_title": "Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7)",
       "status": "open",
-      "has_slice": false,
-      "depends_on": [],
+      "has_slice": true,
+      "depends_on": [
+        "S1745"
+      ],
       "note_records": [
         {
           "id": "c91e7da0-0257-4a0f-b803-de6b58c9a0e0",
@@ -78580,9 +78582,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "daemon,engine,cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -78592,8 +78596,8 @@
         "pass": "v1.5",
         "group": "",
         "reason": "",
-        "importance": 3,
-        "urgency": 3,
+        "importance": 2,
+        "urgency": 2,
         "effort": 2,
         "attempts": 0
       }
@@ -78603,7 +78607,7 @@
       "title": "A refuted-close retires the slice even after the owner answers proceed",
       "short_title": "A refuted-close retires the slice even after the owner answers proceed",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -78623,9 +78627,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
