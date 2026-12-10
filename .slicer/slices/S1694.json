@@ -1,0 +1,39 @@
+{
+  "id": "S1694",
+  "title": "A run cannot close a slice as refuted: the empty-round check fails every no-code round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S1682 (run ork-20261210-015123-f4beb479): owner answered close-as-refuted twice; each implementer round made no file change, the check marked it red as 'empty round', and the run re-asked the same question. ork needs a refuted/no-code close path that skips the file-change check."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

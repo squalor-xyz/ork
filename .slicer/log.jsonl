@@ -15497,3 +15497,7 @@
 {"when": "2026-12-10T01:54:09Z", "item": "S1693", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T12:30:33Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "adj 1115 (roles.dead-process) decided by Jon 2026-12-10: ret", "by": "Jon Robbins"}
 {"when": "2026-12-10T12:30:40Z", "item": "S1678", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1641 (states.go missingToolName exempts row.nonzero). Jon chose 'Close S1678, keep S1673' on 2026-12-10."}
+{"when": "2026-12-10T12:34:06Z", "item": "S1682", "action": "retire", "from": "open", "to": "retired", "note": "Refuted: the reported idle-exit bug does not occur in this code (owner-delegated take of recommendation, 2026-12-10). Closed by hand because the run's empty-round check cannot pass a no-code close."}
+{"when": "2026-12-10T12:34:06Z", "item": "S1694", "action": "add", "from": "", "to": "open", "note": "A run cannot close a slice as refuted: the empty-round check fails every no-code round"}
+{"when": "2026-12-10T12:34:06Z", "item": "S1694", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:34:06Z", "item": "S1694", "action": "edit", "from": "", "to": "", "note": "Why"}
