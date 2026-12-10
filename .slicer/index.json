@@ -76005,10 +76005,25 @@
       "id": "S1683",
       "title": "Test that leaving `ork auto pass` does not cancel the pass",
       "short_title": "Test that leaving `ork auto pass` does not cancel the pass",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "dda272f2-a409-43cd-b79b-d1a9763103eb",
+          "kind": "",
+          "text": "**2026-12-10** — slicer check reports ok:true; the spec's Check acceptance now matches the owner's answer (loop-stop case moved to the follow-up slice); the two auto.pass guard tests stay green and the full suite is 6967 passed, 0 failed.",
+          "created_at": "2026-12-10T00:02:39Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -76026,7 +76041,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

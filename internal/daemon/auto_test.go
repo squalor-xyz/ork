@@ -427,6 +427,133 @@ func TestAutoPassNowDoesNotOverlapTheLoop(t *testing.T) {
 	}
 }
 
+// autoEntry is the auto.status entry of the named project.
+func autoEntry(t *testing.T, d *Daemon, name string) AutoProject {
+	t.Helper()
+	for _, p := range autoReport(t, d).Projects {
+		if p.Name == name {
+			return p
+		}
+	}
+	t.Fatalf("auto.status has no project %s", name)
+	return AutoProject{}
+}
+
+// S1683: a client that leaves auto.pass after the loop took its request does not
+// cancel the pass, which still ends with its push. ork:passes-on-base
+func TestAutoPassNowClientLeavingDoesNotCancelThePass(t *testing.T) {
+	d, _, bPath := autoNowRig(t)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	scratch := t.TempDir()
+	started, release := filepath.Join(scratch, "in-b"), filepath.Join(scratch, "release")
+	trackingGit(t, bPath, "commit", "-q", "--allow-empty", "-m", "ahead")
+	hook := filepath.Join(bPath, ".git", "hooks", "pre-push")
+	trackingWrite(t, hook, "#!/bin/sh\n: > '"+started+"'\nwhile [ ! -f '"+release+"' ]; do sleep 0.02; done\n")
+	if err := os.Chmod(hook, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	loopCtx, stopLoop := context.WithCancel(context.Background())
+	loopDone := make(chan struct{})
+	go func() { defer close(loopDone); d.autoLoop(loopCtx) }()
+	defer func() {
+		stopLoop()
+		trackingWrite(t, release, "x")
+		<-loopDone
+	}()
+	waitFor(t, "pass timer armed", func() bool { return clock.Pending() == 1 })
+
+	ctx, leave := context.WithCancel(context.Background())
+	replied := make(chan error, 1)
+	go func() {
+		_, err := d.handle(ctx, MethodAutoPass, json.RawMessage(`{"project":"b"}`))
+		replied <- err
+	}()
+	waitFor(t, "b's push started", func() bool {
+		_, err := os.Stat(started)
+		return err == nil
+	})
+	leave()
+	select {
+	case err := <-replied:
+		if err == nil {
+			t.Error("auto.pass returned no error to a client that left")
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("auto.pass did not return after its client left")
+	}
+
+	trackingWrite(t, release, "x")
+	waitFor(t, "b's pass finished", func() bool { return autoEntry(t, d, "b").LastPass != "" })
+	want := AutoProject{Name: "b", LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok"}
+	if got := autoEntry(t, d, "b"); !reflect.DeepEqual(got, want) {
+		t.Errorf("b after its client left = %+v\nwant %+v: the pass was cancelled", got, want)
+	}
+}
+
+// S1683: a client that leaves auto.pass before the loop takes its request gets an
+// error, and the request never runs. ork:passes-on-base
+func TestAutoPassNowClientLeavingWhileQueued(t *testing.T) {
+	d, aPath, bPath := autoNowRig(t)
+	clock := &fakeClock{}
+	d.cfg.Clock = clock
+	scratch := t.TempDir()
+	inA, inB, release := filepath.Join(scratch, "in-a"), filepath.Join(scratch, "in-b"), filepath.Join(scratch, "release")
+	// a's push holds the loop's timed pass until release; b's push only marks that it ran.
+	pushHooks := map[string]string{
+		aPath: "#!/bin/sh\n: > '" + inA + "'\nwhile [ ! -f '" + release + "' ]; do sleep 0.02; done\n",
+		bPath: "#!/bin/sh\n: > '" + inB + "'\n",
+	}
+	for path, script := range pushHooks {
+		trackingGit(t, path, "commit", "-q", "--allow-empty", "-m", "ahead")
+		hook := filepath.Join(path, ".git", "hooks", "pre-push")
+		trackingWrite(t, hook, script)
+		if err := os.Chmod(hook, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exists := func(p string) bool {
+		_, err := os.Stat(p)
+		return err == nil
+	}
+	loopCtx, stopLoop := context.WithCancel(context.Background())
+	loopDone := make(chan struct{})
+	go func() { defer close(loopDone); d.autoLoop(loopCtx) }()
+	defer func() {
+		stopLoop()
+		trackingWrite(t, release, "x")
+		<-loopDone
+	}()
+	waitFor(t, "pass timer armed", func() bool { return clock.Pending() == 1 })
+	clock.Advance(10 * time.Minute)
+	waitFor(t, "the loop's pass in a's push", func() bool { return exists(inA) })
+
+	// The loop is busy, so the request cannot be taken: the call returns on its
+	// cancelled context while the loop's pass still holds.
+	ctx, leave := context.WithCancel(context.Background())
+	leave()
+	replied := make(chan error, 1)
+	go func() {
+		_, err := d.handle(ctx, MethodAutoPass, json.RawMessage(`{"project":"b"}`))
+		replied <- err
+	}()
+	select {
+	case err := <-replied:
+		if err == nil {
+			t.Error("auto.pass returned no error to a client that had left")
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("auto.pass did not return while the loop's pass held")
+	}
+
+	trackingWrite(t, release, "x")
+	waitFor(t, "a's pass finished", func() bool { return autoEntry(t, d, "a").LastPass != "" })
+	settle()
+	if exists(inB) {
+		t.Error("b's push ran for an auto.pass whose client had left")
+	}
+}
+
 // S1619 (adj 1083): a pass drafts specs for an auto project that has fewer than
 // eight ready slices and rebuilds the dashboard publish pages once. A second
 // project with auto off has the same plan and gets no draft.

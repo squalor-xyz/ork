@@ -15388,3 +15388,8 @@
 {"when": "2026-12-09T22:58:42Z", "item": "S1683", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-09T22:58:42Z", "item": "S1675", "action": "set", "from": "", "to": "", "note": "depends_on -→S1672"}
 {"when": "2026-12-09T22:58:52Z", "item": "S1683", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-09T23:12:39Z", "item": "S1683", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-09T23:56:56Z", "item": "S1683", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-10T00:00:29Z", "item": "S1683", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T00:02:39Z", "item": "S1683", "action": "note", "from": "", "to": "", "note": "slicer check reports ok:true; the spec's Check acceptance no", "by": "Jon Robbins"}
+{"when": "2026-12-10T00:02:40Z", "item": "S1683", "action": "status", "from": "started", "to": "done", "note": "slicer check reports ok:true; the spec's Check acceptance now matches the owner's answer (loop-stop case moved to the follow-up slice); the two auto.pass guard tests stay green and the full suite is 6967 passed, 0 failed.", "by": "Jon Robbins"}

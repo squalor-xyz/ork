@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1685 items · — 398 · done 909 · retired 378
+1685 items · — 397 · done 910 · retired 378
 
 ## v1.4
 
@@ -675,7 +675,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 621 | [S1680](slices/S1680.md) | Say on screen that a pass ran, and which project it was for. |  | - |  | discovered from S1646 | — |
 | 622 | [S1681](slices/S1681.md) | the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production |  | - |  | discovered from S1646 | — |
 | 623 | [S1682](slices/S1682.md) | Idle exit can cancel a manual pass for a project that is off | S | 1 |  | discovered from S1646 | — |
-| 624 | [S1683](slices/S1683.md) | Test that leaving `ork auto pass` does not cancel the pass | S | 1 |  | discovered from S1646 | — |
+| 624 | [S1683](slices/S1683.md) | Test that leaving `ork auto pass` does not cancel the pass | S | 1 |  | discovered from S1646 | done |
 | 625 | [S1684](slices/S1684.md) | Base overlays could flag that the brief.go overlay for internal/engine takes about 2 minutes because it runs the whole package |  | - |  | discovered from S1642 | — |
 | 626 | [S1685](slices/S1685.md) | Let a Check row in a subfolder project use `../` paths that stay inside the worktree |  | 2 |  | discovered from S1642 | — |
 
