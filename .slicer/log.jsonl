@@ -16134,3 +16134,8 @@
 {"when": "2026-12-10T19:05:33Z", "item": "S1725", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T19:05:33Z", "item": "S1725", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-10T19:09:23Z", "item": "S1685", "action": "note", "from": "", "to": "", "note": "ork run refused: the spec's example paths (/home/jon/code/ou", "by": "Jon Robbins"}
+{"when": "2026-12-10T19:16:30Z", "item": "S1726", "action": "add", "from": "", "to": "open", "note": "name the docs/design.md paragraph that describes a changed function in the brief, so a reviewer can check for doc drift without searching"}
+{"when": "2026-12-10T19:16:31Z", "item": "S1726", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T19:16:39Z", "item": "S1727", "action": "add", "from": "", "to": "open", "note": "docs/design.md: say that the automatic Base overlays pass run uses the Check's -count, up to 20"}
+{"when": "2026-12-10T19:16:39Z", "item": "S1727", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T19:16:40Z", "item": "S1727", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
