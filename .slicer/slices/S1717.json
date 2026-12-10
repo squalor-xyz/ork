@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria:\n- An overlay Replace key names the worktree file by its symlink-resolved path, so the overlay applies when the worktree path holds a symlink (macOS `/var`).\n- `TestRoundOverlayKeysMatchThroughASymlinkedWorktree` fails before the fix and passes after it on linux; `TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt` passes.\n- Printed `go -C` commands are unchanged; no code branches on `runtime.GOOS`.\n\nGates:\n- `go test ./internal/engine -run 'TestRoundOverlay|TestBaseOverlay' -count=1`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+      "body": "Acceptance criteria:\n- An overlay Replace key names the worktree file by its symlink-resolved path, so the overlay applies when the worktree path holds a symlink (macOS /var).\n- TestRoundOverlayKeysMatchThroughASymlinkedWorktree fails before the fix and passes after it on linux; TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt passes.\n- Printed go -C commands are unchanged; no code branches on runtime.GOOS.\n\nGates:\n- `go test ./internal/engine -run 'TestRoundOverlay|TestBaseOverlay' -count=1`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
     },
     {
       "heading": "Git",
