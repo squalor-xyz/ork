@@ -60,27 +60,22 @@ func TestRunEndLedgerEndsAStaleRun(t *testing.T) {
 	}
 }
 
-func TestRunEndLedgerRefusesAnActiveRun(t *testing.T) {
-	d, _, p := runDaemon(t, nil, ledgerList("active"))
-	_, err := endLedger(d, p.Name, "run-old")
-	wantCode(t, err, CodeRefused)
-	if !strings.Contains(err.Error(), "active") {
-		t.Errorf("error %q does not name the state", err)
-	}
-	if calls := endCalls(); len(calls) != 0 {
-		t.Fatalf("relay-run end called: %v", calls)
-	}
-}
-
-func TestRunEndLedgerRefusesAnEndedRun(t *testing.T) {
-	d, _, p := runDaemon(t, nil, ledgerList("ended"))
-	_, err := endLedger(d, p.Name, "run-old")
-	wantCode(t, err, CodeRefused)
-	if !strings.Contains(err.Error(), "ended") {
-		t.Errorf("error %q does not name the state", err)
-	}
-	if calls := endCalls(); len(calls) != 0 {
-		t.Fatalf("relay-run end called: %v", calls)
+func TestRunEndLedgerRefusesARunThatIsNotStale(t *testing.T) {
+	for _, tc := range []struct{ name, state string }{
+		{"TestRunEndLedgerRefusesAnActiveRun", "active"},
+		{"TestRunEndLedgerRefusesAnEndedRun", "ended"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, _, p := runDaemon(t, nil, ledgerList(tc.state))
+			_, err := endLedger(d, p.Name, "run-old")
+			wantCode(t, err, CodeRefused)
+			if !strings.Contains(err.Error(), tc.state) {
+				t.Errorf("error %q does not name the state", err)
+			}
+			if calls := endCalls(); len(calls) != 0 {
+				t.Fatalf("relay-run end called: %v", calls)
+			}
+		})
 	}
 }
 

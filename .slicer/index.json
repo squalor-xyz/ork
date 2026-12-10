@@ -76930,10 +76930,25 @@
       "id": "S1705",
       "title": "Tests: cut daemon run-start refusal tests that re-check engine Check-entry rules",
       "short_title": "Tests: cut daemon run-start refusal tests that re-check engine Check-entry rules",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "03146050-b110-4141-8b94-ccae49686bcd",
+          "kind": "",
+          "text": "**2026-12-10** — Cut one daemon run-start refusal test and merged four near-duplicate daemon tests into two table tests; the test whose named covering test does not match is kept; daemon coverage stays 90.6% and the full suite passes.",
+          "created_at": "2026-12-10T14:20:45Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -76951,7 +76966,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -15651,3 +15651,6 @@
 {"when": "2026-12-10T13:37:30Z", "item": "S1716", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T13:55:03Z", "item": "S1716", "action": "note", "from": "", "to": "", "note": "the three flaky daemon tests now join the daemon's backgroun", "by": "Jon Robbins"}
 {"when": "2026-12-10T13:55:03Z", "item": "S1716", "action": "status", "from": "started", "to": "done", "note": "the three flaky daemon tests now join the daemon's background handoff save before they swap os.Stderr or the adj client; the target tests pass 20 times under -race with no DATA RACE, and the full suite and -race on internal/daemon are green.", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:04:07Z", "item": "S1705", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:20:45Z", "item": "S1705", "action": "note", "from": "", "to": "", "note": "Cut one daemon run-start refusal test and merged four near-d", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:20:46Z", "item": "S1705", "action": "status", "from": "started", "to": "done", "note": "Cut one daemon run-start refusal test and merged four near-duplicate daemon tests into two table tests; the test whose named covering test does not match is kept; daemon coverage stays 90.6% and the full suite passes.", "by": "Jon Robbins"}
