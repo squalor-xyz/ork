@@ -15682,14 +15682,29 @@
 {"when": "2026-12-10T14:23:09Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T14:23:13Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-10T14:23:13Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-10T14:24:40Z", "item": "S1707", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:43:11Z", "item": "S1707", "action": "note", "from": "", "to": "", "note": "S1707 cut internal/daemon/runs_test.go by 188 lines (113 add", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:43:11Z", "item": "S1707", "action": "status", "from": "started", "to": "done", "note": "S1707 cut internal/daemon/runs_test.go by 188 lines (113 added, 301 removed): gate-chain tests tabled, three redundant run-start tests deleted, rig setup moved into helpers. The -1200 target is not met; the rule allows no more safe cuts.", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:27:32Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-10T14:27:32Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-10T14:27:33Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T14:27:37Z", "item": "S1717", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T14:27:38Z", "item": "S1718", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T14:27:38Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T14:30:12Z", "item": "S1717", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:51:51Z", "item": "S1717", "action": "note", "from": "", "to": "", "note": "Overlay Replace keys now use the symlink-resolved worktree p", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:51:52Z", "item": "S1717", "action": "status", "from": "started", "to": "done", "note": "Overlay Replace keys now use the symlink-resolved worktree path (overlayKey), so the does-not-build probe applies on macOS where t.TempDir() is under the /var link; new symlinked-worktree tests were red before the fix and are green after, full suite green on linux.", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:38:58Z", "item": "S1713", "action": "retire", "from": "open", "to": "retired", "note": "Audit found nothing in scope to cut under adj 1116 (the table merge grew the file; reverted per tests.dashboard-table-merge). Closed by hand because a no-change round cannot pass the empty-round check (S1694)."}
 {"when": "2026-12-10T14:38:59Z", "item": "S1694", "action": "note", "from": "", "to": "", "note": "Second case 2026-12-10: S1713 (test cleanup) found nothing t", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:39:22Z", "item": "S1718", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T15:29:54Z", "item": "S1718", "action": "note", "from": "", "to": "", "note": "internal/engine tests run in 111.9 s and 131.2 s under -race", "by": "Jon Robbins"}
 {"when": "2026-12-10T15:29:55Z", "item": "S1718", "action": "status", "from": "started", "to": "done", "note": "internal/engine tests run in 111.9 s and 131.2 s under -race (baseline 279 s); -race -count=3, go vet, gofmt and go test ./... pass, with no product code changed.", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:42:57Z", "item": "S1720", "action": "add", "from": "", "to": "open", "note": "ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list"}
+{"when": "2026-12-10T14:42:57Z", "item": "S1720", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T14:45:55Z", "item": "S1719", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:13:49Z", "item": "S1719", "action": "note", "from": "", "to": "", "note": "Added the macOS nightly workflow (daily 07:00 UTC cron plus ", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:13:50Z", "item": "S1719", "action": "status", "from": "started", "to": "done", "note": "Added the macOS nightly workflow (daily 07:00 UTC cron plus workflow_dispatch, macos-latest, same steps and action SHAs as ci.yml) and updated docs/release.md to cite adj 1120; vet, tests and gofmt are green on this host.", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:17:36Z", "item": "S1721", "action": "add", "from": "", "to": "open", "note": "have the report check accept a Tests line with a trailing note, or say so in the prompt"}
+{"when": "2026-12-10T15:17:36Z", "item": "S1721", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T15:28:18Z", "item": "S1722", "action": "add", "from": "", "to": "open", "note": "in the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay"}
+{"when": "2026-12-10T15:28:18Z", "item": "S1722", "action": "promote", "from": "", "to": "", "note": ""}

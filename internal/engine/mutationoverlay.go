@@ -247,7 +247,7 @@ func (e *Engine) buildMutationOverlay(ctx context.Context, rec runrec.Record, tm
 	if err := os.WriteFile(replacement, []byte(strings.Join(kept, "")), 0o600); err != nil {
 		return "", "", "the copy could not be written"
 	}
-	if err := writeOverlayJSON(overlay, map[string]string{source: replacement}); err != nil {
+	if err := writeOverlayJSON(overlay, map[string]string{overlayKey(rec.Worktree, d.path): replacement}); err != nil {
 		return "", "", "the overlay could not be written"
 	}
 	if output, failed := e.overlayVetOutput(ctx, rec, overlay, packageArg(d.path)); failed {

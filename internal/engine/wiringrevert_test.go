@@ -203,7 +203,7 @@ func TestBaseOverlayListsAWiringRevert(t *testing.T) {
 	if _, err := os.Stat(file); err != nil {
 		t.Fatal(err)
 	}
-	if got, want := baseOverlayReplace(t, file), map[string]string{filepath.Join(h.W, "internal/x/b.go"): copied}; !reflect.DeepEqual(got, want) {
+	if got, want := baseOverlayReplace(t, file), map[string]string{wantOverlayKey(h.W, "internal/x/b.go"): copied}; !reflect.DeepEqual(got, want) {
 		t.Errorf("wiring Replace = %v, want %v", got, want)
 	}
 	checkWiringSource(t, copied, "package x\n\nfunc g() int { return f(1, *new([]string)) }\n")

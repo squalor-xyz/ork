@@ -1,0 +1,39 @@
+{
+  "id": "S1722",
+  "title": "in the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-143915-36a2b2bb, project ork, item S1718:\n\nin the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay\n\nEvidence: overlay-1-api.json run of TestLandCommitsTheItemsOwnAndSharedTrackingFiles passed in 0.103s, while the implementer's direct edit of clitest.go:150 turned it red"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

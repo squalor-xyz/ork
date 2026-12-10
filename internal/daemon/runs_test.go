@@ -405,6 +405,36 @@ func planOf(t *testing.T, d *Daemon) RunPlan {
 	return plan
 }
 
+// writeGoProject makes dir a Go project folder: the folder and an empty go.mod.
+func writeGoProject(t *testing.T, dir string) {
+	t.Helper()
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// goProjectOf makes the rig's project p a Go project folder and returns it.
+func goProjectOf(t *testing.T, rig *specRig) registry.Project {
+	t.Helper()
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeGoProject(t, proj.Path)
+	return proj
+}
+
+// writeSliceJSON writes a slicer show answer for the rig's S1.
+func writeSliceJSON(t *testing.T, rig *specRig, raw string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestRunPlanPrefersSlicersCheckCommand(t *testing.T) {
 	root := t.TempDir()
 	d, _, p := runDaemonIn(t, root, nil, slicerCheckRoute(filepath.Join(root, "p"), "make test"))
@@ -1020,17 +1050,6 @@ func TestRunPlanAppliesLineupOverride(t *testing.T) {
 	}
 }
 
-func TestRunPlanGateFollowsReviewerOverride(t *testing.T) {
-	d, _, _ := runDaemon(t, nil)
-	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"reviewer":[{"vendor":"claude","model":"custom-review","effort":"high"},{"vendor":"claude","model":"backup-review","effort":"low"}]}}`)
-	want := []runrec.LineupEntry{{Vendor: "claude", Model: "custom-review", Effort: "high"}, {Vendor: "claude", Model: "backup-review", Effort: "low"}}
-	for _, role := range []string{engine.RoleReviewer, engine.RoleGate} {
-		if !reflect.DeepEqual(plan.Lineup[role], want) {
-			t.Errorf("%s: got %+v, want %+v", role, plan.Lineup[role], want)
-		}
-	}
-}
-
 // gateMatrixRecommend is a recommend whose reviewer is Claude Code opus
 // medium, then Codex gpt high. gateRow is the gate primary JSON object and
 // gateAlt its alternative, or "" when the gate has no alternative.
@@ -1047,92 +1066,74 @@ const (
 	claudeOpusMediumJSON = `{"agent":"Claude Code","model":"opus","reasoning":"medium"}`
 )
 
-func TestRunPlanUsesTheGateRows(t *testing.T) {
-	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON)))
-	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
-	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
-	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "low"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
-	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
-		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+// TestRunPlanGateChain: the gate chain is its own rows, else the reviewer's, and
+// only a reviewer override or a missing launcher changes it. A case names the
+// roles the plan must hold, as the old single tests did.
+func TestRunPlanGateChain(t *testing.T) {
+	entry := func(vendor, model, effort string) runrec.LineupEntry {
+		return runrec.LineupEntry{Vendor: vendor, Model: model, Effort: effort}
 	}
-	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
-		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
-	}
-	if !plan.Permissions[engine.RoleGate].ReadOnly {
-		t.Fatalf("gate permission %+v, want read-only", plan.Permissions[engine.RoleGate])
-	}
-}
-
-func TestRunPlanGateFallsBackWithoutAGateAdapter(t *testing.T) {
-	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(`{"agent":"Acme Agent","model":"tiny","reasoning":"low"}`, "")))
-	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
-	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], plan.Lineup[engine.RoleReviewer]) {
-		t.Fatalf("gate %+v, want the reviewer lineup %+v", plan.Lineup[engine.RoleGate], plan.Lineup[engine.RoleReviewer])
-	}
-	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
-	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
-		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
-	}
-	if !plan.Permissions[engine.RoleGate].ReadOnly {
-		t.Fatalf("gate permission %+v, want read-only", plan.Permissions[engine.RoleGate])
-	}
-}
-
-func TestRunPlanReviewerOverrideReplacesTheGateRows(t *testing.T) {
-	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON)))
-	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"reviewer":[{"vendor":"claude","model":"custom-review","effort":"high"}]}}`)
-	want := []runrec.LineupEntry{{Vendor: "claude", Model: "custom-review", Effort: "high"}}
-	for _, role := range []string{engine.RoleReviewer, engine.RoleGate} {
-		if !reflect.DeepEqual(plan.Lineup[role], want) {
-			t.Errorf("%s: got %+v, want %+v", role, plan.Lineup[role], want)
-		}
-	}
-}
-
-func TestRunPlanImplementerOverrideLeavesTheGateChain(t *testing.T) {
-	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON)))
-	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"implementer":[{"vendor":"claude","model":"custom-impl","effort":"high"}]}}`)
-	if got := plan.Lineup[engine.RoleImplementer]; len(got) != 1 || got[0].Model != "custom-impl" {
-		t.Fatalf("implementer %+v", got)
-	}
-	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "low"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
-	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
-		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
-	}
-	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
-	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
-		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
-	}
-}
-
-func TestRunPlanArchitectOverrideLeavesTheGateChain(t *testing.T) {
-	roles := `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"},"alternatives":[{"agent":"Codex","model":"gpt","reasoning":"high"}]},{"role":"gate","row":` + claudeOpusLowJSON + `,"alternatives":[` + claudeOpusMediumJSON + `]},{"role":"architect","row":{"agent":"Codex","model":"sol","reasoning":"high"}}]}`
-	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
-	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"architect":[{"vendor":"claude","model":"custom-arch","effort":"low"}]}}`)
-	if got := plan.Lineup[engine.RoleArchitect]; len(got) != 1 || got[0].Model != "custom-arch" || got[0].Effort != "low" {
-		t.Fatalf("architect %+v", got)
-	}
-	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "low"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
-	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
-		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
-	}
-}
-
-func TestRunPlanDropsAMissingGateLauncher(t *testing.T) {
-	roles := `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"}},{"role":"gate","row":{"agent":"claude-local","model":"qwen3.8-27b","reasoning":"low"},"alternatives":[{"agent":"Claude Code","model":"opus","reasoning":"medium"}]}]}`
-	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
-	t.Setenv("PATH", t.TempDir())
-	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
-	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
-	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
-		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
-	}
-	if !strings.Contains(plan.Note, "skipped: launcher claude-local is not on PATH") {
-		t.Fatalf("note %q, want the missing launcher reason", plan.Note)
-	}
-	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
-	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
-		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+	matrix := rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON))
+	reviewer := []runrec.LineupEntry{entry("claude", "opus", "medium"), entry("codex", "gpt", "high")}
+	gate := []runrec.LineupEntry{entry("claude", "opus", "low"), entry("claude", "opus", "medium")}
+	opus := []runrec.LineupEntry{entry("claude", "opus", "medium")}
+	customReview := []runrec.LineupEntry{entry("claude", "custom-review", "high")}
+	for _, tc := range []struct {
+		name     string
+		route    *clitest.Route // slicer's relay-roles answer; nil keeps the rig's
+		override string         // the request's lineup field
+		noLaunch bool           // PATH holds no launcher
+		note     string         // the plan note must contain it
+		want     map[string][]runrec.LineupEntry
+		gateRO   bool
+	}{
+		{name: "TestRunPlanGateFollowsReviewerOverride",
+			override: `,"lineup":{"reviewer":[{"vendor":"claude","model":"custom-review","effort":"high"},{"vendor":"claude","model":"backup-review","effort":"low"}]}`,
+			want: map[string][]runrec.LineupEntry{
+				engine.RoleReviewer: {entry("claude", "custom-review", "high"), entry("claude", "backup-review", "low")},
+				engine.RoleGate:     {entry("claude", "custom-review", "high"), entry("claude", "backup-review", "low")}}},
+		{name: "TestRunPlanUsesTheGateRows", route: &matrix, gateRO: true,
+			want: map[string][]runrec.LineupEntry{engine.RoleReviewer: reviewer, engine.RoleGate: gate}},
+		{name: "TestRunPlanGateFallsBackWithoutAGateAdapter", gateRO: true,
+			route: &clitest.Route{Tool: "slicer", Args: []string{"relay-roles"}, Prefix: true, Stdout: gateMatrixRecommend(`{"agent":"Acme Agent","model":"tiny","reasoning":"low"}`, "")},
+			want:  map[string][]runrec.LineupEntry{engine.RoleReviewer: reviewer, engine.RoleGate: reviewer}},
+		{name: "TestRunPlanReviewerOverrideReplacesTheGateRows", route: &matrix,
+			override: `,"lineup":{"reviewer":[{"vendor":"claude","model":"custom-review","effort":"high"}]}`,
+			want:     map[string][]runrec.LineupEntry{engine.RoleReviewer: customReview, engine.RoleGate: customReview}},
+		{name: "TestRunPlanImplementerOverrideLeavesTheGateChain", route: &matrix,
+			override: `,"lineup":{"implementer":[{"vendor":"claude","model":"custom-impl","effort":"high"}]}`,
+			want: map[string][]runrec.LineupEntry{engine.RoleImplementer: {entry("claude", "custom-impl", "high")},
+				engine.RoleGate: gate, engine.RoleReviewer: reviewer}},
+		{name: "TestRunPlanArchitectOverrideLeavesTheGateChain",
+			route:    &clitest.Route{Tool: "slicer", Args: []string{"relay-roles"}, Prefix: true, Stdout: `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"},"alternatives":[{"agent":"Codex","model":"gpt","reasoning":"high"}]},{"role":"gate","row":` + claudeOpusLowJSON + `,"alternatives":[` + claudeOpusMediumJSON + `]},{"role":"architect","row":{"agent":"Codex","model":"sol","reasoning":"high"}}]}`},
+			override: `,"lineup":{"architect":[{"vendor":"claude","model":"custom-arch","effort":"low"}]}`,
+			want:     map[string][]runrec.LineupEntry{engine.RoleArchitect: {entry("claude", "custom-arch", "low")}, engine.RoleGate: gate}},
+		{name: "TestRunPlanDropsAMissingGateLauncher", noLaunch: true, note: "skipped: launcher claude-local is not on PATH",
+			route: &clitest.Route{Tool: "slicer", Args: []string{"relay-roles"}, Prefix: true, Stdout: `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"}},{"role":"gate","row":{"agent":"claude-local","model":"qwen3.8-27b","reasoning":"low"},"alternatives":[{"agent":"Claude Code","model":"opus","reasoning":"medium"}]}]}`},
+			want:  map[string][]runrec.LineupEntry{engine.RoleGate: opus, engine.RoleReviewer: opus}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var routes []clitest.Route
+			if tc.route != nil {
+				routes = append(routes, *tc.route)
+			}
+			d, _, _ := runDaemon(t, nil, routes...)
+			if tc.noLaunch {
+				t.Setenv("PATH", t.TempDir())
+			}
+			plan := launchPlan(t, d, `{"project":"p","item":"S1"`+tc.override+`}`)
+			for role, want := range tc.want {
+				if !reflect.DeepEqual(plan.Lineup[role], want) {
+					t.Errorf("%s: got %+v, want %+v", role, plan.Lineup[role], want)
+				}
+			}
+			if tc.gateRO && !plan.Permissions[engine.RoleGate].ReadOnly {
+				t.Errorf("gate permission %+v, want read-only", plan.Permissions[engine.RoleGate])
+			}
+			if !strings.Contains(plan.Note, tc.note) {
+				t.Errorf("note %q, want it to contain %q", plan.Note, tc.note)
+			}
+		})
 	}
 }
 
@@ -4740,49 +4741,6 @@ func TestPlanWarnsOnANonCommandCheckEntry(t *testing.T) {
 	}
 }
 
-func TestRunStartRefusesAMissingCheckPathArgument(t *testing.T) {
-	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
-	proj, err := rig.d.registered("p")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`gofmt -l ./roles`" + `"}]}}`
-	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
-	want := `Check entry "gofmt -l ./roles": path argument "./roles" does not exist in the worktree`
-	if len(plan.Warnings) != 1 || plan.Warnings[0] != want {
-		t.Errorf("warnings %q, want %q", plan.Warnings, want)
-	}
-	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
-	if re := ipc.ErrorOf(err); err == nil || re.Code != CodeRefused {
-		t.Errorf("must refuse missing Check path: %v", err)
-	} else {
-		for _, text := range []string{"S1", "./roles", "edit the Check section", "start again"} {
-			if !strings.Contains(re.Message, text) {
-				t.Errorf("refusal %q lacks %q", re.Message, text)
-			}
-		}
-	}
-	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
-		t.Errorf("refusal created runs: %+v %v", runs, err)
-	}
-	if err := os.MkdirAll(filepath.Join(proj.Path, "roles"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	var rec runrec.Record
-	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
-		t.Fatalf("existing path start: %+v %v", rec, err)
-	}
-}
-
 // S1642: the run-start validation reads a Check row's path arguments in the
 // folder the row runs in, the project folder inside the worktree. The project
 // is the "sub" folder of its repository here.
@@ -4839,104 +4797,17 @@ func TestRunStartValidatesCheckPathsInTheProjectFolder(t *testing.T) {
 	}
 }
 
-func TestRunStartAllowsAMissingRendersPath(t *testing.T) {
-	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
-	proj, err := rig.d.registered("p")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(filepath.Join(proj.Path, "internal", "tui"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	command := "go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait"
-	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`" + command + "`" + `"}]}}`
-	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	t.Run("warnings", func(t *testing.T) {
-		plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
-		if len(plan.Warnings) != 0 {
-			t.Fatalf("warnings %q, want none", plan.Warnings)
-		}
-	})
-	t.Run("start", func(t *testing.T) {
-		var rec runrec.Record
-		if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
-			t.Fatalf("start: %+v %v", rec, err)
-		}
-	})
-}
-
-func TestRunStartRefusesANonCommandCheckEntry(t *testing.T) {
-	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
-	proj, err := rig.d.registered("p")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	write := func(body string) {
-		t.Helper()
-		raw, err := json.Marshal(map[string]any{"id": "S1", "slice": map[string]any{"id": "S1", "sections": []map[string]string{{"heading": "Check", "body": body}}}})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), raw, 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	write("- `q quit`\n- `TestFoo`")
-	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
-	if len(plan.Warnings) != 2 {
-		t.Fatalf("warnings %q", plan.Warnings)
-	}
-	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
-	if re := ipc.ErrorOf(err); err == nil || re.Code != CodeRefused {
-		t.Errorf("must refuse bad Check: %v", err)
-	} else {
-		for _, text := range []string{"S1", "q quit", "TestFoo", "edit the Check section", "start again"} {
-			if !strings.Contains(re.Message, text) {
-				t.Errorf("refusal %q lacks %q", re.Message, text)
-			}
-		}
-	}
-	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
-		t.Errorf("refusal created runs: %+v %v", runs, err)
-	}
-	write("- `go test ./...`")
-	var rec runrec.Record
-	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
-		t.Fatalf("fixed Check start: %+v %v", rec, err)
-	}
-}
-
 func TestRunStartRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T) {
 	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
 	want := "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line
 	rig := proposedUntilRig(t, true)
-	proj, err := rig.d.registered("p")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
+	goProjectOf(t, rig)
 	writeImplementSlice(t, rig, "S1", line, "")
 	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
 	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
 		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
 	}
-	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	_, err := rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
 	re := ipc.ErrorOf(err)
 	if err == nil || re.Code != CodeRefused {
 		t.Fatalf("start: %v", err)
@@ -4968,25 +4839,13 @@ func TestRunStartRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T
 func TestRunStartRefusesAnUnspecifiedSlice(t *testing.T) {
 	const want = "S1: slicer lists Implement, Check as unspecified (the spec is not written)"
 	rig := proposedUntilRig(t, false)
-	proj, err := rig.d.registered("p")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	slice := filepath.Join(rig.root, "S1.json")
-	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":["Implement","Check"],"slice":{"id":"S1","sections":[{"heading":"Why","body":"why"}]}}`), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	goProjectOf(t, rig)
+	writeSliceJSON(t, rig, `{"id":"S1","unspecified":["Implement","Check"],"slice":{"id":"S1","sections":[{"heading":"Why","body":"why"}]}}`)
 	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
 	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
 		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
 	}
-	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	_, err := rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
 	re := ipc.ErrorOf(err)
 	if err == nil || re.Code != CodeRefused {
 		t.Fatalf("start: %v", err)
@@ -4997,9 +4856,7 @@ func TestRunStartRefusesAnUnspecifiedSlice(t *testing.T) {
 	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
 		t.Fatalf("refusal created runs: %+v %v", runs, err)
 	}
-	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":[],"slice":{"id":"S1","sections":[{"heading":"Implement","body":"1. Do the work."}]}}`), 0o644); err != nil {
-		t.Fatal(err)
-	}
+	writeSliceJSON(t, rig, `{"id":"S1","unspecified":[],"slice":{"id":"S1","sections":[{"heading":"Implement","body":"1. Do the work."}]}}`)
 	var rec runrec.Record
 	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
 		t.Fatalf("written spec start: %+v %v", rec, err)
@@ -5020,25 +4877,13 @@ func TestRunStartNamesAFailingTestsPlaceholder(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			rig := proposedUntilRig(t, false)
-			proj, err := rig.d.registered("p")
-			if err != nil {
-				t.Fatal(err)
-			}
-			if err := os.MkdirAll(proj.Path, 0o755); err != nil {
-				t.Fatal(err)
-			}
-			if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
-				t.Fatal(err)
-			}
-			raw := `{"id":"S1","unspecified":` + tc.unspecified + `,"slice":{"id":"S1","sections":[{"heading":"Failing tests","body":"None. This is a whitespace-only docs change."},` + tc.sections + `]}}`
-			if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
-				t.Fatal(err)
-			}
+			goProjectOf(t, rig)
+			writeSliceJSON(t, rig, `{"id":"S1","unspecified":`+tc.unspecified+`,"slice":{"id":"S1","sections":[{"heading":"Failing tests","body":"None. This is a whitespace-only docs change."},`+tc.sections+`]}}`)
 			plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
 			if !reflect.DeepEqual(plan.Warnings, []string{tc.want}) {
 				t.Errorf("warnings %q, want %q", plan.Warnings, []string{tc.want})
 			}
-			_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+			_, err := rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
 			re := ipc.ErrorOf(err)
 			if err == nil || re.Code != CodeRefused {
 				t.Errorf("start: %v", err)
@@ -5056,18 +4901,9 @@ func TestRunStartNamesAFailingTestsPlaceholder(t *testing.T) {
 func TestRunStartRefusesWhenCheckAndProposedFindingsAreBothPresent(t *testing.T) {
 	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
 	rig := proposedUntilRig(t, true)
-	proj, err := rig.d.registered("p")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
+	goProjectOf(t, rig)
 	writeImplementSlice(t, rig, "S1", line, "- `q quit`")
-	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	_, err := rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
 	re := ipc.ErrorOf(err)
 	checkSentence := `S1: Check entry "q quit": first word "q" is not a runnable command; edit the Check section, then start again`
 	proposedSentence := "S1: Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line + "; edit the Implement step, then start again"
@@ -5082,16 +4918,7 @@ func TestRunStartRefusesWhenCheckAndProposedFindingsAreBothPresent(t *testing.T)
 func TestRunStartSkipsProposedUntilWhenTheProjectHasNoAdj(t *testing.T) {
 	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
 	rig := proposedUntilRig(t, false)
-	proj, err := rig.d.registered("p")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
+	goProjectOf(t, rig)
 	writeImplementSlice(t, rig, "S1", line, "")
 	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
 	if len(plan.Warnings) != 0 {
@@ -5144,12 +4971,7 @@ func driverPlanDaemon(t *testing.T) (*Daemon, string) {
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	d, _, p := runDaemon(t, nil)
 	setGitBin(d, "git")
-	if err := os.MkdirAll(p.Path, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(p.Path, "go.mod"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
+	writeGoProject(t, p.Path)
 	trackingGit(t, p.Path, "init", "-q")
 	return d, p.Path
 }
@@ -5215,12 +5037,7 @@ func TestRunPlanDriverReadErrorIsAWarning(t *testing.T) {
 // project's folder, so the launch shows it before the start.
 func TestRunPlanWarnsWhenTheCheckCannotRun(t *testing.T) {
 	d, _, p := runDaemon(t, nil)
-	if err := os.MkdirAll(p.Path, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(p.Path, "go.mod"), nil, 0o644); err != nil {
-		t.Fatal(err)
-	}
+	writeGoProject(t, p.Path)
 	editProject(t, d, func(p *registry.Project) { p.CheckCommand = "go build App.slnx" })
 	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
 	if len(plan.Warnings) != 1 {
@@ -5280,12 +5097,7 @@ func TestRunPlanCannotRunWarningNamesWhereToFixIt(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()
 			d, _, p := runDaemonIn(t, root, nil, slicerCheckRoute(filepath.Join(root, "p"), tc.slicer))
-			if err := os.MkdirAll(p.Path, 0o755); err != nil {
-				t.Fatal(err)
-			}
-			if err := os.WriteFile(filepath.Join(p.Path, "go.mod"), nil, 0o644); err != nil {
-				t.Fatal(err)
-			}
+			writeGoProject(t, p.Path)
 			editProject(t, d, func(p *registry.Project) {
 				// The registry's check is the broken one unless slicer or the round check is.
 				p.CheckCommand, p.RoundCheckCommand = "go build App.slnx", tc.round

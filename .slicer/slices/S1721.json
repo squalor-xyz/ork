@@ -1,0 +1,39 @@
+{
+  "id": "S1721",
+  "title": "have the report check accept a Tests line with a trailing note, or say so in the prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-143915-36a2b2bb, project ork, item S1718:\n\nhave the report check accept a Tests line with a trailing note, or say so in the prompt\n\nEvidence: attempt 1 was refused for \"Tests: N passed, M failed\" followed by text and for a heading \"## Outcome:\" instead of an \"Outcome:\" line"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
