@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1730,
+  "next_id": 1731,
   "preamble": "",
   "passes": [
     {
@@ -78012,6 +78012,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1730",
+      "title": "the brief's cp rule could show one example command so a reviewer does not name a destination file",
+      "short_title": "the brief's cp rule could show one example command so a reviewer does not name a destination file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1654",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-df99dc64",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

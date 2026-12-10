@@ -16207,3 +16207,5 @@
 {"when": "2026-12-10T20:00:39Z", "item": "S1698", "action": "note", "from": "", "to": "", "note": "docs/guide.md says that ork auto pass ends with no pass ran ", "by": "Jon Robbins"}
 {"when": "2026-12-10T20:00:40Z", "item": "S1698", "action": "status", "from": "started", "to": "done", "note": "docs/guide.md says that ork auto pass ends with no pass ran and a nonzero exit when the daemon refuses the pass or cannot be reached, prints no such line when the command is cancelled, and prints neither stderr line with --json.", "by": "Jon Robbins"}
 {"when": "2026-12-10T20:00:55Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "Evidence 2026-12-10: S1606 run ork-20261210-185939-e71be62e ", "by": "Jon Robbins"}
+{"when": "2026-12-10T20:10:49Z", "item": "S1730", "action": "add", "from": "", "to": "open", "note": "the brief's cp rule could show one example command so a reviewer does not name a destination file"}
+{"when": "2026-12-10T20:10:49Z", "item": "S1730", "action": "promote", "from": "", "to": "", "note": ""}
