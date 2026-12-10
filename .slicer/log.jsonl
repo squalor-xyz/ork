@@ -15397,3 +15397,5 @@
 {"when": "2026-12-09T23:24:19Z", "item": "S1686", "action": "add", "from": "", "to": "open", "note": "Wake with a failed pull re-runs the pull, and its warning, for every finding filed"}
 {"when": "2026-12-09T23:24:19Z", "item": "S1686", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-09T23:24:20Z", "item": "S1686", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-10T00:00:51Z", "item": "S1687", "action": "add", "from": "", "to": "open", "note": "the Checks failed block should be regenerated from the current slicer check after each spec edit, so a fixed failure is not repeated in the next round"}
+{"when": "2026-12-10T00:00:52Z", "item": "S1687", "action": "promote", "from": "", "to": "", "note": ""}

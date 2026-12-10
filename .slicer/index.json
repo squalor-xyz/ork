@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1687,
+  "next_id": 1688,
   "preamble": "",
   "passes": [
     {
@@ -76139,6 +76139,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1687",
+      "title": "the Checks failed block should be regenerated from the current slicer check after each spec edit, so a fixed failure is not repeated in the next round",
+      "short_title": "the Checks failed block should be regenerated from the current slicer check after each spec edit, so a fixed failure is not repeated in the next round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1683",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-cee53a26",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
