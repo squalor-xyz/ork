@@ -16122,3 +16122,8 @@
 {"when": "2026-12-10T18:55:10Z", "item": "S1677", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
 {"when": "2026-12-10T18:55:10Z", "item": "S1685", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
 {"when": "2026-12-10T18:55:10Z", "item": "S1698", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
+{"when": "2026-12-10T19:00:04Z", "item": "S1724", "action": "add", "from": "", "to": "open", "note": "include the implementer report under Earlier reports or drop the sentence that points to it"}
+{"when": "2026-12-10T19:00:05Z", "item": "S1724", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T19:05:32Z", "item": "S1725", "action": "add", "from": "", "to": "open", "note": "Describe the new-function sentence of the API-kept line in `docs/design.md`"}
+{"when": "2026-12-10T19:05:33Z", "item": "S1725", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T19:05:33Z", "item": "S1725", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

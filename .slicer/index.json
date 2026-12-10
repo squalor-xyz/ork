@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1724,
+  "next_id": 1726,
   "preamble": "",
   "passes": [
     {
@@ -77696,6 +77696,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1724",
+      "title": "include the implementer report under Earlier reports or drop the sentence that points to it",
+      "short_title": "include the implementer report under Earlier reports or drop the sentence that points to it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1712",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7675bd9f",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1725",
+      "title": "Describe the new-function sentence of the API-kept line in `docs/design.md`",
+      "short_title": "Describe the new-function sentence of the API-kept line in `docs/design.md`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1689",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261210-185819-6393e8c6-later-1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
