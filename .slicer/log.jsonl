@@ -16279,3 +16279,7 @@
 {"when": "2026-12-10T20:27:01Z", "item": "S1736", "action": "add", "from": "", "to": "open", "note": "before returning a slice for a red check, rerun the failing test once, and do not resend an identical failure text as a new round"}
 {"when": "2026-12-10T20:27:02Z", "item": "S1736", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T20:27:21Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "2026-12-10 15:27: second case, S1731 run ork-20261210-201806", "by": "Jon Robbins"}
+{"when": "2026-12-10T21:19:33Z", "item": "S1738", "action": "add", "from": "", "to": "open", "note": "warn when a slice changes a CLI view's output but no render fixture uses the new field"}
+{"when": "2026-12-10T21:19:34Z", "item": "S1738", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T21:19:53Z", "item": "S1739", "action": "add", "from": "", "to": "open", "note": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it"}
+{"when": "2026-12-10T21:19:57Z", "item": "S1739", "action": "note", "from": "", "to": "", "note": "2026-12-10 16:19-16:21, run ork-20261210-201806-007ffd7a (S1", "by": "Jon Robbins"}

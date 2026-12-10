@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1738,
+  "next_id": 1740,
   "preamble": "",
   "passes": [
     {
@@ -78295,6 +78295,77 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1738",
+      "title": "warn when a slice changes a CLI view's output but no render fixture uses the new field",
+      "short_title": "warn when a slice changes a CLI view's output but no render fixture uses the new field",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1731",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6747db58",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1739",
+      "title": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it",
+      "short_title": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "d0e17a27-cae8-4cab-8b32-9806543b3e35",
+          "kind": "",
+          "text": "**2026-12-10** — 2026-12-10 16:19-16:21, run ork-20261210-201806-007ffd7a (S1731): ork show says 'question pause, ui round 3 needs the owner' with key ui.show-deny-reason-label; ork answer RUN 2 twice returned 'run ... is busy: its role runs and no permission question waits'; ork wait exited 3 each time.",
+          "created_at": "2026-12-10T21:19:57Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }
