@@ -157,6 +157,36 @@ func TestOutOfCreditsHasItsOwnClassification(t *testing.T) {
 		})
 	}
 }
+
+// S1732: a failed turn that is neither a rate limit nor out of credits keeps its
+// own message as the reason (the first one wins); a nonzero exit with no failed
+// event names the exit code; an ok round and the classified reasons are kept.
+func TestCodexFailedTurnReason(t *testing.T) {
+	failed := func(message string) string {
+		b, _ := json.Marshal(map[string]any{"type": "turn.failed", "error": map[string]string{"message": message}})
+		return string(b)
+	}
+	for _, tc := range []struct {
+		name, output string
+		fail         bool
+		want         string
+	}{
+		{"turn.failed message", failed("model crashed"), true, "model crashed"},
+		{"error message", `{"type":"error","message":"model crashed"}`, true, "model crashed"},
+		{"first message wins", `{"type":"error","message":"first"}` + "\n" + failed("second"), true, "first"},
+		{"exit code with no failed event", `{"type":"thread.started","thread_id":"t"}`, true, "codex exited 1"},
+		{"rate limit keeps its message", failed("You've hit your usage limit"), true, "You've hit your usage limit"},
+		{"out of credits keeps its message", failed("out of credits"), true, "out of credits"},
+		{"ok round has no reason", `{"type":"turn.completed","usage":{}}`, false, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := Run(context.Background(), fake(t, tc.output, tc.fail))
+			if err != nil || got.Reason != tc.want {
+				t.Fatalf("reason %q (exit %s), want %q: %v", got.Reason, got.Exit, tc.want, err)
+			}
+		})
+	}
+}
 func TestCodexBadModelClassifiesAsError(t *testing.T) {
 	got, err := Run(context.Background(), fake(t, fixture(t, "04-bad-model"), true))
 	if err != nil || got.Exit != ExitError {

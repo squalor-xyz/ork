@@ -1788,6 +1788,50 @@ func TestCodexUIRendersDirectoryError(t *testing.T) {
 	}
 }
 
+// S1732: a codex round that does not exit ok keeps an exit tail (stderr, then
+// the agent messages it streamed), redacted; an ok round keeps none.
+func TestCodexRunnerKeepsExitTail(t *testing.T) {
+	const secret = "s3cr3t-token-value"
+	env := []string{"ORK_TEST_TOKEN=" + secret}
+	run := func(exit codex.Exit) engine.Result {
+		r := codexRunner{env: env, round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+			s.OnEvent(codex.Event{Type: "item.completed", Item: &codex.Command{Type: "agent_message", Text: "streamed words " + secret}})
+			return codex.Round{Exit: exit, Stderr: []byte("boom on stderr " + secret + "\n")}, nil
+		}}
+		got, err := r.Run(context.Background(), engine.Request{Vendor: "codex", Worktree: t.TempDir(), Brief: "brief"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	got := run(codex.ExitError)
+	if !strings.HasPrefix(got.ExitTail, "stderr:\n") || !strings.Contains(got.ExitTail, "stream tail:\n") {
+		t.Fatalf("exit tail %q, want the stderr: and stream tail: labels", got.ExitTail)
+	}
+	if strings.Contains(got.ExitTail, secret) || !strings.Contains(got.ExitTail, "boom on stderr [redacted]") || !strings.Contains(got.ExitTail, "streamed words [redacted]") {
+		t.Fatalf("exit tail %q, want both parts with the secret redacted", got.ExitTail)
+	}
+	if ok := run(codex.ExitOK); ok.ExitTail != "" {
+		t.Fatalf("ok round exit tail %q, want none", ok.ExitTail)
+	}
+
+	// Only the last 4,096 bytes of the streamed text are kept, and a secret cut
+	// by the bound leaves no fragment.
+	long := strings.Repeat("a", 5000) + secret + strings.Repeat("b", 4095-len(secret)/2)
+	r := codexRunner{env: env, round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+		s.OnEvent(codex.Event{Type: "item.completed", Item: &codex.Command{Type: "agent_message", Text: long}})
+		return codex.Round{Exit: codex.ExitError}, nil
+	}}
+	cut, err := r.Run(context.Background(), engine.Request{Vendor: "codex", Worktree: t.TempDir(), Brief: "brief"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, tail, _ := strings.Cut(cut.ExitTail, "stream tail:\n")
+	if len(tail) > exitTailStderrBytes+1 || strings.Contains(tail, "aaaa") || strings.Contains(cut.ExitTail, secret[len(secret)/2:]) {
+		t.Fatalf("stream tail of %d bytes %q, want the last 4,096 bytes with the secret redacted", len(tail), cut.ExitTail[:min(len(cut.ExitTail), 60)])
+	}
+}
+
 func TestCodexRunnerForwardsRequestAndClasses(t *testing.T) {
 	for _, class := range []codex.Exit{codex.ExitOK, codex.ExitRateLimited, codex.ExitError} {
 		started := 0
@@ -1805,6 +1849,7 @@ func TestCodexRunnerForwardsRequestAndClasses(t *testing.T) {
 		}}
 		got, err := r.Run(context.Background(), req)
 		want := engine.Result{Exit: engine.ExitClass(class), Session: "session", Report: "report", Tokens: 12}
+		want.ExitTail = exitTail(nil, "", []string{}) // an error return keeps a tail (S1732)
 		if !errors.Is(err, sentinel) || !reflect.DeepEqual(got, want) || started != 123 {
 			t.Fatalf("%+v %v started %d", got, err, started)
 		}

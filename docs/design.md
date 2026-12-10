@@ -4901,7 +4901,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     `$XDG_STATE_HOME/ork/fixtures/claude/` (else
     `~/.local/state/ork/fixtures/claude/`) at mode 0600. Nothing is redacted
     on save. Redaction happens when the owner promotes a candidate into
-    `testdata/` (`vendor.fixture-candidates`). *Proposed (S1218):* an implementer or part round on Claude or claude-local that does not exit ok, a cancelled one included, also keeps a redacted exit log in the run directory: the last 4,096 bytes of stderr, then the stream tail, with each secret env value (as the live ring finds them) replaced by `[redacted]` (`internal/daemon/runner.go`, `exitTail`; `internal/engine/round.go`, `runRound`). The role record names it, and `ork show RUN NAME` prints it. *Proposed (S1268):* a part with nothing in it is written as `(empty)` under its header.
+    `testdata/` (`vendor.fixture-candidates`). *Proposed (S1218):* an implementer or part round on Claude, claude-local, codex or codex-local (S1732; the codex stream tail is the agent messages it streamed, and a failed turn's message or `codex exited N` is its reason) that does not exit ok, a cancelled one included, also keeps a redacted exit log in the run directory: the last 4,096 bytes of stderr, then the stream tail, with each secret env value (as the live ring finds them) replaced by `[redacted]` (`internal/daemon/runner.go`, `exitTail`; `internal/engine/round.go`, `runRound`). The role record names it, and `ork show RUN NAME` prints it. *Proposed (S1268):* a part with nothing in it is written as `(empty)` under its header.
 
 
 The S17 engine-to-Claude bridge forwards the worktree, brief, model,

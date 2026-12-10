@@ -212,6 +212,11 @@ func (r *stream) line(line []byte) {
 			r.outOfCredits = true
 			r.round.Reason = message
 		}
+		// S1732: a failed turn that is neither of those keeps its own message
+		// as the reason; the first one wins.
+		if r.round.Reason == "" {
+			r.round.Reason = message
+		}
 	}
 	if r.onEvent != nil {
 		r.onEvent(e)
@@ -286,6 +291,10 @@ func Run(ctx context.Context, s Spec) (round Round, err error) {
 	}
 	if round.Exit != ExitOK {
 		round.Report = ""
+		// S1732: a failed round with no message of its own names the exit code.
+		if round.Exit == ExitError && round.Reason == "" && round.ExitCode > 0 {
+			round.Reason = fmt.Sprintf("codex exited %d", round.ExitCode)
+		}
 	}
 	if s.ReportFile != "" {
 		if b, err := clirun.ReadRegularFile(s.ReportFile); err == nil && strings.TrimSpace(string(b)) != "" {

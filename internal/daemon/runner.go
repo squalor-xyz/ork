@@ -369,6 +369,8 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 		call = codex.Run
 	}
 	live := newLiveRedactor(r.env, req.OnLive)
+	// streamed holds the agent messages of the round, for the exit tail (S1732).
+	var streamed strings.Builder
 	env := codexEnv(r.env, req.TempDir)
 	if req.TMPDir != "" {
 		env = roleEnv(env, map[string]string{"TMPDIR": req.TMPDir})
@@ -376,6 +378,7 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: dir, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: readOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
 		if ev.Type == "item.completed" && ev.Item != nil && ev.Item.Type == "agent_message" {
 			live.send(ev.Item.Text+"\n", 0, false)
+			streamed.WriteString(ev.Item.Text + "\n")
 		}
 		if ev.Type == "turn.completed" {
 			live.usage(ev.Usage.InputTokens + ev.Usage.OutputTokens)
@@ -401,7 +404,22 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 	case codex.ExitRateLimited:
 		class = engine.ExitRateLimited
 	}
-	return engine.Result{Exit: class, Reason: round.Reason, Session: round.Session, Report: round.Report, Tokens: round.Tokens}, err
+	result := engine.Result{Exit: class, Reason: round.Reason, Session: round.Session, Report: round.Report, Tokens: round.Tokens}
+	// A round that did not exit ok keeps the end of its stderr and of the agent
+	// messages it streamed, redacted (S1732, like S1218 for claude). The text is
+	// redacted before it is cut, so the bound cannot split a secret.
+	if err != nil || class != engine.ExitOK {
+		secrets := secretValues(r.env)
+		tail := streamed.String()
+		for _, secret := range secrets {
+			tail = strings.ReplaceAll(tail, secret, "[redacted]")
+		}
+		if len(tail) > exitTailStderrBytes {
+			tail = tail[len(tail)-exitTailStderrBytes:]
+		}
+		result.ExitTail = exitTail(round.Stderr, tail, secrets)
+	}
+	return result, err
 }
 
 // grokRunner connects the engine's vendor-neutral request to the grok adapter
