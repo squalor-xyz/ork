@@ -1,0 +1,39 @@
+{
+  "id": "S1723",
+  "title": "for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261210-152956-a98e4719, project ork, item S1709:\n\nfor a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors\n\nEvidence: removing the guard at internal/cli/daemoncmds.go:715 survived the whole cli suite after S1709 deleted TestProjectsSetUIPassSkillsRejectsControlCharacters"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

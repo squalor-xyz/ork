@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1723,
+  "next_id": 1724,
   "preamble": "",
   "passes": [
     {
@@ -77611,6 +77611,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-04a75ed7",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1723",
+      "title": "for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors",
+      "short_title": "for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1709",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0255e632",
         "pass": "v1.4",
         "group": "",
         "reason": "",

@@ -15711,3 +15711,5 @@
 {"when": "2026-12-10T15:31:11Z", "item": "S1711", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T15:47:50Z", "item": "S1711", "action": "note", "from": "", "to": "", "note": "S1711 removed 4 redundant waves tests and 12 view-text asser", "by": "Jon Robbins"}
 {"when": "2026-12-10T15:47:51Z", "item": "S1711", "action": "status", "from": "started", "to": "done", "note": "S1711 removed 4 redundant waves tests and 12 view-text assertion blocks that goldens already pin (net about -148 lines, below the -950 goal); the merges were skipped; coverage stays 94.8%.", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:50:10Z", "item": "S1723", "action": "add", "from": "", "to": "open", "note": "for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors"}
+{"when": "2026-12-10T15:50:10Z", "item": "S1723", "action": "promote", "from": "", "to": "", "note": ""}
