@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1700,
+  "next_id": 1701,
   "preamble": "",
   "passes": [
     {
@@ -76647,7 +76647,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e785ce0d-a800-4768-b9ff-a6834fdd0907",
+          "kind": "",
+          "text": "**2026-12-10** — Owner (2026-12-10, adj 1116 tests.keep-rule): (1) an opus audit writes a keep/cut list per package; S1699 is the parent and each package gets a child slice removing tests, gated by go test plus a coverage comparison; (2) add the rule to AGENTS.md and the reviewer role prompt so a reviewer flags a new test that duplicates coverage at another level.",
+          "created_at": "2026-12-10T12:47:47Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -76663,6 +76678,34 @@
         "group": "",
         "reason": "",
         "importance": 3,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1700",
+      "title": "For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new",
+      "short_title": "For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1684",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-cb136d76",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
         "urgency": 2,
         "effort": null,
         "attempts": 0

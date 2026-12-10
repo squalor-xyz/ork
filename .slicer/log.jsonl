@@ -15518,3 +15518,6 @@
 {"when": "2026-12-10T12:46:34Z", "item": "S1699", "action": "add", "from": "", "to": "open", "note": "Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones"}
 {"when": "2026-12-10T12:46:34Z", "item": "S1699", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T12:46:34Z", "item": "S1699", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:47:36Z", "item": "S1700", "action": "add", "from": "", "to": "open", "note": "For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new"}
+{"when": "2026-12-10T12:47:36Z", "item": "S1700", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T12:47:47Z", "item": "S1699", "action": "note", "from": "", "to": "", "note": "Owner (2026-12-10, adj 1116 tests.keep-rule): (1) an opus au", "by": "Jon Robbins"}
