@@ -15690,3 +15690,5 @@
 {"when": "2026-12-10T14:27:38Z", "item": "S1719", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T14:38:58Z", "item": "S1713", "action": "retire", "from": "open", "to": "retired", "note": "Audit found nothing in scope to cut under adj 1116 (the table merge grew the file; reverted per tests.dashboard-table-merge). Closed by hand because a no-change round cannot pass the empty-round check (S1694)."}
 {"when": "2026-12-10T14:38:59Z", "item": "S1694", "action": "note", "from": "", "to": "", "note": "Second case 2026-12-10: S1713 (test cleanup) found nothing t", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:42:57Z", "item": "S1720", "action": "add", "from": "", "to": "open", "note": "ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list"}
+{"when": "2026-12-10T14:42:57Z", "item": "S1720", "action": "promote", "from": "", "to": "", "note": ""}

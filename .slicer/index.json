@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1720,
+  "next_id": 1721,
   "preamble": "",
   "passes": [
     {
@@ -77458,6 +77458,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1720",
+      "title": "ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list",
+      "short_title": "ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1707",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-00a04865",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
