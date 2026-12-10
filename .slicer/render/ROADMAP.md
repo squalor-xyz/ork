@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1714 items · — 412 · done 922 · retired 380
+1714 items · — 411 · done 923 · retired 380
 
 ## v1.4
 
@@ -691,7 +691,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 637 | [S1696](slices/S1696.md) | CI red: TestSpecCheckFlagsABareOrkCheckLine passes only when ork is installed on PATH |  | - |  | discovered from S1641 | done |
 | 638 | [S1697](slices/S1697.md) | allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour |  | - |  |  | — |
 | 639 | [S1698](slices/S1698.md) | docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached |  | 1 |  | discovered from S1690 | — |
-| 640 | [S1699](slices/S1699.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones |  | - |  |  | — |
+| 640 | [S1699](slices/S1699.md) | Simplify the test suite: keep tests that definitively prevent breakage, strip questionable or duplicated ones |  | - |  |  | done |
 | 641 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new |  | - |  | discovered from S1684 | — |
 | 642 | [S1701](slices/S1701.md) | Tests: cut engine brief phrase tests the cloud-brief hash already pins, merge duplicate brief tests |  | - |  | discovered from S1699 | — |
 | 643 | [S1702](slices/S1702.md) | Tests: merge near-duplicate engine tests into tables (slicechecks, perm, round, contract, anchors) |  | - |  | discovered from S1699 | — |

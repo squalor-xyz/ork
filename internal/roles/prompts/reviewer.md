@@ -64,7 +64,10 @@ it carries a `[fix]`, `[owner]` or `[later]` tag.
   a concrete fix.
 - (B) Test gaps. Name the tests and setups. Confirm that the named tests exist, reach
   the code path they are named for, and would fail for the stated reason if the
-  product change were reverted, or say you could not confirm it.
+  product change were reverted, or say you could not confirm it. Flag a new test
+  that only repeats a behavior another test already verifies at a lower (unit) or
+  higher (integration or golden) level, naming that covering test, as a `[fix]` to
+  drop or merge the new test (adj 1116).
 - (C) Direction. Say whether the slice fits the goals or locks in something a planned
   item must undo. Confirm that **Not in this slice** was respected. Split
   change-now from note-for-later (item and note text).
