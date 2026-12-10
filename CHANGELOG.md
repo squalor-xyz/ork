@@ -4,6 +4,15 @@
 
 ## v1.4.0 (2026-12-10)
 
+- CI: a nightly macOS workflow (`.github/workflows/macos-nightly.yml`) runs go test -race, go vet and the gofmt check on macos-latest every day and on demand (adj 1120).
+- Tests: run the internal/engine tests in parallel (git identity set once in TestMain, fake CLIs find their routes beside the link, fixture helpers call t.Parallel), so the package takes about 115 s under -race instead of 279 s.
+- Fixed: overlay Replace keys now name the worktree file by its symlink-resolved path, so a reverted file that does not build is reported as such on macOS, where the temp directory is under the /var link.
+- Tests: each roles prompt is pinned by a whole-text golden in internal/roles/testdata/golden (go test ./internal/roles -update rewrites them), and the 64 prompt phrase tests are cut.
+- Tests: the daemon run-plan tests share one rig-setup helper, the gate-chain cases are one table test, and three run-start tests that only repeated engine and daemon Check-warning tests are removed.
+- Tests: merged near-duplicate tests in codemap, docscheck, registry and agent/claude into table tests; every case kept as a subtest.
+- Tests: cut one daemon run-start refusal test that re-checks an engine Check-entry rule, and merge four near-duplicate daemon tests into table tests.
+- Tests: nine groups of near-duplicate engine tests are merged into table tests, one subtest per old test name; no assertion changes.
+- Tests: merged near-duplicate engine brief tests into tables and cut two phrase tests and one absence test that TestCloudImplementerByteBaseline already pins; no production change.
 - Fixed flaky daemon tests (TestRecoverySkipsBadRuns, TestNoOwnerActionStartsWhileAnAnswerIsBeingFiled, TestWaitingAnswerFilingOutlivesTheRequest) that raced under go test -race with a background handoff save: each test now joins the save before it swaps os.Stderr or the run manager adj client.
 - Tests only: one usage golden (testdata/golden/usage.txt) replaces 17 cli tests that each checked one phrase of the usage text, and ten render fixture tests are merged into three table tests.
 - Tests: removed one tui help test that a golden already pins and merged three pairs of near-duplicate tui tests into table tests, with no change to behavior.
