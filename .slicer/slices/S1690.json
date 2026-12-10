@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/auto.go` (the `pass` case of the auto command)\n- `internal/cli/auto_test.go` (`TestAutoPassCommand`)\n- `landed-changed/S1690.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestAutoPassSaysNoPassRanOnRefusal` (`internal/cli/auto_test.go`, new): with an `App` whose `Call` returns `errors.New(\"no project has auto on; name a PROJECT\")`, `run(t, app, \"auto\", \"pass\")` exits 1, stdout is empty, and stderr is exactly the three lines `running one pass for the projects on the autopilot...`, the refusal line as `a.call` prints it today, and `no pass ran`. With `--json`, stderr holds no `running one pass` line and no `no pass ran` line. A successful call (`fakeReplyApp`) writes no `no pass ran` line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In the `pass` case of `internal/cli/auto.go`, when `a.call` returns a code other than `ExitOK` and `o.json` is false, write `no pass ran` as one more line on `o.stderr` after the error, then return the code unchanged. The `running one pass ...` line before the call stays as it is (S1680).\n2. Stdout and `--json` output do not change, so the `auto-pass` render text in `internal/cli/render_test.go` does not change.\n3. Changelog: `slicer changelog add S1690 --text 'ork auto pass says no pass ran when the daemon refuses the pass or cannot be reached.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- When the daemon refuses `ork auto pass` or cannot be reached, stderr ends with a `no pass ran` line after the error, and the exit code is unchanged.\n- A pass that runs prints no `no pass ran` line; JSON output and stdout are unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestAutoPassSaysNoPassRanOnRefusal|TestAutoPassCommand|TestAutoPassSaysWhatItRuns|TestRenderCLIViews' ./internal/cli` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
