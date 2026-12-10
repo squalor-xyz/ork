@@ -87,12 +87,3 @@ func TestCheckAllTakesLaterOnly(t *testing.T) {
 		}
 	}
 }
-
-func TestUsageNamesLaterChecksAndAll(t *testing.T) {
-	_, out, _ := runCLI(&App{}, "help")
-	for _, want := range []string{"ork approve RUN [--later-checks]", "ork check RUN all later"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("help omits %q:\n%s", want, out)
-		}
-	}
-}

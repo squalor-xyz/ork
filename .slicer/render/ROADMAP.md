@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1714 items · — 412 · done 922 · retired 380
+1714 items · — 411 · done 923 · retired 380
 
 ## v1.4
 
@@ -696,7 +696,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 642 | [S1701](slices/S1701.md) | Tests: cut engine brief phrase tests the cloud-brief hash already pins, merge duplicate brief tests |  | - |  | discovered from S1699 | — |
 | 643 | [S1702](slices/S1702.md) | Tests: merge near-duplicate engine tests into tables (slicechecks, perm, round, contract, anchors) |  | - |  | discovered from S1699 | — |
 | 644 | [S1703](slices/S1703.md) | Tests: cut tui view-text tests a golden already pins, merge duplicate tui tests |  | - |  | discovered from S1699 | — |
-| 645 | [S1704](slices/S1704.md) | Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests |  | - |  | discovered from S1699 | — |
+| 645 | [S1704](slices/S1704.md) | Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests |  | - |  | discovered from S1699 | done |
 | 646 | [S1705](slices/S1705.md) | Tests: cut daemon run-start refusal tests that re-check engine Check-entry rules |  | - |  | discovered from S1699 | — |
 | 647 | [S1706](slices/S1706.md) | Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude | S | - |  | discovered from S1699 | — |
 | 648 | [S1707](slices/S1707.md) | Tests pass 2: daemon runs_test.go, table the run-plan family and cut repeats (target -1200 lines) | M | - |  | discovered from S1699 | — |

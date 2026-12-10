@@ -127,17 +127,6 @@ func TestDaemonUnknownSubcommandSaysSo(t *testing.T) {
 	}
 }
 
-func TestUsageListsDaemonStatus(t *testing.T) {
-	if !strings.Contains(usageText, "ork daemon status") {
-		t.Error("usage missing ork daemon status")
-	}
-	for _, line := range strings.Split(usageText, "\n") {
-		if len(line) > 80 {
-			t.Errorf("usage line exceeds 80: %s", line)
-		}
-	}
-}
-
 func doctorStatus(t *testing.T, running, behind bool) *App {
 	t.Helper()
 	a, _, _ := doctorApp(t, "Contract: relay v12")

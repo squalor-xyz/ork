@@ -340,9 +340,8 @@ func TestUsageListsAI(t *testing.T) {
 	if !slices.Contains(groupCommands, "ai") {
 		t.Errorf("ai is not a group command, so ork ai --help prints nothing")
 	}
-	// TestLaunchUsageFitsEightyColumns and
-	// TestUsageTextNamesTheUpgradeFlagAndFitsEightyColumns read the same text
-	// for the new lines' width.
+	// TestLaunchUsageFitsEightyColumns reads the same text for the new lines'
+	// width.
 }
 
 func TestAIGuideIsPlainASCII(t *testing.T) {

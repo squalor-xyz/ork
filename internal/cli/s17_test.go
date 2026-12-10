@@ -85,13 +85,6 @@ func TestApproveRunIDStillApprovesOneRun(t *testing.T) {
 	}
 }
 
-func TestUsageNamesApproveWave(t *testing.T) {
-	_, out, _ := runCLI(&App{}, "help")
-	if !strings.Contains(out, "ork approve WAVE-ID") {
-		t.Errorf("help omits ork approve WAVE-ID:\n%s", out)
-	}
-}
-
 func TestS17UsageNamesDaemonRun(t *testing.T) {
 	var out, errs bytes.Buffer
 	(&App{}).Run(context.Background(), []string{"help"}, &out, &errs)

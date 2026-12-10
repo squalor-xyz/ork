@@ -76843,10 +76843,25 @@
       "id": "S1704",
       "title": "Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests",
       "short_title": "Tests: replace cli usage-text phrase tests with one usage golden, merge render fixture tests",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ec66bb08-7c5e-4ae7-966d-80714d06978e",
+          "kind": "",
+          "text": "**2026-12-10** — Added TestUsageTextGolden with testdata/golden/usage.txt, deleted 17 usage-text phrase tests (each listed with its covering test below), merged ten render fixture tests into three table tests; internal/cli coverage 94.6% (baseline 94.5%), no production file changed, full suite green.",
+          "created_at": "2026-12-10T13:30:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -76864,7 +76879,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

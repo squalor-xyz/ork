@@ -1,0 +1,421 @@
+usage: ork COMMAND [ARGS] [--json]
+
+  ork run P ID [--yes] [--well-specified y/n] [--split y/n] [--slivers]
+                              [--review-each-sliver] [--spec-check off]
+                              [--questions | --answer KEY=LABEL ...]
+                              [--stop-after land|commit] [--allow-no-check]
+                              [--implementer VENDOR:MODEL:EFFORT]
+                              [--reviewer VENDOR:MODEL:EFFORT]
+                              [--architect VENDOR:MODEL:EFFORT|off]
+                              [--budget-minutes N] [--budget-tokens N]
+                              role flags repeat to set the whole chain
+                              show the plan and launch one slice; refused
+                              when the project has no check command, unless
+                              --allow-no-check
+                              plans well specified y and split n unless the
+                              flags say otherwise
+                              --well-specified and --split do not skip
+                              the spec check.
+                              --spec-check off skips it for this start; refused
+                              with --questions or --answer
+                              --slivers runs the parent's slivers as one
+                              chain in the parent's worktree. Each runs the
+                              round check and its Check rows, and one review
+                              and one gate run after the last sliver;
+                              --review-each-sliver gives each its own.
+                              --questions prints all spec questions and starts
+                              nothing; --answer KEY=LABEL (or =N, or =text)
+                              repeats for every question (#N when there is no
+                              key). Input that is not a terminal is never read
+                              for answers: the questions print and it exits 3
+  ork wave suggest P          show slicer's suggested waves
+  ork wave spec-ahead P [--buffer N] [--batch K]
+                              draft, apply and spec-check the next K unspecced
+                              slices when fewer than N are ready (S863, adj 972)
+  ork wave define --project P NAME ITEM... [--replace]
+                              save the items under NAME (proposed: saved waves,
+                              kept in waves.json beside the registry); a name
+                              already saved is refused unless --replace
+  ork wave list [--project P] list saved waves with each item's status
+  ork wave rm [--project P] NAME
+                              remove a saved wave; --project is needed only when
+                              NAME is saved for more than one project
+  ork wave start [--project P] NAME [the flags below]
+                              start the saved wave NAME; a member that is done,
+                              retired or gone from slicer is skipped and named
+  ork wave start P --next [--release-target T] [--wave N] [the flags below]
+                              suggest the next planned wave within the cap
+  ork wave start P ITEM... [--yes] [--well-specified y/n] [--split y/n]
+                              [--spec-check off]
+                              [--questions | --answer ITEM:KEY=LABEL ...]
+                              [--stop-after land|commit] [--allow-no-check]
+                              the run lineup and budget flags, for every item;
+                              well specified y and split n unless overridden
+                              show the plans and launch the chosen items;
+                              refused with no check command, as ork run
+                              --spec-check off skips the check for this start;
+                              refused with --questions or --answer
+  ork spec draft P ID         draft the spec sections of one slice with the
+                              spec check's row (proposed: a read-only role;
+                              it may draft every section from the title
+                              alone), print each section's current text and
+                              its new text, and ask y or n for each; a y
+                              replaces that section with slicer edit, and
+                              nothing is written before it; needs a terminal;
+                              --apply writes every section that can be applied
+                              without a terminal or a question, prints the
+                              problems and the owner question, and exits 0;
+                              --apply --check takes one or more ids, drafts
+                              and applies each, runs the spec check and prints
+                              ID: ready or ID: held; a draft with an owner
+                              question prints ID QUESTION: and is not written;
+                              --check requires --apply; --json with --check
+                              is a usage error; --answer with two or more ids
+                              is a usage error;
+                              --json prints the draft and applies nothing;
+                              --answer KEY=LABEL (proposed, repeatable; #N=...
+                              for a question with no key) files the answer to
+                              a question of the last draft in adj and drafts
+                              again, so the sections cite it
+  ork approve RUN [--later-checks]
+                              finish and commit a passed slice; it stops on an
+                              open human check, unless --later-checks marks
+                              every open one later first and names each
+  ork approve WAVE-ID         approve each run of a wave that awaits approval,
+                              in start order; stops at the first run that does
+                              not end committed; refused, approving nothing,
+                              while any human check is open
+  ork check RUN N [ticked|later|open]
+                              mark human check N of a slice that awaits approval
+  ork check RUN all later     mark every open human check later; approve nothing
+  ork fix RUN TEXT            send a fix note to a fix round
+  ork stop RUN|WAVE           stop a slice or every unfinished run in a wave
+  ork new P TITLE [--why TEXT|-] [--from ITEM] [--from-note N]
+                              [--size S|M|L] [--importance N]
+                              [--urgency N] [--effort N]
+                              file a slice from a request or note
+  ork note P ITEM [--] TEXT   add a slice note; quote TEXT; leading - is literal
+                              TEXT - reads stdin; --json before P or after TEXT
+  ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME
+                              [--item ID] [--run RUN] [--json]
+                              file tool feedback from outside a run (proposed,
+                              S723) with the key, dedupe, routing and
+                              near-duplicate notes of a role's entry; kind is
+                              friction, feature or deterministic-check; a
+                              feature entry is asked in adj; prints the item
+                              id or the adj number; see ork ai feedback
+  ork file RUN N              file a later finding as a slice
+  ork finding RUN N (accept | TEXT)
+                              answer an owner finding; accept takes the
+                              recommended option
+  ork adj answer P ID (--option LABEL | --text TEXT)
+                              show the question and confirm an adj answer
+  ork adj ask P TITLE [--key K] [--context TEXT|-]
+                              [--option LABEL:SUMMARY]...
+                              [--tradeoffs LABEL:TEXT]...
+                              [--recommend LABEL] [--reasoning TEXT]
+                              [--ref R]... [--tag T]...
+                              ask an adj question without deciding it
+  ork tracking commit P [--base BRANCH] [--leave PATH]...
+                              commit P's uncommitted tracking files in one
+                              commit on the base branch (main unless --base)
+                              of its main checkout: slicer's .slicer files,
+                              without config.json and relay-roles.json, and
+                              the adj store's files (proposed: the store
+                              folder named in .adjudicate.json); the subject
+                              names the slice IDs and adj numbers (consecutive
+                              runs as ranges); no message
+                              flag; --leave keeps a tracking path out and
+                              repeats; refused, committing nothing, when
+                              another path is staged, when the checkout is not
+                              on the base branch, or when there is nothing
+                              to commit
+  ork answer RUN TEXT [--wait]
+                              answer and resume a paused role; returns once
+                              it runs, --wait waits until it rests
+  ork dismiss RUN             clear a stopped run from Needs you
+  ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
+                              [--allow PATTERN ...] [--restart-chain]
+                              [--merge-main]
+                              retry a paused role or step, with an optional
+                              note for the rerun; returns like answer;
+                              a stopped run resumes from its worktree with
+                              N more implementer rounds (default 2) and
+                              takes no TEXT; --restart-chain restarts the
+                              role's vendor chain at its first row, skipping
+                              a vendor still out (a plain retry keeps the
+                              row it was on); --merge-main fast-forwards the
+                              run's branch to main and takes no TEXT at a
+                              rounds pause, where the checks run before the
+                              next implementer round; git or the run's state
+                              refusing it refuses the retry and changes
+                              nothing; --allow grants a tool pattern to
+                              this run's implementer only, also while
+                              other runs of the project run, and writes
+                              no registry; after two shape pauses in a
+                              row a plain retry is refused: --accept-shape
+                              keeps owner findings that have no options,
+                              --again runs the role once more
+  ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score]
+                              show slicer's relay-run statistics; all-time
+                              by default, current directory without PROJECT;
+                              --friction shows ork's own count and cost of
+                              merge-conflict pauses, stray-tracking landing
+                              stops, unclassified exits, rebuild waits and
+                              flaky retries, and drafts a feedback entry for
+                              a kind that repeats (proposed); --usage shows
+                              steps, tokens, cost and role time per role,
+                              vendor and model, non-ok exits, rounds per run,
+                              fix rounds that followed no fix finding, and
+                              finding kinds per role (proposed);
+                              --score shows the 0-100 implementer score per
+                              model and slice size, with its scorecard
+  ork handoff save [--prompt FILE] [--scratch DIR]
+                              write the session handoff snapshot (runs, caps,
+                              vendor outs, open asks, ready queue); --prompt
+                              stores FILE as the tick prompt that every later
+                              save repeats; --scratch puts the markdown copy in
+                              DIR (proposed, S1585)
+  ork handoff resume          print the saved handoff; needs no daemon
+  ork handoff note add [--project NAME] TEXT
+  ork handoff note list [--project NAME]
+  ork handoff note done ID...
+                              keep session notes per project (the project at
+                              the working directory by default); each save
+                              shows the 10 newest per project (proposed, S1620)
+  ork auto on|off PROJECT     put the project on the autopilot allowlist or take
+                              it off; every 10 minutes the daemon runs the wake
+                              steps (tracking commit, push, as the project's
+                              settings say) for each project on it and saves
+                              the handoff
+  ork auto status [--json]    show each project's switch and its last pass
+  ork auto pass [PROJECT] [--json]
+                              run one autopilot pass now, for every project on
+                              it or for PROJECT even when off, then show the
+                              status (proposed, S1646; adj 1111)
+  ork dashboard [--all | --project NAME] [--html [--out DIR]]
+                              [--addr HOST:PORT] [--since DATE] [--release KEY]
+                              [--static]
+                              serve the web dashboard live on 127.0.0.1
+                              until Ctrl-C (all projects by default);
+                              --html writes a static page instead and
+                              prints its paths; --project NAME is that
+                              project's relay report page; --since and
+                              --release need --project, and --release
+                              also needs --html; --static (with --html)
+                              writes the small page with no script, data
+                              or refresh
+  ork dashboard publish [--out DIR]
+                              build the static pages that have an artifact
+                              slug and write publish.json, which lists what
+                              to publish; ork does not publish
+  ork status [--project P] [--summary]
+                              projects, needs-you counts, runs in progress
+                              and active relays; a run row starts with its
+                              ork- id and shows when its state began; a row
+                              that says relay is slicer's, and its id is not
+                              a RUN; --summary shows running, needs you,
+                              blocked and next for one project
+  ork show RUN [NAME]         print why a run is paused, its reports, checks
+                              and findings; NAME prints one report or log
+  ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P]
+                              [--stage] [--wake]
+                              block until a run changes state and print it;
+                              with --until, until it enters one of question,
+                              awaiting-approval, paused, stopped, landed; a
+                              pending question always ends the wait; several
+                              RUN follow them together and print one line per
+                              run that is done; without RUN, follows every
+                              unfinished run of P (or of the only registered
+                              project); --stage also ends the wait when a role
+                              round ends; --wake prints the short status and,
+                              when the project settings say so, commits
+                              tracking files and pushes, and files open later
+                              findings when file_later is on, before the wait
+                              and again after it; exit 0 changed, 3 question
+                              pending, 4 nothing active, 5 timeout, 6 stage
+                              end only
+  ork projects list           list the registered projects
+  ork projects show NAME      print every setting of a project, one block per
+                              owner: ork's registry entry and global settings,
+                              slicer's config and role matrix, and adj; text
+                              leaves out vendor_env values, --json prints them
+                              masked
+  ork projects add [PATH] [--name N]
+                              register a project
+  ork projects add --scan DIR [--yes]
+                              list the projects below DIR; add the tracked
+                              ones after a yes, or at once with --yes
+  ork projects rm NAME        unregister a project
+  ork projects setup NAME STEP [--dry-run] [--json]
+                              run slicer-init, relay-roles-init, adj-init or
+                              adj-off; --dry-run prints the command only
+  ork projects pin NAME [--relay N] [--adj M]
+                              pin slicer at N (v12 or v13) through slicer.
+                              Or adj at M (adj-json v1); at least one flag.
+                              needs no daemon
+  ork projects unpin NAME [--adj]
+                              clear both pins, or only the adj pin with
+                              --adj; a project with adj off clears slicer
+  ork projects set NAME [--push on|off] [--ui-doc PATH] [--ui-pass-skills A,B]
+                              [--help-command CMD]
+                              [--report-artifact SLUG]
+                              [--file-later on|off] [--wake-commit on|off]
+                              [--bell on|off]
+                              [--auto-land on|off] [--notify CMD]
+                              [--spec-check-rows rNN,rNN]
+                              [--ui-pass-rows rNN,rNN]
+                              [--worktree-pattern P] [--branch-pattern P]
+                              [--check CMD] [--round-check CMD] [--no-verify]
+                              [--slicer-check CMD]
+                              [--build CMD] [--auto-rebuild on|off] [--dry-run]
+                              [--check-minutes N]
+                              [--cap N] [--budget-minutes N] [--budget-tokens N]
+                              [--env-line LINE]... [--ref-bundle PATH]...
+                              [--preset go|python]
+                              [--permission ROLE=read-only|ROLE=]...
+                              [--allow ROLE=PATTERN]... [--replace-allow]
+                              [--vendor-env VENDOR:KEY=VALUE]...
+                              [--unset-vendor-env VENDOR:KEY]...
+                              change a project's optional fields; an empty
+                              value or 0 clears one; --ui-pass-skills takes
+                              one comma-separated value; --spec-check-rows
+                              lists the matrix rows the spec check runs on, in
+                              order, as r16,r24 (a listed row leaves every
+                              run's reviewer and gate chains); --ui-pass-rows
+                              lists the UI pass rows in order, as r36,r14
+                              (a listed row also leaves those chains; empty
+                              restores the rule defaults); --env-line
+                              repeats to give the whole list, and one empty
+                              --env-line clears it; --ref-bundle repeats to
+                              give the reference files copied read-only into
+                              every run's refs dir at launch (absolute paths,
+                              distinct base names), and one empty --ref-bundle
+                              clears it; --preset sets the implementer's full
+                              allowlist for a language, with the check
+                              command's pattern; --allow adds a pattern to the
+                              role's list (the default list when it has none)
+                              and --replace-allow makes the call's patterns
+                              the whole list; a role or a vendor key changes
+                              alone; --unset-vendor-env removes a key and an
+                              empty --vendor-env value is kept; --check and
+                              --round-check are refused when the command
+                              cannot run in the project's folder (first word
+                              not found, a named file missing) unless
+                              --no-verify, which ork remembers
+                              for the project; --slicer-check runs after the
+                              installed slicer check in every check and is
+                              logged for the reviewer, never the gate;
+                              --bell sets the terminal bell
+                              for the project, and the TUI reads it at start;
+                              --auto-land is on unless set off: ork then
+                              approves and lands a run whose gate passes, with
+                              no open owner finding and green checks, and its
+                              human checks go to human-checks-todo.md;
+                              --auto-rebuild is off unless set on, and needs
+                              --build and a self-host project: the daemon then
+                              holds new role starts after a landing that leaves
+                              it behind main, lets running roles end, builds,
+                              and restarts itself; a failed build keeps the old
+                              daemon;
+                              while runs are unfinished only --cap, --bell,
+                              --notify, --file-later, --ref-bundle,
+                              --report-artifact, the budgets and the worktree
+                              and branch patterns may change;
+                              --dry-run runs every check and shows the change
+                              without saving
+  ork settings show           show global_cap and daemon_idle_minutes, stored
+                              and effective, dashboard_artifact and
+                              vendor_out_minutes
+  ork settings set [--global-cap N] [--daemon-idle-minutes N]
+                              [--dashboard-artifact SLUG]
+                              [--vendor-out-minutes VENDOR=N]...
+                              change them; SLUG is the artifact of the
+                              published all-projects page; VENDOR=N sets how
+                              many minutes an automatic out mark of that
+                              vendor lasts (default 60, codex 120); 0 or an
+                              empty SLUG clears one; allowed while runs are
+                              unfinished
+  ork vendor [list]           list the vendors the daemon remembers as out;
+                              marks happen on their own and end after the
+                              vendor's out minutes (60 by default, codex 120)
+                              or at a restart; marks set with
+                              ork vendor out stay across a restart
+  ork vendor out NAME [--reason TEXT] [--until TIME]
+                              mark claude, codex or grok out until back, or
+                              until TIME (HH:MM, YYYY-MM-DD HH:MM or a full
+                              date and zone); a restart keeps it
+                              also accepts claude-local, codex-local and
+                              grok-local, with independent marks
+  ork vendor back NAME        say the vendor is back; ends the mark early
+  ork roles print [ROLE]      print the embedded role prompts
+  ork roles matrix P          show the role matrix as slicer prints it, then
+                              which rows ork uses, skips or does not run
+  ork roles matrix apply P (--file PATH | --stdin) [--dry-run] [--json]
+                              apply a slicer matrix change set
+  ork roles matrix copy FROM (TO... | --all) [--dry-run] [--yes] [--json]
+                              copy FROM's role matrix to other projects; each
+                              keeps its own Spec check and UI pass rows; asks
+                              per project unless --yes
+  ork daemon run              serve the daemon in the foreground
+  ork daemon status           show daemon build, state and running roles
+  ork daemon stop [--force]   stop the daemon
+  ork daemon restart [--force] [--rebuild]
+                              stop and start the daemon
+  ork doctor [--upgrade]      check the slicer and adj versions, the vendor
+                              CLIs, and the slicer contract here and for
+                              each registered project with its pin; print the
+                              path of this ork binary; print the commands to
+                              upgrade a tool that is behind or missing
+                              (slicer, adj and ork with --upgrade), and run
+                              none of them
+  ork ai instructions         print the guide for an agent that drives ork
+                              (proposed, S233); needs no daemon
+  ork ai feedback             print the shared tool feedback entry (proposed,
+                              S722); needs no daemon
+  ork ai skill [--output PATH | --install] [--force]
+                              print the ork SKILL.md built from that guide;
+                              --output writes one file; --install writes
+                              .claude, .agents and .grok skills/ork/SKILL.md
+                              under the current directory; a file with other
+                              text is kept unless --force; needs no daemon
+  ork api outline PATH [--match TEXT]... [--json]
+                              print a Go, JavaScript, Python or Markdown
+                              outline; repeat --match to keep items that
+                              match any TEXT; at most 150 lines; needs no
+                              daemon
+  ork api sym NAME [PATH...] [--json]
+                              print one definition, or the places a name
+                              is defined; at most 150 lines; needs no
+                              daemon
+  ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]
+                              print each use of a Go identifier as
+                              path:line with the enclosing function,
+                              at most 150 lines; needs no daemon
+  ork api files ID [--json]
+                              print each Files path, its line count,
+                              and the symbol each cited range sits in;
+                              at most 150 lines; needs no daemon
+  ork api spec ID [--json]
+                              print that slice's sections and the
+                              status of every adj key they cite; no
+                              line cap; needs no daemon
+  ork api config KEY [--json]
+                              print one slicer config value of this
+                              project; read-only; needs no daemon
+  ork api changed [--json]    prints the branch's changed files and
+                              the functions and tests each diff hunk
+                              overlaps, by name and line range, at
+                              most 150 lines, and needs no daemon
+  ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
+                              run go test -json and print the Tests:
+                              N passed, M failed line, the skipped
+                              count, the failed names and the skipped
+                              names; at most 150 lines; needs no
+                              daemon; --ci-path runs it with only Go,
+                              git and system basics on PATH
+
+RUN is the ork- id that starts a run's row in ork status. The run- id of a
+relay row is slicer's, and the commands refuse it.
+Every command takes --json. Exit codes: 0 ok, 1 failure, 2 usage; ork wait
+also returns 3, 4, 5 and 6 (see above).
