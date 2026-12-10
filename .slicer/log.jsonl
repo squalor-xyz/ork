@@ -15501,3 +15501,6 @@
 {"when": "2026-12-10T12:34:06Z", "item": "S1694", "action": "add", "from": "", "to": "open", "note": "A run cannot close a slice as refuted: the empty-round check fails every no-code round"}
 {"when": "2026-12-10T12:34:06Z", "item": "S1694", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T12:34:06Z", "item": "S1694", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T12:34:46Z", "item": "S1684", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:49:57Z", "item": "S1684", "action": "note", "from": "", "to": "", "note": "Base overlay entries whose automatic package run took 60s or", "by": "Jon Robbins"}
+{"when": "2026-12-10T12:49:58Z", "item": "S1684", "action": "status", "from": "started", "to": "done", "note": "Base overlay entries whose automatic package run took 60s or more now end with \"The full package run took Ns; add -run NAME before the package to run one test.\"; faster runs and the go calls are unchanged.", "by": "Jon Robbins"}

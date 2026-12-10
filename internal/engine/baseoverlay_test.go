@@ -850,7 +850,15 @@ const overlayTestOnlyWant = "Every changed Go file is a test file, so a base ove
 
 func overlayPassHarness(t *testing.T, changed string, isNew bool, vet clitest.Reply, tests ...clitest.Reply) *harness {
 	t.Helper()
+	return overlayPassHarnessStep(t, 0, changed, isNew, vet, tests...)
+}
+
+// overlayPassHarnessStep is overlayPassHarness with a Deps.Now clock that moves
+// by step on each call (zero means one second).
+func overlayPassHarnessStep(t *testing.T, step time.Duration, changed string, isNew bool, vet clitest.Reply, tests ...clitest.Reply) *harness {
+	t.Helper()
 	return newHarness(t, func(o *harnessOpts) {
+		o.clockStep = step
 		o.routesFor = func(P, W string) []clitest.Route {
 			extra := []clitest.Route{
 				{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: []clitest.Reply{vet}},
@@ -891,6 +899,32 @@ func TestBaseOverlayMarksPackagePassWithFileReverted(t *testing.T) {
 	wantCalls = append(wantCalls, clitest.Call{Tool: "go", Args: []string{"-C", h.W, "list", "-e", "-json", "./..."}})
 	if got := baseOverlayReviewerGoCalls(h); !reflect.DeepEqual(got, wantCalls) {
 		t.Errorf("go calls = %v, want %v", got, wantCalls)
+	}
+}
+
+// TestBaseOverlayFlagsASlowPackageRun: an entry whose automatic package run took
+// a minute or more says so and points to -run NAME (S1684, Implement 1-3).
+func TestBaseOverlayFlagsASlowPackageRun(t *testing.T) {
+	const slow = " The full package run took 90s; add -run NAME before the package to run one test."
+	for _, tc := range []struct {
+		name string
+		step time.Duration
+		test clitest.Reply
+		tail func(command string) string
+	}{
+		{"slow pass", 90 * time.Second, clitest.Reply{}, func(c string) string { return "`" + c + "`. " + overlayPassWant + slow }},
+		{"fast pass", 10 * time.Second, clitest.Reply{}, func(c string) string { return "`" + c + "`. " + overlayPassWant }},
+		{"slow fail", 90 * time.Second, clitest.Reply{Exit: 1}, func(c string) string { return "`" + c + "`." + slow }},
+		{"fast fail", 10 * time.Second, clitest.Reply{Exit: 1}, func(c string) string { return "`" + c + "`" }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := overlayPassHarnessStep(t, tc.step, "internal/x/a.go\x00", false, clitest.Reply{}, tc.test)
+			req, _, entries := overlayVetResult(t, h)
+			want := "- `internal/x/a.go`: " + tc.tail(baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x"))
+			if !reflect.DeepEqual(entries, []string{want}) {
+				t.Errorf("entries = %q, want %q", entries, []string{want})
+			}
+		})
 	}
 }
 

@@ -76150,10 +76150,25 @@
       "id": "S1684",
       "title": "Base overlays could flag that the brief.go overlay for internal/engine takes about 2 minutes because it runs the whole package",
       "short_title": "Base overlays could flag that the brief.go overlay for internal/engine takes about 2 minutes because it runs the whole package",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "572327d0-84da-491d-a03d-542148010c12",
+          "kind": "",
+          "text": "**2026-12-10** — Base overlay entries whose automatic package run took 60s or more now end with \"The full package run took Ns; add -run NAME before the package to run one test.\"; faster runs and the go calls are unchanged.",
+          "created_at": "2026-12-10T12:49:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -76171,7 +76186,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
