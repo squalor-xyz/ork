@@ -174,88 +174,97 @@ func checkBodyWarnings(t *testing.T, body string) []string {
 	return SliceCheckCommandWarnings(string(raw), t.TempDir())
 }
 
-func TestSliceCheckCommandWarningsFlagsASecondCommandOutsideTheBackticks(t *testing.T) {
-	warn := func(first, name string) string {
+// The Check body warning cases of the former
+// TestSliceCheckCommandWarningsFlagsASecondCommandOutsideTheBackticks,
+// ...AllowsProseOutsideTheBackticks, TestCheckCommandsEntryWithoutBackticks,
+// TestCheckCommandsBlockEndsAtAcceptanceCriteria (S1007),
+// TestSliceCheckCommandWarningsNamesALaterSpan (S1642) and
+// TestSliceCheckCommandWarningsNamesAProseLine: each row is a Check body and
+// the warnings it must give. The group is the old test, the row its old case.
+func TestSliceCheckCommandWarningsForCheckBodies(t *testing.T) {
+	second := func(first, name string) string {
 		return fmt.Sprintf("Check entry %q: text outside the backticks names a second command %q; put each command in its own backticked entry", first, name)
 	}
-	for _, tc := range []struct {
-		name, body string
-		want       []string
-	}{
-		{"S598", "- `go test ./...` exits 0, go vet ./... prints nothing, and gofmt -l . prints nothing.", []string{warn("go test ./...", "go vet"), warn("go test ./...", "gofmt -l")}},
-		{"S606", "- `go vet ./...` reports nothing, and gofmt -l /home/x prints nothing.", []string{warn("go vet ./...", "gofmt -l")}},
-		{"S622", "- `go test ./...` passes; go vet ./... prints nothing; gofmt -l . prints nothing.", []string{warn("go test ./...", "go vet"), warn("go test ./...", "gofmt -l")}},
-		{"sentence end", "- `go test ./...` passes. go vet ./... prints nothing.", []string{warn("go test ./...", "go vet")}},
-		{"or", "- `go test ./...` passes or go vet ./... fails", []string{warn("go test ./...", "go vet")}},
-		{"git", "- `go test ./...` passes, git status --short prints nothing", []string{warn("go test ./...", "git status")}},
-		{"slicer", "- `go test ./...` passes, slicer check --root X exits 0", []string{warn("go test ./...", "slicer check")}},
-		{"adj", "- `go test ./...` passes; adj lint exits 0", []string{warn("go test ./...", "adj lint")}},
-		{"ork", "- `go test ./...` passes and ork show R exits 0", []string{warn("go test ./...", "ork show")}},
-		{"two backticked commands", "- `go test ./...`; go vet ./... prints nothing, `gofmt -l .`", []string{warn("go test ./...", "go vet"), `Check entry "go test ./...": a later span "gofmt -l ." does not run, since only a span that starts the row runs; put it in its own entry`}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			got := checkBodyWarnings(t, tc.body)
-			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
-				t.Fatalf("warnings %q, want %q", got, tc.want)
-			}
-		})
-	}
-}
-
-func TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks(t *testing.T) {
-	for _, tc := range []struct{ name, body string }{
-		{"prose", "- `go test ./...` exits 0 and lists each new test as PASS."},
-		{"gofmt", "- `gofmt -l .` prints nothing."},
-		{"chain inside", "- `go test ./... && go vet ./...`"},
-		{"no argument", "- `go test ./...` exits 0, then go."},
-		{"clause start without argument", "- `go test ./...` exits 0, and go"},
-		{"not at a clause start", "- `go test ./...` passes when run with go vet clean"},
-		{"dotted path ends no clause", "- `go test ./...` runs against ./... go vet is not run, nor against . go vet"},
-		{"capitalised", "- `go test ./...` exits 0 and Go vet is clean"},
-		{"human", "- HUMAN CHECK: `go test ./...` passes, go vet ./... prints nothing"},
-		{"after land", "- [AFTER LAND] `go test ./...`, go vet ./..."},
-		{"acceptance", "Acceptance criteria:\n- `go test ./...` passes, go vet ./... prints nothing\nCommands:\n- `go test ./...` exits 0"},
-		{"no backticks", "- go test ./... passes, go vet ./... prints nothing"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := checkBodyWarnings(t, tc.body); len(got) != 0 {
-				t.Fatalf("warnings %q, want none", got)
-			}
-		})
-	}
-}
-
-// TestCheckCommandsEntryWithoutBackticks: an entry under Commands: with no
-// backticked span is flagged instead of dropped (S1007).
-func TestCheckCommandsEntryWithoutBackticks(t *testing.T) {
 	unticked := func(entry string) string {
 		return fmt.Sprintf("Check entry %q under Commands: has no backticked command; ork runs only backticked commands, so put the command in backticks", entry)
 	}
-	for _, tc := range []struct {
-		name, body string
-		want       []string
+	later := func(first, span string) string {
+		return fmt.Sprintf("Check entry %q: a later span %q does not run, since only a span that starts the row runs; put it in its own entry", first, span)
+	}
+	prose := func(label, span string) string {
+		return fmt.Sprintf("Check line %q: span %q does not run, since it does not start the row; start the row with the command", label, span)
+	}
+	const goTest = "go test ./..."
+	for _, group := range []struct {
+		name  string
+		cases []checkBodyCase
 	}{
-		{"S1006", "Acceptance criteria:\n- the race is gone\nCommands:\n- go test -race ./internal/daemon\n- go vet ./...", []string{unticked("go test -race ./internal/daemon"), unticked("go vet ./...")}},
-		{"mixed", "Commands:\n- `go test ./...` exits 0.\n- gofmt -l . prints nothing", []string{unticked("gofmt -l . prints nothing")}},
-		{"human and after land", "Commands:\n- [HUMAN CHECK] open the page\n- [AFTER LAND] run ork status", nil},
-		{"acceptance prose", "Acceptance criteria:\n- the page shows the age\nCommands:\n- `go test ./...` exits 0.", nil},
-		{"no Commands line", "- go test ./... passes, go vet ./... prints nothing", nil},
+		{"FlagsASecondCommandOutsideTheBackticks", []checkBodyCase{
+			{"S598", "- `go test ./...` exits 0, go vet ./... prints nothing, and gofmt -l . prints nothing.", []string{second(goTest, "go vet"), second(goTest, "gofmt -l")}},
+			{"S606", "- `go vet ./...` reports nothing, and gofmt -l /home/x prints nothing.", []string{second("go vet ./...", "gofmt -l")}},
+			{"S622", "- `go test ./...` passes; go vet ./... prints nothing; gofmt -l . prints nothing.", []string{second(goTest, "go vet"), second(goTest, "gofmt -l")}},
+			{"sentence end", "- `go test ./...` passes. go vet ./... prints nothing.", []string{second(goTest, "go vet")}},
+			{"or", "- `go test ./...` passes or go vet ./... fails", []string{second(goTest, "go vet")}},
+			{"git", "- `go test ./...` passes, git status --short prints nothing", []string{second(goTest, "git status")}},
+			{"slicer", "- `go test ./...` passes, slicer check --root X exits 0", []string{second(goTest, "slicer check")}},
+			{"adj", "- `go test ./...` passes; adj lint exits 0", []string{second(goTest, "adj lint")}},
+			{"ork", "- `go test ./...` passes and ork show R exits 0", []string{second(goTest, "ork show")}},
+			{"two backticked commands", "- `go test ./...`; go vet ./... prints nothing, `gofmt -l .`", []string{second(goTest, "go vet"), later(goTest, "gofmt -l .")}},
+		}},
+		{"AllowsProseOutsideTheBackticks", []checkBodyCase{
+			{"prose", "- `go test ./...` exits 0 and lists each new test as PASS.", nil},
+			{"gofmt", "- `gofmt -l .` prints nothing.", nil},
+			{"chain inside", "- `go test ./... && go vet ./...`", nil},
+			{"no argument", "- `go test ./...` exits 0, then go.", nil},
+			{"clause start without argument", "- `go test ./...` exits 0, and go", nil},
+			{"not at a clause start", "- `go test ./...` passes when run with go vet clean", nil},
+			{"dotted path ends no clause", "- `go test ./...` runs against ./... go vet is not run, nor against . go vet", nil},
+			{"capitalised", "- `go test ./...` exits 0 and Go vet is clean", nil},
+			{"human", "- HUMAN CHECK: `go test ./...` passes, go vet ./... prints nothing", nil},
+			{"after land", "- [AFTER LAND] `go test ./...`, go vet ./...", nil},
+			{"acceptance", "Acceptance criteria:\n- `go test ./...` passes, go vet ./... prints nothing\nCommands:\n- `go test ./...` exits 0", nil},
+			{"no backticks", "- go test ./... passes, go vet ./... prints nothing", nil},
+		}},
+		{"CheckCommandsEntryWithoutBackticks", []checkBodyCase{
+			{"S1006", "Acceptance criteria:\n- the race is gone\nCommands:\n- go test -race ./internal/daemon\n- go vet ./...", []string{unticked("go test -race ./internal/daemon"), unticked("go vet ./...")}},
+			{"mixed", "Commands:\n- `go test ./...` exits 0.\n- gofmt -l . prints nothing", []string{unticked("gofmt -l . prints nothing")}},
+			{"human and after land", "Commands:\n- [HUMAN CHECK] open the page\n- [AFTER LAND] run ork status", nil},
+			{"acceptance prose", "Acceptance criteria:\n- the page shows the age\nCommands:\n- `go test ./...` exits 0.", nil},
+			{"no Commands line", "- go test ./... passes, go vet ./... prints nothing", nil},
+		}},
+		{"CheckCommandsBlockEndsAtAcceptanceCriteria", []checkBodyCase{
+			{"block", "Commands:\n- `go test ./...` exits 0.\nAcceptance criteria:\n- the page shows the age", nil},
+		}},
+		{"NamesALaterSpan", []checkBodyCase{
+			{"later span", "- `go test ./...` and `go vet ./...` exit 0.", []string{later(goTest, "go vet ./...")}},
+			{"each later span", "- `go test ./...`, `go vet ./...` and `gofmt -l .` exit 0.", []string{later(goTest, "go vet ./..."), later(goTest, "gofmt -l .")}},
+			{"command inside prose", "- Run `go vet ./...` once.", []string{prose("Run", "go vet ./...")}},
+			{"command after prose words", "- go vet ./... is clean when `go test ./...` exits 0", []string{prose("go vet", goTest)}},
+			{"prose span", "- Mutation: `TestFoo` fails on the base.", nil},
+			{"output span", "- `go test ./...` prints `ok`.", nil},
+		}},
+		{"NamesAProseLine", []checkBodyCase{
+			{"acceptance", "- Acceptance: the `Runner` field is set and `go test ./...` passes", []string{prose("Acceptance:", goTest)}},
+			{"ui pass", "- UI pass: render `overview` at 80x24", nil},
+			{"one word", "* Note `overview`", nil},
+			{"later command", "- Run `go test ./...` and `overview`", []string{prose("Run", goTest)}},
+			{"no prose", "- `internal/cli`", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command`}},
+		}},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			got := checkBodyWarnings(t, tc.body)
-			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
-				t.Fatalf("warnings %q, want %q", got, tc.want)
-			}
-		})
+		for _, tc := range group.cases {
+			t.Run(group.name+"/"+tc.name, func(t *testing.T) {
+				got := checkBodyWarnings(t, tc.body)
+				if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
+					t.Fatalf("warnings %q, want %q", got, tc.want)
+				}
+			})
+		}
 	}
 }
 
-// TestCheckCommandsBlockEndsAtAcceptanceCriteria: an "Acceptance criteria:"
-// line after a Commands: block ends it, so its prose gets no warning (S1007).
-func TestCheckCommandsBlockEndsAtAcceptanceCriteria(t *testing.T) {
-	if got := checkBodyWarnings(t, "Commands:\n- `go test ./...` exits 0.\nAcceptance criteria:\n- the page shows the age"); len(got) != 0 {
-		t.Fatalf("warnings %q, want none", got)
-	}
+type checkBodyCase struct {
+	name, body string
+	want       []string
 }
 
 // TestCheckBodyCommandWarningsFlagsEntryWithoutBackticks: draft text gets the
@@ -265,53 +274,6 @@ func TestCheckBodyCommandWarningsFlagsEntryWithoutBackticks(t *testing.T) {
 	want := `Check entry "go vet ./..." under Commands: has no backticked command; ork runs only backticked commands, so put the command in backticks`
 	if strings.Join(got, "\n") != want {
 		t.Fatalf("warnings %q, want %q", got, want)
-	}
-}
-
-// S1642: a span that does not start a Check entry never runs. The spec check
-// warns on one that looks like a command, and on a later span of an entry that
-// has a leading command.
-func TestSliceCheckCommandWarningsNamesALaterSpan(t *testing.T) {
-	for _, tc := range []struct {
-		name, body string
-		want       []string
-	}{
-		{"later span", "- `go test ./...` and `go vet ./...` exit 0.", []string{`Check entry "go test ./...": a later span "go vet ./..." does not run, since only a span that starts the row runs; put it in its own entry`}},
-		{"each later span", "- `go test ./...`, `go vet ./...` and `gofmt -l .` exit 0.", []string{
-			`Check entry "go test ./...": a later span "go vet ./..." does not run, since only a span that starts the row runs; put it in its own entry`,
-			`Check entry "go test ./...": a later span "gofmt -l ." does not run, since only a span that starts the row runs; put it in its own entry`,
-		}},
-		{"command inside prose", "- Run `go vet ./...` once.", []string{`Check line "Run": span "go vet ./..." does not run, since it does not start the row; start the row with the command`}},
-		{"command after prose words", "- go vet ./... is clean when `go test ./...` exits 0", []string{`Check line "go vet": span "go test ./..." does not run, since it does not start the row; start the row with the command`}},
-		{"prose span", "- Mutation: `TestFoo` fails on the base.", nil},
-		{"output span", "- `go test ./...` prints `ok`.", nil},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			got := checkBodyWarnings(t, tc.body)
-			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
-				t.Fatalf("warnings %q, want %q", got, tc.want)
-			}
-		})
-	}
-}
-
-func TestSliceCheckCommandWarningsNamesAProseLine(t *testing.T) {
-	for _, tc := range []struct {
-		name, body string
-		want       []string
-	}{
-		{"acceptance", "- Acceptance: the `Runner` field is set and `go test ./...` passes", []string{`Check line "Acceptance:": span "go test ./..." does not run, since it does not start the row; start the row with the command`}},
-		{"ui pass", "- UI pass: render `overview` at 80x24", nil},
-		{"one word", "* Note `overview`", nil},
-		{"later command", "- Run `go test ./...` and `overview`", []string{`Check line "Run": span "go test ./..." does not run, since it does not start the row; start the row with the command`}},
-		{"no prose", "- `internal/cli`", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command`}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			got := checkBodyWarnings(t, tc.body)
-			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
-				t.Fatalf("warnings %q, want %q", got, tc.want)
-			}
-		})
 	}
 }
 
@@ -349,79 +311,21 @@ func TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun(t *test
 	}
 }
 
-func TestReadOnlyBriefsNameTheDeniedForms(t *testing.T) {
-	const want = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule
-	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
-		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
-			t.Run(vendor+"/"+role, func(t *testing.T) {
-				in := baseBrief()
-				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
-				got, err := BuildBrief(in)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if strings.Count(got, want) != 1 {
-					t.Error("brief must have exactly one shared denied-forms line")
-				}
-			})
-		}
-	}
-}
-
-func TestReadOnlyBriefsNameTheGrepTool(t *testing.T) {
-	const want = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
-	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
-		wantCount := 0
-		if vendor == "claude" || vendor == "claude-local" {
-			wantCount = 1
-		}
-		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
-			t.Run(vendor+"/"+role, func(t *testing.T) {
-				in := baseBrief()
-				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
-				got, err := BuildBrief(in)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if n := strings.Count(got, want); n != wantCount {
-					t.Errorf("brief has the Grep tool line %d times, want %d", n, wantCount)
-				}
-			})
-		}
-	}
-}
-
-// S692: a Grep over the whole worktree also searches .slicer/ and decisions/.
-func TestReadOnlyBriefsNameTheGrepScope(t *testing.T) {
+// Former TestReadOnlyBriefsNameTheDeniedForms, ...TheGrepTool, ...TheGrepScope,
+// ...TheRunAnchorRule and ...TheRunPipeRule (S692, S745, S1071). The denied-forms
+// line holds the -run anchor phrases ("Do not end a `go test -run` pattern with
+// `$`", "`-run NAME`", "no anchor") the anchor-rule test asserted, so the
+// phrase checks of that test are that count; its end-anchored-example check stays.
+func TestReadOnlyBriefsNameTheirShellRules(t *testing.T) {
+	const deniedForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule
 	const grepTool = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
-	const want = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching."
-	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
-		wantCount := 0
-		if vendor == "claude" || vendor == "claude-local" {
-			wantCount = 1
-		}
-		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
-			t.Run(vendor+"/"+role, func(t *testing.T) {
-				in := baseBrief()
-				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
-				got, err := BuildBrief(in)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if n := strings.Count(got, want); n != wantCount {
-					t.Errorf("brief has the Grep scope line %d times, want %d", n, wantCount)
-				}
-				if wantCount == 1 && !strings.Contains(got, "- [ ] "+grepTool+"\n- [ ] "+want+"\n") {
-					t.Error("the Grep scope item does not directly follow the Grep tool item")
-				}
-			})
-		}
-	}
-}
-
-func TestReadOnlyBriefsNameTheRunAnchorRule(t *testing.T) {
+	const grepScope = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching."
 	anchoredExample := regexp.MustCompile("`[^`\n]*-run[ \\t]+[^`\n]*\\$`")
 	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		wantCount := 0
+		if vendor == "claude" || vendor == "claude-local" {
+			wantCount = 1
+		}
 		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
 			t.Run(vendor+"/"+role, func(t *testing.T) {
 				in := baseBrief()
@@ -430,13 +334,23 @@ func TestReadOnlyBriefsNameTheRunAnchorRule(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				for _, want := range []string{"Do not end a `go test -run` pattern with `$`", "`-run NAME`", "no anchor"} {
-					if !strings.Contains(got, want) {
-						t.Errorf("brief lacks %q", want)
-					}
+				if strings.Count(got, deniedForms) != 1 {
+					t.Error("brief must have exactly one shared denied-forms line")
+				}
+				if n := strings.Count(got, grepTool); n != wantCount {
+					t.Errorf("brief has the Grep tool line %d times, want %d", n, wantCount)
+				}
+				if n := strings.Count(got, grepScope); n != wantCount {
+					t.Errorf("brief has the Grep scope line %d times, want %d", n, wantCount)
+				}
+				if wantCount == 1 && !strings.Contains(got, "- [ ] "+grepTool+"\n- [ ] "+grepScope+"\n") {
+					t.Error("the Grep scope item does not directly follow the Grep tool item")
 				}
 				if example := anchoredExample.FindString(got); example != "" {
 					t.Errorf("brief gives an end-anchored -run example: %s", example)
+				}
+				if n := strings.Count(got, runPipeRule); n != 1 {
+					t.Errorf("brief has the -run pipe rule %d times, want 1", n)
 				}
 			})
 		}
@@ -525,27 +439,6 @@ func TestBriefsScopeTheRunPipeRuleToUnquotedPipes(t *testing.T) {
 				}
 				if strings.Contains(got, "with `|`: that command is denied") {
 					t.Error("brief still says any joined -run pattern is denied")
-				}
-			})
-		}
-	}
-}
-
-// S745: a -run pattern joined with an unquoted pipe is denied as multiple
-// operations (S1071 scopes the rule to an unquoted pipe).
-func TestReadOnlyBriefsNameTheRunPipeRule(t *testing.T) {
-	const want = runPipeRule
-	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
-		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
-			t.Run(vendor+"/"+role, func(t *testing.T) {
-				in := baseBrief()
-				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
-				got, err := BuildBrief(in)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if n := strings.Count(got, want); n != 1 {
-					t.Errorf("brief has the -run pipe rule %d times, want 1", n)
 				}
 			})
 		}
@@ -681,105 +574,56 @@ func baseBrief() BriefInput {
 	}
 }
 
-func TestResumedBriefUnchangedLine(t *testing.T) {
-	for _, n := range []int{0, 2} {
-		t.Run(fmt.Sprint(n), func(t *testing.T) {
+// Former TestResumedBriefUnchangedLine, ...DoneUnchangedLine,
+// ...DoneUnchangedAfterFixRoundLine, ...UnchangedNotDoneOmitsDoneLine and
+// ...ChangedTreeOmitsNoChangeLines: each row sets the tree fingerprint round,
+// the done mark and the fix-round mark, and lists the Resumed session sentences
+// that must and must not appear.
+func TestResumedBriefSentences(t *testing.T) {
+	const (
+		unchanged = "The tree is unchanged since round 2, when you last reported."
+		done      = "The slice is marked done."
+		noFix     = "No fix round has run since then."
+		fix       = "A fix round ran after that report and left the tree unchanged."
+		gitRerun  = "run git status and git diff"
+		reread    = "read again every file you cite"
+	)
+	for _, tc := range []struct {
+		name                string
+		unchangedSince      int
+		sliceDone, fixRound bool
+		want, notWant       []string
+	}{
+		{"TestResumedBriefUnchangedLine/0", 0, false, false, []string{gitRerun, reread}, []string{"The tree is unchanged since round"}},
+		{"TestResumedBriefUnchangedLine/2", 2, false, false, []string{unchanged, reread}, []string{gitRerun}},
+		{"TestResumedBriefDoneUnchangedLine", 2, true, false, []string{unchanged, done, noFix, reread}, []string{fix}},
+		{"TestResumedBriefDoneUnchangedAfterFixRoundLine", 2, true, true, []string{unchanged, done, fix}, []string{noFix}},
+		{"TestResumedBriefUnchangedNotDoneOmitsDoneLine", 2, false, false, []string{unchanged, noFix}, []string{done}},
+		{"TestResumedBriefChangedTreeOmitsNoChangeLines", 0, true, false, []string{gitRerun}, []string{"marked done", noFix, fix}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			in := baseBrief()
 			in.Resumed = true
-			in.TreeUnchangedSince = n
+			in.TreeUnchangedSince, in.SliceDone, in.FixRoundSince = tc.unchangedSince, tc.sliceDone, tc.fixRound
 			got, err := BuildBrief(in)
 			if err != nil {
 				t.Fatal(err)
 			}
-			section, _ := section(got, "## Resumed session")
-			if n == 0 && strings.Contains(section, "The tree is unchanged since round") {
-				t.Error("unchanged line printed without fingerprint")
+			s, _ := section(got, "## Resumed session")
+			for _, want := range tc.want {
+				if !strings.Contains(s, want) {
+					t.Errorf("section lacks %q:\n%s", want, s)
+				}
 			}
-			if n == 2 && !strings.Contains(section, "The tree is unchanged since round 2, when you last reported.") {
-				t.Error("unchanged line presence wrong")
+			for _, bad := range tc.notWant {
+				if strings.Contains(s, bad) {
+					t.Errorf("section contains %q:\n%s", bad, s)
+				}
 			}
-			if strings.Contains(section, "run git status and git diff") != (n == 0) {
-				t.Error("git re-run instruction presence wrong")
-			}
-			if n == 2 && strings.Contains(got, "run git status and git diff") {
+			if tc.unchangedSince != 0 && strings.Contains(got, gitRerun) {
 				t.Error("git re-run instruction remains elsewhere in brief")
 			}
-			if !strings.Contains(section, "read again every file you cite") {
-				t.Error("cited-file read instruction missing")
-			}
 		})
-	}
-}
-
-func resumedSection(t *testing.T, mutate func(*BriefInput)) string {
-	t.Helper()
-	in := baseBrief()
-	in.Resumed = true
-	mutate(&in)
-	got, err := BuildBrief(in)
-	if err != nil {
-		t.Fatal(err)
-	}
-	s, _ := section(got, "## Resumed session")
-	return s
-}
-
-const (
-	unchangedSentence  = "The tree is unchanged since round 2, when you last reported."
-	doneSentence       = "The slice is marked done."
-	noFixRoundSentence = "No fix round has run since then."
-	fixRoundSentence   = "A fix round ran after that report and left the tree unchanged."
-)
-
-func TestResumedBriefDoneUnchangedLine(t *testing.T) {
-	s := resumedSection(t, func(in *BriefInput) { in.TreeUnchangedSince = 2; in.SliceDone = true })
-	for _, want := range []string{unchangedSentence, doneSentence, noFixRoundSentence, "read again every file you cite"} {
-		if !strings.Contains(s, want) {
-			t.Errorf("section lacks %q:\n%s", want, s)
-		}
-	}
-	if strings.Contains(s, fixRoundSentence) {
-		t.Errorf("section says a fix round ran:\n%s", s)
-	}
-}
-
-func TestResumedBriefDoneUnchangedAfterFixRoundLine(t *testing.T) {
-	s := resumedSection(t, func(in *BriefInput) {
-		in.TreeUnchangedSince = 2
-		in.SliceDone = true
-		in.FixRoundSince = true
-	})
-	for _, want := range []string{unchangedSentence, doneSentence, fixRoundSentence} {
-		if !strings.Contains(s, want) {
-			t.Errorf("section lacks %q:\n%s", want, s)
-		}
-	}
-	if strings.Contains(s, noFixRoundSentence) {
-		t.Errorf("section says no fix round ran:\n%s", s)
-	}
-}
-
-func TestResumedBriefUnchangedNotDoneOmitsDoneLine(t *testing.T) {
-	s := resumedSection(t, func(in *BriefInput) { in.TreeUnchangedSince = 2 })
-	for _, want := range []string{unchangedSentence, noFixRoundSentence} {
-		if !strings.Contains(s, want) {
-			t.Errorf("section lacks %q:\n%s", want, s)
-		}
-	}
-	if strings.Contains(s, doneSentence) {
-		t.Errorf("section says the slice is done:\n%s", s)
-	}
-}
-
-func TestResumedBriefChangedTreeOmitsNoChangeLines(t *testing.T) {
-	s := resumedSection(t, func(in *BriefInput) { in.SliceDone = true })
-	for _, bad := range []string{"marked done", noFixRoundSentence, fixRoundSentence} {
-		if strings.Contains(s, bad) {
-			t.Errorf("changed-tree section contains %q:\n%s", bad, s)
-		}
-	}
-	if !strings.Contains(s, "run git status and git diff") {
-		t.Errorf("git re-run instruction missing:\n%s", s)
 	}
 }
 
@@ -796,22 +640,65 @@ func localImplementerBrief(t *testing.T) string {
 	return got
 }
 
-func TestLocalImplementerStartsWithToolsAndNote(t *testing.T) {
+// Former TestLocalImplementerStartsWithToolsAndNote, ...TrustsCheckedAnchors,
+// ...OneTestAtATime, ...AnchorLog and ...WorkspaceLimitNamesNote: one brief, one
+// subtest for each former test.
+func TestLocalImplementerBriefSections(t *testing.T) {
 	got := localImplementerBrief(t)
-	_, rest, _ := strings.Cut(got, "\n")
-	t.Run("tool-rules-first", func(t *testing.T) {
+	t.Run("TestLocalImplementerStartsWithToolsAndNote", func(t *testing.T) {
+		_, rest, _ := strings.Cut(got, "\n")
 		if !strings.HasPrefix(rest, "\n## Tool rules\n\nAllowed forms, verbatim: Read; Edit; Write; Bash(go test*);") {
-			t.Fatal("tool rules are not first after the role line")
+			t.Error("tool rules are not first after the role line")
+		}
+		prefix := got[:max(0, strings.Index(got, "Read the project's"))]
+		for _, phrase := range []string{"one plain command per call", "no pipes", "An env prefix is allowed only where an allowed form starts with one.", "Write your progress note now", "/state/runs/r1/tmp/progress-implementer.md"} {
+			if !strings.Contains(prefix, phrase) {
+				t.Errorf("missing early instruction: %s", phrase)
+			}
 		}
 	})
-	for _, phrase := range []string{"one plain command per call", "no pipes", "An env prefix is allowed only where an allowed form starts with one.", "Write your progress note now", "/state/runs/r1/tmp/progress-implementer.md"} {
-		t.Run(phrase, func(t *testing.T) {
-			prefix := got[:max(0, strings.Index(got, "Read the project's"))]
-			if !strings.Contains(prefix, phrase) {
-				t.Fatalf("missing early instruction: %s", phrase)
+	_, work, _ := strings.Cut(got, "## Work\n")
+	work, _, _ = strings.Cut(work, "## Later rounds")
+	t.Run("TestLocalImplementerTrustsCheckedAnchors", func(t *testing.T) {
+		for _, phrase := range []string{"anchors were checked by the spec check", "trust the symbol names"} {
+			if !strings.Contains(work, phrase) {
+				t.Errorf("local Work missing: %s", phrase)
 			}
-		})
-	}
+		}
+		for _, phrase := range []string{"Re-anchor", "slicer edit", "the files the slice names"} {
+			if strings.Contains(work, phrase) {
+				t.Errorf("local Work still requests %s", phrase)
+			}
+		}
+	})
+	t.Run("TestLocalImplementerOneTestAtATime", func(t *testing.T) {
+		steps := []string{"write one listed test", "see it fail", "write the code", "see it pass", "update the note", "next test", "After the last test", "mutation-check every new assertion", "full test suite"}
+		previous := -1
+		for _, phrase := range steps {
+			pos := strings.Index(work, phrase)
+			if pos < 0 || pos <= previous {
+				t.Errorf("missing or out-of-order local step: %s", phrase)
+			}
+			previous = pos
+		}
+	})
+	t.Run("TestLocalImplementerAnchorLog", func(t *testing.T) {
+		for _, phrase := range []string{"Append an anchor log every few reads", "file:line symbol: purpose"} {
+			if !strings.Contains(got, phrase) {
+				t.Errorf("missing note instruction: %s", phrase)
+			}
+		}
+	})
+	t.Run("TestLocalImplementerWorkspaceLimitNamesNote", func(t *testing.T) {
+		_, limit, ok := strings.Cut(got, "## Workspace limit\n")
+		if !ok {
+			t.Fatal("no workspace limit section")
+		}
+		limit, _, _ = strings.Cut(limit, "\n## ")
+		if !strings.Contains(limit, "/state/runs/r1/tmp/progress-implementer.md") {
+			t.Error("workspace limit does not name the progress note as a write exception")
+		}
+	})
 }
 
 func TestCloudImplementerByteBaseline(t *testing.T) {
@@ -863,68 +750,6 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))
 			}
 		})
-	}
-}
-
-func TestLocalImplementerTrustsCheckedAnchors(t *testing.T) {
-	got := localImplementerBrief(t)
-	_, work, _ := strings.Cut(got, "## Work\n")
-	work, _, _ = strings.Cut(work, "## Later rounds")
-	for _, phrase := range []string{"anchors were checked by the spec check", "trust the symbol names"} {
-		t.Run(phrase, func(t *testing.T) {
-			if !strings.Contains(work, phrase) {
-				t.Fatalf("local Work missing: %s", phrase)
-			}
-		})
-	}
-	for _, phrase := range []string{"Re-anchor", "slicer edit", "the files the slice names"} {
-		t.Run("omit/"+phrase, func(t *testing.T) {
-			if strings.Contains(work, phrase) {
-				t.Fatalf("local Work still requests %s", phrase)
-			}
-		})
-	}
-}
-
-func TestLocalImplementerOneTestAtATime(t *testing.T) {
-	got := localImplementerBrief(t)
-	_, got, _ = strings.Cut(got, "## Work\n")
-	got, _, _ = strings.Cut(got, "## Later rounds")
-	steps := []string{"write one listed test", "see it fail", "write the code", "see it pass", "update the note", "next test", "After the last test", "mutation-check every new assertion", "full test suite"}
-	for i, phrase := range steps {
-		t.Run(phrase, func(t *testing.T) {
-			pos := strings.Index(got, phrase)
-			previous := -1
-			if i > 0 {
-				previous = strings.Index(got, steps[i-1])
-			}
-			if pos < 0 || pos <= previous || (i > 0 && previous < 0) {
-				t.Fatalf("missing or out-of-order local step: %s", phrase)
-			}
-		})
-	}
-}
-
-func TestLocalImplementerAnchorLog(t *testing.T) {
-	got := localImplementerBrief(t)
-	for _, phrase := range []string{"Append an anchor log every few reads", "file:line symbol: purpose"} {
-		t.Run(phrase, func(t *testing.T) {
-			if !strings.Contains(got, phrase) {
-				t.Fatalf("missing note instruction: %s", phrase)
-			}
-		})
-	}
-}
-
-func TestLocalImplementerWorkspaceLimitNamesNote(t *testing.T) {
-	got := localImplementerBrief(t)
-	_, limit, ok := strings.Cut(got, "## Workspace limit\n")
-	if !ok {
-		t.Fatal("no workspace limit section")
-	}
-	limit, _, _ = strings.Cut(limit, "\n## ")
-	if !strings.Contains(limit, "/state/runs/r1/tmp/progress-implementer.md") {
-		t.Fatal("workspace limit does not name the progress note as a write exception")
 	}
 }
 
@@ -996,10 +821,27 @@ func TestReadOnlyProgressBriefException(t *testing.T) {
 	}
 }
 
-// A Claude reviewer with a process temp dir is told it may write there (S510);
-// the runner grants the write under the same condition.
-func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
-	const grant = "You may create and change files under your temp directory with Edit or Write"
+// A Claude reviewer, gate or architect with a process temp dir is told it may
+// write and copy there (S510, S668, S714, S966, S1456); the runner grants the
+// write under the same condition. One table holds the rows of the former
+// TestReviewerBriefSaysItMayWriteItsTempDir,
+// TestArchitectBriefSaysItMayWriteItsTempDir,
+// TestArchitectBriefSaysItMayCopyIntoItsTempDir,
+// TestReviewerBriefSaysItMayCopyIntoItsTempDir and
+// TestReviewerBriefNamesTheExactCopyForm; every sentence must be present or
+// absent together for each row.
+func TestBriefTempDirGrantSentences(t *testing.T) {
+	const (
+		localNote    = "this note and the files in its temp directory are the only files it may change"
+		copyPrefix   = "You may copy a file from the worktree into your temp directory"
+		copySentence = "You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe."
+		formSentence = "The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`."
+	)
+	sentences := []string{
+		"You may create and change files under your temp directory with Edit or Write",
+		"That is the only place you may write; the tree stays unchanged.",
+		copyPrefix, copySentence, formSentence,
+	}
 	for _, tc := range []struct {
 		name, vendor, role, tmp string
 		want                    bool
@@ -1015,112 +857,14 @@ func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
 		{"local gate", "claude-local", RoleGate, "/state/t/r1/gate-1", true},
 		{"codex gate", "codex", RoleGate, "/state/t/r1/gate-1", false},
 		{"gate without a process temp dir", "claude", RoleGate, "", false},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			in := baseBrief()
-			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
-			in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
-			got, err := BuildBrief(in)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if strings.Contains(got, grant) != tc.want {
-				t.Fatalf("grant sentence present = %v, want %v", !tc.want, tc.want)
-			}
-			if tc.vendor == "claude-local" && tc.want != strings.Contains(got, "this note and the files in its temp directory are the only files it may change") {
-				t.Fatalf("local progress note wording does not match the grant (%v)", tc.want)
-			}
-		})
-	}
-}
-
-func TestArchitectBriefSaysItMayWriteItsTempDir(t *testing.T) {
-	for _, tc := range []struct {
-		name, vendor, role, tmp string
-		want                    bool
-	}{
 		{"cloud architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
 		{"local architect", "claude-local", RoleArchitect, "/state/t/r1/architect-1", true},
-		{"without TMPDir", "claude", RoleArchitect, "", false},
-		{"local without TMPDir", "claude-local", RoleArchitect, "", false},
+		{"architect without TMPDir", "claude", RoleArchitect, "", false},
+		{"local architect without TMPDir", "claude-local", RoleArchitect, "", false},
 		{"codex architect", "codex", RoleArchitect, "/state/t/r1/architect-1", false},
 		{"grok architect", "grok", RoleArchitect, "/state/t/r1/architect-1", false},
 		{"codex-local architect", "codex-local", RoleArchitect, "/state/t/r1/architect-1", false},
 		{"grok-local architect", "grok-local", RoleArchitect, "/state/t/r1/architect-1", false},
-		{"gate", "claude", RoleGate, "/state/t/r1/architect-1", true},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			in := baseBrief()
-			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
-			in.ProgressFile = "/state/runs/r1/tmp/progress-architect.md"
-			got, err := BuildBrief(in)
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, sentence := range []string{
-				"You may create and change files under your temp directory with Edit or Write",
-				"That is the only place you may write; the tree stays unchanged.",
-				"this note and the files in its temp directory are the only files it may change",
-			} {
-				want := tc.want
-				if strings.HasPrefix(sentence, "this note") {
-					want = want && tc.vendor == "claude-local"
-				}
-				if present := strings.Contains(got, sentence); present != want {
-					t.Errorf("sentence %q present = %v, want %v", sentence, present, want)
-				}
-			}
-		})
-	}
-}
-
-// The architect holds the pinned copy grant too (S1456, adj 1025), so its
-// brief carries the same copy sentences as the reviewer and gate brief.
-func TestArchitectBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
-	for _, vendor := range []string{"claude", "claude-local"} {
-		t.Run(vendor, func(t *testing.T) {
-			in := baseBrief()
-			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = vendor, RoleArchitect, true, "/state/t/r1/architect-1"
-			got, err := BuildBrief(in)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if !strings.Contains(got, "You may create and change files under your temp directory with Edit or Write") {
-				t.Error("architect write sentence is missing")
-			}
-			for _, sentence := range []string{
-				"You may copy a file from the worktree into your temp directory",
-				"The destination must be exactly the temp directory path printed under \"Your temp directory\"",
-			} {
-				if !strings.Contains(got, sentence) {
-					t.Errorf("architect copy sentence %q is missing", sentence)
-				}
-			}
-		})
-	}
-}
-
-// The reviewer, gate and architect copy sentence (S668, adj 726; S966, adj
-// 982; S1456, adj 1025) names the form the grant allows.
-func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
-	const copySentence = "You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe."
-	for _, tc := range []struct {
-		name, vendor, role, tmp string
-		want                    bool
-	}{
-		{"cloud reviewer", "claude", RoleReviewer, "/state/t/r1/reviewer-1", true},
-		{"local reviewer", "claude-local", RoleReviewer, "/state/t/r1/reviewer-1", true},
-		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
-		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
-		{"grok reviewer", "grok", RoleReviewer, "/state/t/r1/reviewer-1", false},
-		{"codex-local reviewer", "codex-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
-		{"grok-local reviewer", "grok-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
-		{"gate", "claude", RoleGate, "/state/t/r1/gate-1", true},
-		{"local gate", "claude-local", RoleGate, "/state/t/r1/gate-1", true},
-		{"codex gate", "codex", RoleGate, "/state/t/r1/gate-1", false},
-		{"gate without a process temp dir", "claude", RoleGate, "", false},
-		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
-		{"codex architect", "codex", RoleArchitect, "/state/t/r1/architect-1", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := baseBrief()
@@ -1130,50 +874,16 @@ func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if strings.Contains(got, copySentence) != tc.want {
-				t.Fatalf("copy sentence present = %v, want %v", !tc.want, tc.want)
+			for _, sentence := range sentences {
+				if present := strings.Contains(got, sentence); present != tc.want {
+					t.Errorf("sentence %q present = %v, want %v", sentence, present, tc.want)
+				}
 			}
-			if tc.want && !strings.Contains(got, "That is the only place you may write; the tree stays unchanged.") {
-				t.Fatal("the only-place sentence is gone")
-			}
-		})
-	}
-}
-
-// The brief names the exact destination form the grant admits (S714, adj 766):
-// the temp directory path itself, with several sources allowed before it.
-func TestReviewerBriefNamesTheExactCopyForm(t *testing.T) {
-	const formSentence = "The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`."
-	for _, tc := range []struct {
-		name, vendor, role, tmp string
-		want                    bool
-	}{
-		{"cloud reviewer", "claude", RoleReviewer, "/state/t/r1/reviewer-1", true},
-		{"local reviewer", "claude-local", RoleReviewer, "/state/t/r1/reviewer-1", true},
-		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
-		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
-		{"grok reviewer", "grok", RoleReviewer, "/state/t/r1/reviewer-1", false},
-		{"codex-local reviewer", "codex-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
-		{"grok-local reviewer", "grok-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
-		{"gate", "claude", RoleGate, "/state/t/r1/gate-1", true},
-		{"local gate", "claude-local", RoleGate, "/state/t/r1/gate-1", true},
-		{"codex gate", "codex", RoleGate, "/state/t/r1/gate-1", false},
-		{"gate without a process temp dir", "claude", RoleGate, "", false},
-		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			in := baseBrief()
-			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
-			in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
-			got, err := BuildBrief(in)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if strings.Contains(got, formSentence) != tc.want {
-				t.Fatalf("copy form sentence present = %v, want %v", !tc.want, tc.want)
+			if present, want := strings.Contains(got, localNote), tc.want && tc.vendor == "claude-local"; present != want {
+				t.Errorf("local progress note wording present = %v, want %v", present, want)
 			}
 			if tc.want && !strings.Contains(got, "with `cp WORKTREE/PATH TMPDIR`, then change the copy there") {
-				t.Fatal("the existing copy sentence is gone")
+				t.Error("the existing copy sentence is gone")
 			}
 		})
 	}
@@ -1708,69 +1418,81 @@ func TestQuoteRunPipePattern(t *testing.T) {
 	})
 }
 
-func TestGateBriefQuotesARunPatternWithAPipe(t *testing.T) {
-	in := baseBrief()
-	in.Role = RoleGate
-	in.Allow = DefaultImplementerAllowlist("")
-	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `go test ./internal/cli -run A|B`"}}}})
-	in.SliceJSON = string(raw)
-	got, err := BuildBrief(in)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, runnable, found := strings.Cut(got, "## Implementer-runnable Check commands\n\n")
-	runnable, _, _ = strings.Cut(runnable, "\n## ")
-	if !found || !strings.Contains(runnable, "- go test ./internal/cli -run 'A|B'\n") {
-		t.Errorf("runnable list lacks the quoted command: %q", runnable)
-	}
-	if strings.Contains(got, "\n- go test ./internal/cli -run A|B\n") {
-		t.Error("the unquoted command is listed")
-	}
-	if !strings.Contains(got, "-run A|B") {
-		t.Error("the Slice JSON lost the stored text")
-	}
-}
-
-func TestReviewerBriefMovesARendersDirToTheTempDir(t *testing.T) {
-	testBriefRendersDir(t, RoleReviewer)
-}
-
-func TestGateBriefMovesARendersDirToTheTempDir(t *testing.T) {
-	testBriefRendersDir(t, RoleGate)
-}
-
-const rendersTempNote = "A -renders directory in these commands is your temp directory, so the render writes nothing in the tree."
-
-func testBriefRendersDir(t *testing.T, role string) {
-	t.Helper()
-	for _, processTemp := range []string{"", "/process/tmp"} {
-		t.Run(processTemp, func(t *testing.T) {
-			in := rendersBriefInput(role)
-			in.TMPDir = processTemp
-			wantTemp := in.TempDir
-			if processTemp != "" {
-				wantTemp = processTemp
+// Former TestGateBriefQuotesARunPatternWithAPipe and
+// TestSpecCheckBriefQuotesARunPatternWithAPipe.
+func TestBriefsQuoteARunPatternWithAPipe(t *testing.T) {
+	for _, tc := range []struct {
+		role, lead string
+		list       bool
+	}{
+		{RoleGate, "", false},
+		{RoleSpecCheck, "Check command classification for S04:\n\n", true},
+	} {
+		t.Run(tc.role, func(t *testing.T) {
+			in := baseBrief()
+			in.Role = tc.role
+			in.Allow = DefaultImplementerAllowlist("")
+			slice := map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `go test ./internal/cli -run A|B`"}}}}
+			var payload any = slice
+			if tc.list {
+				payload = []any{slice}
 			}
+			raw, _ := json.Marshal(payload)
+			in.SliceJSON = string(raw)
 			got, err := BuildBrief(in)
 			if err != nil {
 				t.Fatal(err)
 			}
-			want := "## Implementer-runnable Check commands\n\n- go test ./internal/cli -run TestRenderCLIViews -renders " + wantTemp + "/renders -render-fixture show\n"
-			if !strings.Contains(got, want) {
-				t.Errorf("runnable list lacks rewritten command: want %q", want)
+			_, runnable, found := strings.Cut(got, tc.lead+"## Implementer-runnable Check commands\n\n")
+			runnable, _, _ = strings.Cut(runnable, "\n## ")
+			if !found || !strings.Contains(runnable, "- go test ./internal/cli -run 'A|B'\n") {
+				t.Errorf("runnable list lacks the quoted command: %q", runnable)
 			}
-			_, lists, _ := strings.Cut(got, "## Implementer-runnable Check commands\n\n")
-			lists, _, _ = strings.Cut(lists, "## Done when")
-			if strings.Contains(lists, ".scratch/S864") {
-				t.Error("command lists retain stored renders path")
+			if strings.Contains(got, "\n- go test ./internal/cli -run A|B\n") {
+				t.Error("the unquoted command is listed")
 			}
-			if !strings.Contains(got, "-renders .scratch/S864") {
-				t.Error("Slice JSON lost stored renders path")
-			}
-			if strings.Count(got, rendersTempNote) != 1 {
-				t.Error("want one temp render explanation per slice")
+			if !tc.list && !strings.Contains(got, "-run A|B") {
+				t.Error("the Slice JSON lost the stored text")
 			}
 		})
+	}
+}
+
+const rendersTempNote = "A -renders directory in these commands is your temp directory, so the render writes nothing in the tree."
+
+// Former TestReviewerBriefMovesARendersDirToTheTempDir and
+// TestGateBriefMovesARendersDirToTheTempDir.
+func TestBriefMovesARendersDirToTheTempDir(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		for _, processTemp := range []string{"", "/process/tmp"} {
+			t.Run(role+"/"+processTemp, func(t *testing.T) {
+				in := rendersBriefInput(role)
+				in.TMPDir = processTemp
+				wantTemp := in.TempDir
+				if processTemp != "" {
+					wantTemp = processTemp
+				}
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := "## Implementer-runnable Check commands\n\n- go test ./internal/cli -run TestRenderCLIViews -renders " + wantTemp + "/renders -render-fixture show\n"
+				if !strings.Contains(got, want) {
+					t.Errorf("runnable list lacks rewritten command: want %q", want)
+				}
+				_, lists, _ := strings.Cut(got, "## Implementer-runnable Check commands\n\n")
+				lists, _, _ = strings.Cut(lists, "## Done when")
+				if strings.Contains(lists, ".scratch/S864") {
+					t.Error("command lists retain stored renders path")
+				}
+				if !strings.Contains(got, "-renders .scratch/S864") {
+					t.Error("Slice JSON lost stored renders path")
+				}
+				if strings.Count(got, rendersTempNote) != 1 {
+					t.Error("want one temp render explanation per slice")
+				}
+			})
+		}
 	}
 }
 
@@ -1872,26 +1594,6 @@ func TestGateBriefQuotedRunPatternNotRunByOrkStaysOrchestratorRun(t *testing.T) 
 	orchestrator, _, _ = strings.Cut(orchestrator, "\n## ")
 	if !strings.Contains(orchestrator, quoted) {
 		t.Errorf("quoted line is not under Orchestrator-run Check commands: %q", orchestrator)
-	}
-}
-
-func TestSpecCheckBriefQuotesARunPatternWithAPipe(t *testing.T) {
-	in := baseBrief()
-	in.Role = RoleSpecCheck
-	in.Allow = DefaultImplementerAllowlist("")
-	raw, _ := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `go test ./internal/cli -run A|B`"}}}}})
-	in.SliceJSON = string(raw)
-	got, err := BuildBrief(in)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, list, found := strings.Cut(got, "Check command classification for S04:\n\n## Implementer-runnable Check commands\n\n")
-	list, _, _ = strings.Cut(list, "\n## ")
-	if !found || !strings.Contains(list, "- go test ./internal/cli -run 'A|B'\n") {
-		t.Errorf("classification lacks the quoted command under Implementer-runnable: %q", list)
-	}
-	if strings.Contains(got, "\n- go test ./internal/cli -run A|B\n") {
-		t.Error("the unquoted command is listed")
 	}
 }
 
@@ -3959,9 +3661,17 @@ func TestBriefNamesAPIRefsForEveryRole(t *testing.T) {
 	}
 }
 
-func TestBriefHelpersSayNoRoot(t *testing.T) {
-	const phrase = "The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."
-	for _, tc := range []struct {
+// TestBriefHelpersSayPhrases checks that every role's Helpers section says
+// there is no --root flag, to repeat --match and never to put a pipe in it
+// (S1348), and which files ork api outline reads (S1649).
+func TestBriefHelpersSayPhrases(t *testing.T) {
+	phrases := []struct{ name, phrase string }{
+		{"TestBriefHelpersSayNoRoot", "The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."},
+		{"TestBriefHelpersSayNoRoot match help", "`ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."},
+		{"TestBriefHelpersSayRepeatMatch", "Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe."},
+		{"TestBriefHelpersNameOutlineLanguages", "ork api outline reads only Go, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges."},
+	}
+	for _, rc := range []struct {
 		name, role, vendor string
 		lead, readOnly     bool
 	}{
@@ -3976,61 +3686,18 @@ func TestBriefHelpersSayNoRoot(t *testing.T) {
 		{"spec draft", RoleSpecDraft, "claude", false, true},
 		{"spec check", RoleSpecCheck, "claude", false, true},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
+		t.Run(rc.name, func(t *testing.T) {
 			in := baseBrief()
-			in.Role, in.Vendor, in.Lead, in.ReadOnly = tc.role, tc.vendor, tc.lead, tc.readOnly
+			in.Role, in.Vendor, in.Lead, in.ReadOnly = rc.role, rc.vendor, rc.lead, rc.readOnly
 			got, err := BuildBrief(in)
 			if err != nil {
 				t.Fatal(err)
 			}
 			body, _ := section(got, "## Helpers")
-			if !strings.Contains(body, phrase) {
-				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
-			}
-			const matchHelp = "`ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."
-			if !strings.Contains(body, matchHelp) {
-				t.Fatalf("helpers section lacks %q\n%s", matchHelp, body)
-			}
-		})
-	}
-}
-
-// TestBriefHelpersSayPhrases checks that every role's Helpers section says to
-// repeat --match and never to put a pipe in it (S1348), and which files ork api
-// outline reads (S1649).
-func TestBriefHelpersSayPhrases(t *testing.T) {
-	for _, tc := range []struct{ name, phrase string }{
-		{"TestBriefHelpersSayRepeatMatch", "Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe."},
-		{"TestBriefHelpersNameOutlineLanguages", "ork api outline reads only Go, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges."},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			for _, rc := range []struct {
-				name, role, vendor string
-				lead, readOnly     bool
-			}{
-				{"cloud implementer", RoleImplementer, "claude", false, false},
-				{"lead", RoleImplementer, "claude", true, false},
-				{"part", RolePart, "claude", false, false},
-				{"reviewer", RoleReviewer, "claude", false, true},
-				{"gate", RoleGate, "claude", false, true},
-				{"architect", RoleArchitect, "claude", false, true},
-				{"ui", RoleUI, "claude", false, true},
-				{"claude-local implementer", RoleImplementer, "claude-local", false, false},
-				{"spec draft", RoleSpecDraft, "claude", false, true},
-				{"spec check", RoleSpecCheck, "claude", false, true},
-			} {
-				t.Run(rc.name, func(t *testing.T) {
-					in := baseBrief()
-					in.Role, in.Vendor, in.Lead, in.ReadOnly = rc.role, rc.vendor, rc.lead, rc.readOnly
-					got, err := BuildBrief(in)
-					if err != nil {
-						t.Fatal(err)
-					}
-					body, _ := section(got, "## Helpers")
-					if !strings.Contains(body, tc.phrase) {
-						t.Fatalf("helpers section lacks %q\n%s", tc.phrase, body)
-					}
-				})
+			for _, p := range phrases {
+				if !strings.Contains(body, p.phrase) {
+					t.Errorf("%s: helpers section lacks %q\n%s", p.name, p.phrase, body)
+				}
 			}
 		})
 	}
