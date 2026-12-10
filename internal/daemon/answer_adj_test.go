@@ -678,6 +678,9 @@ func gateAdj(t *testing.T, d *Daemon, store *runrec.Store, id string) (started f
 	if err := os.WriteFile(wrapper, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	// A handoff save the rig's pause queued may still read d.runs.deps: join it
+	// before the swap (S1716). Nothing queues another while the run is paused.
+	d.runs.handoffs.wg.Wait()
 	d.runs.deps.Adj = adjcli.Client{Bin: wrapper}
 	// The run's engine took its deps when it started: load the paused run again.
 	f, err := d.loadRegistry()

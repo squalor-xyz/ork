@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1716 items · — 409 · done 927 · retired 380
+1716 items · — 408 · done 928 · retired 380
 
 ## v1.4
 
@@ -708,7 +708,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 654 | [S1713](slices/S1713.md) | Tests pass 2: relayreport dashboard_test.go, table page-section tests (target -450 lines) | S | - |  | discovered from S1699 | — |
 | 655 | [S1714](slices/S1714.md) | Tests: pin each roles prompt with a golden and cut the 64 prompt phrase tests | M | - |  | discovered from S1699 | — |
 | 656 | [S1715](slices/S1715.md) | the missing-named-test check should read only backticked names that stand alone as a test (for example the first token of a list item), or a spec should be able to quote a fixture name without ork demanding a func for it |  | - |  | discovered from S1687 | — |
-| 657 | [S1716](slices/S1716.md) | CI flaky: daemon tests race with background handoff and answer-filing goroutines that outlive them |  | 2 |  | discovered from S1696 | — |
+| 657 | [S1716](slices/S1716.md) | CI flaky: daemon tests race with background handoff and answer-filing goroutines that outlive them |  | 2 |  | discovered from S1696 | done |
 
 ---
 
