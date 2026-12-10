@@ -2102,19 +2102,13 @@ func TestProjectsSetSlicerCheck(t *testing.T) {
 // --round-check sets the round check command beside --check (S285, *proposed*).
 // The daemon refuses it while the project has no check command.
 func TestProjectsSetRoundCheck(t *testing.T) {
-	w := newWorld(t, stubSource{},
-		registry.Project{Name: "plain", Path: "/p/plain"},
-		registry.Project{Name: "full", Path: "/p/full", CheckCommand: "make test"})
-	code, _, stderr := run(t, w.app, "projects", "set", "plain", "--round-check", "make fast")
-	if code == 0 || !strings.Contains(stderr, "round_check_command needs a check_command") {
-		t.Fatalf("no check command: exit %d, stderr %q", code, stderr)
-	}
+	w := newWorld(t, stubSource{}, registry.Project{Name: "full", Path: "/p/full", CheckCommand: "make test"})
 	code, stdout, stderr := run(t, w.app, "projects", "set", "full", "--round-check", "make fast")
 	if code != 0 || stdout != "updated full: round_check_command=\"make fast\"\n" {
 		t.Fatalf("exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
 	}
 	saved, _ := registry.Load(w.regPath)
-	if got := saved.Projects[1]; got.RoundCheckCommand != "make fast" || got.CheckCommand != "make test" {
+	if got := saved.Projects[0]; got.RoundCheckCommand != "make fast" || got.CheckCommand != "make test" {
 		t.Fatalf("saved: %+v", got)
 	}
 	code, stdout, _ = run(t, w.app, "projects", "set", "full", "--round-check", "")
@@ -2128,13 +2122,8 @@ func TestProjectsSetRoundCheck(t *testing.T) {
 func TestProjectsSetCheckVerifiesAndNoVerifyStoresIt(t *testing.T) {
 	dir := t.TempDir()
 	w := newWorld(t, stubSource{}, registry.Project{Name: "demo", Path: dir})
-	code, _, stderr := run(t, w.app, "projects", "set", "demo", "--check", "go build App.slnx")
-	if code == 0 || !strings.Contains(stderr, "App.slnx") || !strings.Contains(stderr, dir) || !strings.Contains(stderr, "--no-verify") {
-		t.Fatalf("a missing file: exit %d, stderr %q", code, stderr)
-	}
-	if saved, _ := registry.Load(w.regPath); saved.Projects[0].CheckCommand != "" {
-		t.Fatalf("a refusal stored %q", saved.Projects[0].CheckCommand)
-	}
+	// The daemon refuses a check that names a missing file (daemon test
+	// TestProjectsSetCheckRefusesAMissingFile), so only --no-verify stores it.
 	code, stdout, stderr := run(t, w.app, "projects", "set", "demo", "--check", "go build App.slnx", "--no-verify")
 	if code != 0 || stdout != "updated demo: check_command=\"go build App.slnx\"\n" {
 		t.Fatalf("--no-verify: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
@@ -2183,37 +2172,97 @@ func TestProjectsSetRefusesUnknownField(t *testing.T) {
 	}
 }
 
-// --bell on|off sets the per-project bell (S224, *proposed*).
-func TestProjectsSetBellOnOff(t *testing.T) {
-	w := newWorld(t, stubSource{},
-		registry.Project{Name: "p", Path: "/p/p", Cap: 2},
-		registry.Project{Name: "q", Path: "/p/q"})
-	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--bell", "off")
-	if code != 0 || stdout != "updated p: bell=off\n" {
-		t.Fatalf("off: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+// --bell (S224, *proposed*), --auto-land (S331, *proposed*; adj 281) and
+// --auto-rebuild (S431, *proposed*; adj 464) take on|off. The first two save a
+// pointer to a boolean; a value other than on or off is a usage error (exit 2)
+// that never reaches the daemon. The daemon decides the rest, such as refusing
+// --auto-rebuild on for a project that is not self-host.
+func TestProjectsSetOnOffFlags(t *testing.T) {
+	type switchFlag struct {
+		flag, key string
+		stored    func(registry.Project) *bool
 	}
-	saved, _ := registry.Load(w.regPath)
-	if b := saved.Projects[0].Bell; b == nil || *b || saved.Projects[0].Cap != 2 || saved.Projects[1].Bell != nil {
-		t.Fatalf("saved after off: %+v", saved.Projects)
+	bell := switchFlag{"--bell", "bell", func(p registry.Project) *bool { return p.Bell }}
+	autoLand := switchFlag{"--auto-land", "auto_land", func(p registry.Project) *bool { return p.AutoLand }}
+	for _, tc := range []struct {
+		name string
+		switchFlag
+	}{{"TestProjectsSetBellOnOff", bell}, {"TestProjectsSetAutoLandOnOff", autoLand}} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newWorld(t, stubSource{},
+				registry.Project{Name: "p", Path: "/p/p", Cap: 2},
+				registry.Project{Name: "q", Path: "/p/q"})
+			code, stdout, stderr := run(t, w.app, "projects", "set", "p", tc.flag, "off")
+			if code != 0 || stdout != "updated p: "+tc.key+"=off\n" {
+				t.Fatalf("off: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+			}
+			saved, _ := registry.Load(w.regPath)
+			if b := tc.stored(saved.Projects[0]); b == nil || *b || saved.Projects[0].Cap != 2 || tc.stored(saved.Projects[1]) != nil {
+				t.Fatalf("saved after off: %+v", saved.Projects)
+			}
+			code, stdout, stderr = run(t, w.app, "projects", "set", "p", tc.flag, "on")
+			if code != 0 || stdout != "updated p: "+tc.key+"=on\n" {
+				t.Fatalf("on: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+			}
+			saved, _ = registry.Load(w.regPath)
+			if b := tc.stored(saved.Projects[0]); b == nil || !*b {
+				t.Fatalf("saved after on: %+v", saved.Projects[0])
+			}
+			if tc.flag == "--bell" {
+				// The text lists the fields in a fixed order, not the order typed.
+				code, stdout, _ = run(t, w.app, "projects", "set", "p", "--bell", "off", "--push", "on")
+				if code != 0 || stdout != "updated p: push=on, bell=off\n" {
+					t.Fatalf("with push: exit %d: %q", code, stdout)
+				}
+			}
+			code, stdout, stderr = run(t, w.app, "projects", "set", "p", tc.flag, "off", "--json")
+			var res struct{ Project map[string]any }
+			mustJSON(t, stdout, &res)
+			if code != 0 || res.Project[tc.key] != false {
+				t.Fatalf("--json: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+			}
+		})
 	}
-	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--bell", "on")
-	if code != 0 || stdout != "updated p: bell=on\n" {
-		t.Fatalf("on: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+
+	for _, tc := range []struct{ name, flag string }{
+		{"TestProjectsSetBellRefusesABadValue", "--bell"},
+		{"TestProjectsSetAutoLandRefusesABadValue", "--auto-land"},
+		{"TestProjectsSetAutoRebuildRefusesABadValue", "--auto-rebuild"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+			starts := w.starts.Load()
+			code, _, stderr := run(t, w.app, "projects", "set", "p", tc.flag, "maybe")
+			if code != 2 || !strings.Contains(stderr, `projects set: `+tc.flag+` takes on or off, got "maybe"`) {
+				t.Fatalf("exit %d: %q", code, stderr)
+			}
+			if w.starts.Load() != starts {
+				t.Fatal("a usage error started the daemon")
+			}
+			if saved, _ := registry.Load(w.regPath); !reflect.DeepEqual(saved.Projects, []registry.Project{{Name: "p", Path: "/p/p"}}) {
+				t.Fatalf("a refusal changed the registry: %+v", saved.Projects)
+			}
+		})
 	}
-	saved, _ = registry.Load(w.regPath)
-	if b := saved.Projects[0].Bell; b == nil || !*b {
-		t.Fatalf("saved after on: %+v", saved.Projects[0])
-	}
-	// The text lists the fields in a fixed order, not the order typed.
-	code, stdout, _ = run(t, w.app, "projects", "set", "p", "--bell", "off", "--push", "on")
-	if code != 0 || stdout != "updated p: push=on, bell=off\n" {
-		t.Fatalf("with push: exit %d: %q", code, stdout)
-	}
-	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--bell", "off", "--json")
-	var res struct{ Project map[string]any }
-	mustJSON(t, stdout, &res)
-	if code != 0 || res.Project["bell"] != false {
-		t.Fatalf("--json: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+
+	t.Run("TestProjectsSetAutoRebuild", func(t *testing.T) {
+		w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p", Cap: 2, BuildCommand: "make build"})
+		code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--auto-rebuild", "off")
+		if code != 0 || stdout != "updated p: auto_rebuild=off\n" {
+			t.Fatalf("off: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+		}
+	})
+
+	for _, tc := range []struct{ name, flag string }{
+		{"TestProjectsSetNeedsAtLeastOneFlagNamesBell", "--bell"},
+		{"TestProjectsSetNeedsAtLeastOneFlagNamesAutoLand", "--auto-land"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p")
+			if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, tc.flag) {
+				t.Fatalf("exit %d: %q", code, stderr)
+			}
+		})
 	}
 }
 
@@ -2263,51 +2312,6 @@ func TestProjectsSetDryRunJSON(t *testing.T) {
 	}
 }
 
-func TestProjectsSetBellRefusesABadValue(t *testing.T) {
-	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
-	starts := w.starts.Load()
-	code, _, stderr := run(t, w.app, "projects", "set", "p", "--bell", "maybe")
-	if code != 2 || !strings.Contains(stderr, `projects set: --bell takes on or off, got "maybe"`) {
-		t.Fatalf("exit %d: %q", code, stderr)
-	}
-	if w.starts.Load() != starts {
-		t.Fatal("a usage error started the daemon")
-	}
-	if saved, _ := registry.Load(w.regPath); saved.Projects[0].Bell != nil {
-		t.Fatalf("a refusal changed the registry: %+v", saved.Projects)
-	}
-}
-
-// --auto-land on|off sets the per-project auto-land opt-out (S331, *proposed*;
-// adj 281).
-func TestProjectsSetAutoLandOnOff(t *testing.T) {
-	w := newWorld(t, stubSource{},
-		registry.Project{Name: "p", Path: "/p/p", Cap: 2},
-		registry.Project{Name: "q", Path: "/p/q"})
-	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--auto-land", "off")
-	if code != 0 || stdout != "updated p: auto_land=off\n" {
-		t.Fatalf("off: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
-	}
-	saved, _ := registry.Load(w.regPath)
-	if b := saved.Projects[0].AutoLand; b == nil || *b || saved.Projects[0].Cap != 2 || saved.Projects[1].AutoLand != nil {
-		t.Fatalf("saved after off: %+v", saved.Projects)
-	}
-	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--auto-land", "on")
-	if code != 0 || stdout != "updated p: auto_land=on\n" {
-		t.Fatalf("on: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
-	}
-	saved, _ = registry.Load(w.regPath)
-	if b := saved.Projects[0].AutoLand; b == nil || !*b {
-		t.Fatalf("saved after on: %+v", saved.Projects[0])
-	}
-	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--auto-land", "off", "--json")
-	var res struct{ Project map[string]any }
-	mustJSON(t, stdout, &res)
-	if code != 0 || res.Project["auto_land"] != false {
-		t.Fatalf("--json: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
-	}
-}
-
 // usageOnlyApp is an App for a command that fails as a usage error before it
 // reaches the daemon: it needs no socket directory, and fails the test when a
 // daemon is started.
@@ -2317,45 +2321,6 @@ func usageOnlyApp(t *testing.T) *App {
 		t.Error("a usage error started the daemon")
 		return nil
 	}}
-}
-
-func TestProjectsSetAutoLandRefusesABadValue(t *testing.T) {
-	code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p", "--auto-land", "maybe")
-	if code != 2 || !strings.Contains(stderr, `projects set: --auto-land takes on or off, got "maybe"`) {
-		t.Fatalf("exit %d: %q", code, stderr)
-	}
-}
-
-func TestProjectsSetNeedsAtLeastOneFlagNamesAutoLand(t *testing.T) {
-	code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p")
-	if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, "--auto-land") {
-		t.Fatalf("exit %d: %q", code, stderr)
-	}
-}
-
-// --auto-rebuild on|off sets the daemon's own rebuild of a self-host project
-// (S431, *proposed*; adj 464). The daemon refuses on for a project that is not
-// self-host, or has no build command.
-func TestProjectsSetAutoRebuild(t *testing.T) {
-	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p", Cap: 2, BuildCommand: "make build"})
-	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--auto-rebuild", "off")
-	if code != 0 || stdout != "updated p: auto_rebuild=off\n" {
-		t.Fatalf("off: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
-	}
-	code, _, stderr = run(t, w.app, "projects", "set", "p", "--auto-rebuild", "on")
-	if code == 0 || !strings.Contains(stderr, "auto_rebuild is only for a self-host project") {
-		t.Fatalf("on for a project that is not self-host: exit %d: %q", code, stderr)
-	}
-	if saved, _ := registry.Load(w.regPath); saved.Projects[0].AutoRebuild {
-		t.Fatalf("a refusal changed the registry: %+v", saved.Projects[0])
-	}
-}
-
-func TestProjectsSetAutoRebuildRefusesABadValue(t *testing.T) {
-	code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p", "--auto-rebuild", "maybe")
-	if code != 2 || !strings.Contains(stderr, `projects set: --auto-rebuild takes on or off, got "maybe"`) {
-		t.Fatalf("exit %d: %q", code, stderr)
-	}
 }
 
 func TestUsageTextNamesProjectsSetAutoRebuild(t *testing.T) {
@@ -2368,15 +2333,8 @@ func TestUsageTextNamesProjectsSetAutoRebuild(t *testing.T) {
 	}
 }
 
-func TestProjectsSetNeedsAtLeastOneFlagNamesBell(t *testing.T) {
-	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
-	code, _, stderr := run(t, w.app, "projects", "set", "p")
-	if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, "--bell") {
-		t.Fatalf("exit %d: %q", code, stderr)
-	}
-}
-
-func storedWakeCommit(t *testing.T, path, name string) (value bool, present bool) {
+// storedBool reads a boolean key of a project straight from the registry file.
+func storedBool(t *testing.T, path, name, key string) (value bool, present bool) {
 	t.Helper()
 	saved, err := os.ReadFile(path)
 	if err != nil {
@@ -2392,7 +2350,7 @@ func storedWakeCommit(t *testing.T, path, name string) (value bool, present bool
 		if p["name"] != name {
 			continue
 		}
-		v, ok := p["wake_commit"]
+		v, ok := p[key]
 		on, _ := v.(bool)
 		return on, ok
 	}
@@ -2400,47 +2358,55 @@ func storedWakeCommit(t *testing.T, path, name string) (value bool, present bool
 	return false, false
 }
 
-func TestProjectsSetStoresWakeCommit(t *testing.T) {
-	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
-	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--wake-commit", "on")
-	if code != 0 || stdout != "updated p: wake_commit=on\n" || stderr != "" {
-		t.Fatalf("on: exit %d stdout %q stderr %q", code, stdout, stderr)
-	}
-	if on, present := storedWakeCommit(t, w.regPath, "p"); !present || !on {
-		t.Fatalf("wake_commit stored present=%v on=%v", present, on)
-	}
-	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--wake-commit", "off")
-	if code != 0 || stdout != "updated p: wake_commit=off\n" || stderr != "" {
-		t.Fatalf("off: exit %d stdout %q stderr %q", code, stdout, stderr)
-	}
-	if _, present := storedWakeCommit(t, w.regPath, "p"); present {
-		t.Fatal("wake_commit off was written")
-	}
-	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p", "--wake-commit", "maybe")
-	if code != 2 || !strings.Contains(stderr, "--wake-commit takes on or off") {
-		t.Fatalf("maybe: exit %d stderr %q", code, stderr)
-	}
-	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p")
-	if code != 2 || !strings.Contains(stderr, "--wake-commit") {
-		t.Fatalf("the field flag list lacks --wake-commit: exit %d: %q", code, stderr)
-	}
-}
-
-func TestProjectsSetWakeCommitDuringUnfinishedRuns(t *testing.T) {
-	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
-	if code, _, stderr := run(t, w.app, "projects", "list"); code != 0 {
-		t.Fatalf("start daemon: exit %d: %s", code, stderr)
-	}
-	store := &runrec.Store{Dir: filepath.Join(w.paths.Dir, "runs")}
-	if _, err := store.Create(runrec.Record{ID: "busy-run", Project: "keep", State: runrec.StatePaused}); err != nil {
-		t.Fatal(err)
-	}
-	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--wake-commit", "on")
-	if code != 0 || stdout != "updated keep: wake_commit=on\n" || stderr != "" {
-		t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
-	}
-	if on, present := storedWakeCommit(t, w.regPath, "keep"); !present || !on {
-		t.Fatalf("wake_commit stored present=%v on=%v", present, on)
+// --wake-commit and --file-later are on|off flags that the registry stores only
+// when on, and a started run does not read them (S1709 merged the four tests).
+func TestProjectsSetStoresOnOffSwitches(t *testing.T) {
+	for _, tc := range []struct{ flag, key, stores, unfinished string }{
+		{"--wake-commit", "wake_commit", "TestProjectsSetStoresWakeCommit", "TestProjectsSetWakeCommitDuringUnfinishedRuns"},
+		{"--file-later", "file_later", "TestProjectsSetStoresFileLater", "TestProjectsSetFileLaterDuringUnfinishedRuns"},
+	} {
+		t.Run(tc.stores, func(t *testing.T) {
+			w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+			code, stdout, stderr := run(t, w.app, "projects", "set", "p", tc.flag, "on")
+			if code != 0 || stdout != "updated p: "+tc.key+"=on\n" || stderr != "" {
+				t.Fatalf("on: exit %d stdout %q stderr %q", code, stdout, stderr)
+			}
+			if on, present := storedBool(t, w.regPath, "p", tc.key); !present || !on {
+				t.Fatalf("%s stored present=%v on=%v", tc.key, present, on)
+			}
+			code, stdout, stderr = run(t, w.app, "projects", "set", "p", tc.flag, "off")
+			if code != 0 || stdout != "updated p: "+tc.key+"=off\n" || stderr != "" {
+				t.Fatalf("off: exit %d stdout %q stderr %q", code, stdout, stderr)
+			}
+			if _, present := storedBool(t, w.regPath, "p", tc.key); present {
+				t.Fatalf("%s off was written", tc.key)
+			}
+			code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p", tc.flag, "maybe")
+			if code != 2 || !strings.Contains(stderr, tc.flag+" takes on or off") {
+				t.Fatalf("maybe: exit %d stderr %q", code, stderr)
+			}
+			code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p")
+			if code != 2 || !strings.Contains(stderr, tc.flag) {
+				t.Fatalf("the field flag list lacks %s: exit %d: %q", tc.flag, code, stderr)
+			}
+		})
+		t.Run(tc.unfinished, func(t *testing.T) {
+			w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+			if code, _, stderr := run(t, w.app, "projects", "list"); code != 0 {
+				t.Fatalf("start daemon: exit %d: %s", code, stderr)
+			}
+			store := &runrec.Store{Dir: filepath.Join(w.paths.Dir, "runs")}
+			if _, err := store.Create(runrec.Record{ID: "busy-run", Project: "keep", State: runrec.StatePaused}); err != nil {
+				t.Fatal(err)
+			}
+			code, stdout, stderr := run(t, w.app, "projects", "set", "keep", tc.flag, "on")
+			if code != 0 || stdout != "updated keep: "+tc.key+"=on\n" || stderr != "" {
+				t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
+			}
+			if on, present := storedBool(t, w.regPath, "keep", tc.key); !present || !on {
+				t.Fatalf("%s stored present=%v on=%v", tc.key, present, on)
+			}
+		})
 	}
 }
 
@@ -2453,74 +2419,6 @@ func TestProjectsShowPrintsWakeCommit(t *testing.T) {
 	at := slices.Index(block, "push on")
 	if at < 0 || at+1 >= len(block) || block[at+1] != "wake_commit off" {
 		t.Fatalf("want wake_commit off immediately after push on, got %q", block)
-	}
-}
-
-func storedFileLater(t *testing.T, path, name string) (value bool, present bool) {
-	t.Helper()
-	saved, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var file struct {
-		Projects []map[string]any `json:"projects"`
-	}
-	if err := json.Unmarshal(saved, &file); err != nil {
-		t.Fatal(err)
-	}
-	for _, p := range file.Projects {
-		if p["name"] != name {
-			continue
-		}
-		v, ok := p["file_later"]
-		on, _ := v.(bool)
-		return on, ok
-	}
-	t.Fatalf("project %s is not in the registry", name)
-	return false, false
-}
-
-func TestProjectsSetStoresFileLater(t *testing.T) {
-	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
-	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--file-later", "on")
-	if code != 0 || stdout != "updated p: file_later=on\n" || stderr != "" {
-		t.Fatalf("on: exit %d stdout %q stderr %q", code, stdout, stderr)
-	}
-	if on, present := storedFileLater(t, w.regPath, "p"); !present || !on {
-		t.Fatalf("file_later stored present=%v on=%v", present, on)
-	}
-	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--file-later", "off")
-	if code != 0 || stdout != "updated p: file_later=off\n" || stderr != "" {
-		t.Fatalf("off: exit %d stdout %q stderr %q", code, stdout, stderr)
-	}
-	if _, present := storedFileLater(t, w.regPath, "p"); present {
-		t.Fatal("file_later off was written")
-	}
-	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p", "--file-later", "maybe")
-	if code != 2 || !strings.Contains(stderr, "--file-later takes on or off") {
-		t.Fatalf("maybe: exit %d stderr %q", code, stderr)
-	}
-	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p")
-	if code != 2 || !strings.Contains(stderr, "--file-later") {
-		t.Fatalf("the field flag list lacks --file-later: exit %d: %q", code, stderr)
-	}
-}
-
-func TestProjectsSetFileLaterDuringUnfinishedRuns(t *testing.T) {
-	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
-	if code, _, stderr := run(t, w.app, "projects", "list"); code != 0 {
-		t.Fatalf("start daemon: exit %d: %s", code, stderr)
-	}
-	store := &runrec.Store{Dir: filepath.Join(w.paths.Dir, "runs")}
-	if _, err := store.Create(runrec.Record{ID: "busy-run", Project: "keep", State: runrec.StatePaused}); err != nil {
-		t.Fatal(err)
-	}
-	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--file-later", "on")
-	if code != 0 || stdout != "updated keep: file_later=on\n" || stderr != "" {
-		t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
-	}
-	if on, present := storedFileLater(t, w.regPath, "keep"); !present || !on {
-		t.Fatalf("file_later stored present=%v on=%v", present, on)
 	}
 }
 
@@ -2555,56 +2453,6 @@ func TestProjectsShowPrintsAuto(t *testing.T) {
 		if at < 0 || at+1 >= len(block) || block[at+1] != tc.want {
 			t.Fatalf("%s: want %q immediately after the auto_land line, got %q", tc.name, tc.want, block)
 		}
-	}
-}
-
-func TestProjectsSetValidatesUIDoc(t *testing.T) {
-	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep", UIDoc: "old.md"})
-	for _, bad := range []string{"/abs/ui.md", "../ui.md", "a/../../ui.md"} {
-		code, _, stderr := run(t, w.app, "projects", "set", "keep", "--ui-doc", bad)
-		if code != 1 || !strings.Contains(stderr, "ui_doc") || !strings.Contains(stderr, bad) {
-			t.Errorf("%q: exit %d: %q", bad, code, stderr)
-		}
-	}
-	code, stdout, _ := run(t, w.app, "projects", "set", "keep", "--ui-doc", "../x.md", "--json")
-	var e struct {
-		Error struct{ Code, Message string }
-	}
-	mustJSON(t, stdout, &e)
-	if code != 1 || e.Error.Code != daemon.CodeBadParams {
-		t.Fatalf("--json: exit %d: %s", code, stdout)
-	}
-	if saved, _ := registry.Load(w.regPath); saved.Projects[0].UIDoc != "old.md" {
-		t.Fatalf("a refusal changed the registry: %+v", saved.Projects)
-	}
-}
-
-func TestProjectsSetRefusesAnUnfinishedRun(t *testing.T) {
-	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
-	if code, _, stderr := run(t, w.app, "projects", "list"); code != 0 {
-		t.Fatalf("start daemon: exit %d: %s", code, stderr)
-	}
-	store := &runrec.Store{Dir: filepath.Join(w.paths.Dir, "runs")}
-	if _, err := store.Create(runrec.Record{ID: "busy-run", Project: "keep", State: runrec.StatePaused}); err != nil {
-		t.Fatal(err)
-	}
-	code, _, stderr := run(t, w.app, "projects", "set", "keep", "--push", "on")
-	if code != 1 || !strings.Contains(stderr, "project keep has unfinished runs: busy-run; a running slice reads --push, so set it after they finish or stop (--cap, --bell, the budgets and the worktree and branch patterns may change now)") {
-		t.Fatalf("exit %d: %q", code, stderr)
-	}
-	if saved, _ := registry.Load(w.regPath); saved.Projects[0].Push {
-		t.Fatal("a busy refusal changed the registry")
-	}
-	code, _, stderr = run(t, w.app, "projects", "set", "nope", "--push", "on")
-	if code != 1 || !strings.Contains(stderr, `"nope"`) {
-		t.Fatalf("unknown project: exit %d: %q", code, stderr)
-	}
-	// The cap, budgets and patterns are not read by a running slice.
-	if code, _, stderr := run(t, w.app, "projects", "set", "keep", "--cap", "2", "--budget-minutes", "30", "--branch-pattern", "b/{id}"); code != 0 {
-		t.Fatalf("safe fields: exit %d: %q", code, stderr)
-	}
-	if saved, _ := registry.Load(w.regPath); saved.Projects[0].Cap != 2 || saved.Projects[0].Budgets.Minutes != 30 || saved.Projects[0].BranchPattern != "b/{id}" {
-		t.Fatalf("safe fields did not save: %+v", saved.Projects[0])
 	}
 }
 
@@ -2791,16 +2639,12 @@ func TestProjectsSetEnvLinePermissionAndAllowFlags(t *testing.T) {
 	}
 }
 
-// A hand-edited role key that ork does not know can be removed with ROLE=;
-// setting an unknown role is refused (S174, owner decision 2026-10-29).
+// A hand-edited role key that ork does not know can be removed with ROLE=
+// (S174, owner decision 2026-10-29). The daemon refuses setting an unknown role.
 func TestProjectsSetRemovesAHandEditedRoleKey(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep",
 		Permissions: map[string]registry.Permission{"reviwer": {Preset: "read-only"}, "gate": {Preset: "read-only"}}})
-	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--permission", "bogus=read-only")
-	if code != 1 || !strings.Contains(stderr, "unknown role") {
-		t.Fatalf("set an unknown role: exit %d: %q %q", code, stdout, stderr)
-	}
-	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--permission", "reviwer=")
+	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--permission", "reviwer=")
 	if code != 0 || stdout != "updated keep: permissions=reviwer:default\n" {
 		t.Fatalf("remove the typo: exit %d: %q %q", code, stdout, stderr)
 	}
@@ -2887,10 +2731,6 @@ func TestProjectsSetUnsetLastVendorKeyLabel(t *testing.T) {
 	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--unset-vendor-env", "codex:K")
 	if code != 0 || stdout != "updated keep: vendor_env=codex:(no keys)\n" {
 		t.Fatalf("unset the last key: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
-	}
-	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--unset-vendor-env", "codex:K")
-	if code != 0 || stdout != "updated keep: vendor_env=codex:(no keys)\n" {
-		t.Fatalf("unset a key that is not there: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
 	}
 }
 
@@ -2985,6 +2825,8 @@ func TestProjectsSetUIPassSkillsTrimsNames(t *testing.T) {
 	}
 }
 
+// The next two guard the CLI split and trim of --ui-pass-skills (S1709 kept
+// them: the daemon test sends the list straight to the handler).
 func TestProjectsSetUIPassSkillsBlankPosition(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
 	for _, bad := range []string{"a,,b", "a,"} {
@@ -3333,6 +3175,8 @@ func TestUsageTextBuildsTheAcceptedSetFromRoles(t *testing.T) {
 	}
 }
 
+// The daemon refuses a duplicate skill name; no daemon test covers that
+// message (registry_test.go checks the validator), so this one stays (S1709).
 func TestProjectsSetRefusesDuplicateSkillNames(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p"})
 	before, err := os.ReadFile(w.regPath)
@@ -3456,11 +3300,11 @@ func TestProjectsSetUIPassRows(t *testing.T) {
 			t.Errorf("saved rows %v, want %v", saved.Projects[0].UIPassRows, want)
 		}
 	}
-	for _, bad := range []string{"r1x", "16", "r36,", "r36,r36"} {
-		code, _, stderr := run(t, w.app, "projects", "set", "keep", "--ui-pass-rows", bad)
-		if code != 1 || !strings.Contains(stderr, "ui_pass_rows") {
-			t.Errorf("%q: exit %d: %s", bad, code, stderr)
-		}
+	// A trailing comma is a blank item from the CLI split; the daemon decides
+	// the other bad row lists (daemon TestProjectsSetRowLists).
+	code, _, stderr := run(t, w.app, "projects", "set", "keep", "--ui-pass-rows", "r36,")
+	if code != 1 || !strings.Contains(stderr, "ui_pass_rows") {
+		t.Errorf("r36,: exit %d: %s", code, stderr)
 	}
 }
 
@@ -3486,11 +3330,11 @@ func TestProjectsSetSpecCheckRows(t *testing.T) {
 			t.Fatalf("saved: %+v", saved.Projects[0])
 		}
 	}
-	for _, bad := range []string{"r1x", "16", "r16,", "r16,r16"} {
-		code, _, stderr := run(t, w.app, "projects", "set", "keep", "--spec-check-rows", bad)
-		if code != 1 || !strings.Contains(stderr, "spec_check_rows") {
-			t.Errorf("%q: exit %d: %s", bad, code, stderr)
-		}
+	// A trailing comma is a blank item from the CLI split; the daemon decides
+	// the other bad row lists (daemon TestProjectsSetRowLists).
+	code, _, stderr := run(t, w.app, "projects", "set", "keep", "--spec-check-rows", "r16,")
+	if code != 1 || !strings.Contains(stderr, "spec_check_rows") {
+		t.Errorf("r16,: exit %d: %s", code, stderr)
 	}
 }
 
@@ -3541,15 +3385,6 @@ func TestProjectsSetAllowAdds(t *testing.T) {
 	}
 	if !reflect.DeepEqual(list(), []string{"Edit"}) {
 		t.Fatalf("a usage error changed the registry: %q", list())
-	}
-}
-
-func TestProjectsSetAllowSaysAddedAndAlreadyListed(t *testing.T) {
-	keep := registry.Project{Name: "keep", Path: "/p/keep", Permissions: map[string]registry.Permission{"implementer": {Allow: []string{"B"}}}}
-	w := newWorld(t, stubSource{}, keep)
-	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--allow", "implementer=A", "--allow", "implementer=B")
-	if code != 0 || !strings.Contains(stdout, "implementer: 1 pattern added, 1 already listed") {
-		t.Fatalf("summary: exit %d, %q %q", code, stdout, stderr)
 	}
 }
 
@@ -3646,11 +3481,6 @@ func TestProjectsSetPresetFlag(t *testing.T) {
 		if code != ExitUsage || !strings.Contains(stderr, "--preset and --permission both set implementer") {
 			t.Errorf("%v: exit %d: %q", args, code, stderr)
 		}
-	}
-	// A preset the daemon does not know comes back as its error.
-	code, _, stderr = run(t, w.app, "projects", "set", "slicer", "--preset", "rust")
-	if code != 1 || !strings.Contains(stderr, `unknown preset "rust" (presets: go, python)`) {
-		t.Fatalf("unknown preset: exit %d: %q", code, stderr)
 	}
 }
 

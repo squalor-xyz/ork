@@ -77136,12 +77136,27 @@
       "id": "S1709",
       "title": "Tests pass 2: projects set is tested twice, in cli_test.go and daemon_test.go (target -1200 lines)",
       "short_title": "Tests pass 2: projects set is tested twice, in cli_test.go and daemon_test.go (target -1200 lines)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1704"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a1149a51-37ef-4612-92cd-5f11ec70dd05",
+          "kind": "",
+          "text": "**2026-12-10** — S1709 merged the duplicated projects set tests in cli and daemon into tables, dropped cli tests the daemon already covers, kept the cli flag-parsing tests, and held coverage at 94.5% (cli) and 90.6% (daemon).",
+          "created_at": "2026-12-10T15:55:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -77159,7 +77174,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

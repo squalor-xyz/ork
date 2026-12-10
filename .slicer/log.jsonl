@@ -15705,3 +15705,6 @@
 {"when": "2026-12-10T15:17:36Z", "item": "S1721", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T15:28:18Z", "item": "S1722", "action": "add", "from": "", "to": "open", "note": "in the Base overlays section, say that a clitest.go overlay does not reach the fakecli binary, which is built at runtime without the overlay"}
 {"when": "2026-12-10T15:28:18Z", "item": "S1722", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T15:30:00Z", "item": "S1709", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:55:20Z", "item": "S1709", "action": "note", "from": "", "to": "", "note": "S1709 merged the duplicated projects set tests in cli and da", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:55:20Z", "item": "S1709", "action": "status", "from": "started", "to": "done", "note": "S1709 merged the duplicated projects set tests in cli and daemon into tables, dropped cli tests the daemon already covers, kept the cli flag-parsing tests, and held coverage at 94.5% (cli) and 90.6% (daemon).", "by": "Jon Robbins"}

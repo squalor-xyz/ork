@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1722 items · — 406 · done 935 · retired 381
+1722 items · — 405 · done 936 · retired 381
 
 ## v1.4
 
@@ -701,7 +701,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 647 | [S1706](slices/S1706.md) | Tests: merge near-duplicate tests in codemap, docscheck, registry and agent/claude | S | - |  | discovered from S1699 | done |
 | 648 | [S1707](slices/S1707.md) | Tests pass 2: daemon runs_test.go, table the run-plan family and cut repeats (target -1200 lines) | M | - |  | discovered from S1699 | done |
 | 649 | [S1708](slices/S1708.md) | Tests pass 2: engine brief_test.go, table per-role brief phrase tests (target -1000 lines) | M | - |  | discovered from S1699 | — |
-| 650 | [S1709](slices/S1709.md) | Tests pass 2: projects set is tested twice, in cli_test.go and daemon_test.go (target -1200 lines) | M | - |  | discovered from S1699 | — |
+| 650 | [S1709](slices/S1709.md) | Tests pass 2: projects set is tested twice, in cli_test.go and daemon_test.go (target -1200 lines) | M | - |  | discovered from S1699 | done |
 | 651 | [S1710](slices/S1710.md) | Tests pass 2: engine baseoverlay_test.go, table the base-overlay generator cases (target -700 lines) | M | - |  | discovered from S1699 | — |
 | 652 | [S1711](slices/S1711.md) | Tests pass 2: tui tui_test.go and waves_test.go, cut view text the goldens pin (target -950 lines) | M | - |  | discovered from S1699 | — |
 | 653 | [S1712](slices/S1712.md) | Tests pass 2: engine engine_test.go and round_test.go, table run-scenario families (target -850 lines) | M | - |  | discovered from S1699 | — |
