@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/states.go` (`feedbackSection` and its caller near the round brief)\n- `internal/engine/namedtests_test.go` (new test below)\n- `landed-changed/S1687.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestChecksFailedDropsNamedTestLinesTheSpecNoLongerNames` (`internal/engine/namedtests_test.go`, new): a run whose `checks-1.log` holds the line `Failing tests names TestGone, which no _test.go file in the worktree declares.` and the line for `TestStill`, while the slice's current Failing tests (from `Slicer.ShowRaw` on the worktree) names only `TestStill`. The \"Checks failed\" section built for the next round keeps the `TestStill` line, has no `TestGone` line, and says `ork dropped 1 line the slice's Failing tests no longer names.` When the spec still names both, both lines stay and there is no dropped sentence. When `ShowRaw` fails, the section is as today."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/states.go`, give `feedbackSection` a `ctx context.Context` parameter and update its callers (`states.go` round brief, `landmerge_test.go`).\n2. For `fb.Kind == \"checks\"`, before `checkFailureBody`, read the slice with `e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)` and its names with `failingTestNames`. Drop each log line of the form `Failing tests names NAME, which no _test.go file in the worktree declares.` whose NAME is not in that list. When any line was dropped, start the body with `ork dropped N line(s) the slice's Failing tests no longer names.` (singular `line` for 1). A read error leaves the log as it is.\n3. Only these named-test lines are filtered; the rest of the check output is kept, since only a new check run can refresh it.\n4. Changelog: `slicer changelog add S1687 --text 'The Checks failed block of a fix round drops a missing-test line for a test the Failing tests section no longer names.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- The Checks failed block of a fix round leaves out a \"Failing tests names X ...\" line when the slice's current Failing tests no longer names X, and says how many lines it dropped.\n- Other check output, and the block when the slice cannot be read, are unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestChecksFailedDropsNamedTestLinesTheSpecNoLongerNames|TestFailingTestNames|TestMissingNamedTests' ./internal/engine` exits 0.\n- `go vet ./...` exits 0.\n- `go test ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
