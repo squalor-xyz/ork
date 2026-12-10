@@ -226,6 +226,7 @@ func TestApprovePausesWhenTheSliceHasAnExplicitEmptyGitTitle(t *testing.T) {
 }
 
 func TestCommitTitleFallsBackToIDAndTitle(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, sections, want string
 	}{

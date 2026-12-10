@@ -12,24 +12,11 @@ import (
 	"testing"
 )
 
-// gitIdentity gives the test its own git configuration and identity.
-func gitIdentity(t *testing.T) {
-	t.Helper()
-	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "gitconfig"))
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
-	for _, key := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
-		t.Setenv(key, "Test")
-	}
-	for _, key := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
-		t.Setenv(key, "test@example.invalid")
-	}
-}
-
 // trackingRepo is a project with slicer files, an adj store and one commit on
 // main. Every file the tests change is tracked, except those a test adds.
 func trackingRepo(t *testing.T) string {
 	t.Helper()
-	gitIdentity(t)
+	parallel(t)
 	P := t.TempDir()
 	gitRun(t, P, "init", "-q", "-b", "main")
 	writeFile(t, filepath.Join(P, ".adjudicate.json"), "{\"store\":\"decisions\"}\n")
@@ -229,7 +216,7 @@ func TestTrackingCommitTakesDeletions(t *testing.T) {
 }
 
 func TestTrackingCommitProjectInASubdirectory(t *testing.T) {
-	gitIdentity(t)
+	t.Parallel()
 	R := t.TempDir()
 	P := filepath.Join(R, "libs", "ui")
 	gitRun(t, R, "init", "-q", "-b", "main")

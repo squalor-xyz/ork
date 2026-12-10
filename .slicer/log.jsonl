@@ -15696,6 +15696,9 @@
 {"when": "2026-12-10T14:51:52Z", "item": "S1717", "action": "status", "from": "started", "to": "done", "note": "Overlay Replace keys now use the symlink-resolved worktree path (overlayKey), so the does-not-build probe applies on macOS where t.TempDir() is under the /var link; new symlinked-worktree tests were red before the fix and are green after, full suite green on linux.", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:38:58Z", "item": "S1713", "action": "retire", "from": "open", "to": "retired", "note": "Audit found nothing in scope to cut under adj 1116 (the table merge grew the file; reverted per tests.dashboard-table-merge). Closed by hand because a no-change round cannot pass the empty-round check (S1694)."}
 {"when": "2026-12-10T14:38:59Z", "item": "S1694", "action": "note", "from": "", "to": "", "note": "Second case 2026-12-10: S1713 (test cleanup) found nothing t", "by": "Jon Robbins"}
+{"when": "2026-12-10T14:39:22Z", "item": "S1718", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:29:54Z", "item": "S1718", "action": "note", "from": "", "to": "", "note": "internal/engine tests run in 111.9 s and 131.2 s under -race", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:29:55Z", "item": "S1718", "action": "status", "from": "started", "to": "done", "note": "internal/engine tests run in 111.9 s and 131.2 s under -race (baseline 279 s); -race -count=3, go vet, gofmt and go test ./... pass, with no product code changed.", "by": "Jon Robbins"}
 {"when": "2026-12-10T14:42:57Z", "item": "S1720", "action": "add", "from": "", "to": "open", "note": "ork api changed should omit .slicer/render outline entries (ROADMAP.md headings) from the changed-function list"}
 {"when": "2026-12-10T14:42:57Z", "item": "S1720", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T14:45:55Z", "item": "S1719", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
@@ -15708,3 +15711,8 @@
 {"when": "2026-12-10T15:30:00Z", "item": "S1709", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-10T15:55:20Z", "item": "S1709", "action": "note", "from": "", "to": "", "note": "S1709 merged the duplicated projects set tests in cli and da", "by": "Jon Robbins"}
 {"when": "2026-12-10T15:55:20Z", "item": "S1709", "action": "status", "from": "started", "to": "done", "note": "S1709 merged the duplicated projects set tests in cli and daemon into tables, dropped cli tests the daemon already covers, kept the cli flag-parsing tests, and held coverage at 94.5% (cli) and 90.6% (daemon).", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:31:11Z", "item": "S1711", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:47:50Z", "item": "S1711", "action": "note", "from": "", "to": "", "note": "S1711 removed 4 redundant waves tests and 12 view-text asser", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:47:51Z", "item": "S1711", "action": "status", "from": "started", "to": "done", "note": "S1711 removed 4 redundant waves tests and 12 view-text assertion blocks that goldens already pin (net about -148 lines, below the -950 goal); the merges were skipped; coverage stays 94.8%.", "by": "Jon Robbins"}
+{"when": "2026-12-10T15:50:10Z", "item": "S1723", "action": "add", "from": "", "to": "open", "note": "for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors"}
+{"when": "2026-12-10T15:50:10Z", "item": "S1723", "action": "promote", "from": "", "to": "", "note": ""}

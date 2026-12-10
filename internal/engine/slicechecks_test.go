@@ -28,7 +28,7 @@ func checksSpec(body string) string {
 
 func sliceChecksHarness(t *testing.T, body string) *harness {
 	t.Helper()
-	h := newHarness(t, func(o *harnessOpts) {
+	h := newHarness(t, serialHarness, func(o *harnessOpts) {
 		o.routes = []clitest.Route{{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: checksSpec(body)}}
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{

@@ -23,26 +23,12 @@ import (
 
 const monorepoSub = "libraries/p"
 
-// isolateGit keeps the test's git calls away from the developer's own git
-// configuration.
-func isolateGit(t *testing.T, root string) {
-	t.Helper()
-	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(root, "gitconfig"))
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
-	for _, k := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
-		t.Setenv(k, "Test")
-	}
-	for _, k := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
-		t.Setenv(k, "test@example.invalid")
-	}
-}
-
 // realMonorepo makes a git repository R with the project at R/libraries/p and
 // a worktree W of it.
 func realMonorepo(t *testing.T) (R, P, W string) {
 	t.Helper()
+	parallel(t)
 	root := t.TempDir()
-	isolateGit(t, root)
 	R = filepath.Join(root, "repo")
 	P = filepath.Join(R, filepath.FromSlash(monorepoSub))
 	W = filepath.Join(R, ".worktrees", item)

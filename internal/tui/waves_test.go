@@ -177,13 +177,7 @@ func wavesSpecCheckModel(t *testing.T) *Model {
 }
 
 func TestWavesShowsReleaseTargetAndWavePerItem(t *testing.T) {
-	m := wavesTargetModel(t)
-	view := plainView(m)
-	for _, text := range []string{"Target", "v1.2 w2", "v1.3"} {
-		if !strings.Contains(view, text) {
-			t.Errorf("missing %s:\n%s", text, view)
-		}
-	}
+	// The Target column and its cells are pinned by TestWavesTargetGolden.
 	// A long target gives up width after the Lineup column is reserved too.
 	h, l := wavesHarness(t)
 	l.suggest.Waves[0].Items[0].ReleaseTarget = strings.Repeat("release", 8)
@@ -194,27 +188,6 @@ func TestWavesShowsReleaseTargetAndWavePerItem(t *testing.T) {
 		if lipgloss.Width(line) > 60 {
 			t.Errorf("target and lineup overflow: width %d: %s", lipgloss.Width(line), line)
 		}
-	}
-}
-
-// The dim Target cells must not end the header's heading style: every header
-// cell keeps it, as it does in the views without the column.
-func TestWavesHeaderKeepsItsHeadingStyleAcrossTheTargetColumn(t *testing.T) {
-	m := wavesTargetModel(t)
-	m.cfg.Theme = NewTheme(false)
-	m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
-	header := ""
-	for _, line := range m.wavesBody(100).body {
-		if strings.Contains(line, "Shares") {
-			header = line
-			break
-		}
-	}
-	if header == "" {
-		t.Fatal("no header line")
-	}
-	if want := m.cfg.Theme.Heading.Render(stripANSI(header)); header != want {
-		t.Errorf("header style broken across Target:\n got %q\nwant %q", header, want)
 	}
 }
 
@@ -243,13 +216,6 @@ func TestWavesLineupContinuationsStayInColumnWithTheTargetColumn(t *testing.T) {
 	}
 }
 
-func TestWavesHidesTheTargetColumnWhenNoItemHasATarget(t *testing.T) {
-	h, _ := wavesHarness(t)
-	openWaves(t, h)
-	if view := plainView(h.m); strings.Contains(view, "Target") {
-		t.Fatalf("unexpected column:\n%s", view)
-	}
-}
 func TestWavesTargetGolden(t *testing.T) {
 	for _, tc := range []struct {
 		w, h  int
@@ -283,15 +249,7 @@ func TestWavesLaunchShowsTheNoCheckRefusalBeforeTheSpecCheck(t *testing.T) {
 			if len(l.checks) != 0 {
 				t.Error("spec check started before the no-check refusal")
 			}
-			v := plainView(h.m)
-			for _, want := range []string{"check: none", "refused: ork has no check command", "fix: ork projects set ork --check CMD", "start anyway: ork run ork A --allow-no-check", "ork wave start: refused (n or esc closes)"} {
-				if !strings.Contains(v, want) {
-					t.Errorf("missing %q:\n%s", want, v)
-				}
-			}
-			if hint := hintLine(v); strings.Contains(hint, "y ") || !strings.Contains(hint, "n cancel") {
-				t.Errorf("refused confirm hint: %q", hint)
-			}
+			// The refusal text and its "n cancel" hint are pinned by the golden.
 			checkGolden(t, fmt.Sprintf("waves-nocheck-80x24-mono-%t.txt", mono), h.m.View().Content)
 			h.deliver(press("y"))
 			if h.m.confirm == nil || !strings.Contains(plainView(h.m), "Not started: no check command") || len(l.starts) != 0 {
@@ -321,15 +279,7 @@ func twoWaveItems(t *testing.T, h *harness) {
 func TestWavesListsSuggestedWaves(t *testing.T) {
 	h, l := wavesHarness(t)
 	openWaves(t, h)
-	v := h.view()
-	for _, s := range []string{"Wave 2", "A  Alpha", "B  Beta", "Wave 4", "C  Gamma", "Unplaced", "D  Delta", "no files listed"} {
-		if !strings.Contains(v, s) {
-			t.Errorf("missing %q:\n%s", s, v)
-		}
-	}
-	if strings.Index(v, "Alpha") > strings.Index(v, "Beta") || strings.Index(v, "Beta") > strings.Index(v, "Gamma") {
-		t.Fatal("wave order lost")
-	}
+	// The wave sections and their order are pinned by TestWavesGolden.
 	if !reflect.DeepEqual(l.suggests, []string{"ork"}) {
 		t.Fatalf("suggests: %v", l.suggests)
 	}
@@ -353,11 +303,7 @@ func TestWavesTickShowsThePlanAndUntickRemovesIt(t *testing.T) {
 	if len(l.plans) != 1 || l.plans[0].Item != "A" {
 		t.Fatalf("plans: %+v", l.plans)
 	}
-	for _, s := range []string{"Lineup", "impl:  claude sonnet high", "rev:   claude opus medium", "gate:  claude opus medium", "[x] A"} {
-		if !strings.Contains(h.view(), s) {
-			t.Errorf("missing %s:\n%s", s, h.view())
-		}
-	}
+	// The ticked row and its lineup are pinned by TestWavesComposerGolden (ticked).
 	h.deliver(press(" "))
 	if strings.Contains(h.view(), "[x] A") {
 		t.Fatal("space did not untick")
@@ -369,11 +315,7 @@ func TestWavesOverlapWarning(t *testing.T) {
 	if !reflect.DeepEqual(l.overlaps, [][]string{{"ork", "A", "B"}}) {
 		t.Fatalf("overlap calls: %v", l.overlaps)
 	}
-	for _, p := range []string{"shared.go", "second.go"} {
-		if !strings.Contains(h.view(), "! A and B both touch "+p) {
-			t.Fatal(h.view())
-		}
-	}
+	// The warning lines are pinned by TestWavesGolden (lineup).
 	h.deliver(press("l"))
 	if h.m.confirm == nil {
 		t.Fatal("warning blocked launch")
@@ -544,14 +486,7 @@ func TestWavesShowsADeferredEngineSliceInItsOwnWave(t *testing.T) {
 			h.m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
 			openWaves(t, h)
 			h.m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
-			view := h.m.View().Content
-			if !strings.Contains(view, "one engine slice per wave; A goes first") {
-				t.Fatalf("the engine reason is not in plain words:\n%s", view)
-			}
-			if strings.Contains(view, "engine: A") {
-				t.Fatalf("the raw reason shows:\n%s", view)
-			}
-			checkGolden(t, name, view)
+			checkGolden(t, name, h.m.View().Content)
 		})
 	}
 }
@@ -823,21 +758,6 @@ func TestEnterOnAWavesRowShowsTheSharedFiles(t *testing.T) {
 	h.deliver(press("esc"))
 	if !strings.Contains(h.view(), "Suggested") {
 		t.Fatal("escape did not return to Waves")
-	}
-}
-
-func TestWaveHeadersAreRulesWithCounts(t *testing.T) {
-	for _, ascii := range []bool{false, true} {
-		h, _ := wavesHarness(t)
-		h.m.cfg.ASCII = ascii
-		openWaves(t, h)
-		_, rule := h.m.cfg.Theme.rules(ascii)
-		plain := sgr.ReplaceAllString(strings.Join(h.m.wavesBody(76).body, "\n"), "")
-		for _, want := range []string{rule + rule + " Wave 2 ", "2 items", rule + rule + " Wave 4 ", "1 item", "Unplaced"} {
-			if !strings.Contains(plain, want) {
-				t.Errorf("missing %q:\n%s", want, plain)
-			}
-		}
 	}
 }
 
@@ -1293,10 +1213,7 @@ func TestWaveLaunchWithAHeldItemStaysOnWaves(t *testing.T) {
 	if h.m.active != 0 || h.m.view != wavesView || h.m.waves == nil {
 		t.Fatalf("active %d view %d: a held launch must stay on Waves of ork", h.m.active, h.m.view)
 	}
-	v := h.view()
-	if !strings.Contains(v, "[>] A") || !strings.Contains(v, "running ork-new") || !strings.Contains(v, "[x] B") || !strings.Contains(v, "waits on 2 spec questions") {
-		t.Errorf("rows after a held launch:\n%s", v)
-	}
+	// The rows after a held launch are pinned by TestWavesComposerGolden (launched).
 	if !strings.HasSuffix(h.m.actionStatus, "B waits on 2 spec questions") {
 		t.Errorf("status %q", h.m.actionStatus)
 	}
@@ -1770,9 +1687,6 @@ func TestWavesArchitectLineup(t *testing.T) {
 			t.Fatal("absent architect shown")
 		}
 		p.Expected.Lineup["architect"] = []runrec.LineupEntry{{Vendor: "codex", Model: "sol", Effort: "high"}}
-		if !strings.Contains(h.view(), "arch:  codex sol high") {
-			t.Fatal(h.view())
-		}
 		theme := "color"
 		if mono {
 			theme = "mono"
@@ -2104,9 +2018,7 @@ func TestWavesSaveAsksForAName(t *testing.T) {
 	h, l := wavesHarness(t)
 	tickBThenA(t, h)
 	h.deliver(press("w"))
-	if v := h.view(); !strings.Contains(v, "Save wave A, B as:") {
-		t.Fatalf("no name input:\n%s", v)
-	}
+	// The prompt text is pinned by TestWavesNameInputGolden.
 	typeText(h, "pair-a")
 	h.deliver(press("esc"))
 	if h.m.waves.naming != nil || len(l.defines) != 0 || strings.Contains(h.view(), "Save wave") {
@@ -2203,15 +2115,7 @@ func TestWavesSavedListShowsNamesMembersAndStatus(t *testing.T) {
 	if !reflect.DeepEqual(l.lists, []string{"ork"}) {
 		t.Fatalf("list calls %v, want [ork]", l.lists)
 	}
-	v := h.view()
-	for _, words := range [][]string{{"pair-a", "3 items"}, {"A", "open", "Alpha"}, {"B", "done", "Beta"}, {"X", "missing"}, {"solo", "1 item"}, {"C", "open", "Gamma"}} {
-		if rowsWith(v, words...) != 1 {
-			t.Errorf("want one line with %v:\n%s", words, v)
-		}
-	}
-	if strings.Contains(v, "Wave 2") {
-		t.Fatalf("the table still shows:\n%s", v)
-	}
+	// The list rows and the missing table are pinned by TestWavesSavedGolden.
 	h.deliver(press("esc"))
 	if v := h.view(); !strings.Contains(v, "Wave 2") || strings.Contains(v, "pair-a") {
 		t.Fatalf("esc did not return to the table:\n%s", v)
@@ -2475,54 +2379,6 @@ func TestWavesSavedKeysAreRefusedWhileAPlanOrStartIsInFlight(t *testing.T) {
 	h.deliver(press("L"))
 	if h.m.waves.list == nil {
 		t.Fatal("L does not open the list once the plan is back")
-	}
-}
-
-func TestWavesHintLinesShowSaveAndSavedAt100And80Columns(t *testing.T) {
-	h, _ := wavesHarness(t)
-	openWaves(t, h)
-	// Nothing ticked: the list is offered, save is not.
-	for _, width := range []int{100, 80} {
-		hint := hintOf(h, width)
-		if !strings.Contains(hint, "L saved") || strings.Contains(hint, "w save") {
-			t.Errorf("%d columns, nothing ticked: %q", width, hint)
-		}
-		if !strings.Contains(hint, "q quit; ? help") {
-			t.Errorf("%d columns lost the way out: %q", width, hint)
-		}
-	}
-	tickWave(t, h)
-	h.deliver(press("down"))
-	tickWave(t, h)
-	// Two ticked (owner, adj 270, ui.waves-hint-priority): the tick hint is the
-	// short `space tick`, and `enter item` goes first where the line is short, so
-	// e edit lineup, w save and L saved all fit at 100x30. At 80 columns L saved
-	// goes too; the way out stays.
-	for _, tc := range []struct {
-		width      int
-		want, lack []string
-	}{
-		{120, []string{"enter item; space tick; l launch; e edit lineup; w save; L saved"}, nil},
-		{100, []string{"space tick; l launch; e edit lineup; w save; L saved; q quit; ? help"}, []string{"enter item", "space tick item"}},
-		{80, []string{"space tick; l launch; e edit lineup; w save; q quit; ? help"}, []string{"L saved", "space tick item"}},
-	} {
-		hint := hintOf(h, tc.width)
-		for _, s := range tc.want {
-			if !strings.Contains(hint, s) {
-				t.Errorf("%d columns, two ticked: %q lacks %q", tc.width, hint, s)
-			}
-		}
-		for _, s := range tc.lack {
-			if strings.Contains(hint, s) {
-				t.Errorf("%d columns, two ticked: %q holds %q", tc.width, hint, s)
-			}
-		}
-	}
-	h.deliver(press("w"))
-	typeText(h, "pair-a")
-	hint := hintOf(h, 100)
-	if !strings.Contains(hint, "enter save") || !strings.Contains(hint, "esc cancel") || strings.Contains(hint, "space") {
-		t.Errorf("name input hint: %q", hint)
 	}
 }
 

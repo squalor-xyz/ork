@@ -176,6 +176,7 @@ func TestLandRetryLeavesInsertOnlyStages(t *testing.T) {
 }
 
 func TestLandMergeDriverPause(t *testing.T) {
+	serial(t)
 	// Each subtest's fixture starts beneath a path containing spaces.
 	temp := filepath.Join(t.TempDir(), "space dir")
 	if err := os.MkdirAll(temp, 0o755); err != nil {

@@ -121,15 +121,8 @@ func replaceFake(t *testing.T, path, text string) {
 
 func newLandEnv(t *testing.T, opts ...func(*registry.Project)) *landEnv {
 	t.Helper()
+	parallel(t)
 	root := t.TempDir()
-	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(root, "gitconfig"))
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
-	for _, k := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
-		t.Setenv(k, "Test")
-	}
-	for _, k := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
-		t.Setenv(k, "test@example.invalid")
-	}
 	P := filepath.Join(root, "ork")
 	W := filepath.Join(P, ".worktrees", item)
 	if err := os.MkdirAll(P, 0o755); err != nil {

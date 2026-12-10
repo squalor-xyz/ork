@@ -97,6 +97,7 @@ func TestSliceCheckCommandWarningsAllowsAMissingRendersPath(t *testing.T) {
 // tool on the machine (S967).
 func stubCommandsOnPATH(t *testing.T, names ...string) {
 	t.Helper()
+	serial(t)
 	dir := t.TempDir()
 	for _, name := range names {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {

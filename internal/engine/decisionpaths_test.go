@@ -14,6 +14,7 @@ import (
 )
 
 func TestDecisionPathsReviewerBrief(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, source, changed string
 		failure               string

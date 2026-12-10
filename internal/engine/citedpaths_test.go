@@ -409,7 +409,7 @@ func pathsSliceJSON(t *testing.T, sections ...[2]string) string {
 func pathsHarness(t *testing.T, root, branch string) *harness {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	return newHarness(t, func(o *harnessOpts) {
+	return newHarness(t, serialHarness, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{
 				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Stdout: root},

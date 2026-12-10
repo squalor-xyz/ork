@@ -66,7 +66,7 @@ func inCodeRoutes(o *harnessOpts) {
 // human check, and the changelog folder off. The routes of opts go first.
 func inCodeHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 	t.Helper()
-	all := append(slices.Clone(opts), sliceWith("Check", "Because.", inCodeCheck), inCodeRoutes)
+	all := append(slices.Clone(opts), serialHarness, sliceWith("Check", "Because.", inCodeCheck), inCodeRoutes)
 	h := newHarness(t, all...)
 	for _, name := range []string{"go", "slicer"} {
 		writeCheckTool(t, h.W, name, "exit 0")

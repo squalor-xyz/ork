@@ -1009,6 +1009,7 @@ func TestFreshSessionThresholdIsStrict(t *testing.T) {
 // *proposed*); an unset or unusable value leaves 70,000 (adj 335). The value
 // stays under the 90,000-token ceiling, which it does not move (adj 961).
 func TestFreshSessionThresholdEnvOverride(t *testing.T) {
+	serial(t)
 	t.Setenv("ORK_LOCAL_FRESH_TOKENS", "80000")
 	_, _, below, belowOut := freshSessionRound(t, "claude-local", 80000)
 	_, _, over, overOut := freshSessionRound(t, "claude-local", 80001)

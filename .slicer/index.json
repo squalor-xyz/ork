@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1723,
+  "next_id": 1724,
   "preamble": "",
   "passes": [
     {
@@ -77209,10 +77209,25 @@
       "id": "S1711",
       "title": "Tests pass 2: tui tui_test.go and waves_test.go, cut view text the goldens pin (target -950 lines)",
       "short_title": "Tests pass 2: tui tui_test.go and waves_test.go, cut view text the goldens pin (target -950 lines)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "57371100-d6cb-4366-8339-3d05ae5b97e2",
+          "kind": "",
+          "text": "**2026-12-10** — S1711 removed 4 redundant waves tests and 12 view-text assertion blocks that goldens already pin (net about -148 lines, below the -950 goal); the merges were skipped; coverage stays 94.8%.",
+          "created_at": "2026-12-10T15:47:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -77230,7 +77245,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -77454,10 +77469,25 @@
       "id": "S1718",
       "title": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out",
       "short_title": "macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3ca3d953-ea10-4783-b560-01dc4da4fab2",
+          "kind": "",
+          "text": "**2026-12-10** — internal/engine tests run in 111.9 s and 131.2 s under -race (baseline 279 s); -race -count=3, go vet, gofmt and go test ./... pass, with no product code changed.",
+          "created_at": "2026-12-10T15:29:54Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -77475,7 +77505,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -77596,6 +77626,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-04a75ed7",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1723",
+      "title": "for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors",
+      "short_title": "for a test-only slice, run a mutation pass that strips each guard in production code reached only by the deleted tests and reports the survivors",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1709",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0255e632",
         "pass": "v1.4",
         "group": "",
         "reason": "",
