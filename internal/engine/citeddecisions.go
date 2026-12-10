@@ -8,6 +8,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -25,8 +28,16 @@ const proposedReminderLine = "When you write text that cites a record listed her
 // project's main checkout instead.
 // Unavailable evidence is advisory and never pauses a run.
 func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, reports string, check func(string) decisionKeyResult, remindProposed bool) *BriefSection {
+	section, _ := e.citedDecisions(ctx, sliceJSON, decisions, reports, check, remindProposed)
+	return section
+}
+
+// citedDecisions builds the Cited decisions section and also returns the cited
+// records whose status is superseded, in id order, with their refs (S1651,
+// *proposed*, adj 1112). A record that cannot be read is left out.
+func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions string, reports string, check func(string) decisionKeyResult, remindProposed bool) (*BriefSection, []adjcli.Record) {
 	if !e.proj.Adj {
-		return nil
+		return nil, nil
 	}
 	var unavailable []string
 	var sliceText strings.Builder
@@ -60,6 +71,7 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		}
 		entries[id] = e
 	}
+	superseded := map[int]adjcli.Record{}
 	seen := map[int]bool{}
 	for _, num := range decisionIDs(idText) {
 		id, _ := strconv.Atoi(num)
@@ -73,6 +85,9 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 			continue
 		}
 		add(id, entry{r.Key, r.Status, r.Title, r.Decision, r.Rationale})
+		if r.Status == "superseded" {
+			superseded[id] = *r
+		}
 	}
 	seenKeys := map[string]bool{}
 	for _, match := range pathKeyMatches(text.String()) {
@@ -86,10 +101,17 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 			unavailable = append(unavailable, "adj key "+key+" could not be read")
 		} else if r.record != nil {
 			add(r.record.ID, entry{key, r.state, r.record.Title, r.record.Decision, r.record.Rationale})
+			if r.record.Status == "superseded" && !seen[r.record.ID] {
+				// The check answer lacks the refs; read the record once by its id.
+				seen[r.record.ID] = true
+				if full, err := e.d.Adj.Show(ctx, e.AdjRoot(), r.record.ID); err == nil && full.Status == "superseded" {
+					superseded[r.record.ID] = *full
+				}
+			}
 		}
 	}
 	if len(entries) == 0 && len(unavailable) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	ids := make([]int, 0, len(entries))
@@ -118,7 +140,92 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 			}
 		}
 	}
-	return decisionKeysSection("Cited decisions", hits, unavailable)
+	recs := make([]adjcli.Record, 0, len(superseded))
+	for _, id := range ids {
+		if r, ok := superseded[id]; ok {
+			recs = append(recs, r)
+		}
+	}
+	return decisionKeysSection("Cited decisions", hits, unavailable), recs
+}
+
+const (
+	supersededCitationsIntro = "These docs lines cite a superseded decision that this slice cites, or a slice in its refs (S1651, adj 1112). Check that each still holds after this slice; rewrite a line that states the old decision."
+	supersededCitationsCap   = 40
+	supersededLineChars      = 160
+)
+
+var supersededSliceID = regexp.MustCompile(`^S[0-9]+$`)
+
+// supersededCitationsSection lists the lines of the .md files under the
+// worktree's docs/ that cite a superseded adj record in recs or a slice in its
+// refs, other than item (S1651, *proposed*, adj 1112). Matching is by whole
+// word: "adj 797" does not match "adj 7970", "S777" does not match "S7770".
+// It lists at most supersededCitationsCap lines and counts the rest. A file
+// that cannot be read is left out. It returns nil when no line matches.
+func supersededCitationsSection(worktree, item string, recs []adjcli.Record) *BriefSection {
+	var tokens []string
+	var patterns []*regexp.Regexp
+	addToken := func(token, pattern string) {
+		if slices.Contains(tokens, token) {
+			return
+		}
+		tokens = append(tokens, token)
+		patterns = append(patterns, regexp.MustCompile(pattern))
+	}
+	for _, rec := range recs {
+		addToken(fmt.Sprintf("adj %d", rec.ID), fmt.Sprintf(`adj %d\b`, rec.ID))
+		for _, ref := range rec.Refs {
+			if supersededSliceID.MatchString(ref) && ref != item {
+				addToken(ref, `\b`+regexp.QuoteMeta(ref)+`\b`)
+			}
+		}
+	}
+	if len(tokens) == 0 {
+		return nil
+	}
+	root := filepath.Join(worktree, "docs")
+	var files []string
+	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() && strings.HasSuffix(path, ".md") {
+			files = append(files, path)
+		}
+		return nil
+	})
+	rel := func(path string) string {
+		r, err := filepath.Rel(worktree, path)
+		if err != nil {
+			return filepath.ToSlash(path)
+		}
+		return filepath.ToSlash(r)
+	}
+	slices.SortFunc(files, func(a, b string) int { return strings.Compare(rel(a), rel(b)) })
+	var lines []string
+	for _, file := range files {
+		text, err := readDecisionKeyFile(file)
+		if err != nil {
+			continue
+		}
+		for n, line := range strings.Split(text, "\n") {
+			if !slices.ContainsFunc(patterns, func(p *regexp.Regexp) bool { return p.MatchString(line) }) {
+				continue
+			}
+			line = strings.TrimSpace(line)
+			if r := []rune(line); len(r) > supersededLineChars {
+				line = string(r[:supersededLineChars])
+			}
+			lines = append(lines, fmt.Sprintf("%s:%d: %s", rel(file), n+1, line))
+		}
+	}
+	if len(lines) == 0 {
+		return nil
+	}
+	body := supersededCitationsIntro + "\n\n"
+	if len(lines) > supersededCitationsCap {
+		more := len(lines) - supersededCitationsCap
+		lines = append(lines[:supersededCitationsCap], fmt.Sprintf("%d more lines are not listed; search docs/ for %s.", more, strings.Join(tokens, " and ")))
+	}
+	return &BriefSection{Title: "Superseded citations", Body: body + strings.Join(lines, "\n")}
 }
 
 // indentContinuation keeps a multi-line value under its list entry.

@@ -1059,10 +1059,18 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	for _, report := range e.earlierReports(rec) {
 		reports = append(reports, report.Text)
 	}
-	if section := e.citedDecisionsSection(ctx, sliceJSON, rec.Decisions, strings.Join(reports, "\n"), decisionChecker, r.role == RoleImplementer || r.role == RolePart); section != nil {
+	citedSection, superseded := e.citedDecisions(ctx, sliceJSON, rec.Decisions, strings.Join(reports, "\n"), decisionChecker, r.role == RoleImplementer || r.role == RolePart)
+	if citedSection != nil {
 		// A worktree's adj copy lacks records decided on main since the
 		// branch was cut (S684, adj 777).
-		in.Sections = append(in.Sections, *section)
+		in.Sections = append(in.Sections, *citedSection)
+	}
+	if r.role == RoleImplementer || r.role == RoleReviewer {
+		// S1651, *proposed*, adj 1112: docs lines that cite a superseded record
+		// this slice cites, or a slice in its refs.
+		if section := supersededCitationsSection(rec.Worktree, rec.Item, superseded); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 	}
 	if r.role == RoleReviewer || r.role == RoleGate || r.role == RoleArchitect || r.role == RoleUI {
 		if r.role == RoleArchitect || r.role == RoleUI {
