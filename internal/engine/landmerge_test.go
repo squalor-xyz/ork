@@ -1173,7 +1173,7 @@ func TestLandCleanMergeIsUnchanged(t *testing.T) {
 
 func TestLandFixBriefDoesNotAskTheRoleToCommit(t *testing.T) {
 	env := newLandEnv(t)
-	section := env.e.feedbackSection(&runrec.Feedback{Kind: "land", File: "land-1.md"})
+	section := env.e.feedbackSection(context.Background(), &runrec.Feedback{Kind: "land", File: "land-1.md"})
 	body := section.Body
 	for _, bad := range []string{"git add", "git commit", "--no-edit", "commit what it rewrote"} {
 		if strings.Contains(body, bad) {

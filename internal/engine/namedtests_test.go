@@ -3,9 +3,14 @@
 package engine
 
 import (
+	"context"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
+
+	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // S1561 (*proposed*): the names a slice's Failing tests section gives.
@@ -23,6 +28,58 @@ func TestFailingTestNames(t *testing.T) {
 	}
 	if got := failingTestNames("not json"); got != nil {
 		t.Errorf("unreadable slice: %v, want nil", got)
+	}
+}
+
+// S1687: the Checks failed block of a fix round is read from the checks log, but
+// the missing-test lines in it are checked against the slice's current Failing
+// tests, so a name the spec dropped after the check ran is not sent again.
+func TestChecksFailedDropsNamedTestLinesTheSpecNoLongerNames(t *testing.T) {
+	const gone = "Failing tests names TestGone, which no _test.go file in the worktree declares."
+	const still = "Failing tests names TestStill, which no _test.go file in the worktree declares."
+	const dropped = "ork dropped 1 line the slice's Failing tests no longer names."
+	const logBody = "$ go test ./...\nFAIL other output\n\n" + gone + "\n\n" + still + "\n"
+	for _, tc := range []struct {
+		name        string
+		route       func(W string) clitest.Route
+		wantGone    bool
+		wantStill   bool
+		wantDropped bool
+	}{
+		{"spec names only TestStill", func(W string) clitest.Route {
+			return clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W},
+				Stdout: sectionsSliceJSON(t, item, [2]string{"Failing tests", "- `TestStill`: fails."})}
+		}, false, true, true},
+		{"spec names both", func(W string) clitest.Route {
+			return clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W},
+				Stdout: sectionsSliceJSON(t, item, [2]string{"Failing tests", "- `TestStill`\n- `TestGone`"})}
+		}, true, true, false},
+		{"the slice cannot be read", func(W string) clitest.Route {
+			return clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W},
+				Stderr: "slicer: boom", Exit: 1}
+		}, true, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route { return []clitest.Route{tc.route(W)} }
+			})
+			e := h.start()
+			rec := e.Snapshot()
+			writeFile(t, filepath.Join(h.store.RunDir(rec.ID), "checks-1.log"), logBody)
+			body := e.feedbackSection(context.Background(), &runrec.Feedback{Kind: "checks", File: "checks-1.log"}).Body
+			if got := strings.Contains(body, "TestGone"); got != tc.wantGone {
+				t.Errorf("TestGone in the section = %v, want %v:\n%s", got, tc.wantGone, body)
+			}
+			if got := strings.Contains(body, still); got != tc.wantStill {
+				t.Errorf("the TestStill line in the section = %v, want %v:\n%s", got, tc.wantStill, body)
+			}
+			if got := strings.Contains(body, dropped); got != tc.wantDropped {
+				t.Errorf("the dropped sentence in the section = %v, want %v:\n%s", got, tc.wantDropped, body)
+			}
+			if !strings.Contains(body, "FAIL other output") {
+				t.Errorf("other check output was lost:\n%s", body)
+			}
+		})
 	}
 }
 

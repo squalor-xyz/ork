@@ -20,7 +20,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestChecksFailedDropsNamedTestLinesTheSpecNoLongerNames` (`internal/engine/namedtests_test.go`, new): a run whose `checks-1.log` holds the line `Failing tests names TestGone, which no _test.go file in the worktree declares.` and the line for `TestStill`, while the slice's current Failing tests (from `Slicer.ShowRaw` on the worktree) names only `TestStill`. The \"Checks failed\" section built for the next round keeps the `TestStill` line, has no `TestGone` line, and says `ork dropped 1 line the slice's Failing tests no longer names.` When the spec still names both, both lines stay and there is no dropped sentence. When `ShowRaw` fails, the section is as today."
+      "body": "- `TestChecksFailedDropsNamedTestLinesTheSpecNoLongerNames` (`internal/engine/namedtests_test.go`, new): a run whose `checks-1.log` holds the line `Failing tests names TestGone, which no _test.go file in the worktree declares.` and the same line for TestStill, while the slice's current Failing tests (from `Slicer.ShowRaw` on the worktree) names only TestStill. The \"Checks failed\" section built for the next round keeps the TestStill line, has no TestGone line, and says `ork dropped 1 line the slice's Failing tests no longer names.` When the spec still names both, both lines stay and there is no dropped sentence. When `ShowRaw` fails, the section is as today."
     },
     {
       "heading": "Implement",

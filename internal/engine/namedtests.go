@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"context"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -33,6 +34,42 @@ func failingTestNames(raw string) []string {
 		names = append(names, name)
 	}
 	return names
+}
+
+// missingNamedTestLine matches the log line the round check writes for a named
+// test that no _test.go file declares (S1561); the first group is the name.
+var missingNamedTestLine = regexp.MustCompile(`^Failing tests names (\S+), which no _test.go file in the worktree declares\.$`)
+
+// dropStaleNamedTestLines removes from a checks log the missing-test lines whose
+// name the slice's current Failing tests section no longer names (S1687), and
+// says how many it removed. Other lines stay: only a new check run can refresh
+// them. A slice that cannot be read leaves the log as it is.
+func (e *Engine) dropStaleNamedTestLines(ctx context.Context, log string) (string, int) {
+	if !strings.Contains(log, "Failing tests names ") {
+		return log, 0
+	}
+	rec := e.run.Snapshot()
+	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
+	if err != nil {
+		return log, 0
+	}
+	current := make(map[string]bool)
+	for _, name := range failingTestNames(string(raw)) {
+		current[name] = true
+	}
+	var kept []string
+	dropped := 0
+	for _, line := range strings.Split(log, "\n") {
+		if m := missingNamedTestLine.FindStringSubmatch(line); m != nil && !current[m[1]] {
+			dropped++
+			continue
+		}
+		kept = append(kept, line)
+	}
+	if dropped == 0 {
+		return log, 0
+	}
+	return strings.Join(kept, "\n"), dropped
 }
 
 // isGoWorktree says the worktree root holds a go.mod file (S1561, *proposed*).

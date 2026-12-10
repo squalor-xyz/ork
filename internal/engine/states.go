@@ -222,7 +222,7 @@ func appendFile(path, s string) error {
 }
 
 // feedbackSection reads the file a fix round must act on.
-func (e *Engine) feedbackSection(fb *runrec.Feedback) BriefSection {
+func (e *Engine) feedbackSection(ctx context.Context, fb *runrec.Feedback) BriefSection {
 	body := "(the file is gone)"
 	if b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), fb.File)); err == nil {
 		body = string(b)
@@ -237,6 +237,16 @@ func (e *Engine) feedbackSection(fb *runrec.Feedback) BriefSection {
 		if repeatedReplay(e.run.Snapshot(), fb.File) {
 			// S655, adj 718 (checks.replay-output, flag-in-brief).
 			notice = "Possible replay: this output is byte-identical to the previous round's, and ork ran the check again once before sending this round and got it again. It may be a replayed result and not a failure of your change. Run the failing test yourself and say in your report what you saw.\n\n"
+		}
+		// S1687: a missing-test line for a name the slice's Failing tests no
+		// longer names was fixed by a spec edit, so it is not sent again.
+		if kept, n := e.dropStaleNamedTestLines(ctx, body); n > 0 {
+			body = kept
+			word := "lines"
+			if n == 1 {
+				word = "line"
+			}
+			notice = fmt.Sprintf("ork dropped %d %s the slice's Failing tests no longer names.\n\n", n, word) + notice
 		}
 		return BriefSection{Title: "Checks failed", Body: notice + "The project checks are red. Fix the failures below. No review was spent on this diff.\n\n" + checkFailureBody(body, e.checkCommandFor(fb.File), e.checkAttempts(fb.File))}
 	case "findings":
@@ -407,7 +417,7 @@ func (e *Engine) implement(ctx context.Context) error {
 		r.task = fmt.Sprintf("%s %s fix round %d", rec.Item, who, rec.Round-1)
 		r.sections = []BriefSection{
 			{Title: "Round", Body: fmt.Sprintf("This is fix round %d. The slice is already started; do not start it again.", rec.Round-1)},
-			e.feedbackSection(rec.Feedback),
+			e.feedbackSection(ctx, rec.Feedback),
 		}
 		if rec.Split && len(rec.Parts) > 0 {
 			r.sections = append(r.sections, handBackSection(rec.Parts))
