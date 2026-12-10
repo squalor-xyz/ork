@@ -16272,3 +16272,10 @@
 {"when": "2026-12-10T20:27:18Z", "item": "S1737", "action": "add", "from": "", "to": "open", "note": "Fix text file busy race in the replaceFake test helper"}
 {"when": "2026-12-10T20:27:18Z", "item": "S1737", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T20:27:18Z", "item": "S1737", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-10T20:22:26Z", "item": "S1734", "action": "add", "from": "", "to": "open", "note": "retry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure"}
+{"when": "2026-12-10T20:22:27Z", "item": "S1734", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T20:25:12Z", "item": "S1735", "action": "add", "from": "", "to": "open", "note": "retry a red landing check once before returning the slice to the implementer, since a text file busy exec failure in a fake-script test is not code the slice changed"}
+{"when": "2026-12-10T20:25:13Z", "item": "S1735", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T20:27:01Z", "item": "S1736", "action": "add", "from": "", "to": "open", "note": "before returning a slice for a red check, rerun the failing test once, and do not resend an identical failure text as a new round"}
+{"when": "2026-12-10T20:27:02Z", "item": "S1736", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-10T20:27:21Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "2026-12-10 15:27: second case, S1731 run ork-20261210-201806", "by": "Jon Robbins"}
