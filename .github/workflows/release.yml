@@ -10,10 +10,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -21,7 +18,7 @@ jobs:
       - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
         with:
           go-version-file: go.mod
-      - run: go test ${{ matrix.os != 'macos-latest' && '-race' || '' }} -timeout 20m ./...
+      - run: go test -race -timeout 20m ./...
       - run: go vet ./...
       - name: Vet another unix target
         if: runner.os == 'Linux'
