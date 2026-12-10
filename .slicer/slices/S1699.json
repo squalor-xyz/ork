@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `AGENTS.md`\n- `internal/roles/prompts/reviewer.md`\n- `internal/roles/roles_test.go`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Parent of S1701-S1706 (one child per package or cluster; audit in .scratch/s1699-audit.md, 2026-12-10). This slice adds the rule; the children cut tests.\n\n1. AGENTS.md, Working Rules: add one bullet, decided by adj 1116 (tests.keep-rule), not marked proposed: \"Add a test only when it guards a behavior that no test at another level already verifies (a unit test below it, or an integration or golden test above it). Keep every test that definitively prevents breakage or bad behavior; a test that is questionable or repeats another level's check is cut (adj 1116).\"\n2. internal/roles/prompts/reviewer.md, section (B) Test gaps: extend the bullet with one sentence: \"Flag a new test that only repeats a behavior another test already verifies at a lower (unit) or higher (integration or golden) level, naming that covering test, as a `[fix]` to drop or merge the new test (adj 1116).\"\n3. internal/roles/roles_test.go: add TestReviewerPromptFlagsRedundantTests that asserts the reviewer prompt's (B) bullet names a covering test and adj 1116. No other level checks the prompt text, so this test meets the rule.\nNo engine code change: the reviewer prompt text lives in internal/roles/prompts, embedded by internal/roles/roles.go; internal/engine only builds the brief around it."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- AGENTS.md Working Rules has the adj 1116 bullet, worded as decided (no proposed marker).\n- The reviewer prompt's (B) Test gaps bullet tells the reviewer to flag a new test that duplicates coverage at another level and to name the covering test.\n- TestReviewerPromptFlagsRedundantTests fails if that sentence is removed.\n\n- `go test -count=1 ./internal/roles -run TestReviewerPromptFlagsRedundantTests -v`\n- `rg -n \"adj 1116\" AGENTS.md internal/roles/prompts/reviewer.md`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
     },
     {
       "heading": "Git",

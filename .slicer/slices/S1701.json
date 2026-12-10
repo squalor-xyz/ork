@@ -1,0 +1,39 @@
+{
+  "id": "S1701",
+  "title": "Tests: cut engine brief phrase tests the cloud-brief hash already pins, merge duplicate brief tests",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "internal/engine/brief_test.go is 5034 lines. TestCloudImplementerByteBaseline pins the whole cloud implementer brief for baseBrief() and a fixed Allow list, so a phrase test with the identical input re-checks pinned text. Est. 10-15 tests, 300-500 lines.\n\nOwner rule adj 1116 (tests.keep-rule, Jon 2026-12-10): keep every test that definitively prevents breakage or bad behavior; strip tests that are questionable or whose behavior another level (unit, integration, golden) already verifies. When unsure, keep. Audit: S1699, .scratch/s1699-audit.md on main."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. internal/engine/brief_test.go: for each candidate below, compare its BuildBrief input with the input of TestCloudImplementerByteBaseline (baseBrief(), Vendor claude/codex/grok, Allow Read/Edit/Write/Bash(go test*)). Delete it only when the input is identical and every asserted phrase is in that brief; covering test: TestCloudImplementerByteBaseline. Candidates: TestShellRulesFollowTheRegistryAllowlist, TestFinishStepBriefKeepsTheShellRules, TestImplementerBriefQuotesARunPatternWithAPipe, TestBriefQuotedCheckPartsSentence, TestBriefKeepsAPlainCheckCommandInline, TestWriteRoleBriefKeepsTheReportPathRule, TestImplementerDoneWhenNamesTheExactReportLines, TestImplementerDoneWhenListsTheSlicesFailingTestsAndChecks, TestDoneWhenSaysWhatToWriteWhenACheckCannotRun, TestDoneWhenSeparatesBulletsAcrossProse, TestFinishStepDoneWhen, TestBriefNamesReferenceCopies, TestCitedPathsBriefSentences, TestBriefFilesResolutionNamesUncommittedPaths, TestBuildBriefWithoutEarlierReportsOrSections. Keep any whose input differs (other role, local, read-only, resume, extra fields) or that asserts an absence the hash would not explain.\n2. internal/engine/brief_test.go: merge into one table test each: TestImplementerBriefStillRunsDIRCheckLines + TestImplementerBriefKeepsRunOrReportBlockedForOrchestratorLines; TestBriefHelpersSayRepeatMatch + TestBriefHelpersNameOutlineLanguages; TestBriefNamesAPITestsCIPath + TestBriefNamesAPITestsForCountingRoles; TestImplementerDoneWhenNamesTheExactReportLines + TestDoneWhenSaysWhatToWriteWhenACheckCannotRun if both survive step 1.\n\nFor each test you delete or merge: confirm first that the named covering test exists and asserts the same behavior; if it does not, keep the test and say so in the report. A merge keeps every case as a table row (t.Run with the old test name as the case name) and changes no assertion. Change no production code."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Every test this slice deletes is listed in the report with its covering test, and each covering test still exists and passes.\n- Statement coverage of `internal/engine` does not drop more than 0.3 points below the baseline 93.3% (main at 2b595ac03, `go test -count=1 -cover`).\n- No production (non _test.go) file changes; every merged case still runs as a subtest.\n\n- `go test -count=1 -cover ./internal/engine`\n- `go test -count=1 ./internal/engine -run TestCloudImplementerByteBaseline -v`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

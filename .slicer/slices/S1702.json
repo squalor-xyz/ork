@@ -1,0 +1,39 @@
+{
+  "id": "S1702",
+  "title": "Tests: merge near-duplicate engine tests into tables (slicechecks, perm, round, contract, anchors)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The S1699 duplicate scan found engine tests whose bodies differ only in string or number literals. They test one behavior with several inputs and belong in one table. Est. 25 tests merged, 150-250 lines.\n\nOwner rule adj 1116 (tests.keep-rule, Jon 2026-12-10): keep every test that definitively prevents breakage or bad behavior; strip tests that are questionable or whose behavior another level (unit, integration, golden) already verifies. When unsure, keep. Audit: S1699, .scratch/s1699-audit.md on main."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/slicechecks_test.go`\n- `internal/engine/perm_test.go`\n- `internal/engine/round_test.go`\n- `internal/engine/localfix_test.go`\n- `internal/engine/contract_v11_test.go`\n- `internal/engine/anchordrift_test.go`\n- `internal/engine/unreached_test.go`\n- `internal/engine/briefindex_test.go`\n- `internal/engine/wiringrevert_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "Merge each group into one table test; covering test is the merged table.\n1. internal/engine/slicechecks_test.go: TestPrintsNothingRgMatchFails + TestCheckExpectedExit1FailsOnExit0 + TestCheckExpectedNonzeroFailsOnExit0; TestPrintsNothingRgErrorFails + TestPrintsNothingOtherCommandExit1Fails; TestPrintsNothingRgNoMatchPasses + TestCheckExpectedExit1Passes; TestGoTestRunNoMatchingSubtestFails + TestGoTestRunNoTopLevelTestFails; TestSliceChecksSkipAcceptanceCriteria + TestSliceChecksCriteriaWithoutCommandsLine.\n2. internal/engine/perm_test.go: TestReadOnlyAllowlistIncludesAdjLint + TestReadOnlyAllowlistIncludesSlicerCheck + TestReadOnlyAllowlistIncludesOrkAPI.\n3. internal/engine/round_test.go: TestClaudeLocalRoundNeverResumes + TestCodexLocalRoundNeverResumes.\n4. internal/engine/localfix_test.go: TestLocalImplementerFixRoundTakesOneFinding + TestCodexLocalFixRoundTakesOneFinding.\n5. internal/engine/contract_v11_test.go: TestV12GateOwnerNeededClosesTheStepWithoutAVerdict + TestV12GateTriageShapeErrorClosesTheStepWithoutAVerdict + TestV12GateBlockerFindingClosesTheStepWithoutAVerdict.\n6. internal/engine/anchordrift_test.go: TestFileAnchorDriftNamesTheTarget + TestFileAnchorDriftNamesEveryTarget.\n7. internal/engine/unreached_test.go: TestUnreachedChangesSectionIncompleteWhenTheTestsFail + TestUnreachedChangesSectionIncompleteWhenTheDiffFails.\n8. internal/engine/briefindex_test.go: TestBriefIndexLintFlagsAHeadingThePromptContains + TestBriefIndexLintFlagsAnAnchoredHeadingAtALineStart + TestBriefIndexLintAcceptsAnAnchoredHeadingTheProseOnlyMentions.\n9. internal/engine/wiringrevert_test.go: TestWiringRevertSourceHandlesALeadingParameterAndAMethod + TestWiringRevertSourceFillsEveryAddedPosition.\n\nFor each test you delete or merge: confirm first that the named covering test exists and asserts the same behavior; if it does not, keep the test and say so in the report. A merge keeps every case as a table row (t.Run with the old test name as the case name) and changes no assertion. Change no production code."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Every test this slice deletes is listed in the report with its covering test, and each covering test still exists and passes.\n- Statement coverage of `internal/engine` does not drop more than 0.3 points below the baseline 93.3% (main at 2b595ac03, `go test -count=1 -cover`).\n- No production (non _test.go) file changes; every merged case still runs as a subtest.\n\n- `go test -count=1 -cover ./internal/engine`\n- `go test -count=1 ./internal/engine -run TestReadOnlyAllowlist -v`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
