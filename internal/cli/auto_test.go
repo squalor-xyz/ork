@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -110,6 +111,48 @@ func TestAutoPassSaysWhatItRuns(t *testing.T) {
 	code, stdout, stderr = run(t, app, "auto", "pass", "ork", "--json")
 	if code != 0 || stderr != "" || !strings.HasPrefix(stdout, "{") {
 		t.Errorf("pass --json: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}
+
+// S1690: when the daemon refuses the pass, stderr says after the error that no
+// pass ran; a pass that ran and --json add no such line.
+func TestAutoPassSaysNoPassRanOnRefusal(t *testing.T) {
+	failing := &App{Call: func(context.Context, string, any, any) error {
+		return errors.New("no project has auto on; name a PROJECT")
+	}}
+	code, stdout, stderr := run(t, failing, "auto", "pass")
+	const want = "running one pass for the projects on the autopilot...\n" +
+		"ork: no project has auto on; name a PROJECT\n" +
+		"no pass ran\n"
+	if code != 1 || stdout != "" || stderr != want {
+		t.Errorf("refused: exit %d, stdout %q, stderr %q, want %q", code, stdout, stderr, want)
+	}
+
+	code, stdout, stderr = run(t, failing, "auto", "pass", "--json")
+	if code != 1 || !strings.Contains(stdout, "no project has auto on") || stderr != "" {
+		t.Errorf("refused --json: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+
+	ok := fakeReplyApp(map[string]string{daemon.MethodAutoPass: `{"every_minutes":10,"projects":[{"name":"ork","on":true}]}`}, nil)
+	code, _, stderr = run(t, ok, "auto", "pass", "ork")
+	if code != 0 || strings.Contains(stderr, "no pass ran") {
+		t.Errorf("ran: exit %d, stderr %q", code, stderr)
+	}
+}
+
+// S1690 (owner answer to finding 1): when the command is cancelled, the pass may
+// still run in the daemon, so the cancel error shows alone, with no `no pass ran`.
+func TestAutoPassCancelSaysNoNoPassRan(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	app := &App{Call: func(context.Context, string, any, any) error {
+		cancel()
+		return context.Canceled
+	}}
+	var out, errb bytes.Buffer
+	code := app.Run(ctx, []string{"auto", "pass"}, &out, &errb)
+	if code != 1 || out.String() != "" || !strings.Contains(errb.String(), "canceled") || strings.Contains(errb.String(), "no pass ran") {
+		t.Errorf("cancelled: exit %d, stdout %q, stderr %q", code, out.String(), errb.String())
 	}
 }
 

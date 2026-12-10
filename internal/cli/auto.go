@@ -78,6 +78,10 @@ func (a *App) auto(ctx context.Context, o *output, args []string) int {
 		}
 		var res daemon.AutoStatusResult
 		if code := a.call(ctx, o, daemon.MethodAutoPass, params, &res); code != ExitOK {
+			// A cancelled command leaves the pass running in the daemon: say nothing more.
+			if !o.json && ctx.Err() == nil {
+				fmt.Fprintln(o.stderr, "no pass ran")
+			}
 			return code
 		}
 		if o.json {

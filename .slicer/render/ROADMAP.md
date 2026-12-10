@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1694 items · — 395 · done 919 · retired 380
+1694 items · — 394 · done 920 · retired 380
 
 ## v1.4
 
@@ -682,7 +682,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 628 | [S1687](slices/S1687.md) | the Checks failed block should be regenerated from the current slicer check after each spec edit, so a fixed failure is not repeated in the next round |  | - |  | discovered from S1683 | — |
 | 629 | [S1688](slices/S1688.md) | Stop autoLoop taking an auto.pass request after its context ends, and land TestAutoPassNowWhenTheLoopStops | S | 1 |  | discovered from S1683 | done |
 | 630 | [S1689](slices/S1689.md) | The Base overlays "Base bodies, this slice's API kept" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry. |  | - |  | discovered from S1647 | — |
-| 631 | [S1690](slices/S1690.md) | `ork auto pass`: the "running one pass" line still prints when the daemon refuses or cannot be reached. |  | 1 |  | discovered from S1680 | — |
+| 631 | [S1690](slices/S1690.md) | `ork auto pass`: the "running one pass" line still prints when the daemon refuses or cannot be reached. |  | 1 |  | discovered from S1680 | done |
 | 632 | [S1691](slices/S1691.md) | Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir |  | - |  | discovered from S1688 | — |
 | 633 | [S1692](slices/S1692.md) | the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines |  | - |  | discovered from S1651 | — |
 | 634 | [S1693](slices/S1693.md) | for a slice whose Check runs a test with -count=N, run the base-overlay revert with the same -count so a race test is not reported as "Passes in full with this file reverted" |  | - |  | discovered from S1688 | — |
