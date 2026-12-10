@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1691,
+  "next_id": 1692,
   "preamble": "",
   "passes": [
     {
@@ -76295,6 +76295,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1691",
+      "title": "Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir",
+      "short_title": "Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1688",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
