@@ -16175,3 +16175,23 @@
 {"when": "2026-12-10T19:25:04Z", "item": "S1664", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-10T19:25:04Z", "item": "S1664", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-10T19:25:15Z", "item": "S1664", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-10T19:26:00Z", "item": "S1164", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: no-decision-log section already exists (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:00Z", "item": "S1177", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: Decision line already shown (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:00Z", "item": "S1673", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: fixed by adj 1113 (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:01Z", "item": "S1660", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: fixed by adj 1108 (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:01Z", "item": "S1677", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: fixed by S1672 (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:01Z", "item": "S1154", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:02Z", "item": "S1159", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:02Z", "item": "S1143", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:02Z", "item": "S1147", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:03Z", "item": "S1149", "action": "retire", "from": "open", "to": "retired", "note": "Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10)"}
+{"when": "2026-12-10T19:26:03Z", "item": "S1104", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
+{"when": "2026-12-10T19:26:04Z", "item": "S1108", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
+{"when": "2026-12-10T19:26:04Z", "item": "S1114", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
+{"when": "2026-12-10T19:26:04Z", "item": "S1125", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
+{"when": "2026-12-10T19:26:05Z", "item": "S1127", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
+{"when": "2026-12-10T19:26:05Z", "item": "S1132", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
+{"when": "2026-12-10T19:26:05Z", "item": "S1137", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
+{"when": "2026-12-10T19:26:06Z", "item": "S1145", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
+{"when": "2026-12-10T19:26:06Z", "item": "S1152", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
+{"when": "2026-12-10T19:26:06Z", "item": "S1094", "action": "retire", "from": "open", "to": "retired", "note": "Moot: Grok ended 2026-12-09"}
