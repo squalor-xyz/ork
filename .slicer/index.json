@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1744,
+  "next_id": 1746,
   "preamble": "",
   "passes": [
     {
@@ -75635,7 +75635,7 @@
       "id": "S1666",
       "title": "Release a dismissed run's worktree and allow retry with a different implementer",
       "short_title": "Release a dismissed run's worktree and allow retry with a different implementer",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -75667,7 +75667,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "refuted (ork run ork-20261210-233149-e46940ad): A run can only be dismissed when it is stopped. `Run.Dismiss` returns `ErrNotStopped` for any other state (internal/runrec/store.go:350), and `Engine.Dismiss` calls it (internal/engine/engine.go:575). `IsFinal` counts `stopped` as final (internal/runrec/record.go:40). `admitRun` skips final runs even when it reads the live engine's snapshot (internal/daemon/runs.go:1383-1387), and that is the only place that refuses with \"already owns\" (runs.go:1390). So a dismissed run cannot cause the S76 refusal with the current code.",
         "importance": 2,
         "urgency": 2,
         "effort": 2,
@@ -78552,6 +78552,92 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1744",
+      "title": "Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7)",
+      "short_title": "Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "c91e7da0-0257-4a0f-b803-de6b58c9a0e0",
+          "kind": "",
+          "text": "**2026-12-10** — Carries S1666 (retired by mistake, see S1745) steps 2-7 under adj 1128, 1130, 1132. Step 1 and the live-engine test are dropped: a dismissed run never blocked a new one (admitRun skips stopped runs). Spec: copy from retired S1666.",
+          "created_at": "2026-12-10T23:34:44Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1745",
+      "title": "A refuted-close retires the slice even after the owner answers proceed",
+      "short_title": "A refuted-close retires the slice even after the owner answers proceed",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "ebf52b99-f818-4ad5-a2cf-03bb84309ede",
+          "kind": "",
+          "text": "**2026-12-10** — 2026-12-10 18:34: run ork-20261210-233149-e46940ad (S1666) paused asking proceed/close/investigate on a refuted premise; owner delegate answered 1 (proceed). ork then retired S1666 anyway (S1694 refuted-close path). The answer must win over the refutation.",
+          "created_at": "2026-12-10T23:34:44Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
         "attempts": 0
       }
     }
