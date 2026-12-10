@@ -396,10 +396,8 @@ func TestMouseKeyIsInTheHintAndHelp(t *testing.T) {
 			t.Errorf("hint %q drops at %d, not before M mouse (%d)", e.b.Help().Key, e.drop, mouse.drop)
 		}
 	}
-	if help := strings.Join(h.m.helpLines(60, 40), "\n"); !strings.Contains(help, "M mouse") {
-		t.Errorf("the help does not list M mouse:\n%s", help)
-	}
-	// At 100x30 the whole key list still fits and ends with the way out (S164).
+	// The help lists M mouse, and at 100x30 the whole key list still fits and
+	// ends with the way out (S164): the golden pins both.
 	for _, size := range [][2]int{{100, 30}, {80, 24}} {
 		m := goldenModel(NewTheme(true), size[0], size[1])
 		m.Update(press("?"))
@@ -823,11 +821,9 @@ func TestHelpKeyTogglesTheHelp(t *testing.T) {
 		t.Fatal("help shown before ?")
 	}
 	h.send(press("?"))
-	v := h.view()
-	for _, want := range []string{"tab next view", "shift+tab previous view", "] next project", "[ previous project", "jump to project", "j/k down/up row", "refresh now", "quit"} {
-		if !strings.Contains(v, want) {
-			t.Errorf("help lacks %q:\n%s", want, v)
-		}
+	// The key list is pinned by the mouse-help goldens (TestMouseKeyIsInTheHintAndHelp).
+	if !strings.Contains(h.view(), "next project") {
+		t.Error("? did not open the help")
 	}
 	h.send(press("?"))
 	if strings.Contains(h.view(), "next project") {
