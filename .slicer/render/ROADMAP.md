@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1729 items · — 384 · done 944 · retired 401
+1729 items · — 383 · done 945 · retired 401
 
 ## v1.5
 
@@ -441,7 +441,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 387 | [S1694](slices/S1694.md) | A run cannot close a slice as refuted: the empty-round check fails every no-code round |  | - |  | discovered from S1682 | — |
 | 388 | [S1695](slices/S1695.md) | give the CLI render fixtures a way to capture stderr, so lines that go only to stderr can be rendered |  | - |  | discovered from S1690 | — |
 | 389 | [S1697](slices/S1697.md) | allow `python3 -I TMPDIR/script.py` for reviewers on slices that claim parity with Python behaviour |  | - |  |  | — |
-| 390 | [S1698](slices/S1698.md) | docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached |  | 1 |  | discovered from S1690 | — |
+| 390 | [S1698](slices/S1698.md) | docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached |  | 1 |  | discovered from S1690 | done |
 | 391 | [S1700](slices/S1700.md) | For a pass-note loop that only moved lines into a new block, say the Unreached changes lines are re-indented, not new |  | - |  | discovered from S1684 | — |
 | 392 | [S1708](slices/S1708.md) | Tests pass 2: engine brief_test.go, table per-role brief phrase tests (target -1000 lines) | M | - |  | discovered from S1699 | done |
 | 393 | [S1710](slices/S1710.md) | Tests pass 2: engine baseoverlay_test.go, table the base-overlay generator cases (target -700 lines) | M | - |  | discovered from S1699 | done |
