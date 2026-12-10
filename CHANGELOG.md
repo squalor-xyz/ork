@@ -4,6 +4,11 @@
 
 ## v1.4.0 (2026-12-10)
 
+- Fixed flaky daemon tests (TestRecoverySkipsBadRuns, TestNoOwnerActionStartsWhileAnAnswerIsBeingFiled, TestWaitingAnswerFilingOutlivesTheRequest) that raced under go test -race with a background handoff save: each test now joins the save before it swaps os.Stderr or the run manager adj client.
+- Tests only: one usage golden (testdata/golden/usage.txt) replaces 17 cli tests that each checked one phrase of the usage text, and ten render fixture tests are merged into three table tests.
+- Tests: removed one tui help test that a golden already pins and merged three pairs of near-duplicate tui tests into table tests, with no change to behavior.
+- Add the test-keep rule (adj 1116) to AGENTS.md and the reviewer role prompt: add a test only when no test at another level already verifies the behavior, and the reviewer flags a duplicate new test.
+- The Checks failed block of a fix round drops a missing-test line for a test the Failing tests section no longer names.
 - Fixed the CI-red test TestSpecCheckFlagsABareOrkCheckLine, which passed only when ork was installed on PATH; it now puts a fake ork on PATH and is hermetic.
 - ork auto pass says no pass ran when the daemon refuses the pass or cannot be reached.
 - ork auto pass no longer runs a pass while the daemon stops; the call says the daemon is stopping.
