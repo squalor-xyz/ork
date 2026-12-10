@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/speccheck_test.go`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. internal/daemon/speccheck_test.go, TestSpecCheckFlagsABareOrkCheckLine: create a t.TempDir() holding an executable file named ork (#!/bin/sh, exit 0) and t.Setenv(\"PATH\", dir + string(os.PathListSeparator) + os.Getenv(\"PATH\")) before the check runs, so the test no longer depends on an installed ork. No production code change."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance: the test passes whether or not ork is installed; the only finding is the bare-ork one.\n- `go test ./internal/daemon -run TestSpecCheckFlagsABareOrkCheckLine`\n- `go vet ./...`\n- `go test ./...`\n- `test -z \"$(gofmt -l .)\"`"
     },
     {
       "heading": "Git",
