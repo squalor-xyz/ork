@@ -78683,10 +78683,25 @@
       "id": "S1743",
       "title": "flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review",
       "short_title": "flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c08ada74-eea4-4ced-99ea-fd2e00de92da",
+          "kind": "",
+          "text": "**2026-12-11** — The spec check brief now lists a slice whose Files names internal/runrec/record.go but not docs/state.md under \"Run record fields without docs/state.md\" (advisory, only where docs/state.md exists); tests, vet and gofmt are green.",
+          "created_at": "2026-12-11T19:28:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -78704,7 +78719,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
