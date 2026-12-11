@@ -1,0 +1,39 @@
+{
+  "id": "S1754",
+  "title": "Check how the stop refusal on the status line handles long run ids.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261211-013009-601e66c3 for S1748 (discovered from S1748):\n\nCheck how the stop refusal on the status line handles long run ids.\n- At 80 columns the new refusal with a real run id is 56 + 28 = 84 columns. The old one was 76, which fit.\n- The implementer reports that it wraps at 80. No golden or fixture shows the status line with this refusal, so I could not see whether a wrap splits the id away from `ork dismiss`. PLAUSIBLE.\n- Importance: 1\n- Urgency: 1\n- Effort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

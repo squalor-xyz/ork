@@ -1,0 +1,39 @@
+{
+  "id": "S1752",
+  "title": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261211-013024-6b72e062 for S1749 (discovered from S1749):\n\nTighten the wording of the design.md run.dismiss reply message and the state.md retry sentence\ndesign.md:5918-5920 says only that a `force` reply gives the head SHA. But without `force`, an unmerged branch also produces a reply `message` (\"branch X has unmerged commits; ork dismiss RUN --force deletes it\", runs.go:3255), and the doc does not mention it. state.md:1134-1135 attaches \"only while its worktree still exists\" to \"clears `dismissed_at`\" instead of to \"resumes it\". CONFIRMED. Neither point is wrong enough to block this slice.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

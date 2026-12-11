@@ -440,13 +440,39 @@ func TestGoTestRunRowGate(t *testing.T) {
 		{"exits nonzero", sliceCheckCommand{command: line, nonzero: true}, ""},
 		{"exits 1", sliceCheckCommand{command: line, exit: 1}, ""},
 	} {
-		row := plainCheckRow(tc.command, t.TempDir())
+		w := t.TempDir()
+		row := plainCheckRow(tc.command, w, w)
 		want := line
 		if tc.pattern != "" {
 			want = "go test -v -run X ./a"
 		}
 		if got := strings.Join(row.argv, " "); row.runPattern != tc.pattern || got != want || row.command != line {
 			t.Errorf("%s: runPattern = %q, argv = %q, command = %q; want %q and %q", tc.name, row.runPattern, got, row.command, tc.pattern, want)
+		}
+	}
+}
+
+// S1685: checkStage reads a relative path word from the folder the row runs in
+// and requires the result to stay inside the worktree.
+func TestCheckStageJudgesPathsFromTheRowFolder(t *testing.T) {
+	w := t.TempDir()
+	sub := filepath.Join(w, "sub")
+	outside := filepath.Join(filepath.Dir(w), "outside.txt")
+	const refused = "not run by ork: orchestrator"
+	for _, tc := range []struct {
+		name    string
+		command string
+		dir     string
+		notRun  string
+	}{
+		{"one level up inside the worktree", "cat ../shared/x.txt", sub, ""},
+		{"two levels up outside the worktree", "cat ../../outside.txt", sub, refused},
+		{"absolute path outside the worktree", "cat " + outside, sub, refused},
+		{"one level up from the worktree root", "cat ../x", w, refused},
+		{"relative path below the row folder", "cat y.txt", sub, ""},
+	} {
+		if got := checkStage(tc.command, w, tc.dir).notRun; got != tc.notRun {
+			t.Errorf("%s: notRun = %q, want %q", tc.name, got, tc.notRun)
 		}
 	}
 }
