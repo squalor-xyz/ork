@@ -706,6 +706,41 @@ func TestAutoRebuildDrainsThenRestarts(t *testing.T) {
 	}
 }
 
+func TestStopDaemonTreatsAHeldRunAsIdle(t *testing.T) {
+	for _, check := range []string{"stop", "marker", "status", "snapshot"} {
+		t.Run(check, func(t *testing.T) {
+			d, store, p, _ := rebuildDaemon(t, false, retryRunner)
+			pausedRun(t, d, store, p, "held")
+			d.runs.deps.Hold.Set(true)
+			request(t, d, "run.retry", `{"run":"held","no_wait":true}`)
+			waitFor(t, "held start", func() bool { return engineRunWait(d, "held") == engine.HoldReason })
+			switch check {
+			case "status":
+				v, err := d.status(context.Background(), StatusParams{})
+				if err != nil || v.RolesRunning {
+					t.Fatalf("status roles running: %v, %v", v, err)
+				}
+			case "snapshot":
+				v, err := d.snapshot(context.Background(), SnapshotParams{Project: p.Name})
+				if err != nil || v.RolesRunning {
+					t.Fatalf("snapshot roles running: %v, %v", v, err)
+				}
+			default:
+				_, err := d.stopDaemon(StopParams{})
+				if err != nil {
+					t.Fatalf("stop held run: %v", err)
+				}
+				if check == "marker" {
+					r, err := store.Open("held")
+					if err != nil || !r.Snapshot().RebuildResume {
+						t.Fatalf("resume marker missing: %v", err)
+					}
+				}
+			}
+		})
+	}
+}
+
 // S1638 (owner decision 2026-12-09, *proposed*): the hold is set when the drain
 // starts, before the build, so no role starts while the build runs. The running
 // role flushes, and the daemon ends once, with one build.
