@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/report.go`\n- `internal/engine/brief.go`\n- `internal/engine/slicercheckbrief_test.go`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/engine/report.go`: give `readReport` a byte cap argument; `ReadReport` passes `maxReportBytes` (64 KiB) as today. Add `readCheckLog(runDir, name string) (string, error)` with the same name and file rules as `ReadReport` and a cap of 8 MiB (`maxCheckLogBytes = 8 << 20`), cut at a line end with the same \"(cut: ...)\" line when over it.\n2. `internal/engine/brief.go` (`addSlicerCheckForItem`): read the check log with `readCheckLog` instead of `ReadReport`, so a `slicer check --json` block at the end of a log over 64 KiB is still parsed. No other caller changes.\n3. `internal/engine/slicercheckbrief_test.go`: add `TestSlicerCheckSectionReadsPastTheReportCap`: a check log over 64 KiB (padding lines, then a `$ slicer check --json` block with an own problem for the item) still gives the reviewer brief its slicer check section.\n4. Changelog: `slicer changelog add S1742 --text 'The reviewer brief keeps its slicer check section when the check log is over 64 KiB.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A round check log over 64 KiB whose last `slicer check --json` block names the item still yields the slicer check section in the reviewer brief.\n- `ork show RUN NAME` and other `ReadReport` callers still cut at 64 KiB.\n\nCommands:\n- `go test -count=1 -run 'TestSlicerCheck|TestReviewerBriefListsSlicerCheckForItem' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

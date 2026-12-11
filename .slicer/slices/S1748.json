@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "tui",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/tui/pane.go`\n- `internal/tui/model.go`\n- `internal/tui/testdata/golden/`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/tui/pane.go` (stopped-run footer, \"Stopped; relaunch, or clear with: ork dismiss RUN\"): change the text to \"Stopped; relaunch, or dismiss (removes its worktree): ork dismiss RUN\".\n2. `internal/tui/model.go` (\"run is already stopped; clear with: ork dismiss RUN\"): change to \"run is already stopped; dismiss removes its worktree: ork dismiss RUN\".\n3. Update any test or golden that holds the old words (`rg -n 'clear with: ork dismiss' internal`), then `go test ./internal/tui -update` and review the golden diff.\n4. Changelog: `slicer changelog add S1748 --text 'The TUI stopped-run hint says that ork dismiss removes the worktree.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- No TUI text says dismiss only clears a run; both hints say it removes the worktree (S1744 behavior).\n\nCommands:\n- `rg -n 'clear with: ork dismiss' internal` prints nothing.\n- `rg -n 'removes its worktree' internal/tui/pane.go internal/tui/model.go` prints two lines.\n- `go test ./internal/tui` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
