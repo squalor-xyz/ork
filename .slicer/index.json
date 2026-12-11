@@ -79642,7 +79642,7 @@
       "id": "S1763",
       "title": "File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap",
       "short_title": "File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -79652,6 +79652,34 @@
           "text": "**2026-12-11** — Jon 2026-12-11 (orchestrator session, AskUserQuestion): per-project setting `ork projects set NAME --feedback-for TOOL[,TOOL]`, as specced.",
           "created_at": "2026-12-11T19:43:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e6bbdd51-8fc7-4814-b5ba-46111db87419",
+          "kind": "",
+          "text": "**2026-12-11** — Human checks at approval (S1763):\n- later: deferred to land: ork projects set slicer-go --feedback-for slicer exits 0 and ork projects show slicer-go prints feedback_for with slicer.",
+          "created_at": "2026-12-11T22:15:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b6c09b6e-fd6e-4991-abcc-66c487963e05",
+          "kind": "",
+          "text": "**2026-12-11** — ork projects set --feedback-for stores tool slugs, toolProject resolves a claimed slug first, the flag is allowed while runs are unfinished (adj 1146), and projects show and the no-flag refusal list name it; go test ./..., go vet and gofmt are clean.",
+          "created_at": "2026-12-11T22:15:40Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -79680,7 +79708,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

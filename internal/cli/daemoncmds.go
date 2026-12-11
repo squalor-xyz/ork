@@ -17,6 +17,7 @@ import (
 	"strings"
 	"text/tabwriter"
 	"time"
+	"unicode"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/engine"
@@ -478,6 +479,7 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"help_command", text(p.HelpCommand)},
 		{"report_artifact", text(p.ReportArtifact)},
 		{"ui_pass_skills", list(p.UIPassSkills)}, {"spec_check_rows", list(p.SpecCheckRows)},
+		{"feedback_for", list(p.FeedbackFor)}, // S1763, *proposed*
 		{"ui_pass_rows", list(p.UIPassRows)}, {"notify_command", text(p.NotifyCommand)},
 	}
 	if len(p.EnvironmentLines) == 0 {
@@ -614,6 +616,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	reportArtifact := fs.String("report-artifact", "", "the artifact slug of the published relay report; empty clears it")
 	uiPassSkills := fs.String("ui-pass-skills", "", "comma-separated skills for a Claude UI pass; empty clears the list")
 	specCheckRows := fs.String("spec-check-rows", "", "comma-separated matrix rows the spec check runs on, in order (r16,r24); empty clears the list")
+	feedbackFor := fs.String("feedback-for", "", "comma-separated tool names whose tool feedback this project receives (slicer,some-cli); empty clears the list")
 	uiPassRows := fs.String("ui-pass-rows", "", "comma-separated matrix rows the UI pass runs on, in order (r36,r14); empty clears the list")
 	worktree := fs.String("worktree-pattern", "", "the worktree path, with {id} or {id_lower}")
 	branch := fs.String("branch-pattern", "", "the branch name, with {id} or {id_lower}")
@@ -719,6 +722,19 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		}
 		p.UIPassSkills = &skills
 	}
+	if given["feedback-for"] {
+		tools := []string{}
+		if *feedbackFor != "" {
+			tools = strings.Split(*feedbackFor, ",")
+			for i := range tools {
+				// Preserve forbidden control characters for the shared validator.
+				if !strings.ContainsFunc(tools[i], unicode.IsControl) {
+					tools[i] = strings.TrimSpace(tools[i])
+				}
+			}
+		}
+		p.FeedbackFor = &tools
+	}
 	if given["spec-check-rows"] {
 		rows := []string{}
 		if *specCheckRows != "" {
@@ -815,7 +831,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -877,6 +893,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.SpecCheckRows != nil {
 		changed = append(changed, text("spec_check_rows", strings.Join(proj.SpecCheckRows, ",")))
+	}
+	if p.FeedbackFor != nil {
+		changed = append(changed, text("feedback_for", strings.Join(proj.FeedbackFor, ",")))
 	}
 	if p.UIPassRows != nil {
 		changed = append(changed, text("ui_pass_rows", strings.Join(proj.UIPassRows, ",")))

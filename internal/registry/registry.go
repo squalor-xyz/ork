@@ -370,6 +370,11 @@ type Project struct {
 	// UIPassSkills names skills a Claude UI pass is advised to load (S209, *proposed*).
 	UIPassSkills []string `json:"ui_pass_skills,omitempty"`
 
+	// FeedbackFor names the tools whose tool feedback this project receives,
+	// as slugs (S1763, *proposed*). A tool listed here resolves to this
+	// project before the project registered under the tool's name.
+	FeedbackFor []string `json:"feedback_for,omitempty"`
+
 	// SpecCheckRows names the matrix rows the spec check runs on, in order
 	// (S258, *proposed*): the first row with an adapter runs and the next is
 	// its fallback. Every row listed stays out of the reviewer and gate

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1776 items · — 388 · done 980 · retired 408
+1776 items · — 387 · done 981 · retired 408
 
 ## v1.5
 
@@ -490,7 +490,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 436 | [S1760](slices/S1760.md) | ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11) | S | 3 | internal/cli |  | done |
 | 437 | [S1761](slices/S1761.md) | ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11) | M | 3 | internal/cli |  | done |
 | 438 | [S1762](slices/S1762.md) | the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both |  | - |  | discovered from S1733 | — |
-| 439 | [S1763](slices/S1763.md) | File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap | M | - | internal/daemon,internal/cli |  | — |
+| 439 | [S1763](slices/S1763.md) | File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap | M | - | internal/daemon,internal/cli |  | done |
 | 440 | [S1764](slices/S1764.md) | ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11) | M | 2 | internal/daemon,internal/cli |  | — |
 | 441 | [S1765](slices/S1765.md) | Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role | M | 2 | internal/daemon,internal/cli |  | done |
 | 442 | [S1766](slices/S1766.md) | the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card | S | - | internal/cli | discovered from S1203 | — |

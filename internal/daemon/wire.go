@@ -530,6 +530,7 @@ type SetProjectParams struct {
 	UIPassSkills       *[]string                       `json:"ui_pass_skills,omitempty"`
 	SpecCheckRows      *[]string                       `json:"spec_check_rows,omitempty"` // S258, *proposed*: the whole ordered list; [] clears it
 	UIPassRows         *[]string                       `json:"ui_pass_rows,omitempty"`    // S344: ordered list; [] clears it
+	FeedbackFor        *[]string                       `json:"feedback_for,omitempty"`    // S1763, *proposed*: the tool names whose tool feedback the project receives; [] clears it
 	WorktreePattern    *string                         `json:"worktree_pattern,omitempty"`
 	BranchPattern      *string                         `json:"branch_pattern,omitempty"`
 	CheckCommand       *string                         `json:"check_command,omitempty"`
@@ -564,7 +565,7 @@ type SetProjectResult struct {
 // SetsNothing reports whether the call sets no field. The struct holds maps,
 // so it cannot be compared with ==. The daemon and the command line both use it.
 func (p SetProjectParams) SetsNothing() bool {
-	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
+	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.SlicerCheckCommand == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
 		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
@@ -579,7 +580,9 @@ func (p SetProjectParams) SetsNothing() bool {
 // (S803; adj 806, decided; S809; adj 808, decided) and on an autopilot pass
 // (S1594, proposed). The ref bundle is not among
 // them either: like the budgets, it is copied only when a run starts (S1420;
-// adj 1014). No run reads report_artifact (S1589; adj 1072).
+// adj 1014). No run reads report_artifact (S1589; adj 1072). Feedback_for is
+// not among them: like the cap, a run reads it each time it files a tool
+// feedback entry (S1763; adj 1146, decided).
 // Auto-land is among them: a started run reads it at its gate (S331, *proposed*).
 func (p SetProjectParams) fieldsReadByARun() []string {
 	var names []string
