@@ -16612,3 +16612,15 @@
 {"when": "2026-12-11T22:02:26Z", "item": "S1779", "action": "add", "from": "", "to": "open", "note": "in Unreached changes, note when a test in an importing package reaches the listed lines"}
 {"when": "2026-12-11T22:02:27Z", "item": "S1779", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T22:02:55Z", "item": "S1780", "action": "add", "from": "", "to": "open", "note": "ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot)"}
+{"when": "2026-12-11T22:06:50Z", "item": "S1188", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T22:06:50Z", "item": "S1188", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T22:06:50Z", "item": "S1188", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T22:06:50Z", "item": "S1188", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/cli"}
+{"when": "2026-12-11T22:06:54Z", "item": "S1188", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T22:07:15Z", "item": "S1144", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T22:07:15Z", "item": "S1144", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T22:07:16Z", "item": "S1144", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T22:07:16Z", "item": "S1144", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine"}
+{"when": "2026-12-11T22:07:20Z", "item": "S1144", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T22:08:37Z", "item": "S1188", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T22:08:37Z", "item": "S1144", "action": "edit", "from": "", "to": "", "note": "Check"}
