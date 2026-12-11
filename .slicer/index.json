@@ -80075,7 +80075,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "df821196-1dfd-462f-ab4b-a3a766a2efc7",
+          "kind": "",
+          "text": "**2026-12-11** — Jon 2026-12-11: add ork settings show KEY, keys named like the set flags (global-cap, daemon-idle-minutes, ...). Print the bare effective value (2) so scripts can use it; unknown key exits non-zero listing valid keys. Evidence: 'ork settings show global-cap' today prints 'settings show takes no arguments, got \"global-cap\"'.",
+          "created_at": "2026-12-11T21:55:23Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -80090,9 +80105,9 @@
         "pass": "v1.5",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
         "attempts": 0
       }
     }

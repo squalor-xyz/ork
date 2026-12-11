@@ -16597,3 +16597,5 @@
 {"when": "2026-12-11T21:33:19Z", "item": "S1776", "action": "add", "from": "", "to": "open", "note": "in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them"}
 {"when": "2026-12-11T21:33:20Z", "item": "S1776", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T21:55:11Z", "item": "S1777", "action": "add", "from": "", "to": "open", "note": "ork settings show KEY prints one setting's effective value (ork settings show global-cap prints 2), matching ork settings set --global-cap; today it refuses any argument"}
+{"when": "2026-12-11T21:55:22Z", "item": "S1777", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→1"}
+{"when": "2026-12-11T21:55:23Z", "item": "S1777", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11: add ork settings show KEY, keys named like t", "by": "Jon Robbins"}
