@@ -16578,3 +16578,5 @@
 {"when": "2026-12-11T20:29:54Z", "item": "S1772", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T20:30:39Z", "item": "S1773", "action": "add", "from": "", "to": "open", "note": "when a new test fails under the same revert overlay as an existing golden test, flag it as a likely adj 1116 duplicate in the brief"}
 {"when": "2026-12-11T20:30:39Z", "item": "S1773", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T21:17:38Z", "item": "S1774", "action": "add", "from": "", "to": "open", "note": "For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure"}
+{"when": "2026-12-11T21:17:38Z", "item": "S1774", "action": "promote", "from": "", "to": "", "note": ""}
