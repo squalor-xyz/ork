@@ -1270,7 +1270,8 @@ share line 2 with a daemon wait) and
 `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) and
 `settings` (S843, *proposed*; the project settings pane at its top) and
 `settings-end` (S843, *proposed*; the same pane after G, at its end) and
-`approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) are
+`approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) and
+`stop-refusal-stopped` (S1754, *proposed*; the status line after stop on a stopped run, with a full-length run id) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without

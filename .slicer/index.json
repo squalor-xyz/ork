@@ -79027,10 +79027,25 @@
       "id": "S1754",
       "title": "Check how the stop refusal on the status line handles long run ids.",
       "short_title": "Check how the stop refusal on the status line handles long run ids.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "75d64a65-3b4a-456f-bdd5-3d6d6ee703e4",
+          "kind": "",
+          "text": "**2026-12-11** — The TUI stop refusal for a stopped run puts ork dismiss RUN on its own line, so a 28-character run id stays whole at 80 columns; fixture stop-refusal-stopped added.",
+          "created_at": "2026-12-11T02:24:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -79050,7 +79065,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
