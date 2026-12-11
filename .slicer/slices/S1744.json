@@ -1,0 +1,39 @@
+{
+  "id": "S1744",
+  "title": "Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "daemon,engine,cli",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Carries the decided work of S1666, which ork retired by mistake (S1745). From slicer-go S76 (owner OK 2026-12-09): after `ork dismiss` of a stopped claude-local run, its worktree and branch stay, and `ork retry` has no `--implementer`, so a local run cannot escalate to a cloud VENDOR:MODEL:EFFORT as role-matrix rule u13 requires.\n\nGoal: three owner decisions. adj 1128 (runs.dismiss-frees-worktree, yes): `ork dismiss RUN` on a stopped run removes the run's worktree and a merged branch. adj 1132 (runs.dismiss-unmerged, refuse): an unmerged branch is kept unless `--force`; `--force` prints the head SHA, then deletes it. adj 1130 (cli.retry-implementer, yes): `ork retry RUN --implementer VENDOR:MODEL:EFFORT` (repeatable, as on `ork run`) replaces the implementer chain for the rest of the run.\n\nDropped from S1666: its step 1 and `TestRunStartAfterDismissWithLiveEngine`. The S76 refusal premise was refuted in run ork-20261210-233149-e46940ad: a dismissed run is always stopped, and `admitRun` (`internal/daemon/runs.go`) skips final runs, so a dismissed run never blocked a new one."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs.go` (`dismissRun`, `RunAction`, the retry path that calls `RetryWith`)\n- `internal/daemon/landed.go` (the `worktree remove` / `branch` cleanup steps; reuse their git calls)\n- `internal/runrec/store.go` (`Run.Dismiss`)\n- `internal/engine/engine.go` (`RetryOptions`, `RetryWith`: new `Implementer []runrec.LineupEntry`)\n- `internal/cli/run.go` (the `retry` flag set) and `internal/cli/lineup.go` (`lineupFlags`, reuse the implementer parser)\n- `internal/cli/cli.go` (usage text for `ork retry` and `ork dismiss`)\n- `internal/daemon/dismiss_test.go` (new), `internal/engine/retry_test.go` or the existing retry tests\n- `docs/guide.md` (the dismiss and retry paragraphs)\n- `landed-changed/S1744.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestDismissFreesWorktreeAndBranch` (`internal/daemon/dismiss_test.go`, new): dismissing a stopped run whose worktree and merged branch exist removes both (git worktree list and git branch no longer show them) and the record keeps `DismissedAt`; a following `run.start` for the same item starts a new run.\n- `TestDismissKeepsUnmergedBranch` (same file): dismissing a stopped run whose branch has commits not on main removes the worktree but keeps the branch, and the reply names the branch and says to rerun with `--force`; `ork dismiss --force RUN` then prints the head SHA and deletes the branch (adj 1132).\n- `TestDismissRefusesNonStopped` (same file): dismissing a paused run still fails with the existing not-stopped error and removes nothing.\n- `TestRetryImplementerReplacesChain` (`internal/engine`, beside the `RestartChain` retry tests): `RetryWith` with `Implementer: [{claude sonnet high}]` on a paused run stores that chain as the run's implementer lineup and the next implementer round runs on it from its first row.\n- `TestRetryImplementerFlag` (`internal/cli`): `ork retry RUN --implementer claude:sonnet:high` sends that entry in the retry action; a malformed value is refused with the same message `ork run` gives."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `dismissRun`: after `Dismiss` succeeds, remove the run's worktree with `git worktree remove --force WORKTREE` (skip when it is gone) and delete its branch when it has no commits missing from main (`git branch -d BRANCH`; skip when it is gone), in the project's main checkout, as `internal/daemon/landed.go` runs its cleanup. When the branch has unmerged commits, keep it and say in the reply that `ork dismiss --force RUN` deletes it. With `--force`, print the branch's head SHA in the reply, then delete it with `git branch -D` (adj 1132). A git failure is returned as the error; the dismissal stays recorded.\n2. `internal/engine/engine.go`: add `Implementer []runrec.LineupEntry` to `RetryOptions`. In `RetryWith`, when it is set, replace the record's implementer lineup with it and restart the chain at its first row (as `RestartChain` does). Check each entry as `run.start` checks a lineup override (vendor supported, model and effort set); keep the \"only local rows\" note.\n3. `internal/daemon/runs.go`: add `Implementer []runrec.LineupEntry` to `RunAction` and pass it to `RetryWith` and the queued resume request.\n4. `internal/cli/run.go`: register `--implementer` for `retry` through the `lineupFlags` implementer parser; `internal/cli/cli.go`: add it to the retry usage line, register `--force` for `dismiss`, and say in the dismiss usage that it removes the worktree and a merged branch, and that `--force` also deletes an unmerged one.\n5. `docs/guide.md`: extend the dismiss and retry sentences (change existing lines), *proposed* (S1744, adj 1128, adj 1130, adj 1132).\n6. Changelog: `slicer changelog add S1744 --text 'ork dismiss removes the stopped run worktree and branch, and ork retry takes --implementer to change the implementer chain.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Dismissing a stopped run removes its worktree and a merged branch, and a new run of the item starts.\n- An unmerged branch is kept unless `--force`; `--force` prints the head SHA and deletes it (adj 1132).\n- Dismissing a run that is not stopped still fails and removes nothing.\n- `ork retry RUN --implementer VENDOR:MODEL:EFFORT` replaces the implementer chain from its first row; a bad value is refused as on `ork run`.\n\nCommands:\n- `go test -count=1 -run 'TestDismiss' ./internal/daemon` exits 0.\n- `go test -count=1 -run 'TestRetryImplementer' ./internal/engine ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on branch S1744."
+    }
+  ],
+  "notes": []
+}
