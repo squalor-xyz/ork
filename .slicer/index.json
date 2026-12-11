@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1757,
+  "next_id": 1759,
   "preamble": "",
   "passes": [
     {
@@ -58430,14 +58430,16 @@
       "title": "Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524)",
       "short_title": "Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -58937,7 +58939,7 @@
       "title": "ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04",
       "short_title": "ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S1208"
       ],
@@ -58959,9 +58961,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/relayreport"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -63968,14 +63972,16 @@
       "title": "Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991)",
       "short_title": "Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/relayreport,internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -78461,7 +78467,7 @@
       "title": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it",
       "short_title": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -78481,9 +78487,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79191,6 +79199,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-46d4ee15",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1757",
+      "title": "refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent",
+      "short_title": "refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c292b0b4",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1758",
+      "title": "mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0",
+      "short_title": "mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2352ce16",
         "pass": "v1.5",
         "group": "",
         "reason": "",

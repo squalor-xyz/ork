@@ -1,0 +1,41 @@
+{
+  "id": "S1739",
+  "title": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it",
+  "lead": [
+    "Jon decided on 2026-12-11: when `ork answer` cannot take a UI-pass answer because the reviewer still runs, it refuses with a clearer message, and ork status says the answer is accepted once the reviewer ends. No queuing and no cancelling."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/daemon",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** queuing the answer; stopping the running role; any change to when the engine records the question.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "2026-12-10, run ork-20261210-201806-007ffd7a (S1731): ork show said \"question pause, ui round 3 needs the owner\" (key ui.show-deny-reason-label), while `ork answer RUN 2` twice returned \"run ... is busy: its role runs and no permission question waits\". The UI pass had paused on a question while the reviewer of the same round still ran, so the run was busy."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs.go` (the busy branch for `MethodRunAnswer` that returns \"is busy: its role runs and no permission question waits\"; the paused `wait += \"; next: \" + pausedNext(rec)` line of the status build; `pausedNext`)\n- `internal/daemon/local_approval_test.go` (the existing busy-answer test, read only)\n- `internal/daemon/retry_test.go`\n- `docs/guide.md` (the `ork answer` description)\n- `landed-changed/S1739.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAnswerWhileAnotherRoleRunsNamesIt` (`internal/daemon/retry_test.go`)\n- `TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered` (`internal/daemon/retry_test.go`)"
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/daemon/runs.go`, busy branch: when the method is `MethodRunAnswer`, the run is busy, and its record is paused with `Pending.Kind == runrec.PendingQuestion`, return before the permission texts: \"run RUN waits for an answer to ROLE round N, but ROLES still runs; ork answer takes the answer once it ends\". ROLE and N come from `Pending`; ROLES are the running roles from the engine's `LiveByRole` keys, sorted and joined with \", \" (for example \"reviewer\"). The answer is not stored.\n2. Status: where the paused wait gets `\"; next: \" + pausedNext(rec)`, when the run is busy and the pending kind is a question, append instead \"; next: ork answer RUN TEXT once ROLES ends\" with ROLES as in step 1. `ork show`'s Next gets the same text. Other paused runs keep `pausedNext`.\n3. `docs/guide.md`: in the `ork answer` description, rewrap one paragraph to add: a question that a role raises while another role of the run still runs is answered once that role ends; until then ork answer refuses and names the running role, and ork status says so (S1739, Jon 2026-12-11).\n4. Changelog: `slicer changelog add S1739 --text 'ork answer names the role that still runs when a question cannot be answered yet, and ork status says the answer is taken once it ends.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A busy run paused on a question refuses `ork answer` with a message that names the question's role and round and the running role, and says the answer is taken once it ends.\n- ork status and ork show for that run say \"ork answer RUN TEXT once ROLE ends\".\n- A busy run with no question pause keeps its current refusals; nothing is queued or cancelled.\n\nCommands:\n- `go test -count=1 -run 'TestAnswerWhileAnotherRoleRunsNamesIt|TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered|TestRetryOfABusyRunKeepsItsText' ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -16444,3 +16444,19 @@
 {"when": "2026-12-11T12:34:21Z", "item": "S1156", "action": "retire", "from": "open", "to": "retired", "note": "Jon 2026-12-11: won't fix; only S1187's allowlist form approved"}
 {"when": "2026-12-11T12:34:22Z", "item": "S1174", "action": "retire", "from": "open", "to": "retired", "note": "Jon 2026-12-11: won't fix; only S1187's allowlist form approved"}
 {"when": "2026-12-11T12:34:22Z", "item": "S1376", "action": "retire", "from": "open", "to": "retired", "note": "Jon 2026-12-11: won't fix; only S1187's allowlist form approved"}
+{"when": "2026-12-11T12:34:41Z", "item": "S1757", "action": "add", "from": "", "to": "open", "note": "refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent"}
+{"when": "2026-12-11T12:34:42Z", "item": "S1757", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:25Z", "item": "S1758", "action": "add", "from": "", "to": "open", "note": "mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0"}
+{"when": "2026-12-11T12:36:25Z", "item": "S1758", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:51Z", "item": "S1203", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:52Z", "item": "S1739", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:52Z", "item": "S1187", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:53Z", "item": "S1352", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:53Z", "item": "S1203", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/relayreport"}
+{"when": "2026-12-11T12:36:54Z", "item": "S1739", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon"}
+{"when": "2026-12-11T12:36:54Z", "item": "S1187", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/cli"}
+{"when": "2026-12-11T12:36:55Z", "item": "S1352", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/relayreport,internal/cli"}
+{"when": "2026-12-11T12:37:09Z", "item": "S1203", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:37:09Z", "item": "S1187", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:37:09Z", "item": "S1352", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:37:10Z", "item": "S1203", "action": "edit", "from": "", "to": "", "note": "Implement"}
