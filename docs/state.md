@@ -1131,9 +1131,9 @@ and the run files. It removes the worktree and a merged branch, unless another
 run owns the worktree; an unmerged branch is kept unless `--force`. Finished-run
 retention is unchanged.
 A dismissed run still hides older stopped runs of the same slice.
-*Proposed (S296):* `ork retry RUN` on a dismissed run resumes it and clears
-`dismissed_at` only while its worktree still exists; dismissal removes the
-worktree unless another run owns it. `ork run` never resumes a dismissed run.
+*Proposed (S296):* `ork retry RUN` on a dismissed run resumes it only while its
+worktree still exists, and clears `dismissed_at` when it does; dismissal removes
+the worktree unless another run owns it. `ork run` never resumes a dismissed run.
 Repeating dismissal does not change the record. A run that is not stopped
 returns `run is not stopped` (`ErrNotStopped`). The version stays 1.
 An older ork refuses a `run.json` with `dismissed_at` because `Store.Open`

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1755 items · — 393 · done 959 · retired 403
+1755 items · — 389 · done 961 · retired 405
 
 ## v1.5
 
@@ -477,12 +477,12 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 423 | [S1747](slices/S1747.md) | when a slice adds a git worktree remove to a run action, list the other code paths that admit a run into the same worktree path (filledTree), so a shared-tree case is checked |  | - |  | discovered from S1744 | — |
 | 424 | [S1748](slices/S1748.md) | The TUI stopped-run hint still says "clear with: ork dismiss RUN". | S | 1 | tui | discovered from S1744 | done |
 | 425 | [S1749](slices/S1749.md) | Bring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744. | S | 1 | docs | discovered from S1744 | done |
-| 426 | [S1750](slices/S1750.md) | Judge Check-row paths from the project folder when classifying Check lines in the brief |  | 2 |  | discovered from S1685 | — |
-| 427 | [S1751](slices/S1751.md) | design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message` |  | 1 |  | discovered from S1749 | — |
-| 428 | [S1752](slices/S1752.md) | Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence |  | 1 |  | discovered from S1749 | — |
-| 429 | [S1753](slices/S1753.md) | S1749 should also cover `docs/tui.md:995-996` ("The owner can also clear a stopped run with `ork dismiss RUN`") |  | 1 |  | discovered from S1748 | — |
-| 430 | [S1754](slices/S1754.md) | Check how the stop refusal on the status line handles long run ids. |  | - |  | discovered from S1748 | — |
-| 431 | S1755 | Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull) |  | 1 |  |  | — |
+| 426 | [S1750](slices/S1750.md) | Judge Check-row paths from the project folder when classifying Check lines in the brief | M | 2 | engine | discovered from S1685 | — |
+| 427 | [S1751](slices/S1751.md) | design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message` |  | 1 |  | Folded into S1752 (same design.md run.dismiss gap). · discovered from S1749 | retired |
+| 428 | [S1752](slices/S1752.md) | Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence | S | 1 | docs | discovered from S1749 | done |
+| 429 | [S1753](slices/S1753.md) | S1749 should also cover `docs/tui.md:995-996` ("The owner can also clear a stopped run with `ork dismiss RUN`") |  | 1 |  | Already done on main by S1749: docs/tui.md says dismissal removes the worktree and a merged branch. · discovered from S1748 | retired |
+| 430 | [S1754](slices/S1754.md) | Check how the stop refusal on the status line handles long run ids. | S | - | tui | discovered from S1748 | done |
+| 431 | [S1755](slices/S1755.md) | Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull) | S | 1 | engine |  | — |
 
 ---
 

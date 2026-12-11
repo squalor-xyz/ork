@@ -1,0 +1,39 @@
+{
+  "id": "S1754",
+  "title": "Check how the stop refusal on the status line handles long run ids.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "tui",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261211-013009-601e66c3 for S1748 (discovered from S1748):\n\nCheck how the stop refusal on the status line handles long run ids.\n- At 80 columns the new refusal with a real run id is 56 + 28 = 84 columns. The old one was 76, which fit.\n- The implementer reports that it wraps at 80. No golden or fixture shows the status line with this refusal, so I could not see whether a wrap splits the id away from `ork dismiss`. PLAUSIBLE.\n- Importance: 1\n- Urgency: 1\n- Effort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/model.go`\n- `internal/tui/actions_test.go`\n- `internal/tui/render_views_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "The stop refusal for a stopped run (`internal/tui/model.go`, `actionRefusal`: \"run is already stopped; dismiss removes its worktree: ork dismiss \" + id) is shown through `wrapText` (`internal/tui/view.go`), which breaks at spaces, so at 80 columns a real run id (28 chars) can split `ork dismiss` from the id.\n1. Put the command on its own line, as the pane footer already does (`internal/tui/pane.go`, \"Stopped; relaunch, or dismiss (removes its worktree):\\nork dismiss \"): \"run is already stopped; dismiss removes its worktree:\\nork dismiss \" + r.engineID.\n2. Add a render fixture `stop-refusal-stopped` in `internal/tui/render_views_test.go`: an overview with a stopped run whose id has the real length (e.g. `ork-20261211-013009-601e66c3`) after pressing `x`.\n3. Keep `internal/tui/actions_test.go` matching the first line; add an assertion that a view line holds `ork dismiss ork-20261211-013009-601e66c3` whole at 80 columns.\n4. Changelog: `slicer changelog add S1754 --text 'The TUI stop refusal for a stopped run puts ork dismiss RUN on its own line.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- At 80 columns, pressing stop on a stopped run shows `ork dismiss RUN` with the full run id on one line.\n\nCommands:\n- `go test -count=1 -run 'TestActionStop|TestRenderTUIViews' ./internal/tui` exits 0.\n- `go test ./internal/tui -run TestRenderTUIViews -render-fixture stop-refusal-stopped -renders .scratch/renders` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

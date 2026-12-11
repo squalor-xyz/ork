@@ -1,0 +1,39 @@
+{
+  "id": "S1755",
+  "title": "Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "TestPullBeforeFilingWarnsOnceOnStderr failed in S1749's land checks: \"stderr holds the warning 2 times, want 1\", and the extra line named the TempDir of TestPullBeforeFilingHoldsOffAfterAFailedPull.\n\nCause (traced): every test in `internal/engine/filingpull_test.go` builds its fixture with `newPullEnv`, which calls `parallel(t)` (`internal/engine/harness_test.go`). `captureStderr` swaps the process-global `os.Stderr` for a pipe, and `filingWarn` (`internal/engine/filingpull.go`) writes to `os.Stderr`. So while WarnsOnce captures, the parallel HoldsOff (and WarnsWhenDiverged) write their own \"pull before filing: ...\" lines into the same pipe."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/filingpull_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "Test only; no production change.\n1. `TestPullBeforeFilingWarnsOnceOnStderr`: call `serial(t)` before `newPullEnv(t)`, so the test stays out of parallel (S1718 pattern). Top-level parallel tests resume only after every serial test ends, so no other test writes stderr during the capture.\n2. Also count only lines that name this test's checkout (`\"ork: \"+p.A+\": pull before filing: \"`), so a stray line from any other writer cannot fail it.\n3. Add a one-line comment saying why the test is serial (it swaps the global `os.Stderr`)."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- TestPullBeforeFilingWarnsOnceOnStderr no longer sees warnings from other tests: it passes repeatedly alongside the other pull-before-filing tests.\n\nCommands:\n- `go test -count=30 -run 'TestPullBeforeFiling' ./internal/engine` exits 0.\n- `go test -race -count=5 -run 'TestPullBeforeFiling' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

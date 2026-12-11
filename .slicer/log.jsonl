@@ -16381,3 +16381,29 @@
 {"when": "2026-12-11T02:49:54Z", "item": "S1742", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-11T03:01:46Z", "item": "S1742", "action": "note", "from": "", "to": "", "note": "The reviewer and gate brief keeps its slicer check section w", "by": "Jon Robbins"}
 {"when": "2026-12-11T03:01:47Z", "item": "S1742", "action": "status", "from": "started", "to": "done", "note": "The reviewer and gate brief keeps its slicer check section when the round check log is over 64 KiB; `ReadReport` still cuts at 64 KiB.", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:18:27Z", "item": "S1755", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T02:18:27Z", "item": "S1755", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T02:18:28Z", "item": "S1750", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T02:18:28Z", "item": "S1750", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T02:18:28Z", "item": "S1750", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T02:18:29Z", "item": "S1752", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T02:18:29Z", "item": "S1752", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T02:18:29Z", "item": "S1752", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T02:18:30Z", "item": "S1754", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T02:18:30Z", "item": "S1754", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T02:18:30Z", "item": "S1754", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T02:18:31Z", "item": "S1755", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T02:18:31Z", "item": "S1755", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T02:18:31Z", "item": "S1755", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T02:18:31Z", "item": "S1750", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→engine"}
+{"when": "2026-12-11T02:18:32Z", "item": "S1752", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→docs"}
+{"when": "2026-12-11T02:18:32Z", "item": "S1754", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→tui"}
+{"when": "2026-12-11T02:18:33Z", "item": "S1755", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→engine; urgency 3→2"}
+{"when": "2026-12-11T02:18:46Z", "item": "S1751", "action": "retire", "from": "open", "to": "retired", "note": "Folded into S1752 (same design.md run.dismiss gap)."}
+{"when": "2026-12-11T02:18:47Z", "item": "S1753", "action": "retire", "from": "open", "to": "retired", "note": "Already done on main by S1749: docs/tui.md says dismissal removes the worktree and a merged branch."}
+{"when": "2026-12-11T02:49:49Z", "item": "S1752", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:55:51Z", "item": "S1752", "action": "note", "from": "", "to": "", "note": "S1752 tightened the run.dismiss reply-message wording in doc", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:55:51Z", "item": "S1752", "action": "status", "from": "started", "to": "done", "note": "S1752 tightened the run.dismiss reply-message wording in docs/design.md and the S296 retry sentence in docs/state.md; the changelog entry is written and the Go suite passes.", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:19:08Z", "item": "S1754", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:24:13Z", "item": "S1754", "action": "note", "from": "", "to": "", "note": "The TUI stop refusal for a stopped run puts ork dismiss RUN ", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:24:14Z", "item": "S1754", "action": "status", "from": "started", "to": "done", "note": "The TUI stop refusal for a stopped run puts ork dismiss RUN on its own line, so a 28-character run id stays whole at 80 columns; fixture stop-refusal-stopped added.", "by": "Jon Robbins"}

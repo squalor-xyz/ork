@@ -138,7 +138,21 @@ func renderViews() []renderView {
 		// S843: the settings pane, at its top and at its end (G), from the settingsHarness the goldens use.
 		{name: "settings", general: false, build: func(t *testing.T) *Model { h, _ := settingsHarness(t); return h.m }},
 		{name: "settings-end", general: false, build: func(t *testing.T) *Model { h, _ := settingsHarness(t); h.m.Update(press("G")); return h.m }},
+		// S1754: the stop refusal of a stopped run, with a run id of the real length.
+		{name: "stop-refusal-stopped", general: false, build: func(t *testing.T) *Model { return stopRefusalStoppedHarness(t).m }},
 	}
+}
+
+// stopRefusalRunID is an engine run id of the real length (28 characters).
+const stopRefusalRunID = "ork-20261211-013009-601e66c3"
+
+// stopRefusalStoppedHarness is the stop-refusal-stopped fixture (S1754): the
+// overview with a stopped run of a real-length id, after pressing x.
+func stopRefusalStoppedHarness(t *testing.T) *harness {
+	t.Helper()
+	h := actionHarnessID(t, stopRefusalRunID, "stopped", "")
+	h.deliver(press("x"))
+	return h
 }
 
 // rebuildStatusModel is the overview of a self-host project that is behind main

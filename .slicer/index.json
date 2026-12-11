@@ -78932,9 +78932,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1685",
@@ -78954,7 +78956,7 @@
       "id": "S1751",
       "title": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`",
       "short_title": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -78971,7 +78973,7 @@
         "key": "ork-20261211-013024-6b72e062-later-1",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Folded into S1752 (same design.md run.dismiss gap).",
         "importance": 1,
         "urgency": 1,
         "effort": 1,
@@ -78982,15 +78984,32 @@
       "id": "S1752",
       "title": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence",
       "short_title": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4feac508-b4ca-415a-bae7-84cb83784ae9",
+          "kind": "",
+          "text": "**2026-12-11** — S1752 tightened the run.dismiss reply-message wording in docs/design.md and the S296 retry sentence in docs/state.md; the changelog entry is written and the Go suite passes.",
+          "created_at": "2026-12-11T02:55:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "docs"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1749",
@@ -79003,14 +79022,14 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S1753",
       "title": "S1749 should also cover `docs/tui.md:995-996` (\"The owner can also clear a stopped run with `ork dismiss RUN`\")",
       "short_title": "S1749 should also cover `docs/tui.md:995-996` (\"The owner can also clear a stopped run with `ork dismiss RUN`\")",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -79027,7 +79046,7 @@
         "key": "ork-20261211-013009-601e66c3-later-1",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Already done on main by S1749: docs/tui.md says dismissal removes the worktree and a merged branch.",
         "importance": 1,
         "urgency": 1,
         "effort": 1,
@@ -79038,15 +79057,32 @@
       "id": "S1754",
       "title": "Check how the stop refusal on the status line handles long run ids.",
       "short_title": "Check how the stop refusal on the status line handles long run ids.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "75d64a65-3b4a-456f-bdd5-3d6d6ee703e4",
+          "kind": "",
+          "text": "**2026-12-11** — The TUI stop refusal for a stopped run puts ork dismiss RUN on its own line, so a 28-character run id stays whole at 80 columns; fixture stop-refusal-stopped added.",
+          "created_at": "2026-12-11T02:24:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "tui"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1748",
@@ -79059,7 +79095,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79067,7 +79103,7 @@
       "title": "Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull)",
       "short_title": "Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -79087,9 +79123,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79100,7 +79138,7 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 3,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }
