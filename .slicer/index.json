@@ -56868,7 +56868,7 @@
       "id": "S1136",
       "title": "Include symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given",
       "short_title": "Include symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -56878,6 +56878,20 @@
           "text": "**2026-12-11** — Owner default taken 2026-12-11: no .py support; the brief notes Files resolution and ork api outline read only .go and .md.",
           "created_at": "2026-12-11T22:10:04Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "c0bcaac7-9045-40e8-b954-7b77208400fc",
+          "kind": "",
+          "text": "**2026-12-11** — Files resolution in the implementer brief now ends with a \"Line counts only: ...\" line naming each Files path that is not .go or .md (once, in Files order); Go and Markdown-only Files get no such line; full suite, vet and gofmt are clean.",
+          "created_at": "2026-12-11T22:51:38Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -56906,7 +56920,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
