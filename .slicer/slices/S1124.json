@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/replyseq.go` (`replySequenceCommands`)\n- `internal/engine/replyseq_test.go` (`TestReplySequenceCommandsSkipsGoldenUpdate`, new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestReplySequenceCommandsSkipsGoldenUpdate` (`internal/engine/replyseq_test.go`): `replySequenceCommands` of an Implement that names `go test ./internal/cli -update` and `go -C W test ./internal/cli -run TestX` returns only the second command (tool `go`, words `test ./internal/cli -run TestX`)."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Narrow rule: a backticked command with an `-update` argument is the implementer rewriting goldens, not product code adding a call, so it is not a reply-sequence command.\n\n1. `internal/engine/replyseq.go`, `replySequenceCommands`: after `fields := strings.Fields(span[1])` and the existing length and tool check, skip the span (`continue`) when any field equals `-update` or starts with `-update=`. Extend the doc comment with \"(S1124: a span with an -update argument is a golden rewrite and is skipped)\".\n2. `internal/engine/replyseq_test.go`: add `TestReplySequenceCommandsSkipsGoldenUpdate` as described in Failing tests (compare with `reflect.DeepEqual` against `[]replySequenceCommand{{\"go\", []string{\"test\", \"./internal/cli\", \"-run\", \"TestX\"}}}`).\n3. Changelog: `slicer changelog add S1124 --text 'The spec-check brief no longer lists fixed reply sequences for a go test -update command, which only rewrites goldens.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- An Implement whose only backticked command is `go test ./internal/cli -update` gives no Command reply sequences findings.\n- An Implement that names `go -C W test ./internal/cli` still gives findings as before (existing `TestReplySequenceFindings` passes unchanged).\n\nCommands:\n- `go test -count=1 -run 'TestReplySequence' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

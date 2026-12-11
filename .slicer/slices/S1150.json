@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/roles",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/roles/prompts/spec-check.md` (step 2, the bullet list \"A slice is not ready when its criteria have any of these gaps\")\n- `internal/roles/testdata/golden/spec-check.md` (rewritten by `go test ./internal/roles -update`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- None new. The roles golden test (`go test ./internal/roles`) fails until the golden is rewritten with `-update`, and then guards the new text."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/roles/prompts/spec-check.md`, step 2: after the bullet \"a failing test with no name or no stated assertion.\" add one more bullet at the same indent: \"a docs step that inserts a whole new line inside an existing paragraph, when the project's `AGENTS.md` forbids that (in ork, `TestDocsInsertionsKeepParagraphsApart` fails on it). This is a gap you close yourself: write a `Finding:` line that rewords the step to extend or rewrap an existing line of the paragraph, or to add a new paragraph with blank lines around it.\"\n2. Run `go test ./internal/roles -update`, then check that the only change under `internal/roles/testdata/golden/` is that bullet in `spec-check.md`.\n3. Changelog: `slicer changelog add S1150 --text 'The spec check flags a docs step that inserts a bare line inside a paragraph, when the project forbids it, and rewords the step to extend a line or add a new paragraph.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- `internal/roles/prompts/spec-check.md` step 2 names `TestDocsInsertionsKeepParagraphsApart` and tells the role to reword such a step itself, not to ask the owner.\n- `git diff --stat` under `internal/roles/testdata/golden/` lists only `spec-check.md`.\n\nCommands:\n- `rg -n 'TestDocsInsertionsKeepParagraphsApart' internal/roles/prompts/spec-check.md` prints one line.\n- `go test -count=1 ./internal/roles` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
