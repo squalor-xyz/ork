@@ -313,7 +313,7 @@ func TestCitedPathsAdmitsCheckLines(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			rows := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(tc.line)}), c.W)
+			rows := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(tc.line)}), c.W, c.W)
 			if len(rows) != 1 || rows[0].command != tc.line {
 				t.Fatalf("rows %+v, want one row %q", rows, tc.line)
 			}
@@ -326,7 +326,7 @@ func TestCitedPathsAdmitsCheckLines(t *testing.T) {
 			}
 		})
 	}
-	twice := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(good, good)}), c.W)
+	twice := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(good, good)}), c.W, c.W)
 	if got := admittedCheckLines(twice, []string{abs}, c.W, allow); len(twice) != 2 || !slices.Equal(got, []string{"Bash(" + good + ")"}) {
 		t.Fatalf("%d rows of one line admitted %q, want one entry", len(twice), got)
 	}

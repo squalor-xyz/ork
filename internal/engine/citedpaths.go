@@ -84,7 +84,7 @@ func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (gran
 			texts = append(texts, span[1])
 		}
 	}
-	for _, row := range sliceChecks(string(raw), worktree) {
+	for _, row := range sliceChecks(string(raw), worktree, worktree) {
 		texts = append(texts, row.command)
 	}
 	// A symlink's target is judged against the resolved roots.
@@ -190,7 +190,7 @@ func admittedCheckLines(rows []sliceCheck, granted []string, worktree string, al
 			continue
 		}
 		rest, ok := afterCitedEnv(row.command, granted)
-		if !ok || checkStage(rest, worktree).notRun != "" || !checkCommandRunnable(rest, worktree, allow) {
+		if !ok || checkStage(rest, worktree, worktree).notRun != "" || !checkCommandRunnable(rest, worktree, allow) {
 			continue
 		}
 		if entry := "Bash(" + row.command + ")"; !slices.Contains(out, entry) {

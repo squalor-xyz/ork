@@ -1959,11 +1959,14 @@ func goTestRunPattern(argv []string) (pattern string, out []string, ok bool) {
 // notRunChainFailed is the record of a chain part that follows a failed one.
 const notRunChainFailed = "not run by ork: an earlier part of the chain failed"
 
-func sliceChecks(raw, worktree string) []sliceCheck {
+// sliceChecks is the rows for a slice's Check section. dir is the folder the
+// rows run in (S1685): relative paths are read from it and must stay inside
+// worktree. DIR still stands for worktree (adj 724).
+func sliceChecks(raw, worktree, dir string) []sliceCheck {
 	var rows []sliceCheck
 	for i, command := range sliceCheckCommands(raw) {
 		command.command = substituteWorktreeDir(command.command, worktree)
-		rows = append(rows, checkRows(command, worktree, i+1)...)
+		rows = append(rows, checkRows(command, worktree, dir, i+1)...)
 	}
 	return rows
 }
@@ -2018,13 +2021,13 @@ func substituteWorktreeDir(command, worktree string) string {
 // chain of plain commands joined by && outside quotes is one row for each part,
 // all with the chain number chain. When any part is not a plain command ork
 // would run, the line stays one row marked not run (S406, adj 454).
-func checkRows(command sliceCheckCommand, worktree string, chain int) []sliceCheck {
+func checkRows(command sliceCheckCommand, worktree, dir string, chain int) []sliceCheck {
 	if parts := splitAndChain(command.command); len(parts) > 1 {
 		rows := make([]sliceCheck, 0, len(parts))
 		for _, part := range parts {
 			// The line's "must print nothing" binds every part, as it does for a
 			// shell run of the whole line.
-			row := plainCheckRow(sliceCheckCommand{command: part, empty: command.empty}, worktree)
+			row := plainCheckRow(sliceCheckCommand{command: part, empty: command.empty}, worktree, dir)
 			if row.notRun != "" {
 				rows = nil
 				break
@@ -2036,13 +2039,13 @@ func checkRows(command sliceCheckCommand, worktree string, chain int) []sliceChe
 			return rows
 		}
 	}
-	return []sliceCheck{plainCheckRow(command, worktree)}
+	return []sliceCheck{plainCheckRow(command, worktree, dir)}
 }
 
 // checkRunByOrk reports whether ork runs the Check line itself: a plain
 // command, a read-only pipeline, or an && chain of those (S406, S524).
 func checkRunByOrk(command, worktree string) bool {
-	for _, row := range checkRows(sliceCheckCommand{command: command}, worktree, 1) {
+	for _, row := range checkRows(sliceCheckCommand{command: command}, worktree, worktree, 1) {
 		if row.notRun != "" {
 			return false
 		}
@@ -2077,9 +2080,9 @@ func splitAndChain(command string) []string {
 }
 
 // plainCheckRow is the row for one command with no && in it.
-func plainCheckRow(command sliceCheckCommand, worktree string) sliceCheck {
+func plainCheckRow(command sliceCheckCommand, worktree, dir string) sliceCheck {
 	parts := splitPipeline(command.command)
-	row := checkStage(parts[0], worktree)
+	row := checkStage(parts[0], worktree, dir)
 	row.sliceCheckCommand = command
 	if len(parts) == 1 {
 		// S1481: only a row that expects exit 0 must have run a matching test.
@@ -2092,7 +2095,7 @@ func plainCheckRow(command sliceCheckCommand, worktree string) sliceCheck {
 		return row
 	}
 	for i, part := range parts {
-		stage := checkStage(part, worktree)
+		stage := checkStage(part, worktree, dir)
 		if stage.notRun != "" || len(stage.env) != 0 || len(stage.argv) == 0 || (stage.argv[0] != "ls" && stage.argv[0] != "rg") {
 			row.notRun = "not run by ork: orchestrator"
 			return row
@@ -2135,8 +2138,10 @@ func splitPipeline(command string) []string {
 	return append(parts, strings.TrimSpace(command[start:]))
 }
 
-// checkStage parses one stage; plain commands retain their existing rules.
-func checkStage(text, worktree string) sliceCheck {
+// checkStage parses one stage; plain commands retain their existing rules. A
+// relative path word is read from dir, the folder the row runs in, and the
+// result must stay inside worktree (S1685).
+func checkStage(text, worktree, dir string) sliceCheck {
 	command := sliceCheckCommand{command: text}
 	row := sliceCheck{sliceCheckCommand: command}
 	// No shell runs these commands. Reject shell syntax rather than changing
@@ -2162,7 +2167,7 @@ func checkStage(text, worktree string) sliceCheck {
 		}
 		path := value
 		if !filepath.IsAbs(path) {
-			path = filepath.Join(worktree, path)
+			path = filepath.Join(dir, path)
 		}
 		rel, err := filepath.Rel(worktree, filepath.Clean(path))
 		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {

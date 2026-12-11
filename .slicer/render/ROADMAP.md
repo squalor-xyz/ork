@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1749 items · — 391 · done 955 · retired 403
+1749 items · — 390 · done 956 · retired 403
 
 ## v1.5
 
@@ -433,7 +433,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 379 | [S1677](slices/S1677.md) | Print the `projects show` daemon block only when the daemon reports a PATH |  | 1 |  | Already fixed: fixed by S1672 (spec-ahead audit 2026-12-10) · discovered from S1641 | retired |
 | 380 | [S1679](slices/S1679.md) | name only the fixtures whose output the diff changes in the brief's CLI render mapping for cli.go |  | - |  | discovered from S1646 | — |
 | 381 | [S1681](slices/S1681.md) | the brief could say that the daemon always starts autoLoop, so reviewers need not trace daemon.go to see which autoPassNow path runs in production | S | - |  | discovered from S1646 | — |
-| 382 | [S1685](slices/S1685.md) | Let a Check row in a subfolder project use `../` paths that stay inside the worktree | M | 2 |  | discovered from S1642 | — |
+| 382 | [S1685](slices/S1685.md) | Let a Check row in a subfolder project use `../` paths that stay inside the worktree | M | 2 |  | discovered from S1642 | done |
 | 383 | [S1689](slices/S1689.md) | The Base overlays "Base bodies, this slice's API kept" line for setup.go keeps the new function's body, so a test that only calls ConfigureMergeDrivers stays green. Say that in the Test line itself, beside the overlay-3-api entry. |  | - |  | discovered from S1647 | done |
 | 384 | [S1691](slices/S1691.md) | Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir | M | 2 |  | discovered from S1688 | done |
 | 385 | [S1692](slices/S1692.md) | the reviewer brief lists a Check `slicer check` but the allowed forms push `--root`, and the output is 44KB of warnings for other slices; ork could run it with --json and show only the run item's lines | S | 1 |  | discovered from S1651 | done |
