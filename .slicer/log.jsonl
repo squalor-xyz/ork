@@ -16364,3 +16364,10 @@
 {"when": "2026-12-11T02:07:52Z", "item": "S1752", "action": "add", "from": "", "to": "open", "note": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence"}
 {"when": "2026-12-11T02:07:52Z", "item": "S1752", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T02:07:53Z", "item": "S1752", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-11T02:11:03Z", "item": "S1753", "action": "add", "from": "", "to": "open", "note": "S1749 should also cover `docs/tui.md:995-996` (\"The owner can also clear a stopped run with `ork dismiss RUN`\")"}
+{"when": "2026-12-11T02:11:03Z", "item": "S1753", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T02:11:04Z", "item": "S1753", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-11T02:11:05Z", "item": "S1754", "action": "add", "from": "", "to": "open", "note": "Check how the stop refusal on the status line handles long run ids."}
+{"when": "2026-12-11T02:11:05Z", "item": "S1754", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T02:12:36Z", "item": "S1755", "action": "add", "from": "", "to": "open", "note": "Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull)"}
+{"when": "2026-12-11T02:12:43Z", "item": "S1755", "action": "note", "from": "", "to": "", "note": "2026-12-10 21:12: S1749 (docs-only) land checks round 2 fail", "by": "Jon Robbins"}
