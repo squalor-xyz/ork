@@ -84,7 +84,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 30 | [S1138](slices/S1138.md) | When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it |  | - |  |  | — |
 | 31 | [S1139](slices/S1139.md) | compare a ported Go allowlist regex with the Python source regex for a dropped literal character |  | - |  |  | — |
 | 32 | [S1140](slices/S1140.md) | Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round |  | - |  |  | — |
-| 33 | [S1141](slices/S1141.md) | name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command |  | - |  | discovered from S987 | — |
+| 33 | [S1141](slices/S1141.md) | name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command | S | - | internal/engine | discovered from S987 | — |
 | 34 | [S1143](slices/S1143.md) | support .py files in ork api outline, or say in the Helpers brief that outline reads only .go and .md |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
 | 35 | [S1144](slices/S1144.md) | do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths | S | - | internal/engine | discovered from S1041 | — |
 | 36 | [S1145](slices/S1145.md) | let the grok reviewer run the listed go test and base-overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S987 | retired |
@@ -154,7 +154,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 100 | [S1231](slices/S1231.md) | flag a Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json |  | - |  |  | — |
 | 101 | [S1232](slices/S1232.md) | warn in the implementer prompt that the Edit tool turns a backslash-u escape in new_string into the literal character, so mutations or code that need a literal backslash-u text must build it by concatenation |  | - |  | discovered from S1208 | — |
 | 102 | S1234 | Offer a headless HTML render (text of the page after its script runs, with a hash filter or sort applied) so the UI pass can see the dashboard's interactive states (tool feedback adj 958, from S1208) |  | - |  |  | — |
-| 103 | [S1235](slices/S1235.md) | Mark sortable headers before the first sort |  | 1 |  | discovered from S1208 | — |
+| 103 | [S1235](slices/S1235.md) | Mark sortable headers before the first sort | S | 1 | internal/relayreport | discovered from S1208 | — |
 | 104 | [S1236](slices/S1236.md) | Sort the Tokens column by number when tokens are shown with thousands separators |  | 1 |  | discovered from S1208 | — |
 | 105 | [S1242](slices/S1242.md) | allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist |  | - |  |  | — |
 | 106 | [S1243](slices/S1243.md) | allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte |  | - |  |  | — |

@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/replyseq.go` (`replySequenceFindings`, `replySequenceString`)\n- `internal/engine/replyseq_test.go` (`TestReplySequenceFindings`)\n- `internal/engine/replyseqprefix_test.go` (`TestReplySequencePrefixRouteNeedsLeadingWords`, the \"leading\" want line)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestReplySequenceFindings` (`internal/engine/replyseq_test.go`), with its `want` lines changed as in step 2: the `prefixRoute` finding names the routed argv `git -C W status` and says Prefix.\n- `TestReplySequencePrefixRouteNeedsLeadingWords` (`internal/engine/replyseqprefix_test.go`), \"leading\" case updated as in step 3."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/engine/replyseq.go`, `replySequenceFindings`: build the route's argv text from `args.Elts` in order, keeping `-C` and its argument: a string literal gives its unquoted value, an identifier (`*ast.Ident`) gives its name (for example `W`), any other expression gives `...`. Change the finding to: \"- `PATH:LINE` (`FUNC`) routes `TOOL ARGV`\" + (when Prefix is true) \" (Prefix, so it matches any call that starts with those words)\" + \" with a fixed sequence of replies (Seq); it answers `TOOL WORDS` that Implement names, so one more call to that command shifts the reply each later call gets.\" Here ARGV is the argv text joined by spaces and WORDS is `strings.Join(command.words, \" \")`, as today.\n2. `internal/engine/replyseq_test.go`, `TestReplySequenceFindings`: replace the `want` loop with the two literal lines: `seqRoute` at line 3 routes `git -C W status --porcelain` (no Prefix text) and `prefixRoute` at line 6 routes `git -C W status` (with the Prefix text); both answer `git status --porcelain`.\n3. `internal/engine/replyseqprefix_test.go`, `TestReplySequencePrefixRouteNeedsLeadingWords`: change the \"leading\" want line to the new text: routes `slicer add` with the Prefix text; it answers `slicer add Title`.\n4. Changelog: `slicer changelog add S1141 --text 'Command reply sequences in the spec-check brief name the routed argv each test matches, and say when it matches by prefix.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A Prefix route `Args: []string{\"-C\", W, \"status\"}` is reported as routing `git -C W status` with the Prefix text, and still names the Implement command it answers.\n- A route without Prefix has no Prefix text.\n\nCommands:\n- `go test -count=1 -run 'TestReplySequence|TestSpecCheckBriefListsCommandReplySequences' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
