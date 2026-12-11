@@ -164,10 +164,37 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	if len(goFiles) == 0 && len(otherFiles) == 0 {
 		return nil
 	}
+	// Read each Go file's base copy once, then list the files new in the slice
+	// first (each group in name order), so a new file's own revert and added tests
+	// lead the section and survive the cap (S1258).
+	type goRead struct {
+		path, key, replacement string
+		isNew                  bool
+		err                    error
+	}
+	reads := make([]goRead, 0, len(goFiles))
+	for _, p := range goFiles {
+		read := goRead{path: p}
+		read.isNew, read.key, read.replacement, read.err = e.writeRevCopy(ctx, rec, filepath.Join(tmpDir, "base"), mergeBase, p)
+		reads = append(reads, read)
+	}
+	slices.SortStableFunc(reads, func(a, b goRead) int {
+		switch {
+		case a.isNew == b.isNew:
+			return 0
+		case a.isNew:
+			return -1
+		}
+		return 1
+	})
 	leftOut := 0
-	if len(goFiles) > baseOverlayLimit {
-		leftOut = len(goFiles) - baseOverlayLimit
-		goFiles = goFiles[:baseOverlayLimit]
+	if len(reads) > baseOverlayLimit {
+		leftOut = len(reads) - baseOverlayLimit
+		reads = reads[:baseOverlayLimit]
+	}
+	goFiles = goFiles[:0]
+	for _, read := range reads {
+		goFiles = append(goFiles, read.path)
 	}
 	closure := append(slices.Clone(goFiles), testFiles...)
 	otherLeftOut := 0
@@ -289,16 +316,16 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		sources[dir][file] = content
 	}
-	for _, p := range goFiles {
-		isNew, key, replacement, err := e.writeBaseOverlay(ctx, rec, tmpDir, mergeBase, p, len(entries)+1)
-		if err != nil {
+	for _, read := range reads {
+		p, isNew, key, replacement := read.path, read.isNew, read.key, read.replacement
+		n := len(entries) + 1
+		overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-%d.json", n))
+		if read.err != nil || writeOverlayJSON(overlayFile, map[string]string{key: replacement}) != nil {
 			unread = append(unread, "`"+p+"`")
 			continue
 		}
 		replacements[key] = replacement
 		packages = append(packages, packageArg(p))
-		n := len(entries) + 1
-		overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-%d.json", n))
 		line := "- `" + p + "`"
 		if isNew {
 			line += " (new in this slice; the overlay hides it)"
@@ -1259,21 +1286,10 @@ func namesForm(line string, forms []string) bool {
 	return false
 }
 
-// writeBaseOverlay writes the base copy of p (unless the base lacks it) and
-// overlay-N.json. It reports whether p is new in the slice and the Replace key
-// and value. A path that is not in the base maps to "", which `go` reads as a
-// file that does not exist.
-func (e *Engine) writeBaseOverlay(ctx context.Context, rec runrec.Record, tmpDir, mergeBase, p string, n int) (bool, string, string, error) {
-	isNew, key, replacement, err := e.writeRevCopy(ctx, rec, filepath.Join(tmpDir, "base"), mergeBase, p)
-	if err != nil {
-		return false, "", "", err
-	}
-	return isNew, key, replacement, writeOverlayJSON(filepath.Join(tmpDir, fmt.Sprintf("overlay-%d.json", n)), map[string]string{key: replacement})
-}
-
 // writeRevCopy writes the copy of p at the revision rev (a commit or a tree)
 // to dir/p unless rev lacks it. It returns whether p is new (rev lacks it) and
-// the Replace key and value ("" for a new file). The base overlays use the
+// the Replace key and value ("" for a new file; `go` reads "" as a file that
+// does not exist). The base overlays use the
 // merge base and dir tmpDir/base; the fix round overlays use a round's tree
 // (S1421).
 func (e *Engine) writeRevCopy(ctx context.Context, rec runrec.Record, dir, rev, p string) (isNew bool, key, replacement string, err error) {

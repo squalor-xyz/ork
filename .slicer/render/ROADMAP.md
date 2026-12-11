@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1756 items · — 388 · done 963 · retired 405
+1756 items · — 387 · done 964 · retired 405
 
 ## v1.5
 
@@ -168,7 +168,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 114 | [S1255](slices/S1255.md) | check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories |  | - |  |  | — |
 | 115 | [S1256](slices/S1256.md) | add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices |  | - |  |  | — |
 | 116 | S1257 | When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18) |  | - |  |  | — |
-| 117 | [S1258](slices/S1258.md) | List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18) |  | - |  |  | — |
+| 117 | [S1258](slices/S1258.md) | List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18) |  | - |  |  | done |
 | 118 | [S1260](slices/S1260.md) | list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail |  | - |  |  | — |
 | 119 | [S1262](slices/S1262.md) | allow listing the staged python-ref directory with ls or Glob |  | - |  |  | — |
 | 120 | [S1263](slices/S1263.md) | allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree |  | - |  |  | — |

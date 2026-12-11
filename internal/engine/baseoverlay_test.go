@@ -1058,6 +1058,52 @@ func TestBaseOverlayPassNoteOnNewFile(t *testing.T) {
 	}
 }
 
+// TestBaseOverlayNewFileFirst: a Go file new in the slice is listed and numbered
+// before the changed files the base holds, and each base copy is read once.
+func TestBaseOverlayNewFileFirst(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/a.go\x00internal/x/z.go\x00", "",
+				clitest.Route{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: []clitest.Reply{{}}},
+				clitest.Route{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true, Seq: []clitest.Reply{{}}},
+				baseOverlayShow(W, "internal/x/a.go", "package x\n"), baseOverlayNotInBase(W, "internal/x/z.go"))
+		}
+	})
+	req, _, entries := overlayVetResult(t, h)
+	want := []string{
+		"- `internal/x/z.go` (new in this slice; the overlay hides it): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`",
+		"- `internal/x/a.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 2, "internal/x") + "`",
+	}
+	// An entry may carry a pass note after its command, so compare prefixes.
+	if len(entries) != len(want) {
+		t.Fatalf("entries = %q, want %q", entries, want)
+	}
+	for i := range want {
+		if !strings.HasPrefix(entries[i], want[i]) {
+			t.Errorf("entry %d = %q, want prefix %q", i+1, entries[i], want[i])
+		}
+	}
+	for i, file := range []string{"internal/x/z.go", "internal/x/a.go"} {
+		replace := baseOverlayReplace(t, filepath.Join(req.TMPDir, fmt.Sprintf("overlay-%d.json", i+1)))
+		if got, ok := replace[overlayKey(h.W, file)]; !ok || len(replace) != 1 || (file == "internal/x/z.go") != (got == "") {
+			t.Errorf("overlay-%d.json = %v, want one entry for %s", i+1, replace, file)
+		}
+	}
+	// Each build of the section vets overlay-1.json once and reads each base copy
+	// once; the untested call sites section reads each file once more.
+	sections := 0
+	for _, call := range h.fake.CallsTo("go") {
+		if len(call.Args) > 4 && call.Args[2] == "vet" && call.Args[3] == "-overlay" && filepath.Base(call.Args[4]) == "overlay-1.json" {
+			sections++
+		}
+	}
+	for _, file := range []string{"internal/x/a.go", "internal/x/z.go"} {
+		if shows := h.calls("git", "-C", h.W, "show", "base:"+file); sections == 0 || len(shows) != sections+1 {
+			t.Errorf("git show base:%s ran %d times for %d sections, want one per section and one for call sites", file, len(shows), sections)
+		}
+	}
+}
+
 // overlayImporterPassHarness routes go list, go vet (replies in call order: each
 // file's own vet, then each importer's) and go test, with the base reads.
 func overlayImporterPassHarness(t *testing.T, changed, listed string, listExit int, vets, tests []clitest.Reply) *harness {

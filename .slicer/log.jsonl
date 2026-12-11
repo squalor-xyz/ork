@@ -16441,3 +16441,6 @@
 {"when": "2026-12-11T12:18:26Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-11T12:18:27Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-11T12:18:27Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:34:26Z", "item": "S1258", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T12:45:21Z", "item": "S1258", "action": "note", "from": "", "to": "", "note": "Base overlays list a Go file new in the slice first (each gr", "by": "Jon Robbins"}
+{"when": "2026-12-11T12:45:22Z", "item": "S1258", "action": "status", "from": "started", "to": "done", "note": "Base overlays list a Go file new in the slice first (each group in name order, overlays numbered in that order), reading each base copy once, with TestBaseOverlayNewFileFirst red before the code and green after.", "by": "Jon Robbins"}

@@ -60904,10 +60904,25 @@
       "id": "S1258",
       "title": "List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18)",
       "short_title": "List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0beaa9ef-47c2-4efb-9e11-18dc493d2fc8",
+          "kind": "",
+          "text": "**2026-12-11** — Base overlays list a Go file new in the slice first (each group in name order, overlays numbered in that order), reading each base copy once, with TestBaseOverlayNewFileFirst red before the code and green after.",
+          "created_at": "2026-12-11T12:45:21Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -60925,7 +60940,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
