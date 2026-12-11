@@ -1,0 +1,39 @@
+{
+  "id": "S1750",
+  "title": "Judge Check-row paths from the project folder when classifying Check lines in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 2 of ork run ork-20261211-012841-02004846 for S1685 (discovered from S1685):\n\nJudge Check-row paths from the project folder when classifying Check lines in the brief\n`checkCommandSections` decides whether a line goes under \"Check commands ork runs\" or \"Orchestrator-run Check commands\" with `checkRunByOrk(entry.command, in.Worktree)` (`brief.go:1280`). `checkRunByOrk` passes the worktree as `dir` (`brief.go:2048`). In a subfolder project, a row with a parent-relative path that stays inside the worktree is therefore listed in role briefs as orchestrator-run, even though `runSliceChecks` now runs it. `checkWordRunnable`, used by the lint at `brief.go:1652` and `1667`, still joins relative words to the worktree as well. Implement step 3 allows this (\"a later slice can thread the folder there\"). Thread `CheckDir` into those callers. PLAUSIBLE (traced, not run).\nImportance: 1\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

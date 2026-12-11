@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "docs",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `docs/design.md`\n- `docs/state.md`\n- `docs/tui.md`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Docs only; change existing lines, do not insert bare lines into a paragraph (AGENTS.md). Match S1744's `docs/guide.md` text and `testdata/golden/usage.txt`.\n1. `docs/design.md` usage block (`ork dismiss RUN             clear a stopped run from Needs you`): make it `ork dismiss RUN [--force]` with the usage text from `testdata/golden/usage.txt` (removes its worktree and a merged branch; `--force` also deletes an unmerged branch after printing its head SHA).\n2. `docs/design.md` (`run.dismiss` takes `{run}` ...): say it takes `{run, force}` and may reply with a `message` (for example the kept branch or the run that owns the worktree), citing (`internal/daemon/runs.go`, `dismissRun`) and (`internal/daemon/runs.go`, `dismissCleanup`), adj 1128, adj 1132.\n3. `docs/state.md` (the *Proposed (S296)* retry line in the dismissal paragraph): a dismissed run can be resumed by `ork retry RUN` only while its worktree still exists; dismiss removes it unless another run owns it.\n4. `docs/tui.md` (\"Dismissal keeps its run record and files.\"): dismissal keeps the run record and run files, and removes the worktree and merged branch (unmerged only with `--force`).\n5. Changelog: `slicer changelog add S1749 --text 'design.md, state.md and tui.md describe dismiss removing the worktree and branch.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- design.md, state.md and tui.md no longer describe dismiss as only clearing a row or keeping the worktree, and the retry text says a dismissed run resumes only while its worktree exists.\n\nCommands:\n- `rg -n 'ork dismiss RUN +clear a stopped run' docs/design.md` prints nothing.\n- `rg -n 'run.dismiss. takes .\\{run\\}. and returns' docs/design.md` prints nothing.\n- `rg -n 'Dismissal keeps its run record and files\\.' docs/tui.md` prints nothing.\n- `go test -count=1 -run 'TestDocs' ./...` exits 0.\n- `go test ./...` exits 0.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
