@@ -16743,3 +16743,4 @@
 {"when": "2026-12-11T23:12:39Z", "item": "S1231", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1220"}
 {"when": "2026-12-11T23:12:39Z", "item": "S1255", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1220"}
 {"when": "2026-12-11T23:12:39Z", "item": "S1254", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: the reply-sequence check skips any", "by": "Jon Robbins"}
+{"when": "2026-12-11T23:13:35Z", "item": "S1786", "action": "add", "from": "", "to": "open", "note": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review"}
