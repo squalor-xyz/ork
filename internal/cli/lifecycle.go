@@ -187,12 +187,21 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 // bypasses this check: a build can replace the executable a role is using.
 func rebuildProject(ctx context.Context, status daemon.StatusResult) error {
 	for _, p := range status.Projects {
+		held := map[string]bool{}
+		for _, r := range p.EngineRuns {
+			if r.Wait == engine.HoldReason {
+				held[r.Worktree] = true
+			}
+		}
 		for _, r := range p.ActiveRelays {
-			if r.Running > 0 {
+			if r.Running > 0 && !held[r.Worktree] {
 				return fmt.Errorf("daemon not restarted: run %s has a role running", r.ID)
 			}
 		}
 		for _, r := range p.EngineRuns {
+			if r.Wait == engine.HoldReason {
+				continue
+			}
 			switch r.State {
 			case runrec.StateCommitted, runrec.StateStopped, runrec.StatePaused, runrec.StateAwaitingApproval:
 			default:
