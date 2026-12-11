@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1774,
+  "next_id": 1776,
   "preamble": "",
   "passes": [
     {
@@ -78427,10 +78427,25 @@
       "id": "S1737",
       "title": "Fix text file busy race in the replaceFake test helper",
       "short_title": "Fix text file busy race in the replaceFake test helper",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3fdc4b06-5a9e-4f91-ac3e-5d9eea47350b",
+          "kind": "",
+          "text": "**2026-12-11** — replaceFake writes each fake to a temp file under syscall.ForkLock (read) and renames it over the link; the landing tests, the 20x race stress run and the full suite pass, and the changelog entry is written.",
+          "created_at": "2026-12-11T21:25:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -78450,7 +78465,7 @@
         "importance": 1,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -78671,10 +78686,25 @@
       "id": "S1741",
       "title": "the brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings",
       "short_title": "the brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a75d86f3-82f2-472d-9e58-7923d92d3c42",
+          "kind": "",
+          "text": "**2026-12-11** — Unreached changes lines name an older unchanged test of the package that calls the function holding a listed range, by plain call or selector call; full suite, vet and gofmt pass.",
+          "created_at": "2026-12-11T21:20:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -78692,7 +78722,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79936,6 +79966,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1774",
+      "title": "For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure",
+      "short_title": "For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-cd7594d6",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1775",
+      "title": "ork should run a Check line of the form test -z \"$(gofmt -l DIRS)\" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve",
+      "short_title": "ork should run a Check line of the form test -z \"$(gofmt -l DIRS)\" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }

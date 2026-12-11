@@ -3493,7 +3493,7 @@ was already red.
     changed product line range none of them reaches, at most 20. A new file
     that is not committed yet has no diff, so each of its lines counts as
     changed. Only the slice's new tests in the same package count; *Proposed (S1416):* a test the slice changed counts too. It is
-    advisory and never blocks the run.
+    advisory and never blocks the run. A listed range names an older test of the package that calls its function (S1741).
 
   - before the reviewer and the gate start, a `## Stale doc references` section
     when `docs/` still names a command that the branch removed from role

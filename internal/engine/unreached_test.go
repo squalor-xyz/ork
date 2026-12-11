@@ -78,10 +78,17 @@ func unreachedHarness(t *testing.T, tmp string, goExit, diffExit int) *harness {
 // -run names (joined as the section joins them) given (S1416).
 func unreachedHarnessFor(t *testing.T, tmp string, goExit, diffExit int, testSource, run string) *harness {
 	t.Helper()
+	return unreachedHarnessBase(t, tmp, goExit, diffExit, unreachedBaseTest, testSource, run)
+}
+
+// unreachedHarnessBase is unreachedHarnessFor with the base's test file given
+// (S1741).
+func unreachedHarnessBase(t *testing.T, tmp string, goExit, diffExit int, baseTest, testSource, run string) *harness {
+	t.Helper()
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{
-				baseOverlayShow(W, "internal/x/x_test.go", unreachedBaseTest),
+				baseOverlayShow(W, "internal/x/x_test.go", baseTest),
 				{Tool: "git", Args: []string{"-C", W, "show", "base:internal/y/y_test.go"}, Exit: 128,
 					Stderr: "fatal: path 'internal/y/y_test.go' does not exist in 'base'\n"},
 				{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "--no-renames", "base", "--", "internal/x/x.go"},
@@ -140,6 +147,34 @@ func TestUnreachedChangesSectionCountsAChangedTest(t *testing.T) {
 	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
+	}
+}
+
+// TestUnreachedChangesSectionNamesAnOlderCaller: an older test the slice did
+// not change, that calls the function holding a listed range, is named on the
+// range's line; a range in a function no older test names keeps its text (S1741).
+func TestUnreachedChangesSectionNamesAnOlderCaller(t *testing.T) {
+	plain := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
+	for _, tc := range []struct {
+		name, oldBody, want string
+	}{
+		{"calls the function", "A(true)", strings.TrimSuffix(plain, ".") + "; older test `TestOld` calls `A`, so it may reach it."},
+		{"calls it through a selector", "o.A(true)", strings.TrimSuffix(plain, ".") + "; older test `TestOld` calls `A`, so it may reach it."},
+		{"calls another function", "B(true)", plain},
+		{"calls nothing", "", plain},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tmp := t.TempDir()
+			base := "package x\n\nimport \"testing\"\n\nfunc TestOld(t *testing.T) { " + tc.oldBody + " }\n"
+			h := unreachedHarnessBase(t, tmp, 0, 0, base, base+"\nfunc TestNew(t *testing.T) { A(false) }\n", "TestNew")
+			section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+			if section == nil {
+				t.Fatal("no Unreached changes section")
+			}
+			if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{tc.want}) {
+				t.Errorf("lines = %q, want %q", lines, tc.want)
+			}
+		})
 	}
 }
 
