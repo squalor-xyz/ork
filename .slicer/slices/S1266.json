@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/relayreport",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/relayreport/dashboard.html` (Usage by vendor and model table row)\n- `internal/relayreport/dashboard_test.go` (`TestDashboardPageVendorSections`)\n- `landed-changed/S1266.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "The Roles and models table prints tokens with `thousands` (\"1,200\") and sorts by a `data-sort` of the raw number. The Usage by vendor and model table on the same page prints `{{.Tokens}}` plain (\"1200\"). Make the Usage table match.\n\n1. `internal/relayreport/dashboard.html`, the `{{range .Usage}}` row: change the Tokens cell `<td class=\"opt\">{{.Tokens}}</td>` to `<td class=\"opt\" data-sort=\"{{.Tokens}}\">{{thousands .Tokens}}</td>`. Change no other cell.\n2. `internal/relayreport/dashboard_test.go`, `TestDashboardPageVendorSections`: in the two wanted usage rows, replace `<td class=\"opt\">1000</td>` with `<td class=\"opt\" data-sort=\"1000\">1,000</td>` and `<td class=\"opt\">200</td>` with `<td class=\"opt\" data-sort=\"200\">200</td>`. Change nothing else in the test.\n3. Changelog: `slicer changelog add S1266 --text 'The dashboard Usage by vendor and model table prints tokens with thousands separators, like the Roles and models table.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- The Usage by vendor and model table prints 1000 tokens as \"1,000\", as the Roles and models table does.\n- The Usage Tokens column still sorts by number (its cell carries `data-sort` with the raw count).\n\nCommands:\n- `go test -count=1 -run TestDashboardPageVendorSections ./internal/relayreport` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

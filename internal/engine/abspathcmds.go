@@ -16,6 +16,7 @@ import (
 // one to be runnable contradicts the code.
 // A word starting with // begins a Go line comment; words from there on are not checked (S908).
 // A bare / is a separator or a Go string, not a path (S981, S989).
+// A span whose first word holds `(` is a Go call, not a command, so its words are not checked (S1144).
 func absPathCommandFindings(root, raw string) []string {
 	sections := sliceChecklistSections(raw)
 	var findings []string
@@ -24,7 +25,7 @@ func absPathCommandFindings(root, raw string) []string {
 		for _, match := range backticked.FindAllStringSubmatch(sections[heading], -1) {
 			span := match[1]
 			words := strings.Fields(span)
-			if len(words) < 2 || seen[span] {
+			if len(words) < 2 || strings.Contains(words[0], "(") || seen[span] {
 				continue
 			}
 			for _, word := range words {

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1783 items · — 376 · done 985 · retired 422
+1783 items · — 373 · done 986 · retired 424
 
 ## v1.5
 
@@ -86,7 +86,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 32 | [S1140](slices/S1140.md) | Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round |  | - |  |  | — |
 | 33 | [S1141](slices/S1141.md) | name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command | S | - | internal/engine | discovered from S987 | — |
 | 34 | [S1143](slices/S1143.md) | support .py files in ork api outline, or say in the Helpers brief that outline reads only .go and .md |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
-| 35 | [S1144](slices/S1144.md) | do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths | S | - | internal/engine | discovered from S1041 | — |
+| 35 | [S1144](slices/S1144.md) | do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths | S | - | internal/engine | discovered from S1041 | done |
 | 36 | [S1145](slices/S1145.md) | let the grok reviewer run the listed go test and base-overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S987 | retired |
 | 37 | [S1146](slices/S1146.md) | name the Python reference checkout as a read-only reference in spec-check briefs for port projects, so citations of Python symbols can be verified |  | - |  |  | — |
 | 38 | [S1147](slices/S1147.md) | let ork api outline read .py files, or say in the brief that it only takes .go and .md |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
@@ -134,7 +134,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 80 | [S1195](slices/S1195.md) | Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories |  | - |  |  | — |
 | 81 | [S1196](slices/S1196.md) | in the brief's "Files changed after the spec", flag a spec sentence that names a behavior of a dependency slice ("the landings S1101 reads") when an adj record decided on that dependency since the spec was written contradicts it |  | - |  | discovered from S1102 | — |
 | 82 | [S1198](slices/S1198.md) | When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it |  | - |  | done by S1336 | retired |
-| 83 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  |  | — |
+| 83 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  | done by S1610: ork api outline takes a directory | retired |
 | 84 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  | covered by the spec-check brief's No decision log section | retired |
 | 85 | [S1203](slices/S1203.md) | ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04 | M | - | internal/relayreport |  | done |
 | 86 | S1204 | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 |  | - |  |  | — |
@@ -155,7 +155,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 101 | [S1232](slices/S1232.md) | warn in the implementer prompt that the Edit tool turns a backslash-u escape in new_string into the literal character, so mutations or code that need a literal backslash-u text must build it by concatenation |  | - |  | discovered from S1208 | — |
 | 102 | S1234 | Offer a headless HTML render (text of the page after its script runs, with a hash filter or sort applied) so the UI pass can see the dashboard's interactive states (tool feedback adj 958, from S1208) |  | - |  |  | — |
 | 103 | [S1235](slices/S1235.md) | Mark sortable headers before the first sort | S | 1 | internal/relayreport | discovered from S1208 | — |
-| 104 | [S1236](slices/S1236.md) | Sort the Tokens column by number when tokens are shown with thousands separators |  | 1 |  | discovered from S1208 | — |
+| 104 | [S1236](slices/S1236.md) | Sort the Tokens column by number when tokens are shown with thousands separators |  | 1 |  | done: Tokens columns already sort by raw data-sort · discovered from S1208 | retired |
 | 105 | [S1242](slices/S1242.md) | allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist |  | - |  |  | — |
 | 106 | [S1243](slices/S1243.md) | allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte |  | - |  |  | — |
 | 107 | [S1246](slices/S1246.md) | let `ork api outline` and `ork api sym` read the read-only Python reference checkout that a slice cites, so a port spec check can outline ops.py |  | - |  |  | — |
@@ -174,8 +174,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 120 | [S1263](slices/S1263.md) | allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree |  | - |  |  | — |
 | 121 | [S1264](slices/S1264.md) | Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass |  | - |  | discovered from S1218 | — |
 | 122 | [S1265](slices/S1265.md) | flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read |  | - |  |  | — |
-| 123 | [S1266](slices/S1266.md) | Print tokens the same way in the Usage table and the Roles and models table |  | 1 |  | discovered from S1209 | — |
-| 124 | [S1267](slices/S1267.md) | Hide the empty Roles and models table header when no row matches the filters |  | 1 |  | discovered from S1209 | — |
+| 123 | [S1266](slices/S1266.md) | Print tokens the same way in the Usage table and the Roles and models table | S | 1 | internal/relayreport | discovered from S1209 | — |
+| 124 | [S1267](slices/S1267.md) | Hide the empty Roles and models table header when no row matches the filters | S | 1 | internal/relayreport | discovered from S1209 | — |
 | 125 | [S1269](slices/S1269.md) | in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check |  | - |  |  | — |
 | 126 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran |  | - |  | discovered from S1218 | — |
 | 127 | [S1272](slices/S1272.md) | the "Command reply sequences" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command |  | - |  | discovered from S1244 | — |

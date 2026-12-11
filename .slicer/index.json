@@ -57142,10 +57142,25 @@
       "id": "S1144",
       "title": "do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths",
       "short_title": "do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "356eb6b5-c5ba-46ce-b6c5-ec4a4628350f",
+          "kind": "",
+          "text": "**2026-12-11** — absPathCommandFindings skips a backticked span whose first word holds \"(\" (a Go call), so PinGitC and matchingEntries spans with a fixture path give no Absolute paths in commands finding; outside-path command spans still report.",
+          "created_at": "2026-12-11T22:47:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -57165,7 +57180,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -59040,7 +59055,7 @@
       "id": "S1200",
       "title": "let `ork api outline` take a package directory and list the symbols of every file in it",
       "short_title": "let `ork api outline` take a package directory and list the symbols of every file in it",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -59057,7 +59072,7 @@
         "key": "tool-feedback-ork-e73e0fa4",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "done by S1610: ork api outline takes a directory",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -59259,7 +59274,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9a8b39d6-1464-489c-b997-6b2d4c992dd5",
+          "kind": "",
+          "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
+          "created_at": "2026-12-11T22:50:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -59287,7 +59317,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f91ca1ff-3b46-47bd-a497-ad2f60d9a2de",
+          "kind": "",
+          "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
+          "created_at": "2026-12-11T22:50:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -60220,7 +60265,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4b626ce6-cb70-4704-a062-4bc1ce440ea5",
+          "kind": "",
+          "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
+          "created_at": "2026-12-11T22:50:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -60417,7 +60477,7 @@
       "id": "S1236",
       "title": "Sort the Tokens column by number when tokens are shown with thousands separators",
       "short_title": "Sort the Tokens column by number when tokens are shown with thousands separators",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -60434,7 +60494,7 @@
         "key": "ork-20261205-005733-ba5a3b72-later-2",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "done: Tokens columns already sort by raw data-sort",
         "importance": 1,
         "urgency": 1,
         "effort": 1,
@@ -60635,7 +60695,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8458397e-49f2-4cab-9624-6bafdb8316ae",
+          "kind": "",
+          "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
+          "created_at": "2026-12-11T22:50:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -61100,7 +61175,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "84a45df8-e542-4bbe-8148-c29dc584d2c6",
+          "kind": "",
+          "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
+          "created_at": "2026-12-11T22:50:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -61255,7 +61345,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e0cba04a-1eb7-487f-ad45-205544715c9f",
+          "kind": "",
+          "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
+          "created_at": "2026-12-11T22:50:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -61283,7 +61388,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "27920a3b-0b79-4f88-84ba-af98c3a212ad",
+          "kind": "",
+          "text": "**2026-12-11** — 2026-12-11: waits on S1781 (exact-arg allowlist), like the S1109-S1195 group (Jon chose exact-arg entries over globs).",
+          "created_at": "2026-12-11T22:50:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -61370,9 +61490,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/relayreport"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1209",
@@ -61398,9 +61520,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/relayreport"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1209",
