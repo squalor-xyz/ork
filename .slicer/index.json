@@ -79535,14 +79535,16 @@
       "title": "ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11)",
       "short_title": "ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon,internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79563,14 +79565,16 @@
       "title": "Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role",
       "short_title": "Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon,internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
