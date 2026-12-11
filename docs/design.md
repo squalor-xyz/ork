@@ -5916,11 +5916,13 @@ so an open run pane can still show their findings.
 refuses a run that is not stopped or is busy, and an unknown run returns
 `not_found`. Dismissal removes the run's worktree and a merged branch
 (`internal/daemon/runs.go`, `dismissCleanup`; adj 1128). An unmerged branch
-is kept unless `force` is set (adj 1132), which deletes it and replies with
-a `message` that gives the head SHA. `dismissRun` marks the record under the
-manager lock (`internal/daemon/runs.go`, `dismissRun`). When another run uses
-the worktree, the reply `message` names that run, and both the worktree and
-the branch are kept.
+is kept unless `force` is set (adj 1132). Without `force`, the reply `message`
+reads "branch X has unmerged commits; ork dismiss RUN --force deletes it".
+With `force`, the branch is deleted and the `message` gives its head SHA.
+`dismissRun` marks the record under the manager lock
+(`internal/daemon/runs.go`, `dismissRun`). When another run uses the worktree,
+the reply `message` names that run, and both the worktree and the branch are
+kept.
 `run.retry` of a stopped run (S296, *proposed*) takes `{run, rounds?, no_wait?}`
 and resumes it, from the store when the manager holds none; refusals are
 `refused`. `run.start` answers the run record plus an optional `message`
