@@ -3495,6 +3495,8 @@ was already red.
     changed. Only the slice's new tests in the same package count; *Proposed (S1416):* a test the slice changed counts too. It is
     advisory and never blocks the run. A listed range names an older test of the package that calls its function (S1741).
 
+    (S1747, *proposed*): when a branch adds a `git worktree remove` in Go code, the reviewer brief lists each `filledTree(` call under `## Runs that share a worktree path` (`internal/engine/sharedtree.go`, `sharedTreeSection`). The list is advisory.
+
   - before the reviewer and the gate start, a `## Stale doc references` section
     when `docs/` still names a command that the branch removed from role
     prompt text (S569, adj 598, adj 599, `review.stale-doc-command-name`). A
