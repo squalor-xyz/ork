@@ -16549,3 +16549,8 @@
 {"when": "2026-12-11T19:29:08Z", "item": "S1766", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T19:29:16Z", "item": "S1766", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T19:29:23Z", "item": "S1763", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-11T19:38:51Z", "item": "S1770", "action": "add", "from": "", "to": "open", "note": "when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates"}
+{"when": "2026-12-11T19:38:52Z", "item": "S1770", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:42:40Z", "item": "S1771", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output"}
+{"when": "2026-12-11T19:42:40Z", "item": "S1771", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:43:26Z", "item": "S1763", "action": "decide", "from": "", "to": "", "note": "Jon 2026-12-11 (orchestrator session, AskUserQuestion): per-", "by": "Jon Robbins"}
