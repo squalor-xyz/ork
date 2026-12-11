@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1776 items · — 388 · done 980 · retired 408
+1776 items · — 387 · done 981 · retired 408
 
 ## v1.5
 
@@ -493,7 +493,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 439 | [S1763](slices/S1763.md) | File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap | M | - | internal/daemon,internal/cli |  | — |
 | 440 | [S1764](slices/S1764.md) | ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11) | M | 2 | internal/daemon,internal/cli |  | — |
 | 441 | [S1765](slices/S1765.md) | Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role | M | 2 | internal/daemon,internal/cli |  | done |
-| 442 | [S1766](slices/S1766.md) | the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card | S | - | internal/cli | discovered from S1203 | — |
+| 442 | [S1766](slices/S1766.md) | the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card | S | - | internal/cli | discovered from S1203 | done |
 | 443 | [S1767](slices/S1767.md) | when a diff adds a CLI subcommand with text output and no render fixture, have ork's brief flag that render_test.go needs a fixture for it |  | - |  | discovered from S1761 | — |
 | 444 | [S1768](slices/S1768.md) | flag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff |  | - |  | discovered from S1761 | — |
 | 445 | S1769 | ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run |  | 1 |  |  | — |

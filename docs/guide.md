@@ -1224,7 +1224,7 @@ daemon snapshot, a title over 80 runes and a wait reason over 140 runes.
 *Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` fixture is the
 HTML source of the static all-projects dashboard page, and the
 `dashboard-live` fixture is its live form, the one S1101 serves with
-`ork dashboard` (the web dashboard, docs/dashboard.md). Both show two active
+`ork dashboard` (the web dashboard, docs/dashboard.md); both replace the inlined `dashboard.js` with one line that names the file, so each stays under the 64 KiB render cap (*proposed*, S1766). Both show two active
 projects and one idle one: a project
 over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing

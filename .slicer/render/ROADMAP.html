@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1776 items · — 388 · done 980 · retired 408</p>
+<p class="summary">1776 items · — 387 · done 981 · retired 408</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -493,7 +493,7 @@
 <tr class="open"><td>439</td><td>S1763</td><td>File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap</td><td>M</td><td>-</td><td>internal/daemon,internal/cli</td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>440</td><td>S1764</td><td>ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11)</td><td>M</td><td>2</td><td>internal/daemon,internal/cli</td><td></td><td class="status">—</td></tr>
 <tr class="done"><td>441</td><td>S1765</td><td>Deadlock: a run waiting for daemon rebuild keeps its relay&#x27;s orchestrator step running, so ork daemon restart refuses with &#x27;has a role running&#x27; and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role</td><td>M</td><td>2</td><td>internal/daemon,internal/cli</td><td></td><td class="status">done</td></tr>
-<tr class="open"><td>442</td><td>S1766</td><td>the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card</td><td>S</td><td>-</td><td>internal/cli</td><td>discovered from S1203</td><td class="status">—</td></tr>
+<tr class="done"><td>442</td><td>S1766</td><td>the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card</td><td>S</td><td>-</td><td>internal/cli</td><td>discovered from S1203</td><td class="status">done</td></tr>
 <tr class="open"><td>443</td><td>S1767</td><td>when a diff adds a CLI subcommand with text output and no render fixture, have ork&#x27;s brief flag that render_test.go needs a fixture for it</td><td></td><td>-</td><td></td><td>discovered from S1761</td><td class="status">—</td></tr>
 <tr class="open"><td>444</td><td>S1768</td><td>flag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff</td><td></td><td>-</td><td></td><td>discovered from S1761</td><td class="status">—</td></tr>
 <tr class="open"><td>445</td><td>S1769</td><td>ork retry should reload the slice&#x27;s Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run</td><td></td><td>1</td><td></td><td></td><td class="status">—</td></tr>

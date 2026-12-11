@@ -79762,10 +79762,25 @@
       "id": "S1766",
       "title": "the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card",
       "short_title": "the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "df8babdf-1cd2-42aa-8bcf-f771b99d3ebb",
+          "kind": "",
+          "text": "**2026-12-11** — The dashboard-html and dashboard-live CLI fixtures replace the inlined dashboard.js with one named line, so each render is under 64 KiB and keeps every earlier assertion; internal/relayreport is unchanged.",
+          "created_at": "2026-12-11T21:56:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -79785,7 +79800,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
