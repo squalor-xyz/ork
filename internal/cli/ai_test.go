@@ -4,6 +4,7 @@ package cli
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -72,6 +73,97 @@ func TestAISkillPrintsSkillMD(t *testing.T) {
 	}
 	if strings.TrimPrefix(body, "\n") != aiGuide {
 		t.Errorf("the skill body is not the guide")
+	}
+}
+
+func TestAITickPrintsGuide(t *testing.T) {
+	want := ""
+	for _, json := range []bool{false, true} {
+		t.Run(fmt.Sprint(json), func(t *testing.T) {
+			args := []string{"ai", "tick"}
+			if json {
+				args = append(args, "--json")
+			}
+			code, stdout, stderr := run(t, aiApp(t, t.TempDir()), args...)
+			if code != ExitOK || stderr != "" {
+				t.Fatalf("tick: exit %d, stderr %q", code, stderr)
+			}
+			if json {
+				var text struct{ Text string }
+				mustJSON(t, stdout, &text)
+				stdout = text.Text
+			}
+			if want == "" {
+				want = readFile(t, "ai_tick.md")
+			}
+			if stdout == "" || stdout != want {
+				t.Errorf("tick output differs from ai_tick.md: %q", stdout)
+			}
+		})
+	}
+}
+
+func TestAISkillInstallWritesTickSkill(t *testing.T) {
+	for _, mode := range []string{"install", "unchanged", "keep", "force"} {
+		t.Run(mode, func(t *testing.T) {
+			dir := t.TempDir()
+			app := aiApp(t, dir)
+			if mode != "install" {
+				if code, _, stderr := run(t, app, "ai", "skill", "--install"); code != 0 {
+					t.Fatalf("setup: exit %d: %s", code, stderr)
+				}
+			}
+			changed := filepath.Join(dir, ".agents", "skills", "ork-tick", "SKILL.md")
+			if mode == "keep" || mode == "force" {
+				if err := os.MkdirAll(filepath.Dir(changed), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(changed, []byte("custom tick\n"), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			args := []string{"ai", "skill", "--install"}
+			if mode == "force" {
+				args = append(args, "--force")
+			}
+			code, stdout, stderr := run(t, app, args...)
+			if mode == "keep" {
+				if code != ExitFailure || !strings.Contains(stderr, changed) {
+					t.Errorf("keep: exit %d, stderr %q", code, stderr)
+				}
+				if got := readFile(t, changed); got != "custom tick\n" {
+					t.Errorf("custom tick replaced: %q", got)
+				}
+				return
+			}
+			if code != ExitOK || stderr != "" {
+				t.Errorf("%s: exit %d, stderr %q", mode, code, stderr)
+			}
+			var wantLines []string
+			for _, d := range skillDirs {
+				for _, name := range []string{"ork", "ork-tick"} {
+					path := filepath.Join(dir, d, "skills", name, "SKILL.md")
+					line := path
+					if mode == "unchanged" || mode == "force" && path != changed {
+						line += " (unchanged)"
+					}
+					wantLines = append(wantLines, line)
+					got := readFile(t, path)
+					if name == "ork-tick" {
+						front, body, ok := strings.Cut(strings.TrimPrefix(got, "---\n"), "\n---\n\n")
+						if !strings.HasPrefix(got, "---\n") || !ok || !regexp.MustCompile(`^name: ork-tick\ndescription: [^\n]+$`).MatchString(front) {
+							t.Errorf("invalid tick front matter: %q", front)
+						}
+						if body != readFile(t, "ai_tick.md") {
+							t.Errorf("tick skill body differs from guide: %q", body)
+						}
+					}
+				}
+			}
+			if stdout != strings.Join(wantLines, "\n")+"\n" {
+				t.Errorf("%s output = %q, want six skill paths %v", mode, stdout, wantLines)
+			}
+		})
 	}
 }
 
@@ -242,9 +334,9 @@ func TestAIHelpPrintsItsBlocks(t *testing.T) {
 
 // guideCommandLines are the guide lines that start with "ork ", after a leading
 // dash and indent.
-func guideCommandLines() []string {
+func guideCommandLines(texts ...string) []string {
 	var lines []string
-	for _, line := range strings.Split(aiGuide, "\n") {
+	for _, line := range strings.Split(aiGuide+strings.Join(texts, "\n"), "\n") {
 		line = strings.TrimLeft(line, " \t-")
 		if strings.HasPrefix(line, "ork ") {
 			lines = append(lines, line)
@@ -272,7 +364,7 @@ func TestAIGuideNamesTheWakeFlag(t *testing.T) {
 
 func TestAIGuideCommandsAreInUsage(t *testing.T) {
 	table := commandWords(t)
-	lines := guideCommandLines()
+	lines := guideCommandLines(readFile(t, "ai_tick.md"))
 	if len(lines) < 10 {
 		t.Fatalf("the guide has only %d command lines", len(lines))
 	}
@@ -332,7 +424,7 @@ func TestAIGuideNamesOwnerOnlySteps(t *testing.T) {
 }
 
 func TestUsageListsAI(t *testing.T) {
-	for _, want := range []string{"  ork ai instructions", "  ork ai feedback", "  ork ai skill "} {
+	for _, want := range []string{"  ork ai instructions", "  ork ai tick", "  ork ai feedback", "  ork ai skill "} {
 		if !strings.Contains(usageText, want) {
 			t.Errorf("the usage text lacks %q", want)
 		}

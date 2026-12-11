@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1771 items · — 390 · done 973 · retired 408
+1771 items · — 389 · done 974 · retired 408
 
 ## v1.5
 
@@ -486,7 +486,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 432 | [S1756](slices/S1756.md) | In Base overlays, say when a "Product file only" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead |  | - |  | discovered from S1750 | — |
 | 433 | [S1757](slices/S1757.md) | refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent |  | - |  |  | — |
 | 434 | [S1758](slices/S1758.md) | mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0 |  | - |  |  | — |
-| 435 | [S1759](slices/S1759.md) | ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11) | S | 3 | internal/cli |  | — |
+| 435 | [S1759](slices/S1759.md) | ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11) | S | 3 | internal/cli |  | done |
 | 436 | [S1760](slices/S1760.md) | ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11) | S | 3 | internal/cli |  | — |
 | 437 | [S1761](slices/S1761.md) | ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11) | M | 3 | internal/cli |  | done |
 | 438 | [S1762](slices/S1762.md) | the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both |  | - |  | discovered from S1733 | — |

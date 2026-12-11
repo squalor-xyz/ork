@@ -1993,6 +1993,12 @@ the text is left alone. With `--json`, `ai instructions` prints `{"text": ...}`
 and a write prints `{"written": [PATH, ...]}`, plus `unchanged` when a file
 needed no write. Checking a skill into a project is the owner's call.
 
+*Proposed (S1759):* `ork ai tick` prints the orchestrator tick guide: how to act
+on `ork wave tick` output (land then push, answer routine questions, batch owner
+questions, refill slots, spec ahead, rebuild a stale idle daemon, check CI, file
+tool friction, fix local runs instead of falling back). `ork ai skill --install`
+also writes it as the `ork-tick` skill beside `ork`.
+
 *Proposed (S722; adj 767, 768):* `ork ai feedback` prints the one tool feedback
 entry that ork, slicer and adj share: its fields (tool, kind, proposal,
 evidence, source, project, item, run, date, key), its three kinds (`friction`,
