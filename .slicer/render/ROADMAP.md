@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1773 items · — 389 · done 976 · retired 408
+1773 items · — 388 · done 977 · retired 408
 
 ## v1.5
 
@@ -461,7 +461,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 407 | [S1731](slices/S1731.md) | Record the approval hook's deny reason with each denied call and show it in ork show | S | 1 |  | discovered from S1667 | done |
 | 408 | [S1732](slices/S1732.md) | codex-local and codex rounds that exit non-ok keep an exit log and name the exit code | S | 1 |  | discovered from S1667 | done |
 | 409 | [S1733](slices/S1733.md) | A local role's report-shape retry brief gives a fill-in report skeleton | S | 1 |  | discovered from S1667 | done |
-| 410 | [S1737](slices/S1737.md) | Fix text file busy race in the replaceFake test helper | S | 1 | internal/engine | discovered from S1668 | — |
+| 410 | [S1737](slices/S1737.md) | Fix text file busy race in the replaceFake test helper | S | 1 | internal/engine | discovered from S1668 | done |
 | 411 | [S1734](slices/S1734.md) | retry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure |  | - |  | discovered from S1668 | — |
 | 412 | [S1735](slices/S1735.md) | retry a red landing check once before returning the slice to the implementer, since a text file busy exec failure in a fake-script test is not code the slice changed |  | - |  | discovered from S1668 | — |
 | 413 | [S1736](slices/S1736.md) | before returning a slice for a red check, rerun the failing test once, and do not resend an identical failure text as a new round |  | - |  | discovered from S1668 | — |
