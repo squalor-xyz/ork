@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1766,
+  "next_id": 1767,
   "preamble": "",
   "passes": [
     {
@@ -79525,6 +79525,34 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1766",
+      "title": "the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card",
+      "short_title": "the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1203",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-4da2d4f3",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
