@@ -2112,8 +2112,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   A refused report's question is not recorded; only the retry's is. Normal
   budgets still apply before the automatic attempt. A restart between attempts pauses
   the run (kind `shape`, marker cleared) because nothing relaunches it; `Retry`
-  resumes the role with the shape brief. A lost running process follows normal
-  recovery.
+  resumes the role with the shape brief. A local vendor's shape retry also gets a
+  "Report skeleton" section (*proposed*, S1733), a fill-in report. A lost running process follows normal recovery.
   *Proposed (S298; owner decisions 2026-11-05):* the shape error names what is
   wrong with an `[owner]` finding: a missing `Options:` line, a count of
   options other than 2 to 4, an option numbered out of turn, an option line

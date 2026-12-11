@@ -28,7 +28,7 @@ func TestPendingSectionNamesTheKeyAndAdjID(t *testing.T) {
 	}
 	one := func(p *runrec.Pending) BriefSection {
 		t.Helper()
-		got := pendingSection(p, false)
+		got := pendingSection(p, false, round{}, "claude")
 		if len(got) != 1 {
 			t.Fatalf("sections: %+v", got)
 		}
@@ -2257,6 +2257,101 @@ func TestShapeRetryBriefSaysKeepTheQuestion(t *testing.T) {
 	if !strings.HasSuffix(settled, wantEnd) {
 		t.Fatalf("brief with a question and other answers = %q, want it to end with %q", settled, wantEnd)
 	}
+}
+
+// A shape retry of a local vendor's role holds a fill-in report skeleton whose
+// filled lines pass CheckReport, and a cloud vendor's shape retry brief does not
+// change (S1733).
+func TestShapeRetryBriefLocalSkeleton(t *testing.T) {
+	const reason = "report shape: need exactly one non-empty Outcome: line"
+	shape := &runrec.Pending{Kind: runrec.PendingShape, Reason: reason, ShapeError: reason}
+	cases := []struct {
+		name                                string
+		r                                   round
+		wantOutcome, wantTests, wantVerdict bool
+	}{
+		{"implementer", round{role: RoleImplementer, needsOutcome: true}, true, true, false},
+		{"implementer-no-outcome", round{role: RoleImplementer}, false, true, false},
+		{"implementer-finish", round{role: RoleImplementer, finish: true, needsOutcome: true}, false, false, false},
+		{"part", round{role: RolePart}, false, true, false},
+		{"reviewer", round{role: RoleReviewer}, false, false, false},
+		{"gate", round{role: RoleGate}, false, true, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			for _, vendor := range []string{"claude-local", "codex-local", "grok-local"} {
+				sections := pendingKindSection(shape, false, c.r, vendor)
+				if len(sections) != 2 || sections[0].Title != "Report shape" || sections[1].Title != "Report skeleton" {
+					t.Fatalf("%s: sections = %+v, want Report shape then Report skeleton", vendor, sections)
+				}
+				lines := fencedLines(t, sections[1].Body)
+				if !slices.Contains(lines, "## Owner needed") {
+					t.Fatalf("%s: skeleton lacks the Owner needed heading: %q", vendor, lines)
+				}
+				hasPrefix := func(prefix string) bool {
+					for _, line := range lines {
+						if strings.HasPrefix(line, prefix) {
+							return true
+						}
+					}
+					return false
+				}
+				if got := hasPrefix("Outcome: "); got != c.wantOutcome {
+					t.Fatalf("%s: skeleton has Outcome line %v, want %v: %q", vendor, got, c.wantOutcome, lines)
+				}
+				if got := hasPrefix("Tests: "); got != c.wantTests {
+					t.Fatalf("%s: skeleton has Tests line %v, want %v: %q", vendor, got, c.wantTests, lines)
+				}
+				if got := hasPrefix("VERDICT: "); got != c.wantVerdict {
+					t.Fatalf("%s: skeleton has VERDICT line %v, want %v: %q", vendor, got, c.wantVerdict, lines)
+				}
+				filled := make([]string, len(lines))
+				for i, line := range lines {
+					switch {
+					case strings.HasPrefix(line, "Outcome: "):
+						line = "Outcome: the slice is done"
+					case strings.HasPrefix(line, "Tests: "):
+						line = "Tests: 3 passed, 0 failed"
+					case strings.HasPrefix(line, "VERDICT: "):
+						line = "VERDICT: PASS"
+					}
+					filled[i] = line
+				}
+				report := strings.Join(filled, "\n") + "\n"
+				if _, err := CheckReport(c.r.role, c.r.finish, report, c.r.needsOutcome); err != nil {
+					t.Fatalf("%s: filled skeleton fails the shape check: %v\n%s", vendor, err, report)
+				}
+			}
+		})
+	}
+	for _, vendor := range []string{"claude", "codex", "grok"} {
+		sections := pendingKindSection(shape, false, round{role: RoleImplementer, needsOutcome: true}, vendor)
+		want := shapeRetryBrief(reason, false, false)
+		if len(sections) != 1 || sections[0].Title != "Report shape" || sections[0].Body != want {
+			t.Fatalf("%s: cloud shape retry brief changed: %+v, want one Report shape section with %q", vendor, sections, want)
+		}
+	}
+}
+
+// fencedLines returns the lines of the first fenced block in text.
+func fencedLines(t *testing.T, text string) []string {
+	t.Helper()
+	var lines []string
+	inside := false
+	for _, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(line, "```") {
+			if inside {
+				return lines
+			}
+			inside = true
+			continue
+		}
+		if inside {
+			lines = append(lines, line)
+		}
+	}
+	t.Fatalf("no fenced block in %q", text)
+	return nil
 }
 
 func TestShapeRetryIsRecorded(t *testing.T) {

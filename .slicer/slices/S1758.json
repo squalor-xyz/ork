@@ -1,0 +1,39 @@
+{
+  "id": "S1758",
+  "title": "mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-123237-d3e0ee6f, project slicer-go, item S81:\n\nmark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0\n\nEvidence: slicer list --json --lean row shows Result: true with no item whose parent is S81"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

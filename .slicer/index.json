@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1757,
+  "next_id": 1764,
   "preamble": "",
   "passes": [
     {
@@ -57486,7 +57486,7 @@
       "id": "S1156",
       "title": "Let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle; needs an owner call on the allowlist (tool feedback adj 936, from slicer-go S07)",
       "short_title": "Let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle; needs an owner call on the allowlist (tool feedback adj 936, from slicer-go S07)",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [],
@@ -57503,7 +57503,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Jon 2026-12-11: won't fix; only S1187's allowlist form approved",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -58005,7 +58005,7 @@
       "id": "S1174",
       "title": "Let the reviewer run git archive with -o into its own temp dir, to check end to end that slicer show reads an extracted .slicer; needs an owner call on the allowlist (tool feedback adj 938)",
       "short_title": "Let the reviewer run git archive with -o into its own temp dir, to check end to end that slicer show reads an extracted .slicer; needs an owner call on the allowlist (tool feedback adj 938)",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [],
@@ -58022,7 +58022,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Jon 2026-12-11: won't fix; only S1187's allowlist form approved",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -58430,14 +58430,16 @@
       "title": "Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524)",
       "short_title": "Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -58937,7 +58939,7 @@
       "title": "ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04",
       "short_title": "ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S1208"
       ],
@@ -58959,9 +58961,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/relayreport"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -60904,10 +60908,25 @@
       "id": "S1258",
       "title": "List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18)",
       "short_title": "List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0beaa9ef-47c2-4efb-9e11-18dc493d2fc8",
+          "kind": "",
+          "text": "**2026-12-11** — Base overlays list a Go file new in the slice first (each group in name order, overlays numbered in that order), reading each base copy once, with TestBaseOverlayNewFileFirst red before the code and green after.",
+          "created_at": "2026-12-11T12:45:21Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -60925,7 +60944,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -63968,14 +63987,16 @@
       "title": "Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991)",
       "short_title": "Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/relayreport,internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -64974,7 +64995,7 @@
       "id": "S1376",
       "title": "Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD (tool feedback adj 996)",
       "short_title": "Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD (tool feedback adj 996)",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [],
@@ -64991,7 +65012,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Jon 2026-12-11: won't fix; only S1187's allowlist form approved",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -78277,7 +78298,7 @@
       "id": "S1733",
       "title": "A local role's report-shape retry brief gives a fill-in report skeleton",
       "short_title": "A local role's report-shape retry brief gives a fill-in report skeleton",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -78287,6 +78308,20 @@
           "text": "**2026-12-10** — 2026-12-10 16:53: codex-local (qwen3.6-35b-a3b) implementer produced no report twice, then a report of random multilingual tokens (implementer-1-attempt-3.md). The local model output is corrupt; run stopped. S1606's silent local deaths today may share the cause.",
           "created_at": "2026-12-10T21:54:00Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b1a97488-e572-42d2-bf1e-efa54ce572f4",
+          "kind": "",
+          "text": "**2026-12-11** — Local-vendor shape retries of an implementer, part, reviewer or gate now get a \"Report skeleton\" fill-in block whose lines pass CheckReport when filled; cloud vendors' shape retry briefs are unchanged; full suite 6850 passed, 0 failed.",
+          "created_at": "2026-12-11T13:14:39Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -78313,7 +78348,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -78461,7 +78496,7 @@
       "title": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it",
       "short_title": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -78481,9 +78516,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79206,6 +79243,212 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-46d4ee15",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1757",
+      "title": "refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent",
+      "short_title": "refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c292b0b4",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1758",
+      "title": "mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0",
+      "short_title": "mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2352ce16",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1759",
+      "title": "ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11)",
+      "short_title": "ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S1761"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "internal/cli"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1760",
+      "title": "ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11)",
+      "short_title": "ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S1759"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "internal/cli"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1761",
+      "title": "ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11)",
+      "short_title": "ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "internal/cli"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1762",
+      "title": "the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both",
+      "short_title": "the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1733",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-27845738",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1763",
+      "title": "File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap",
+      "short_title": "File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
