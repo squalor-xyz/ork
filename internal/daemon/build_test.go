@@ -3,6 +3,7 @@ package daemon
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -703,6 +705,76 @@ func TestAutoRebuildDrainsThenRestarts(t *testing.T) {
 	}
 	if first := r1.Snapshot().Roles[0]; first.Exit != string(engine.ExitOK) || first.EndedAt.IsZero() {
 		t.Fatalf("the running role was cut short: %+v", first)
+	}
+}
+
+func TestManualDrainRestartsAfterRunningRoles(t *testing.T) {
+	roles := newBlockingFirstRunner(t)
+	d, store, p, fake := rebuildDaemon(t, false, roles.run)
+	exited := captureExit(d)
+	pausedRun(t, d, store, p, "r1")
+	pausedRun(t, d, store, p, "r2")
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	roles.waitEntered(t)
+	fake.blockBuild(t)
+	v, err := d.handle(context.Background(), "daemon.drain", nil)
+	if err != nil || !strings.Contains(fmt.Sprintf("%+v", v), "Started:true") {
+		t.Fatalf("manual drain did not start: %+v %v", v, err)
+	}
+	fake.waitBuilding(t)
+	v, err = d.handle(context.Background(), "daemon.drain", nil)
+	if err != nil || !strings.Contains(fmt.Sprintf("%+v", v), "Started:false Message:rebuild pending: building") {
+		t.Fatalf("active drain: %+v %v", v, err)
+	}
+	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
+	waitFor(t, "held role", func() bool { return engineRunWait(d, "r2") == engine.HoldReason })
+	fake.releaseBuild()
+	waitFor(t, "waiting for role", func() bool {
+		r := rebuildOf(t, d)
+		return r != nil && r.Message == "rebuild pending: waiting for 1 role"
+	})
+	neverExited(t, exited, "role still running")
+	roles.open()
+	select {
+	case <-exited:
+	case <-time.After(10 * time.Second):
+		t.Fatal("daemon did not exit")
+	}
+	endLikeRun(d)
+	if _, starts := fake.counts(); starts != 1 {
+		t.Fatalf("successors: %d", starts)
+	}
+	r, err := store.Open("r1")
+	if err != nil || r.Snapshot().Roles[0].Exit != string(engine.ExitOK) {
+		t.Fatalf("role did not finish: %v", err)
+	}
+}
+
+func TestManualDrainRefusals(t *testing.T) {
+	for _, tc := range []struct{ name, want string }{{"missing", "self-host"}, {"build", "ork projects set p --build"}, {"current", "daemon is current; nothing to rebuild"}} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, _, _, _ := rebuildDaemon(t, false, nil)
+			f, err := registry.Load(d.cfg.RegistryPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch tc.name {
+			case "missing":
+				f.Projects = nil
+			case "build":
+				f.Projects[0].BuildCommand = ""
+			case "current":
+				d.cfg.BuildID = rebuildNew
+			}
+			if err := registry.Save(d.cfg.RegistryPath, f); err != nil {
+				t.Fatal(err)
+			}
+			_, err = d.handle(context.Background(), "daemon.drain", nil)
+			e, ok := err.(*ipc.Error)
+			if !ok || e.Code != "drain_refused" || !strings.Contains(e.Message, tc.want) {
+				t.Fatalf("refusal = %v, want drain_refused containing %q", err, tc.want)
+			}
+		})
 	}
 }
 

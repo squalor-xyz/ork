@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -406,6 +407,51 @@ func (d *Daemon) landingNeedsRebuild(ctx context.Context, p registry.Project, he
 		}
 	}
 	return false
+}
+
+// startDrain triggers the drain manually (S1764), without requiring AutoRebuild
+// or applying the remembered failure and inert-files skips. It refuses if no
+// self-host project is registered, its build command is missing, or it is current.
+func (d *Daemon) startDrain(ctx context.Context) (*DrainResult, error) {
+	f, err := d.loadRegistry()
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range f.Projects {
+		selfHost, behind := d.projectBuild(ctx, p)
+		if !selfHost {
+			continue
+		}
+		if p.BuildCommand == "" {
+			return nil, &ipc.Error{Code: "drain_refused", Message: fmt.Sprintf("project has no build command; use ork projects set %s --build CMD", p.Name)}
+		}
+		d.rebuild.mu.Lock()
+		active := d.rebuild.active
+		if active != "" {
+			d.rebuild.mu.Unlock()
+			for _, project := range f.Projects {
+				if project.Path == active {
+					if status := d.rebuildStatus(project); status != nil {
+						return &DrainResult{Message: status.Message}, nil
+					}
+				}
+			}
+			return &DrainResult{Message: "rebuild pending: building"}, nil
+		}
+		if !behind {
+			d.rebuild.mu.Unlock()
+			return nil, &ipc.Error{Code: "drain_refused", Message: "daemon is current; nothing to rebuild"}
+		}
+		d.rebuild.active, d.rebuild.state = p.Path, RebuildBuilding
+		d.rebuild.mu.Unlock()
+		head := d.mainHead(ctx, p)
+		d.runs.mu.Lock()
+		bgctx := d.runs.ctx
+		d.runs.mu.Unlock()
+		d.rebuild.bg.Go(func() { d.drain(bgctx, p, head) })
+		return &DrainResult{Started: true, Message: "rebuild pending: building"}, nil
+	}
+	return nil, &ipc.Error{Code: "drain_refused", Message: "no registered self-host project"}
 }
 
 // checkRebuild starts a drain for the first project that opted in to the

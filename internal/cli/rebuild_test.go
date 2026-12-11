@@ -80,6 +80,73 @@ func rebuildDaemon(t *testing.T, status string) (*App, string) {
 
 const rebuildStatus = `{"projects":[{"name":"ork","path":"PROJECT_PATH","self_host":true,"behind_main":true,"build_command":"printf 'build\\n' >> TRACE_PATH"}]}`
 
+func TestDaemonRestartDrain(t *testing.T) {
+	a := &App{Socket: filepath.Join(t.TempDir(), "missing.sock")}
+	code, _, stderr := run(t, a, "daemon", "restart", "--drain")
+	if code != 1 || !strings.Contains(stderr, "daemon not restarted: --drain needs the running daemon") {
+		t.Fatalf("missing daemon: %d %q", code, stderr)
+	}
+	for _, args := range [][]string{
+		{"daemon", "stop", "--drain"},
+		{"daemon", "restart", "--drain", "--force"},
+		{"daemon", "restart", "--drain", "--rebuild"},
+	} {
+		code, _, stderr := run(t, a, args...)
+		if code != 2 || !strings.Contains(stderr, "--drain needs daemon restart") {
+			t.Errorf("usage %v: %d %q", args, code, stderr)
+		}
+	}
+}
+
+func TestDaemonRestartDrainReplies(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		args        []string
+		reply       error
+		code        int
+		out, stderr string
+	}{
+		{name: "text", code: 0, out: "rebuild pending: building\nthe daemon restarts when no role runs; follow it with ork daemon status\n"},
+		{name: "json", args: []string{"--json"}, code: 0, out: "{\n  \"started\": true,\n  \"message\": \"rebuild pending: building\"\n}\n"},
+		{name: "refused", reply: &ipc.Error{Code: "drain_refused", Message: "cannot drain"}, code: 1, stderr: "ork: cannot drain\n"},
+		{name: "old daemon", reply: &ipc.Error{Code: daemon.CodeUnknownMethod, Message: "unknown"}, code: 1, stderr: "ork: daemon predates daemon.drain; use ork daemon restart --rebuild\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			socket := filepath.Join(shortDir(t), "daemon.sock")
+			l, err := ipc.Listen(socket)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithCancel(context.Background())
+			done := make(chan struct{})
+			calls := make(chan string, 2)
+			s := &ipc.Server{Handler: func(_ context.Context, method string, _ json.RawMessage) (any, error) {
+				calls <- method
+				if method != daemon.MethodDaemonDrain {
+					return nil, fmt.Errorf("unexpected method %s", method)
+				}
+				return daemon.DrainResult{Started: true, Message: "rebuild pending: building"}, tc.reply
+			}}
+			go func() { defer close(done); s.Serve(ctx, l) }()
+			t.Cleanup(func() { cancel(); l.Close(); <-done })
+			a := &App{Socket: socket}
+			args := append([]string{"daemon", "restart", "--drain"}, tc.args...)
+			code, out, stderr := run(t, a, args...)
+			if code != tc.code || out != tc.out || stderr != tc.stderr {
+				t.Fatalf("got %d stdout %q stderr %q", code, out, stderr)
+			}
+			if method := <-calls; method != daemon.MethodDaemonDrain {
+				t.Fatalf("called %s", method)
+			}
+			select {
+			case method := <-calls:
+				t.Fatalf("unexpected extra call %s", method)
+			default:
+			}
+		})
+	}
+}
+
 func TestRebuildBeforeRestart(t *testing.T) {
 	a, trace := rebuildDaemon(t, rebuildStatus)
 	code, out, stderr := run(t, a, "daemon", "restart", "--rebuild")

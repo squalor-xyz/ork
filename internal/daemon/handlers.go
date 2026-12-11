@@ -203,6 +203,8 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 		return d.specDraftApply(ctx, p)
 	case MethodDaemonInfo:
 		return DaemonInfoResult{BuildID: d.cfg.BuildID}, nil
+	case MethodDaemonDrain:
+		return d.startDrain(ctx)
 	case MethodDaemonStop:
 		var p StopParams
 		if err := decode(params, &p); err != nil {

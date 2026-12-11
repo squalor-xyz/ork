@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1783 items · — 384 · done 983 · retired 416
+1783 items · — 383 · done 984 · retired 416
 
 ## v1.5
 
@@ -68,7 +68,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 14 | [S1120](slices/S1120.md) | Name the Python reference file of a port slice as a read-only reference in the brief |  | - |  |  | — |
 | 15 | [S1121](slices/S1121.md) | allow the read-only slicer refs ID --root DIR in spec-check sessions so anchor drift is resolved by the tool | S | - |  |  | — |
 | 16 | [S1123](slices/S1123.md) | allow reviewers to run `python3 -I -B <worktree>/parity/drift/extract.py <named reference src>` read-only so they can trace extractor output |  | - |  |  | — |
-| 17 | [S1124](slices/S1124.md) | Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater. |  | - |  | discovered from S1090 | — |
+| 17 | [S1124](slices/S1124.md) | Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater. | S | - | internal/engine | discovered from S1090 | — |
 | 18 | [S1125](slices/S1125.md) | Let a Grok plan-mode reviewer run the brief's go test -run and base-overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1081 | retired |
 | 19 | [S1127](slices/S1127.md) | When a Grok spec-check brief disagrees with plan mode, say in the brief that plan.md and exit_plan_mode are not part of this run so the role does not have to choose. |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1082 | retired |
 | 20 | [S1128](slices/S1128.md) | allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers |  | - |  |  | — |
@@ -79,7 +79,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 25 | [S1133](slices/S1133.md) | let read-only `git --version` through for spec-check roles so git availability for test fixtures can be confirmed |  | - |  |  | — |
 | 26 | [S1134](slices/S1134.md) | allow Finding lines under a slice that also has question blocks, or say where they belong |  | - |  |  | — |
 | 27 | [S1135](slices/S1135.md) | let `ork api outline` read the read-only reference checkout the brief and the slice cite |  | - |  |  | — |
-| 28 | [S1136](slices/S1136.md) | Include symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given |  | - |  |  | — |
+| 28 | [S1136](slices/S1136.md) | Include symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given | S | - | internal/engine |  | — |
 | 29 | [S1137](slices/S1137.md) | Tell a Grok plan-mode reviewer that git diff against the base omits untracked slice files, and name those paths beside the diff command. |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1082 | retired |
 | 30 | [S1138](slices/S1138.md) | When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it |  | - |  |  | — |
 | 31 | [S1139](slices/S1139.md) | compare a ported Go allowlist regex with the Python source regex for a dropped literal character |  | - |  |  | — |
@@ -92,7 +92,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 38 | [S1147](slices/S1147.md) | let ork api outline read .py files, or say in the brief that it only takes .go and .md |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
 | 39 | [S1148](slices/S1148.md) | list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer |  | - |  |  | — |
 | 40 | [S1149](slices/S1149.md) | let ork api outline accept .py files or say which languages it supports in the Helpers text |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
-| 41 | [S1150](slices/S1150.md) | the spec check should flag a docs step that inserts a whole line inside a paragraph, since TestDocsInsertionsKeepParagraphsApart rejects it |  | - |  | discovered from S1041 | — |
+| 41 | [S1150](slices/S1150.md) | the spec check should flag a docs step that inserts a whole line inside a paragraph, since TestDocsInsertionsKeepParagraphsApart rejects it | S | - | internal/roles | discovered from S1041 | — |
 | 42 | [S1151](slices/S1151.md) | when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round |  | - |  |  | — |
 | 43 | [S1152](slices/S1152.md) | Let a grok plan-mode reviewer run the brief's go test -overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1041 | retired |
 | 44 | S1154 | Make ork api outline and ork api sym read Python files so spec checks of Python projects such as slicer can use them instead of Grep (tool feedback adj 934, from slicer s528) |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
@@ -491,7 +491,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 437 | [S1761](slices/S1761.md) | ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11) | M | 3 | internal/cli |  | done |
 | 438 | [S1762](slices/S1762.md) | the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both |  | - |  | discovered from S1733 | — |
 | 439 | [S1763](slices/S1763.md) | File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap | M | - | internal/daemon,internal/cli |  | done |
-| 440 | [S1764](slices/S1764.md) | ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11) | M | 2 | internal/daemon,internal/cli |  | — |
+| 440 | [S1764](slices/S1764.md) | ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11) | M | 2 | internal/daemon,internal/cli |  | done |
 | 441 | [S1765](slices/S1765.md) | Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role | M | 2 | internal/daemon,internal/cli |  | done |
 | 442 | [S1766](slices/S1766.md) | the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card | S | - | internal/cli | discovered from S1203 | done |
 | 443 | [S1767](slices/S1767.md) | when a diff adds a CLI subcommand with text output and no render fixture, have ork's brief flag that render_test.go needs a fixture for it |  | - |  | discovered from S1761 | — |

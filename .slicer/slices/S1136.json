@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/filesdirty.go` (`filesDirtyNote`; add `filesLineCountNote` after it)\n- `internal/engine/brief.go` (the `wantsFilesResolution` block that writes \"## Files resolution\")\n- `internal/engine/filesdirty_test.go` (add `TestFilesLineCountNote`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestFilesLineCountNote` (`internal/engine/filesdirty_test.go`)"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Owner default (note 2026-12-11): no new language support; the brief says that Files resolution reads symbols only in .go and .md files. (`ork api outline` already reads .py and .js since S969 and S1538, see `internal/codemap/codemap.go`, `outlines`.)\n\n1. `internal/engine/filesdirty.go`: add `func filesLineCountNote(filesBody string) string`. Walk the Files lines the same way `filesDirtyNote` does (`filesLine`, then strip `lineAnchor`). Keep each path, in Files order and once, whose extension (`filepath.Ext`) is neither `.go` nor `.md`. Return \"\" when none. Otherwise return one line: \"Line counts only: \" + the kept paths, each in backticks and joined by \", \" + \" are not Go or Markdown, so Files resolution gives no symbol ranges for them. Re-find a cited symbol with `ork api outline PATH --match NAME` or `rg -n NAME PATH`, not by line number.\"\n2. `internal/engine/brief.go`, in the `wantsFilesResolution` block: right after the `filesDirtyNote` write, add `if note := filesLineCountNote(filesBody); note != \"\" { b.WriteString(note + \"\\n\\n\") }`.\n3. `internal/engine/filesdirty_test.go`: add `TestFilesLineCountNote`, a table test of `filesLineCountNote`: a body with only `.go` and `.md` paths gives \"\"; a body with `src/a.py:10-20`, `src/a.py` again and `docs/x.md` gives a note that names `src/a.py` once and not `docs/x.md`.\n4. Changelog: `slicer changelog add S1136 --text 'The brief says when a Files path is not Go or Markdown, so its anchors get line counts only and the role re-finds symbols with ork api outline or rg.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A brief whose Files lists `src/slicer/check.py:127` has, in Files resolution, a line starting \"Line counts only: `src/slicer/check.py`\".\n- A brief whose Files lists only .go and .md paths has no such line.\n\nCommands:\n- `go test -count=1 -run 'TestFilesLineCountNote|TestImplementerRoundNamesUncommittedFilesPaths' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
