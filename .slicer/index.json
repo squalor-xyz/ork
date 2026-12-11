@@ -78752,10 +78752,25 @@
       "id": "S1746",
       "title": "Detect a role round that never reports a PGID, for example a process that never started.",
       "short_title": "Detect a role round that never reports a PGID, for example a process that never started.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a1fb7fdc-195b-40ab-a9f6-f3f7d5369695",
+          "kind": "",
+          "text": "**2026-12-11** — The no-PGID watchdog retries a role once and pauses it as lost after a second deadline expiry in the focused tests.",
+          "created_at": "2026-12-11T13:21:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -78773,7 +78788,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

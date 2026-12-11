@@ -1361,6 +1361,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		release()
 		pgid := e.run.Snapshot().Roles[idx].PGID
 		reason := fmt.Sprintf("%s round %d died: process group %d is gone", r.role, r.n, pgid)
+		if watch.noPGID {
+			reason = fmt.Sprintf("%s round %d died: no process group within %s", r.role, r.n, formatLimit(e.d.noPGIDLimit()))
+		}
 		previous := false
 		for _, old := range rec.Roles {
 			if r.is(old) && old.Exit == "died" {
@@ -1381,6 +1384,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		e.stepFail(ctx, rec, stepID, "died", reason, nil)
 		if previous {
 			reason = fmt.Sprintf("%s round %d died twice: process group %d is gone", r.role, r.n, pgid)
+			if watch.noPGID {
+				reason = fmt.Sprintf("%s round %d died twice: no process group within %s", r.role, r.n, formatLimit(e.d.noPGIDLimit()))
+			}
 			return outcome{}, e.pause(runrec.Pending{Kind: runrec.PendingLost, State: r.state, Role: r.role, Round: r.n, Reason: reason})
 		}
 		return e.runRound(ctx, r, pend)

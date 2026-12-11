@@ -16441,3 +16441,6 @@
 {"when": "2026-12-11T12:18:26Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-11T12:18:27Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-11T12:18:27Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T13:05:05Z", "item": "S1746", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T13:21:37Z", "item": "S1746", "action": "note", "from": "", "to": "", "note": "The no-PGID watchdog retries a role once and pauses it as lo", "by": "Jon Robbins"}
+{"when": "2026-12-11T13:21:38Z", "item": "S1746", "action": "status", "from": "started", "to": "done", "note": "The no-PGID watchdog retries a role once and pauses it as lost after a second deadline expiry in the focused tests.", "by": "Jon Robbins"}

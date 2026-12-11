@@ -4090,7 +4090,8 @@ was already red.
 - **Hung role** (S182, *proposed*). Every engine run role round has a watchdog.
   A process group reported gone on two consecutive checks ends the round with
   exit `died`: ork retries the same row once, then pauses as lost if it dies
-  again in that round (S1691, adj 1127). Before a process group is reported,
+  again in that round (S1691, adj 1127). A round that reports no process group
+  within 2 minutes of its start also ends `died` (adj 1137, S1746). Before a process group is reported,
   or while it is alive, this check does not end the round. Cloud roles keep
   the time of the last vendor stream event or assistant text (`Request.OnEvent`
   and `OnLive`). When a role has sent neither for 30 minutes, the watchdog ends
