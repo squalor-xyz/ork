@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1783 items · — 378 · done 984 · retired 421
+1783 items · — 377 · done 984 · retired 422
 
 ## v1.5
 
@@ -133,7 +133,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 79 | [S1194](slices/S1194.md) | allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses |  | - |  |  | — |
 | 80 | [S1195](slices/S1195.md) | Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories |  | - |  |  | — |
 | 81 | [S1196](slices/S1196.md) | in the brief's "Files changed after the spec", flag a spec sentence that names a behavior of a dependency slice ("the landings S1101 reads") when an adj record decided on that dependency since the spec was written contradicts it |  | - |  | discovered from S1102 | — |
-| 82 | [S1198](slices/S1198.md) | When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it |  | - |  |  | — |
+| 82 | [S1198](slices/S1198.md) | When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it |  | - |  | done by S1336 | retired |
 | 83 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  |  | — |
 | 84 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  | covered by the spec-check brief's No decision log section | retired |
 | 85 | [S1203](slices/S1203.md) | ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04 | M | - | internal/relayreport |  | done |
