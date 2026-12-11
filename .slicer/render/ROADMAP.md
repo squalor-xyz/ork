@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1783 items · — 374 · done 985 · retired 424
+1783 items · — 373 · done 986 · retired 424
 
 ## v1.5
 
@@ -92,7 +92,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 38 | [S1147](slices/S1147.md) | let ork api outline read .py files, or say in the brief that it only takes .go and .md |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
 | 39 | [S1148](slices/S1148.md) | list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer |  | - |  |  | — |
 | 40 | [S1149](slices/S1149.md) | let ork api outline accept .py files or say which languages it supports in the Helpers text |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
-| 41 | [S1150](slices/S1150.md) | the spec check should flag a docs step that inserts a whole line inside a paragraph, since TestDocsInsertionsKeepParagraphsApart rejects it | S | - | internal/roles | discovered from S1041 | — |
+| 41 | [S1150](slices/S1150.md) | the spec check should flag a docs step that inserts a whole line inside a paragraph, since TestDocsInsertionsKeepParagraphsApart rejects it | S | - | internal/roles | discovered from S1041 | done |
 | 42 | [S1151](slices/S1151.md) | when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round |  | - |  |  | — |
 | 43 | [S1152](slices/S1152.md) | Let a grok plan-mode reviewer run the brief's go test -overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1041 | retired |
 | 44 | S1154 | Make ork api outline and ork api sym read Python files so spec checks of Python projects such as slicer can use them instead of Grep (tool feedback adj 934, from slicer s528) |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |

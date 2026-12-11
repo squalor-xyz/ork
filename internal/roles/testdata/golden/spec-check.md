@@ -54,6 +54,12 @@ the whole batch in one pass, so the owner answers every question in one sitting.
    A slice is not ready when its criteria have any of these gaps:
    - no command and no observable result ("works", "is clean", "tests pass");
    - a failing test with no name or no stated assertion.
+   - a docs step that inserts a whole new line inside an existing paragraph, when
+     the project's `AGENTS.md` forbids that (in ork,
+     `TestDocsInsertionsKeepParagraphsApart` fails on it). This is a gap you close
+     yourself: write a `Finding:` line that rewords the step to extend or rewrap an
+     existing line of the paragraph, or to add a new paragraph with blank lines
+     around it.
 3. A gap you can close by reading the code is not a question. Close it and call the
    slice ready. Ask only what the owner alone can decide.
    Read the slice, its Files and the project's `AGENTS.md` for the command and
