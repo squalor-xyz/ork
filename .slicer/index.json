@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1769,
+  "next_id": 1770,
   "preamble": "",
   "passes": [
     {
@@ -79677,6 +79677,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1769",
+      "title": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run",
+      "short_title": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }
