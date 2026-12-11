@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/relayreport",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/relayreport/dashboard.html` (the `th[aria-sort=ascending] button::after` CSS rule)\n- `internal/relayreport/dashboard_test.go` (`TestDashboardPageSortableTables`)\n- `docs/dashboard.md` (the bullet \"Sorting: each table's headers are buttons\")"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestDashboardPageSortableTables` (`internal/relayreport/dashboard_test.go`): the page holds the CSS rule `th:not([aria-sort]) button::after{content:\" \\21C5\";color:var(--muted)}`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/relayreport/dashboard.html`: on the line with `th[aria-sort=ascending] button::after{content:\" \\25B2\"}`, prepend `th:not([aria-sort]) button::after{content:\" \\21C5\";color:var(--muted)}` so every unsorted header button shows a muted up-down arrow, and the sorted one keeps its ▲ or ▼ (the existing rules win for a header with `aria-sort`). Change no other rule and no script.\n2. `internal/relayreport/dashboard_test.go`, `TestDashboardPageSortableTables`: add a check that `full` contains that exact rule text.\n3. `docs/dashboard.md`, the Sorting bullet: rewrap it to extend the sentence ending \"sets `aria-sort` on the sorted header\" with \"; every other header shows a muted up-down arrow, so a header reads as sortable before the first sort (*proposed*, S1235)\". Follow the AGENTS.md rule on changing lines, not inserting bare ones.\n4. Changelog: `slicer changelog add S1235 --text 'Dashboard table headers show a muted up-down arrow until sorted, so they read as sortable before the first click.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- In the rendered dashboard, every table header that is not sorted ends in a muted up-down arrow; the sorted header shows only ▲ or ▼.\n- The static markup still sets no `aria-sort`.\n\nCommands:\n- `go test -count=1 -run 'TestDashboardPage' ./internal/relayreport` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- [HUMAN CHECK] Open the dashboard (`ork dashboard`); unsorted headers show a dim up-down arrow; click one and it shows ▲ in teal with no extra arrow."
     },
     {
       "heading": "Git",
