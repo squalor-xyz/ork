@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1777 items · — 388 · done 981 · retired 408
+1777 items · — 386 · done 981 · retired 410
 
 ## v1.5
 
@@ -357,10 +357,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 303 | [S1522](slices/S1522.md) | slicer-check: summarize the empty-section warnings for unstarted slices as one count line, with a flag to list them |  | - |  | discovered from S1499 | — |
 | 304 | [S1523](slices/S1523.md) | do not report a file as marked (new) when the mark follows a backticked symbol in its note |  | - |  | discovered from S1503 | — |
 | 305 | [S1524](slices/S1524.md) | make the Held text check match a held marker rather than the ordinary verb |  | - |  | discovered from S1503 | — |
-| 306 | [S1525](slices/S1525.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the inline script |  | - |  | discovered from S1499 | — |
+| 306 | [S1525](slices/S1525.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the inline script |  | - |  | superseded by S1766 (landed 2026-12-11) · discovered from S1499 | retired |
 | 307 | [S1526](slices/S1526.md) | When a spec question has no key, the held line should say the exact form to pass (--answer '#1=N'), not 'answer with --answer KEY=LABEL'; a wrong key should list the accepted keys instead of only 'no open question matches 1'. |  | - |  |  | — |
 | 308 | [S1527](slices/S1527.md) | allow the listed vet, test and gofmt compound check in the implementer sandbox, or drop it from the brief |  | - |  | discovered from S1500 | — |
-| 309 | [S1528](slices/S1528.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB limit, for example by leaving out the inline script |  | - |  | discovered from S1500 | — |
+| 309 | [S1528](slices/S1528.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB limit, for example by leaving out the inline script |  | - |  | superseded by S1766 (landed 2026-12-11) · discovered from S1500 | retired |
 | 310 | [S1529](slices/S1529.md) | allow `-count=1` on the parity command form, or have the harness defeat the Go test cache |  | - |  |  | — |
 | 311 | [S1531](slices/S1531.md) | Pick sliver rows by the parent (adj 1041) |  | - |  |  | — |
 | 312 | [S1534](slices/S1534.md) | A spec-writer role (opus medium) (adj 1044) |  | - |  |  | — |

@@ -16602,3 +16602,6 @@
 {"when": "2026-12-11T21:55:11Z", "item": "S1777", "action": "add", "from": "", "to": "open", "note": "ork settings show KEY prints one setting's effective value (ork settings show global-cap prints 2), matching ork settings set --global-cap; today it refuses any argument"}
 {"when": "2026-12-11T21:55:22Z", "item": "S1777", "action": "set", "from": "", "to": "", "note": "importance 2→3; urgency 2→3; effort -→1"}
 {"when": "2026-12-11T21:55:23Z", "item": "S1777", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11: add ork settings show KEY, keys named like t", "by": "Jon Robbins"}
+{"when": "2026-12-11T21:57:35Z", "item": "S1525", "action": "retire", "from": "open", "to": "retired", "note": "superseded by S1766 (landed 2026-12-11)"}
+{"when": "2026-12-11T21:57:36Z", "item": "S1528", "action": "retire", "from": "open", "to": "retired", "note": "superseded by S1766 (landed 2026-12-11)"}
+{"when": "2026-12-11T21:57:36Z", "item": "S1565", "action": "retire", "from": "open", "to": "retired", "note": "superseded by S1766 (landed 2026-12-11)"}
