@@ -19,6 +19,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/engine"
@@ -434,6 +435,9 @@ func (d *Daemon) proposedFindingsFor(ctx context.Context, proj registry.Project,
 
 func (d *Daemon) runDeps(p registry.Project) engine.Deps {
 	deps := d.runs.deps
+	if deps.ProcessAlive == nil {
+		deps.ProcessAlive = func(pgid int) bool { return !errors.Is(syscall.Kill(-pgid, 0), syscall.ESRCH) }
+	}
 	if deps.HungAfter == 0 {
 		deps.HungAfter = engine.DefaultHungAfter // a role silent for 30 minutes is killed (S182); not a setting
 	}

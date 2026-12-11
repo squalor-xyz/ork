@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1746,
+  "next_id": 1747,
   "preamble": "",
   "passes": [
     {
@@ -76547,7 +76547,7 @@
       "id": "S1691",
       "title": "Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir",
       "short_title": "Detect a role whose process has died: a run showed implementer running 13m with no process, no output and an empty role dir",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76606,6 +76606,48 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "e958c50c-29f8-4fbc-9f87-85a140c788eb",
+          "kind": "",
+          "text": "**2026-12-10** — 2026-12-10 18:54: S1745 implementer showed working 17m with no output and no process matching S1745; stopped and retried.",
+          "created_at": "2026-12-10T23:54:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6b7ea899-b730-497c-a9a0-e3a627ae1e46",
+          "kind": "",
+          "text": "**2026-12-11** — Correction to the 18:54 note: role processes do not carry the slice id in argv; the check was wrong. At 19:00 a live process (cwd .worktrees/S1745) existed while status showed 6m with no output. The 18:54 S1745 round may have been alive.",
+          "created_at": "2026-12-11T00:01:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a5c2e7a3-70d0-4170-a55c-3e13473327cf",
+          "kind": "",
+          "text": "**2026-12-11** — Added dead-process detection with one same-row retry and a lost pause after a second death; focused tests pass.",
+          "created_at": "2026-12-11T00:05:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -76625,7 +76667,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -78658,6 +78700,34 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1746",
+      "title": "Detect a role round that never reports a PGID, for example a process that never started.",
+      "short_title": "Detect a role round that never reports a PGID, for example a process that never started.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1691",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261210-233515-5747a90c-later-1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
         "attempts": 0
       }
     }
