@@ -46,6 +46,14 @@ func TestAbsPathCommandFindings(t *testing.T) {
 			raw:  sectionsSliceJSON(t, "S1", [2]string{"Failing tests", "- the file holds `// func TestA(` after the edit."}),
 		},
 		{
+			name: "go call",
+			raw:  sectionsSliceJSON(t, "S1", [2]string{"Failing tests", "- `matchingEntries(allow, \"git -C /w status\")` admits it."}),
+		},
+		{
+			name: "go call implement",
+			raw:  implementSliceJSON(t, "S1", "1. Call `PinGitC(list, \"/w\")`."),
+		},
+		{
 			name: "trailing comment",
 			raw:  implementSliceJSON(t, "S1", "1. Add `x := 1 // see /etc/x`."),
 		},

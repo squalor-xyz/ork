@@ -57128,10 +57128,25 @@
       "id": "S1144",
       "title": "do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths",
       "short_title": "do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "356eb6b5-c5ba-46ce-b6c5-ec4a4628350f",
+          "kind": "",
+          "text": "**2026-12-11** — absPathCommandFindings skips a backticked span whose first word holds \"(\" (a Go call), so PinGitC and matchingEntries spans with a fixture path give no Absolute paths in commands finding; outside-path command spans still report.",
+          "created_at": "2026-12-11T22:47:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -57151,7 +57166,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
