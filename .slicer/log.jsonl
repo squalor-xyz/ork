@@ -16339,3 +16339,4 @@
 {"when": "2026-12-11T01:15:00Z", "item": "S1749", "action": "add", "from": "", "to": "open", "note": "Bring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744."}
 {"when": "2026-12-11T01:15:00Z", "item": "S1749", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T01:15:01Z", "item": "S1749", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-11T01:27:52Z", "item": "S1749", "action": "note", "from": "", "to": "", "note": "Also docs/tui.md dismiss text (S1744 gate finding 3).", "by": "Jon Robbins"}
