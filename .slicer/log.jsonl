@@ -16634,3 +16634,7 @@
 {"when": "2026-12-11T22:10:05Z", "item": "S1183", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: no .py support; the brief no", "by": "Jon Robbins"}
 {"when": "2026-12-11T22:10:05Z", "item": "S1186", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: no .py support; the brief no", "by": "Jon Robbins"}
 {"when": "2026-12-11T22:10:06Z", "item": "S1191", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: no .py support; the brief no", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:10:07Z", "item": "S1782", "action": "add", "from": "", "to": "open", "note": "when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does"}
+{"when": "2026-12-11T22:10:07Z", "item": "S1782", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T22:15:03Z", "item": "S1783", "action": "add", "from": "", "to": "open", "note": "flag a new func inserted between an existing doc comment and the func it documents"}
+{"when": "2026-12-11T22:15:03Z", "item": "S1783", "action": "promote", "from": "", "to": "", "note": ""}
