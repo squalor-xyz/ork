@@ -58958,6 +58958,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "8391f87f-fa61-4a45-9d78-bbc2c6837642",
+          "kind": "",
+          "text": "**2026-12-11** — Spec-ahead 2026-12-11: already handled by S1336 (internal/engine/firstround.go, retriedFirstRound and startedRetryBody: a retried first round with status started says do not start it again). Not specced; candidate to retire.",
+          "created_at": "2026-12-11T22:40:39Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
