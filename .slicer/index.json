@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1776,
+  "next_id": 1777,
   "preamble": "",
   "passes": [
     {
@@ -80022,6 +80022,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1776",
+      "title": "in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them",
+      "short_title": "in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-aebc21f7",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
