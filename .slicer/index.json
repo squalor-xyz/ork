@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1762,
+  "next_id": 1763,
   "preamble": "",
   "passes": [
     {
@@ -79370,6 +79370,34 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1762",
+      "title": "the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both",
+      "short_title": "the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1733",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-27845738",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
