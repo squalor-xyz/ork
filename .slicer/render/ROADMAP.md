@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1783 items · — 372 · done 987 · retired 424
+1783 items · — 371 · done 988 · retired 424
 
 ## v1.5
 
@@ -68,7 +68,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 14 | [S1120](slices/S1120.md) | Name the Python reference file of a port slice as a read-only reference in the brief |  | - |  |  | — |
 | 15 | [S1121](slices/S1121.md) | allow the read-only slicer refs ID --root DIR in spec-check sessions so anchor drift is resolved by the tool | S | - |  |  | — |
 | 16 | [S1123](slices/S1123.md) | allow reviewers to run `python3 -I -B <worktree>/parity/drift/extract.py <named reference src>` read-only so they can trace extractor output |  | - |  |  | — |
-| 17 | [S1124](slices/S1124.md) | Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater. | S | - | internal/engine | discovered from S1090 | — |
+| 17 | [S1124](slices/S1124.md) | Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater. | S | - | internal/engine | discovered from S1090 | done |
 | 18 | [S1125](slices/S1125.md) | Let a Grok plan-mode reviewer run the brief's go test -run and base-overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1081 | retired |
 | 19 | [S1127](slices/S1127.md) | When a Grok spec-check brief disagrees with plan mode, say in the brief that plan.md and exit_plan_mode are not part of this run so the role does not have to choose. |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1082 | retired |
 | 20 | [S1128](slices/S1128.md) | allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers |  | - |  |  | — |

@@ -56470,10 +56470,25 @@
       "id": "S1124",
       "title": "Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater.",
       "short_title": "Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d1a42b67-69be-4c03-9668-84cae4d8a0d7",
+          "kind": "",
+          "text": "**2026-12-11** — replySequenceCommands now skips a backticked command with an -update or -update=... argument, so a golden-rewrite command no longer produces Command reply sequences findings.",
+          "created_at": "2026-12-11T23:03:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -56493,7 +56508,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -78,6 +78,18 @@ func TestReplySequenceFindings(t *testing.T) {
 	}
 }
 
+func TestReplySequenceCommandsSkipsGoldenUpdate(t *testing.T) {
+	raw := sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go test ./internal/cli -update`, then `go -C W test ./internal/cli -run TestX`."})
+	want := []replySequenceCommand{{"go", []string{"test", "./internal/cli", "-run", "TestX"}}}
+	if got := replySequenceCommands(raw); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v\nwant %+v", got, want)
+	}
+	raw = sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go test ./internal/cli -update=true`."})
+	if got := replySequenceCommands(raw); got != nil {
+		t.Fatalf("-update=true: got %+v", got)
+	}
+}
+
 const replySequenceAdvice = "These test routes answer a command that the slice's Implement names with a fixed sequence of replies, so a slice that adds a call to that command shifts the replies and can turn the tests red. For each line above where the slice adds such a call, write a Finding: line after the slice's Ready: add the test file to Files and say in Implement how its replies change. This list is advisory."
 
 func TestReplySequenceSection(t *testing.T) {

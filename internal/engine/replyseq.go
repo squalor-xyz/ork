@@ -23,13 +23,17 @@ type replySequenceCommand struct {
 }
 
 // replySequenceCommands extracts distinct command words from Implement
-// (S1075, S1077), omitting checkout arguments and uppercase placeholders.
+// (S1075, S1077), omitting checkout arguments and uppercase placeholders
+// (S1124: a span with an -update argument is a golden rewrite and is skipped).
 func replySequenceCommands(raw string) []replySequenceCommand {
 	var commands []replySequenceCommand
 	seen := map[string]bool{}
 	for _, span := range backticked.FindAllStringSubmatch(ImplementBody(raw), -1) {
 		fields := strings.Fields(span[1])
 		if len(fields) < 2 || !replySequenceTool.MatchString(fields[0]) {
+			continue
+		}
+		if slices.ContainsFunc(fields, func(f string) bool { return f == "-update" || strings.HasPrefix(f, "-update=") }) {
 			continue
 		}
 		var words []string
