@@ -1,0 +1,41 @@
+{
+  "id": "S1187",
+  "title": "Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524)",
+  "lead": [
+    "Jon decided on 2026-12-11: a role may run read-only `python3 -I -c` stdlib inspections. This slice gives every role that form as `ork api pyinspect`, which the existing `Bash(ork api *)` entry already admits, so no allowlist entry is widened and the program text is ork's, not the role's."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "internal/cli",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** a `Bash(python3 -I -c*)` allowlist entry (a glob cannot keep arbitrary code read-only, and cloud read-only roles run without ork's hook, `internal/agent/claude/args.go`); non-stdlib modules.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Tool feedback adj 943 (spec-check of slicer s524): `python3 -I -c \"import unittest.main as m, unittest.loader as l, inspect, sys; ...\"` was denied with \"This command requires approval\", so the spec check could not verify the stdlib claims the spec cites."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/api.go` (`apiSubcommands`, `(*App).api`, `apiUsage`)\n- `internal/cli/apipy.go` (new): `apiPyInspect`\n- `internal/cli/apipy_test.go` (new)\n- `internal/cli/cli.go` (the `ork api` usage lines)\n- `internal/engine/perm.go` (`LocalReadOnlyAllowlist`, read only: `Bash(ork api *)` already admits it)\n- `docs/guide.md` (the `ork api` usage block and its paragraphs)\n- `landed-changed/S1187.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAPIPyInspectPrintsStdlibSignatureAndSource` (`internal/cli/apipy_test.go`)\n- `TestAPIPyInspectRefusesNonStdlibAndBadNames` (`internal/cli/apipy_test.go`)"
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/cli/apipy.go`: `ork api pyinspect NAME [--source] [--json]`. NAME must match `^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$`; anything else is a usage error (exit 2).\n2. It runs `python3 -I -c PROGRAM NAME [--source]` with `exec.CommandContext`, where PROGRAM is a fixed Go string constant: it imports the longest importable module prefix of NAME, refuses (exit 1, \"NAME is not in the standard library\") a module whose `__file__` is not under `sysconfig.get_paths()[\"stdlib\"]` and is not builtin, walks the remaining attributes with `getattr`, and prints the qualified name, kind, `inspect.signature` when it has one, and the first 40 lines of `inspect.getdoc`; with `--source`, `inspect.getsource` instead of the doc. Output is capped at 150 lines with a \"N more lines\" note, as `ork api outline` caps its output. The working directory is the current one; no argument other than NAME and `--source` reaches python3.\n3. python3 missing from PATH gives exit 1 with \"python3 is not on PATH\". `--json` prints `{\"name\",\"kind\",\"signature\",\"doc\",\"source\"}`.\n4. `internal/cli/api.go` and `internal/cli/cli.go`: add `pyinspect` to `apiSubcommands` and the usage lines.\n5. `docs/guide.md`: add `ork api pyinspect NAME [--source] [--json]` to the usage block, and a new paragraph (blank line before and after): \"*Proposed (S1187):* `ork api pyinspect` prints the signature and doc, or with `--source` the source, of one Python standard library name, through `python3 -I -c` with a fixed program. It refuses a name outside the standard library. It is how a role checks a stdlib claim (Jon, 2026-12-11).\"\n6. Changelog: `slicer changelog add S1187 --text 'ork api pyinspect lets a role read the signature, doc or source of a Python standard library name.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- `ork api pyinspect unittest.main` prints its kind and signature; with the source flag it prints source; output is at most 150 lines.\n- A name outside the stdlib, or a name that is not a dotted identifier, is refused and runs no user code from the working directory (python3 runs isolated).\n- No allowlist entry changes.\n\nCommands:\n- `go test -count=1 -run 'TestAPIPyInspect' ./internal/cli` exits 0 (skips when python3 is not on PATH).\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
