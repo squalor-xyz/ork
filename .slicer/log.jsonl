@@ -16700,3 +16700,11 @@
 {"when": "2026-12-11T22:41:54Z", "item": "S1185", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1136"}
 {"when": "2026-12-11T22:41:54Z", "item": "S1202", "action": "retire", "from": "open", "to": "retired", "note": "covered by the spec-check brief's No decision log section"}
 {"when": "2026-12-11T22:41:55Z", "item": "S1198", "action": "retire", "from": "open", "to": "retired", "note": "done by S1336"}
+{"when": "2026-12-11T22:49:38Z", "item": "S1266", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/relayreport"}
+{"when": "2026-12-11T22:49:38Z", "item": "S1266", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T22:49:38Z", "item": "S1266", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T22:49:38Z", "item": "S1266", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T22:49:52Z", "item": "S1267", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/relayreport"}
+{"when": "2026-12-11T22:49:52Z", "item": "S1267", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T22:49:52Z", "item": "S1267", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T22:49:52Z", "item": "S1267", "action": "edit", "from": "", "to": "", "note": "Check"}

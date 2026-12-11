@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/relayreport",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/relayreport/dashboard.html` (Roles and models table tag)\n- `internal/relayreport/dashboard.js` (`drawModels`)\n- `internal/relayreport/dashboard_test.go` (`TestDashboardPageModelPanelEmptyRange`, `TestDashboardPageModelPanelScript`)\n- `landed-changed/S1267.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "When no dash_model row matches the range, project and role, the panel shows \"No role steps match these filters.\" but keeps the `model-rows` table header drawn over an empty body. Other sections hide an emptied table (`renderEmpty`). The page CSS already has `[hidden]{display:none !important}`.\n\n1. `internal/relayreport/dashboard.html`: change `<table class=\"sortable\" id=\"model-rows\">` to `<table class=\"sortable\" id=\"model-rows\"{{if not .Models}} hidden{{end}}>`, so the no-script page hides the table when the no-match line shows.\n2. `internal/relayreport/dashboard.js`, `drawModels`: after the existing line `modelEmpty.hidden = fresh.length > 0;`, add `modelTable.hidden = fresh.length === 0;`.\n3. `internal/relayreport/dashboard_test.go`, `TestDashboardPageModelPanelEmptyRange`: in the wanted list, change `<table class=\"sortable\" id=\"model-rows\">` to `<table class=\"sortable\" id=\"model-rows\" hidden>`. In `TestDashboardPageModelPanelScript`, add `\"modelTable.hidden = fresh.length === 0\"` to the wanted script strings. Leave the other test that wants the plain `<table class=\"sortable\" id=\"model-rows\">` tag (a page with model rows) unchanged.\n4. Changelog: `slicer changelog add S1267 --text 'The dashboard Roles and models panel hides its table header when no row matches the filters.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- With no matching role step, the page renders the `model-rows` table with the `hidden` attribute and the no-match line visible.\n- With matching rows, the table has no `hidden` attribute, and the script sets `modelTable.hidden` from the row count on each redraw.\n\nCommands:\n- `go test -count=1 -run TestDashboardPageModelPanel ./internal/relayreport` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
