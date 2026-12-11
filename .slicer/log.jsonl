@@ -16316,3 +16316,8 @@
 {"when": "2026-12-10T23:36:16Z", "item": "S1744", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T23:36:17Z", "item": "S1744", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→daemon,engine,cli; depends_on -→S1745; importance 3→2; urgency 3→2"}
 {"when": "2026-12-10T23:36:17Z", "item": "S1745", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→engine"}
+{"when": "2026-12-10T23:54:31Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "2026-12-10 18:54: S1745 implementer showed working 17m with ", "by": "Jon Robbins"}
+{"when": "2026-12-11T00:00:52Z", "item": "S1746", "action": "add", "from": "", "to": "open", "note": "Detect a role round that never reports a PGID, for example a process that never started."}
+{"when": "2026-12-11T00:00:52Z", "item": "S1746", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T00:00:53Z", "item": "S1746", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-11T00:01:00Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "Correction to the 18:54 note: role processes do not carry th", "by": "Jon Robbins"}

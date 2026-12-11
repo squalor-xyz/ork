@@ -1,0 +1,39 @@
+{
+  "id": "S1746",
+  "title": "Detect a role round that never reports a PGID, for example a process that never started.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261210-233515-5747a90c for S1691 (discovered from S1691):\n\nDetect a role round that never reports a PGID, for example a process that never started.\nThe slice title cites an \"empty role dir\", and the S1731 note says \"no role process\" and \"empty role tmp dir\". That may mean the process never started, so `OnStart` never set a PGID. By spec, this slice never judges such a role dead (TestDeadRoleNotBeforePGID). Such a round is still covered only by the 30m hung limit, or 90m for local roles. PLAUSIBLE: I could not read the evidence runs to confirm whether a PGID was recorded.\nImportance: 2\nUrgency: 2\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
