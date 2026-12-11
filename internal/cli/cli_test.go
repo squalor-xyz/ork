@@ -2256,6 +2256,7 @@ func TestProjectsSetOnOffFlags(t *testing.T) {
 	for _, tc := range []struct{ name, flag string }{
 		{"TestProjectsSetNeedsAtLeastOneFlagNamesBell", "--bell"},
 		{"TestProjectsSetNeedsAtLeastOneFlagNamesAutoLand", "--auto-land"},
+		{"TestProjectsSetNeedsAtLeastOneFlagNamesFeedbackFor", "--feedback-for"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p")
@@ -3305,6 +3306,60 @@ func TestProjectsSetUIPassRows(t *testing.T) {
 	code, _, stderr := run(t, w.app, "projects", "set", "keep", "--ui-pass-rows", "r36,")
 	if code != 1 || !strings.Contains(stderr, "ui_pass_rows") {
 		t.Errorf("r36,: exit %d: %s", code, stderr)
+	}
+}
+
+// --feedback-for stores the slugs of the tools, in order and without
+// duplicates, clears with ”, refuses a bad name and a slug another project
+// already claims, and projects show prints the row (S1763, *proposed*).
+func TestProjectsSetFeedbackFor(t *testing.T) {
+	w := newWorld(t, stubSource{},
+		registry.Project{Name: "slicer", Path: "/p/slicer"},
+		registry.Project{Name: "slicer-go", Path: "/p/slicer-go"},
+		registry.Project{Name: "other", Path: "/p/other"})
+	saved := func(i int) []string {
+		t.Helper()
+		f, err := registry.Load(w.regPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.Projects[i].FeedbackFor
+	}
+	code, stdout, stderr := run(t, w.app, "projects", "set", "slicer-go", "--feedback-for", " Slicer , some_cli,slicer")
+	if code != 0 || stdout != "updated slicer-go: feedback_for=\"slicer,some-cli\"\n" {
+		t.Fatalf("set: exit %d stdout %q stderr %s", code, stdout, stderr)
+	}
+	if want := []string{"slicer", "some-cli"}; !reflect.DeepEqual(saved(1), want) {
+		t.Fatalf("saved %v, want %v", saved(1), want)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "show", "slicer-go")
+	if code != 0 || !strings.Contains(strings.Join(strings.Fields(stdout), " "), "spec_check_rows unset feedback_for slicer,some-cli ui_pass_rows") {
+		t.Fatalf("show: exit %d stdout %q stderr %s", code, stdout, stderr)
+	}
+	// Another project may not claim a slug that slicer-go holds.
+	code, _, stderr = run(t, w.app, "projects", "set", "other", "--feedback-for", "some-cli")
+	if code != 1 || !strings.Contains(stderr, "slicer-go") {
+		t.Errorf("a claimed slug: exit %d: %s", code, stderr)
+	}
+	if got := saved(2); got != nil {
+		t.Errorf("a refused claim saved %v", got)
+	}
+	// The owner may set its own list again.
+	if code, _, stderr = run(t, w.app, "projects", "set", "slicer-go", "--feedback-for", "slicer"); code != 0 {
+		t.Errorf("reset: exit %d: %s", code, stderr)
+	}
+	for _, bad := range []string{"a b", "a|b", "a,,b", "a\x01b"} {
+		code, _, stderr := run(t, w.app, "projects", "set", "slicer-go", "--feedback-for", bad)
+		if code != 1 || !strings.Contains(stderr, "feedback_for") {
+			t.Errorf("%q: exit %d: %s", bad, code, stderr)
+		}
+	}
+	if want := []string{"slicer"}; !reflect.DeepEqual(saved(1), want) {
+		t.Fatalf("a refused name changed the list: %v", saved(1))
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "slicer-go", "--feedback-for", "")
+	if code != 0 || stdout != "updated slicer-go: feedback_for=unset\n" || saved(1) != nil {
+		t.Fatalf("clear: exit %d stdout %q stderr %s saved %v", code, stdout, stderr, saved(1))
 	}
 }
 

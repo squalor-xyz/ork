@@ -1,0 +1,41 @@
+{
+  "id": "S1777",
+  "title": "ork settings show KEY prints one setting's effective value (ork settings show global-cap prints 2), matching ork settings set --global-cap; today it refuses any argument",
+  "lead": [
+    "Jon 2026-12-11: \"we should just have a cmd like `ork settings show global-cap` to return either `2` or `global-cap=2`, just like we can `ork settings set --global-cap 2`\" and \"we should also be able to do: `ork settings increase --global-cap 1` or `ork settings increase --global-cap -1` and also perhaps `ork settings decrease --global-cap 1`\". Scripts and the orchestrator read one value without parsing the full `settings show` output, and step an integer setting without reading it first."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "internal/cli",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Today `ork settings show global-cap` fails with `settings show takes no arguments, got \"global-cap\"` (`internal/cli/settings.go`, `App.settings`, case \"show\"), and changing a cap by one needs a read, arithmetic and a `set`. The daemon already returns every stored and effective value (`daemon.Client.Settings`), so this is CLI-only work."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/settings.go` (`App.settings`: cases \"show\" and \"set\"; helpers `unsetOr`, `ownerOr`, `onOff`, `slugOr`, `outMinutesList`)\n- `internal/cli/cli.go` (the usage lines for `ork settings show` and `ork settings set`)\n- `internal/cli/settings_test.go` (`TestSettingsSetAndShow`, `TestSettingsUsage`)\n- `docs/guide.md` (the paragraph \"Two settings belong to the whole registry\")\n- `docs/state.md` (the bullet \"`ork settings set` (*proposed*, S174\")\n- `landed-changed/S1777.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSettingsShowKey` (`internal/cli/settings_test.go`)\n- `TestSettingsIncreaseDecrease` (`internal/cli/settings_test.go`)"
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/cli/settings.go`, case \"show\": with no positional argument, behave as today. With one argument KEY, fetch `c.Settings(ctx)` and print one line with the bare effective value: `global-cap` prints `EffectiveGlobalCap`, `daemon-idle-minutes` prints `EffectiveDaemonIdleMinutes`, `owner` prints `ownerOr(Owner)`, `file-answers` prints `onOff(FileAnswers)`, `dashboard-artifact` prints `slugOr(DashboardArtifact)`, `vendor-out-minutes` prints `outMinutesList(EffectiveVendorOutMinutes, \" \")`. Key names are the `set` flag names without the dashes. An unknown key, or more than one argument, is a usage error (`o.usage`) whose message lists the valid keys in that order. With `--json`, print `{\"key\": KEY, \"value\": VALUE}` (integers as numbers).\n2. Add cases \"increase\" and \"decrease\" to `App.settings`. Each takes exactly one of `--global-cap N` or `--daemon-idle-minutes N` (signed integer; a negative N is allowed); no flag, both flags, or a positional argument is a usage error naming the two keys. Any other flag (for example `--owner`) is rejected by the flag set as unknown. Read the current effective value with `c.Settings(ctx)` (an unset setting is based on its effective value), compute `effective + N` for increase and `effective - N` for decrease, and refuse with a usage error, writing nothing, when the result is below 1 (0 would clear the setting through `set`, not set it to 0; `set` already refuses a negative). Otherwise write it with `c.SetSettings(ctx, daemon.SetSettingsParams{...})` and print the new bare value (with `--json`, `{\"key\": KEY, \"value\": N}`).\n3. Update the error text \"settings needs show or set\" to \"settings needs show, set, increase or decrease\".\n4. `internal/cli/cli.go`: change the usage line `ork settings show` to `ork settings show [KEY]` and say a KEY prints its bare effective value; add `ork settings increase|decrease (--global-cap N | --daemon-idle-minutes N)` with \"add or subtract N (negative allowed) from the effective value and print the new one; a result below 1 is refused\".\n5. `docs/guide.md`, paragraph \"Two settings belong to the whole registry\": rewrap it to add \"`ork settings show global-cap` prints just the effective value (`2`), and `ork settings increase --global-cap 1` or `ork settings decrease --global-cap 1` steps an integer setting and prints the new value; a result below 1 is refused (*proposed*, S1777).\" `docs/state.md`, the `ork settings set` bullet: extend its `show` sentence with \"; `ork settings show KEY` prints one effective value, and `increase`/`decrease` step `global_cap` or `daemon_idle_minutes` through the same write (*proposed*, S1777)\". Follow the AGENTS.md rule on changing lines, not inserting bare ones.\n6. Changelog: `slicer changelog add S1777 --text 'ork settings show KEY prints one setting value (ork settings show global-cap prints 2), and ork settings increase|decrease --global-cap N or --daemon-idle-minutes N steps an integer setting and prints the new value.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- With global_cap unset (effective 2), `ork settings show global-cap` prints `2` and exits 0; `ork settings show` with no argument prints the same lines as before.\n- `ork settings show nope` exits non-zero with a message that lists global-cap, daemon-idle-minutes, owner, file-answers, dashboard-artifact and vendor-out-minutes.\n- With global_cap unset, `ork settings increase --global-cap 1` stores 3 and prints `3`; `ork settings increase --global-cap -1` then prints `2`; `ork settings decrease --global-cap 1` then prints `1`.\n- From 1, `ork settings decrease --global-cap 1` exits non-zero and leaves global_cap at 1; `ork settings increase --owner x` and `ork settings increase` with no flag exit non-zero.\n\nCommands:\n- `go test -count=1 -run 'TestSettings' ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

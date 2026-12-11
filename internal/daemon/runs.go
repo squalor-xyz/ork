@@ -410,11 +410,17 @@ func (d *Daemon) watchLocalSlots() {
 // slug names (S387, *proposed*; adj 412). The registry is read when an entry is
 // filed; a project is matched by its name's slug, so case does not matter. An
 // unreadable registry resolves nothing, and the entry is filed in the run's own
-// project.
+// project. A project whose FeedbackFor lists the slug wins over the project
+// registered under that name (S1763, *proposed*).
 func (d *Daemon) toolProject(slug string) (registry.Project, bool) {
 	f, err := d.loadRegistry()
 	if err != nil {
 		return registry.Project{}, false
+	}
+	for _, p := range f.Projects {
+		if slices.Contains(p.FeedbackFor, slug) {
+			return p, true
+		}
 	}
 	for _, p := range f.Projects {
 		if engine.ToolFeedbackSlug(p.Name) == slug {

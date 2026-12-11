@@ -254,6 +254,7 @@ The registry holds optional per-project settings. Change them with
 | `--notify CMD` | *Proposed (S311):* run this executable when a run needs the owner or lands; `--notify ''` clears it. The whole value is one executable name or path, including spaces, with no arguments or implicit shell (adj 358). Allowed while runs are unfinished (adj 279). `ork projects list` and `ork doctor` display it; doctor warns if it cannot resolve to an executable |
 | `--ui-doc PATH` | the project's UI design doc, relative to the project; the UI pass reads it |
 | `--ui-pass-skills A,B` | comma-separated skill names stored in `ui_pass_skills`; only a Claude UI pass is advised to load them (*proposed*, S209) |
+| `--feedback-for TOOL[,TOOL]` | tool names whose tool feedback this project receives instead of the project registered under that name, for example `ork projects set slicer-go --feedback-for slicer`; `''` clears (*proposed*, S1763) |
 | `--spec-check-rows rNN,rNN` | the matrix rows the spec check runs on, in order: the first with an adapter runs, the next is its fallback; **a row listed here leaves every run's reviewer and gate chains**; `""` clears it, and with none set ork uses every row the matrix's `Spec check row (rNN)` rules name, in rule order (*proposed*, S258) |
 | `--dry-run` | takes no value: every check a real call runs, including the busy check, still runs, and the output shows the project as it would be saved, without saving it; it still needs a field flag, so `--dry-run` alone is a usage error (*proposed*, S248) |
 
@@ -287,7 +288,7 @@ gets only the neutral prompt; a Codex UI pass always gets no skills line.
 An empty value or 0 clears a field. While the project has unfinished runs the
 command is refused, except a call that sets only `--cap`, `--bell`,
 `--budget-minutes`, `--budget-tokens`, `--worktree-pattern`, `--branch-pattern`,
-`--build`, `--wake-commit`, `--file-later` or `--ref-bundle`, which no running
+`--build`, `--wake-commit`, `--file-later`, `--ref-bundle` or `--feedback-for`, which no running
 slice reads (*proposed*, S265). The refusal names the fields it will not change
 now; set them after the runs finish or stop. The daemon needs no restart: the
 next run uses the new values (`docs/design.md:2704-2716`, `docs/state.md:188-211`).
@@ -1224,7 +1225,7 @@ daemon snapshot, a title over 80 runes and a wait reason over 140 runes.
 *Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` fixture is the
 HTML source of the static all-projects dashboard page, and the
 `dashboard-live` fixture is its live form, the one S1101 serves with
-`ork dashboard` (the web dashboard, docs/dashboard.md). Both show two active
+`ork dashboard` (the web dashboard, docs/dashboard.md); both replace the inlined `dashboard.js` with one line that names the file, so each stays under the 64 KiB render cap (*proposed*, S1766). Both show two active
 projects and one idle one: a project
 over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing
