@@ -3136,6 +3136,12 @@ was already red.
     (`internal/engine/wiremethodfiles.go`, `wireMethodFindings`). The list is
     advisory.
 
+    (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
+    but not `docs/state.md`, the spec check brief lists it under
+    `## Run record fields without docs/state.md`
+    (`internal/engine/statedocfiles.go`, `stateDocFindings`). The list is
+    advisory.
+
     (S1615, *proposed*): the spec check brief lists under
     `## Reference paths not found` each backticked relative path in a slice's
     sections, other than Files, that is not in Files and not in the checkout

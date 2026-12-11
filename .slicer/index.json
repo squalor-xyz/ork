@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1769,
+  "next_id": 1772,
   "preamble": "",
   "passes": [
     {
@@ -78418,9 +78418,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1668",
@@ -78713,10 +78715,25 @@
       "id": "S1743",
       "title": "flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review",
       "short_title": "flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c08ada74-eea4-4ced-99ea-fd2e00de92da",
+          "kind": "",
+          "text": "**2026-12-11** — The spec check brief now lists a slice whose Files names internal/runrec/record.go but not docs/state.md under \"Run record fields without docs/state.md\" (advisory, only where docs/state.md exists); tests, vet and gofmt are green.",
+          "created_at": "2026-12-11T19:28:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -78734,7 +78751,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79524,12 +79541,29 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1a16df5f-bc2e-44a9-8c0a-11cb1056689f",
+          "kind": "decision",
+          "text": "**2026-12-11** — Jon 2026-12-11 (orchestrator session, AskUserQuestion): per-project setting `ork projects set NAME --feedback-for TOOL[,TOOL]`, as specced.",
+          "created_at": "2026-12-11T19:43:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon,internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79615,9 +79649,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1203",
@@ -79680,6 +79716,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-95e738d3",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1769",
+      "title": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run",
+      "short_title": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1770",
+      "title": "when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates",
+      "short_title": "when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1187",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e4e0cab3",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1771",
+      "title": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output",
+      "short_title": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1759",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9af667dc",
         "pass": "v1.5",
         "group": "",
         "reason": "",
