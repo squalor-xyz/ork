@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/sharedtree.go` (new): `sharedTreeSection`\n- `internal/engine/sharedtree_test.go` (new)\n- `internal/engine/round.go` (the reviewer block that appends `e.staleDocsSection(ctx, rec, change)`)\n- `internal/engine/staledocs.go` (`staleDocsSection`, read only: how a branch check reads the diff and stays advisory)\n- `internal/daemon/runs.go` (`filledTree`, read only)\n- `docs/design.md` (the S965 Unreached changes paragraph)\n- `landed-changed/S1747.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestSharedTreeSectionListsFilledTreeCallers` (`internal/engine/sharedtree_test.go`): a worktree whose branch diff adds a non-test Go line holding `\"worktree\", \"remove\"`, and whose Go files call `filledTree(` at two places, gives a `## Runs that share a worktree path` section listing both as `path:line` with the line text; a diff with no such added line, or a tree with no `filledTree(` call, gives nil; an unreadable diff gives a \"Check incomplete\" line, never an error."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Evidence (S1744 reviewer): `dismissCleanup` force-removes `rec.Worktree`, while `planRun` admits a newer run of the same item into the same path through `filledTree(proj, item)`. When a slice adds a `git worktree remove` to a run action, the reviewer should see every code path that admits a run into the same worktree path.\n1. `internal/engine/sharedtree.go`: `(e *Engine) sharedTreeSection(ctx, rec runrec.Record, change branchChangeResult) *BriefSection`. Read `git diff -U0 --no-renames MERGEBASE` for the changed non-test `.go` paths (as `staleDocsSection` reads its diff). When no added line holds both `\"worktree\"` and `\"remove\"` as string literals, return nil.\n2. Otherwise walk the worktree's non-test `.go` files under `internal/` and list each line that holds `filledTree(` but is not its `func filledTree` declaration, as \"- `PATH:LINE` (`TEXT`)\", sorted, capped at `baseOverlayLimit` with a left-out count. No call found: return nil.\n3. Body opens: \"This branch adds a git worktree remove. These code paths admit a run into a worktree path built by filledTree, so a newer run of the same item can share the removed tree; check that the remove cannot delete a tree another run uses. This list is advisory.\" A diff read error gives \"Check incomplete: the branch diff could not be read; trace it yourself.\" and never pauses the run.\n4. `internal/engine/round.go`: append it after `staleDocsSection` in the reviewer block.\n5. `docs/design.md`: after the S965 Unreached changes paragraph, add a new paragraph (blank line before and after): \"(S1747, *proposed*): when a branch adds a `git worktree remove` in Go code, the reviewer brief lists each `filledTree(` call under `## Runs that share a worktree path` (`internal/engine/sharedtree.go`, `sharedTreeSection`). The list is advisory.\"\n6. Changelog: `slicer changelog add S1747 --text 'A reviewer whose branch adds a git worktree remove sees every code path that admits a run into the same worktree.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A reviewer brief for a branch that adds a `\"worktree\", \"remove\"` line in non-test Go code lists every non-declaration `filledTree(` call with its path and line.\n- Branches without such a line, and trees without the call, get no section.\n- A read failure is reported as Check incomplete and never pauses the run.\n\nCommands:\n- `go test -count=1 -run 'TestSharedTreeSection' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

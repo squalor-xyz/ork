@@ -168,7 +168,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 114 | [S1255](slices/S1255.md) | check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories |  | - |  |  | — |
 | 115 | [S1256](slices/S1256.md) | add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices |  | - |  |  | — |
 | 116 | S1257 | When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18) |  | - |  |  | — |
-| 117 | S1258 | List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18) |  | - |  |  | — |
+| 117 | [S1258](slices/S1258.md) | List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18) |  | - |  |  | — |
 | 118 | [S1260](slices/S1260.md) | list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail |  | - |  |  | — |
 | 119 | [S1262](slices/S1262.md) | allow listing the staged python-ref directory with ls or Glob |  | - |  |  | — |
 | 120 | [S1263](slices/S1263.md) | allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree |  | - |  |  | — |
@@ -396,7 +396,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 342 | [S1612](slices/S1612.md) | Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane |  | 1 |  | discovered from S1589 | — |
 | 343 | [S1613](slices/S1613.md) | have the spec check reject backticked non-commands in a Check section before the run starts |  | - |  | discovered from S1610 | — |
 | 344 | [S1614](slices/S1614.md) | have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache |  | - |  | discovered from S1610 | — |
-| 345 | S1615 | Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593) |  | - |  |  | — |
+| 345 | [S1615](slices/S1615.md) | Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593) |  | - |  |  | — |
 | 346 | [S1624](slices/S1624.md) | Make ork auto status easier to read when a pass failed or the autopilot is off |  | 1 |  | discovered from S1594 | — |
 | 347 | [S1625](slices/S1625.md) | Update slicer non-goals C05 and C16 for the autopilot allowlist |  | 1 |  | discovered from S1594 | — |
 | 348 | [S1626](slices/S1626.md) | allow reads of a reference repository that the slice tells the implementer to check against |  | - |  |  | — |
@@ -467,13 +467,13 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 413 | [S1736](slices/S1736.md) | before returning a slice for a red check, rerun the failing test once, and do not resend an identical failure text as a new round |  | - |  | discovered from S1668 | — |
 | 414 | [S1738](slices/S1738.md) | warn when a slice changes a CLI view's output but no render fixture uses the new field |  | - |  | discovered from S1731 | — |
 | 415 | S1739 | ork answer refuses a UI-pass question as busy while ork status shows the run paused on it |  | 1 |  |  | — |
-| 416 | [S1740](slices/S1740.md) | document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup |  | - |  | discovered from S1692 | — |
+| 416 | [S1740](slices/S1740.md) | document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup | S | - |  | discovered from S1692 | — |
 | 417 | [S1741](slices/S1741.md) | the brief's "Unreached changes" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings |  | - |  | discovered from S1692 | — |
 | 418 | [S1742](slices/S1742.md) | The slicer check section silently disappears when the round check log is over 64 KiB | S | 1 | engine | discovered from S1692 | done |
 | 419 | [S1743](slices/S1743.md) | flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review |  | - |  | discovered from S1694 | — |
 | 420 | [S1744](slices/S1744.md) | Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7) | M | 2 | daemon,engine,cli |  | done |
 | 421 | [S1745](slices/S1745.md) | A refuted-close retires the slice even after the owner answers proceed | S | 1 | engine |  | done |
-| 422 | [S1746](slices/S1746.md) | Detect a role round that never reports a PGID, for example a process that never started. |  | 2 |  | discovered from S1691 | — |
+| 422 | [S1746](slices/S1746.md) | Detect a role round that never reports a PGID, for example a process that never started. | S | 2 |  | discovered from S1691 | — |
 | 423 | [S1747](slices/S1747.md) | when a slice adds a git worktree remove to a run action, list the other code paths that admit a run into the same worktree path (filledTree), so a shared-tree case is checked |  | - |  | discovered from S1744 | — |
 | 424 | [S1748](slices/S1748.md) | The TUI stopped-run hint still says "clear with: ork dismiss RUN". | S | 1 | tui | discovered from S1744 | done |
 | 425 | [S1749](slices/S1749.md) | Bring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744. | S | 1 | docs | discovered from S1744 | done |
