@@ -3374,6 +3374,28 @@ func TestRetryOfAPausedRunWaitsForTheProjectSlot(t *testing.T) {
 	waitFor(t, "resume cleared", func() bool { return w.record(t, "s1").Resume == nil })
 }
 
+func TestRetryImplementerWaitsAndReachesEngine(t *testing.T) {
+	w := newWaveRig(t, 0, 1)
+	w.mkPaused(t, "s1", "S1", errorPause(), nil)
+	if err := w.d.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	w.start(t, "S2")
+	w.expectStart(t, "S2")
+	result, err := w.d.handle(context.Background(), MethodRunRetry, json.RawMessage(`{"run":"s1","no_wait":true,"implementer":[{"vendor":" Claude ","model":"sonnet","effort":"high"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	reply := result.(RunReply)
+	want := []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}
+	if reply.Resume == nil || !reflect.DeepEqual(reply.Resume.Implementer, want) {
+		t.Fatalf("queued resume: %+v, want %+v", reply.Resume, want)
+	}
+	w.free <- struct{}{}
+	w.expectStart(t, "S1")
+	waitFor(t, "lineup stored", func() bool { return reflect.DeepEqual(w.record(t, "s1").Lineup[engine.RoleImplementer], want) })
+}
+
 // S346 (*proposed*; adj 479): a retry with --allow that waits for a slot keeps
 // the patterns in its resume request and stores them as the run's grants when
 // it starts. A bad pattern does not wait.

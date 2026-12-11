@@ -3497,6 +3497,34 @@ func TestRetryAllowSendsEachPattern(t *testing.T) {
 	}
 }
 
+func TestRetryImplementerFlag(t *testing.T) {
+	calls, code, _, stderr := ownerCalls(t, "retry", "r1", "--implementer", "claude:sonnet:high")
+	want := `run.retry {"run":"r1","no_wait":true,"implementer":[{"vendor":"claude","model":"sonnet","effort":"high"}]}`
+	if code != ExitOK || len(calls) != 1 || calls[0] != want {
+		t.Fatalf("retry --implementer: code %d, stderr %q, calls %q, want %q", code, stderr, calls, want)
+	}
+	calls, code, _, stderr = ownerCalls(t, "retry", "r1", "--implementer", "bad")
+	if code != ExitUsage || len(calls) != 0 || !strings.Contains(stderr, "--implementer requires VENDOR:MODEL:EFFORT") {
+		t.Fatalf("bad implementer: code %d, calls %q, stderr %q", code, calls, stderr)
+	}
+}
+
+func TestDismissAndRetryUsageExplainActions(t *testing.T) {
+	if !strings.Contains(usageText, "clear a stopped run from Needs you") {
+		t.Error("dismiss purpose missing from usage")
+	}
+	if !strings.Contains(usageText, "--implementer replaces the implementer chain") {
+		t.Error("retry implementer explanation missing from usage")
+	}
+}
+
+func TestRetryImplementerLocalWarning(t *testing.T) {
+	_, code, stdout, stderr := ownerCalls(t, "retry", "r1", "--implementer", "claude-local:sonnet:high")
+	if code != ExitOK || !strings.Contains(stdout+stderr, "implementer chain has only local rows") {
+		t.Fatalf("local retry: code %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}
+
 // S1589 (adj 1072): settings set --dashboard-artifact stores the slug, prints
 // it and settings show prints it; a bad slug is a usage error before any
 // daemon call.

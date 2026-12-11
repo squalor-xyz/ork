@@ -133,10 +133,13 @@ usage: ork COMMAND [ARGS] [--json]
   ork answer RUN TEXT [--wait]
                               answer and resume a paused role; returns once
                               it runs, --wait waits until it rests
-  ork dismiss RUN             clear a stopped run from Needs you
+  ork dismiss RUN [--force]   clear a stopped run from Needs you; removes its
+                              worktree and a merged branch; --force also deletes
+                              an unmerged branch after printing its head SHA
   ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
                               [--allow PATTERN ...] [--restart-chain]
                               [--merge-main]
+                              [--implementer VENDOR:MODEL:EFFORT ...]
                               retry a paused role or step, with an optional
                               note for the rerun; returns like answer;
                               a stopped run resumes from its worktree with
@@ -149,7 +152,10 @@ usage: ork COMMAND [ARGS] [--json]
                               rounds pause, where the checks run before the
                               next implementer round; git or the run's state
                               refusing it refuses the retry and changes
-                              nothing; --allow grants a tool pattern to
+                              nothing;
+                              --implementer replaces the implementer chain
+                              from its first row and repeats for alternatives;
+                              --allow grants a tool pattern to
                               this run's implementer only, also while
                               other runs of the project run, and writes
                               no registry; after two shape pauses in a

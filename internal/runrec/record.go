@@ -341,9 +341,10 @@ const (
 // run stays paused and holds no slot. A freed slot starts it ahead of queued
 // runs, oldest At first. It lives in the record so a daemon restart keeps it.
 type ResumeRequest struct {
-	Method string `json:"method"` // ResumeAnswer or ResumeRetry
-	Text   string `json:"text,omitempty"`
-	Rounds int    `json:"rounds,omitempty"`
+	Implementer []LineupEntry `json:"implementer,omitempty"`
+	Method      string        `json:"method"` // ResumeAnswer or ResumeRetry
+	Text        string        `json:"text,omitempty"`
+	Rounds      int           `json:"rounds,omitempty"`
 	// AcceptShape and Again are the flags of ork retry at a capped shape pause
 	// (S298, *proposed*).
 	AcceptShape bool `json:"accept_shape,omitempty"`

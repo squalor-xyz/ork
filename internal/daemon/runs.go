@@ -22,6 +22,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
@@ -97,7 +98,9 @@ type RunAction struct {
 	RestartChain bool `json:"restart_chain,omitempty"`
 	// run.retry --merge-main (adj 738, retry.merge-main): fast-forward the run's
 	// branch to the base branch before the checks run again.
-	MergeMain bool `json:"merge_main,omitempty"`
+	MergeMain   bool                 `json:"merge_main,omitempty"`
+	Implementer []runrec.LineupEntry `json:"implementer,omitempty"`
+	Force       bool                 `json:"force,omitempty"`
 	// S316 (*proposed*; adj 233, 234): run.check with All marks every open check
 	// later (State must be "later"); run.approve with LaterChecks does the same
 	// and then approves.
@@ -907,17 +910,9 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			return nil, badParams(fmt.Errorf("lineup for %s needs at least one entry", role))
 		}
 		// The wire may send a vendor in any case; it is lowercase from here on.
-		entries = slices.Clone(entries)
-		for i := range entries {
-			typed := entries[i].Vendor
-			entries[i].Vendor = strings.ToLower(strings.TrimSpace(typed))
-			entry := entries[i]
-			if !supportsVendor(entry.Vendor) {
-				return nil, badParams(fmt.Errorf("unsupported vendor %q for %s; use %s", typed, role, vendorList()))
-			}
-			if strings.TrimSpace(entry.Model) == "" || strings.TrimSpace(entry.Effort) == "" {
-				return nil, badParams(fmt.Errorf("lineup for %s needs a model and effort", role))
-			}
+		entries, err = normalizeLineupEntries(role, entries)
+		if err != nil {
+			return nil, err
 		}
 		// An override replaces the role's chain, and with it every local mark.
 		// A reviewer override replaces the gate chain too, including when the
@@ -1386,6 +1381,9 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 		rec := r.Snapshot()
 		if m := d.runs.runs[rec.ID]; m != nil && m.engine != nil {
 			rec = m.engine.Snapshot()
+		}
+		if rec.Worktree == plan.Worktree && d.runs.cleaning[rec.ID] {
+			return runrec.Record{}, "", nil, fmt.Errorf("run %s cleanup is in progress", rec.ID)
 		}
 		if runrec.IsFinal(rec.State) || rec.Worktree != plan.Worktree {
 			continue
@@ -2447,7 +2445,7 @@ func (d *Daemon) startResumesLocked(f *registry.File) {
 			continue
 		}
 		req := w.rec.Resume
-		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, MergeMain: req.MergeMain, Adj: req.Adj, By: req.By}, nil))
+		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, MergeMain: req.MergeMain, Implementer: req.Implementer, Adj: req.Adj, By: req.By}, nil))
 	}
 }
 
@@ -2539,7 +2537,7 @@ func (d *Daemon) resumeJob(r *managedRun, method string, p RunAction, message *s
 		}
 	}
 	return func(ctx context.Context) error {
-		return r.engine.RetryWith(ctx, engine.RetryOptions{Note: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain})
+		return r.engine.RetryWith(ctx, engine.RetryOptions{Note: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain, Implementer: p.Implementer})
 	}
 }
 
@@ -2768,7 +2766,7 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 			return RunReply{}, fmt.Errorf("run %s waits for an answer; use ork answer %s TEXT or ork stop %s", p.Run, p.Run, p.Run)
 		}
 		fn = d.resumeJob(r, method, p, nil)
-		resume = &runrec.ResumeRequest{Method: runrec.ResumeRetry, Text: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain}
+		resume = &runrec.ResumeRequest{Method: runrec.ResumeRetry, Text: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain, Implementer: p.Implementer}
 	case MethodRunApprove:
 		fn = r.engine.Approve
 		if p.LaterChecks {
@@ -3048,7 +3046,29 @@ func (d *Daemon) handleRun(ctx context.Context, method string, params json.RawMe
 		return nil, err
 	}
 	if method == MethodRunDismiss {
-		return d.dismissRun(p)
+		lock := d.runRecordLock(p.Run)
+		lock.Lock()
+		defer lock.Unlock()
+		rec, err := d.dismissRun(p)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { d.runs.mu.Lock(); delete(d.runs.cleaning, rec.ID); d.runs.mu.Unlock() }()
+		owner, err := d.dismissWorktreeOwner(rec)
+		if err != nil {
+			return nil, err
+		}
+		if owner != "" {
+			return RunReply{Record: rec, Message: fmt.Sprintf("worktree and branch kept: run %s uses the worktree", owner)}, nil
+		}
+		message, err := d.dismissCleanup(ctx, rec, p.Force)
+		if err != nil {
+			return nil, err
+		}
+		if message != "" {
+			return RunReply{Record: rec, Message: message}, nil
+		}
+		return rec, nil
 	}
 	if method == MethodRunAnswer && p.Finding != 0 {
 		if strings.TrimSpace(p.Text) == "" {
@@ -3057,6 +3077,13 @@ func (d *Daemon) handleRun(ctx context.Context, method string, params json.RawMe
 		return d.findingAction(ctx, p, true)
 	}
 	if method == MethodRunRetry {
+		if p.Implementer != nil {
+			var err error
+			p.Implementer, err = normalizeLineupEntries(engine.RoleImplementer, p.Implementer)
+			if err != nil {
+				return nil, err
+			}
+		}
 		// A bad pattern is refused before anything changes (S346).
 		if err := registry.ValidatePatterns("--allow", p.Allow); err != nil {
 			return nil, &ipc.Error{Code: CodeRefused, Message: err.Error()}
@@ -3112,9 +3139,6 @@ func (d *Daemon) runLandCheck(ctx context.Context, p RunAction) (engine.LandChec
 
 // dismissRun holds the manager lock so dismissal cannot race an owner action.
 func (d *Daemon) dismissRun(p RunAction) (runrec.Record, error) {
-	lock := d.runRecordLock(p.Run)
-	lock.Lock()
-	defer lock.Unlock()
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
 	if d.runs.closed {
@@ -3128,6 +3152,7 @@ func (d *Daemon) dismissRun(p RunAction) (runrec.Record, error) {
 			if err := r.engine.Dismiss(); err != nil {
 				return runrec.Record{}, err
 			}
+			d.runs.cleaning[p.Run] = true
 			return r.engine.Snapshot(), nil
 		}
 	}
@@ -3141,7 +3166,112 @@ func (d *Daemon) dismissRun(p RunAction) (runrec.Record, error) {
 	if err := r.Dismiss(); err != nil {
 		return runrec.Record{}, err
 	}
+	d.runs.cleaning[p.Run] = true
 	return r.Snapshot(), nil
+}
+
+func normalizeLineupEntries(role string, entries []runrec.LineupEntry) ([]runrec.LineupEntry, error) {
+	if len(entries) == 0 {
+		return nil, badParams(fmt.Errorf("lineup for %s needs at least one entry", role))
+	}
+	entries = slices.Clone(entries)
+	for i := range entries {
+		typed := entries[i].Vendor
+		entries[i].Vendor = strings.ToLower(strings.TrimSpace(typed))
+		if !supportsVendor(entries[i].Vendor) {
+			return nil, badParams(fmt.Errorf("unsupported vendor %q for %s; use %s", typed, role, vendorList()))
+		}
+		if strings.TrimSpace(entries[i].Model) == "" || strings.TrimSpace(entries[i].Effort) == "" {
+			return nil, badParams(fmt.Errorf("lineup for %s needs a model and effort", role))
+		}
+	}
+	return entries, nil
+}
+
+func (d *Daemon) dismissWorktreeOwner(rec runrec.Record) (string, error) {
+	if rec.Worktree == "" {
+		return "", nil
+	}
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	runs, err := d.runs.deps.Store.List()
+	if err != nil {
+		return "", err
+	}
+	for _, run := range runs {
+		other := run.Snapshot()
+		if managed := d.runs.runs[other.ID]; managed != nil && managed.engine != nil {
+			other = managed.engine.Snapshot()
+		}
+		if other.ID == rec.ID || other.Worktree != rec.Worktree || !other.DismissedAt.IsZero() {
+			continue
+		}
+		if !runrec.IsFinal(other.State) || other.CreatedAt.After(rec.CreatedAt) || other.CreatedAt.Equal(rec.CreatedAt) && other.ID > rec.ID {
+			return other.ID, nil
+		}
+	}
+	return "", nil
+}
+
+func (d *Daemon) dismissCleanup(ctx context.Context, rec runrec.Record, force bool) (string, error) {
+	if rec.Worktree == "" && rec.Branch == "" {
+		return "", nil
+	}
+	if strings.HasPrefix(rec.Branch, "-") || strings.HasPrefix(rec.Worktree, "-") {
+		return "", errors.New("invalid worktree or branch")
+	}
+	project, err := d.registered(rec.Project)
+	if err != nil {
+		return "", err
+	}
+	call := func(args ...string) (clirun.Result, error) {
+		result, err := d.git(ctx, project, args...)
+		return result, err
+	}
+	if rec.Worktree != "" && !worktreeGone(rec) {
+		result, err := call("worktree", "remove", "--force", rec.Worktree)
+		if err != nil {
+			if len(result.Stderr) != 0 {
+				return "", errors.New(string(result.Stderr))
+			}
+			return "", err
+		}
+	}
+	if rec.Branch == "" {
+		return "", nil
+	}
+	result, err := call("show-ref", "--verify", "--quiet", "refs/heads/"+rec.Branch)
+	if err != nil {
+		if result.ExitCode == 1 {
+			return "", nil
+		}
+		return "", err
+	}
+	result, err = call("merge-base", "--is-ancestor", rec.Branch, "HEAD")
+	if err != nil && result.ExitCode != 1 {
+		return "", err
+	}
+	if err != nil && !force {
+		return fmt.Sprintf("branch %s has unmerged commits; ork dismiss %s --force deletes it", rec.Branch, rec.ID), nil
+	}
+	message := ""
+	flag := "-d"
+	if err != nil && force {
+		head, headErr := call("rev-parse", "refs/heads/"+rec.Branch)
+		if headErr != nil {
+			return "", headErr
+		}
+		message = fmt.Sprintf("deleted branch %s at %s", rec.Branch, strings.TrimSpace(string(head.Stdout)))
+		flag = "-D"
+	}
+	result, err = call("branch", flag, rec.Branch)
+	if err != nil {
+		if len(result.Stderr) != 0 {
+			return "", errors.New(string(result.Stderr))
+		}
+		return "", err
+	}
+	return message, nil
 }
 
 // unfinishedRunsLocked returns sorted unfinished run IDs for the project.

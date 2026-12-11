@@ -78601,7 +78601,7 @@
       "id": "S1744",
       "title": "Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7)",
       "short_title": "Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1745"
@@ -78613,6 +78613,20 @@
           "text": "**2026-12-10** — Carries S1666 (retired by mistake, see S1745) steps 2-7 under adj 1128, 1130, 1132. Step 1 and the live-engine test are dropped: a dismissed run never blocked a new one (admitRun skips stopped runs). Spec: copy from retired S1666.",
           "created_at": "2026-12-10T23:34:44Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bcb57396-e18c-40a0-8190-528a0ab39377",
+          "kind": "",
+          "text": "**2026-12-11** — Dismiss removes a stopped run's worktree and merged branch (keeps both while another run owns the worktree; keeps an unmerged branch unless --force), and ork retry takes --implementer through CLI, daemon and engine; full suite, vet and gofmt are green.",
+          "created_at": "2026-12-11T01:27:02Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -78641,7 +78655,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

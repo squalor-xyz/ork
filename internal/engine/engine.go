@@ -803,6 +803,9 @@ func (e *Engine) SetResume(req runrec.ResumeRequest) error {
 	defer e.mu.Unlock()
 	rec := e.run.Snapshot()
 	if req.Method == runrec.ResumeRetry {
+		if err := checkRetryImplementer(req.Implementer); err != nil {
+			return err
+		}
 		o := RetryOptions{Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, MergeMain: req.MergeMain}
 		if _, err := retryGrant(rec, []int{req.Rounds}, o); err != nil {
 			return err
@@ -855,8 +858,9 @@ func (e *Engine) RetryNote(ctx context.Context, note string, rounds ...int) erro
 
 // RetryOptions is what an owner's retry carries (S298, *proposed*).
 type RetryOptions struct {
-	Note   string
-	Rounds int
+	Implementer []runrec.LineupEntry
+	Note        string
+	Rounds      int
 	// AcceptShape keeps a refused report's owner findings that have no
 	// options, at a capped shape pause, and runs no role.
 	AcceptShape bool
@@ -876,6 +880,34 @@ type RetryOptions struct {
 	// retry.merge-main-failure). At a rounds pause the checks run before the next
 	// implementer round (adj 740, retry.merge-main-checks-first).
 	MergeMain bool
+}
+
+func checkRetryImplementer(entries []runrec.LineupEntry) error {
+	if entries != nil && len(entries) == 0 {
+		return refusef("implementer chain must not be empty")
+	}
+	for _, e := range entries {
+		switch e.Vendor {
+		case "claude", "codex", "grok", "claude-local", "codex-local", "grok-local":
+		default:
+			return refusef("unsupported vendor %q", e.Vendor)
+		}
+		if strings.TrimSpace(e.Model) == "" || strings.TrimSpace(e.Effort) == "" {
+			return refusef("implementer model and effort are required")
+		}
+	}
+	return nil
+}
+
+func replaceImplementer(r *runrec.Record, entries []runrec.LineupEntry) {
+	if entries == nil {
+		return
+	}
+	if r.Lineup == nil {
+		r.Lineup = make(map[string][]runrec.LineupEntry)
+	}
+	r.Lineup[RoleImplementer] = append([]runrec.LineupEntry(nil), entries...)
+	r.ChainFrom = len(r.Roles)
 }
 
 // checkAllow refuses a grant before anything changes (S346): a bad pattern, or
@@ -972,6 +1004,9 @@ func mergeGrants(have, add []string) []string {
 func (e *Engine) RetryWith(ctx context.Context, o RetryOptions) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	if err := checkRetryImplementer(o.Implementer); err != nil {
+		return err
+	}
 	if err := e.checkAllow(o.Allow); err != nil {
 		return err
 	}
@@ -989,7 +1024,7 @@ func (e *Engine) RetryWith(ctx context.Context, o RetryOptions) error {
 		if o.MergeMain {
 			return checkMergeMain(rec, note)
 		}
-		return e.resumeStopped(ctx, rec, note, rounds, o.Allow)
+		return e.resumeStopped(ctx, rec, note, rounds, o.Allow, o.Implementer)
 	case runrec.StateCommitted:
 		return refusef("run %s is committed; there is nothing to resume", rec.ID)
 	}
@@ -1015,6 +1050,7 @@ func (e *Engine) RetryWith(ctx context.Context, o RetryOptions) error {
 		merged = true
 	}
 	grantRounds := func(r *runrec.Record) {
+		replaceImplementer(r, o.Implementer)
 		// An owner retry reruns a red slice check that nothing has changed
 		// since (S545, adj checks.red-evidence-retry).
 		r.RecheckSlice = true

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -1383,6 +1384,56 @@ func TestRetryRestartChainRestartsTheChainInsideARound(t *testing.T) {
 	next := h.runner.requests()[before]
 	if next.Role != RoleImplementer || next.Round != 2 || next.Vendor != "codex" {
 		t.Fatalf("next request %s round %d on %s, want implementer round 2 on codex (row 0)", next.Role, next.Round, next.Vendor)
+	}
+}
+
+func TestRetryImplementerReplacesChain(t *testing.T) {
+	h, e, _ := stickyRowPause(t)
+	before := len(h.runner.requests())
+	chain := []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}, {Vendor: "grok", Model: "other", Effort: "low"}}
+	if err := e.RetryWith(context.Background(), RetryOptions{Implementer: chain}); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.Snapshot().Lineup["implementer"]; !reflect.DeepEqual(got, chain) {
+		t.Fatalf("implementer lineup = %+v, want %+v", got, chain)
+	}
+	requests := h.runner.requests()
+	if len(requests) <= before {
+		t.Fatal("retry did not start the first implementer row")
+	}
+	if next := requests[before]; next.Role != RoleImplementer || next.Vendor != "claude" || next.Model != "sonnet" || next.Effort != "high" {
+		t.Fatalf("next request = %+v, want implementer on claude:sonnet:high", next)
+	}
+}
+
+func TestRetryImplementerQueuedResume(t *testing.T) {
+	_, e, _ := stickyRowPause(t)
+	chain := []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}
+	if err := e.SetResume(runrec.ResumeRequest{Method: runrec.ResumeRetry, Implementer: chain}); err != nil {
+		t.Fatal(err)
+	}
+	got := e.Snapshot().Resume
+	if got == nil || len(got.Implementer) != 1 || got.Implementer[0] != chain[0] {
+		t.Fatalf("queued implementer = %+v, want %+v", got, chain)
+	}
+}
+
+func TestRetryImplementerRejectsInvalidEntry(t *testing.T) {
+	_, e, _ := stickyRowPause(t)
+	before := e.Snapshot()
+	err := e.RetryWith(context.Background(), RetryOptions{Implementer: []runrec.LineupEntry{{Vendor: "invalid", Model: "model", Effort: "high"}}})
+	if err == nil {
+		t.Fatal("invalid vendor accepted")
+	}
+	if got := e.Snapshot(); !reflect.DeepEqual(got.Lineup, before.Lineup) {
+		t.Fatal("invalid vendor changed lineup")
+	}
+}
+
+func TestRetryImplementerRejectsEmptyChain(t *testing.T) {
+	_, e, _ := stickyRowPause(t)
+	if err := e.RetryWith(context.Background(), RetryOptions{Implementer: []runrec.LineupEntry{}}); err == nil {
+		t.Fatal("empty implementer chain accepted")
 	}
 }
 

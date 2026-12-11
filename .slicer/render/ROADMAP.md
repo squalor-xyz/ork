@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1746 items · — 389 · done 954 · retired 403
+1746 items · — 388 · done 955 · retired 403
 
 ## v1.5
 
@@ -471,7 +471,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 417 | [S1741](slices/S1741.md) | the brief's "Unreached changes" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings |  | - |  | discovered from S1692 | — |
 | 418 | [S1742](slices/S1742.md) | The slicer check section silently disappears when the round check log is over 64 KiB |  | 1 |  | discovered from S1692 | — |
 | 419 | [S1743](slices/S1743.md) | flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review |  | - |  | discovered from S1694 | — |
-| 420 | [S1744](slices/S1744.md) | Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7) | M | 2 | daemon,engine,cli |  | — |
+| 420 | [S1744](slices/S1744.md) | Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7) | M | 2 | daemon,engine,cli |  | done |
 | 421 | [S1745](slices/S1745.md) | A refuted-close retires the slice even after the owner answers proceed | S | 1 | engine |  | done |
 | 422 | [S1746](slices/S1746.md) | Detect a role round that never reports a PGID, for example a process that never started. |  | 2 |  | discovered from S1691 | — |
 
