@@ -462,6 +462,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	diffLines := map[string][]string{}
 	fieldLines := map[string][]string{}
 	wireLines := map[string][]string{}
+	bareLines := map[string][]string{}
 	fixtureLines := map[string][]string{}
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
@@ -501,6 +502,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		diffLines[id] = twoDotDiffFindings(string(raw))
 		fieldLines[id] = structFieldFindings(root, string(raw))
 		wireLines[id] = wireMethodFindings(root, string(raw))
+		bareLines[id] = bareRefPathFindings(root, string(raw))
 		fixtureLines[id] = cliFixtureFindings(root, string(raw))
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
@@ -573,6 +575,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := wireMethodSection(wireLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := bareRefPathSection(bareLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := cliFixtureSection(fixtureLines); s != nil {

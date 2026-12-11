@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1763 items · — 389 · done 966 · retired 408
+1763 items · — 388 · done 967 · retired 408
 
 ## v1.5
 
@@ -396,7 +396,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 342 | [S1612](slices/S1612.md) | Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane |  | 1 |  | discovered from S1589 | — |
 | 343 | [S1613](slices/S1613.md) | have the spec check reject backticked non-commands in a Check section before the run starts |  | - |  | discovered from S1610 | — |
 | 344 | [S1614](slices/S1614.md) | have the allowed HOME-override go run form keep the normal Go module cache, or let ork remove the temp directory cache |  | - |  | discovered from S1610 | — |
-| 345 | [S1615](slices/S1615.md) | Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593) |  | - |  |  | — |
+| 345 | [S1615](slices/S1615.md) | Spec check: flag a backticked reference path that is neither in the worktree nor absolute or ../ (slicer-go S70 named tests/test_ids.py, which no code could resolve; see S1593) |  | - |  |  | done |
 | 346 | [S1624](slices/S1624.md) | Make ork auto status easier to read when a pass failed or the autopilot is off |  | 1 |  | discovered from S1594 | — |
 | 347 | [S1625](slices/S1625.md) | Update slicer non-goals C05 and C16 for the autopilot allowlist |  | 1 |  | discovered from S1594 | — |
 | 348 | [S1626](slices/S1626.md) | allow reads of a reference repository that the slice tells the implementer to check against |  | - |  |  | — |
