@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1786,
+  "next_id": 1787,
   "preamble": "",
   "passes": [
     {
@@ -80803,6 +80803,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d83e85ed",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1786",
+      "title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
+      "short_title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
