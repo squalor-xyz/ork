@@ -90,6 +90,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               key). Input that is not a terminal is never read
                               for answers: the questions print and it exits 3
   ork wave suggest P          show slicer's suggested waves
+  ork wave tick [P] [--buffer N] [--json]
+                              print read-only tick facts and next actions
   ork wave spec-ahead P [--buffer N] [--batch K]
                               draft, apply and spec-check the next K unspecced
                               slices when fewer than N are ready (S863, adj 972)

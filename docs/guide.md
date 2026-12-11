@@ -980,6 +980,19 @@ with it.
 
 `ork wave spec-ahead PROJECT [--buffer N] [--batch K]` keeps a buffer of specced slices (S863, adj 972). It counts the slices `slicer plan-parallel` can place, and when there are fewer than N (default 8) it runs `ork spec draft --apply --check` on the next K (default 5) open slices with empty sections, in `slicer list` order. It spends model tokens only when you run it. Applied drafts are not reviewed by you (adj 857): each gets a slicer note that starts `spec-ahead (S863, adj 857)`. The note shows in `slicer show ID` and in the `notes` field of `slicer list --json` (add `--all` to include done slices); `slicer find` does not search notes. A draft that applies no section gets no note.
 
+*Proposed (S1761):* `ork wave tick [P] [--buffer N] [--json]` prints one tick report, for P or, with no P, for every registered project: runs ready to land, free slots against the cap, ready slices against the spec-ahead threshold (default 8), whether the daemon is behind main, the latest main CI run when `gh` is available, open tool-feedback asks and owner questions, then the next actions as data. It changes nothing.
+
+An unset project cap uses the cloud cap in the tick report (adj 1141).
+Unresolved owner questions and tool-feedback asks get read-only inspection
+commands; the report selects no owner answer. `next` lists land, answer,
+refill, spec-ahead, rebuild-daemon, check-ci and file-feedback in that order,
+omitting actions that are not due. Refill needs free project slots and placed
+slices; spec-ahead needs fewer placed slices than the threshold. A daemon
+behind main gets a rebuild action only while roles are idle. CI that is not
+completed successfully, including unavailable CI, gets a check-ci action.
+CI is read in each registered project directory. A tick never starts the
+daemon when it is down (`internal/cli/wavetick.go`, `waveTick`). The text view prints a count and one short line per tool-feedback ask and owner question; `--json` holds the full records.
+
 Like `ork run`, `wave start` asks the spec-check questions on standard input
 unless `--spec-check off` skips the check for this start (also for saved waves),
 and prints each plan before it asks to start (`docs/design.md:1958-1973`,

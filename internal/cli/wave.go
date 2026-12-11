@@ -20,11 +20,13 @@ import (
 )
 
 func (a *App) wave(ctx context.Context, o *output, args []string) int {
-	const needs = "wave needs define, list, rm, suggest, spec-ahead or start"
+	const needs = "wave needs define, list, rm, suggest, spec-ahead, tick or start"
 	if len(args) == 0 {
 		return o.usage(needs)
 	}
 	switch args[0] {
+	case "tick":
+		return a.waveTick(ctx, o, args[1:])
 	case "suggest":
 		return a.waveSuggest(ctx, o, args[1:])
 	case "spec-ahead":

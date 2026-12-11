@@ -79347,10 +79347,25 @@
       "id": "S1761",
       "title": "ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11)",
       "short_title": "ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a01aa393-655e-40c2-954f-4c804d72bfbc",
+          "kind": "",
+          "text": "**2026-12-11** — ork wave tick prints a read-only tick report with a short text view (counts and one line per ask or question, full records in --json) and makes only status and projects.list daemon calls; full suite green (6854 passed, 0 failed), go.mod unchanged.",
+          "created_at": "2026-12-11T14:37:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -79370,7 +79385,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

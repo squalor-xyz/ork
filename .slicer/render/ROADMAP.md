@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1761 items · — 389 · done 964 · retired 408
+1761 items · — 388 · done 965 · retired 408
 
 ## v1.5
 
@@ -488,7 +488,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 434 | [S1758](slices/S1758.md) | mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0 |  | - |  |  | — |
 | 435 | [S1759](slices/S1759.md) | ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11) | S | 3 | internal/cli |  | — |
 | 436 | [S1760](slices/S1760.md) | ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11) | S | 3 | internal/cli |  | — |
-| 437 | [S1761](slices/S1761.md) | ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11) | M | 3 | internal/cli |  | — |
+| 437 | [S1761](slices/S1761.md) | ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11) | M | 3 | internal/cli |  | done |
 
 ---
 

@@ -16489,3 +16489,6 @@
 {"when": "2026-12-11T12:50:10Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-11T12:50:10Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T12:50:11Z", "item": "S1760", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
+{"when": "2026-12-11T13:14:01Z", "item": "S1761", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T14:37:57Z", "item": "S1761", "action": "note", "from": "", "to": "", "note": "ork wave tick prints a read-only tick report with a short te", "by": "Jon Robbins"}
+{"when": "2026-12-11T14:37:57Z", "item": "S1761", "action": "status", "from": "started", "to": "done", "note": "ork wave tick prints a read-only tick report with a short text view (counts and one line per ask or question, full records in --json) and makes only status and projects.list daemon calls; full suite green (6854 passed, 0 failed), go.mod unchanged.", "by": "Jon Robbins"}
