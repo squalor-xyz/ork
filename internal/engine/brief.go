@@ -105,6 +105,15 @@ func handoffFor(diffStat, status, refused string) *Handoff {
 	return h
 }
 
+// checkDir is the folder slice Check rows run in: CheckDir, or Worktree when
+// it is empty (S1750).
+func (in BriefInput) checkDir() string {
+	if in.CheckDir == "" {
+		return in.Worktree
+	}
+	return in.CheckDir
+}
+
 // BriefInput is what a brief is built from (docs/design.md, Roles).
 type BriefInput struct {
 	RenderCLI          bool // the worktree has TestRenderCLIViews
@@ -127,6 +136,7 @@ type BriefInput struct {
 	UIDoc        string   // the project's UI design doc (registry ui_doc); only the UI pass's brief names it
 	SliceID      string
 	Worktree     string
+	CheckDir     string // the folder slice Check rows run in (SliceCheckDir, S1750); empty means Worktree
 	TempDir      string // the run's asset directory for this round (runs/RUN/tmp/LABEL-N); the UI renders directory is under it. A path the role sees is TMPDir, not this (S1074)
 	TMPDir       string // process temp directory: "Your temp directory", {{temp_dir}} and the sandbox grant use it; empty uses TempDir
 	ReportPath   string
@@ -1189,7 +1199,7 @@ func addSlicerCheckForItem(in *BriefInput, runDir string, rec runrec.Record) {
 	if check == nil {
 		return
 	}
-	text, err := ReadReport(runDir, check.Log)
+	text, err := readCheckLog(runDir, check.Log)
 	if err != nil {
 		return
 	}
@@ -1277,7 +1287,7 @@ func checkCommandSections(in BriefInput) string {
 					command += " (denied in your read-only sandbox: do not run it; judge it from the implementer's report and the checks ork runs)"
 				}
 				runnable = append(runnable, command)
-			case checkRunByOrk(entry.command, in.Worktree):
+			case checkRunByOrk(entry.command, in.Worktree, in.checkDir()):
 				byOrk = append(byOrk, command)
 			default:
 				orchestrator = append(orchestrator, command)
@@ -1320,7 +1330,7 @@ func onlyOrkRunsCheckEntry(entry string, in BriefInput) bool {
 	}
 	for _, command := range commands {
 		text := substituteWorktreeDir(command.command, in.Worktree)
-		if checkCommandRunnable(quoteRunPipe(text), in.Worktree, in.Allow) || !checkRunByOrk(text, in.Worktree) {
+		if checkCommandRunnable(quoteRunPipe(text), in.Worktree, in.Allow) || !checkRunByOrk(text, in.Worktree, in.checkDir()) {
 			return false
 		}
 	}
@@ -1531,13 +1541,13 @@ func SliceCheckDir(ctx context.Context, gitBin, projectPath, worktree string) st
 // exist there.
 func SliceCheckCommandWarnings(raw, worktree string) []string {
 	sections := sliceChecklistSections(raw)
-	warnings := checkCommandWarnings(checkBodyEntries(sections["Check"]), sections["Files"], worktree)
+	warnings := checkCommandWarnings(checkBodyEntries(sections["Check"]), sections["Files"], worktree, worktree)
 	return append(warnings, untickedCommandWarnings(sections["Check"])...)
 }
 
 // CheckBodyCommandWarnings checks draft text using the slice-check parser.
 func CheckBodyCommandWarnings(body, files, worktree string) []string {
-	warnings := checkCommandWarnings(checkBodyEntries(body), files, worktree)
+	warnings := checkCommandWarnings(checkBodyEntries(body), files, worktree, worktree)
 	return append(warnings, untickedCommandWarnings(body)...)
 }
 
@@ -1643,13 +1653,13 @@ func missingPathArguments(command string, paths map[string]bool, worktree string
 // the S1008 rule would have run, and a span inside prose whose first word is
 // runnable, warn that they do not run; a prose span whose first word is not
 // runnable is prose and gives no warning.
-func checkCommandWarnings(entries []checkEntry, files, worktree string) []string {
+func checkCommandWarnings(entries []checkEntry, files, worktree, dir string) []string {
 	paths := checkFilesPaths(files)
 	var warnings []string
 	for _, entry := range entries {
 		if !entry.leading {
 			for _, span := range entry.spans {
-				if checkWordRunnable(leadingCommandWord(span), worktree, paths) {
+				if checkWordRunnable(leadingCommandWord(span), worktree, dir, paths) {
 					warnings = append(warnings, fmt.Sprintf("Check line %q: span %q does not run, since it does not start the row; start the row with the command", entry.lead, span))
 				}
 			}
@@ -1664,7 +1674,7 @@ func checkCommandWarnings(entries []checkEntry, files, worktree string) []string
 		}
 		// Leading NAME=value words are environment, as plainCheckRow reads them.
 		word := leadingCommandWord(command.command)
-		if !checkWordRunnable(word, worktree, paths) {
+		if !checkWordRunnable(word, worktree, dir, paths) {
 			warnings = append(warnings, fmt.Sprintf("Check entry %q: first word %q is not a runnable command", command.command, word))
 			continue
 		}
@@ -1706,8 +1716,10 @@ func leadingCommandWord(command string) string {
 
 // checkWordRunnable reports whether word is a command the Check lint would
 // run. A word is runnable when it is on PATH, or it is an executable regular
-// file inside the worktree, or it is a Files path that does not exist yet.
-func checkWordRunnable(word, worktree string, paths map[string]bool) bool {
+// file inside the worktree, or it is a Files path that does not exist yet. A
+// relative word is read from dir, the folder the row runs in, and must stay
+// inside worktree (S1750).
+func checkWordRunnable(word, worktree, dir string, paths map[string]bool) bool {
 	runnable := paths[filepath.Clean(strings.TrimPrefix(word, "./"))] && filesPathNotYet(word, worktree)
 	if filepath.IsAbs(word) || !strings.ContainsRune(word, filepath.Separator) {
 		if _, err := exec.LookPath(word); err == nil {
@@ -1718,7 +1730,7 @@ func checkWordRunnable(word, worktree string, paths map[string]bool) bool {
 	if filepath.IsAbs(word) || strings.ContainsRune(word, filepath.Separator) {
 		path := word
 		if !filepath.IsAbs(path) {
-			path = filepath.Join(worktree, path)
+			path = filepath.Join(dir, path)
 		}
 		rel, err := filepath.Rel(worktree, path)
 		if err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
@@ -2043,9 +2055,11 @@ func checkRows(command sliceCheckCommand, worktree, dir string, chain int) []sli
 }
 
 // checkRunByOrk reports whether ork runs the Check line itself: a plain
-// command, a read-only pipeline, or an && chain of those (S406, S524).
-func checkRunByOrk(command, worktree string) bool {
-	for _, row := range checkRows(sliceCheckCommand{command: command}, worktree, worktree, 1) {
+// command, a read-only pipeline, or an && chain of those (S406, S524). dir is
+// the folder the rows run in; relative paths are read from it and must stay
+// inside worktree (S1750).
+func checkRunByOrk(command, worktree, dir string) bool {
+	for _, row := range checkRows(sliceCheckCommand{command: command}, worktree, dir, 1) {
 		if row.notRun != "" {
 			return false
 		}

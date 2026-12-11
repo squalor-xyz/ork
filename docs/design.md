@@ -2770,7 +2770,7 @@ or gate brief also gets a `slicer check for ITEM` section. It is ork's own
 problems and warnings that name the item, and a count of the others left out.
 A `slicer check` Check line is then listed under "Check commands ork runs" with
 a note that ork ran it, so the role does not run it again
-(`internal/engine/brief.go`, `addSlicerCheckForItem`).
+(`internal/engine/brief.go`, `addSlicerCheckForItem`). That section reads the check log up to 8 MiB (`internal/engine/report.go`, `readCheckLog`), not the 64 KiB cap of the report reader, because the `slicer check --json` block is at the end of the log (S1742).
 
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round

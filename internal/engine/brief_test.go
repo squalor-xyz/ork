@@ -1145,7 +1145,7 @@ func TestCheckRunByOrk(t *testing.T) {
 		{"slicer check --root /old/checkout", false},
 		{"--yes", false},
 	} {
-		if got := checkRunByOrk(tc.command, worktree); got != tc.want {
+		if got := checkRunByOrk(tc.command, worktree, worktree); got != tc.want {
 			t.Errorf("checkRunByOrk(%q) = %v, want %v", tc.command, got, tc.want)
 		}
 	}
@@ -1158,7 +1158,7 @@ func TestCheckRunByOrkRunsAReadOnlyPipeline(t *testing.T) {
 		"rg -n A docs | rg B", "ls . | rg 'a|b'", "ls . | rg x && ls docs | rg y",
 	} {
 		t.Run(command, func(t *testing.T) {
-			if !checkRunByOrk(command, "/p/worktree") {
+			if !checkRunByOrk(command, "/p/worktree", "/p/worktree") {
 				t.Errorf("read-only pipeline is not ork-run: %s", command)
 			}
 		})
@@ -1171,7 +1171,7 @@ func TestCheckRunByOrkRunsAReadOnlyPipeline(t *testing.T) {
 		"ls . | rg --pre=./x y", "ls . | rg --hostname-bin=x y", "ls . | rg --hostname-bin x y",
 	} {
 		t.Run(command, func(t *testing.T) {
-			if checkRunByOrk(command, "/p/worktree") {
+			if checkRunByOrk(command, "/p/worktree", "/p/worktree") {
 				t.Errorf("unsupported pipeline is ork-run: %s", command)
 			}
 		})
@@ -1195,6 +1195,57 @@ func TestCheckSectionsListAPipelineAmongTheCommandsOrkRuns(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Errorf("brief lacks pipeline classification %q", want)
 		}
+	}
+}
+
+// S1750: a subfolder project judges a Check row's relative paths from the
+// project folder, as runSliceChecks runs it. A ../ path that stays inside the
+// worktree is a command ork runs; one that leaves the worktree is not.
+func TestCheckSectionsJudgePathsFromTheCheckDir(t *testing.T) {
+	worktree := t.TempDir()
+	sub := filepath.Join(worktree, "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(worktree, "tool.sh"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.Role = RoleSpecCheck
+	in.Worktree = worktree
+	in.CheckDir = sub
+	in.Allow = []string{"Bash(go vet *)"}
+	raw, _ := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `../tool.sh arg`\n- `../../tool.sh arg`"}}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"## Check commands ork runs\n\n- ../tool.sh arg\n",
+		"## Orchestrator-run Check commands\n\n- ../../tool.sh arg\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("brief lacks classification %q", want)
+		}
+	}
+}
+
+// S1750: the Check lint reads a relative command word from the check folder too.
+func TestCheckWordRunnableJoinsRelativeWordsToTheCheckDir(t *testing.T) {
+	worktree := t.TempDir()
+	sub := filepath.Join(worktree, "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(worktree, "tool.sh"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if !checkWordRunnable("../tool.sh", worktree, sub, nil) {
+		t.Error("a ../ word that stays inside the worktree is not runnable from the check folder")
+	}
+	if checkWordRunnable("../../tool.sh", worktree, sub, nil) {
+		t.Error("a word that leaves the worktree is runnable")
 	}
 }
 
@@ -1657,6 +1708,35 @@ func TestImplementerBriefKeepsRunOrReportBlockedLines(t *testing.T) {
 				t.Error(tc.relabeled)
 			}
 		})
+	}
+}
+
+// S1750: the implementer's Done-when judges a ../ path from the check folder, so
+// a row that stays inside the worktree is labeled as run by ork and one that
+// leaves it is not.
+func TestImplementerBriefJudgesCheckPathsFromTheCheckDir(t *testing.T) {
+	worktree := t.TempDir()
+	sub := filepath.Join(worktree, "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.Worktree = worktree
+	in.CheckDir = sub
+	in.Allow = PinGitC(DefaultImplementerAllowlist(""), worktree)
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `../tool.sh arg` exits 0.\n- `../../tool.sh arg` exits 0."}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"Ork runs this line after the round; do not run it: `../tool.sh arg` exits 0.",
+		"Run or report blocked: `../../tool.sh arg` exits 0.",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("Done-when lacks %q", want)
+		}
 	}
 }
 

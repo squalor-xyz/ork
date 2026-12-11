@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1756,
+  "next_id": 1757,
   "preamble": "",
   "passes": [
     {
@@ -78559,10 +78559,25 @@
       "id": "S1742",
       "title": "The slicer check section silently disappears when the round check log is over 64 KiB",
       "short_title": "The slicer check section silently disappears when the round check log is over 64 KiB",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4380d8fd-e7a4-4d4c-abcb-a5a54118f658",
+          "kind": "",
+          "text": "**2026-12-11** — The reviewer and gate brief keeps its slicer check section when the round check log is over 64 KiB; `ReadReport` still cuts at 64 KiB.",
+          "created_at": "2026-12-11T03:01:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -78582,7 +78597,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -78911,10 +78926,25 @@
       "id": "S1750",
       "title": "Judge Check-row paths from the project folder when classifying Check lines in the brief",
       "short_title": "Judge Check-row paths from the project folder when classifying Check lines in the brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "28417199-22d5-4631-ae68-2dc4eec8b87f",
+          "kind": "",
+          "text": "**2026-12-11** — Role briefs and the Check lint judge relative Check paths from the project folder (CheckDir) while keeping the containment test against the worktree, so a ../ row inside the worktree is listed under \"Check commands ork runs\" in a subfolder project and a row that leaves the worktree is still orchestrator-run.",
+          "created_at": "2026-12-11T03:15:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -78934,7 +78964,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79140,6 +79170,34 @@
         "urgency": 2,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S1756",
+      "title": "In Base overlays, say when a \"Product file only\" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead",
+      "short_title": "In Base overlays, say when a \"Product file only\" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1750",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-46d4ee15",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
       }
     }
   ],

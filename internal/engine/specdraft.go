@@ -320,7 +320,7 @@ func stripUnrunnableSpans(entry, worktree string, paths map[string]bool) string 
 	for i, part := range parts {
 		closed := i%2 == 1 && i < len(parts)-1
 		command := strings.TrimSpace(part)
-		if !closed || command == "" || checkWordRunnable(leadingCommandWord(command), worktree, paths) {
+		if !closed || command == "" || checkWordRunnable(leadingCommandWord(command), worktree, worktree, paths) {
 			if closed {
 				b.WriteByte('`')
 				b.WriteString(part)
