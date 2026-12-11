@@ -1064,7 +1064,8 @@ func (e *Engine) review(ctx context.Context) error {
 	rec := e.run.Snapshot()
 	rounds := []round{{role: RoleReviewer, n: rec.Round, state: runrec.StateReview, task: rec.Item + " reviewer",
 		sections: []BriefSection{{Title: "Review", Body: "Review the slice's diff in the worktree. Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. You may not change the tree. The implementer's report is under Earlier reports."}}}}
-	if rec.RefutedClaim != "" {
+	// S1745: a re-run reviewer works from the owner's answer, not the claim.
+	if rec.RefutedClaim != "" && !roundAnswered(rec) {
 		rounds[0].sections = append(rounds[0].sections, BriefSection{Title: "Refuted claim", Body: rec.RefutedClaim + "\n\nVerify this claim against the code. Only if it holds, write `Refuted: WHY` in your report; otherwise report findings as usual."})
 	}
 	if section := deferredSection(rec.Checks, false); section != nil {
@@ -1177,7 +1178,10 @@ func (e *Engine) review(ctx context.Context) error {
 	revFile, revText := e.roundReport(rec, RoleReviewer)
 	if rec.RefutedClaim != "" {
 		rep, err := CheckReport(RoleReviewer, false, revText)
-		if err == nil && rep.Refuted != "" {
+		// S1745: an owner answer on the round, or a fix finding in the report,
+		// keeps the slice open. The claim is then cleared below and the report
+		// is triaged as any other.
+		if err == nil && rep.Refuted != "" && !roundAnswered(rec) && triaged(triage(revText, true)).Fix == "" {
 			if err := e.d.Slicer.Retire(ctx, e.wr, e.proj.Path, rec.Item, "refuted (ork run "+rec.ID+"): "+rep.Refuted); err != nil {
 				return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateReview, Reason: "slicer retire: " + err.Error()})
 			}
@@ -1281,6 +1285,17 @@ func fixBody(t *Triaged, text string) string {
 		return t.Fix
 	}
 	return text
+}
+
+// roundAnswered reports whether an owner question of the current round has an
+// answer (S1745).
+func roundAnswered(rec runrec.Record) bool {
+	for _, q := range rec.Questions {
+		if q.Round == rec.Round && q.Answer != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // answeredQuestion restores each parallel role's answer after queued questions

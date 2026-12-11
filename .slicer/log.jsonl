@@ -16316,3 +16316,5 @@
 {"when": "2026-12-10T23:36:16Z", "item": "S1744", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-10T23:36:17Z", "item": "S1744", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→daemon,engine,cli; depends_on -→S1745; importance 3→2; urgency 3→2"}
 {"when": "2026-12-10T23:36:17Z", "item": "S1745", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→engine"}
+{"when": "2026-12-11T00:34:32Z", "item": "S1745", "action": "note", "from": "", "to": "", "note": "A refuted claim no longer retires the slice when the owner a", "by": "Jon Robbins"}
+{"when": "2026-12-11T00:34:32Z", "item": "S1745", "action": "status", "from": "open", "to": "done", "note": "A refuted claim no longer retires the slice when the owner answered a question of the round or the reviewer report carries a fix finding; the claim is cleared and the report is triaged as usual.", "by": "Jon Robbins"}

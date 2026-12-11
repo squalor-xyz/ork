@@ -1021,7 +1021,7 @@ slice.
   the round back with a one-line log. Two such rounds in a row pause for the
   owner as a round with no progress does. A refuted claim in an empty round skips
   checks and goes to the reviewer; if the reviewer agrees, ork retires the slice
-  with the reviewer reason and stops the run (S1694, adj 1126). *Proposed (S1561):* in a project with
+  with the reviewer reason and stops the run (S1694, adj 1126). An owner answer on the round, or a `[fix]` finding in the reviewer report, keeps the slice open: the claim is dropped and the report is triaged as usual (*proposed*, S1745). *Proposed (S1561):* in a project with
   `go.mod`, the round check (and its replay) is also red when a `TestX` name in
   the slice's Failing tests has no `func TestX(` in any `_test.go` file of the
   worktree. The log ends with one `Failing tests names TestX, which no _test.go
