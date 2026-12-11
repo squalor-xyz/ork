@@ -16416,3 +16416,6 @@
 {"when": "2026-12-11T03:02:51Z", "item": "S1750", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-11T03:12:18Z", "item": "S1756", "action": "add", "from": "", "to": "open", "note": "In Base overlays, say when a \"Product file only\" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead"}
 {"when": "2026-12-11T03:12:18Z", "item": "S1756", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T13:04:58Z", "item": "S1733", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T13:14:39Z", "item": "S1733", "action": "note", "from": "", "to": "", "note": "Local-vendor shape retries of an implementer, part, reviewer", "by": "Jon Robbins"}
+{"when": "2026-12-11T13:14:39Z", "item": "S1733", "action": "status", "from": "started", "to": "done", "note": "Local-vendor shape retries of an implementer, part, reviewer or gate now get a \"Report skeleton\" fill-in block whose lines pass CheckReport when filled; cloud vendors' shape retry briefs are unchanged; full suite 6850 passed, 0 failed.", "by": "Jon Robbins"}
