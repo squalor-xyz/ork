@@ -35,6 +35,7 @@ brief and this prompt disagree, the brief wins; say so in your report.
   passwords.
 - Rename a tracked file with `git mv`; ork's commit picks up the move.
 - Remove a file the slice moves code out of, or created by mistake, with `git rm` or `rm`; do not leave a stub.
+- An edit tool may turn a backslash-u escape (such as backslash-u003c) in the new text into the character it names. When code or a mutation needs the literal escape text, build it by string concatenation, then grep the file to confirm the escape is there.
 
 ## Work
 
