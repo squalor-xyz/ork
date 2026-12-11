@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/unreached.go` (`unreachedChangesSection`, `unreachedIntro`, `sliceTestNames`)\n- `internal/engine/unreached_test.go` (`unreachedHarnessFor`, `unreachedSection`, `TestUnreachedChangesSectionListsTheGuard`)\n- `docs/design.md` (the S965 Unreached changes paragraph)\n- `landed-changed/S1741.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestUnreachedChangesSectionNamesAnOlderCaller` (`internal/engine/unreached_test.go`): the package's test file also declares an older test, unchanged from the base, whose body calls `A`, the function that holds the listed range; the range's line ends with \"; older test `TestOld` calls `A`, so it may reach it.\" A range in a function no older test names keeps today's text."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Evidence (S1692 reviewer): `failures.go:239-254` was listed as unreached, but it is the refactored body of `withoutSlicerWarnings`, which the older `TestCheckFailureBodyLeavesOutSlicerWarnings` already covers. The section should say when an older unchanged test names the function that holds a listed range. This adds no extra `go test` run: it reads source only.\n1. `internal/engine/unreached.go`: for each listed entry, parse the product file in the worktree (go/parser) and find the top-level `FuncDecl` whose span holds `r.from`; methods count by their name.\n2. For that name, read each `_test.go` file of the same package dir in the worktree and list the run tests (`isRunTest`) that are not in this package's slice test names (`added[dir]`) and whose body holds a call or selector of that name (ast.Inspect over `*ast.CallExpr` with `*ast.Ident` or `*ast.SelectorExpr` Sel). Take the first such test in file then source order.\n3. When one is found, end the entry line with \"; older test `TEST` calls `FUNC`, so it may reach it.\" in place of the final period. Everything else in the line, the cap and the order stay as today. A parse error leaves the line unchanged.\n4. Change the sentence in `unreachedIntro` \"Older unchanged tests and tests in other packages are not counted\" to add \", but a line names an older test of the package that calls the function holding the range\". Update tests that compare the intro, if any.\n5. `docs/design.md`: extend a line of the S965 Unreached changes paragraph (do not insert a bare line) with \"A listed range names an older test of the package that calls its function (S1741).\"\n6. Changelog: `slicer changelog add S1741 --text 'Unreached changes names an older test that calls the function holding a listed range.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A listed unreached range inside a function that an older, unchanged test of the same package calls names that test and function on its line.\n- Other lines, and the section when no older caller exists, are unchanged apart from the intro sentence.\n- No additional `go test` runs.\n\nCommands:\n- `go test -count=1 -run 'TestUnreachedChangesSection' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

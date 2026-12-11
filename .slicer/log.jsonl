@@ -16419,3 +16419,78 @@
 {"when": "2026-12-11T13:04:58Z", "item": "S1733", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-11T13:14:39Z", "item": "S1733", "action": "note", "from": "", "to": "", "note": "Local-vendor shape retries of an implementer, part, reviewer", "by": "Jon Robbins"}
 {"when": "2026-12-11T13:14:39Z", "item": "S1733", "action": "status", "from": "started", "to": "done", "note": "Local-vendor shape retries of an implementer, part, reviewer or gate now get a \"Report skeleton\" fill-in block whose lines pass CheckReport when filled; cloud vendors' shape retry briefs are unchanged; full suite 6850 passed, 0 failed.", "by": "Jon Robbins"}
+{"when": "2026-12-11T12:15:06Z", "item": "S1746", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T12:15:06Z", "item": "S1746", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-11T12:15:07Z", "item": "S1746", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T12:15:07Z", "item": "S1746", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:15:08Z", "item": "S1746", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-11T12:15:25Z", "item": "S1740", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T12:15:25Z", "item": "S1740", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-11T12:15:26Z", "item": "S1740", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T12:15:26Z", "item": "S1740", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:15:26Z", "item": "S1740", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-11T12:15:50Z", "item": "S1743", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T12:15:50Z", "item": "S1743", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-11T12:15:51Z", "item": "S1743", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T12:15:51Z", "item": "S1743", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:16:14Z", "item": "S1615", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:16:31Z", "item": "S1740", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-11T12:17:49Z", "item": "S1258", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:18:06Z", "item": "S1741", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T12:18:07Z", "item": "S1741", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-11T12:18:07Z", "item": "S1741", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T12:18:07Z", "item": "S1741", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:18:26Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T12:18:26Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-11T12:18:27Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T12:18:27Z", "item": "S1747", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:34:26Z", "item": "S1258", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T12:45:21Z", "item": "S1258", "action": "note", "from": "", "to": "", "note": "Base overlays list a Go file new in the slice first (each gr", "by": "Jon Robbins"}
+{"when": "2026-12-11T12:45:22Z", "item": "S1258", "action": "status", "from": "started", "to": "done", "note": "Base overlays list a Go file new in the slice first (each group in name order, overlays numbered in that order), reading each base copy once, with TestBaseOverlayNewFileFirst red before the code and green after.", "by": "Jon Robbins"}
+{"when": "2026-12-11T12:34:21Z", "item": "S1156", "action": "retire", "from": "open", "to": "retired", "note": "Jon 2026-12-11: won't fix; only S1187's allowlist form approved"}
+{"when": "2026-12-11T12:34:22Z", "item": "S1174", "action": "retire", "from": "open", "to": "retired", "note": "Jon 2026-12-11: won't fix; only S1187's allowlist form approved"}
+{"when": "2026-12-11T12:34:22Z", "item": "S1376", "action": "retire", "from": "open", "to": "retired", "note": "Jon 2026-12-11: won't fix; only S1187's allowlist form approved"}
+{"when": "2026-12-11T12:34:41Z", "item": "S1757", "action": "add", "from": "", "to": "open", "note": "refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent"}
+{"when": "2026-12-11T12:34:42Z", "item": "S1757", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:25Z", "item": "S1758", "action": "add", "from": "", "to": "open", "note": "mark a slice Check row false when its stated condition (children with parent S81) is not met even though the command exited 0"}
+{"when": "2026-12-11T12:36:25Z", "item": "S1758", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:51Z", "item": "S1203", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:52Z", "item": "S1739", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:52Z", "item": "S1187", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:53Z", "item": "S1352", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:36:53Z", "item": "S1203", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/relayreport"}
+{"when": "2026-12-11T12:36:54Z", "item": "S1739", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon"}
+{"when": "2026-12-11T12:36:54Z", "item": "S1187", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/cli"}
+{"when": "2026-12-11T12:36:55Z", "item": "S1352", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/relayreport,internal/cli"}
+{"when": "2026-12-11T12:37:09Z", "item": "S1203", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:37:09Z", "item": "S1187", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:37:09Z", "item": "S1352", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:37:10Z", "item": "S1203", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T12:44:58Z", "item": "S1759", "action": "add", "from": "", "to": "open", "note": "ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11)"}
+{"when": "2026-12-11T12:44:58Z", "item": "S1760", "action": "add", "from": "", "to": "open", "note": "ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11)"}
+{"when": "2026-12-11T12:45:04Z", "item": "S1761", "action": "add", "from": "", "to": "open", "note": "ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11)"}
+{"when": "2026-12-11T12:46:26Z", "item": "S1761", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:46:26Z", "item": "S1759", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:46:27Z", "item": "S1760", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:46:27Z", "item": "S1759", "action": "set", "from": "", "to": "", "note": "depends_on -→S1761"}
+{"when": "2026-12-11T12:46:27Z", "item": "S1760", "action": "set", "from": "", "to": "", "note": "depends_on -→S1759"}
+{"when": "2026-12-11T12:46:28Z", "item": "S1761", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-11T12:46:28Z", "item": "S1760", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-11T12:46:37Z", "item": "S1761", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/cli"}
+{"when": "2026-12-11T12:46:38Z", "item": "S1759", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli"}
+{"when": "2026-12-11T12:46:38Z", "item": "S1760", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli"}
+{"when": "2026-12-11T12:46:43Z", "item": "S1761", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:46:44Z", "item": "S1759", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:46:44Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:50:08Z", "item": "S1761", "action": "edit", "from": "", "to": "", "note": "lead"}
+{"when": "2026-12-11T12:50:08Z", "item": "S1761", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T12:50:09Z", "item": "S1761", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T12:50:09Z", "item": "S1761", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:50:09Z", "item": "S1761", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
+{"when": "2026-12-11T12:50:10Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "lead"}
+{"when": "2026-12-11T12:50:10Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T12:50:10Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T12:50:10Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:50:11Z", "item": "S1760", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
+{"when": "2026-12-11T13:11:44Z", "item": "S1762", "action": "add", "from": "", "to": "open", "note": "the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both"}
+{"when": "2026-12-11T13:11:44Z", "item": "S1762", "action": "promote", "from": "", "to": "", "note": ""}
