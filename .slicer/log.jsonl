@@ -16708,3 +16708,12 @@
 {"when": "2026-12-11T22:49:52Z", "item": "S1267", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-11T22:49:52Z", "item": "S1267", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-11T22:49:52Z", "item": "S1267", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T22:50:08Z", "item": "S1200", "action": "retire", "from": "open", "to": "retired", "note": "done by S1610: ork api outline takes a directory"}
+{"when": "2026-12-11T22:50:08Z", "item": "S1236", "action": "retire", "from": "open", "to": "retired", "note": "done: Tokens columns already sort by raw data-sort"}
+{"when": "2026-12-11T22:50:08Z", "item": "S1205", "action": "note", "from": "", "to": "", "note": "2026-12-11: waits on S1781 (exact-arg allowlist), like the S", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:50:09Z", "item": "S1206", "action": "note", "from": "", "to": "", "note": "2026-12-11: waits on S1781 (exact-arg allowlist), like the S", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:50:09Z", "item": "S1230", "action": "note", "from": "", "to": "", "note": "2026-12-11: waits on S1781 (exact-arg allowlist), like the S", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:50:09Z", "item": "S1242", "action": "note", "from": "", "to": "", "note": "2026-12-11: waits on S1781 (exact-arg allowlist), like the S", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:50:10Z", "item": "S1256", "action": "note", "from": "", "to": "", "note": "2026-12-11: waits on S1781 (exact-arg allowlist), like the S", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:50:10Z", "item": "S1262", "action": "note", "from": "", "to": "", "note": "2026-12-11: waits on S1781 (exact-arg allowlist), like the S", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:50:10Z", "item": "S1263", "action": "note", "from": "", "to": "", "note": "2026-12-11: waits on S1781 (exact-arg allowlist), like the S", "by": "Jon Robbins"}
