@@ -16511,3 +16511,7 @@
 {"when": "2026-12-11T14:11:12Z", "item": "S1203", "action": "status", "from": "started", "to": "done", "note": "The dashboard script shows run times and the Landings by hour chart (axis labels, bar titles, \"before\" line) in the viewing browser's zone and names that zone in the chart, Runs and run-detail captions; the node-based tests skip here (no node), so the Intl output is not verified in this sandbox.", "by": "Jon Robbins"}
 {"when": "2026-12-11T14:01:18Z", "item": "S1766", "action": "add", "from": "", "to": "open", "note": "the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card"}
 {"when": "2026-12-11T14:01:18Z", "item": "S1766", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T14:32:56Z", "item": "S1767", "action": "add", "from": "", "to": "open", "note": "when a diff adds a CLI subcommand with text output and no render fixture, have ork's brief flag that render_test.go needs a fixture for it"}
+{"when": "2026-12-11T14:32:56Z", "item": "S1767", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T14:33:52Z", "item": "S1768", "action": "add", "from": "", "to": "open", "note": "flag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff"}
+{"when": "2026-12-11T14:33:52Z", "item": "S1768", "action": "promote", "from": "", "to": "", "note": ""}
