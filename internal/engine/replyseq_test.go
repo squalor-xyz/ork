@@ -4,7 +4,6 @@ package engine
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -44,9 +43,9 @@ func writeReplySequenceFixture(t *testing.T, root string) {
 func TestReplySequenceFindings(t *testing.T) {
 	root := t.TempDir()
 	writeReplySequenceFixture(t, root)
-	want := []string{}
-	for i, name := range []string{"seqRoute", "prefixRoute"} {
-		want = append(want, fmt.Sprintf("- `p/a_test.go:%d` (`%s`) gives `git status --porcelain` a fixed sequence of replies (Seq), so one more call to that command shifts the reply each later call gets.", 3+i*3, name))
+	want := []string{
+		"- `p/a_test.go:3` (`seqRoute`) routes `git -C W status --porcelain` with a fixed sequence of replies (Seq); it answers `git status --porcelain` that Implement names, so one more call to that command shifts the reply each later call gets.",
+		"- `p/a_test.go:6` (`prefixRoute`) routes `git -C W status` (Prefix, so it matches any call that starts with those words) with a fixed sequence of replies (Seq); it answers `git status --porcelain` that Implement names, so one more call to that command shifts the reply each later call gets.",
 	}
 	cases := []struct {
 		name, files, implement string
@@ -131,7 +130,7 @@ func TestSpecCheckBriefListsCommandReplySequences(t *testing.T) {
 	}
 	_, body, _ := strings.Cut(brief, "\n## Command reply sequences\n")
 	body, _, _ = strings.Cut(body, "\n## ")
-	if !strings.Contains(body, "- S10: `p/a_test.go:3` (`seqRoute`) gives `git status --porcelain`") {
+	if !strings.Contains(body, "- S10: `p/a_test.go:3` (`seqRoute`) routes `git -C W status --porcelain` with") {
 		t.Fatalf("missing finding: %s", body)
 	}
 }

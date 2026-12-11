@@ -57054,12 +57054,27 @@
       "id": "S1141",
       "title": "name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command",
       "short_title": "name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1124"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ef4ad09a-af5d-44f9-83ab-8b16bf4ac01a",
+          "kind": "",
+          "text": "**2026-12-11** — Command reply sequence findings now name the routed argv (such as `git -C W status`) and say when the route matches by Prefix, and still name the Implement command they answer; `go test`, `go vet` and `gofmt` are clean.",
+          "created_at": "2026-12-11T23:10:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -57079,7 +57094,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

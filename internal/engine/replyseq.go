@@ -118,7 +118,10 @@ func replySequenceFindings(root, raw string) []string {
 						return true
 					}
 					tool := replySequenceString(fields["Tool"])
-					var words []string
+					var words, argv []string
+					for _, elt := range args.Elts {
+						argv = append(argv, replySequenceArg(elt))
+					}
 					for i := 0; i < len(args.Elts); i++ {
 						if replySequenceString(args.Elts[i]) == "-C" {
 							i++
@@ -139,7 +142,11 @@ func replySequenceFindings(root, raw string) []string {
 							match = len(words) > 0 && len(words) <= len(command.words) && slices.Equal(words, command.words[:len(words)])
 						}
 						if match {
-							findings = append(findings, fmt.Sprintf("- `%s:%d` (`%s`) gives `%s %s` a fixed sequence of replies (Seq), so one more call to that command shifts the reply each later call gets.", filepath.ToSlash(path), fset.Position(lit.Pos()).Line, fn.Name.Name, tool, strings.Join(command.words, " ")))
+							prefixText := ""
+							if prefix != nil && prefix.Name == "true" {
+								prefixText = " (Prefix, so it matches any call that starts with those words)"
+							}
+							findings = append(findings, fmt.Sprintf("- `%s:%d` (`%s`) routes `%s %s`%s with a fixed sequence of replies (Seq); it answers `%s %s` that Implement names, so one more call to that command shifts the reply each later call gets.", filepath.ToSlash(path), fset.Position(lit.Pos()).Line, fn.Name.Name, tool, strings.Join(argv, " "), prefixText, tool, strings.Join(command.words, " ")))
 							break
 						}
 					}
@@ -157,6 +164,20 @@ func replySequenceString(expr ast.Expr) string {
 		return s
 	}
 	return ""
+}
+
+// replySequenceArg gives one argv element's text: a string literal's value, an
+// identifier's name, or "..." for any other expression (S1141).
+func replySequenceArg(expr ast.Expr) string {
+	switch e := expr.(type) {
+	case *ast.BasicLit:
+		if e.Kind == token.STRING {
+			return replySequenceString(e)
+		}
+	case *ast.Ident:
+		return e.Name
+	}
+	return "..."
 }
 
 func replySequenceInOrder(needle, words []string) bool {

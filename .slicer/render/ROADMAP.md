@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1783 items · — 371 · done 988 · retired 424
+1783 items · — 370 · done 989 · retired 424
 
 ## v1.5
 
@@ -84,7 +84,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 30 | [S1138](slices/S1138.md) | When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it |  | - |  |  | — |
 | 31 | [S1139](slices/S1139.md) | compare a ported Go allowlist regex with the Python source regex for a dropped literal character |  | - |  |  | — |
 | 32 | [S1140](slices/S1140.md) | Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round |  | - |  |  | — |
-| 33 | [S1141](slices/S1141.md) | name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command | S | - | internal/engine | discovered from S987 | — |
+| 33 | [S1141](slices/S1141.md) | name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command | S | - | internal/engine | discovered from S987 | done |
 | 34 | [S1143](slices/S1143.md) | support .py files in ork api outline, or say in the Helpers brief that outline reads only .go and .md |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
 | 35 | [S1144](slices/S1144.md) | do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths | S | - | internal/engine | discovered from S1041 | done |
 | 36 | [S1145](slices/S1145.md) | let the grok reviewer run the listed go test and base-overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S987 | retired |

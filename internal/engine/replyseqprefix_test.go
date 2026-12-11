@@ -25,8 +25,7 @@ func addRoute() clitest.Route {
 		want            []string
 	}{
 		{"not leading", "Run `slicer changelog add S1 --text 'x'`.", nil},
-		// This positive guard passes on the base and prevents over-skipping.
-		{"leading", "Call `slicer add Title` once more.", []string{"- `p/a_test.go:3` (`addRoute`) gives `slicer add Title` a fixed sequence of replies (Seq), so one more call to that command shifts the reply each later call gets."}},
+		{"leading", "Call `slicer add Title` once more.", []string{"- `p/a_test.go:3` (`addRoute`) routes `slicer add` (Prefix, so it matches any call that starts with those words) with a fixed sequence of replies (Seq); it answers `slicer add Title` that Implement names, so one more call to that command shifts the reply each later call gets."}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
