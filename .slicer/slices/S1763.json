@@ -7,7 +7,9 @@
   "depends_note": null,
   "findings_note": "",
   "size": "M",
-  "flags": [],
+  "flags": [
+    "needs-owner"
+  ],
   "trees_note": "internal/daemon,internal/cli",
   "trees_plural": false,
   "boundary": "**Not in this slice:** moving or closing items already filed in `../slicer`; the harness-tool routing to ork (`harnessTool`), which is unchanged; the TUI settings pane.",

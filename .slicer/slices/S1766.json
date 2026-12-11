@@ -30,7 +30,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria:\n- `dashboard-html.txt` and dashboard-live.txt are each under 65536 bytes and hold the placeholder line instead of the script; every string the subtests asserted before is still there.\n- `ork dashboard` output is unchanged: no file outside the Files list changes.\n\nCommands:\n- `go test -count=1 ./internal/cli -run 'TestRenderReportFixtures/dashboard'` exits 0.\n- `go test -count=1 ./internal/cli -run TestRenderCLIViews -renders .scratch/S1766-renders -render-fixture dashboard-html,dashboard-live` exits 0; the files it writes into .scratch/S1766-renders at the worktree root are each under 65536 bytes.\n- `git diff --exit-code main -- internal/relayreport` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+      "body": "Acceptance criteria:\n- The dashboard-html.txt and dashboard-live.txt renders are each under 65536 bytes and hold the placeholder line instead of the script; every string the subtests asserted before is still there.\n- The ork dashboard output is unchanged: no file outside the Files list changes.\n\nCommands:\n- `go test -count=1 ./internal/cli -run 'TestRenderReportFixtures/dashboard'` exits 0.\n- `go test -count=1 ./internal/cli -run TestRenderCLIViews -renders .scratch/S1766-renders -render-fixture dashboard-html,dashboard-live` exits 0; the files it writes into .scratch/S1766-renders at the worktree root are each under 65536 bytes.\n- `git diff --exit-code main -- internal/relayreport` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
