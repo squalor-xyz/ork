@@ -105,6 +105,43 @@ func TestResumedImplementerReusesTheRoundStatusForUncommittedPaths(t *testing.T)
 	}
 }
 
+func TestFilesLineCountNote(t *testing.T) {
+	if got := filesLineCountNote("- `internal/a.go:1-3`\n- `docs/b.md`"); got != "" {
+		t.Errorf("Go and Markdown paths gave a note: %q", got)
+	}
+	got := filesLineCountNote("- `src/a.py:10-20`\n- `src/a.py`\n- `docs/x.md`\n- `web/b.js`")
+	if !strings.HasPrefix(got, "Line counts only: `src/a.py`, `web/b.js` are not Go or Markdown, so Files resolution gives no symbol ranges for them.") {
+		t.Errorf("note = %q", got)
+	}
+	if n := strings.Count(got, "`src/a.py`"); n != 1 {
+		t.Errorf("src/a.py named %d times, want 1: %q", n, got)
+	}
+	if strings.Contains(got, "docs/x.md") {
+		t.Errorf("note names docs/x.md: %q", got)
+	}
+	if !strings.Contains(got, "ork api outline PATH --match NAME") || !strings.Contains(got, "rg -n NAME PATH") {
+		t.Errorf("note lacks the re-find commands: %q", got)
+	}
+
+	in := baseBrief()
+	in.SliceJSON = sectionsSliceJSON(t, "S04", [2]string{"Files", "- `src/slicer/check.py:127`"})
+	brief, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sec := filesResolutionSection(t, brief); !strings.Contains(sec, "\nLine counts only: `src/slicer/check.py`") {
+		t.Errorf("Files resolution lacks the line counts note:\n%s", sec)
+	}
+	in.SliceJSON = sectionsSliceJSON(t, "S04", [2]string{"Files", "- `internal/a.go:1-3`\n- `docs/b.md`"})
+	brief, err = BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sec := filesResolutionSection(t, brief); strings.Contains(sec, "Line counts only:") {
+		t.Errorf("Go and Markdown Files resolution holds the note:\n%s", sec)
+	}
+}
+
 func TestBriefFilesResolutionNamesUncommittedPaths(t *testing.T) {
 	in := baseBrief()
 	in.SliceJSON = sectionsSliceJSON(t, "S04", [2]string{"Files", "- `internal/a.go:1-3`\n- `docs/b.md`"})
