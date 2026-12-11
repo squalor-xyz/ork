@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1781,
+  "next_id": 1782,
   "preamble": "",
   "passes": [
     {
@@ -56359,7 +56359,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1f067aeb-df75-44db-9fdc-f0fcbde306c9",
+          "kind": "",
+          "text": "**2026-12-11** — Jon 2026-12-11: do not allow slicer refs* globs; build exact-argument allowlist entries first, then spec the S1109-S1195 widenings on top.",
+          "created_at": "2026-12-11T22:10:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -56854,7 +56869,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ec058258-8183-41f6-a059-9e624070dfff",
+          "kind": "",
+          "text": "**2026-12-11** — Owner default taken 2026-12-11: no .py support; the brief notes Files resolution and ork api outline read only .go and .md.",
+          "created_at": "2026-12-11T22:10:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -58306,6 +58336,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "5a5889f4-bd22-4d7f-9129-b5af414595f8",
+          "kind": "",
+          "text": "**2026-12-11** — Owner default taken 2026-12-11: no .py support; the brief notes Files resolution and ork api outline read only .go and .md.",
+          "created_at": "2026-12-11T22:10:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -58363,7 +58407,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "63c7e061-6c91-41d9-a5e7-b4936c80db73",
+          "kind": "",
+          "text": "**2026-12-11** — Owner default taken 2026-12-11: no .py support; the brief notes Files resolution and ork api outline read only .go and .md.",
+          "created_at": "2026-12-11T22:10:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -58397,6 +58456,20 @@
           "kind": "",
           "text": "**2026-12-04** — possible duplicate of S969, S1143, S1147, S1183",
           "created_at": "2026-12-04T22:48:52Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1b2c470e-7ca7-4cb1-93da-7ce7416e6b2c",
+          "kind": "",
+          "text": "**2026-12-11** — Owner default taken 2026-12-11: no .py support; the brief notes Files resolution and ork api outline read only .go and .md.",
+          "created_at": "2026-12-11T22:10:05Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -58565,7 +58638,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "643ea2e1-39f4-46c8-af5d-b8eb77eb3b5c",
+          "kind": "",
+          "text": "**2026-12-11** — Owner default taken 2026-12-11: no .py support; the brief notes Files resolution and ork api outline read only .go and .md.",
+          "created_at": "2026-12-11T22:10:06Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -80192,6 +80280,34 @@
       "id": "S1780",
       "title": "ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot)",
       "short_title": "ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1781",
+      "title": "Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs)",
+      "short_title": "Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs)",
       "status": "open",
       "has_slice": false,
       "depends_on": [],

@@ -16627,3 +16627,10 @@
 {"when": "2026-12-11T22:09:08Z", "item": "S1095", "action": "retire", "from": "open", "to": "retired", "note": "already done on main (S1642, S1089); verified by probe 2026-12-11"}
 {"when": "2026-12-11T22:09:08Z", "item": "S1096", "action": "retire", "from": "open", "to": "retired", "note": "already done on main (S1642, S1089); verified by probe 2026-12-11"}
 {"when": "2026-12-11T22:09:09Z", "item": "S1190", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1188"}
+{"when": "2026-12-11T22:10:03Z", "item": "S1781", "action": "add", "from": "", "to": "open", "note": "Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs)"}
+{"when": "2026-12-11T22:10:03Z", "item": "S1121", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11: do not allow slicer refs* globs; build exact", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:10:04Z", "item": "S1136", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: no .py support; the brief no", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:10:04Z", "item": "S1185", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: no .py support; the brief no", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:10:05Z", "item": "S1183", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: no .py support; the brief no", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:10:05Z", "item": "S1186", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: no .py support; the brief no", "by": "Jon Robbins"}
+{"when": "2026-12-11T22:10:06Z", "item": "S1191", "action": "note", "from": "", "to": "", "note": "Owner default taken 2026-12-11: no .py support; the brief no", "by": "Jon Robbins"}
