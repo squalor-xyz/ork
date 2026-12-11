@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1771 items · — 390 · done 973 · retired 408
+1771 items · — 389 · done 974 · retired 408
 
 ## v1.5
 
@@ -236,7 +236,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 182 | [S1347](slices/S1347.md) | add the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run |  | - |  |  | — |
 | 183 | [S1349](slices/S1349.md) | leave the adj check step out of the spec-check prompt for projects that have no .adjudicate.json |  | - |  |  | — |
 | 184 | [S1350](slices/S1350.md) | flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check |  | - |  |  | — |
-| 185 | [S1352](slices/S1352.md) | Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991) | M | - | internal/relayreport,internal/cli |  | — |
+| 185 | [S1352](slices/S1352.md) | Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991) | M | - | internal/relayreport,internal/cli |  | done |
 | 186 | [S1353](slices/S1353.md) | add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record |  | - |  | discovered from S1291 | — |
 | 187 | [S1355](slices/S1355.md) | Design an outer-orchestrator ork skill: guidance for an AI agent session that drives ork across waves (tick loop, landing and push, spec-check findings, owner asks, spec-ahead, local-run watching), building on ork ai instructions and ork ai skill (S233) | M | - |  |  | — |
 | 188 | [S1356](slices/S1356.md) | Allow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper |  | - |  |  | — |

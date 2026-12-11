@@ -131,6 +131,7 @@ func renderViews() []renderView {
 		{name: "dashboard-text", text: func(t *testing.T) string { return pageText(renderDashboardPage(t, false)) }},
 		{name: "dashboard-text-400", text: func(t *testing.T) string { return pageTextAt(renderDashboardPage(t, false, "--static"), 400) }},
 		{name: "dashboard-static", text: func(t *testing.T) string { return renderDashboardPage(t, false, "--static") }},
+		{name: "dashboard-run-detail", text: func(t *testing.T) string { return renderDashboardRunDetail() }},
 		{name: "dashboard-help", text: func(t *testing.T) string { return renderOK(t, &App{}, "dashboard", "--help") }},
 		// ork auto status (S1594): one project on with a pass, one off; a drafted
 		// slice and a pages-built line (S1619).
@@ -692,6 +693,28 @@ func renderDashboardPage(t *testing.T, live bool, flags ...string) string {
 	return string(page)
 }
 
+// renderDashboardRunDetail is the run detail panel of the dashboard page as
+// text (S1352): the Steps table and the Timeline of one landed run r5, built
+// from the dashboard rows at reportClock. It has four steps (an implementer, a
+// reviewer, an implementer of round 2 after a gap, and a gate) and a short wait
+// before the run's update.
+func renderDashboardRunDetail() string {
+	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
+	step := func(role string, round int, vendor, model string, from, to, tokens int, cost float64) runrec.RoleRecord {
+		return runrec.RoleRecord{Role: role, Round: round, Vendor: vendor, Model: model, Exit: "ok", StartedAt: ago(from), EndedAt: ago(to), Tokens: tokens, CostUSD: cost}
+	}
+	report := relayreport.BuildDashboard(relayreport.DashboardInput{
+		Projects: []relayreport.DashboardProject{{Name: "alpha"}},
+		Records: []runrec.Record{{ID: "r5", Project: "alpha", Item: "S5", State: runrec.StateCommitted, CreatedAt: ago(120), UpdatedAt: ago(20), Roles: []runrec.RoleRecord{
+			step("implementer", 1, "claude", "sonnet", 110, 70, 41200, 1.18),
+			step("reviewer", 1, "claude", "opus", 70, 60, 9800, 0.62),
+			step("implementer", 2, "claude", "sonnet", 45, 30, 18300, 0.52),
+			step("gate", 1, "grok", "grok-4", 30, 26, 0, 0),
+		}}},
+	}, reportClock)
+	return relayreport.RunDetailText(report, "r5")
+}
+
 // reportLiveSnapshot supplies every live row kind (S1033, adj 913).
 func reportLiveSnapshot() source.Snapshot {
 	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
@@ -836,6 +859,14 @@ func TestRenderReportFixtures(t *testing.T) {
 		if len(text) >= 65536 {
 			t.Errorf("dashboard-static is %d bytes, want under 65,536", len(text))
 		}
+	})
+	// The run detail panel as text (S1352): the Steps table, the fix round, the
+	// gap between two steps as a wait, and no page markup.
+	t.Run("dashboard-run-detail", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-run-detail")
+		requireRender(t, "dashboard-run-detail", text, false, "Run r5\n", "alpha, S5, committed; created 2026-12-03 10:00, updated 2026-12-03 11:40.",
+			"2 (fix round 1)", "Timeline\n", "wait 2026-12-03 11:00 to 2026-12-03 11:15, 15m\n", "wait 2026-12-03 11:34 to 2026-12-03 11:40, 6m\n")
+		requireRender(t, "dashboard-run-detail", text, true, "<", "No role steps")
 	})
 	t.Run("dashboard-help", func(t *testing.T) {
 		text := renderViewText(t, "dashboard-help")
@@ -1566,7 +1597,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
