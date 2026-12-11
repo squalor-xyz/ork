@@ -1193,7 +1193,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	// long; the adapters kill the role's process group when their context ends.
 	runCtx, kill := context.WithCancel(ctx)
 	defer kill()
-	watch, stopWatch, hung := e.watchRole(runCtx, kill, entry.Vendor)
+	watch, stopWatch, hung := e.watchRole(runCtx, kill, entry.Vendor, func() int { return e.run.Snapshot().Roles[idx].PGID })
 	defer stopWatch()
 	what := fmt.Sprintf("%s round %d", r.role, r.n)
 	if r.part != "" {
@@ -1356,6 +1356,34 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	// A runner without an error finished by itself; its result is real even
 	// when it returned in the tick the watchdog fired.
+	if watch != nil && watch.died && runErr != nil {
+		release()
+		pgid := e.run.Snapshot().Roles[idx].PGID
+		reason := fmt.Sprintf("%s round %d died: process group %d is gone", r.role, r.n, pgid)
+		previous := false
+		for _, old := range rec.Roles {
+			if r.is(old) && old.Exit == "died" {
+				previous = true
+			}
+		}
+		if err := e.run.Update(func(rr *runrec.Record) {
+			role := &rr.Roles[idx]
+			role.EndedAt, role.Exit, role.Reason = e.d.now(), "died", reason
+			role.Session, role.Tokens, role.CostUSD = res.Session, res.Tokens, res.CostUSD
+			role.SessionTokens, role.SessionCostUSD = res.SessionTokens, res.SessionCostUSD
+		}); err != nil {
+			return outcome{}, err
+		}
+		stop()
+		endWork()
+		endActivity()
+		e.stepFail(ctx, rec, stepID, "died", reason, nil)
+		if previous {
+			reason = fmt.Sprintf("%s round %d died twice: process group %d is gone", r.role, r.n, pgid)
+			return outcome{}, e.pause(runrec.Pending{Kind: runrec.PendingLost, State: r.state, Role: r.role, Round: r.n, Reason: reason})
+		}
+		return e.runRound(ctx, r, pend)
+	}
 	if hung() && runErr != nil && !IsLocalVendor(entry.Vendor) {
 		release()
 		limit, _ := e.d.hungLimit()

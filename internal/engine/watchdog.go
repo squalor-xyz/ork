@@ -52,6 +52,7 @@ type roleWatch struct {
 	sleptAtLast time.Duration // wake.Slept() when last was stored
 	over        bool          // the round ended or the watchdog fired; nothing more is recorded
 	hung        bool
+	died        bool
 	absolute    bool // local roles use elapsed time instead of silence
 }
 
@@ -103,7 +104,7 @@ func (w *roleWatch) lastOutput() time.Time {
 // and no-op functions when it is off. kill ends the round's context. Call it
 // just before Runner.Run, so that no wait for a slot counts as silence. stop
 // ends the check and waits for it; after stop, hung is final.
-func (e *Engine) watchRole(ctx context.Context, kill func(), vendor string) (w *roleWatch, stop func(), hung func() bool) {
+func (e *Engine) watchRole(ctx context.Context, kill func(), vendor string, pgids ...func() int) (w *roleWatch, stop func(), hung func() bool) {
 	limit, on := e.d.hungLimit()
 	every := maxHungCheck
 	if on {
@@ -113,7 +114,7 @@ func (e *Engine) watchRole(ctx context.Context, kill func(), vendor string) (w *
 	if local {
 		limit, on = LocalRoleAfter, true
 	}
-	if !on {
+	if !on && (e.d.ProcessAlive == nil || len(pgids) == 0) {
 		return nil, func() {}, func() bool { return false }
 	}
 	w = &roleWatch{now: e.d.now, wake: e.d.Wake, absolute: local}
@@ -125,17 +126,37 @@ func (e *Engine) watchRole(ctx context.Context, kill func(), vendor string) (w *
 		defer close(done)
 		ticker := time.NewTicker(every)
 		defer ticker.Stop()
+		missing := 0
+		lastPGID := 0
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
+				if len(pgids) > 0 && e.d.ProcessAlive != nil {
+					pgid := pgids[0]()
+					if pgid > 0 && !e.d.ProcessAlive(pgid) {
+						if pgid != lastPGID {
+							missing = 0
+						}
+						missing++
+						lastPGID = pgid
+					} else {
+						missing, lastPGID = 0, 0
+					}
+				}
 				w.mu.Lock()
 				if w.over {
 					w.mu.Unlock()
 					return
 				}
-				if w.silence() <= limit {
+				if missing >= 2 {
+					w.over, w.died = true, true
+					w.mu.Unlock()
+					kill()
+					return
+				}
+				if !on || w.silence() <= limit {
 					w.mu.Unlock()
 					continue
 				}
