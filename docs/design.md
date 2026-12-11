@@ -5220,7 +5220,9 @@ ork finding RUN N (accept | TEXT)
                             answer an owner finding; accept takes the
                             recommended option (S733, adj 752)
 ork new P TITLE [FLAGS]     file a slice from a request or note
-ork dismiss RUN             clear a stopped run from Needs you
+ork dismiss RUN [--force]   clear a stopped run from Needs you; removes its
+                            worktree and a merged branch; --force also deletes
+                            an unmerged branch after printing its head SHA
 ork retry RUN [TEXT]        retry a paused role or step; TEXT is a note for
                             the rerun (S256, proposed); resume a stopped
                             run from its worktree, --rounds N more rounds
@@ -5909,8 +5911,15 @@ Unfiled later findings and unanswered owner findings each add one to Needs you
 and status counts only while their run is not landed, dismissed or superseded.
 The wire retains dismissed runs with `dismissed: true`, hidden from lists,
 so an open run pane can still show their findings.
-`run.dismiss` takes `{run}` and returns the run record (adj #117). It refuses
-a run that is not stopped or is busy. An unknown run returns `not_found`.
+`run.dismiss` takes `{run, force}` and returns the run record (adj #117). It
+refuses a run that is not stopped or is busy, and an unknown run returns
+`not_found`. Dismissal removes the run's worktree and a merged branch
+(`internal/daemon/runs.go`, `dismissCleanup`; adj 1128). An unmerged branch
+is kept unless `force` is set (adj 1132), which deletes it and replies with
+a `message` that gives the head SHA. `dismissRun` marks the record under the
+manager lock (`internal/daemon/runs.go`, `dismissRun`). When another run uses
+the worktree, the reply `message` names that run, and both the worktree and
+the branch are kept.
 `run.retry` of a stopped run (S296, *proposed*) takes `{run, rounds?, no_wait?}`
 and resumes it, from the store when the manager holds none; refusals are
 `refused`. `run.start` answers the run record plus an optional `message`

@@ -996,7 +996,9 @@ for the same slice, ordered by `created_at`; ledger runs do not clear it
 `ork dismiss RUN` (`ui.dismiss-run`, adj #117). The snapshot keeps the run
 marked `dismissed: true`, hidden from lists, Needs you and `ork status` text.
 Its findings are excluded from counts. `ork status --json` includes the
-dismissed run. Dismissal keeps its run record and files.
+dismissed run. Dismissal keeps its run record and run files. It removes the
+worktree and a merged branch unless another run owns the worktree; an unmerged
+branch is kept unless `--force`.
 A dismissed run still hides older stopped runs of the same slice.
 Needs-you counts include open questions, held items and these engine waits
 in both the sidebar and `ork status`. `ork status` text lists each open

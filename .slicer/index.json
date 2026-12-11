@@ -78809,7 +78809,7 @@
       "id": "S1749",
       "title": "Bring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744.",
       "short_title": "Bring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -78819,6 +78819,20 @@
           "text": "**2026-12-11** — Also docs/tui.md dismiss text (S1744 gate finding 3).",
           "created_at": "2026-12-11T01:27:52Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2be182d2-3d37-4481-81ed-028a738271fd",
+          "kind": "",
+          "text": "**2026-12-11** — docs/design.md, docs/state.md and docs/tui.md describe dismiss removing the worktree and merged branch (unmerged only with --force), and the retry text says a dismissed run resumes only while its worktree exists; the review's UI pass citations all match the code; go test ./... passes, TestDocs passes, and the changelog entry is written.",
+          "created_at": "2026-12-11T02:09:57Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -78847,7 +78861,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

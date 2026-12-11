@@ -1127,10 +1127,13 @@ This sets `dismissed_at` to the dismissal time. It is omitted until then.
 The snapshot keeps the run marked `dismissed: true`, hidden from lists,
 Needs you and `ork status` text. Its findings are excluded from counts.
 `ork status --json` includes the dismissed run. Dismissal keeps the record
-and its files; finished-run retention is unchanged.
+and the run files. It removes the worktree and a merged branch, unless another
+run owns the worktree; an unmerged branch is kept unless `--force`. Finished-run
+retention is unchanged.
 A dismissed run still hides older stopped runs of the same slice.
 *Proposed (S296):* `ork retry RUN` on a dismissed run resumes it and clears
-`dismissed_at`; `ork run` never resumes a dismissed run.
+`dismissed_at` only while its worktree still exists; dismissal removes the
+worktree unless another run owns it. `ork run` never resumes a dismissed run.
 Repeating dismissal does not change the record. A run that is not stopped
 returns `run is not stopped` (`ErrNotStopped`). The version stays 1.
 An older ork refuses a `run.json` with `dismissed_at` because `Store.Open`

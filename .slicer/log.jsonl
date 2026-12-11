@@ -16352,3 +16352,6 @@
 {"when": "2026-12-11T01:29:38Z", "item": "S1742", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→engine"}
 {"when": "2026-12-11T01:29:38Z", "item": "S1748", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→tui"}
 {"when": "2026-12-11T01:29:38Z", "item": "S1749", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→docs"}
+{"when": "2026-12-11T02:00:56Z", "item": "S1749", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:09:57Z", "item": "S1749", "action": "note", "from": "", "to": "", "note": "docs/design.md, docs/state.md and docs/tui.md describe dismi", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:09:57Z", "item": "S1749", "action": "status", "from": "started", "to": "done", "note": "docs/design.md, docs/state.md and docs/tui.md describe dismiss removing the worktree and merged branch (unmerged only with --force), and the retry text says a dismissed run resumes only while its worktree exists; the review's UI pass citations all match the code; go test ./... passes, TestDocs passes, and the changelog entry is written.", "by": "Jon Robbins"}

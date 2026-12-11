@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1749 items · — 391 · done 955 · retired 403
+1749 items · — 390 · done 956 · retired 403
 
 ## v1.5
 
@@ -476,7 +476,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 422 | [S1746](slices/S1746.md) | Detect a role round that never reports a PGID, for example a process that never started. |  | 2 |  | discovered from S1691 | — |
 | 423 | [S1747](slices/S1747.md) | when a slice adds a git worktree remove to a run action, list the other code paths that admit a run into the same worktree path (filledTree), so a shared-tree case is checked |  | - |  | discovered from S1744 | — |
 | 424 | [S1748](slices/S1748.md) | The TUI stopped-run hint still says "clear with: ork dismiss RUN". | S | 1 | tui | discovered from S1744 | — |
-| 425 | [S1749](slices/S1749.md) | Bring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744. | S | 1 | docs | discovered from S1744 | — |
+| 425 | [S1749](slices/S1749.md) | Bring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744. | S | 1 | docs | discovered from S1744 | done |
 
 ---
 
