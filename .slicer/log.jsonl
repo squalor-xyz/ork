@@ -16638,3 +16638,5 @@
 {"when": "2026-12-11T22:10:07Z", "item": "S1782", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T22:15:03Z", "item": "S1783", "action": "add", "from": "", "to": "open", "note": "flag a new func inserted between an existing doc comment and the func it documents"}
 {"when": "2026-12-11T22:15:03Z", "item": "S1783", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T22:16:08Z", "item": "S1129", "action": "retire", "from": "open", "to": "retired", "note": "done: slicer-go check_command now runs gofmt (Jon 2026-12-11)"}
+{"when": "2026-12-11T22:16:08Z", "item": "S1131", "action": "retire", "from": "open", "to": "retired", "note": "done: slicer-go check_command now runs gofmt (Jon 2026-12-11)"}

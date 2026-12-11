@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1783 items · — 388 · done 981 · retired 414
+1783 items · — 387 · done 981 · retired 415
 
 ## v1.5
 
@@ -72,7 +72,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 18 | [S1125](slices/S1125.md) | Let a Grok plan-mode reviewer run the brief's go test -run and base-overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1081 | retired |
 | 19 | [S1127](slices/S1127.md) | When a Grok spec-check brief disagrees with plan mode, say in the brief that plan.md and exit_plan_mode are not part of this run so the role does not have to choose. |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1082 | retired |
 | 20 | [S1128](slices/S1128.md) | allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers |  | - |  |  | — |
-| 21 | [S1129](slices/S1129.md) | add a gofmt -l check to the ork round check next to go vet |  | - |  |  | — |
+| 21 | [S1129](slices/S1129.md) | add a gofmt -l check to the ork round check next to go vet |  | - |  | done: slicer-go check_command now runs gofmt (Jon 2026-12-11) | retired |
 | 22 | [S1130](slices/S1130.md) | allow python3 -I on a script in the reviewer temp dir with read-only reference paths as arguments |  | - |  |  | — |
 | 23 | [S1131](slices/S1131.md) | add gofmt -l to the round check next to go vet |  | - |  |  | — |
 | 24 | [S1132](slices/S1132.md) | Let the grok reviewer run the brief's go test lines, including base-overlay -run forms, without an approval prompt. |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1090 | retired |

@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1783 items · — 388 · done 981 · retired 414</p>
+<p class="summary">1783 items · — 387 · done 981 · retired 415</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -72,7 +72,7 @@
 <tr class="retired"><td>18</td><td>S1125</td><td>Let a Grok plan-mode reviewer run the brief&#x27;s go test -run and base-overlay commands without an approval prompt</td><td></td><td>-</td><td></td><td>Moot: Grok ended 2026-12-09 · discovered from S1081</td><td class="status">retired</td></tr>
 <tr class="retired"><td>19</td><td>S1127</td><td>When a Grok spec-check brief disagrees with plan mode, say in the brief that plan.md and exit_plan_mode are not part of this run so the role does not have to choose.</td><td></td><td>-</td><td></td><td>Moot: Grok ended 2026-12-09 · discovered from S1082</td><td class="status">retired</td></tr>
 <tr class="open"><td>20</td><td>S1128</td><td>allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>21</td><td>S1129</td><td>add a gofmt -l check to the ork round check next to go vet</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="retired"><td>21</td><td>S1129</td><td>add a gofmt -l check to the ork round check next to go vet</td><td></td><td>-</td><td></td><td>done: slicer-go check_command now runs gofmt (Jon 2026-12-11)</td><td class="status">retired</td></tr>
 <tr class="open"><td>22</td><td>S1130</td><td>allow python3 -I on a script in the reviewer temp dir with read-only reference paths as arguments</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>23</td><td>S1131</td><td>add gofmt -l to the round check next to go vet</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="retired"><td>24</td><td>S1132</td><td>Let the grok reviewer run the brief&#x27;s go test lines, including base-overlay -run forms, without an approval prompt.</td><td></td><td>-</td><td></td><td>Moot: Grok ended 2026-12-09 · discovered from S1090</td><td class="status">retired</td></tr>
