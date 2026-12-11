@@ -23,6 +23,16 @@ import (
 // (docs/tui.md). The owner fixed it on 2026-10-29: it is not a setting.
 const DefaultHungAfter = 30 * time.Minute
 
+// DefaultNoPGIDAfter is the deadline to report a process group (adj 1137).
+const DefaultNoPGIDAfter = 2 * time.Minute
+
+func (d Deps) noPGIDLimit() time.Duration {
+	if d.NoPGIDAfter <= 0 {
+		return DefaultNoPGIDAfter
+	}
+	return d.NoPGIDAfter
+}
+
 // LocalRoleAfter is the absolute runtime limit for a local launcher (adj 315).
 // Output does not extend it. A timeout falls back through the role's lineup.
 const LocalRoleAfter = 90 * time.Minute
@@ -53,6 +63,7 @@ type roleWatch struct {
 	over        bool          // the round ended or the watchdog fired; nothing more is recorded
 	hung        bool
 	died        bool
+	noPGID      bool
 	absolute    bool // local roles use elapsed time instead of silence
 }
 
@@ -110,16 +121,21 @@ func (e *Engine) watchRole(ctx context.Context, kill func(), vendor string, pgid
 	if on {
 		every = max(min(limit/4, maxHungCheck), time.Millisecond)
 	}
+	noPGIDLimit := e.d.noPGIDLimit()
+	if len(pgids) > 0 {
+		every = min(every, max(noPGIDLimit/4, time.Millisecond))
+	}
 	local := IsLocalVendor(vendor)
 	if local {
 		limit, on = LocalRoleAfter, true
 	}
-	if !on && (e.d.ProcessAlive == nil || len(pgids) == 0) {
+	if !on && len(pgids) == 0 {
 		return nil, func() {}, func() bool { return false }
 	}
 	w = &roleWatch{now: e.d.now, wake: e.d.Wake, absolute: local}
 	w.sleptAtLast = w.wake.Slept()
 	w.last = w.now()
+	started, sleptAtStart := w.last, w.sleptAtLast
 	ctx, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
 	go func() {
@@ -128,13 +144,20 @@ func (e *Engine) watchRole(ctx context.Context, kill func(), vendor string, pgid
 		defer ticker.Stop()
 		missing := 0
 		lastPGID := 0
+		reported := false
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
+				pgid := 0
+				if len(pgids) > 0 {
+					pgid = pgids[0]()
+					if pgid > 0 {
+						reported = true
+					}
+				}
 				if len(pgids) > 0 && e.d.ProcessAlive != nil {
-					pgid := pgids[0]()
 					if pgid > 0 && !e.d.ProcessAlive(pgid) {
 						if pgid != lastPGID {
 							missing = 0
@@ -152,6 +175,12 @@ func (e *Engine) watchRole(ctx context.Context, kill func(), vendor string, pgid
 				}
 				if missing >= 2 {
 					w.over, w.died = true, true
+					w.mu.Unlock()
+					kill()
+					return
+				}
+				if len(pgids) > 0 && !reported && w.now().Sub(started)-(w.wake.Slept()-sleptAtStart) > noPGIDLimit {
+					w.over, w.died, w.noPGID = true, true, true
 					w.mu.Unlock()
 					kill()
 					return

@@ -69,6 +69,7 @@ type Deps struct {
 	RandHex        func() string                                    // eight hex digits for run ids; nil is random
 	HeartbeatEvery time.Duration                                    // 0 means heartbeatInterval
 	HungAfter      time.Duration                                    // 0 means DefaultHungAfter; negative turns the hung-role watchdog off
+	NoPGIDAfter    time.Duration                                    // 0 means DefaultNoPGIDAfter
 	ProcessAlive   func(pgid int) bool                              // nil means process groups are always alive
 	MaxRounds      int                                              // first pause after this red round; 0 means DefaultPauseRound
 	Landings       *Landings                                        // one landing per project at a time; nil means one shared by the process

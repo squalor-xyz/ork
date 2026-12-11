@@ -1,0 +1,39 @@
+{
+  "id": "S1763",
+  "title": "File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner 2026-12-11 (slicer-go session): slicer-go is primary and the Python slicer roadmap is frozen; ork still files tool-feedback for tool slicer into ../slicer (e.g. s602 from slicer-go run ork-20261211-123237-d3e0ee6f). Route slicer feedback to the slicer-go project."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

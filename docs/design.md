@@ -2112,8 +2112,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   A refused report's question is not recorded; only the retry's is. Normal
   budgets still apply before the automatic attempt. A restart between attempts pauses
   the run (kind `shape`, marker cleared) because nothing relaunches it; `Retry`
-  resumes the role with the shape brief. A lost running process follows normal
-  recovery.
+  resumes the role with the shape brief. A local vendor's shape retry also gets a
+  "Report skeleton" section (*proposed*, S1733), a fill-in report. A lost running process follows normal recovery.
   *Proposed (S298; owner decisions 2026-11-05):* the shape error names what is
   wrong with an `[owner]` finding: a missing `Options:` line, a count of
   options other than 2 to 4, an option numbered out of turn, an option line
@@ -3136,6 +3136,12 @@ was already red.
     (`internal/engine/wiremethodfiles.go`, `wireMethodFindings`). The list is
     advisory.
 
+    (S1615, *proposed*): the spec check brief lists under
+    `## Reference paths not found` each backticked relative path in a slice's
+    sections, other than Files, that is not in Files and not in the checkout
+    (`internal/engine/barerefpaths.go`, `bareRefPathFindings`). The list is
+    advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
@@ -4090,7 +4096,8 @@ was already red.
 - **Hung role** (S182, *proposed*). Every engine run role round has a watchdog.
   A process group reported gone on two consecutive checks ends the round with
   exit `died`: ork retries the same row once, then pauses as lost if it dies
-  again in that round (S1691, adj 1127). Before a process group is reported,
+  again in that round (S1691, adj 1127). A round that reports no process group
+  within 2 minutes of its start also ends `died` (adj 1137, S1746). Before a process group is reported,
   or while it is alive, this check does not end the round. Cloud roles keep
   the time of the last vendor stream event or assistant text (`Request.OnEvent`
   and `OnLive`). When a role has sent neither for 30 minutes, the watchdog ends

@@ -26,7 +26,7 @@ neither slicer nor adj, so adj-off projects show too. Counts follow
 
 | Kind | Key | Fields | Source |
 |---|---|---|---|
-| `dash_totals` | `totals` | running, needs_you, landed_24h, active_projects, projects, global_cap, live_error, now, zone, cloud_used, cloud_cap, local_used, local_cap | sums of the rows below; global cap from the registry; now and its zone abbreviation from the builder's clock; the last four from the daemon status's slots, absent when it sends none or cannot be read (proposed, S1503; adj 1034) |
+| `dash_totals` | `totals` | running, needs_you, landed_24h, active_projects, projects, global_cap, live_error, now, zone, cloud_used, cloud_cap, local_used, local_cap | sums of the rows below; global cap from the registry; now and its zone abbreviation from the builder's clock (the page script names the browser's zone and uses this one as the fallback, S1203); the last four from the daemon status's slots, absent when it sends none or cannot be read (proposed, S1503; adj 1034) |
 | `dash_project` | `project:NAME` | project, running, cap, over_cap, needs_you, landed_24h, unavailable | running from the status runs; cap from the registry (0 is unset); needs_you is the daemon's own count |
 | `dash_run` | `run:ID` | project, item, run, state, section, updated, minutes, doing, wait | each status run that is not hidden; doing is the role, vendor and model of the last role that has not ended; wait is cut to 140 runes |
 | `dash_need` | `need:PROJECT:KIND:ID` | project, type, id, title | the status needs (decision, held slice, spec question), then one `run` need per run that waits on the owner |
@@ -264,9 +264,15 @@ panels list) so later views join the same render pass. A Go test (`TestDashboard
   and the live page on a report event, so the hash, and with it the filter
   and the sort, stays. Without JavaScript the page shows every row as before
   and refreshes by `<noscript><meta http-equiv="refresh" content="30"></noscript>`.
-- Times: the script shows a time as the wall clock of its RFC3339 string, the
-  builder's zone, through one helper, `fmtTime`, and a day as its first ten
-  characters (`fmtDay`).
+- Times: the script shows each time and day it draws or rewrites in the
+  viewing browser's zone through Intl (S1203, Jon 2026-12-11), with no
+  setting, a time through one helper, `fmtTime`, and a day through `fmtDay`.
+  That covers the Runs table, the run detail, and the Landings by hour axis
+  labels, bar titles and "before" line, which keep the builder's hour buckets.
+  The captions under the Landings by hour chart, the Runs table and the run
+  detail name the browser zone, with the builder's `zone` as the fallback. The
+  static page, the day rows, the week grid, the vendor availability times and
+  the other captions keep the builder's zone.
 
 ### Roles and models
 

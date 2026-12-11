@@ -577,3 +577,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1620 (run ork-20261209-190423-f3d7563f, 2026-12-09)
 
 - [ ] the handoff-resume render shows one Project section per project with content, an idle line, a Notes list of 10 lines plus 2 more, and the held slice's options under it.
+
+## S1203 (run ork-20261211-135537-4b1b1217, 2026-12-11)
+
+- [ ] Open the live dashboard in a browser set to US Eastern: the Runs times, a run detail and the hour chart titles read in Eastern, and the detail says "Times in EST".

@@ -385,11 +385,11 @@ func shapeFindingText(findings []string) string {
 
 // pendingSection is what a resumed round tells its role about why it runs
 // again. The owner's note, when a retry carried one, follows (S256, *proposed*).
-func pendingSection(p *runrec.Pending, othersAnswered bool) []BriefSection {
+func pendingSection(p *runrec.Pending, othersAnswered bool, r round, vendor string) []BriefSection {
 	if p == nil {
 		return nil
 	}
-	sections := pendingKindSection(p, othersAnswered)
+	sections := pendingKindSection(p, othersAnswered, r, vendor)
 	if note := strings.TrimSpace(p.Note); note != "" {
 		sections = append(sections, BriefSection{Title: "Owner note", Body: note})
 	}
@@ -442,7 +442,28 @@ func ownerAnswerTitle(p *runrec.Pending) string {
 	return "Owner answer (" + p.Key + ")"
 }
 
-func pendingKindSection(p *runrec.Pending, othersAnswered bool) []BriefSection {
+// reportSkeleton is the fill-in report of a shape retry (S1733): a fenced block
+// with one line for each line CheckReport requires of the role's report, under
+// the same conditions. The VERDICT and Tests placeholders match no line that
+// CheckReport accepts, so a line left unfilled is refused.
+func reportSkeleton(role string, finish, needsOutcome bool) string {
+	var lines []string
+	if role == RoleGate {
+		lines = append(lines, "VERDICT: <PASS or FAIL>")
+	}
+	if role == RoleImplementer && !finish && needsOutcome {
+		lines = append(lines, "Outcome: <the verified outcome, in one line>")
+	}
+	if ((role == RoleImplementer || role == RolePart) && !finish) || role == RoleGate {
+		lines = append(lines, "Tests: N passed, M failed")
+	}
+	lines = append(lines, ownerHeading, "none")
+	body := strings.Join(lines, "\n")
+	fence := fenceFor(body)
+	return fence + "\n" + body + "\n" + fence
+}
+
+func pendingKindSection(p *runrec.Pending, othersAnswered bool, r round, vendor string) []BriefSection {
 	if p.Answer != "" {
 		return []BriefSection{{Title: ownerAnswerTitle(p), Body: fmt.Sprintf("Your report asked the owner:\n\n%s\n\nThe owner answered:\n\n%s", p.Question, p.Answer)}}
 	}
@@ -461,7 +482,13 @@ func pendingKindSection(p *runrec.Pending, othersAnswered bool) []BriefSection {
 			fence := fenceFor(p.ShapeFinding)
 			body += "\n\nThe lines that failed the check, as your report wrote them:\n\n" + fence + "\n" + p.ShapeFinding + "\n" + fence
 		}
-		return []BriefSection{{Title: "Report shape", Body: body}}
+		sections := []BriefSection{{Title: "Report shape", Body: body}}
+		if IsLocalVendor(vendor) {
+			// S1733: a small local model copies a fill-in skeleton where it does
+			// not act on the shape sentence alone.
+			sections = append(sections, BriefSection{Title: "Report skeleton", Body: "Copy this block, fill each line, and write it as your whole report.\n\n" + reportSkeleton(r.role, r.finish, r.needsOutcome)})
+		}
+		return sections
 	case runrec.PendingLost:
 		return []BriefSection{lostBrief(p.Reason)}
 	}
@@ -858,7 +885,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		UIPassSkills: e.proj.UIPassSkills,
 		Finish:       r.finish,
 		Lead:         r.lead,
-		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend, othersAnswered)...), sections...),
+		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend, othersAnswered, r, entry.Vendor)...), sections...),
 	}
 	if refsDir != "" {
 		in.RefsDir, in.RefFiles = refsDir, refFiles
@@ -1361,6 +1388,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		release()
 		pgid := e.run.Snapshot().Roles[idx].PGID
 		reason := fmt.Sprintf("%s round %d died: process group %d is gone", r.role, r.n, pgid)
+		if watch.noPGID {
+			reason = fmt.Sprintf("%s round %d died: no process group within %s", r.role, r.n, formatLimit(e.d.noPGIDLimit()))
+		}
 		previous := false
 		for _, old := range rec.Roles {
 			if r.is(old) && old.Exit == "died" {
@@ -1381,6 +1411,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		e.stepFail(ctx, rec, stepID, "died", reason, nil)
 		if previous {
 			reason = fmt.Sprintf("%s round %d died twice: process group %d is gone", r.role, r.n, pgid)
+			if watch.noPGID {
+				reason = fmt.Sprintf("%s round %d died twice: no process group within %s", r.role, r.n, formatLimit(e.d.noPGIDLimit()))
+			}
 			return outcome{}, e.pause(runrec.Pending{Kind: runrec.PendingLost, State: r.state, Role: r.role, Round: r.n, Reason: reason})
 		}
 		return e.runRound(ctx, r, pend)

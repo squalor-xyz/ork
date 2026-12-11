@@ -108,6 +108,58 @@ func (r noPGIDRunner) Run(ctx context.Context, req Request) (Result, error) {
 	return r.inner.Run(ctx, req)
 }
 
+func setNoPGIDAfter(d *Deps, limit time.Duration) {
+	field := reflect.ValueOf(d).Elem().FieldByName("NoPGIDAfter")
+	if field.IsValid() {
+		field.SetInt(int64(limit))
+	}
+}
+
+func TestNoPGIDRoundDiesAndReruns(t *testing.T) {
+	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: func(ctx context.Context, req Request) (Result, error) {
+		select {
+		case <-ctx.Done():
+			return Result{}, ctx.Err()
+		case <-time.After(200 * time.Millisecond):
+			return Result{Exit: ExitError, Reason: "no PGID was not detected"}, nil
+		}
+	}}
+	h := hungHarness(t, -1, hr)
+	h.deps.Runner = noPGIDRunner{hr}
+	setNoPGIDAfter(&h.deps, 20*time.Millisecond)
+	e := h.start()
+	rec := e.Snapshot()
+	if len(rec.Roles) < 2 {
+		t.Fatalf("missing retry: roles=%+v pending=%+v", rec.Roles, rec.Pending)
+	}
+	if rec.Roles[0].Exit != "died" || rec.Roles[0].Reason != "implementer round 1 died: no process group within 20ms" {
+		t.Errorf("first role: %+v", rec.Roles[0])
+	}
+	if rec.Roles[1].Role != rec.Roles[0].Role || rec.Roles[1].Round != rec.Roles[0].Round || rec.Roles[1].Vendor != rec.Roles[0].Vendor || rec.Roles[1].Model != rec.Roles[0].Model || rec.Roles[1].Effort != rec.Roles[0].Effort {
+		t.Errorf("retry row: %+v", rec.Roles[1])
+	}
+	if rec.Roles[1].Exit != "died" {
+		t.Errorf("second role: %+v", rec.Roles[1])
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingLost || rec.Pending.Reason != "implementer round 1 died twice: no process group within 20ms" {
+		t.Errorf("pending: %+v", rec.Pending)
+	}
+}
+
+// ork:passes-on-base
+func TestNoPGIDRoundFinishingInTimeIsKept(t *testing.T) {
+	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: func(ctx context.Context, req Request) (Result, error) {
+		return defaultResult(req), nil
+	}}
+	h := hungHarness(t, -1, hr)
+	h.deps.Runner = noPGIDRunner{hr}
+	setNoPGIDAfter(&h.deps, time.Second)
+	e := h.start()
+	if e.Snapshot().Roles[0].Exit != "ok" {
+		t.Fatalf("finished role: %+v", e.Snapshot().Roles[0])
+	}
+}
+
 // ork:passes-on-base
 func TestDeadRoleOneMissingCheckDoesNotKill(t *testing.T) {
 	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: func(ctx context.Context, req Request) (Result, error) {
