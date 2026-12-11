@@ -16729,3 +16729,5 @@
 {"when": "2026-12-11T23:04:53Z", "item": "S1141", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-11T23:10:35Z", "item": "S1141", "action": "note", "from": "", "to": "", "note": "Command reply sequence findings now name the routed argv (su", "by": "Jon Robbins"}
 {"when": "2026-12-11T23:10:36Z", "item": "S1141", "action": "status", "from": "started", "to": "done", "note": "Command reply sequence findings now name the routed argv (such as `git -C W status`) and say when the route matches by Prefix, and still name the Implement command they answer; `go test`, `go vet` and `gofmt` are clean.", "by": "Jon Robbins"}
+{"when": "2026-12-11T23:06:49Z", "item": "S1784", "action": "add", "from": "", "to": "open", "note": "list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches"}
+{"when": "2026-12-11T23:06:49Z", "item": "S1784", "action": "promote", "from": "", "to": "", "note": ""}
