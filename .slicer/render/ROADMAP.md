@@ -79,7 +79,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 25 | [S1133](slices/S1133.md) | let read-only `git --version` through for spec-check roles so git availability for test fixtures can be confirmed |  | - |  |  | — |
 | 26 | [S1134](slices/S1134.md) | allow Finding lines under a slice that also has question blocks, or say where they belong |  | - |  |  | — |
 | 27 | [S1135](slices/S1135.md) | let `ork api outline` read the read-only reference checkout the brief and the slice cite |  | - |  |  | — |
-| 28 | [S1136](slices/S1136.md) | Include symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given |  | - |  |  | — |
+| 28 | [S1136](slices/S1136.md) | Include symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given | S | - | internal/engine |  | — |
 | 29 | [S1137](slices/S1137.md) | Tell a Grok plan-mode reviewer that git diff against the base omits untracked slice files, and name those paths beside the diff command. |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1082 | retired |
 | 30 | [S1138](slices/S1138.md) | When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it |  | - |  |  | — |
 | 31 | [S1139](slices/S1139.md) | compare a ported Go allowlist regex with the Python source regex for a dropped literal character |  | - |  |  | — |
