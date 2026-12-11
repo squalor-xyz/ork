@@ -79324,9 +79324,7 @@
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [
           "internal/cli"
         ],
@@ -79356,9 +79354,7 @@
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [
           "internal/cli"
         ],
