@@ -43,11 +43,11 @@ func retryDaemon(t *testing.T, state string, pending *runrec.Pending) (*Daemon, 
 	return d, store
 }
 
-// retryDaemonWith is retryDaemon with its own runner, and a change to the
-// record before the engine loads it.
-func retryDaemonWith(t *testing.T, state string, pending *runrec.Pending, runner roundRunner, change func(*runrec.Record)) (*Daemon, *runrec.Store, registry.Project) {
+// retryDaemonWith is retryDaemon with its own runner, a change to the record
+// before the engine loads it, and optional fake CLI routes.
+func retryDaemonWith(t *testing.T, state string, pending *runrec.Pending, runner roundRunner, change func(*runrec.Record), routes ...clitest.Route) (*Daemon, *runrec.Store, registry.Project) {
 	t.Helper()
-	d, store, p := runDaemon(t, runner)
+	d, store, p := runDaemonIn(t, t.TempDir(), runner, routes...)
 	lineup := map[string][]runrec.LineupEntry{}
 	for _, role := range []string{engine.RoleImplementer, engine.RoleReviewer, engine.RoleGate} {
 		lineup[role] = []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet"}}
@@ -808,6 +808,79 @@ func TestNoWaitJobFailureAppearsInStatus(t *testing.T) {
 	if got := wireRunError(t, d.engineRuns("p")[0]); got == "" {
 		t.Error("the job's failure is not on the run row")
 	}
+}
+
+// uiPassRoute answers the slicer show that the UI round reads with a Files
+// section that names a UI path, so the round runs beside the reviewer (S1739).
+var uiPassRoute = clitest.Route{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: "{\"title\":\"Title\",\"slice\":{\"sections\":[{\"heading\":\"Files\",\"body\":\"- \x60internal/tui/model.go\x60\"}]}}"}
+
+// busyQuestionDaemon is a run in its review state with a reviewer and a UI pass.
+// The reviewer runs until the test opens the gate; the UI pass pauses the run on
+// a question while the reviewer still runs, so the run is busy on its question.
+func busyQuestionDaemon(t *testing.T) (*Daemon, *runrec.Store, *roleGate) {
+	t.Helper()
+	g := &roleGate{started: make(chan struct{}, 8), release: make(chan struct{})}
+	runner := func(ctx context.Context, r engine.Request) (engine.Result, error) {
+		if r.Role == engine.RoleUI {
+			return engine.Result{Exit: engine.ExitOK, Report: "(A): nothing\n(B): nothing\n(D): nothing\n\n## Owner needed\nQuestion: Which screen?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - test pause\n"}, nil
+		}
+		return g.run(ctx, r)
+	}
+	pending := &runrec.Pending{Kind: runrec.PendingLost, State: runrec.StateReview, Role: engine.RoleReviewer, Round: 1, Reason: "lost"}
+	d, store, _ := retryDaemonWith(t, runrec.StatePaused, pending, runner, func(rec *runrec.Record) {
+		rec.Lineup[engine.RoleUI] = []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet"}}
+	}, uiPassRoute)
+	t.Cleanup(g.open)
+	return d, store, g
+}
+
+// startBusyQuestion retries the busy question run without waiting, then waits
+// until the UI pass has paused the run while the reviewer still runs.
+func startBusyQuestion(t *testing.T, d *Daemon, store *runrec.Store, g *roleGate) {
+	t.Helper()
+	if _, err := callWithin(t, d, MethodRunRetry, `{"run":"r1","no_wait":true}`, 2*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	g.wait(t)
+	waitState(t, store, "r1", runrec.StatePaused)
+	if !busyNow(d, "r1") {
+		t.Fatal("the run is not busy while the reviewer runs")
+	}
+}
+
+// TestAnswerWhileAnotherRoleRunsNamesIt: an answer to a question that the UI
+// pass raised is refused while the reviewer runs, and the refusal names the
+// question's role and round, the running role, and when the answer is taken.
+func TestAnswerWhileAnotherRoleRunsNamesIt(t *testing.T) {
+	d, store, g := busyQuestionDaemon(t)
+	startBusyQuestion(t, d, store, g)
+	_, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: "r1", Text: "1"})
+	want := "run r1 waits for an answer to ui round 1, but reviewer still runs; ork answer takes the answer once it ends"
+	if err == nil || err.Error() != want {
+		t.Fatalf("error %v, want %q", err, want)
+	}
+	g.open()
+	waitIdle(t, d, "r1")
+}
+
+// TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered: status and show of the
+// busy question run say the answer is taken once the running role ends.
+func TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered(t *testing.T) {
+	d, store, g := busyQuestionDaemon(t)
+	startBusyQuestion(t, d, store, g)
+	const next = "ork answer r1 TEXT once reviewer ends"
+	if b := request(t, d, "status", `{"project":"p"}`); !strings.Contains(string(b), `; next: `+next+`"`) {
+		t.Fatalf("status lacks the answer-once-ends next command %q: %s", next, b)
+	}
+	var reply ShowReply
+	if err := json.Unmarshal(request(t, d, MethodRunShow, `{"run":"r1"}`), &reply); err != nil {
+		t.Fatal(err)
+	}
+	if reply.Next != next {
+		t.Errorf("run.show next %q, want %q", reply.Next, next)
+	}
+	g.open()
+	waitIdle(t, d, "r1")
 }
 
 func TestOwnerActionOnARelayRunIDNamesTheOrkRun(t *testing.T) {

@@ -2731,9 +2731,21 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 	}
 	if (r.busy || r.filing) && method != MethodRunStop {
 		busy, last := r.busy, r.lastPermission
+		// S1739: a question that a role raised while another role still runs is
+		// answered once that role ends. The answer is not stored here.
+		questionWait := ""
+		if method == MethodRunAnswer && busy {
+			rec := r.engine.Snapshot()
+			if roles := d.questionWaitRolesLocked(p.Run, rec); roles != "" {
+				questionWait = fmt.Sprintf("run %s waits for an answer to %s round %d, but %s still runs; ork answer takes the answer once it ends", p.Run, rec.Pending.Role, rec.Pending.Round, roles)
+			}
+		}
 		d.runs.mu.Unlock()
 		if method == MethodRunRetry {
 			return RunReply{}, fmt.Errorf("run %s is busy; use ork stop %s to stop it", p.Run, p.Run)
+		}
+		if questionWait != "" {
+			return RunReply{}, errors.New(questionWait)
 		}
 		// S1362: an answer that finds no waiting call says so and names the
 		// run's last permission call, how it ended and how long ago.
@@ -3405,7 +3417,11 @@ func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 		}
 		switch rec.State {
 		case runrec.StatePaused:
-			wait += "; next: " + pausedNext(rec)
+			next := pausedNext(rec)
+			if roles := d.questionWaitRolesLocked(rec.ID, rec); roles != "" {
+				next = answerOnceEnds(rec.ID, roles) // S1739
+			}
+			wait += "; next: " + next
 		case runrec.StateAwaitingApproval:
 			wait = "owner approval"
 		case runrec.StateStopped:
@@ -3552,6 +3568,30 @@ func pausedNext(rec runrec.Record) string {
 		next = fmt.Sprintf("ork retry %s --accept-shape, ork retry %s --again or ork stop %s", rec.ID, rec.ID, rec.ID)
 	}
 	return next
+}
+
+// questionWaitRolesLocked names the roles that a run paused on a question waits
+// for: the roles still running while the run is busy (S1739). It returns "" when
+// the run is not busy, its record is not paused on a question, or no role runs.
+// The caller holds d.runs.mu.
+func (d *Daemon) questionWaitRolesLocked(id string, rec runrec.Record) string {
+	m := d.runs.runs[id]
+	if m == nil || m.engine == nil || !m.busy || rec.State != runrec.StatePaused || rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion {
+		return ""
+	}
+	live := m.engine.LiveByRole()
+	roles := make([]string, 0, len(live))
+	for role := range live {
+		roles = append(roles, role)
+	}
+	slices.Sort(roles)
+	return strings.Join(roles, ", ")
+}
+
+// answerOnceEnds is the next command of a run paused on a question while roles
+// still run: the answer is taken once they end (S1739).
+func answerOnceEnds(id, roles string) string {
+	return "ork answer " + id + " TEXT once " + roles + " ends"
 }
 
 // roleDenials returns the text of each denial a role had (DeniedCommand.Text).
@@ -3765,6 +3805,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	// tool input, as ork status does (S370).
 	d.runs.mu.Lock()
 	permission := d.firstPermissionLocked(rec.ID)
+	questionRoles := d.questionWaitRolesLocked(rec.ID, rec)
 	d.runs.mu.Unlock()
 	if permission != nil {
 		ask := *permission.question
@@ -3773,6 +3814,9 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	}
 	if rec.State == runrec.StatePaused && permission == nil {
 		reply.Next = pausedNext(rec) // as ork status, also for a record with no pending
+		if questionRoles != "" {
+			reply.Next = answerOnceEnds(rec.ID, questionRoles) // S1739, as ork status
+		}
 	}
 	if rec.State == runrec.StateStopped {
 		stored, _ := d.runs.deps.Store.List()

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1775,
+  "next_id": 1777,
   "preamble": "",
   "passes": [
     {
@@ -78427,10 +78427,25 @@
       "id": "S1737",
       "title": "Fix text file busy race in the replaceFake test helper",
       "short_title": "Fix text file busy race in the replaceFake test helper",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3fdc4b06-5a9e-4f91-ac3e-5d9eea47350b",
+          "kind": "",
+          "text": "**2026-12-11** — replaceFake writes each fake to a temp file under syscall.ForkLock (read) and renames it over the link; the landing tests, the 20x race stress run and the full suite pass, and the changelog entry is written.",
+          "created_at": "2026-12-11T21:25:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -78450,7 +78465,7 @@
         "importance": 1,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -78569,7 +78584,7 @@
       "id": "S1739",
       "title": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it",
       "short_title": "ork answer refuses a UI-pass question as busy while ork status shows the run paused on it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -78579,6 +78594,20 @@
           "text": "**2026-12-10** — 2026-12-10 16:19-16:21, run ork-20261210-201806-007ffd7a (S1731): ork show says 'question pause, ui round 3 needs the owner' with key ui.show-deny-reason-label; ork answer RUN 2 twice returned 'run ... is busy: its role runs and no permission question waits'; ork wait exited 3 each time.",
           "created_at": "2026-12-10T21:19:57Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ef0f0987-ec8b-4b0a-952d-339f3978d4d9",
+          "kind": "",
+          "text": "**2026-12-11** — a busy run paused on a UI-pass question now refuses `ork answer` naming the question's role, round and the still-running role, and `ork status` and `ork show` say \"ork answer RUN TEXT once ROLE ends\"; go vet, gofmt and the full test suite pass.",
+          "created_at": "2026-12-11T21:31:00Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -78607,7 +78636,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79974,6 +80003,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-cd7594d6",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1775",
+      "title": "ork should run a Check line of the form test -z \"$(gofmt -l DIRS)\" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve",
+      "short_title": "ork should run a Check line of the form test -z \"$(gofmt -l DIRS)\" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1776",
+      "title": "in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them",
+      "short_title": "in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-aebc21f7",
         "pass": "v1.5",
         "group": "",
         "reason": "",
