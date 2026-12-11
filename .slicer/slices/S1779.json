@@ -1,0 +1,39 @@
+{
+  "id": "S1779",
+  "title": "in Unreached changes, note when a test in an importing package reaches the listed lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261211-214726-4311d1ee, project ork, item S1763:\n\nin Unreached changes, note when a test in an importing package reaches the listed lines\n\nEvidence: handlers.go:771-782 listed as unreached, yet TestProjectsSetFeedbackFor in ./internal/cli goes red with handlers.go reverted (overlay-3)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

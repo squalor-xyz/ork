@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -126,8 +127,8 @@ func renderViews() []renderView {
 		{name: "report-html", text: renderReportHTML},
 		{name: "report-live", text: renderReportLive},
 		{name: "report-text-400", text: func(t *testing.T) string { return pageTextAt(renderReportHTML(t), 400) }},
-		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPage(t, false) }},
-		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPage(t, true) }},
+		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPageNamed(t, false) }},
+		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPageNamed(t, true) }},
 		{name: "dashboard-text", text: func(t *testing.T) string { return pageText(renderDashboardPage(t, false)) }},
 		{name: "dashboard-text-400", text: func(t *testing.T) string { return pageTextAt(renderDashboardPage(t, false, "--static"), 400) }},
 		{name: "dashboard-static", text: func(t *testing.T) string { return renderDashboardPage(t, false, "--static") }},
@@ -618,6 +619,42 @@ func renderReportLive(t *testing.T) string {
 	return string(page)
 }
 
+// dashboardScriptNote is the line that stands for the inlined dashboard.js in
+// the dashboard-html and dashboard-live fixtures (S1766).
+const dashboardScriptNote = "is inlined here; read internal/relayreport/dashboard.js"
+
+// requireDashboardScriptNamed fails when a dashboard fixture text still holds the
+// script or is not under the 64 KiB render cap (S1766).
+func requireDashboardScriptNamed(t *testing.T, name, text string) {
+	t.Helper()
+	if !strings.Contains(text, dashboardScriptNote) {
+		t.Errorf("%s does not hold the %q line", name, dashboardScriptNote)
+	}
+	if len(text) >= 64<<10 {
+		t.Errorf("%s is %d bytes, want under 65,536", name, len(text))
+	}
+}
+
+// renderDashboardPageNamed renders the dashboard page like renderDashboardPage,
+// with the text of internal/relayreport/dashboard.js replaced by one line that
+// names the file, so the fixture fits the 64 KiB render cap (S1766).
+func renderDashboardPageNamed(t *testing.T, live bool) string {
+	t.Helper()
+	page := renderDashboardPage(t, live)
+	// Render subprocesses run outside the package directory, so the path comes
+	// from this file, not the working directory.
+	_, file, _, _ := runtime.Caller(0)
+	script, err := os.ReadFile(filepath.Join(filepath.Dir(file), "..", "relayreport", "dashboard.js"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(page, string(script)) {
+		t.Fatal("the dashboard page does not hold the text of internal/relayreport/dashboard.js")
+	}
+	line := fmt.Sprintf("// dashboard.js (%d bytes) %s", len(script), dashboardScriptNote)
+	return strings.Replace(page, string(script), line, 1)
+}
+
 // renderDashboardPage renders the all-projects dashboard page (S1100) through
 // ork dashboard (S1101) for a fixed daemon status at reportClock: alpha over
 // its cap of 2, with a stale run, a paused run whose wait is over 140 runes and
@@ -801,6 +838,7 @@ func TestRenderReportFixtures(t *testing.T) {
 			`<td class="num opt" data-sort="3">3</td><td class="num" data-sort="0">0</td><td class="num opt" data-sort="1">1</td><td class="num opt" data-sort="1100">1,100</td><td class="num opt" data-sort="0.40">$0.40</td></tr>`,
 			`<td class="opt"><button type="button" class="run" data-run="r1">r1</button></td></tr>`)
 		requireRender(t, "dashboard-html", text, true, "EventSource")
+		requireDashboardScriptNamed(t, "dashboard-html", text)
 	})
 	t.Run("dashboard-live", func(t *testing.T) {
 		text := renderViewText(t, "dashboard-live")
@@ -813,6 +851,7 @@ func TestRenderReportFixtures(t *testing.T) {
 			`<section class="wide" id="trends"><h2>Trends</h2>`, `id="trend-landed"`, `id="trend-steps"`, `id="trend-failed"`, `id="trend-tokens"`, `id="trend-cost"`,
 			`<section class="wide" id="runs"><h2>Runs</h2>`, `id="run-detail"`, `data-run="r5"`, `data-run="b1"`)
 		requireRender(t, "dashboard-live", text, true, `http-equiv="refresh"`, "30000")
+		requireDashboardScriptNamed(t, "dashboard-live", text)
 	})
 	// The static page as text for the UI pass (S1284, adj 977): no markup or
 	// script, and under the 64 KiB card limit.

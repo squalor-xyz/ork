@@ -1,0 +1,39 @@
+{
+  "id": "S1778",
+  "title": "compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-214726-4311d1ee, project ork, item S1763:\n\ncompare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing\n\nEvidence: internal/cli/daemoncmds.go:619 defines feedback-for, but the hand-written list at daemoncmds.go:834 leaves it out, and no test caught it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

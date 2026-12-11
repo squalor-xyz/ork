@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/abspathcmds.go` (`absPathCommandFindings`)\n- `internal/engine/abspathcmds_test.go` (`TestAbsPathCommandFindings`)\n- `landed-changed/S1144.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "A span such as `matchingEntries(allow, \"git -C /w status\")` or `PinGitC(list, \"/work/tree\")` is a Go call with a test fixture path, not a command, so checkCommandRunnable never sees it. Today `absPathCommandFindings` reports it as an absolute path outside the worktree.\n\n1. `internal/engine/abspathcmds.go`, `absPathCommandFindings`: after `words := strings.Fields(span)` and the `len(words) < 2` check, skip the span (no finding) when its first word contains `(`. Extend the function comment with one sentence: \"A span whose first word holds `(` is a Go call, not a command, so its words are not checked (S1144).\"\n2. `internal/engine/abspathcmds_test.go`, `TestAbsPathCommandFindings`: add two cases with no `want`: name \"go call\" with Failing tests body \"- `matchingEntries(allow, \\\"git -C /w status\\\")` admits it.\" (use `sectionsSliceJSON`), and name \"go call implement\" with Implement body \"1. Call `PinGitC(list, \\\"/work/tree\\\")`.\" (use `implementSliceJSON`). Keep every existing case unchanged; the \"implement\" case (first word `-`) and \"before comment\" case must still report.\n3. Changelog: `slicer changelog add S1144 --text 'The spec-check brief no longer lists a Go call such as PinGitC(list, \"/work/tree\") under Absolute paths in commands.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A Failing tests or Implement span whose first word holds \"(\" and that names /w or /work/tree gives no Absolute paths in commands finding.\n- A command span with an outside absolute path, such as go test -renders /r/x ./..., still gives its finding.\n\nCommands:\n- `go test -count=1 -run TestAbsPathCommandFindings ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
