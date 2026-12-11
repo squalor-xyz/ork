@@ -1,0 +1,44 @@
+{
+  "id": "S1761",
+  "title": "ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11)",
+  "lead": [
+    "Jon asked on 2026-12-11: build the orchestrator's wave-tick loop into ork. This slice is the report; S1759 is the guide that reads it, S1760 the hook that prints it.",
+    "**Owner question (open):** where the spec-ahead threshold lives. Options: (a) a `--buffer N` flag, default 8, the same flag and default as `ork wave spec-ahead`; (b) a per-project setting through `ork projects set`; (c) a global setting through `ork settings`. Recommendation: (a), it reuses the existing flag and adds no state. The steps below assume (a) until Jon decides."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "internal/cli",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** acting on any fact (no land, push, launch, rebuild or adj write); the tick guide (S1759); the hook (S1760).",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The orchestrator today runs many commands each tick and remembers the steps. One report with numbers and next actions as data makes the tick deterministic."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/wave.go` (`wave` dispatch, `waveSuggest`, `waveSpecAhead`: reuse the placed-slice count and the `--buffer` default)\n- `internal/cli/wavetick.go` (new): `waveTick`\n- `internal/cli/wavetick_test.go` (new)\n- `internal/cli/daemonstatus.go` (`behindMain`, read only, reused)\n- `internal/daemon/wire.go` (`StatusResult`, `SlotUse`, `ProjectStatus`, `OpenRecord`, read only)\n- `internal/cli/cli.go` (usage text)\n- `docs/guide.md` (the wave commands section)\n- `landed-changed/S1761.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestWaveTickReportsFacts` (`internal/cli/wavetick_test.go`)\n- `TestWaveTickChangesNothing` (`internal/cli/wavetick_test.go`)"
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/cli/wavetick.go`: `ork wave tick P [--buffer N] [--json]`, Go standard library only. It reads only: daemon status (`MethodStatus`), the project's placed slices the way `waveSuggest` counts them, and `gh run list --branch main --limit 1 --json status,conclusion,headSha,url` when `gh` is on PATH. It reports:\n   - `landable`: runs of P in `awaiting_approval` whose gate passed, with run id and item;\n   - `slots`: running runs of P, the project cap, and free = cap - running (never below 0), plus the cloud and local `SlotUse`;\n   - `ready`: the placed-slice count, the threshold, and `below` when ready < threshold;\n   - `daemon_behind_main`: from `behindMain`, plus whether roles are running;\n   - `ci`: status, conclusion, sha and url of the latest main run, or `unavailable` with a reason when `gh` is missing or fails (the tick still exits 0);\n   - `tool_feedback`: open adj records of P whose key starts with `tool-feedback.`;\n   - `owner_questions`: the other open adj records and open spec-check questions of P;\n   - `next`: an ordered list of `{action, reason, command}` where action is one of `land`, `answer`, `refill`, `spec-ahead`, `rebuild-daemon`, `check-ci`, `file-feedback`; each holds the exact ork, slicer or gh command to run, and the list is empty when nothing is due. `rebuild-daemon` appears only when behind main and no roles run.\n2. Text output: one short line per fact, then `next:` with one line per action. `--json` prints the same fields.\n3. Exit 0 on a report, 1 when P is not registered, the daemon's usual code when it is down.\n4. `internal/cli/wave.go`: dispatch `tick`; `internal/cli/cli.go`: add the usage line.\n5. `docs/guide.md`, wave commands: a new paragraph (blank line before and after): \"*Proposed (S1761):* `ork wave tick P [--buffer N] [--json]` prints one tick report: runs ready to land, free slots against the cap, ready slices against the spec-ahead threshold (default 8), whether the daemon is behind main, the latest main CI run when `gh` is available, open tool-feedback asks and owner questions, then the next actions as data. It changes nothing.\"\n6. Changelog: `slicer changelog add S1761 --text 'ork wave tick prints one read-only tick report with the next actions as data.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "\nAcceptance criteria:\n- On a fixture daemon with one landable run, two running runs under cap 3, ready 5 and a behind-main daemon with no roles running, the report lists the run, free 1, below threshold, and next holds land, refill, spec-ahead and rebuild-daemon in that order.\n- With gh missing, ci reads unavailable and the command exits 0.\n- The command makes no state-changing daemon call and runs no write command (the test fails on any method other than status and projects.list).\n- go.mod gains no module.\n\nCommands:\n- `go test -count=1 -run 'TestWaveTick' ./internal/cli` exits 0.\n- `git diff --exit-code main -- go.mod go.sum` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

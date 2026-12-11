@@ -79284,14 +79284,18 @@
       "title": "ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11)",
       "short_title": "ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11)",
       "status": "open",
-      "has_slice": false,
-      "depends_on": [],
+      "has_slice": true,
+      "depends_on": [
+        "S1761"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79312,14 +79316,20 @@
       "title": "ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11)",
       "short_title": "ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11)",
       "status": "open",
-      "has_slice": false,
-      "depends_on": [],
+      "has_slice": true,
+      "depends_on": [
+        "S1759"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [],
-        "trees": [],
+        "size": "S",
+        "flags": [
+          "needs-owner"
+        ],
+        "trees": [
+          "internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79340,14 +79350,18 @@
       "title": "ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11)",
       "short_title": "ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [],
-        "trees": [],
+        "size": "M",
+        "flags": [
+          "needs-owner"
+        ],
+        "trees": [
+          "internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",

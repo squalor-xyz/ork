@@ -1,0 +1,44 @@
+{
+  "id": "S1760",
+  "title": "ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11)",
+  "lead": [
+    "Jon asked on 2026-12-11: every session, and every resume after compaction, starts from current queue state.",
+    "**Owner question (open):** how the hook names the project. Options: (a) `ork ai hook --install P` writes the command `ork wave tick P`; (b) `ork wave tick` with no P resolves the registered project from the current directory (changes S1761); (c) the hook runs `ork wave tick` for every registered project. Recommendation: (a), explicit and needs no change to S1761. The steps assume (a) until Jon decides."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "internal/cli",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** hooks for other agents than Claude Code; any change to the tick report (S1761) or guide (S1759).",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A session that starts without the tick report must rediscover the queue. A hook makes the report its first context."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/ai.go` (`ai`, `aiUsage`, `codeFileExists`, `writeSkill` for the keep and force pattern)\n- `internal/cli/ai_test.go`\n- `internal/cli/cli.go` (usage text)\n- `docs/guide.md` (the ork ai section)\n- `landed-changed/S1760.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAIHookInstallMerges` (`internal/cli/ai_test.go`)\n- `TestAIHookRefusesOtherOrkHook` (`internal/cli/ai_test.go`)"
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/cli/ai.go`: `ork ai hook --install P [--force] [--json]`, Go standard library only (`encoding/json`), no daemon call. It reads `.claude/settings.json` under the current directory (absent means `{}`), decodes it as a generic map so every other key and hook is kept, and ensures `hooks.SessionStart` holds one entry `{\"hooks\":[{\"type\":\"command\",\"command\":\"ork wave tick P\"}]}`.\n2. An ork hook is a SessionStart command that starts with `ork `. If one already equals the wanted command, write nothing and report unchanged. If a different ork hook is there, exit 1 naming it (`--json` code `file_exists`) unless `--force`, which replaces that one entry. A settings file that is not valid JSON is never rewritten: exit 1.\n3. Write with two-space indent and a trailing newline; create `.claude/` if missing. `--json` prints `{\"written\": [PATH]}` or `{\"unchanged\": [PATH]}`, as `ai skill` does. Add the subcommand to `aiUsage` and `internal/cli/cli.go`.\n4. `docs/guide.md`, ork ai section: a new paragraph: \"*Proposed (S1760):* `ork ai hook --install P [--force]` adds a Claude Code SessionStart hook to `.claude/settings.json` that runs `ork wave tick P`, so each session and each resume starts from the tick report. It keeps every other setting, leaves a matching hook alone, and refuses to replace a different ork hook without `--force`. It needs no daemon.\"\n5. Changelog: `slicer changelog add S1760 --text 'ork ai hook --install adds a SessionStart hook that prints ork wave tick.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "\nAcceptance criteria:\n- In a dir whose settings hold permissions, plugins and a non-ork SessionStart hook, install keeps all of them byte-equal in value and adds the ork hook; a second run reports unchanged.\n- A different ork hook makes install exit 1 with nothing written; --force replaces only that entry.\n- Invalid JSON is left untouched with exit 1; no daemon is contacted.\n\nCommands:\n- `go test -count=1 -run 'TestAIHook' ./internal/cli` exits 0.\n- `git diff --exit-code main -- go.mod go.sum` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

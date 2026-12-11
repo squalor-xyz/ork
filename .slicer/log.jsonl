@@ -16466,3 +16466,16 @@
 {"when": "2026-12-11T12:44:58Z", "item": "S1759", "action": "add", "from": "", "to": "open", "note": "ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11)"}
 {"when": "2026-12-11T12:44:58Z", "item": "S1760", "action": "add", "from": "", "to": "open", "note": "ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11)"}
 {"when": "2026-12-11T12:45:04Z", "item": "S1761", "action": "add", "from": "", "to": "open", "note": "ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11)"}
+{"when": "2026-12-11T12:46:26Z", "item": "S1761", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:46:26Z", "item": "S1759", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:46:27Z", "item": "S1760", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T12:46:27Z", "item": "S1759", "action": "set", "from": "", "to": "", "note": "depends_on -→S1761"}
+{"when": "2026-12-11T12:46:27Z", "item": "S1760", "action": "set", "from": "", "to": "", "note": "depends_on -→S1759"}
+{"when": "2026-12-11T12:46:28Z", "item": "S1761", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-11T12:46:28Z", "item": "S1760", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-11T12:46:37Z", "item": "S1761", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/cli"}
+{"when": "2026-12-11T12:46:38Z", "item": "S1759", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli"}
+{"when": "2026-12-11T12:46:38Z", "item": "S1760", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli"}
+{"when": "2026-12-11T12:46:43Z", "item": "S1761", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:46:44Z", "item": "S1759", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T12:46:44Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "Check"}
