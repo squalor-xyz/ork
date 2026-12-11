@@ -79354,12 +79354,27 @@
       "id": "S1759",
       "title": "ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11)",
       "short_title": "ork ai tick: the orchestrator tick guide (land, push, answer routine, batch owner questions, refill to cap, spec ahead below threshold, rebuild daemon, check CI), shipped as an ork-tick skill by ork ai skill --install alongside the ork skill (Jon 2026-12-11)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1761"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c67e6b7a-35ef-402b-b1d5-0934df8cd635",
+          "kind": "",
+          "text": "**2026-12-11** — ork ai tick prints the orchestrator tick guide, and ork ai skill --install writes it as the ork-tick skill beside ork under .claude, .agents and .grok; the ai skill usage entry is rewrapped; full suite, vet and gofmt pass.",
+          "created_at": "2026-12-11T19:52:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -79379,7 +79394,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

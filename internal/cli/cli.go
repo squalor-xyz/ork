@@ -440,14 +440,17 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               none of them
   ork ai instructions         print the guide for an agent that drives ork
                               (proposed, S233); needs no daemon
+  ork ai tick                 print the orchestrator tick guide
+                              (proposed, S1759); needs no daemon
   ork ai feedback             print the shared tool feedback entry (proposed,
                               S722); needs no daemon
   ork ai skill [--output PATH | --install] [--force]
                               print the ork SKILL.md built from that guide;
                               --output writes one file; --install writes
-                              .claude, .agents and .grok skills/ork/SKILL.md
-                              under the current directory; a file with other
-                              text is kept unless --force; needs no daemon
+                              ork and ork-tick skills under .claude, .agents
+                              and .grok under the current directory; a file
+                              with other text is kept unless --force; needs
+                              no daemon
   ork api outline PATH [--match TEXT]... [--json]
                               print a Go, JavaScript, Python or Markdown
                               outline; repeat --match to keep items that
