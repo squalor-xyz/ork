@@ -58938,7 +58938,7 @@
       "id": "S1203",
       "title": "ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04",
       "short_title": "ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1208"
@@ -58950,6 +58950,34 @@
           "text": "**2026-12-04** — Open owner question (spec drafting, 2026-12-04): which zone does the dashboard show? Options: (1) browser: the page script formats every time and buckets days in the viewing browser zone (Intl); no setting; (2) setting: an ork registry setting such as time_zone America/New_York that the builder uses; (3) host TZ: the builder uses the zone of the daemon/CLI process (TZ env). Recommendation: browser. Until decided, S1207-S1211 write and show every time and day in the builder zone (now.Location()), as S1100 does, so only one place changes. Depends on S1208 (same template and script).",
           "created_at": "2026-12-04T23:43:47Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "30136dce-df11-4b0f-8818-345cfe0cceeb",
+          "kind": "",
+          "text": "**2026-12-11** — Human checks at approval (S1203):\n- later: Open the live dashboard in a browser set to US Eastern: the Runs times, a run detail and the hour chart titles read in Eastern, and the detail says \"Times in EST\".",
+          "created_at": "2026-12-11T14:11:10Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "03a7b34c-2ed3-4637-a840-8f9ebab02c04",
+          "kind": "",
+          "text": "**2026-12-11** — The dashboard script shows run times and the Landings by hour chart (axis labels, bar titles, \"before\" line) in the viewing browser's zone and names that zone in the chart, Runs and run-detail captions; the node-based tests skip here (no node), so the Intl output is not verified in this sandbox.",
+          "created_at": "2026-12-11T14:11:11Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -58978,7 +59006,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

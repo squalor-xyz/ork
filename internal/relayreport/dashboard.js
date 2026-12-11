@@ -16,10 +16,32 @@
   var state = {};
   var panels = [];
 
-  // fmtTime is the wall clock of an RFC3339 time, HH:MM, in the zone the
-  // builder wrote it in; fmtDay is its day. S1203 changes the zone here.
-  function fmtTime(iso) { return iso ? String(iso).slice(11, 16) : ""; }
-  function fmtDay(iso) { return iso ? String(iso).slice(0, 10) : ""; }
+  // time helpers begin
+  // The time helpers use only standard built-ins and no DOM, so a test can run
+  // this block alone (S1203). Each shows a time in the viewing browser's zone:
+  // fmtTime is HH:MM (24-hour) of an RFC3339 time, fmtDay its day as
+  // YYYY-MM-DD, fmtWhen both as "YYYY-MM-DD HH:MM", or "-" when the time is
+  // empty or does not parse.
+  var timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  var dayFormat = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" });
+  function zoned(format, iso) {
+    var ms = iso ? Date.parse(iso) : NaN;
+    var out = {};
+    if (!isNaN(ms)) {
+      format.formatToParts(new Date(ms)).forEach(function (p) { out[p.type] = p.value; });
+    }
+    return out;
+  }
+  function fmtTime(iso) {
+    var p = zoned(timeFormat, iso);
+    return p.hour === undefined ? "" : p.hour + ":" + p.minute;
+  }
+  function fmtDay(iso) {
+    var p = zoned(dayFormat, iso);
+    return p.year === undefined ? "" : p.year + "-" + p.month + "-" + p.day;
+  }
+  function fmtWhen(iso) { return fmtDay(iso) ? fmtDay(iso) + " " + fmtTime(iso) : "-"; }
+  // time helpers end
 
   function count(n, one, many) { return n === 1 ? "1 " + one : n + " " + many; }
 
@@ -98,6 +120,34 @@
   // sets chartEmpty when the project has no landing in the 24 hours.
   var chartDrawn = false;
   var chartEmpty = false;
+  // localizeServerTimes runs once at load and rewrites, in the browser zone,
+  // the times the builder wrote into the landings chart (the axis labels, the
+  // bar titles and the line of landings before the first bar) and the zone
+  // word of each caption marked data-zone (S1203). The builder's hour buckets
+  // stay; the other captions and the vendor windows keep the builder's zone.
+  (function localizeServerTimes() {
+    var zone = zoneName(totals.zone);
+    if (zone && totals.zone) {
+      document.querySelectorAll("small[data-zone]").forEach(function (el) {
+        el.textContent = el.textContent.replace("Times in " + totals.zone, "Times in " + zone);
+      });
+    }
+    var first = "";
+    document.querySelectorAll("#landings g.bar").forEach(function (g) {
+      var at = fmtTime(g.getAttribute("data-hour"));
+      if (!at) { return; }
+      first = first || at;
+      var label = g.querySelector("text:not(.total)");
+      if (label) { label.textContent = at; }
+      g.querySelectorAll("rect > title").forEach(function (title) {
+        title.textContent = title.textContent.replace(/, \d\d:\d\d$/, ", " + at);
+      });
+    });
+    var line = document.getElementById("undrawn");
+    if (line && first) {
+      line.textContent = line.textContent.replace(/\(before [^)]*\)/, "(before " + first + ")");
+    }
+  })();
   var undrawnLine = document.getElementById("undrawn");
   var undrawnAll = undrawnLine ? undrawnLine.textContent : "";
   function drawChart() {
@@ -821,10 +871,6 @@
   // all does not have the live region read it again (S1289).
   var drawnRun = "";
 
-  // fmtWhen is an RFC3339 time as "YYYY-MM-DD HH:MM" in the zone the builder
-  // wrote it in, as the builder's when writes it, or "-" when it is not set.
-  function fmtWhen(iso) { return iso && String(iso).length >= 16 ? fmtDay(iso) + " " + fmtTime(iso) : "-"; }
-
   // recordTime is the time a run sorts by: its update, else its creation.
   function recordTime(r) {
     var t = Date.parse(r.updated || "");
@@ -951,23 +997,28 @@
     return Math.floor(s / 60) + "m " + (s % 60) + "s";
   }
 
-  // offsetOf is the zone offset of an RFC3339 time in minutes; whenAt writes
-  // a time in milliseconds as fmtWhen does, at that offset.
-  function offsetOf(iso) {
-    var m = /([+-])(\d{2}):(\d{2})$/.exec(String(iso || ""));
-    return m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0;
+  // whenAt writes a time in milliseconds as fmtWhen does, in the browser zone.
+  function whenAt(ms) { return fmtWhen(new Date(ms).toISOString()); }
+
+  // zoneName is the browser zone's short name, such as "EST"; totals.zone (the
+  // builder's) is the fallback when Intl gives none.
+  function zoneName(fallback) {
+    try {
+      var part = new Intl.DateTimeFormat(undefined, { timeZoneName: "short" }).formatToParts(new Date()).filter(function (p) { return p.type === "timeZoneName"; })[0];
+      if (part && part.value) { return part.value; }
+    } catch (e) { /* fall through to the builder's zone */ }
+    return fallback;
   }
-  function whenAt(ms, offset) { return fmtWhen(new Date(ms + offset * 60000).toISOString()); }
 
   function exitText(step) { return step.running ? "running" : step.row.exit || "-"; }
 
   // stepLine is a step's values, as its title and the readout say them.
-  function stepLine(step, offset) {
+  function stepLine(step) {
     var r = step.row;
     var who = [r.role, r.vendor, r.model].filter(Boolean).join(" ");
     return who + ", round " + r.round + (step.label ? " (" + step.label + ")" : "") + ": " + exitText(step) + "; " +
       thousands(r.tokens) + " tokens; " + (r.cost_usd > 0 ? money(r.cost_usd) : "cost not reported") + "; " +
-      whenAt(step.start, offset) + " to " + (step.running ? "now (running)" : whenAt(step.end, offset)) + ", " + minSec(step.end - step.start);
+      whenAt(step.start) + " to " + (step.running ? "now (running)" : whenAt(step.end)) + ", " + minSec(step.end - step.start);
   }
 
   function cellText(tr, text, num, warn, opt) {
@@ -999,7 +1050,7 @@
   // start to the last step's end (or now, while one runs; or the update, for
   // a wait that ends the run), one lane per role in laneOrder, then the other
   // roles in name order, and the waits on a lane under the roles.
-  function drawTimeline(svg, steps, waits, offset) {
+  function drawTimeline(svg, steps, waits) {
     var timed = steps.filter(function (s) { return !isNaN(s.start) && !isNaN(s.end); });
     var roles = [];
     timed.forEach(function (s) { if (roles.indexOf(s.role) < 0) { roles.push(s.role); } });
@@ -1028,7 +1079,7 @@
     svgAdd(svg, "line", { class: "axis", x1: left, y1: top - 4, x2: right, y2: top - 4 });
     [[left, "start", t0], [(left + right) / 2, "middle", (t0 + t1) / 2], [right, "end", t1]].forEach(function (tick) {
       svgAdd(svg, "line", { class: "axis", x1: tick[0], y1: top - 4, x2: tick[0], y2: bottom });
-      svgText(svg, tick[0], top - 8, tick[1], whenAt(tick[2], offset));
+      svgText(svg, tick[0], top - 8, tick[1], whenAt(tick[2]));
     });
     roles.concat(["waits"]).forEach(function (role, lane) {
       svgText(svg, left - 6, top + lane * laneH + barH - 3, "end", role || "none");
@@ -1039,7 +1090,7 @@
       var w = Math.max(2, x(s.end) - bx);
       var y = top + lane * laneH;
       var g = svgAdd(svg, "g", { class: "tstep", tabindex: "0", "data-i": s.row.i });
-      svgAdd(g, "title").textContent = stepLine(s, offset);
+      svgAdd(g, "title").textContent = stepLine(s);
       var kind = s.running ? "running" : s.row.exit === "ok" ? "ok" : "fail";
       svgAdd(g, "rect", { class: "tbar " + kind, x: bx, y: y, width: w, height: barH });
       var text = s.label ? s.label + ", " + exitText(s) : exitText(s);
@@ -1060,7 +1111,7 @@
       var w = Math.max(1, x(wait.to) - wx);
       var label = "wait " + span(wait.to - wait.from);
       var g = svgAdd(svg, "g", { class: "twaitg", tabindex: "0" });
-      svgAdd(g, "title").textContent = label + ", " + whenAt(wait.from, offset) + " to " + whenAt(wait.to, offset);
+      svgAdd(g, "title").textContent = label + ", " + whenAt(wait.from) + " to " + whenAt(wait.to);
       svgAdd(g, "rect", { class: "twait", x: wx, y: waitY, width: w, height: barH });
       if (w >= label.length * charW + 6) {
         svgText(g, wx + w / 2, waitY + barH - 4, "middle", label);
@@ -1135,7 +1186,6 @@
     var now = Date.parse(totals.now || "");
     if (isNaN(now)) { now = Date.now(); }
     var steps = runSteps(id, now, record.live === true);
-    var offset = offsetOf(record.updated || record.created || (steps[0] && steps[0].row.started) || totals.now);
     var head = element(detail, "div");
     var title = element(head, "h3", "Run " + id, { tabindex: "-1" });
     element(head, "button", "Close", { type: "button", id: "run-close" });
@@ -1172,7 +1222,7 @@
       detail.appendChild(svg);
       svg.setAttribute("aria-label", "Role steps of run " + id + " on a time axis, one lane per role, with the waits under them");
       var waits = runWaits(record, steps);
-      drawTimeline(svg, steps, waits, offset);
+      drawTimeline(svg, steps, waits);
       var readout = element(detail, "p", "Point at or focus a step or a wait to read it.", { id: "run-readout" });
       var idle = readout.textContent;
       var mark = function (event) {
@@ -1183,7 +1233,7 @@
       };
       svg.addEventListener("pointerover", mark);
       svg.addEventListener("focusin", mark);
-      element(detail, "p").appendChild(document.createElement("small")).textContent = "Times in " + (totals.zone || "the builder's zone") +
+      element(detail, "p").appendChild(document.createElement("small")).textContent = "Times in " + (zoneName(totals.zone) || "the builder's zone") +
         ". Teal is an ok exit, gold any other exit, hatched a step still running. A wait is a gap between one step's end and the next step's start, " +
         "or from the last end to the run's update; a fix round is an implementer step of round 2 or more; a gate retry is a gate step after the run's first.";
     }
