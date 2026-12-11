@@ -16605,3 +16605,7 @@
 {"when": "2026-12-11T21:57:35Z", "item": "S1525", "action": "retire", "from": "open", "to": "retired", "note": "superseded by S1766 (landed 2026-12-11)"}
 {"when": "2026-12-11T21:57:36Z", "item": "S1528", "action": "retire", "from": "open", "to": "retired", "note": "superseded by S1766 (landed 2026-12-11)"}
 {"when": "2026-12-11T21:57:36Z", "item": "S1565", "action": "retire", "from": "open", "to": "retired", "note": "superseded by S1766 (landed 2026-12-11)"}
+{"when": "2026-12-11T21:58:37Z", "item": "S1778", "action": "add", "from": "", "to": "open", "note": "compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing"}
+{"when": "2026-12-11T21:58:38Z", "item": "S1778", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T21:59:10Z", "item": "S1777", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T21:59:11Z", "item": "S1777", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/cli"}
