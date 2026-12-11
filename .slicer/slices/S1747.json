@@ -1,0 +1,39 @@
+{
+  "id": "S1747",
+  "title": "when a slice adds a git worktree remove to a run action, list the other code paths that admit a run into the same worktree path (filledTree), so a shared-tree case is checked",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-003711-a7a377d3, project ork, item S1744:\n\nwhen a slice adds a git worktree remove to a run action, list the other code paths that admit a run into the same worktree path (filledTree), so a shared-tree case is checked\n\nEvidence: dismissCleanup force-removes rec.Worktree; planRun uses filledTree(proj, item), so a newer run of the item reuses the path"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

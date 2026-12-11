@@ -1,0 +1,39 @@
+{
+  "id": "S1749",
+  "title": "Bring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 4 of ork run ork-20261211-003711-a7a377d3 for S1744 (discovered from S1744):\n\nBring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744.\nThese lines still describe the old behavior:\n- `docs/design.md:5223` has the old usage line \"ork dismiss RUN clear a stopped run from Needs you\".\n- `docs/design.md:5912` says `run.dismiss` takes `{run}` and returns the run record. It now also takes `force` and can reply with a `message`.\n- `docs/state.md:1132-1133` says retry resumes a dismissed run, but its worktree is now removed.\n- `docs/tui.md:999` says \"Dismissal keeps its run record and files.\"\nNone of these files is in this slice's Files.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
