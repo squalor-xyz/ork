@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1774,
+  "next_id": 1775,
   "preamble": "",
   "passes": [
     {
@@ -79931,6 +79931,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-6ac208e4",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1774",
+      "title": "For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure",
+      "short_title": "For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-cd7594d6",
         "pass": "v1.5",
         "group": "",
         "reason": "",
