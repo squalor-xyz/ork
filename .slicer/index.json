@@ -79087,7 +79087,7 @@
       "id": "S1755",
       "title": "Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull)",
       "short_title": "Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -79097,6 +79097,20 @@
           "text": "**2026-12-11** — 2026-12-10 21:12: S1749 (docs-only) land checks round 2 failed: internal/engine/filingpull_test.go:257 'stderr holds the warning 2 times, want 1'; the warning text names the TempDir of TestPullBeforeFilingHoldsOffAfterAFailedPull, so the two tests share stderr capture. Log: ork show ork-20261211-013024-6b72e062 land-checks-2.log",
           "created_at": "2026-12-11T02:12:43Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1e52c00a-125b-4e17-accf-853785159224",
+          "kind": "",
+          "text": "**2026-12-11** — TestPullBeforeFilingWarnsOnceOnStderr now runs serially and counts only the warning lines of its own checkout; the pull-before-filing set passes 30 times and 5 times under -race, and the full suite passes (6844 passed, 0 failed).",
+          "created_at": "2026-12-11T03:38:14Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -79125,7 +79139,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

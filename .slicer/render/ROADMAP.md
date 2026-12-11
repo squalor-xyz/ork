@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1755 items · — 390 · done 960 · retired 405
+1755 items · — 389 · done 961 · retired 405
 
 ## v1.5
 
@@ -482,7 +482,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 428 | [S1752](slices/S1752.md) | Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence | S | 1 | docs | discovered from S1749 | done |
 | 429 | [S1753](slices/S1753.md) | S1749 should also cover `docs/tui.md:995-996` ("The owner can also clear a stopped run with `ork dismiss RUN`") |  | 1 |  | Already done on main by S1749: docs/tui.md says dismissal removes the worktree and a merged branch. · discovered from S1748 | retired |
 | 430 | [S1754](slices/S1754.md) | Check how the stop refusal on the status line handles long run ids. | S | - | tui | discovered from S1748 | done |
-| 431 | [S1755](slices/S1755.md) | Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull) | S | 1 | engine |  | — |
+| 431 | [S1755](slices/S1755.md) | Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull) | S | 1 | engine |  | done |
 
 ---
 

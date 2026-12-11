@@ -245,6 +245,7 @@ func TestPullBeforeFilingHoldsOffAfterAFailedPull(t *testing.T) {
 // Implement step 2: the two calls of the hold test write the warning to stderr
 // once, not once per filing.
 func TestPullBeforeFilingWarnsOnceOnStderr(t *testing.T) {
+	serial(t) // captureStderr swaps the global os.Stderr, so no parallel test may write meanwhile
 	p := newPullEnv(t)
 	p.commitIn(p.A, "local.txt", false)
 	p.commitIn(p.B, "remote.txt", true)
@@ -253,7 +254,7 @@ func TestPullBeforeFilingWarnsOnceOnStderr(t *testing.T) {
 		p.now = p.now.Add(time.Second)
 		PullBeforeFiling(context.Background(), p.deps, p.A)
 	})
-	if n := strings.Count(stderr, "pull before filing: "); n != 1 {
+	if n := strings.Count(stderr, "ork: "+p.A+": pull before filing: "); n != 1 {
 		t.Errorf("stderr holds the warning %d times, want 1: %q", n, stderr)
 	}
 }
