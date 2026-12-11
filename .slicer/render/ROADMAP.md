@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1783 items · — 385 · done 982 · retired 416
+1783 items · — 384 · done 983 · retired 416
 
 ## v1.5
 
@@ -504,7 +504,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 450 | [S1774](slices/S1774.md) | For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure |  | - |  |  | — |
 | 451 | S1775 | ork should run a Check line of the form test -z "$(gofmt -l DIRS)" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve |  | 1 |  |  | — |
 | 452 | [S1776](slices/S1776.md) | in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them |  | - |  |  | — |
-| 453 | [S1777](slices/S1777.md) | ork settings show KEY prints one setting's effective value (ork settings show global-cap prints 2), matching ork settings set --global-cap; today it refuses any argument | M | 1 | internal/cli |  | — |
+| 453 | [S1777](slices/S1777.md) | ork settings show KEY prints one setting's effective value (ork settings show global-cap prints 2), matching ork settings set --global-cap; today it refuses any argument | M | 1 | internal/cli |  | done |
 | 454 | [S1778](slices/S1778.md) | compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing |  | - |  | discovered from S1763 | — |
 | 455 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines |  | - |  | discovered from S1763 | — |
 | 456 | S1780 | ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot) |  | - |  |  | — |

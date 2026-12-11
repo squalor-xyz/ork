@@ -347,7 +347,10 @@ Two settings belong to the whole registry. Change them with `ork settings set
 [--global-cap N] [--daemon-idle-minutes N]` and read them with `ork settings
 show`. `global_cap` defaults to 2 and `daemon_idle_minutes` to 10; 0 clears
 one. Unlike `projects set`, `settings set` works while runs are unfinished, and
-a higher cap starts queued runs at once.
+a higher cap starts queued runs at once. `ork settings show global-cap` prints
+just the effective value (`2`), and `ork settings increase --global-cap 1` or
+`ork settings decrease --global-cap 1` steps an integer setting and prints the
+new value; a result below 1 is refused (*proposed*, S1777).
 
 *Proposed (S314):* two more settings say who you are to adj. `ork settings set
 --owner NAME` stores your name once for all projects (an `ADJ_DECIDED_BY` in

@@ -413,7 +413,9 @@ Notes on the fields:
   for every admission and the idle minutes each time the idle clock arms.
   Raising the cap starts queued runs that now fit; lowering it never stops a
   running one. `ork settings show` prints the stored and the effective values
-  (2 busy runs and 10 minutes when unset). *Proposed (S314):* `--owner NAME`
+  (2 busy runs and 10 minutes when unset); `ork settings show KEY` prints one
+  effective value, and `increase`/`decrease` step `global_cap` or
+  `daemon_idle_minutes` through the same write (*proposed*, S1777). *Proposed (S314):* `--owner NAME`
   (empty clears it) and `--file-answers on|off` write `owner` and
   `file_answers`, and `show` prints both. Adj 1072 decided that
   `--dashboard-artifact SLUG` writes the file-level `dashboard_artifact`, the

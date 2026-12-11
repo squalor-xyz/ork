@@ -395,9 +395,17 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               and branch patterns may change;
                               --dry-run runs every check and shows the change
                               without saving
-  ork settings show           show global_cap and daemon_idle_minutes, stored
+  ork settings show [KEY]     show global_cap and daemon_idle_minutes, stored
                               and effective, dashboard_artifact and
-                              vendor_out_minutes
+                              vendor_out_minutes; a KEY (a set flag name,
+                              such as global-cap) prints its bare effective
+                              value
+  ork settings increase (--global-cap N | --daemon-idle-minutes N)
+                              add N (negative allowed) to the effective value
+                              and print the new one; a result below 1 is
+                              refused
+  ork settings decrease (--global-cap N | --daemon-idle-minutes N)
+                              subtract N the same way
   ork settings set [--global-cap N] [--daemon-idle-minutes N]
                               [--dashboard-artifact SLUG]
                               [--vendor-out-minutes VENDOR=N]...
