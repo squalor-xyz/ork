@@ -652,13 +652,61 @@ func (d *Daemon) activeRunsLocked() bool {
 	return false
 }
 
+func (d *Daemon) busyRuns() bool {
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	return d.busyRunsLocked()
+}
+
+func (d *Daemon) busyRunsLocked() bool {
+	if d.runs.specJobs > 0 {
+		return true
+	}
+	skipped := map[string]bool{}
+	for id, r := range d.runs.runs {
+		if r.engine != nil && r.engine.HeldForRebuild() {
+			skipped[id] = true
+			continue
+		}
+		if r.busy {
+			return true
+		}
+	}
+	stored, err := d.runs.deps.Store.List()
+	if err != nil {
+		return true
+	}
+	for _, r := range stored {
+		rec := r.Snapshot()
+		if skipped[rec.ID] {
+			continue
+		}
+		if m := d.runs.runs[rec.ID]; m != nil && m.recoveryFailed {
+			continue
+		}
+		switch rec.State {
+		case runrec.StateCommitted, runrec.StateStopped, runrec.StatePaused, runrec.StateAwaitingApproval:
+		default:
+			return true
+		}
+	}
+	return false
+}
+
 // stopDaemon closes admission under the same lock used to start work. It
 // waits for cancelled jobs before replying; the server then ends its context.
 func (d *Daemon) stopDaemon(p StopParams) (*StopResult, error) {
 	d.runs.mu.Lock()
-	if !p.Force && (d.cfg.WaveRunning() || d.activeRunsLocked()) {
+	if !p.Force && (d.cfg.WaveRunning() || d.busyRunsLocked()) {
 		d.runs.mu.Unlock()
 		return nil, &ipc.Error{Code: "daemon_busy", Message: "a role or engine job is running; use --force to stop the daemon"}
+	}
+	for id, m := range d.runs.runs {
+		if m.engine != nil && m.engine.HeldForRebuild() {
+			if err := m.engine.MarkRebuildResume(); err != nil {
+				fmt.Fprintf(os.Stderr, "mark rebuild resume %s: %v\n", id, err)
+			}
+		}
 	}
 	d.runs.closed = true
 	d.runs.mu.Unlock()

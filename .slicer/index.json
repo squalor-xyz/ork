@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1772,
+  "next_id": 1774,
   "preamble": "",
   "passes": [
     {
@@ -64029,10 +64029,25 @@
       "id": "S1352",
       "title": "Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991)",
       "short_title": "Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e0a4baa8-f86d-4f2c-9896-2dbd1ba51a0e",
+          "kind": "",
+          "text": "**2026-12-11** — relayreport.RunDetailText writes the dashboard run detail (record line, Steps table, Timeline of steps and waits) as text, and the CLI render fixture dashboard-run-detail writes it; go.mod is unchanged.",
+          "created_at": "2026-12-11T20:23:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -64052,7 +64067,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79643,10 +79658,25 @@
       "id": "S1765",
       "title": "Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role",
       "short_title": "Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a95c3afc-52c6-4fe6-ae55-c321dbdcc91c",
+          "kind": "",
+          "text": "**2026-12-11** — Corrected the guide to describe automatic resumption of held runs; focused checks pass, while full-suite verification remains sandbox-limited.",
+          "created_at": "2026-12-11T20:02:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -79666,7 +79696,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79830,6 +79860,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9af667dc",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1772",
+      "title": "when a diff adds output strings that no CLI fixture prints, have ork's render table suggest a fixture name for the implementer to add",
+      "short_title": "when a diff adds output strings that no CLI fixture prints, have ork's render table suggest a fixture name for the implementer to add",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1760",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7ebbd7df",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1773",
+      "title": "when a new test fails under the same revert overlay as an existing golden test, flag it as a likely adj 1116 duplicate in the brief",
+      "short_title": "when a new test fails under the same revert overlay as an existing golden test, flag it as a likely adj 1116 duplicate in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1760",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6ac208e4",
         "pass": "v1.5",
         "group": "",
         "reason": "",

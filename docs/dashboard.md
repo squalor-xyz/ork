@@ -439,6 +439,8 @@ panel closes.
   titled with their times. Pointing at or focusing a step or a wait writes
   its line to the readout under the timeline (`run-readout`).
 
+*Proposed (S1352):* `relayreport.RunDetailText` writes the same panel as plain text, the Steps table and the Timeline as one line per step and wait, from the same rows. The CLI render fixture `dashboard-run-detail` writes it (`go test ./internal/cli -run TestRenderCLIViews -renders DIR -render-fixture dashboard-run-detail`), so the UI pass can read the panel without a browser.
+
 ## Command
 
 *Proposed (S1101; adj 924, 929, 932, 940, 942).*

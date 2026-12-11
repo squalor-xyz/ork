@@ -435,7 +435,7 @@ func (d *Daemon) snapshot(ctx context.Context, p SnapshotParams) (*SnapshotResul
 		SelfHost:        selfHost,
 		BehindMain:      behindMain,
 		Rebuild:         d.rebuildStatus(proj),
-		RolesRunning:    d.cfg.WaveRunning() || d.activeRuns(),
+		RolesRunning:    d.cfg.WaveRunning() || d.busyRuns(),
 		VendorsOut:      d.vendorsOut(),
 		Project:         s.Project.WithMaskedVendorEnv(), // the registry keeps the values (S679, adj 701)
 		EngineRuns:      s.EngineRuns,
@@ -489,7 +489,7 @@ func (d *Daemon) status(ctx context.Context, p StatusParams) (*StatusResult, err
 	wg.Wait()
 
 	now := d.cfg.Clock.Now()
-	out := &StatusResult{BuildID: d.cfg.BuildID, RolesRunning: d.cfg.WaveRunning() || d.activeRuns(), VendorsOut: d.vendorsOut(), Projects: make([]ProjectStatus, 0, len(projects)), DaemonPath: os.Getenv("PATH")}
+	out := &StatusResult{BuildID: d.cfg.BuildID, RolesRunning: d.cfg.WaveRunning() || d.busyRuns(), VendorsOut: d.vendorsOut(), Projects: make([]ProjectStatus, 0, len(projects)), DaemonPath: os.Getenv("PATH")}
 	d.runs.mu.Lock()
 	slots := d.slotUseLocked(f)
 	d.runs.mu.Unlock()

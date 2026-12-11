@@ -235,6 +235,26 @@ func TestRebuildExecution(t *testing.T) {
 	}
 }
 
+func TestRebuildSkipsAHeldRun(t *testing.T) {
+	for _, relay := range []bool{false, true} {
+		t.Run(fmt.Sprint(relay), func(t *testing.T) {
+			dir := t.TempDir()
+			p := daemon.ProjectStatus{Name: "ork", Path: dir, SelfHost: true, BuildCommand: "printf built > built",
+				EngineRuns: []daemon.EngineRun{{ID: "held", State: "running", Wait: "waiting for daemon rebuild", Worktree: "tree"}}}
+			if relay {
+				p.ActiveRelays = []daemon.Relay{{ID: "relay", Worktree: "tree", Running: 1}}
+			}
+			if err := rebuildProject(context.Background(), daemon.StatusResult{Projects: []daemon.ProjectStatus{p}}); err != nil {
+				t.Fatal(err)
+			}
+			b, err := os.ReadFile(filepath.Join(dir, "built"))
+			if err != nil || string(b) != "built" {
+				t.Fatalf("build artifact: %q %v", b, err)
+			}
+		})
+	}
+}
+
 func TestRebuildExecutionFailure(t *testing.T) {
 	st := daemon.StatusResult{Projects: []daemon.ProjectStatus{{Name: "ork", Path: t.TempDir(), SelfHost: true, BehindMain: true,
 		BuildCommand: `printf 'old-line\n'; i=0; while [ "$i" -lt 20 ]; do printf 'last-line\n' >&2; i=$((i+1)); done; exit 1`}}}

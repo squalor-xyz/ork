@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/relayreport/rundetail.go` (new): `RunDetailText`\n- `internal/relayreport/rundetail_test.go` (new)\n- `internal/relayreport/dashboard.js` (`runSteps`, `stepLabel`, `runWaits`, `minSec`, `span`, `stepLine`, the run detail table columns; read only, the text mirrors them)\n- `internal/relayreport/dashboard.go` (the `dash_step` and `dash_record` rows, read only)\n- `internal/relayreport/dashboard_test.go` (`dashboardFixture`, read only)\n- `internal/cli/render_test.go` (`renderViews`)\n- `docs/dashboard.md` (the Run detail section)\n- `landed-changed/S1352.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/relayreport/rundetail.go` (new): `RunDetailText`\n- `internal/relayreport/rundetail_test.go` (new)\n- `internal/relayreport/dashboard.js` (`runSteps`, `stepLabel`, `runWaits`, `minSec`, `span`, `stepLine`, the run detail table columns; read only, the text mirrors them)\n- `internal/relayreport/dashboard.go` (the `dash_step` and `dash_record` rows, read only)\n- `internal/relayreport/dashboard_test.go` (`dashboardFixture`, read only)\n- `internal/cli/render_test.go` (`renderViews`, `renderFixtureNames`)\n- `internal/engine/clifixtures.go` (`cliRenderFixtureFiles`, `defaultRenderFixtureNames`: the new fixture's entries)\n- `internal/engine/brief_test.go` (the two UI brief fixture lists)\n- `docs/dashboard.md` (the Run detail section)\n- `docs/guide.md` and `docs/design.md` (the render fixture lists, one sentence each)\n- `landed-changed/S1352.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
