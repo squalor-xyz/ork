@@ -531,16 +531,17 @@ func TestFindingPaneFallsBackToFirstMatchingRow(t *testing.T) {
 	}
 }
 
-// The blank line under a reason needs room for the progress line after it; on
-// a short pane the blank goes and the progress line stays (S134).
-func TestShortPaneKeepsProgressLineBeforeSeparator(t *testing.T) {
+// On a short pane with many owner findings, the stopped hint still shows its
+// dismiss wording (S1748). The hint wraps to two lines here, so the progress
+// line goes; the owner accepted that trade.
+func TestShortPaneKeepsStoppedHintWithManyFindings(t *testing.T) {
 	h := findingsHarness(t, "stopped", laterOne)
 	fs := []source.EngineFinding{laterOne}
 	for n := 0; n < 8; n++ {
 		fs = append(fs, source.EngineFinding{N: n + 2, Kind: runrec.FindingOwner, Title: fmt.Sprintf("Owner %d?", n), Ask: ownerNote.Ask})
 	}
 	h.m.byName["ork"].snap.EngineRuns[0].Findings = fs
-	if view := h.at(80, 24); !strings.Contains(view, "[......]") {
-		t.Fatalf("the 80x24 pane lost its progress line:\n%s", view)
+	if view := h.at(80, 24); !strings.Contains(view, "Stopped; relaunch, or dismiss (removes its worktree):") {
+		t.Fatalf("the 80x24 pane lost the stopped hint:\n%s", view)
 	}
 }

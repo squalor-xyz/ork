@@ -696,7 +696,7 @@ func (m *Model) paneLinesAs(w, h int, status string, inline bool) []string {
 		}
 		addFooter(toggleLines, priority)
 	case r.state == "stopped":
-		addFooter(wrapText("Stopped; relaunch, or clear with: ork dismiss "+r.engineID, width), 2)
+		addFooter(wrapText("Stopped; relaunch, or dismiss (removes its worktree):\nork dismiss "+r.engineID, width), 2)
 	case card != nil && m.pane.fixing:
 		addFooter([]string{"Fix note: " + m.pane.input.view(max(width-len("Fix note: "), 1), m.cfg.Theme)}, 0)
 		addFooter(wrapText("enter sends the note to a fix round; esc back to card", width), 0)

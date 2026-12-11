@@ -1277,7 +1277,7 @@ The actions follow the state (`ui.answer-pane-scope`):
   queue time, falling back to the pause time for older snapshots. At 80x24 the
   pane keeps `x stop` ahead of its scroll hints.
 - Stopped: show the full reason with no key actions. Stop is final; relaunch,
-  or clear the row with `ork dismiss RUN`.
+  or dismiss it with `ork dismiss RUN`, which removes its worktree.
 
 For `stop_after: commit` (*proposed*, S177), Overview approval asks
 `Commit ID on its branch? [y/N] (Enter is No)`. After approval, the status

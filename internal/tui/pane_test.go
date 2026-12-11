@@ -99,7 +99,7 @@ func TestPaneStates(t *testing.T) {
 		{"paused", "interrupted", "t retry"},
 		{"paused", "error", "t retry"},
 		{"paused", "", "t retry"},
-		{"stopped", "question", "Stopped; relaunch, or clear with: ork dismiss engine"},
+		{"stopped", "question", "Stopped; relaunch, or dismiss (removes its worktree):"},
 		{"awaiting-approval", "", "a approve"},
 		{"implement", "", "x stop"},
 	} {
@@ -283,8 +283,29 @@ func TestPaneStoppedReadOnly(t *testing.T) {
 	for _, k := range []string{"a", "x", "t", "enter"} {
 		h.deliver(press(k))
 	}
-	if v := h.view(); !strings.Contains(v, "Stopped; relaunch, or clear with: ork dismiss engine") || strings.Contains(v, "ork stop") || strings.Contains(v, "ork retry") || strings.Contains(v, "ork answer") || strings.Contains(v, "ork approve") {
+	if v := h.view(); !strings.Contains(v, "Stopped; relaunch, or dismiss (removes its worktree):") || strings.Contains(v, "ork stop") || strings.Contains(v, "ork retry") || strings.Contains(v, "ork answer") || strings.Contains(v, "ork approve") {
 		t.Fatalf("stopped pane offered an action:\n%s", v)
+	}
+}
+
+// The stopped footer's dismiss command must stay on one line, so the owner can
+// copy it with the run id (S1748). A real run id is 28 columns long.
+func TestPaneStoppedDismissCommandStaysOnOneLine(t *testing.T) {
+	const id = "ork-20261211-013009-601e66c3"
+	h := newHarness(t, proj("ork", false))
+	s := engineSnapshot(t, "stopped", "ledger")
+	raw := fmt.Sprintf(`{"id":%q,"item":"S22","state":"stopped","pending":"question","relay_run":"ledger","wait":"owner action"}`, id)
+	var r source.EngineRun
+	if err := json.Unmarshal([]byte(raw), &r); err != nil {
+		t.Fatal(err)
+	}
+	s.EngineRuns = []source.EngineRun{r}
+	h.src.set(s)
+	h.start()
+	h.m.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
+	h.deliver(press("enter"))
+	if v := h.view(); !strings.Contains(v, "ork dismiss "+id) {
+		t.Fatalf("the dismiss command is split from its run id:\n%s", v)
 	}
 }
 func TestPaneKeepsRunAfterReorder(t *testing.T) {

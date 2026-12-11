@@ -78779,10 +78779,25 @@
       "id": "S1748",
       "title": "The TUI stopped-run hint still says \"clear with: ork dismiss RUN\".",
       "short_title": "The TUI stopped-run hint still says \"clear with: ork dismiss RUN\".",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6b6b2179-beb8-4842-b9cd-743e334b5693",
+          "kind": "",
+          "text": "**2026-12-11** — The stopped-run footer keeps \"ork dismiss RUN\" on one line, the owner's wording stays, and the TUI goldens are regenerated; the full suite is green.",
+          "created_at": "2026-12-11T02:14:21Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -78802,7 +78817,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
