@@ -245,6 +245,7 @@ var wireMethods = map[string]bool{
 	"auto.pass":        true,
 	"auto.set":         true,
 	"auto.status":      true,
+	"daemon.drain":     true,
 	"daemon.info":      true,
 	"daemon.stop":      true,
 	"feedback.file":    true,

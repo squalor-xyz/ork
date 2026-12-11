@@ -36,6 +36,7 @@ const (
 	MethodMatrixCopy     = "matrix.copy"     // proposed (S261); params MatrixCopyParams, result MatrixCopyResult
 	MethodDaemonInfo     = "daemon.info"     // no params, result DaemonInfoResult
 	MethodDaemonStop     = "daemon.stop"     // params StopParams, result StopResult
+	MethodDaemonDrain    = "daemon.drain"    // no params, result DrainResult
 	MethodStatus         = "status"          // params StatusParams, result StatusResult
 	MethodItemNew        = "item.new"        // proposed; params ItemNewParams, result ItemNewResult
 	MethodFeedbackFile   = "feedback.file"   // proposed (S723); params FeedbackFileParams, result FeedbackFileResult
@@ -284,6 +285,11 @@ type StopParams struct {
 
 type StopResult struct {
 	Stopped bool `json:"stopped"`
+}
+
+type DrainResult struct {
+	Started bool   `json:"started"`
+	Message string `json:"message"`
 }
 
 // ProjectStatus is one project in a status. NeedsYou counts the project's

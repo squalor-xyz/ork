@@ -86,6 +86,7 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("daemon "+sub, flag.ContinueOnError)
 	force := fs.Bool("force", false, "cancel active work")
 	rebuild := fs.Bool("rebuild", false, "build the self-host project before restarting")
+	drain := fs.Bool("drain", false, "drain before rebuilding and restarting")
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	pos, err := parse(fs, args[1:])
 	if err != nil {
@@ -97,8 +98,14 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 	if *rebuild && sub != "restart" {
 		return o.usage("--rebuild needs daemon restart")
 	}
+	if *drain && (sub != "restart" || *rebuild || *force) {
+		return o.usage("--drain needs daemon restart without --rebuild or --force")
+	}
 	restartApp := *a
 	c, err := daemon.Dial(ctx, a.Socket)
+	if *drain && err != nil {
+		return o.fail(ExitFailure, codeDaemon, "daemon not restarted: --drain needs the running daemon")
+	}
 	if *rebuild && err != nil {
 		return o.fail(ExitFailure, codeDaemon, "daemon not restarted: rebuild needs the running daemon's self-host status: "+err.Error())
 	}
@@ -109,6 +116,26 @@ func (a *App) daemonCommand(ctx context.Context, o *output, args []string) int {
 		}
 	} else {
 		defer c.Close()
+		if *drain {
+			var result daemon.DrainResult
+			err := c.Call(ctx, daemon.MethodDaemonDrain, nil, &result)
+			var reply *ipc.Error
+			if errors.As(err, &reply) && reply.Code == daemon.CodeUnknownMethod {
+				return o.fail(ExitFailure, reply.Code, "daemon predates daemon.drain; use ork daemon restart --rebuild")
+			}
+			if err != nil {
+				return o.failErr(err)
+			}
+			if err := daemon.SaveStartPath(daemon.PathsIn(filepath.Dir(a.Socket)), os.Getenv("PATH")); err != nil {
+				fmt.Fprintf(o.stderr, "ork: warning: cannot save the daemon PATH: %v\n", err)
+			}
+			if o.json {
+				return o.printJSON(result)
+			}
+			fmt.Fprintln(o.stdout, result.Message)
+			fmt.Fprintln(o.stdout, "the daemon restarts when no role runs; follow it with ork daemon status")
+			return ExitOK
+		}
 		if *rebuild {
 			var status daemon.StatusResult
 			if err := c.Call(ctx, daemon.MethodStatus, daemon.StatusParams{}, &status); err != nil {

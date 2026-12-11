@@ -368,7 +368,7 @@ usage: ork COMMAND [ARGS] [--json]
   ork daemon run              serve the daemon in the foreground
   ork daemon status           show daemon build, state and running roles
   ork daemon stop [--force]   stop the daemon
-  ork daemon restart [--force] [--rebuild]
+  ork daemon restart [--force] [--rebuild | --drain]
                               stop and start the daemon
   ork doctor [--upgrade]      check the slicer and adj versions, the vendor
                               CLIs, and the slicer contract here and for
