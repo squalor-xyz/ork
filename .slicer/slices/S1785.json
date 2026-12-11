@@ -1,0 +1,39 @@
+{
+  "id": "S1785",
+  "title": "let a slice whose Check says it changes no source file pass the empty-round check instead of failing it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261211-230835-eae9a912, project slicer-go, item S106:\n\nlet a slice whose Check says it changes no source file pass the empty-round check instead of failing it\n\nEvidence: round 1 failed with \"the implementer round changed no file outside .slicer/\" on a tracking-only audit slice"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

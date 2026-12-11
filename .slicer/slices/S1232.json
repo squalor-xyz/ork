@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/roles",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/roles/prompts/implementer.md` (`## Rules`)\n- `internal/roles/testdata/golden/implementer.md` (rewritten by `go test ./internal/roles -update`)\n- `landed-changed/S1232.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "No new test (adj 1116): `TestPromptGoldens` in `internal/roles/roles_test.go` already fails when `implementer.md` changes and its golden does not, so it guards this text."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/roles/prompts/implementer.md`, `## Rules`: add one bullet after the bullet \"Remove a file the slice moves code out of, ...\": \"- An edit tool may turn a backslash-u escape (such as backslash-u003c) in the new text into the character it names. When code or a mutation needs the literal escape text, build it by string concatenation, then grep the file to confirm the escape is there.\" Spell the escape in words as shown, not as the escape itself.\n2. Run `go test ./internal/roles -update` and check that the only golden diff is the new bullet in `internal/roles/testdata/golden/implementer.md`.\n3. Changelog: `slicer changelog add S1232 --text 'The implementer prompt warns that an edit tool may turn a backslash-u escape into its character, and says to build the literal text by concatenation.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- `internal/roles/prompts/implementer.md` Rules holds one bullet that warns about backslash-u escapes in edit text and says to build the literal by concatenation.\n- The golden `internal/roles/testdata/golden/implementer.md` matches the prompt; no other prompt or golden changes.\n\nCommands:\n- `go test -count=1 ./internal/roles` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
