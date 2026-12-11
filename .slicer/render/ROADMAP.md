@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1768 items · — 390 · done 970 · retired 408
+1768 items · — 389 · done 971 · retired 408
 
 ## v1.5
 
@@ -124,7 +124,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 70 | [S1184](slices/S1184.md) | under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written |  | - |  | discovered from S1101 | — |
 | 71 | [S1185](slices/S1185.md) | the Files resolution section listed only line counts and no symbol ranges, so drifted anchors had to be found by hand |  | - |  |  | — |
 | 72 | [S1186](slices/S1186.md) | let `ork api outline` read .py files, or say in the brief that it reads only .go and .md |  | - |  |  | — |
-| 73 | [S1187](slices/S1187.md) | Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524) | M | - | internal/cli |  | — |
+| 73 | [S1187](slices/S1187.md) | Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524) | M | - | internal/cli |  | done |
 | 74 | [S1188](slices/S1188.md) | Add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card (tool feedback adj 944, from S1101) |  | - |  |  | — |
 | 75 | [S1189](slices/S1189.md) | allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites |  | - |  |  | — |
 | 76 | [S1190](slices/S1190.md) | add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card |  | - |  | discovered from S1101 | — |
@@ -491,8 +491,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 437 | [S1761](slices/S1761.md) | ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11) | M | 3 | internal/cli |  | done |
 | 438 | [S1762](slices/S1762.md) | the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both |  | - |  | discovered from S1733 | — |
 | 439 | [S1763](slices/S1763.md) | File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap |  | - |  |  | — |
-| 440 | S1764 | ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11) |  | 2 |  |  | — |
-| 441 | S1765 | Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role |  | 2 |  |  | — |
+| 440 | [S1764](slices/S1764.md) | ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11) | M | 2 | internal/daemon,internal/cli |  | — |
+| 441 | [S1765](slices/S1765.md) | Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role | M | 2 | internal/daemon,internal/cli |  | — |
 | 442 | [S1766](slices/S1766.md) | the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card |  | - |  | discovered from S1203 | — |
 | 443 | [S1767](slices/S1767.md) | when a diff adds a CLI subcommand with text output and no render fixture, have ork's brief flag that render_test.go needs a fixture for it |  | - |  | discovered from S1761 | — |
 | 444 | [S1768](slices/S1768.md) | flag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff |  | - |  | discovered from S1761 | — |

@@ -1843,6 +1843,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api config KEY [--json]
     ork api changed [--json]
     ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
+    ork api pyinspect NAME [--source] [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
@@ -1971,6 +1972,13 @@ directory of links to Go, git and system basics, without claude-local,
 claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
 line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
 Adj 908 decided to file this need.
+
+*Proposed (S1187):* `ork api pyinspect` prints the signature and doc, or with
+`--source` the source, of one Python standard library name, through
+`python3 -I -c` with a fixed program. It refuses a name outside the standard
+library, and a name with a `__main__` part, `antigravity` or `idlelib.idle`,
+whose import runs a program. It is how a role checks a stdlib claim (Jon,
+2026-12-11).
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built
