@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1750,
+  "next_id": 1753,
   "preamble": "",
   "passes": [
     {
@@ -76289,7 +76289,7 @@
       "id": "S1685",
       "title": "Let a Check row in a subfolder project use `../` paths that stay inside the worktree",
       "short_title": "Let a Check row in a subfolder project use `../` paths that stay inside the worktree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -76299,6 +76299,20 @@
           "text": "**2026-12-10** — ork run refused: the spec's example paths (/home/jon/code/outside.txt, ../shared/x.txt, ../x) are read as cited files (adj 1029). Put them in a form the path check skips, or mark them as examples.",
           "created_at": "2026-12-10T19:09:23Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1b36ece5-1293-4d16-a42f-df122db66526",
+          "kind": "",
+          "text": "**2026-12-11** — A Check row in a subfolder project reads relative paths from the project folder and runs when they stay inside the worktree; paths outside the worktree are still not run by ork.",
+          "created_at": "2026-12-11T01:41:23Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -76325,7 +76339,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -78862,6 +78876,90 @@
         "urgency": 1,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S1750",
+      "title": "Judge Check-row paths from the project folder when classifying Check lines in the brief",
+      "short_title": "Judge Check-row paths from the project folder when classifying Check lines in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1685",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261211-012841-02004846-later-1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1751",
+      "title": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`",
+      "short_title": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1749",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261211-013024-6b72e062-later-1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1752",
+      "title": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence",
+      "short_title": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1749",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261211-013024-6b72e062-later-2",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
       }
     }
   ],

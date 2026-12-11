@@ -2638,7 +2638,8 @@ HUMAN CHECK and `[AFTER LAND]` entries keep their existing workflow.
 *Proposed (S1642):* a row runs, and the run-start check validates its paths,
 in the project folder inside the worktree (the same folder as the project
 check; the worktree root when the project is the repository root), not the
-worktree root; `DIR` stays the worktree root (adj 724).
+worktree root; `DIR` stays the worktree root (adj 724). A relative path in a
+row is read from the project folder and must stay inside the worktree (S1685).
 
 Each command has the project's check timeout (ten minutes when unset), an exit
 status and its own log and check row. An exit other than the one the line

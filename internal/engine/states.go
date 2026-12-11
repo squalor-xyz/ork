@@ -1859,16 +1859,17 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 	if !json.Valid(raw) {
 		return pause(errors.New("invalid slicer show JSON"))
 	}
-	rows := sliceChecks(string(raw), rec.Worktree)
-	if len(rows) == 0 {
-		return checkRun{ok: true}, false, nil
-	}
 	// S1642 (*proposed*): the rows run in the project folder inside the worktree,
 	// as the project check does. DIR stays the worktree root (adj 724), and so
-	// does the folder a row's paths must stay inside.
+	// does the folder a row's paths must stay inside. A relative path is read
+	// from the project folder (S1685).
 	dir, err := e.CheckDir(ctx, e.proj.Path, rec.Worktree)
 	if err != nil {
 		return pause(err)
+	}
+	rows := sliceChecks(string(raw), rec.Worktree, dir)
+	if len(rows) == 0 {
+		return checkRun{ok: true}, false, nil
 	}
 	fingerprint, err := e.productContent(ctx, rec.Worktree)
 	if err != nil {

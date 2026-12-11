@@ -796,7 +796,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if err != nil {
 		return fail("cited copies", err)
 	}
-	citedChecks := sliceChecks(string(rootJSON), rec.Worktree)
+	citedChecks := sliceChecks(string(rootJSON), rec.Worktree, rec.Worktree)
 	var cited []string
 	if claudeVendor(entry.Vendor) {
 		cited = granted

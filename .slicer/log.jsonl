@@ -16340,6 +16340,9 @@
 {"when": "2026-12-11T01:15:00Z", "item": "S1749", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T01:15:01Z", "item": "S1749", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
 {"when": "2026-12-11T01:27:52Z", "item": "S1749", "action": "note", "from": "", "to": "", "note": "Also docs/tui.md dismiss text (S1744 gate finding 3).", "by": "Jon Robbins"}
+{"when": "2026-12-11T01:28:52Z", "item": "S1685", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T01:41:23Z", "item": "S1685", "action": "note", "from": "", "to": "", "note": "A Check row in a subfolder project reads relative paths from", "by": "Jon Robbins"}
+{"when": "2026-12-11T01:41:23Z", "item": "S1685", "action": "status", "from": "started", "to": "done", "note": "A Check row in a subfolder project reads relative paths from the project folder and runs when they stay inside the worktree; paths outside the worktree are still not run by ork.", "by": "Jon Robbins"}
 {"when": "2026-12-11T01:29:36Z", "item": "S1742", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-11T01:29:36Z", "item": "S1742", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-11T01:29:36Z", "item": "S1742", "action": "edit", "from": "", "to": "", "note": "Check"}
@@ -16355,3 +16358,12 @@
 {"when": "2026-12-11T02:00:56Z", "item": "S1749", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-11T02:09:57Z", "item": "S1749", "action": "note", "from": "", "to": "", "note": "docs/design.md, docs/state.md and docs/tui.md describe dismi", "by": "Jon Robbins"}
 {"when": "2026-12-11T02:09:57Z", "item": "S1749", "action": "status", "from": "started", "to": "done", "note": "docs/design.md, docs/state.md and docs/tui.md describe dismiss removing the worktree and merged branch (unmerged only with --force), and the retry text says a dismissed run resumes only while its worktree exists; the review's UI pass citations all match the code; go test ./... passes, TestDocs passes, and the changelog entry is written.", "by": "Jon Robbins"}
+{"when": "2026-12-11T01:41:08Z", "item": "S1750", "action": "add", "from": "", "to": "open", "note": "Judge Check-row paths from the project folder when classifying Check lines in the brief"}
+{"when": "2026-12-11T01:41:08Z", "item": "S1750", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T01:41:09Z", "item": "S1750", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→2"}
+{"when": "2026-12-11T02:07:50Z", "item": "S1751", "action": "add", "from": "", "to": "open", "note": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`"}
+{"when": "2026-12-11T02:07:50Z", "item": "S1751", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T02:07:51Z", "item": "S1751", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-11T02:07:52Z", "item": "S1752", "action": "add", "from": "", "to": "open", "note": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence"}
+{"when": "2026-12-11T02:07:52Z", "item": "S1752", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T02:07:53Z", "item": "S1752", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

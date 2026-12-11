@@ -22,7 +22,7 @@ func renderTestFlagFindings(raw string) []string {
 	for _, check := range sliceCheckCommands(raw) {
 		for _, part := range splitAndChain(check.command) {
 			stage := splitPipeline(part)[0]
-			pattern, _, ok := goTestRunPattern(checkStage(stage, "/").argv)
+			pattern, _, ok := goTestRunPattern(checkStage(stage, "/", "/").argv)
 			if !ok || seen[part] {
 				continue
 			}
