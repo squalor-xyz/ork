@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1751,
+  "next_id": 1753,
   "preamble": "",
   "passes": [
     {
@@ -78889,6 +78889,62 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1751",
+      "title": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`",
+      "short_title": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1749",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261211-013024-6b72e062-later-1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1752",
+      "title": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence",
+      "short_title": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1749",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261211-013024-6b72e062-later-2",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

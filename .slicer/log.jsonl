@@ -16358,3 +16358,9 @@
 {"when": "2026-12-11T01:41:08Z", "item": "S1750", "action": "add", "from": "", "to": "open", "note": "Judge Check-row paths from the project folder when classifying Check lines in the brief"}
 {"when": "2026-12-11T01:41:08Z", "item": "S1750", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T01:41:09Z", "item": "S1750", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→2"}
+{"when": "2026-12-11T02:07:50Z", "item": "S1751", "action": "add", "from": "", "to": "open", "note": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`"}
+{"when": "2026-12-11T02:07:50Z", "item": "S1751", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T02:07:51Z", "item": "S1751", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-11T02:07:52Z", "item": "S1752", "action": "add", "from": "", "to": "open", "note": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence"}
+{"when": "2026-12-11T02:07:52Z", "item": "S1752", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T02:07:53Z", "item": "S1752", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
