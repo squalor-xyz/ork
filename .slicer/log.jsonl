@@ -16562,3 +16562,8 @@
 {"when": "2026-12-11T19:42:40Z", "item": "S1771", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output"}
 {"when": "2026-12-11T19:42:40Z", "item": "S1771", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T19:43:26Z", "item": "S1763", "action": "decide", "from": "", "to": "", "note": "Jon 2026-12-11 (orchestrator session, AskUserQuestion): per-", "by": "Jon Robbins"}
+{"when": "2026-12-11T20:00:14Z", "item": "S1760", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T20:00:32Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T20:00:32Z", "item": "S1760", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-11T20:43:19Z", "item": "S1760", "action": "note", "from": "", "to": "", "note": "Removed the redundant help subtest while retaining usage-err", "by": "Jon Robbins"}
+{"when": "2026-12-11T20:43:19Z", "item": "S1760", "action": "status", "from": "started", "to": "done", "note": "Removed the redundant help subtest while retaining usage-error and golden coverage; all seven focused tests pass.", "by": "Jon Robbins"}

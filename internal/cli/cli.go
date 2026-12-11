@@ -442,6 +442,11 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               (proposed, S233); needs no daemon
   ork ai tick                 print the orchestrator tick guide
                               (proposed, S1759); needs no daemon
+  ork ai hook --install [--force] [--json]
+                              add a Claude Code SessionStart hook that runs
+                              ork wave tick; keep other settings; replace a
+                              different ork hook only with --force; needs
+                              no daemon
   ork ai feedback             print the shared tool feedback entry (proposed,
                               S722); needs no daemon
   ork ai skill [--output PATH | --install] [--force]

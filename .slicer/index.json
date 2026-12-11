@@ -79448,12 +79448,27 @@
       "id": "S1760",
       "title": "ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11)",
       "short_title": "ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1759"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f2d24d4b-d93d-4d75-bc43-72d4b39fc4b6",
+          "kind": "",
+          "text": "**2026-12-11** — Removed the redundant help subtest while retaining usage-error and golden coverage; all seven focused tests pass.",
+          "created_at": "2026-12-11T20:43:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -79473,7 +79488,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

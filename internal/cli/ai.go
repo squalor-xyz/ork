@@ -5,6 +5,7 @@ package cli
 import (
 	"context"
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -51,7 +52,7 @@ const aiSkillFront = "---\n" +
 	"---\n\n"
 
 // aiUsage names the subcommands in every usage error.
-const aiUsage = "usage: ork ai instructions | ork ai tick | ork ai feedback | ork ai skill [--output PATH | --install] [--force]"
+const aiUsage = "usage: ork ai instructions | ork ai tick | ork ai feedback | ork ai skill [--output PATH | --install] [--force] | ork ai hook --install [--force] [--json]"
 
 // aiSkillDirs are the folders, under the current directory, that --install
 // writes ork/SKILL.md and ork-tick/SKILL.md into: Claude Code, Codex and Grok.
@@ -74,6 +75,21 @@ func (a *App) ai(_ context.Context, o *output, args []string) int {
 	flags := flag.NewFlagSet("ai "+sub, flag.ContinueOnError)
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
 	switch sub {
+	case "hook":
+		install := flags.Bool("install", false, "install the Claude Code SessionStart hook")
+		force := flags.Bool("force", false, "replace a different ork hook")
+		pos, err := parse(flags, rest)
+		if err != nil {
+			return o.usage("ai hook: %v", err)
+		}
+		if !*install || len(pos) != 0 {
+			return o.usage("ai hook requires --install and takes no arguments; %s", aiUsage)
+		}
+		wd, err := a.getwd()
+		if err != nil {
+			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+		}
+		return o.writeHook(filepath.Join(wd, ".claude", "settings.json"), *force)
 	case "tick":
 		pos, err := parse(flags, rest)
 		if err != nil {
@@ -139,6 +155,105 @@ func (a *App) ai(_ context.Context, o *output, args []string) int {
 		return o.printText(aiSkill())
 	}
 	return o.usage("unknown ai subcommand %q; %s", sub, aiUsage)
+}
+
+// writeHook merges the tick hook into Claude Code settings without a daemon.
+func (o *output) writeHook(path string, force bool) int {
+	const command = "ork wave tick"
+	settings := map[string]any{}
+	old, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	invalid := func() int {
+		return o.fail(ExitFailure, ipc.CodeInternal, path+": invalid JSON settings or hook structure")
+	}
+	if err == nil {
+		if !json.Valid(old) {
+			return invalid()
+		}
+		decoder := json.NewDecoder(strings.NewReader(string(old)))
+		decoder.UseNumber()
+		if decoder.Decode(&settings) != nil || settings == nil {
+			return invalid()
+		}
+	}
+	hooks, ok := settings["hooks"].(map[string]any)
+	if !ok {
+		if _, exists := settings["hooks"]; exists {
+			return invalid()
+		}
+		hooks = map[string]any{}
+		settings["hooks"] = hooks
+	}
+	starts, ok := hooks["SessionStart"].([]any)
+	if !ok {
+		if _, exists := hooks["SessionStart"]; exists {
+			return invalid()
+		}
+	}
+	var matching bool
+	var different []map[string]any
+	for _, value := range starts {
+		entry, ok := value.(map[string]any)
+		if !ok {
+			return invalid()
+		}
+		commands, ok := entry["hooks"].([]any)
+		if !ok {
+			return invalid()
+		}
+		for _, value := range commands {
+			hook, ok := value.(map[string]any)
+			if !ok {
+				return invalid()
+			}
+			text, _ := hook["command"].(string)
+			if hook["type"] != "command" || !strings.HasPrefix(text, "ork ") {
+				continue
+			}
+			if text == command {
+				matching = true
+			} else {
+				if !force {
+					return o.fail(ExitFailure, codeFileExists,
+						fmt.Sprintf("%s holds a different ork hook %q; --force replaces it", path, text))
+				}
+				different = append(different, hook)
+			}
+		}
+	}
+	if matching && len(different) == 0 {
+		if o.json {
+			return o.printJSON(map[string][]string{"unchanged": {path}})
+		}
+		fmt.Fprintf(o.stdout, "%s (unchanged)\n", path)
+		return ExitOK
+	}
+	for _, hook := range different {
+		hook["command"] = command
+	}
+	if !matching && len(different) == 0 {
+		starts = append(starts, map[string]any{"hooks": []any{map[string]any{
+			"type": "command", "command": command,
+		}}})
+	}
+	hooks["SessionStart"] = starts
+	data, err := json.MarshalIndent(settings, "", "  ")
+	if err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if o.json {
+		return o.printJSON(map[string][]string{"written": {path}})
+	}
+	fmt.Fprintln(o.stdout, path)
+	return ExitOK
 }
 
 // getwd is the directory --install writes under.

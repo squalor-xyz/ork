@@ -1999,6 +1999,12 @@ questions, refill slots, spec ahead, rebuild a stale idle daemon, check CI, file
 tool friction, fix local runs instead of falling back). `ork ai skill --install`
 also writes it as the `ork-tick` skill beside `ork`.
 
+*Proposed (S1760):* `ork ai hook --install [--force]` adds a Claude Code
+SessionStart hook to `.claude/settings.json` that runs `ork wave tick` for every
+registered project, so each session and each resume starts from the tick report.
+It keeps every other setting, leaves a matching hook alone, and refuses to
+replace a different ork hook without `--force`. It needs no daemon.
+
 *Proposed (S722; adj 767, 768):* `ork ai feedback` prints the one tool feedback
 entry that ork, slicer and adj share: its fields (tool, kind, proposal,
 evidence, source, project, item, run, date, key), its three kinds (`friction`,

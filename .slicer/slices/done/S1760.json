@@ -20,7 +20,7 @@
     },
     {
       "heading": "Files",
-      "body": "\n- `internal/cli/ai.go` (`ai`, `aiUsage`, `codeFileExists`, `writeSkill` for the keep and force pattern)\n- `internal/cli/ai_test.go`\n- `internal/cli/cli.go` (usage text)\n- `docs/guide.md` (the ork ai section)\n- `landed-changed/S1760.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/cli/ai.go` (`ai`, `aiUsage`, `codeFileExists`, `writeSkill` for the keep and force pattern)\n- `internal/cli/ai_test.go`\n- `internal/cli/cli.go` (usage text)\n- `docs/guide.md` (the ork ai section)\n- `landed-changed/S1760.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
