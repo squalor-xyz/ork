@@ -3136,6 +3136,12 @@ was already red.
     (`internal/engine/wiremethodfiles.go`, `wireMethodFindings`). The list is
     advisory.
 
+    (S1615, *proposed*): the spec check brief lists under
+    `## Reference paths not found` each backticked relative path in a slice's
+    sections, other than Files, that is not in Files and not in the checkout
+    (`internal/engine/barerefpaths.go`, `bareRefPathFindings`). The list is
+    advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
