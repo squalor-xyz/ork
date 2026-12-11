@@ -1,34 +1,38 @@
 {
   "id": "S1763",
   "title": "File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap",
-  "lead": [],
+  "lead": [
+    "Owner 2026-12-11 (slicer-go session): slicer-go is primary and the Python slicer roadmap is frozen. ork files tool feedback for tool `slicer` into the registered project named `slicer` (the Python repo, `../slicer`), for example s602 from slicer-go run ork-20261211-123237-d3e0ee6f. This slice adds a project setting that claims a tool's feedback, so `ork projects set slicer-go --feedback-for slicer` routes it to slicer-go. *Proposed:* the setting's shape is an owner call (see the report)."
+  ],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
-  "flags": [],
-  "trees_note": "",
+  "size": "M",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "internal/daemon,internal/cli",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** moving or closing items already filed in `../slicer`; the harness-tool routing to ork (`harnessTool`), which is unchanged; the TUI settings pane.",
   "sections": [
     {
       "heading": "Why",
-      "body": "Owner 2026-12-11 (slicer-go session): slicer-go is primary and the Python slicer roadmap is frozen; ork still files tool-feedback for tool slicer into ../slicer (e.g. s602 from slicer-go run ork-20261211-123237-d3e0ee6f). Route slicer feedback to the slicer-go project."
+      "body": "`Daemon.toolProject` in `internal/daemon/runs.go` resolves a tool slug only by registered project name (`engine.ToolFeedbackSlug(p.Name) == slug`), and it is the only lookup `engine.ToolFeedbackTarget` gets (`deps.Project` in `runs.go` and `friction.go`, and `toolfeedback.go` in the daemon). A tool whose project was renamed or replaced has no way to name its new home."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/registry/registry.go` (`Project`; new `FeedbackFor []string`, json `feedback_for`)\n- `internal/daemon/wire.go` (`SetProjectParams`, its empty check and its flag-name list)\n- `internal/daemon/handlers.go` (the projects.set validation and apply, beside `UIPassSkills`)\n- `internal/daemon/runs.go` (`toolProject`)\n- `internal/daemon/toolproject_test.go`\n- `internal/cli/daemoncmds.go` (projects set flags, the `ui-pass-skills` list parsing to follow, and the projects show rows)\n- `internal/cli/cli_test.go`\n- `internal/engine/toolfeedback.go` (`ToolFeedbackTarget`, `ToolFeedbackSlug`; read only)\n- `docs/guide.md` (the projects set flag table, beside `--ui-pass-skills A,B`)\n- `landed-changed/S1763.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestToolProjectPrefersFeedbackFor` (`internal/daemon/toolproject_test.go`)\n- `TestProjectsSetFeedbackFor` (`internal/cli/cli_test.go`)"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/registry/registry.go`: `FeedbackFor []string` with json `feedback_for,omitempty` on `Project`, commented as the tool names whose tool feedback this project receives (S1763, *proposed*).\n2. `internal/daemon/wire.go`: `FeedbackFor *[]string` (`json:\"feedback_for,omitempty\"`) on `SetProjectParams`; include it in the no-flag check and the flag-name list as `--feedback-for`.\n3. `internal/daemon/handlers.go`: on projects.set, each name is trimmed, must be non-empty and hold no `,`, `|`, space or control character (else a `bad_params` error naming the value); store `engine.ToolFeedbackSlug` of each, deduplicated, in order. An empty list clears. A slug already claimed by another registered project is refused with `bad_params` naming that project.\n4. `internal/daemon/runs.go`, `toolProject`: first return the registered project whose `FeedbackFor` holds `slug`; only when none does, fall back to the name match as today.\n5. `internal/cli/daemoncmds.go`: `ork projects set NAME --feedback-for TOOL[,TOOL...]` (`''` clears), parsed like `--ui-pass-skills`; `ork projects show` adds the row `feedback_for` after `spec_check_rows`, printed with `list`.\n6. `docs/guide.md`, projects set flag table: a new row after `--ui-pass-skills A,B`: \"| `--feedback-for TOOL[,TOOL]` | tool names whose tool feedback this project receives instead of the project registered under that name, for example `ork projects set slicer-go --feedback-for slicer`; `''` clears (*proposed*, S1763) |\".\n7. Changelog: `slicer changelog add S1763 --text 'ork projects set --feedback-for routes the tool feedback of a tool to another project, so slicer feedback can go to slicer-go.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- With projects slicer and slicer-go registered and slicer-go set --feedback-for slicer, toolProject(\"slicer\") returns slicer-go; without the setting it returns slicer, as today.\n- `projects set --feedback-for` stores slugs, clears with '', refuses a bad name and a slug another project already claims, and projects show prints the row.\n\nCommands:\n- `go test -count=1 -run 'TestToolProject|TestRunDepsResolveARegisteredToolProject|TestFeedbackFileRoutesToTheRegisteredToolProject' ./internal/daemon` exits 0.\n- `go test -count=1 -run 'TestProjectsSet|TestToolFeedbackTarget' ./internal/cli ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- [AFTER LAND] ork projects set slicer-go --feedback-for slicer exits 0 and ork projects show slicer-go prints feedback_for with slicer."
     },
     {
       "heading": "Git",

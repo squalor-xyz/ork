@@ -16542,3 +16542,10 @@
 {"when": "2026-12-11T19:29:00Z", "item": "S1737", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T19:29:01Z", "item": "S1763", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T19:29:01Z", "item": "S1764", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:02Z", "item": "S1765", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:03Z", "item": "S1766", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:05Z", "item": "S1769", "action": "add", "from": "", "to": "open", "note": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run"}
+{"when": "2026-12-11T19:29:08Z", "item": "S1764", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:08Z", "item": "S1766", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:16Z", "item": "S1766", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:23Z", "item": "S1763", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
