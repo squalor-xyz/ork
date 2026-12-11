@@ -16401,3 +16401,6 @@
 {"when": "2026-12-11T02:49:49Z", "item": "S1752", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-11T02:55:51Z", "item": "S1752", "action": "note", "from": "", "to": "", "note": "S1752 tightened the run.dismiss reply-message wording in doc", "by": "Jon Robbins"}
 {"when": "2026-12-11T02:55:51Z", "item": "S1752", "action": "status", "from": "started", "to": "done", "note": "S1752 tightened the run.dismiss reply-message wording in docs/design.md and the S296 retry sentence in docs/state.md; the changelog entry is written and the Go suite passes.", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:19:08Z", "item": "S1754", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:24:13Z", "item": "S1754", "action": "note", "from": "", "to": "", "note": "The TUI stop refusal for a stopped run puts ork dismiss RUN ", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:24:14Z", "item": "S1754", "action": "status", "from": "started", "to": "done", "note": "The TUI stop refusal for a stopped run puts ork dismiss RUN on its own line, so a 28-character run id stays whole at 80 columns; fixture stop-refusal-stopped added.", "by": "Jon Robbins"}
