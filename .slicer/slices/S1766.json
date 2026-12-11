@@ -1,34 +1,36 @@
 {
   "id": "S1766",
   "title": "the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card",
-  "lead": [],
+  "lead": [
+    "The UI pass reported four times (S1525, S1528, S1565, S1766; latest ork run ork-20261211-135537-4b1b1217 for S1203) that the `dashboard-html` and `dashboard-live` CLI render fixtures are over the 64 KiB render cap, so the approval card cuts them (`maxRenderBytes` in `internal/engine/approval.go`, \"(cut: over 64 KiB)\"). On main they are 108460 and 108452 bytes; 57421 of those are `internal/relayreport/dashboard.js`, inlined whole into the page."
+  ],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/cli",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** any change to the page `ork dashboard` writes or serves; the script itself; the render cap.",
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261211-135537-4b1b1217, project ork, item S1203:\n\nthe dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card\n\nEvidence: dashboard-live.txt 107095 bytes, dashboard-html.txt 107103 bytes in ui-1/renders"
+      "body": "The inlined script is a static file the UI pass can read in the tree, so it adds nothing to the render; without it the page markup, the embedded rows and the live or reload tail fit (about 51 KB). The four duplicate items can then be closed."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/cli/render_test.go` (`renderDashboardPage`, the `dashboard-html` and `dashboard-live` subtests of `TestRenderReportFixtures`)\n- `internal/relayreport/dashboard.go` (`dashboardScript`, read only)\n- `docs/guide.md` (the paragraph that starts \"*Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` fixture\")\n- `landed-changed/S1766.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestRenderReportFixtures/dashboard-html` (`internal/cli/render_test.go`)\n- `TestRenderReportFixtures/dashboard-live` (`internal/cli/render_test.go`)"
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/cli/render_test.go`: for the `dashboard-html` and `dashboard-live` fixtures only (not `dashboard-static` or the text fixtures), replace the one occurrence of the text of `internal/relayreport/dashboard.js` (read with `os.ReadFile(\"../relayreport/dashboard.js\")`, `t.Fatal` on error or when the page does not contain it) with the single line `// dashboard.js (N bytes) is inlined here; read internal/relayreport/dashboard.js`, N being its byte count. Everything else on the page is kept, including the reload tail (`setTimeout(function(){location.reload()}, 30000);`) and the live tail (`new EventSource(\"events\")`).\n2. In both subtests, add a check that the text is under 64 KiB (`len(text) < 64<<10`) and contains `is inlined here; read internal/relayreport/dashboard.js`; keep every existing `requireRender` string.\n3. `docs/guide.md`: in the paragraph that starts \"*Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` fixture\", extend the sentence \"...the one S1101 serves with `ork dashboard` (the web dashboard, docs/dashboard.md).\" to end \"...docs/dashboard.md); both replace the inlined `dashboard.js` with one line that names the file, so each stays under the 64 KiB render cap (*proposed*, S1766).\" by changing that line, not by inserting a new line.\n4. Changelog: `slicer changelog add S1766 --text 'The dashboard-html and dashboard-live render fixtures name dashboard.js instead of inlining it, so they fit the 64 KiB render cap.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- The dashboard-html.txt and dashboard-live.txt renders are each under 65536 bytes and hold the placeholder line instead of the script; every string the subtests asserted before is still there.\n- The ork dashboard output is unchanged: no file outside the Files list changes.\n\nCommands:\n- `go test -count=1 ./internal/cli -run 'TestRenderReportFixtures/dashboard'` exits 0.\n- `go test -count=1 ./internal/cli -run TestRenderCLIViews -renders .scratch/S1766-renders -render-fixture dashboard-html,dashboard-live` exits 0; the files it writes into .scratch/S1766-renders at the worktree root are each under 65536 bytes.\n- `git diff --exit-code main -- internal/relayreport` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

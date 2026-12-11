@@ -27,7 +27,7 @@ import (
 // apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
 // briefs read this variable from the branch and its base to spot a new
 // subcommand, which the installed ork lacks until the slice lands (S852).
-var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests", "config"}
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests", "config", "pyinspect"}
 
 // apiConfigKey matches a valid slicer config key: a letter or underscore
 // followed by any number of letters, digits, underscores, or dots.
@@ -70,7 +70,9 @@ func (m *matchFlags) Set(s string) error {
 // *proposed*), `ork api changed` (S812, *proposed*), `ork api tests` (S851,
 // adj 867) and `ork api config`. `ork api config` (S983, adj 983) prints one
 // slicer config value of the current directory's project and is read-only.
-// None dials the daemon.
+// `ork api pyinspect` (S1187) prints the signature and doc, or the source, of
+// one Python standard library name through `python3 -I -c` with a fixed
+// program; it prints at most 150 lines. None dials the daemon.
 // All but tests are read-only; tests runs `go test` and is the one subcommand
 // that is not read-only. Outline, sym, refs, files, changed and tests print at
 // most 150 lines. Spec prints the whole slice. Outline and refs accept --match
@@ -92,7 +94,10 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	var match, testRun string
 	var outlineMatch matchFlags
 	var testCount int
-	var testCIPath bool
+	var testCIPath, pySource bool
+	if sub == "pyinspect" {
+		flags.BoolVar(&pySource, "source", false, "print the source instead of the doc")
+	}
 	if sub == "outline" {
 		flags.Var(&outlineMatch, "match", "keep items whose name contains TEXT; repeat for more names")
 	}
@@ -140,9 +145,20 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 			return apiUsage(o, fmt.Sprintf("api config: bad KEY %q", pos[0]))
 		}
 	}
+	if sub == "pyinspect" {
+		if len(pos) != 1 {
+			return apiUsage(o, "api pyinspect takes one NAME")
+		}
+		if !apiPyName.MatchString(pos[0]) {
+			return apiUsage(o, fmt.Sprintf("api pyinspect: bad NAME %q", pos[0]))
+		}
+	}
 	root, err := a.getwd()
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if sub == "pyinspect" {
+		return a.apiPyInspect(ctx, o, root, pos[0], pySource)
 	}
 	if sub == "spec" {
 		return a.apiSpec(ctx, o, root, pos[0])

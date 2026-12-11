@@ -425,6 +425,11 @@ usage: ork COMMAND [ARGS] [--json]
                               names; at most 150 lines; needs no
                               daemon; --ci-path runs it with only Go,
                               git and system basics on PATH
+  ork api pyinspect NAME [--source] [--json]
+                              print the signature and doc, or with
+                              --source the source, of one Python
+                              standard library name; at most 150
+                              lines; needs no daemon
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.

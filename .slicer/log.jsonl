@@ -16523,3 +16523,42 @@
 {"when": "2026-12-11T19:20:47Z", "item": "S1759", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-11T19:52:08Z", "item": "S1759", "action": "note", "from": "", "to": "", "note": "ork ai tick prints the orchestrator tick guide, and ork ai s", "by": "Jon Robbins"}
 {"when": "2026-12-11T19:52:09Z", "item": "S1759", "action": "status", "from": "started", "to": "done", "note": "ork ai tick prints the orchestrator tick guide, and ork ai skill --install writes it as the ork-tick skill beside ork under .claude, .agents and .grok; the ai skill usage entry is rewrapped; full suite, vet and gofmt pass.", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:20:26Z", "item": "S1743", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:28:59Z", "item": "S1743", "action": "note", "from": "", "to": "", "note": "The spec check brief now lists a slice whose Files names int", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:29:00Z", "item": "S1743", "action": "status", "from": "started", "to": "done", "note": "The spec check brief now lists a slice whose Files names internal/runrec/record.go but not docs/state.md under \"Run record fields without docs/state.md\" (advisory, only where docs/state.md exists); tests, vet and gofmt are green.", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:20:11Z", "item": "S1740", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:23:23Z", "item": "S1740", "action": "note", "from": "", "to": "", "note": "Documented in the `sliceWith` doc comment (internal/engine/a", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:23:23Z", "item": "S1740", "action": "status", "from": "started", "to": "done", "note": "Documented in the `sliceWith` doc comment (internal/engine/approval_test.go) that a runnable Check row such as `slicer check` runs as a real command in the worktree, needing a PATH stub and four git routes, with TestReviewerBriefListsSlicerCheckForItem as the example; changelog entry landed-changed/S1740.md added.", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:26:58Z", "item": "S1187", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:43:30Z", "item": "S1187", "action": "note", "from": "", "to": "", "note": "`ork api pyinspect NAME [--source] [--json]` prints the sign", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:43:30Z", "item": "S1187", "action": "status", "from": "started", "to": "done", "note": "`ork api pyinspect NAME [--source] [--json]` prints the signature and doc, or the source, of one Python standard library name through `python3 -I -c` with a fixed program; it refuses non-stdlib names, bad names and program modules (`__main__`, `antigravity`, `idlelib.idle`) before importing, reports a python3 failure by exit status, and changes no allowlist entry; full suite green.", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:23:34Z", "item": "S1352", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:23:37Z", "item": "S1352", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:24:45Z", "item": "S1765", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:24:51Z", "item": "S1765", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/daemon,internal/cli"}
+{"when": "2026-12-11T19:25:11Z", "item": "S1765", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T19:25:38Z", "item": "S1764", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:25:39Z", "item": "S1764", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/daemon,internal/cli"}
+{"when": "2026-12-11T19:27:25Z", "item": "S1763", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:27:26Z", "item": "S1763", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/daemon,internal/cli"}
+{"when": "2026-12-11T19:27:52Z", "item": "S1737", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:27:52Z", "item": "S1737", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine"}
+{"when": "2026-12-11T19:28:41Z", "item": "S1766", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:28:41Z", "item": "S1766", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli"}
+{"when": "2026-12-11T19:28:48Z", "item": "S1766", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:29:00Z", "item": "S1352", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:00Z", "item": "S1737", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:01Z", "item": "S1763", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:01Z", "item": "S1764", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:02Z", "item": "S1765", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:03Z", "item": "S1766", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:05Z", "item": "S1769", "action": "add", "from": "", "to": "open", "note": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run"}
+{"when": "2026-12-11T19:29:08Z", "item": "S1764", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:08Z", "item": "S1766", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:16Z", "item": "S1766", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:23Z", "item": "S1763", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-11T19:38:51Z", "item": "S1770", "action": "add", "from": "", "to": "open", "note": "when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates"}
+{"when": "2026-12-11T19:38:52Z", "item": "S1770", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:42:40Z", "item": "S1771", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output"}
+{"when": "2026-12-11T19:42:40Z", "item": "S1771", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:43:26Z", "item": "S1763", "action": "decide", "from": "", "to": "", "note": "Jon 2026-12-11 (orchestrator session, AskUserQuestion): per-", "by": "Jon Robbins"}

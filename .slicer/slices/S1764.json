@@ -1,0 +1,41 @@
+{
+  "id": "S1764",
+  "title": "ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11)",
+  "lead": [
+    "Jon asked on 2026-12-11: replace a stale daemon without stranding runs; today the orchestrator drains by hand. The daemon already has that drain for a project with `--auto-rebuild on` (`drain` in `internal/daemon/build.go`, S431, S1638: hold new role starts and queued runs, build, wait for running roles, restart with a successor that resumes held runs). This slice lets the owner start the same drain on demand."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "internal/daemon,internal/cli",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** any change to how the drain itself holds, builds, times out or restarts; the held-run fix of S1765; a CLI that blocks until the restart (see the owner question in the report, if any).",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ork daemon restart --rebuild` refuses while any role runs (`rebuildProject`), and a project without `--auto-rebuild on` never drains on its own, so the orchestrator must stop starting runs, wait and retry by hand. The drain code already does this safely; it only lacks a manual trigger."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/wire.go` (method constants; new `MethodDaemonDrain`, `DrainResult`)\n- `internal/daemon/handlers.go` (`handle` switch)\n- `internal/daemon/build.go` (`checkRebuild`, `drain`, `projectBuild`, `mainHead`, `rebuildStatus`; new `startDrain`)\n- `internal/daemon/build_test.go`\n- `internal/cli/lifecycle.go` (`daemonCommand`)\n- `internal/cli/rebuild_test.go`\n- `internal/cli/cli.go` (the `ork daemon restart [--force] [--rebuild]` usage line)\n- `docs/guide.md` (the troubleshooting rows \"Status or the TUI status line says `rebuild pending: waiting for N roles`\" and \"The self-host daemon is behind main\"; the `ork daemon run | stop [--force] | restart [--force] [--rebuild]` usage line)\n- `landed-changed/S1764.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestManualDrainRestartsAfterRunningRoles` (`internal/daemon/build_test.go`)\n- `TestManualDrainRefusals` (`internal/daemon/build_test.go`)\n- `TestDaemonRestartDrain` (`internal/cli/rebuild_test.go`)"
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/daemon/wire.go`: `MethodDaemonDrain = \"daemon.drain\"` (no params) and `DrainResult{Started bool; Message string}` (`json:\"started\"`, `json:\"message\"`).\n2. `internal/daemon/build.go`: `startDrain(ctx) (*DrainResult, error)`. It loads the registry and picks the self-host project as `checkRebuild` does, but does not require `AutoRebuild`, ignores the remembered build failure and the inert-files skip (the owner asked for this restart). Refusals, each an `ipc.Error` with code `drain_refused` and a message: no registered self-host project; the project has no `build_command` (message names `ork projects set NAME --build CMD`); the daemon is not behind main (`daemon is current; nothing to rebuild`). A drain already active is not an error: it returns `Started: false` and the message of `rebuildStatus`. Otherwise it sets `d.rebuild.active` and `RebuildBuilding` under `d.rebuild.mu` exactly as `checkRebuild` does and starts `d.drain(ctx, p, d.mainHead(ctx, p))` on `d.rebuild.bg`, returning `Started: true`, message `rebuild pending: building`.\n3. `internal/daemon/handlers.go`: route `MethodDaemonDrain` to `startDrain`.\n4. `internal/cli/lifecycle.go`: add `--drain` to `daemon restart` only (a usage error with `stop`, with `--rebuild` or with `--force`). It needs the running daemon (no daemon: exit 1, code `daemon`, \"daemon not restarted: --drain needs the running daemon\"). It calls `daemon.drain`, saves the start PATH as `restart` does (S1641), and returns at once: text prints the result message plus the line \"the daemon restarts when no role runs; follow it with ork daemon status\"; `--json` prints the `DrainResult`. A refusal exits 1 with the daemon's code and message. A daemon that answers `unknown_method` exits 1 with \"daemon predates daemon.drain; use ork daemon restart --rebuild\".\n5. `internal/cli/cli.go` and the guide's usage line: `ork daemon restart [--force] [--rebuild | --drain]`.\n6. `docs/guide.md`: in the row \"The self-host daemon is behind main\", extend the sentence \"ork does not rebuild on its own unless the project sets `--auto-rebuild on` (next rows).\" to end \"...(next rows); `ork daemon restart --drain` starts that same drain once, without the setting (*proposed*, S1764).\" In the row \"Status or the TUI status line says `rebuild pending: waiting for N roles`\", extend its first sentence \"The project has `ork projects set NAME --auto-rebuild on`, a landing left the daemon behind main, and the daemon is draining:\" to \"The project has `ork projects set NAME --auto-rebuild on` and a landing left the daemon behind main, or the owner ran `ork daemon restart --drain` (*proposed*, S1764), and the daemon is draining:\".\n7. Changelog: `slicer changelog add S1764 --text 'ork daemon restart --drain starts the rebuild drain on demand: no new role starts, running roles finish, then the daemon rebuilds and restarts.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- With auto-rebuild off, a self-host project behind main and one role running, daemon.drain returns started, sets the hold, builds, and the daemon ends with a successor only after the running role ends; no role is cancelled.\n- The daemon.drain call refuses, with code drain_refused, a daemon with no self-host project, a project without a build command, and a daemon that is not behind main; a second call during a drain returns started: false with the drain's status message.\n- `ork daemon restart --drain` prints the message and returns 0 without waiting; it is a usage error with --rebuild, --force or stop.\n\nCommands:\n- `go test -count=1 -run 'TestManualDrain|TestAutoRebuild' ./internal/daemon` exits 0.\n- `go test -count=1 -run 'TestDaemonRestartDrain|TestRebuild' ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

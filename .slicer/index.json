@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1769,
+  "next_id": 1772,
   "preamble": "",
   "passes": [
     {
@@ -58429,10 +58429,25 @@
       "id": "S1187",
       "title": "Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524)",
       "short_title": "Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "880a20a7-774f-4222-9b70-a90888185875",
+          "kind": "",
+          "text": "**2026-12-11** — `ork api pyinspect NAME [--source] [--json]` prints the signature and doc, or the source, of one Python standard library name through `python3 -I -c` with a fixed program; it refuses non-stdlib names, bad names and program modules (`__main__`, `antigravity`, `idlelib.idle`) before importing, reports a python3 failure by exit status, and changes no allowlist entry; full suite green.",
+          "created_at": "2026-12-11T19:43:30Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -58452,7 +58467,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -78403,9 +78418,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1668",
@@ -78582,10 +78599,25 @@
       "id": "S1740",
       "title": "document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup",
       "short_title": "document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7c91236b-4555-4ed0-aae2-a29cdbd51eaa",
+          "kind": "",
+          "text": "**2026-12-11** — Documented in the `sliceWith` doc comment (internal/engine/approval_test.go) that a runnable Check row such as `slicer check` runs as a real command in the worktree, needing a PATH stub and four git routes, with TestReviewerBriefListsSlicerCheckForItem as the example; changelog entry landed-changed/S1740.md added.",
+          "created_at": "2026-12-11T19:23:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -78603,7 +78635,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -78683,10 +78715,25 @@
       "id": "S1743",
       "title": "flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review",
       "short_title": "flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c08ada74-eea4-4ced-99ea-fd2e00de92da",
+          "kind": "",
+          "text": "**2026-12-11** — The spec check brief now lists a slice whose Files names internal/runrec/record.go but not docs/state.md under \"Run record fields without docs/state.md\" (advisory, only where docs/state.md exists); tests, vet and gofmt are green.",
+          "created_at": "2026-12-11T19:28:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -78704,7 +78751,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79509,12 +79556,29 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1a16df5f-bc2e-44a9-8c0a-11cb1056689f",
+          "kind": "decision",
+          "text": "**2026-12-11** — Jon 2026-12-11 (orchestrator session, AskUserQuestion): per-project setting `ork projects set NAME --feedback-for TOOL[,TOOL]`, as specced.",
+          "created_at": "2026-12-11T19:43:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon,internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79535,14 +79599,16 @@
       "title": "ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11)",
       "short_title": "ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon,internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79563,14 +79629,16 @@
       "title": "Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role",
       "short_title": "Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon,internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79596,9 +79664,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/cli"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1203",
@@ -79661,6 +79731,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-95e738d3",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1769",
+      "title": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run",
+      "short_title": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1770",
+      "title": "when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates",
+      "short_title": "when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1187",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e4e0cab3",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1771",
+      "title": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output",
+      "short_title": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1759",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9af667dc",
         "pass": "v1.5",
         "group": "",
         "reason": "",
