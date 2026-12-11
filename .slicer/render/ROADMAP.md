@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1768 items · — 390 · done 970 · retired 408
+1768 items · — 389 · done 971 · retired 408
 
 ## v1.5
 
@@ -461,13 +461,13 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 407 | [S1731](slices/S1731.md) | Record the approval hook's deny reason with each denied call and show it in ork show | S | 1 |  | discovered from S1667 | done |
 | 408 | [S1732](slices/S1732.md) | codex-local and codex rounds that exit non-ok keep an exit log and name the exit code | S | 1 |  | discovered from S1667 | done |
 | 409 | [S1733](slices/S1733.md) | A local role's report-shape retry brief gives a fill-in report skeleton | S | 1 |  | discovered from S1667 | done |
-| 410 | [S1737](slices/S1737.md) | Fix text file busy race in the replaceFake test helper |  | 1 |  | discovered from S1668 | — |
+| 410 | [S1737](slices/S1737.md) | Fix text file busy race in the replaceFake test helper | S | 1 | internal/engine | discovered from S1668 | — |
 | 411 | [S1734](slices/S1734.md) | retry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure |  | - |  | discovered from S1668 | — |
 | 412 | [S1735](slices/S1735.md) | retry a red landing check once before returning the slice to the implementer, since a text file busy exec failure in a fake-script test is not code the slice changed |  | - |  | discovered from S1668 | — |
 | 413 | [S1736](slices/S1736.md) | before returning a slice for a red check, rerun the failing test once, and do not resend an identical failure text as a new round |  | - |  | discovered from S1668 | — |
 | 414 | [S1738](slices/S1738.md) | warn when a slice changes a CLI view's output but no render fixture uses the new field |  | - |  | discovered from S1731 | — |
 | 415 | [S1739](slices/S1739.md) | ork answer refuses a UI-pass question as busy while ork status shows the run paused on it | S | 1 | internal/daemon |  | — |
-| 416 | [S1740](slices/S1740.md) | document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup | S | - |  | discovered from S1692 | — |
+| 416 | [S1740](slices/S1740.md) | document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup | S | - |  | discovered from S1692 | done |
 | 417 | [S1741](slices/S1741.md) | the brief's "Unreached changes" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings |  | - |  | discovered from S1692 | — |
 | 418 | [S1742](slices/S1742.md) | The slicer check section silently disappears when the round check log is over 64 KiB | S | 1 | engine | discovered from S1692 | done |
 | 419 | [S1743](slices/S1743.md) | flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review |  | - |  | discovered from S1694 | done |
@@ -490,10 +490,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 436 | [S1760](slices/S1760.md) | ork ai hook --install: add a SessionStart hook to .claude/settings.json that prints ork wave tick for the project, so every session and every resume after compaction starts from current queue state; keep other settings, refuse to overwrite a different hook unless --force (Jon 2026-12-11) | S | 3 | internal/cli |  | — |
 | 437 | [S1761](slices/S1761.md) | ork wave tick P: one deterministic tick report (landable runs, free slots vs cap, ready count vs spec-ahead threshold, stale daemon, CI status, new tool-feedback asks, owner questions) with --json, so the orchestrator reads numbers instead of remembering steps (Jon 2026-12-11) | M | 3 | internal/cli |  | done |
 | 438 | [S1762](slices/S1762.md) | the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both |  | - |  | discovered from S1733 | — |
-| 439 | [S1763](slices/S1763.md) | File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap |  | - |  |  | — |
-| 440 | S1764 | ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11) |  | 2 |  |  | — |
-| 441 | S1765 | Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role |  | 2 |  |  | — |
-| 442 | [S1766](slices/S1766.md) | the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card |  | - |  | discovered from S1203 | — |
+| 439 | [S1763](slices/S1763.md) | File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap | M | - | internal/daemon,internal/cli |  | — |
+| 440 | [S1764](slices/S1764.md) | ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11) | M | 2 | internal/daemon,internal/cli |  | — |
+| 441 | [S1765](slices/S1765.md) | Deadlock: a run waiting for daemon rebuild keeps its relay's orchestrator step running, so ork daemon restart refuses with 'has a role running' and the rebuild never happens (S1615 run ork-20261211-131819-16bf5d1e, 2026-12-11; no process in its worktree). A run that waits for a rebuild must not count as a running role | M | 2 | internal/daemon,internal/cli |  | — |
+| 442 | [S1766](slices/S1766.md) | the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card | S | - | internal/cli | discovered from S1203 | — |
 | 443 | [S1767](slices/S1767.md) | when a diff adds a CLI subcommand with text output and no render fixture, have ork's brief flag that render_test.go needs a fixture for it |  | - |  | discovered from S1761 | — |
 | 444 | [S1768](slices/S1768.md) | flag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff |  | - |  | discovered from S1761 | — |
 

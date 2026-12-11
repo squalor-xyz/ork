@@ -16521,3 +16521,24 @@
 {"when": "2026-12-11T19:20:26Z", "item": "S1743", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-11T19:28:59Z", "item": "S1743", "action": "note", "from": "", "to": "", "note": "The spec check brief now lists a slice whose Files names int", "by": "Jon Robbins"}
 {"when": "2026-12-11T19:29:00Z", "item": "S1743", "action": "status", "from": "started", "to": "done", "note": "The spec check brief now lists a slice whose Files names internal/runrec/record.go but not docs/state.md under \"Run record fields without docs/state.md\" (advisory, only where docs/state.md exists); tests, vet and gofmt are green.", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:20:11Z", "item": "S1740", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:23:23Z", "item": "S1740", "action": "note", "from": "", "to": "", "note": "Documented in the `sliceWith` doc comment (internal/engine/a", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:23:23Z", "item": "S1740", "action": "status", "from": "started", "to": "done", "note": "Documented in the `sliceWith` doc comment (internal/engine/approval_test.go) that a runnable Check row such as `slicer check` runs as a real command in the worktree, needing a PATH stub and four git routes, with TestReviewerBriefListsSlicerCheckForItem as the example; changelog entry landed-changed/S1740.md added.", "by": "Jon Robbins"}
+{"when": "2026-12-11T19:23:34Z", "item": "S1352", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:23:37Z", "item": "S1352", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:24:45Z", "item": "S1765", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:24:51Z", "item": "S1765", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/daemon,internal/cli"}
+{"when": "2026-12-11T19:25:11Z", "item": "S1765", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T19:25:38Z", "item": "S1764", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:25:39Z", "item": "S1764", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/daemon,internal/cli"}
+{"when": "2026-12-11T19:27:25Z", "item": "S1763", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:27:26Z", "item": "S1763", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/daemon,internal/cli"}
+{"when": "2026-12-11T19:27:52Z", "item": "S1737", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:27:52Z", "item": "S1737", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine"}
+{"when": "2026-12-11T19:28:41Z", "item": "S1766", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:28:41Z", "item": "S1766", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli"}
+{"when": "2026-12-11T19:28:48Z", "item": "S1766", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T19:29:00Z", "item": "S1352", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:00Z", "item": "S1737", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:01Z", "item": "S1763", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T19:29:01Z", "item": "S1764", "action": "edit", "from": "", "to": "", "note": "Check"}
