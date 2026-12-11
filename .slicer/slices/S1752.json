@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "docs",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `docs/design.md`\n- `docs/state.md`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Docs only; folds in S1751 (same design.md gap). Change existing lines; do not insert bare lines into a paragraph (AGENTS.md).\n1. `docs/design.md`, the `run.dismiss` paragraph (\"An unmerged branch is kept unless `force` is set (adj 1132), which deletes it and replies with a `message` that gives the head SHA.\"): say that without `force` an unmerged branch is kept and the reply `message` says so and names `ork dismiss RUN --force`; with `force` the branch is deleted and the `message` gives the head SHA. Cite (`internal/daemon/runs.go`, `dismissCleanup`).\n2. `docs/state.md`, the *Proposed (S296)* line (\"`ork retry RUN` on a dismissed run resumes it and clears `dismissed_at` only while its worktree still exists\"): reorder so \"only while its worktree still exists\" binds to resuming, for example \"resumes a dismissed run only while its worktree still exists, and clears `dismissed_at` when it does\".\n3. Changelog: `slicer changelog add S1752 --text 'design.md names the run.dismiss message for a kept unmerged branch; state.md retry wording fixed.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- design.md says `run.dismiss` replies with a `message` both when it keeps an unmerged branch (no `force`) and when `force` deletes it.\n- state.md ties \"only while its worktree still exists\" to resuming, not to clearing `dismissed_at`.\n\nCommands:\n- `rg -n 'force deletes it|--force' docs/design.md` prints a line in the run.dismiss paragraph.\n- `rg -n 'clears .dismissed_at. only while' docs/state.md` prints nothing.\n- `go test -count=1 -run 'TestDocs' ./...` exits 0.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

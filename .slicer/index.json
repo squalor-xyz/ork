@@ -78917,9 +78917,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1685",
@@ -78939,7 +78941,7 @@
       "id": "S1751",
       "title": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`",
       "short_title": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -78956,7 +78958,7 @@
         "key": "ork-20261211-013024-6b72e062-later-1",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Folded into S1752 (same design.md run.dismiss gap).",
         "importance": 1,
         "urgency": 1,
         "effort": 1,
@@ -78973,9 +78975,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "docs"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1749",
@@ -78995,7 +78999,7 @@
       "id": "S1753",
       "title": "S1749 should also cover `docs/tui.md:995-996` (\"The owner can also clear a stopped run with `ork dismiss RUN`\")",
       "short_title": "S1749 should also cover `docs/tui.md:995-996` (\"The owner can also clear a stopped run with `ork dismiss RUN`\")",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -79012,7 +79016,7 @@
         "key": "ork-20261211-013009-601e66c3-later-1",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Already done on main by S1749: docs/tui.md says dismissal removes the worktree and a merged branch.",
         "importance": 1,
         "urgency": 1,
         "effort": 1,
@@ -79029,9 +79033,11 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "tui"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1748",
@@ -79052,7 +79058,7 @@
       "title": "Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull)",
       "short_title": "Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -79072,9 +79078,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -79085,7 +79093,7 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 3,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }

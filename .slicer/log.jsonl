@@ -16378,3 +16378,23 @@
 {"when": "2026-12-11T02:11:05Z", "item": "S1754", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T02:12:36Z", "item": "S1755", "action": "add", "from": "", "to": "open", "note": "Flaky TestPullBeforeFilingWarnsOnceOnStderr: warning seen twice (stderr shared with HoldsOffAfterAFailedPull)"}
 {"when": "2026-12-11T02:12:43Z", "item": "S1755", "action": "note", "from": "", "to": "", "note": "2026-12-10 21:12: S1749 (docs-only) land checks round 2 fail", "by": "Jon Robbins"}
+{"when": "2026-12-11T02:18:27Z", "item": "S1755", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T02:18:27Z", "item": "S1755", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-11T02:18:28Z", "item": "S1750", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T02:18:28Z", "item": "S1750", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T02:18:28Z", "item": "S1750", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T02:18:29Z", "item": "S1752", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T02:18:29Z", "item": "S1752", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T02:18:29Z", "item": "S1752", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T02:18:30Z", "item": "S1754", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T02:18:30Z", "item": "S1754", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T02:18:30Z", "item": "S1754", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T02:18:31Z", "item": "S1755", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-11T02:18:31Z", "item": "S1755", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T02:18:31Z", "item": "S1755", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T02:18:31Z", "item": "S1750", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→engine"}
+{"when": "2026-12-11T02:18:32Z", "item": "S1752", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→docs"}
+{"when": "2026-12-11T02:18:32Z", "item": "S1754", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→tui"}
+{"when": "2026-12-11T02:18:33Z", "item": "S1755", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→engine; urgency 3→2"}
+{"when": "2026-12-11T02:18:46Z", "item": "S1751", "action": "retire", "from": "open", "to": "retired", "note": "Folded into S1752 (same design.md run.dismiss gap)."}
+{"when": "2026-12-11T02:18:47Z", "item": "S1753", "action": "retire", "from": "open", "to": "retired", "note": "Already done on main by S1749: docs/tui.md says dismissal removes the worktree and a merged branch."}
