@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1764,
+  "next_id": 1765,
   "preamble": "",
   "passes": [
     {
@@ -79455,6 +79455,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1764",
+      "title": "ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11)",
+      "short_title": "ork daemon restart --drain: stop admitting new runs, wait for active rounds to finish, then rebuild and restart, so a stale daemon is replaced without stranding runs; today the orchestrator drains by hand (Jon 2026-12-11)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
         "attempts": 0
       }
     }
