@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1774,
+  "next_id": 1775,
   "preamble": "",
   "passes": [
     {
@@ -78672,10 +78672,25 @@
       "id": "S1741",
       "title": "the brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings",
       "short_title": "the brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a75d86f3-82f2-472d-9e58-7923d92d3c42",
+          "kind": "",
+          "text": "**2026-12-11** — Unreached changes lines name an older unchanged test of the package that calls the function holding a listed range, by plain call or selector call; full suite, vet and gofmt pass.",
+          "created_at": "2026-12-11T21:20:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -78693,7 +78708,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -79931,6 +79946,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-6ac208e4",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1774",
+      "title": "For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure",
+      "short_title": "For a test that only calls a function the slice added, also offer a revert command that keeps a stub of that function, so the red shows a test failure and not a build failure",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-cd7594d6",
         "pass": "v1.5",
         "group": "",
         "reason": "",
