@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1785 items · — 372 · done 989 · retired 424
+1785 items · — 369 · done 989 · retired 427
 
 ## v1.5
 
@@ -151,7 +151,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 97 | [S1228](slices/S1228.md) | add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec |  | - |  | discovered from S1208 | — |
 | 98 | [S1229](slices/S1229.md) | flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case |  | - |  |  | — |
 | 99 | [S1230](slices/S1230.md) | allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content |  | - |  |  | — |
-| 100 | [S1231](slices/S1231.md) | flag a Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json |  | - |  |  | — |
+| 100 | [S1231](slices/S1231.md) | flag a Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json |  | - |  | duplicate of S1220 | retired |
 | 101 | [S1232](slices/S1232.md) | warn in the implementer prompt that the Edit tool turns a backslash-u escape in new_string into the literal character, so mutations or code that need a literal backslash-u text must build it by concatenation | S | - | internal/roles | discovered from S1208 | — |
 | 102 | S1234 | Offer a headless HTML render (text of the page after its script runs, with a hash filter or sort applied) so the UI pass can see the dashboard's interactive states (tool feedback adj 958, from S1208) |  | - |  |  | — |
 | 103 | [S1235](slices/S1235.md) | Mark sortable headers before the first sort | S | 1 | internal/relayreport | discovered from S1208 | — |
@@ -165,7 +165,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 111 | [S1251](slices/S1251.md) | For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list |  | - |  |  | — |
 | 112 | [S1253](slices/S1253.md) | offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states |  | - |  | discovered from S1208 | — |
 | 113 | [S1254](slices/S1254.md) | the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand |  | - |  | discovered from S1245 | — |
-| 114 | [S1255](slices/S1255.md) | check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories |  | - |  |  | — |
+| 114 | [S1255](slices/S1255.md) | check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories |  | - |  | duplicate of S1220 | retired |
 | 115 | [S1256](slices/S1256.md) | add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices |  | - |  |  | — |
 | 116 | S1257 | When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18) |  | - |  |  | — |
 | 117 | [S1258](slices/S1258.md) | List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18) |  | - |  |  | done |
@@ -184,7 +184,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 130 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path |  | - |  | discovered from S1240 | — |
 | 131 | [S1277](slices/S1277.md) | let the Check section's joined -run pattern map to one allowed command, or have the brief list the per-test commands |  | - |  | discovered from S1240 | — |
 | 132 | [S1282](slices/S1282.md) | list the Check's joined-pattern go test lines in the brief as their equivalent prefix form (-run TestLocal) when every name shares a prefix, so roles need not rewrite them |  | - |  | discovered from S1240 | — |
-| 133 | [S1285](slices/S1285.md) | let ork api outline list the top-level functions of a .js file, or say which file types it reads in its help |  | - |  | discovered from S1211 | — |
+| 133 | [S1285](slices/S1285.md) | let ork api outline list the top-level functions of a .js file, or say which file types it reads in its help |  | - |  | done by S1538: codemap itemsOf calls jsItems · discovered from S1211 | retired |
 | 134 | [S1286](slices/S1286.md) | Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as "No *Proposed* marker" |  | - |  | discovered from S949 | — |
 | 135 | [S1287](slices/S1287.md) | List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch |  | - |  | discovered from S949 | — |
 | 136 | [S1288](slices/S1288.md) | the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture |  | - |  | discovered from S1211 | — |

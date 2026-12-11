@@ -16739,3 +16739,7 @@
 {"when": "2026-12-11T23:12:02Z", "item": "S1232", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T23:12:04Z", "item": "S1232", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/roles"}
 {"when": "2026-12-11T23:12:07Z", "item": "S1232", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-11T23:12:39Z", "item": "S1285", "action": "retire", "from": "open", "to": "retired", "note": "done by S1538: codemap itemsOf calls jsItems"}
+{"when": "2026-12-11T23:12:39Z", "item": "S1231", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1220"}
+{"when": "2026-12-11T23:12:39Z", "item": "S1255", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1220"}
+{"when": "2026-12-11T23:12:39Z", "item": "S1254", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: the reply-sequence check skips any", "by": "Jon Robbins"}
