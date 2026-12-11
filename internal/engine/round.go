@@ -849,6 +849,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		Role: r.role, SliceID: rec.Item, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
 		SliceJSON: string(sliceJSON), SliceDone: sliceStatusDone(sliceJSON), EnvLines: e.proj.EnvironmentLines,
 		CheckCommand: e.proj.CheckCommand,
+		CheckDir:     SliceCheckDir(ctx, e.d.gitBin(), e.proj.Path, rec.Worktree),
 		Allow:        perm.Allow,
 		CitedPaths:   cited,
 		CitedCopies:  citedCopies,
