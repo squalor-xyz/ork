@@ -16367,3 +16367,4 @@
 {"when": "2026-12-11T02:07:52Z", "item": "S1752", "action": "add", "from": "", "to": "open", "note": "Tighten the wording of the design.md run.dismiss reply message and the state.md retry sentence"}
 {"when": "2026-12-11T02:07:52Z", "item": "S1752", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T02:07:53Z", "item": "S1752", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-11T02:15:51Z", "item": "S1749", "action": "note", "from": "", "to": "", "note": "the landing-blocked checks are green on the merged tree with", "by": "Jon Robbins"}
