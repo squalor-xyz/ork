@@ -16326,3 +16326,11 @@
 {"when": "2026-12-11T00:00:52Z", "item": "S1746", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-11T00:00:53Z", "item": "S1746", "action": "set", "from": "", "to": "", "note": "effort -→2"}
 {"when": "2026-12-11T00:01:00Z", "item": "S1691", "action": "note", "from": "", "to": "", "note": "Correction to the 18:54 note: role processes do not carry th", "by": "Jon Robbins"}
+{"when": "2026-12-11T01:14:51Z", "item": "S1747", "action": "add", "from": "", "to": "open", "note": "when a slice adds a git worktree remove to a run action, list the other code paths that admit a run into the same worktree path (filledTree), so a shared-tree case is checked"}
+{"when": "2026-12-11T01:14:51Z", "item": "S1747", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T01:14:58Z", "item": "S1748", "action": "add", "from": "", "to": "open", "note": "The TUI stopped-run hint still says \"clear with: ork dismiss RUN\"."}
+{"when": "2026-12-11T01:14:59Z", "item": "S1748", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T01:14:59Z", "item": "S1748", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-11T01:15:00Z", "item": "S1749", "action": "add", "from": "", "to": "open", "note": "Bring the run.dismiss and dismissed-run text in design.md and state.md up to date for S1744."}
+{"when": "2026-12-11T01:15:00Z", "item": "S1749", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-11T01:15:01Z", "item": "S1749", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}

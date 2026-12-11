@@ -1,0 +1,39 @@
+{
+  "id": "S1748",
+  "title": "The TUI stopped-run hint still says \"clear with: ork dismiss RUN\".",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 4 of ork run ork-20261211-003711-a7a377d3 for S1744 (discovered from S1744):\n\nThe TUI stopped-run hint still says \"clear with: ork dismiss RUN\".\n`internal/tui/pane.go:699` (\"Stopped; relaunch, or clear with: ork dismiss RUN\") and `internal/tui/model.go:1951` still describe dismiss as only clearing the row. With this slice, dismiss also runs `git worktree remove --force`, which throws away uncommitted worktree changes. The hint should say that it removes the worktree. The TUI is not in this slice's Files.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
