@@ -1,0 +1,39 @@
+{
+  "id": "S1756",
+  "title": "In Base overlays, say when a \"Product file only\" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261211-030305-575421ba, project ork, item S1750:\n\nIn Base overlays, say when a \"Product file only\" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead\n\nEvidence: overlay-1-product.json failed at round.go:852 and specdraft.go:323 before reaching any test, so it only shows the new tests are build-red."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

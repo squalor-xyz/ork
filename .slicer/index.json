@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1756,
+  "next_id": 1757,
   "preamble": "",
   "passes": [
     {
@@ -79140,6 +79140,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1756",
+      "title": "In Base overlays, say when a \"Product file only\" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead",
+      "short_title": "In Base overlays, say when a \"Product file only\" overlay cannot build because sibling changed files still use the new API, and offer a per-symbol mutation instead",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1750",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-46d4ee15",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
