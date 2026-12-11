@@ -14,7 +14,8 @@ ork                        │ Overview │ Questions │ Waves │ Roadmap │ 
                            │    Owner question, not blocking: Owner 1? Recommended: per-project.
                            │    Owner question, not blocking: Owner 2? Recommended: per-project.
                            │    +5 more owner findings
-                           │    Stopped; relaunch, or clear with: ork dismiss engine
+                           │    Stopped; relaunch, or dismiss (removes its worktree):
+                           │    ork dismiss engine
                            │  Findings 9
                            │  ?  ork  S22  Add a --json flag to ork status
                            │  ?  ork  S22  Owner 0?
@@ -34,7 +35,6 @@ ork                        │ Overview │ Questions │ Waves │ Roadmap │ 
                            │
                            │Ready to land
                            │  none
-                           │
                            │────────────────────────────────────────────────────────────────────────────────────────────
                            │ o answer; f file slice; pgup/pgdown line; ctrl+d/u half page; esc close pane
                            │ 1 project | refreshed 16:42:00

@@ -234,7 +234,7 @@ func TestActionRefusalsAskForNoConfirmation(t *testing.T) {
 		name, state, pending, key, want, msg string
 	}{
 		{"TestActionRetryQuestion", "paused", "question", "t", "answer with: ork answer engine TEXT", "question must direct the owner to answer without retry"},
-		{"TestActionStopStopped", "stopped", "", "x", "run is already stopped; clear with: ork dismiss engine", "stopped run must refuse stop with a reason"},
+		{"TestActionStopStopped", "stopped", "", "x", "run is already stopped; dismiss removes its worktree:", "stopped run must refuse stop with a reason"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := actionHarness(t, tc.state, tc.pending)
@@ -474,7 +474,7 @@ func TestActionResultsKeepConcurrentStopPending(t *testing.T) {
 		t.Fatalf("stop result must refresh its row and name its command:\n%s", v)
 	}
 	h.deliver(press("x"))
-	if v := h.view(); !strings.Contains(v, "run is already stopped; clear with: ork dismiss engine") {
+	if v := h.view(); !strings.Contains(v, "run is already stopped; dismiss removes its worktree:") {
 		t.Fatalf("completed stop must clear only its pending call:\n%s", v)
 	}
 }

@@ -1948,7 +1948,7 @@ func (m *Model) actionRefusal(verb string, r ovRow, ok bool) (status string, ref
 		}
 	}
 	if verb == "stop" && r.state == "stopped" {
-		return "run is already stopped; clear with: ork dismiss " + r.engineID, true
+		return "run is already stopped; dismiss removes its worktree: ork dismiss " + r.engineID, true
 	}
 	if verb == "approve" {
 		// A wave approval in flight is about to approve this run too (S222).
