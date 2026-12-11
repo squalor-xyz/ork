@@ -22,12 +22,30 @@ var ErrNoReport = errors.New("no such report")
 
 const maxReportBytes = 64 << 10
 
+// maxCheckLogBytes caps a check log read for a reviewer's or gate's slicer check
+// section (S1742). The `slicer check --json` block is at the end of the log, so
+// a log over maxReportBytes must still be read.
+const maxCheckLogBytes = 8 << 20
+
 // ReadReport reads a regular .md file (a role report), .log file (a check
 // log, S297) or -exit.txt file (a role's exit log, S1218) by its plain name in
 // the run directory. Links, paths, missing files and failed reads return
 // ErrNoReport. Text is sanitized for the terminal and cut at a line end when
 // over 64 KiB.
 func ReadReport(runDir, name string) (string, error) {
+	return readRunFile(runDir, name, maxReportBytes, "64 KiB")
+}
+
+// readCheckLog reads a check log by its plain name in the run directory with the
+// same name and file rules as ReadReport. It is cut at a line end when over
+// 8 MiB (S1742).
+func readCheckLog(runDir, name string) (string, error) {
+	return readRunFile(runDir, name, maxCheckLogBytes, "8 MiB")
+}
+
+// readRunFile applies ReadReport's name and file rules and reads the named file
+// with a byte cap of limit; cutLabel names the cap in the cut line.
+func readRunFile(runDir, name string, limit int, cutLabel string) (string, error) {
 	if filepath.Base(name) != name || !(strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".log") || strings.HasSuffix(name, "-exit.txt")) {
 		return "", ErrNoReport
 	}
@@ -37,7 +55,7 @@ func ReadReport(runDir, name string) (string, error) {
 	}
 	for _, ent := range entries {
 		if ent.Name() == name {
-			if text, ok := readReport(runDir, ent); ok {
+			if text, ok := readReport(runDir, ent, limit, cutLabel); ok {
 				return text, nil
 			}
 			break
@@ -46,7 +64,7 @@ func ReadReport(runDir, name string) (string, error) {
 	return "", ErrNoReport
 }
 
-func readReport(dir string, ent fs.DirEntry) (string, bool) {
+func readReport(dir string, ent fs.DirEntry, limit int, cutLabel string) (string, bool) {
 	info, err := ent.Info()
 	if err != nil || !info.Mode().IsRegular() {
 		return "", false
@@ -63,17 +81,17 @@ func readReport(dir string, ent fs.DirEntry) (string, bool) {
 	if err != nil || err2 != nil || !opened.Mode().IsRegular() || !current.Mode().IsRegular() || !os.SameFile(info, opened) || !os.SameFile(current, opened) {
 		return "", false
 	}
-	b, err := io.ReadAll(io.LimitReader(f, maxReportBytes+1))
+	b, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
 	if err != nil {
 		return "", false
 	}
 	text := runrec.PlainText(string(b))
-	if len(b) > maxReportBytes {
-		text = runrec.PlainText(string(b[:maxReportBytes]))
+	if len(b) > limit {
+		text = runrec.PlainText(string(b[:limit]))
 		if i := strings.LastIndex(text, "\n"); i >= 0 {
 			text = text[:i]
 		}
-		text += "\n(cut: over 64 KiB)"
+		text += "\n(cut: over " + cutLabel + ")"
 	}
 	return text, true
 }

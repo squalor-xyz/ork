@@ -1189,7 +1189,7 @@ func addSlicerCheckForItem(in *BriefInput, runDir string, rec runrec.Record) {
 	if check == nil {
 		return
 	}
-	text, err := ReadReport(runDir, check.Log)
+	text, err := readCheckLog(runDir, check.Log)
 	if err != nil {
 		return
 	}

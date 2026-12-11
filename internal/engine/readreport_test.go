@@ -76,7 +76,7 @@ func TestReadReportRefusesLinksPathsAndOtherFiles(t *testing.T) {
 		if err := os.Symlink(filepath.Join(dir, "other.txt"), path); err != nil {
 			t.Fatal(err)
 		}
-		if text, ok := readReport(dir, ent); ok {
+		if text, ok := readReport(dir, ent, maxReportBytes, "64 KiB"); ok {
 			t.Fatalf("swapped link read: %q", text)
 		}
 	}

@@ -121,6 +121,45 @@ func TestSlicerCheckSectionNeedsSlicerCheckOutput(t *testing.T) {
 	}
 }
 
+// S1742: a round check log over the 64 KiB report cap still gives the brief its
+// slicer check section, because the `slicer check --json` block is at the end.
+func TestSlicerCheckSectionReadsPastTheReportCap(t *testing.T) {
+	dir := t.TempDir()
+	raw, err := json.Marshal(map[string]any{"ok": false, "problems": []string{"S04: own problem"}, "warnings": []string{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	padding := strings.Repeat("go test output line\n", 4000)
+	writeFile(t, filepath.Join(dir, "checks-1.log"), padding+"\n$ slicer check --json\n"+string(raw)+"\n")
+	rec := runrec.Record{Item: "S04", Checks: []runrec.CheckRecord{{Round: 1, Command: "slicer check --json", Log: "checks-1.log"}}}
+	var in BriefInput
+	addSlicerCheckForItem(&in, dir, rec)
+	if !in.SlicerCheckSection || len(in.Sections) != 1 {
+		t.Fatalf("a log over 64 KiB adds no slicer check section: %v, flag %v", in.Sections, in.SlicerCheckSection)
+	}
+	if body := in.Sections[0].Body; !strings.Contains(body, "- S04: own problem") {
+		t.Errorf("section lacks the item's own problem:\n%s", body)
+	}
+}
+
+// S1742: readCheckLog reads past the 64 KiB report cap and cuts at 8 MiB at a
+// line end with the same cut line.
+func TestReadCheckLogCutsAtItsOwnCap(t *testing.T) {
+	dir := t.TempDir()
+	line := strings.Repeat("x", 99) + "\n"
+	whole := strings.Repeat(line, 1000)
+	writeFile(t, filepath.Join(dir, "checks-1.log"), whole)
+	text, err := readCheckLog(dir, "checks-1.log")
+	if err != nil || text != strings.TrimRight(whole, "\n") {
+		t.Fatalf("100 KB log read as %d bytes, err %v; want all of it", len(text), err)
+	}
+	writeFile(t, filepath.Join(dir, "checks-2.log"), strings.Repeat(line, (8<<20)/len(line)+100))
+	text, err = readCheckLog(dir, "checks-2.log")
+	if err != nil || !strings.HasSuffix(text, "\n(cut: over 8 MiB)") || len(text) > 8<<20+len("\n(cut: over 8 MiB)") {
+		t.Fatalf("over 8 MiB read as %d bytes, err %v; want a cut at 8 MiB", len(text), err)
+	}
+}
+
 // S1692 (adj 1129): the Check lines ork runs as its own slicer check result are
 // `slicer check` with only --json, --lean or --root X after it.
 func TestSlicerCheckRowWords(t *testing.T) {
