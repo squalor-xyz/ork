@@ -78582,10 +78582,25 @@
       "id": "S1740",
       "title": "document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup",
       "short_title": "document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7c91236b-4555-4ed0-aae2-a29cdbd51eaa",
+          "kind": "",
+          "text": "**2026-12-11** — Documented in the `sliceWith` doc comment (internal/engine/approval_test.go) that a runnable Check row such as `slicer check` runs as a real command in the worktree, needing a PATH stub and four git routes, with TestReviewerBriefListsSlicerCheckForItem as the example; changelog entry landed-changed/S1740.md added.",
+          "created_at": "2026-12-11T19:23:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -78603,7 +78618,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
