@@ -78657,10 +78657,25 @@
       "id": "S1741",
       "title": "the brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings",
       "short_title": "the brief's \"Unreached changes\" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a75d86f3-82f2-472d-9e58-7923d92d3c42",
+          "kind": "",
+          "text": "**2026-12-11** — Unreached changes lines name an older unchanged test of the package that calls the function holding a listed range, by plain call or selector call; full suite, vet and gofmt pass.",
+          "created_at": "2026-12-11T21:20:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -78678,7 +78693,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1773 items · — 389 · done 976 · retired 408
+1773 items · — 388 · done 977 · retired 408
 
 ## v1.5
 
@@ -468,7 +468,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 414 | [S1738](slices/S1738.md) | warn when a slice changes a CLI view's output but no render fixture uses the new field |  | - |  | discovered from S1731 | — |
 | 415 | [S1739](slices/S1739.md) | ork answer refuses a UI-pass question as busy while ork status shows the run paused on it | S | 1 | internal/daemon |  | — |
 | 416 | [S1740](slices/S1740.md) | document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup | S | - |  | discovered from S1692 | done |
-| 417 | [S1741](slices/S1741.md) | the brief's "Unreached changes" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings |  | - |  | discovered from S1692 | — |
+| 417 | [S1741](slices/S1741.md) | the brief's "Unreached changes" list could say when an older unchanged test reaches a listed range, as it does for withoutSlicerWarnings |  | - |  | discovered from S1692 | done |
 | 418 | [S1742](slices/S1742.md) | The slicer check section silently disappears when the round check log is over 64 KiB | S | 1 | engine | discovered from S1692 | done |
 | 419 | [S1743](slices/S1743.md) | flag a new run.json field missing from docs/state.md when the slice's Files omit docs/state.md, at spec-check time rather than review |  | - |  | discovered from S1694 | done |
 | 420 | [S1744](slices/S1744.md) | Dismiss frees the worktree and branch; retry takes --implementer (S1666 steps 2-7) | M | 2 | daemon,engine,cli |  | done |

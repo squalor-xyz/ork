@@ -20,7 +20,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestUnreachedChangesSectionNamesAnOlderCaller` (`internal/engine/unreached_test.go`): the package's test file also declares an older test, unchanged from the base, whose body calls `A`, the function that holds the listed range; the range's line ends with \"; older test `TestOld` calls `A`, so it may reach it.\" A range in a function no older test names keeps today's text."
+      "body": "- `TestUnreachedChangesSectionNamesAnOlderCaller` (`internal/engine/unreached_test.go`): the package test file also declares an older test (named TestOld in the fixture), unchanged from the base, whose body calls `A`, the function that holds the listed range; the range line ends with \"; older test TestOld calls A, so it may reach it.\" with TestOld and A in backticks. A range in a function no older test names keeps today text."
     },
     {
       "heading": "Implement",
