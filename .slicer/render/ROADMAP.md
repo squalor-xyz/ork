@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1780 items · — 388 · done 981 · retired 411
+1780 items · — 386 · done 981 · retired 413
 
 ## v1.5
 
@@ -54,8 +54,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 |---|---|---|---|---|---|---|---|
 | 1 | [S1092](slices/S1092.md) | allow the reviewer to run slicer in-process from the worktree's src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe |  | - |  |  | — |
 | 2 | [S1094](slices/S1094.md) | allow the grok reviewer to run the implementer-runnable go test commands and the base-overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1088 | retired |
-| 3 | [S1095](slices/S1095.md) | leave bare words out of the "Check commands ork runs" list when the Check has no such command line |  | - |  |  | — |
-| 4 | [S1096](slices/S1096.md) | attribute a Seq route only when the test installs that tool and those args |  | - |  | discovered from S1078 | — |
+| 3 | [S1095](slices/S1095.md) | leave bare words out of the "Check commands ork runs" list when the Check has no such command line |  | - |  | already done on main (S1642, S1089); verified by probe 2026-12-11 | retired |
+| 4 | [S1096](slices/S1096.md) | attribute a Seq route only when the test installs that tool and those args |  | - |  | already done on main (S1642, S1089); verified by probe 2026-12-11 · discovered from S1078 | retired |
 | 5 | [S1104](slices/S1104.md) | Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1078 | retired |
 | 6 | [S1108](slices/S1108.md) | Let the Grok reviewer run the brief's go test -run and base-overlay commands without an approval prompt, as git diff already is. |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1089 | retired |
 | 7 | [S1109](slices/S1109.md) | allow writes to the spec-check tmp directory the prompt names as writable, or stop saying it is writable |  | - |  |  | — |

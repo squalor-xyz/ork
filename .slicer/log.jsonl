@@ -16624,3 +16624,6 @@
 {"when": "2026-12-11T22:07:20Z", "item": "S1144", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-11T22:08:37Z", "item": "S1188", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-11T22:08:37Z", "item": "S1144", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-11T22:09:08Z", "item": "S1095", "action": "retire", "from": "open", "to": "retired", "note": "already done on main (S1642, S1089); verified by probe 2026-12-11"}
+{"when": "2026-12-11T22:09:08Z", "item": "S1096", "action": "retire", "from": "open", "to": "retired", "note": "already done on main (S1642, S1089); verified by probe 2026-12-11"}
+{"when": "2026-12-11T22:09:09Z", "item": "S1190", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1188"}
