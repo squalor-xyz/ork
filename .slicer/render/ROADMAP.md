@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1756 items · — 388 · done 963 · retired 405
+1756 items · — 386 · done 963 · retired 407
 
 ## v1.5
 
@@ -97,7 +97,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 43 | [S1152](slices/S1152.md) | Let a grok plan-mode reviewer run the brief's go test -overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1041 | retired |
 | 44 | S1154 | Make ork api outline and ork api sym read Python files so spec checks of Python projects such as slicer can use them instead of Grep (tool feedback adj 934, from slicer s528) |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
 | 45 | S1155 | For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches (tool feedback adj 935, from slicer-go S06) |  | - |  |  | — |
-| 46 | S1156 | Let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle; needs an owner call on the allowlist (tool feedback adj 936, from slicer-go S07) |  | - |  |  | — |
+| 46 | S1156 | Let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle; needs an owner call on the allowlist (tool feedback adj 936, from slicer-go S07) |  | - |  | Jon 2026-12-11: won't fix; only S1187's allowlist form approved | retired |
 | 47 | [S1157](slices/S1157.md) | the anchor-drift section should re-find the cited symbol or item text rather than only shift the line range by git diff offsets |  | - |  | discovered from S1020 | — |
 | 48 | [S1158](slices/S1158.md) | flag tests that count git calls per round (symbolic-ref, merge-base) when a slice adds a call to those commands, the same way Command reply sequences flags Seq routes |  | - |  | discovered from S1020 | — |
 | 49 | [S1159](slices/S1159.md) | Make `ork api outline` and `ork api sym` read Python files so spec checks of Python projects such as slicer can use them instead of Grep |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
@@ -113,7 +113,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 59 | [S1171](slices/S1171.md) | when a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`) |  | - |  | discovered from S1099 | — |
 | 60 | [S1172](slices/S1172.md) | when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views |  | - |  | discovered from S1099 | — |
 | 61 | [S1173](slices/S1173.md) | When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable |  | - |  | discovered from S1099 | — |
-| 62 | S1174 | Let the reviewer run git archive with -o into its own temp dir, to check end to end that slicer show reads an extracted .slicer; needs an owner call on the allowlist (tool feedback adj 938) |  | - |  |  | — |
+| 62 | S1174 | Let the reviewer run git archive with -o into its own temp dir, to check end to end that slicer show reads an extracted .slicer; needs an owner call on the allowlist (tool feedback adj 938) |  | - |  | Jon 2026-12-11: won't fix; only S1187's allowlist form approved | retired |
 | 63 | [S1176](slices/S1176.md) | allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer |  | - |  | discovered from S1020 | — |
 | 64 | [S1177](slices/S1177.md) | list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says "pending" can be checked against the outcome without adj show |  | - |  | Already fixed: Decision line already shown (spec-ahead audit 2026-12-10) · discovered from S1099 | retired |
 | 65 | [S1178](slices/S1178.md) | when a slice adds entries to cliRenderFixtureFiles, have the spec-check brief check each listed path against the rule in TestCLIRenderFixtureFilesCoverEveryFixture (non-test .go directly under internal/cli) |  | - |  | discovered from S1100 | — |
