@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1783 items · — 383 · done 984 · retired 416
+1783 items · — 378 · done 984 · retired 421
 
 ## v1.5
 
@@ -120,22 +120,22 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 66 | [S1180](slices/S1180.md) | in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests |  | - |  | discovered from S1100 | — |
 | 67 | [S1181](slices/S1181.md) | allow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK |  | - |  |  | — |
 | 68 | [S1182](slices/S1182.md) | when the brief lists "Files changed after the spec", also flag Files line anchors whose cited symbol moved in those commits, so stale ranges show up without a manual read |  | - |  |  | — |
-| 69 | [S1183](slices/S1183.md) | let `ork api outline` accept .py files or say in the brief that it reads only .go and .md |  | - |  |  | — |
+| 69 | [S1183](slices/S1183.md) | let `ork api outline` accept .py files or say in the brief that it reads only .go and .md |  | - |  | done by S969: ork api outline reads .py | retired |
 | 70 | [S1184](slices/S1184.md) | under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written |  | - |  | discovered from S1101 | — |
-| 71 | [S1185](slices/S1185.md) | the Files resolution section listed only line counts and no symbol ranges, so drifted anchors had to be found by hand |  | - |  |  | — |
-| 72 | [S1186](slices/S1186.md) | let `ork api outline` read .py files, or say in the brief that it reads only .go and .md |  | - |  |  | — |
+| 71 | [S1185](slices/S1185.md) | the Files resolution section listed only line counts and no symbol ranges, so drifted anchors had to be found by hand |  | - |  | duplicate of S1136 | retired |
+| 72 | [S1186](slices/S1186.md) | let `ork api outline` read .py files, or say in the brief that it reads only .go and .md |  | - |  | done by S969: ork api outline reads .py | retired |
 | 73 | [S1187](slices/S1187.md) | Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524) | M | - | internal/cli |  | done |
 | 74 | [S1188](slices/S1188.md) | Add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card (tool feedback adj 944, from S1101) | M | - | internal/cli |  | — |
 | 75 | [S1189](slices/S1189.md) | allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites |  | - |  |  | — |
 | 76 | [S1190](slices/S1190.md) | add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card |  | - |  | duplicate of S1188 · discovered from S1101 | retired |
-| 77 | [S1191](slices/S1191.md) | let ork api outline read .py files (it refuses anything but .go and .md), since this project is Python |  | - |  |  | — |
+| 77 | [S1191](slices/S1191.md) | let ork api outline read .py files (it refuses anything but .go and .md), since this project is Python |  | - |  | done by S969: ork api outline reads .py | retired |
 | 78 | [S1193](slices/S1193.md) | allow running a python script from the reviewer's own temp dir so a probe can compare against the real stdlib loader |  | - |  |  | — |
 | 79 | [S1194](slices/S1194.md) | allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses |  | - |  |  | — |
 | 80 | [S1195](slices/S1195.md) | Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories |  | - |  |  | — |
 | 81 | [S1196](slices/S1196.md) | in the brief's "Files changed after the spec", flag a spec sentence that names a behavior of a dependency slice ("the landings S1101 reads") when an adj record decided on that dependency since the spec was written contradicts it |  | - |  | discovered from S1102 | — |
 | 82 | [S1198](slices/S1198.md) | When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it |  | - |  |  | — |
 | 83 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  |  | — |
-| 84 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  |  | — |
+| 84 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  | covered by the spec-check brief's No decision log section | retired |
 | 85 | [S1203](slices/S1203.md) | ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04 | M | - | internal/relayreport |  | done |
 | 86 | S1204 | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 |  | - |  |  | — |
 | 87 | [S1205](slices/S1205.md) | let the implementer sandbox read the reference source a slice names in its Check line |  | - |  |  | — |
