@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1763,
+  "next_id": 1764,
   "preamble": "",
   "passes": [
     {
@@ -79392,6 +79392,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-27845738",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1763",
+      "title": "File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap",
+      "short_title": "File slicer tool feedback to slicer-go instead of the frozen Python slicer roadmap",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
