@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1869,
+  "next_id": 1870,
   "preamble": "",
   "passes": [
     {
@@ -84941,6 +84941,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-01836a72",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1869",
+      "title": "when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings)",
+      "short_title": "when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1824",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-89e61d41",
         "pass": "v1.5",
         "group": "",
         "reason": "",
