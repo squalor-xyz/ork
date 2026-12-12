@@ -754,8 +754,8 @@ func TestDashboardPageVendorSections(t *testing.T) {
 	}
 	usage := pageSection(t, page, "<h2>Usage by vendor and model, last 24 hours</h2>")
 	for _, want := range []string{
-		`<td>codex</td><td>gpt-5</td><td class="opt">1</td><td>4 attempts</td><td class="opt">1</td><td>3</td><td>1</td><td class="opt">1000</td><td class="opt">$0.50</td><td class="opt">40 min</td>`,
-		`<td>claude</td><td>opus</td><td class="opt">0</td><td>1 attempt</td><td class="opt">1</td><td>0</td><td>0</td><td class="opt">200</td><td class="opt">not reported</td><td class="opt">10 min</td>`,
+		`<td>codex</td><td>gpt-5</td><td class="opt">1</td><td>4 attempts</td><td class="opt">1</td><td>3</td><td>1</td><td class="opt" data-sort="1000">1,000</td><td class="opt">$0.50</td><td class="opt">40 min</td>`,
+		`<td>claude</td><td>opus</td><td class="opt">0</td><td>1 attempt</td><td class="opt">1</td><td>0</td><td>0</td><td class="opt" data-sort="200">200</td><td class="opt">not reported</td><td class="opt">10 min</td>`,
 		"Counts cover the runs ork keeps (state.runs-retention).",
 	} {
 		if !strings.Contains(usage, want) {
