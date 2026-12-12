@@ -61832,7 +61832,7 @@
       "id": "S1269",
       "title": "in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check",
       "short_title": "in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61842,6 +61842,20 @@
           "text": "**2026-12-05** — Moved from slicer-go S50 (2026-12-05): the spec-check brief needs the same warning. A Grep glob such as *.md replaces the !{.slicer,decisions}/** exclusion, so a doc search should pass both globs or a narrower path (reported on slicer-go S08).",
           "created_at": "2026-12-05T13:37:29Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f22f37c4-0c04-4449-99ef-8ec6660904d8",
+          "kind": "",
+          "text": "**2026-12-12** — The read-only Claude brief says a Grep glob such as *.md replaces the .slicer and decisions exclusion, so such a Grep needs a path; both named tests are green and the full module suite passes.",
+          "created_at": "2026-12-12T05:22:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -61870,7 +61884,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -319,7 +319,7 @@ func TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun(t *test
 func TestReadOnlyBriefsNameTheirShellRules(t *testing.T) {
 	const deniedForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule
 	const grepTool = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
-	const grepScope = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching."
+	const grepScope = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead."
 	anchoredExample := regexp.MustCompile("`[^`\n]*-run[ \\t]+[^`\n]*\\$`")
 	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
 		wantCount := 0
@@ -3060,7 +3060,7 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 				// S650: the Grep tool item follows the denied-forms item directly.
 				deniedForms += "- [ ] Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell.\n"
 				// S692: the Grep scope item follows the Grep tool item directly.
-				deniedForms += "- [ ] A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching.\n"
+				deniedForms += "- [ ] A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead.\n"
 			}
 			want = strings.Replace(want, "\n", "\n"+deniedForms, 1)
 			if got != want {
