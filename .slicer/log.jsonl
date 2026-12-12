@@ -17165,3 +17165,5 @@
 {"when": "2026-12-12T17:30:29Z", "item": "S1133", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-12T17:42:07Z", "item": "S1133", "action": "note", "from": "", "to": "", "note": "A claude or claude-local spec check may run exactly git --ve", "by": "Jon Robbins"}
 {"when": "2026-12-12T17:42:07Z", "item": "S1133", "action": "status", "from": "started", "to": "done", "note": "A claude or claude-local spec check may run exactly git --version, other roles get no new entry, and the full suite, vet and gofmt are clean.", "by": "Jon Robbins"}
+{"when": "2026-12-12T16:59:58Z", "item": "S1846", "action": "add", "from": "", "to": "open", "note": "leave made-up test-input paths out of the brief's \"Reference paths not found\" list, for example spans in an Implement step that describes a test table"}
+{"when": "2026-12-12T16:59:58Z", "item": "S1846", "action": "promote", "from": "", "to": "", "note": ""}
