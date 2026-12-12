@@ -20,7 +20,7 @@ th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--surface2);o
 .slot{display:inline-block;width:22px;height:14px;border:1px solid var(--teal);border-radius:3px;margin-right:4px}.slot.on{background:var(--teal)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;overflow-wrap:anywhere}
 button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-th[aria-sort=ascending] button::after{content:" \25B2"}th[aria-sort=descending] button::after{content:" \25BC"}
+th:not([aria-sort]) button::after{content:" \21C5";color:var(--muted)}th[aria-sort=ascending] button::after{content:" \25B2"}th[aria-sort=descending] button::after{content:" \25BC"}
 .proj{text-decoration:underline;text-underline-offset:3px}
 .proj.on{background:var(--teal);color:var(--ink);text-decoration:none;padding:0 6px;border-radius:4px}
 .filter{color:var(--muted);line-height:1.6}

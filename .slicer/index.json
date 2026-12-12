@@ -60509,10 +60509,39 @@
       "id": "S1235",
       "title": "Mark sortable headers before the first sort",
       "short_title": "Mark sortable headers before the first sort",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "882eaa7d-ca53-4b6b-ad2f-2b5dab66e9d0",
+          "kind": "",
+          "text": "**2026-12-12** — Human checks at approval (S1235):\n- later: Open the dashboard (`ork dashboard`); unsorted headers show a dim up-down arrow; click one and it shows ▲ in teal with no extra arrow.",
+          "created_at": "2026-12-12T00:12:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "727a4a3d-21b0-47b5-892a-8a15ffde8f34",
+          "kind": "",
+          "text": "**2026-12-12** — The dashboard's unsorted table headers show a muted up-down arrow, and the sorted header keeps its ▲ or ▼; the test asserts the rule text, and the full suite, go vet and gofmt pass.",
+          "created_at": "2026-12-12T00:12:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -60532,7 +60561,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

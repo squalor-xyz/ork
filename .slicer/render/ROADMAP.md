@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1786 items · — 369 · done 990 · retired 427
+1786 items · — 368 · done 991 · retired 427
 
 ## v1.5
 
@@ -154,7 +154,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 100 | [S1231](slices/S1231.md) | flag a Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json |  | - |  | duplicate of S1220 | retired |
 | 101 | [S1232](slices/S1232.md) | warn in the implementer prompt that the Edit tool turns a backslash-u escape in new_string into the literal character, so mutations or code that need a literal backslash-u text must build it by concatenation | S | - | internal/roles | discovered from S1208 | done |
 | 102 | S1234 | Offer a headless HTML render (text of the page after its script runs, with a hash filter or sort applied) so the UI pass can see the dashboard's interactive states (tool feedback adj 958, from S1208) |  | - |  |  | — |
-| 103 | [S1235](slices/S1235.md) | Mark sortable headers before the first sort | S | 1 | internal/relayreport | discovered from S1208 | — |
+| 103 | [S1235](slices/S1235.md) | Mark sortable headers before the first sort | S | 1 | internal/relayreport | discovered from S1208 | done |
 | 104 | [S1236](slices/S1236.md) | Sort the Tokens column by number when tokens are shown with thousands separators |  | 1 |  | done: Tokens columns already sort by raw data-sort · discovered from S1208 | retired |
 | 105 | [S1242](slices/S1242.md) | allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist |  | - |  |  | — |
 | 106 | [S1243](slices/S1243.md) | allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte |  | - |  |  | — |

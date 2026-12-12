@@ -252,9 +252,10 @@ panels list) so later views join the same render pass. A Go test (`TestDashboard
   every "Not known" stays.
 - Sorting: each table's headers are buttons, so the mouse and the keyboard
   sort by any column, ascending then descending, and the script sets
-  `aria-sort` on the sorted header. A cell sorts by its `data-sort` attribute
-  when set, else by its text; a value that starts with a number sorts as that
-  number.
+  `aria-sort` on the sorted header; every other header shows a muted up-down
+  arrow, so a header reads as sortable before the first sort (*proposed*,
+  S1235). A cell sorts by its `data-sort` attribute when set, else by its
+  text; a value that starts with a number sorts as that number.
 - View state: the URL hash holds `key=value` pairs joined by `&`, each
   encoded with `encodeURIComponent`: `project`, the keys `run`, `runs`, `range`,
   `from` and `to` that later views use, and `sort=TABLEID:COL:asc|desc`, one

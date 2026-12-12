@@ -1419,6 +1419,9 @@ func TestDashboardPageSortableTables(t *testing.T) {
 	if !strings.Contains(full, `setAttribute("aria-sort"`) {
 		t.Error("the script does not set aria-sort")
 	}
+	if !strings.Contains(full, `th:not([aria-sort]) button::after{content:" \21C5";color:var(--muted)}`) {
+		t.Error("the page lacks the muted up-down arrow on unsorted headers")
+	}
 }
 
 func TestDashboardPageRefreshKeepsState(t *testing.T) {
