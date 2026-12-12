@@ -16807,3 +16807,9 @@
 {"when": "2026-12-12T03:06:49Z", "item": "S1267", "action": "note", "from": "", "to": "", "note": "The Roles and models table and its header are hidden when no", "by": "Jon Robbins"}
 {"when": "2026-12-12T03:06:50Z", "item": "S1267", "action": "status", "from": "started", "to": "done", "note": "The Roles and models table and its header are hidden when no dash_model row matches the filters, and the \"No role steps match these filters.\" line shows in their place.", "by": "Jon Robbins"}
 {"when": "2026-12-12T02:30:07Z", "item": "S1792", "action": "add", "from": "", "to": "open", "note": "ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix"}
+{"when": "2026-12-12T03:08:34Z", "item": "S1780", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T03:08:35Z", "item": "S1780", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/daemon, internal/cli; effort -→2"}
+{"when": "2026-12-12T03:08:58Z", "item": "S1787", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T03:08:59Z", "item": "S1787", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→1"}
+{"when": "2026-12-12T03:10:07Z", "item": "S1792", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T03:10:08Z", "item": "S1792", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon; effort -→1"}

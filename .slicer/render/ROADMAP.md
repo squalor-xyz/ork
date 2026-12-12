@@ -507,19 +507,19 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 453 | [S1777](slices/S1777.md) | ork settings show KEY prints one setting's effective value (ork settings show global-cap prints 2), matching ork settings set --global-cap; today it refuses any argument | M | 1 | internal/cli |  | done |
 | 454 | [S1778](slices/S1778.md) | compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing |  | - |  | discovered from S1763 | — |
 | 455 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines |  | - |  | discovered from S1763 | — |
-| 456 | S1780 | ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot) |  | - |  |  | — |
+| 456 | [S1780](slices/S1780.md) | ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot) | M | 2 | internal/daemon, internal/cli |  | — |
 | 457 | S1781 | Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs) |  | - |  |  | — |
 | 458 | [S1782](slices/S1782.md) | when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does |  | - |  | discovered from S1764 | — |
 | 459 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | discovered from S1764 | — |
 | 460 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches |  | - |  |  | — |
 | 461 | [S1785](slices/S1785.md) | let a slice whose Check says it changes no source file pass the empty-round check instead of failing it |  | - |  |  | — |
 | 462 | [S1786](slices/S1786.md) | A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review | S | 1 | internal/engine |  | done |
-| 463 | S1787 | The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text |  | - |  |  | — |
+| 463 | [S1787](slices/S1787.md) | The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text | S | 1 | internal/engine |  | — |
 | 464 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes |  | - |  | discovered from S1775 | — |
 | 465 | [S1789](slices/S1789.md) | let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1 |  | - |  | discovered from S1786 | — |
 | 466 | [S1790](slices/S1790.md) | the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches |  | - |  | discovered from S1243 | — |
 | 467 | [S1791](slices/S1791.md) | Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook |  | 2 |  | discovered from S1243 | — |
-| 468 | S1792 | ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix |  | - |  |  | — |
+| 468 | [S1792](slices/S1792.md) | ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix | S | 1 | internal/daemon |  | — |
 
 ---
 
