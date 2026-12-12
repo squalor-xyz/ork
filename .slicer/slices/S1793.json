@@ -1,0 +1,39 @@
+{
+  "id": "S1793",
+  "title": "flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261212-052405-e6c7cfea, project ork, item S1224:\n\nflag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base\n\nEvidence: apikeptscope_test.go:51 marker kept while line 69 now uses the new const baseOverlayAPIKeptFailHint"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

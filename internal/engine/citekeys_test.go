@@ -232,6 +232,18 @@ func TestSpecCitedDecisionsFlagsProposedForADecidedRecord(t *testing.T) {
 	}
 }
 
+// S1273 step 2: the Implement scan reads the whole step, so a citation in a
+// sentence other than the one that says proposed is flagged.
+func TestSpecCitedDecisionsFlagsProposedStepCitingInAnotherSentence(t *testing.T) {
+	line := "5. Add the paragraph (adj 12). Mark the new text *proposed*."
+	check, show, _, _ := citeKeysFakes(nil)
+	sec := SpecCitedDecisions(citeKeysSliceWith(t, slicercli.Section{Heading: "Implement", Body: line}), check, show)
+	want := "- Proposed text cites decided adj 12 (key changelog.correct-entry) in S1 Implement: " + line
+	if sec == nil || !strings.Contains(sec.Body, want) {
+		t.Fatalf("missing step-wide proposed flag: %+v", sec)
+	}
+}
+
 func TestSpecCitedDecisionsFlagsProposedForADecidedKey(t *testing.T) {
 	line := "Mark it *proposed* (adj changelog.correct-entry)."
 	check, show, _, _ := citeKeysFakes(map[string]*adjcli.Record{"changelog.correct-entry": citeKeysEntry})

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1793,
+  "next_id": 1794,
   "preamble": "",
   "passes": [
     {
@@ -62035,7 +62035,7 @@
       "id": "S1273",
       "title": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it",
       "short_title": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -62045,6 +62045,20 @@
           "text": "**2026-12-12** — Default taken 2026-12-11: flag a mark-proposed step when another sentence in the same step cites a decided record (step-wide).",
           "created_at": "2026-12-12T03:13:44Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "41c83836-90de-492e-bdac-8bfe59ed13b1",
+          "kind": "",
+          "text": "**2026-12-12** — The spec check now flags an Implement step that says proposed when any sentence of the step cites a decided record, through the new `proposedStepCites`. The diff-line check is unchanged, and the full suite and vet are green.",
+          "created_at": "2026-12-12T05:27:42Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -62073,7 +62087,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -81458,6 +81472,34 @@
         "urgency": 2,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S1793",
+      "title": "flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base",
+      "short_title": "flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1224",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-887106a7",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
       }
     }
   ],

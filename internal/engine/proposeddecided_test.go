@@ -82,6 +82,42 @@ func TestProposedCitedLines(t *testing.T) {
 	}
 }
 
+func TestProposedStepCitesReadsTheWholeStep(t *testing.T) {
+	for _, tc := range []struct {
+		name, text string
+		ids        []int
+		keys       []string
+	}{
+		{"citation in another sentence", "5. Add the paragraph (adj 963). Mark the new text *proposed*.", []int{963}, nil},
+		{"key in another sentence", "5. Add it (adj a.key). Mark the new text *proposed*.", nil, []string{"a.key"}},
+		{"no proposed word", "5. Add the paragraph (adj 963). Mark the new text.", nil, nil},
+		{"proposed without a citation", "5. Mark the new text *proposed*.", nil, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := proposedStepCites([]decisionLine{{"S1 Implement", tc.text}})
+			if tc.ids == nil && tc.keys == nil {
+				if len(got) != 0 {
+					t.Fatalf("got %+v, want nothing", got)
+				}
+				return
+			}
+			if len(got) != 1 {
+				t.Fatalf("got %+v, want one step", got)
+			}
+			if got[0].path != "S1 Implement" || got[0].text != tc.text {
+				t.Errorf("path/text = %q %q", got[0].path, got[0].text)
+			}
+			if !slices.Equal(got[0].ids, tc.ids) || !slices.Equal(got[0].keys, tc.keys) {
+				t.Errorf("ids = %v keys = %v, want %v %v", got[0].ids, got[0].keys, tc.ids, tc.keys)
+			}
+		})
+	}
+	// The diff-line check still reads only the proposed sentence.
+	if got := proposedCitedLines([]decisionLine{{"S1 Implement", "5. Add the paragraph (adj 963). Mark the new text *proposed*."}}); len(got) != 0 {
+		t.Fatalf("proposedCitedLines got %+v, want nothing", got)
+	}
+}
+
 func TestProposedDecidedSectionFlagsDecidedRecord(t *testing.T) {
 	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+(*proposed*, S733, adj 42)\n"), "", "", "", true, nil)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
