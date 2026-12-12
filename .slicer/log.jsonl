@@ -17224,3 +17224,8 @@
 {"when": "2026-12-12T22:40:20Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-12T22:56:03Z", "item": "S1204", "action": "note", "from": "", "to": "", "note": "ork projects set NAME --mute on|off hides a muted project's ", "by": "Jon Robbins"}
 {"when": "2026-12-12T22:56:03Z", "item": "S1204", "action": "status", "from": "started", "to": "done", "note": "ork projects set NAME --mute on|off hides a muted project's asks from ork status, the web dashboard and the TUI Needs you list, and the asks stay open.", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:25:22Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T22:44:12Z", "item": "S1855", "action": "add", "from": "", "to": "open", "note": "flag a diff that removes a space after a comma inside an unchanged list in a CLI string"}
+{"when": "2026-12-12T22:44:13Z", "item": "S1855", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T22:49:12Z", "item": "S1856", "action": "add", "from": "", "to": "open", "note": "keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared"}
+{"when": "2026-12-12T22:49:13Z", "item": "S1856", "action": "promote", "from": "", "to": "", "note": ""}
