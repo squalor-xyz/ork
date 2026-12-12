@@ -3110,7 +3110,7 @@ was already red.
     Implement names in backticks with a fixed `Seq` of replies, (a Prefix
     route only when its arguments are the command's first words, S1089)
     when Files does not list that test file
-    (`internal/engine/replyseq.go`, `replySequenceFindings`). The list is advisory.
+    (`internal/engine/replyseq.go`, `replySequenceFindings`). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory.
 
     (S1073, *proposed*): the spec check brief lists under
     `## Pinned output hashes` each test in the directory of a changed Go file

@@ -62213,7 +62213,7 @@
       "id": "S1272",
       "title": "the \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command",
       "short_title": "the \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -62223,6 +62223,20 @@
           "text": "**2026-12-12** — Jon 2026-12-12: spec this cheap text-search brief advisory.",
           "created_at": "2026-12-12T15:05:39Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8575ba1b-fdb2-461c-acaa-856350d01a64",
+          "kind": "",
+          "text": "**2026-12-12** — The Command reply sequences advisory also lists unlisted test files in a helper's directory that call a helper with a fixed Seq route for a command Implement names; reply-sequence tests, full suite, vet and gofmt pass.",
+          "created_at": "2026-12-12T18:33:14Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -62251,7 +62265,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

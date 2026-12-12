@@ -66,9 +66,30 @@ func replySequenceCommands(raw string) []replySequenceCommand {
 	return commands
 }
 
+// replySequenceHelper is a route with a fixed Seq in a helper function, one
+// whose name does not start with Test (S1272).
+type replySequenceHelper struct {
+	name, file, tool, argv, words string
+	line                          int
+}
+
+// replySequenceFile is a _test.go file in a directory that Files names (S1272).
+type replySequenceFile struct {
+	path string
+	data []byte
+}
+
+// replySequenceUse is one advisory line for an unlisted test file that calls a
+// helper by name (S1272).
+type replySequenceUse struct {
+	path, text string
+}
+
 // replySequenceFindings lists unlisted test routes with fixed replies for
 // commands named by Implement (S1075, S1077). Files, directories and literals
 // retain sorted path order and source order. Unparsable tests are skipped.
+// After those, it lists each unlisted test file in a helper's directory that
+// calls the helper by name (S1272).
 func replySequenceFindings(root, raw string) []string {
 	commands := replySequenceCommands(raw)
 	if len(commands) == 0 {
@@ -91,6 +112,8 @@ func replySequenceFindings(root, raw string) []string {
 	}
 	slices.Sort(directories)
 	var findings []string
+	var helpers []replySequenceHelper
+	var unlisted []replySequenceFile
 	for _, dir := range directories {
 		entries, err := os.ReadDir(filepath.Join(root, dir))
 		if err != nil {
@@ -98,19 +121,27 @@ func replySequenceFindings(root, raw string) []string {
 		}
 		for _, entry := range entries {
 			path := filepath.Join(dir, entry.Name())
-			if entry.IsDir() || !strings.HasSuffix(path, "_test.go") || listed[path] {
+			if entry.IsDir() || !strings.HasSuffix(path, "_test.go") {
+				continue
+			}
+			data, err := os.ReadFile(filepath.Join(root, path))
+			if err != nil {
 				continue
 			}
 			fset := token.NewFileSet()
-			file, err := parser.ParseFile(fset, filepath.Join(root, path), nil, 0)
+			file, err := parser.ParseFile(fset, filepath.Join(root, path), data, 0)
 			if err != nil {
 				continue
+			}
+			if !listed[path] {
+				unlisted = append(unlisted, replySequenceFile{path, data})
 			}
 			for _, decl := range file.Decls {
 				fn, ok := decl.(*ast.FuncDecl)
 				if !ok || fn.Body == nil {
 					continue
 				}
+				helper := !strings.HasPrefix(fn.Name.Name, "Test")
 				ast.Inspect(fn.Body, func(n ast.Node) bool {
 					lit, ok := n.(*ast.CompositeLit)
 					if !ok {
@@ -153,6 +184,12 @@ func replySequenceFindings(root, raw string) []string {
 							match = len(words) > 0 && len(words) <= len(command.words) && slices.Equal(words, command.words[:len(words)])
 						}
 						if match {
+							if helper {
+								helpers = append(helpers, replySequenceHelper{name: fn.Name.Name, file: path, line: fset.Position(lit.Pos()).Line, tool: tool, argv: strings.Join(argv, " "), words: strings.Join(command.words, " ")})
+							}
+							if listed[path] {
+								break
+							}
 							prefixText := ""
 							if prefix != nil && prefix.Name == "true" {
 								prefixText = " (Prefix, so it matches any call that starts with those words)"
@@ -165,6 +202,26 @@ func replySequenceFindings(root, raw string) []string {
 				})
 			}
 		}
+	}
+	var uses []replySequenceUse
+	seen := map[string]bool{}
+	for _, h := range helpers {
+		re := regexp.MustCompile(`\b` + regexp.QuoteMeta(h.name) + `\b`)
+		for _, file := range unlisted {
+			if filepath.Dir(file.path) != filepath.Dir(h.file) || file.path == h.file || !re.Match(file.data) {
+				continue
+			}
+			key := file.path + "\x00" + h.name
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
+			uses = append(uses, replySequenceUse{file.path, fmt.Sprintf("- `%s` calls `%s` (`%s:%d`), which routes `%s %s` with a fixed sequence of replies (Seq); it answers `%s %s` that Implement names, so one more call to that command shifts the reply each later call gets.", filepath.ToSlash(file.path), h.name, filepath.ToSlash(h.file), h.line, h.tool, h.argv, h.tool, h.words)})
+		}
+	}
+	slices.SortStableFunc(uses, func(a, b replySequenceUse) int { return strings.Compare(a.path, b.path) })
+	for _, use := range uses {
+		findings = append(findings, use.text)
 	}
 	return findings
 }
