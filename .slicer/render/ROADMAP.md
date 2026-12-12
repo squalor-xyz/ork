@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1797 items · — 338 · done 1008 · retired 451
+1797 items · — 337 · done 1008 · retired 452
 
 ## v1.5
 
@@ -160,7 +160,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 106 | [S1243](slices/S1243.md) | allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte | S | 1 | internal/engine |  | done |
 | 107 | [S1246](slices/S1246.md) | let `ork api outline` and `ork api sym` read the read-only Python reference checkout that a slice cites, so a port spec check can outline ops.py |  | - |  | done by S1111 (04c82de7a) | retired |
 | 108 | [S1248](slices/S1248.md) | in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists) |  | - |  | discovered from S1223 | — |
-| 109 | [S1249](slices/S1249.md) | For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build |  | - |  | discovered from S1102 | — |
+| 109 | [S1249](slices/S1249.md) | For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build |  | - |  | default taken 2026-12-12: retired, large; revert-keeping-signature not worth it · discovered from S1102 | retired |
 | 110 | [S1250](slices/S1250.md) | Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question |  | - |  | done by S1225 (pretool drops trailing 2>&1) | retired |
 | 111 | [S1251](slices/S1251.md) | For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list |  | - |  |  | — |
 | 112 | [S1253](slices/S1253.md) | offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states |  | - |  | Jon 2026-12-12: retired; headless HTML render needs a JS engine dependency · discovered from S1208 | retired |
@@ -202,7 +202,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 148 | [S1304](slices/S1304.md) | do not flag "Proposed text cites decided" when the decided record appears only in text the step quotes to locate a paragraph, such as "the paragraph that starts" |  | - |  | discovered from S993 | — |
 | 149 | [S1305](slices/S1305.md) | Do not raise the "Proposed text cites decided" line when the word Proposed comes right after a negation such as "No *Proposed* marker" |  | - |  | discovered from S993 | — |
 | 150 | [S1306](slices/S1306.md) | Do not read a phrase like "decided record 12" inside a test fixture description as a cited adj id |  | - |  | discovered from S993 | — |
-| 151 | [S1307](slices/S1307.md) | When ork run starts the slice, do not print 'held: ID has 0 open spec questions' and exit 1; print the run id and exit 0, or explain what is held |  | - |  | discovered from S1213 | — |
+| 151 | [S1307](slices/S1307.md) | When ork run starts the slice, do not print 'held: ID has 0 open spec questions' and exit 1; print the run id and exit 0, or explain what is held | S | 1 | internal/cli | discovered from S1213 | — |
 | 152 | [S1308](slices/S1308.md) | in Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically |  | - |  | discovered from S993 | — |
 | 153 | [S1310](slices/S1310.md) | flag a planned test that uses requireCheckCommands with a command other than the faked go and gofmt |  | - |  | discovered from S1008 | — |
 | 154 | [S1311](slices/S1311.md) | skip the Proposed-text-cites-decided listing when the Implement step removes the Proposed marker |  | - |  | discovered from S1309 | — |
@@ -508,7 +508,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 454 | [S1778](slices/S1778.md) | compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing |  | - |  | discovered from S1763 | — |
 | 455 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines |  | - |  | discovered from S1763 | — |
 | 456 | [S1780](slices/S1780.md) | ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot) | M | 2 | internal/daemon, internal/cli |  | done |
-| 457 | S1781 | Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs) |  | - |  |  | — |
+| 457 | [S1781](slices/S1781.md) | Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs) | S | 1 | internal/engine |  | — |
 | 458 | [S1782](slices/S1782.md) | when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does |  | - |  | discovered from S1764 | — |
 | 459 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | discovered from S1764 | — |
 | 460 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches |  | - |  |  | — |

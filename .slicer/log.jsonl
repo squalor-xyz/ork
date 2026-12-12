@@ -16914,3 +16914,11 @@
 {"when": "2026-12-12T15:05:42Z", "item": "S1327", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-12: allow grep -rn in the worktree lik", "by": "Jon Robbins"}
 {"when": "2026-12-12T15:05:42Z", "item": "S1204", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-12: yes, a per-project mute.", "by": "Jon Robbins"}
 {"when": "2026-12-12T15:05:42Z", "item": "S1249", "action": "retire", "from": "open", "to": "retired", "note": "default taken 2026-12-12: retired, large; revert-keeping-signature not worth it"}
+{"when": "2026-12-12T15:07:17Z", "item": "S1781", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:07:18Z", "item": "S1781", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→1"}
+{"when": "2026-12-12T15:07:44Z", "item": "S1781", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:07:55Z", "item": "S1307", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-12T15:07:55Z", "item": "S1307", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-12T15:07:55Z", "item": "S1307", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T15:07:56Z", "item": "S1307", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T15:07:56Z", "item": "S1307", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli; effort -→1"}

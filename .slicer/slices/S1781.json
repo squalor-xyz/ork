@@ -1,0 +1,41 @@
+{
+  "id": "S1781",
+  "title": "Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs)",
+  "lead": [
+    "An exact-argument allowlist entry matches the full argv, flags included (Jon 2026-12-12): `Bash(slicer refs S1 --root /w)` allows that command and no other, so `slicer refs S1 --root /w --fix` is not covered. This slice adds the one builder every later widening uses; it grants no entry itself."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** granting any exact entry to a role (S1121 and the S1109-S1195 group do that, each on top of this slice); a placeholder for a variable slice ID; any change to how a `*` pattern matches.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon chose exact-argument entries over globs on 2026-12-11 (S1121 note) and, on 2026-12-12, that such an entry matches the full argv, flags included. ork already treats a `Bash(...)` entry with no `*` as exact: the claude-local hook matches it word for word (`internal/agent/claude/pretool.go`, `wildcard`), and an admitted Check line is one (`internal/engine/citedpaths.go`, `admittedCheckLines`). But no builder turns an argv into such an entry, so each widening would quote by hand, and an argument holding a `*`, a comma or a parenthesis would silently become a pattern or split the `--allowedTools` list."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go` (new `ExactBash`)\n- `internal/engine/perm_test.go` (new `TestExactBash`)\n- `internal/agent/claude/pretool_test.go` (new `TestEvaluateExactEntryMatchesFullArgv`)\n- `landed-changed/S1781.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestExactBash` fails before the change: `ExactBash` does not exist."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/engine/perm.go`: add `func ExactBash(argv ...string) (string, bool)`. It returns `\"Bash(\" + strings.Join(words, \" \") + \")\"`, where each word is `ShellWord(arg)`, and true. It returns \"\" and false when argv is empty, or when any arg is empty or holds a `*`, a comma, a `(`, a `)`, a newline or a carriage return (a `*` would make the entry a pattern; a comma or parenthesis would split the `--allowedTools` list; a newline separates commands). Doc comment: \"ExactBash is the exact-argument allowlist entry for argv (S1781): it matches that full argv, flags included, and nothing else, so a read-only form of a write-capable command can be allowed without its write flags (Jon 2026-12-12).\"\n2. `internal/engine/perm_test.go`, new `TestExactBash`, table-driven: `ExactBash(\"slicer\", \"refs\", \"S1\", \"--root\", \"/w\")` gives `Bash(slicer refs S1 --root /w)` and true; an arg with a space, such as \"a b\", is single-quoted by `ShellWord`; `ExactBash()` and each of the args \"\", \"S*\", \"a,b\", \"a(b\", \"a)b\" and \"a\\nb\" give \"\" and false.\n3. `internal/agent/claude/pretool_test.go`, new `TestEvaluateExactEntryMatchesFullArgv`: an `ApprovalPolicy` whose `Worktree` is a `t.TempDir()` and whose `Allowlist` is the literal entry `Bash(slicer refs S1 --root W)`, with W that temp dir, allows the Bash command `slicer refs S1 --root W` (decision \"allow\"), and does not allow `slicer refs S1 --root W --fix`, `slicer refs S2 --root W` or `slicer refs --root W S1` (decision is not \"allow\"). Build the commands with `fmt.Sprintf`; the claude package does not import engine.\n4. Changelog: `slicer changelog add S1781 --text 'ork has an exact-argument allowlist entry builder: the entry matches the full argv, flags included, so later slices can allow a read-only form of a write-capable command.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- `ExactBash` builds an entry that the claude-local hook allows for exactly that argv, and not with an extra flag, another argument or another order.\n- `ExactBash` refuses an empty argv and any argument that would make the entry a pattern, split the allowed-tools list or add a command.\n- No role's allowlist changes.\n\nCommands:\n- `go test -count=1 -run TestExactBash ./internal/engine` exits 0.\n- `go test -count=1 ./internal/agent/claude` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
