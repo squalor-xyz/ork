@@ -387,6 +387,9 @@ type Project struct {
 
 	// Bell controls every terminal bell for this project (S100, *proposed*).
 	Bell *bool `json:"bell,omitempty"`
+	// Muted leaves the project's asks out of ork status, the web dashboard and
+	// the TUI's Needs you list; they stay open (S1204).
+	Muted bool `json:"muted,omitempty"`
 	// NotifyCommand stores the owner's notification command (S311, proposed).
 	NotifyCommand string `json:"notify_command,omitempty"`
 

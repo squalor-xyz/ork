@@ -598,6 +598,7 @@ func projectStatus(p registry.Project, s source.Snapshot, now time.Time) Project
 		Name:         p.Name,
 		Path:         p.Path,
 		Adj:          p.Adj,
+		Muted:        p.Muted,
 		NeedsYou:     len(s.Open.Value),
 		ActiveRelays: []Relay{},
 		EngineRuns:   s.EngineRuns,
@@ -1012,6 +1013,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	if p.Bell != nil {
 		bell := *p.Bell
 		proj.Bell = &bell
+	}
+	if p.Muted != nil {
+		proj.Muted = *p.Muted
 	}
 	if p.AutoLand != nil {
 		autoLand := *p.AutoLand

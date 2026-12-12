@@ -71,13 +71,21 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 		if p.Unavailable {
 			name += " (removed)"
 		}
+		if p.Muted {
+			name += " (muted)"
+		}
+		needsYou := p.ShownNeedsYou()
+		if p.Muted {
+			// The asks stay open in the daemon; only this text leaves them out.
+			p.Open, p.Held, p.SpecQuestions = nil, nil, nil
+		}
 		inProgress := 0
 		for _, r := range p.EngineRuns {
 			if r.Section(p.EngineRuns) == source.SectionRunning {
 				inProgress++
 			}
 		}
-		fmt.Fprintf(o.stdout, "%s: needs you %d, in progress %d, active relays %d\n", name, p.NeedsYou, inProgress, len(p.ActiveRelays))
+		fmt.Fprintf(o.stdout, "%s: needs you %d, in progress %d, active relays %d\n", name, needsYou, inProgress, len(p.ActiveRelays))
 		// The daemon's own rebuild: the drain that holds role starts, or the failure (S431).
 		if p.Rebuild != nil {
 			fmt.Fprintf(o.stdout, "  %s\n", p.Rebuild.Message)
@@ -609,6 +617,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	wakeCommit := fs.String("wake-commit", "", "on or off: commit tracking files on a relay wake")
 	fileLater := fs.String("file-later", "", "on or off: file open later findings on a relay wake")
 	bell := fs.String("bell", "", "on or off: ring the terminal bell for this project")
+	mute := fs.String("mute", "", "on or off: hide the project's asks from ork status, the web dashboard and the TUI's Needs you list")
 	notify := fs.String("notify", "", "the notification command; empty clears it")
 	autoLand := fs.String("auto-land", "", "on or off: approve and land a passing run with no approve call (on unless set off)")
 	uiDoc := fs.String("ui-doc", "", "the UI design doc, a path inside the project")
@@ -689,6 +698,15 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 			p.Bell = &on
 		default:
 			return o.usage("projects set: --bell takes on or off, got %q", *bell)
+		}
+	}
+	if given["mute"] {
+		switch *mute {
+		case "on", "off":
+			on := *mute == "on"
+			p.Muted = &on
+		default:
+			return o.usage("projects set: --mute takes on or off, got %q", *mute)
 		}
 	}
 	if given["auto-land"] {
@@ -831,7 +849,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --mute, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -872,6 +890,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.Bell != nil {
 		changed = append(changed, map[bool]string{true: "bell=on", false: "bell=off"}[proj.BellOn()])
+	}
+	if p.Muted != nil {
+		changed = append(changed, map[bool]string{true: "muted=on", false: "muted=off"}[proj.Muted])
 	}
 	if p.AutoLand != nil {
 		changed = append(changed, map[bool]string{true: "auto_land=on", false: "auto_land=off"}[proj.AutoLandOn()])

@@ -59355,7 +59355,7 @@
       "id": "S1204",
       "title": "Candidate: a per-project mute setting (ork projects set NAME --mute on|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04",
       "short_title": "Candidate: a per-project mute setting (ork projects set NAME --mute on|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -59386,6 +59386,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "15484971-aeeb-4587-a1f2-bcc23e33fe39",
+          "kind": "",
+          "text": "**2026-12-12** — ork projects set NAME --mute on|off hides a muted project's asks from ork status, the web dashboard and the TUI Needs you list, and the asks stay open.",
+          "created_at": "2026-12-12T22:56:03Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -59407,7 +59421,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

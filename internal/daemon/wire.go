@@ -316,6 +316,21 @@ type ProjectStatus struct {
 	ActiveRelays  []Relay              `json:"active_relays"`
 	Parts         map[string]PartState `json:"parts,omitempty"`
 	Errors        []PartError          `json:"errors,omitempty"`
+	Muted         bool                 `json:"muted,omitempty"` // S1204, *proposed*: the project's asks are not shown
+}
+
+// ShownNeedsYou is NeedsYou as ork status and the web dashboard show it
+// (S1204, adj 1161): a muted project's open records, held items and spec
+// questions are not counted.
+func (p ProjectStatus) ShownNeedsYou() int {
+	if !p.Muted {
+		return p.NeedsYou
+	}
+	n := p.NeedsYou - len(p.Open) - len(p.Held)
+	for _, q := range p.SpecQuestions {
+		n -= len(q.Keys)
+	}
+	return max(n, 0)
 }
 
 // OpenRecord is a proposed status wire summary of an open adj record. Refs,
@@ -533,6 +548,7 @@ type SetProjectParams struct {
 	FileLater          *bool                           `json:"file_later,omitempty"`     // S809; adj 808 (decided): true or false; a started run does not read it, and a relay wake does
 	Bell               *bool                           `json:"bell,omitempty"`           // S224, *proposed*: true or false; a started run does not read it
 	NotifyCommand      *string                         `json:"notify_command,omitempty"` // S311, proposed; empty clears it
+	Muted              *bool                           `json:"muted,omitempty"`          // S1204, *proposed*: true or false; no run reads it
 	AutoLand           *bool                           `json:"auto_land,omitempty"`      // S331, *proposed*; adj 281: false opts the project out of automatic landing; a started run reads it at its gate
 	UIDoc              *string                         `json:"ui_doc,omitempty"`
 	HelpCommand        *string                         `json:"help_command,omitempty"`
@@ -574,15 +590,16 @@ type SetProjectResult struct {
 // SetsNothing reports whether the call sets no field. The struct holds maps,
 // so it cannot be compared with ==. The daemon and the command line both use it.
 func (p SetProjectParams) SetsNothing() bool {
-	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
+	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.Muted == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.SlicerCheckCommand == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
 		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
 
 // fieldsReadByARun names, as command line flags, the fields p sets that a
 // started run reads, in the order of the struct (S265, *proposed*). The cap,
-// the budgets, the worktree and branch patterns, the bell, wake_commit and
-// file_later are not among them: the cap is read at each admission, the
+// the budgets, the worktree and branch patterns, the bell, the mute (no run
+// reads it), wake_commit and file_later are not among them: the cap is read at
+// each admission, the
 // budgets are copied into the run record at start, the patterns are used only
 // when a run is planned, the TUI reads the bell at its start (S224, owner
 // 2026-11-11), and wake_commit and file_later are read only by a relay wake

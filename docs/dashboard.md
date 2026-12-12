@@ -20,7 +20,9 @@ which the status carries as committed runs, for landings. The builder calls
 neither slicer nor adj, so adj-off projects show too. Counts follow
 `ork status`: a run is in progress when `EngineRun.Section` is
 `SectionRunning`, a run in `SectionNeeds` waits on the owner, and hidden runs
-(committed, dismissed, superseded) are not listed.
+(committed, dismissed, superseded) are not listed. A muted project (S1204,
+adj 1161) adds no decision, held slice or spec question to the Needs you table,
+and its needs-you count leaves them out; its runs stay listed.
 
 ### Row kinds
 

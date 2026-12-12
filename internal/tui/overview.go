@@ -561,6 +561,12 @@ func (m *Model) rowsIn(active int) (needs, running []ovRow) {
 			}
 		}
 	}
+	// A muted project adds nothing to the aggregate Needs you; selecting it
+	// still lists its rows, and the Running entry keeps its waiting runs
+	// (S1204; adj 1162).
+	if active == needsEntry {
+		needs = slices.DeleteFunc(needs, func(r ovRow) bool { return m.projects[r.project].reg.Muted })
+	}
 	for i := range needs {
 		switch needs[i].kind {
 		case kindDecision:

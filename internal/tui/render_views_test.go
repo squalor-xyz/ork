@@ -19,7 +19,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -108,6 +110,9 @@ func renderViews() []renderView {
 			bellRead(h, snap(four[1], nil, nil))
 			return h.m
 		}},
+		// S1204 (adj 1162): a muted project's asks stay off the aggregate Needs
+		// you, and its sidebar row shows no count.
+		{name: "needs-you-muted", general: false, build: mutedNeedsModel},
 		// S688 (adj 702, adj 733): two muted projects with long names, one with no
 		// slicer and one removed, so a narrow sidebar shows the cue where it is tight.
 		{name: "bell-muted-no-slicer", general: false, build: func(t *testing.T) *Model {
@@ -141,6 +146,21 @@ func renderViews() []renderView {
 		// S1754: the stop refusal of a stopped run, with a run id of the real length.
 		{name: "stop-refusal-stopped", general: false, build: func(t *testing.T) *Model { return stopRefusalStoppedHarness(t).m }},
 	}
+}
+
+// mutedNeedsModel is the needs-you-muted fixture (S1204): the aggregate Needs you
+// with one held item of its own and a muted project that holds two asks.
+func mutedNeedsModel(t *testing.T) *Model {
+	muted := proj("slicer", true)
+	muted.Muted = true
+	h := newHarness(t, four[1], muted)
+	h.src.set(snap(four[1], nil, []slicercli.Item{item("S7", "Held elsewhere", "needs-owner")}))
+	h.src.set(snap(muted,
+		[]adjcli.Record{openRec(11, "ui.slicer-tui", "Reuse slicer tui?")},
+		[]slicercli.Item{item("S12", "Roadmap screen", "needs-owner")}))
+	h.start()
+	h.m.active = needsEntry
+	return h.m
 }
 
 // stopRefusalRunID is an engine run id of the real length (28 characters).

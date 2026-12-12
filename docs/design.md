@@ -1276,7 +1276,8 @@ slice.
     the middle), `decisions-no-adj`
     (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
     *proposed*; the sidebar cue of a project with bell off),
-    `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted
+    `needs-you-muted` (S1204, adj 1162; the aggregate Needs you with a muted
+    project), `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted
     no-slicer and removed rows) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
     items showing ready, no-spec and Check-finding notes) or
@@ -6446,7 +6447,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   runs through the tool call and registry save, refusing unfinished runs
   with `project_busy`. Slicer steps defer refusals to slicer. Successful
   tool writes refresh the cache; a refresh failure does not undo the write.
-- `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--bell on|off] [--auto-land on|off] [--ui-doc PATH]
+- `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--bell on|off] [--mute on|off] [--auto-land on|off] [--ui-doc PATH]
   [--ui-pass-skills A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
   [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--slicer-check CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
@@ -6593,7 +6594,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   the project, an invalid `ui_pass_skills` name, an invalid `spec_check_rows` id, a pattern without `{id}` or
   `{id_lower}`, a negative number) or
   `project_busy` (while runs are unfinished, only for a call that sets a field
-  other than `--cap`, `--bell`, `--file-later`, `--wake-commit`, the budgets and the worktree and branch
+  other than `--cap`, `--bell`, `--mute` (S1204, *proposed*), `--file-later`, `--wake-commit`, the budgets and the worktree and branch
   patterns, S265 and S224 *proposed*; owner decision 2026-11-11: a started run
   does not read `bell`; S809, adj 808: a started run does not read `file_later`; the message names the refused flags), and then changes
   nothing. `--dry-run` (S248, *proposed*) takes no value: every check a real

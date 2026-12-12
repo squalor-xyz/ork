@@ -17216,3 +17216,11 @@
 {"when": "2026-12-12T22:10:28Z", "item": "S1228", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-12T22:21:53Z", "item": "S1228", "action": "note", "from": "", "to": "", "note": "ork api color HEX... [--against HEX] [--json] prints each he", "by": "Jon Robbins"}
 {"when": "2026-12-12T22:21:54Z", "item": "S1228", "action": "status", "from": "started", "to": "done", "note": "ork api color HEX... [--against HEX] [--json] prints each hex color's HSL hue and WCAG 2 contrast ratio; pure Go, no daemon, no file reads; usage golden gains only the color entry.", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:25:33Z", "item": "S1204", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:26:40Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-12T22:26:40Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T22:26:41Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T22:36:50Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-12T22:40:20Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T22:56:03Z", "item": "S1204", "action": "note", "from": "", "to": "", "note": "ork projects set NAME --mute on|off hides a muted project's ", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:56:03Z", "item": "S1204", "action": "status", "from": "started", "to": "done", "note": "ork projects set NAME --mute on|off hides a muted project's asks from ork status, the web dashboard and the TUI Needs you list, and the asks stay open.", "by": "Jon Robbins"}

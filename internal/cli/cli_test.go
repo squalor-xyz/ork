@@ -2228,6 +2228,7 @@ func TestProjectsSetOnOffFlags(t *testing.T) {
 		{"TestProjectsSetBellRefusesABadValue", "--bell"},
 		{"TestProjectsSetAutoLandRefusesABadValue", "--auto-land"},
 		{"TestProjectsSetAutoRebuildRefusesABadValue", "--auto-rebuild"},
+		{"TestProjectsSetMuteRefusesABadValue", "--mute"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
@@ -2253,14 +2254,30 @@ func TestProjectsSetOnOffFlags(t *testing.T) {
 		}
 	})
 
+	// --mute (S1204, *proposed*) saves a plain boolean.
+	t.Run("TestProjectsSetMuteOnOff", func(t *testing.T) {
+		w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+		for _, value := range []string{"on", "off"} {
+			code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--mute", value)
+			if code != 0 || stdout != "updated p: muted="+value+"\n" {
+				t.Fatalf("%s: exit %d\nstdout: %q\nstderr: %q", value, code, stdout, stderr)
+			}
+			if saved, _ := registry.Load(w.regPath); saved.Projects[0].Muted != (value == "on") {
+				t.Fatalf("saved after %s: %+v", value, saved.Projects[0])
+			}
+		}
+	})
+
 	for _, tc := range []struct{ name, flag string }{
+		{"TestProjectsSetNeedsAtLeastOneFlagNamesMute", "--mute"},
 		{"TestProjectsSetNeedsAtLeastOneFlagNamesBell", "--bell"},
 		{"TestProjectsSetNeedsAtLeastOneFlagNamesAutoLand", "--auto-land"},
 		{"TestProjectsSetNeedsAtLeastOneFlagNamesFeedbackFor", "--feedback-for"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p")
-			if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, tc.flag) {
+			// ",--" is a flag list that lost a space (S1204).
+			if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, tc.flag) || strings.Contains(stderr, ",--") {
 				t.Fatalf("exit %d: %q", code, stderr)
 			}
 		})

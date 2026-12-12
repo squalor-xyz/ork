@@ -331,7 +331,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               [--report-artifact SLUG]
                               [--feedback-for TOOL[,TOOL]]
                               [--file-later on|off] [--wake-commit on|off]
-                              [--bell on|off]
+                              [--bell on|off] [--mute on|off]
                               [--auto-land on|off] [--notify CMD]
                               [--spec-check-rows rNN,rNN]
                               [--ui-pass-rows rNN,rNN]
@@ -378,6 +378,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               logged for the reviewer, never the gate;
                               --bell sets the terminal bell
                               for the project, and the TUI reads it at start;
+                              --mute on hides the project's asks from status,
+                              the web dashboard and the TUI's Needs you list;
+                              they stay open;
                               --auto-land is on unless set off: ork then
                               approves and lands a run whose gate passes, with
                               no open owner finding and green checks, and its
@@ -389,7 +392,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               and restarts itself; a failed build keeps the old
                               daemon;
                               while runs are unfinished only --cap, --bell,
-                              --notify, --file-later, --ref-bundle,
+                              --mute, --notify, --file-later, --ref-bundle,
                               --feedback-for,
                               --report-artifact, the budgets and the worktree
                               and branch patterns may change;

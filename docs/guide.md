@@ -251,6 +251,7 @@ The registry holds optional per-project settings. Change them with
 | `--file-later on\|off` | file every open later finding as a slice on a relay wake (`ork wait --wake`) and on an autopilot pass (S1594, proposed), through `run.file`; off by default (S809, adj 808, decided). A started run does not read it, so it may change while runs are unfinished. With it off, the owner files them with `ork file RUN N` or the run pane |
 | `--auto-land on\|off` | ork approves and lands a run whose gate passes with no open owner finding and a green check, with no `ork approve`; on when unset, `off` is the opt-out (*proposed*, S331, adj 281). Refused while runs are unfinished: a started run reads it at its gate |
 | `--bell on\|off` | the terminal bell for the project's runs and counts; on when unset (*proposed*, S224). Allowed while runs are unfinished; the TUI reads it at start, so restart ork to apply it |
+| `--mute on\|off` | *Proposed (S1204):* leave the project's asks (open records, held items, spec questions) out of `ork status`, which shows `NAME (muted)`; they stay open. Off when unset. Allowed while runs are unfinished. A mute also leaves them out of the web dashboard (adj 1161) and the TUI's Needs you list (adj 1162); the TUI reads it at start, so restart ork to apply it there |
 | `--notify CMD` | *Proposed (S311):* run this executable when a run needs the owner or lands; `--notify ''` clears it. The whole value is one executable name or path, including spaces, with no arguments or implicit shell (adj 358). Allowed while runs are unfinished (adj 279). `ork projects list` and `ork doctor` display it; doctor warns if it cannot resolve to an executable |
 | `--ui-doc PATH` | the project's UI design doc, relative to the project; the UI pass reads it |
 | `--ui-pass-skills A,B` | comma-separated skill names stored in `ui_pass_skills`; only a Claude UI pass is advised to load them (*proposed*, S209) |
@@ -286,7 +287,7 @@ ork does not check whether a skill exists or read vendor files. With no list, th
 gets only the neutral prompt; a Codex UI pass always gets no skills line.
 
 An empty value or 0 clears a field. While the project has unfinished runs the
-command is refused, except a call that sets only `--cap`, `--bell`,
+command is refused, except a call that sets only `--cap`, `--bell`, `--mute`,
 `--budget-minutes`, `--budget-tokens`, `--worktree-pattern`, `--branch-pattern`,
 `--build`, `--wake-commit`, `--file-later`, `--ref-bundle` or `--feedback-for`, which no running
 slice reads (*proposed*, S265). The refusal names the fields it will not change
@@ -1273,7 +1274,8 @@ named ones; `waves-target` (the Waves release target column) and
 for 80x24, cut in the middle) and
 `decisions-no-adj` (S270; the Decisions tab of a project without adj) and
 `bell-muted` (S234, *proposed*; the sidebar cue of a project with bell off),
-`bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted no-slicer
+`needs-you-muted` (S1204, adj 1162; the aggregate Needs you with a muted
+project), `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted no-slicer
 and removed rows) and
 `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked items
 showing ready, no-spec and Check-finding notes) and

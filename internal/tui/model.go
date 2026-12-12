@@ -88,8 +88,10 @@ type projectState struct {
 	hasBoardEnds  bool
 }
 
+// needs is the sidebar's needs-you number and rank; a muted project has
+// neither (S1204; adj 1162).
 func (p *projectState) needs() int {
-	if p.setup() {
+	if p.setup() || p.reg.Muted {
 		return 0
 	}
 	n := p.open + p.held

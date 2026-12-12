@@ -6,6 +6,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"reflect"
 	"strings"
 	"testing"
@@ -13,6 +15,8 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -313,6 +317,91 @@ func TestOwnerCommandHintsWhenGivenARelayID(t *testing.T) {
 				t.Fatalf("exit %d errs %q", code, errs)
 			}
 		})
+	}
+}
+
+// mutedStatus is a status reply for one project with each kind of ask, one
+// run and one relay. needs_you counts the three asks and nothing else.
+const mutedStatus = `{"projects":[{"name":"p",%s"needs_you":4,` +
+	`"open":[{"id":11,"key":"ui.x","title":"Pick"}],` +
+	`"held":[{"id":"S12","title":"Held one"}],` +
+	`"spec_questions":[{"item":"S13","keys":["a.b","c.d"],"list":"ork wave start p S13 --questions"}],` +
+	`"engine_runs":[{"id":"r1","item":"S14","state":"implement"}],` +
+	`"active_relays":[{"id":"run-1","items":["S15"],"state":"running"}]}]}`
+
+// S1204: a muted project's header says so and its asks are neither listed nor
+// counted; its runs and relays still print.
+func TestStatusMutedProjectHidesAsks(t *testing.T) {
+	now := time.Date(2026, 11, 2, 22, 0, 0, 0, time.UTC)
+	asks := []string{"#11 ui.x", "S12  Held one", "S13  2 open spec questions"}
+	muted := statusOut(t, fmt.Sprintf(mutedStatus, `"muted":true,`), now)
+	if !strings.HasPrefix(muted, "p (muted): needs you 0, in progress 1, active relays 1\n") {
+		t.Errorf("muted header:\n%s", muted)
+	}
+	for _, ask := range asks {
+		if strings.Contains(muted, ask) {
+			t.Errorf("muted status lists %q:\n%s", ask, muted)
+		}
+	}
+	for _, want := range []string{"r1 S14 implement", "relay run-1 S15 running"} {
+		if !strings.Contains(muted, want) {
+			t.Errorf("muted status lacks %q:\n%s", want, muted)
+		}
+	}
+	plain := statusOut(t, fmt.Sprintf(mutedStatus, ""), now)
+	if !strings.HasPrefix(plain, "p: needs you 4,") {
+		t.Errorf("plain header:\n%s", plain)
+	}
+	for _, ask := range asks {
+		if !strings.Contains(plain, ask) {
+			t.Errorf("plain status lacks %q:\n%s", ask, plain)
+		}
+	}
+}
+
+// S1204: ork status --summary leaves a muted project's asks out too.
+func TestStatusMutedProjectHidesAsksInSummary(t *testing.T) {
+	now := time.Date(2026, 11, 2, 22, 0, 0, 0, time.UTC)
+	p := daemon.ProjectStatus{Name: "p", Path: "/projects/p", Muted: true,
+		Open:          []daemon.OpenRecord{{ID: 11, Key: "ui.x", Title: "Pick"}},
+		Held:          []daemon.HeldItem{{ID: "S12", Title: "Held one"}},
+		SpecQuestions: []daemon.SpecQuestions{{Item: "S13", Keys: []string{"a.b"}, List: "answer"}},
+		EngineRuns:    []daemon.EngineRun{{ID: "r1", Item: "S14", State: runrec.StateAwaitingApproval}},
+	}
+	muted := buildStatusSummary(p, slicercli.Status{}, nil, now)
+	if muted.Project != "p (muted)" {
+		t.Errorf("project = %q", muted.Project)
+	}
+	if want := []string{"r1 S14 awaiting-approval (ork approve r1)"}; !reflect.DeepEqual(muted.NeedsYou.Rows, want) {
+		t.Errorf("muted Needs you = %q, want %q", muted.NeedsYou.Rows, want)
+	}
+	if len(muted.Blocked.Rows) != 0 {
+		t.Errorf("muted Blocked = %q", muted.Blocked.Rows)
+	}
+	p.Muted = false
+	plain := buildStatusSummary(p, slicercli.Status{}, nil, now)
+	if plain.Project != "p" || len(plain.NeedsYou.Rows) != 3 || len(plain.Blocked.Rows) != 1 {
+		t.Errorf("plain summary: %+v", plain)
+	}
+}
+
+// S1204 (adj 1161): the web dashboard leaves a muted project's asks out of
+// its Needs you table and counts; a run that waits on the owner stays.
+func TestStatusMutedProjectHidesAsksOnDashboard(t *testing.T) {
+	status := dashboardTestStatus()
+	status.Projects[1].Muted = true
+	status.Projects[1].NeedsYou = 3 // one held item, one spec question, one run
+	status.Projects[1].EngineRuns = []daemon.EngineRun{{ID: "r2", Item: "S14", State: runrec.StateAwaitingApproval}}
+	app, _ := dashboardApp(t, status, 5)
+	in, err := app.dashboardInput(context.Background(), io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := in.Projects[1]; got.NeedsYou != 1 || len(got.Needs) != 0 || len(got.Runs) != 1 {
+		t.Errorf("muted project = %+v, want needs you 1, no needs, the run kept", got)
+	}
+	if got := in.Projects[0]; got.NeedsYou != 1 || len(got.Needs) != 1 {
+		t.Errorf("unmuted project = %+v, want its ask", got)
 	}
 }
 

@@ -503,7 +503,11 @@ Waves still ask to select a project.
 
 "Needs you" shows the aggregate Needs you row count, including error and
 pending rows, matching the main heading (`ui.overview-layout`, adj 149).
-Per-project counts keep their existing meaning and hide zero counts.
+Per-project counts keep their existing meaning and hide zero counts. A project
+muted with `--mute` (S1204, adj 1162) adds no row to that list or its count,
+shows no needs-you number and is not ranked first; selecting it still lists its
+rows, and the Running entry keeps its waiting runs. The TUI reads the mute at
+start, so restart ork to apply it.
 Badge numbers align in a digit column; the next column reserves `*` for a
 running project or `~` for a refresh. During refresh, `~` takes precedence.
 Each project row shows its nonzero needs-you count (open adj records, slicer

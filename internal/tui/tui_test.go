@@ -1536,6 +1536,48 @@ func TestNeedsYouListsDecisionsAndHeldItems(t *testing.T) {
 	}
 }
 
+// S1204 (adj 1162): a muted project adds nothing to the aggregate Needs you,
+// its sidebar row has no number and is not ranked first, and selecting it
+// still lists its rows.
+func TestNeedsYouSkipsMutedProject(t *testing.T) {
+	muted := four[0]
+	muted.Muted = true
+	h := newHarness(t, four[1], muted)
+	h.src.set(snap(four[1], nil, nil))
+	s := snap(muted,
+		[]adjcli.Record{openRec(11, "ui.slicer-tui", "Reuse slicer tui?")},
+		[]slicercli.Item{item("S12", "Roadmap screen", "needs-owner")})
+	s.EngineRuns = []source.EngineRun{{ID: "run-q", Item: "S14", State: "paused", Pending: "question"}}
+	h.src.set(s)
+	h.start()
+	v := h.view()
+	for _, gone := range []string{"#11", "S12", "S14"} {
+		if strings.Contains(v, gone) {
+			t.Errorf("aggregate view holds %q:\n%s", gone, v)
+		}
+	}
+	if !strings.Contains(v, "nothing needs you") {
+		t.Errorf("aggregate view:\n%s", v)
+	}
+	if regexp.MustCompile(muted.Name + ` +[0-9]`).MatchString(v) {
+		t.Errorf("the muted sidebar row shows its count:\n%s", v)
+	}
+	if got := h.m.navigation(); !slices.Equal(got, []int{runningEntry, needsEntry, 0, 1}) {
+		t.Errorf("navigation = %v, the muted project is ranked first", got)
+	}
+	h.m.active = 1
+	v = h.view()
+	for _, want := range []string{"#11", "S12"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("selected muted project lacks %q:\n%s", want, v)
+		}
+	}
+	h.m.active = runningEntry
+	if v = h.view(); !strings.Contains(v, "S14") {
+		t.Errorf("Running lacks the muted project's waiting run:\n%s", v)
+	}
+}
+
 func TestBadgeCountsOpenRecordsPlusHeldItems(t *testing.T) {
 	h := newHarness(t, four...)
 	h.src.set(snap(four[0],

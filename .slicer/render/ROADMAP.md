@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1854 items · — 380 · done 1019 · retired 455
+1854 items · — 379 · done 1020 · retired 455
 
 ## v1.5
 
@@ -137,7 +137,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 83 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  | done by S1610: ork api outline takes a directory | retired |
 | 84 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  | covered by the spec-check brief's No decision log section | retired |
 | 85 | [S1203](slices/S1203.md) | ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04 | M | - | internal/relayreport |  | done |
-| 86 | [S1204](slices/S1204.md) | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 | M | 2 | internal/daemon,internal/cli,internal/tui |  | — |
+| 86 | [S1204](slices/S1204.md) | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 | M | 2 | internal/daemon,internal/cli,internal/tui |  | done |
 | 87 | [S1205](slices/S1205.md) | let the implementer sandbox read the reference source a slice names in its Check line |  | - |  |  | — |
 | 88 | [S1206](slices/S1206.md) | run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it |  | - |  |  | — |
 | 89 | [S1214](slices/S1214.md) | when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up |  | - |  | Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built | retired |

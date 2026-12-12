@@ -2731,6 +2731,34 @@ func TestProjectsSetBellAndAutoLand(t *testing.T) {
 	})
 }
 
+// S1204: a mute is saved while a run is unfinished, since no run reads it,
+// and the status of a muted project keeps its asks.
+func TestProjectsSetMute(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []bool{true, false} {
+		if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, fmt.Sprintf(`{"name":"p","muted":%v}`, want))); err != nil {
+			t.Fatalf("muted %v: %v", want, err)
+		}
+		f, err := registry.Load(d.registryPath())
+		if err != nil || f.Projects[0].Muted != want {
+			t.Fatalf("saved after muted %v: %+v, %v", want, f, err)
+		}
+		if got := statusOf(t, d).Muted; got != want {
+			t.Fatalf("status muted = %v, want %v", got, want)
+		}
+	}
+
+	ps := projectStatus(registry.Project{Name: "p", Adj: true, Muted: true}, source.Snapshot{
+		Open: source.Result[[]adjcli.Record]{Value: []adjcli.Record{{ID: 11, Key: "ui.x"}}},
+	}, time.Now())
+	if !ps.Muted || len(ps.Open) != 1 || ps.NeedsYou != 1 {
+		t.Fatalf("status of a muted project: %+v", ps)
+	}
+}
+
 func TestSetsNothingCountsAutoLand(t *testing.T) {
 	v := false
 	if (SetProjectParams{Name: "p", AutoLand: &v}).SetsNothing() {
