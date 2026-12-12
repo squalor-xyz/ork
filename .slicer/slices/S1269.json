@@ -1,34 +1,36 @@
 {
   "id": "S1269",
   "title": "in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check",
-  "lead": [],
+  "lead": [
+    "The read-only brief's Grep scope line also says that a Grep `glob` such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion, so such a Grep needs a `path` inside the code instead."
+  ],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-032824-aaf587ad, project slicer-go, item S15:\n\nin the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check\n\nEvidence: a Grep with glob *.md over the worktree returned .slicer/render/slices/*.md lines"
+      "body": "In ork run ork-20261205-032824-aaf587ad (slicer-go S15) a reviewer's Grep with the glob `*.md` over the worktree returned `.slicer/render/slices` lines: Grep takes one glob, so a file-type glob drops the exclusion the brief recommends."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go` (`grepScopeLine`)\n- `internal/engine/brief_test.go` (`TestReadOnlyBriefsNameTheirShellRules`, `TestClaudeAndCodexReadOnlyDoneWhen`)\n- `landed-changed/S1269.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestReadOnlyBriefsNameTheirShellRules` fails before the change once its `grepScope` constant holds the new text: the brief prints the old line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/engine/brief.go`: set `grepScopeLine` to: \"A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead.\" Extend its doc comment with \"(S1269: a second glob replaces the exclusion)\".\n2. `internal/engine/brief_test.go`: set the `grepScope` constant of `TestReadOnlyBriefsNameTheirShellRules` and the denied-forms line of `TestClaudeAndCodexReadOnlyDoneWhen` that repeats the text to the new sentence.\n3. Changelog: `slicer changelog add S1269 --text 'The read-only brief says a Grep glob such as *.md replaces the .slicer and decisions exclusion, so such a Grep needs a path.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A read-only Claude role's brief says that a Grep glob such as `*.md` replaces the `!{.slicer,decisions}/**` exclusion and to give such a Grep a `path`.\n- No other brief line changes.\n\nCommands:\n- `go test -count=1 -run \"TestReadOnlyBriefsNameTheirShellRules|TestClaudeAndCodexReadOnlyDoneWhen\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
