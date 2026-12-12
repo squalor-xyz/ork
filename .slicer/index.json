@@ -55311,7 +55311,7 @@
       "id": "S1092",
       "title": "allow the reviewer to run slicer in-process from the worktree's src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe",
       "short_title": "allow the reviewer to run slicer in-process from the worktree's src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -55343,7 +55343,7 @@
         "key": "tool-feedback-ork-bcfbf5b4",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "obsolete: Python slicer no longer gets runs (default taken 2026-12-12)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -83149,6 +83149,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "3f7fff81-cbf1-424a-af40-2f8a2459b733",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-12: copy Deviations into a reviewer-brief section, no step matching.",
+          "created_at": "2026-12-12T16:09:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83192,41 +83206,12 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
-        }
-      ],
-      "claim": null,
-      "fields": {
-        "size": "",
-        "flags": [],
-        "trees": [],
-        "trees_literal": false,
-        "findings": "",
-        "discovered_from": "",
-        "parent": "",
-        "cites": [],
-        "key": "",
-        "pass": "v1.5",
-        "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
-        "attempts": 0
-      }
-    },
-    {
-      "id": "S1826",
-      "title": "find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45)",
-      "short_title": "find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45)",
-      "status": "open",
-      "has_slice": false,
-      "depends_on": [],
-      "note_records": [
+        },
         {
-          "id": "00c639a4-f829-4073-a749-af637ae14868",
+          "id": "481d94f2-dd91-45ad-971b-0ad7598bad0b",
           "kind": "",
-          "text": "**2026-12-12** — from adj #1131 (run ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45, item ): flaky-retry: 2 events costing 6.4 minutes in ork run records; runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45.",
-          "created_at": "2026-12-12T15:29:34Z",
+          "text": "**2026-12-12** — Default taken 2026-12-12: ork api refs NAME --guards.",
+          "created_at": "2026-12-12T16:09:04Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -83258,6 +83243,49 @@
       }
     },
     {
+      "id": "S1826",
+      "title": "find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45)",
+      "short_title": "find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45)",
+      "status": "retired",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "00c639a4-f829-4073-a749-af637ae14868",
+          "kind": "",
+          "text": "**2026-12-12** — from adj #1131 (run ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45, item ): flaky-retry: 2 events costing 6.4 minutes in ork run records; runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45.",
+          "created_at": "2026-12-12T15:29:34Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "run-2 flake fixed by S1755 (3e701f540); run-1 flake unidentifiable (default taken 2026-12-12)",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
       "id": "S1827",
       "title": "when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover",
       "short_title": "when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover",
@@ -83270,6 +83298,20 @@
           "kind": "",
           "text": "**2026-12-12** — from adj #1135 (run ork-20261210-233149-e46940ad, item S1666): implementer-1 stopped all of S1666 after step 1 was refuted, although steps 2-7 carry out decided adj 1128, 1130 and 1132.",
           "created_at": "2026-12-12T15:29:35Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "82ba7583-5125-4ca1-afec-3cc1e8bb87a8",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-12: prompt rule: a refutation covers the whole slice; partial ones go under Deviations.",
+          "created_at": "2026-12-12T16:09:05Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -83366,6 +83408,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0b5089de-bbed-47dd-86a0-aa19af93cbef",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: install node project-locally so node-gated tests run (not system-wide).",
+          "created_at": "2026-12-12T16:09:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83446,6 +83502,20 @@
           "kind": "",
           "text": "**2026-12-12** — from adj #1151 (run ork-20261212-045804-a53a4f81, item S1780): brief section \"CLI render fixtures for the changed output\" says no fixture prints \"spec-ahead: global cap is full; skipped this tick\". from adj #1109 (run ork-20261209-205726-ade80a5a, item S1629): the api fixture (render_test.go renderAPI) writes .adjudicate.json, so the new S1629 output has no fixture and could only be checked through test assertions. from adj #1144 (run ork-20261211-192413-8b6ada5c, item S1187): api.txt has no pyinspect section, so the new strings \"cut: N more lines\", \"api pyinspect: bad NAME\" and \"python3 failed:\" have no render to check against.",
           "created_at": "2026-12-12T15:29:39Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "07e1364c-4c8d-40ab-a9d4-ac7427019524",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-12: search the UI-pass renders and warn on the card and in the brief.",
+          "created_at": "2026-12-12T16:09:05Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",

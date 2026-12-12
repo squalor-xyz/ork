@@ -17136,3 +17136,10 @@
 {"when": "2026-12-12T15:56:29Z", "item": "S1307", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-12T16:03:01Z", "item": "S1307", "action": "note", "from": "", "to": "", "note": "With 0 open spec questions, an item that is not ready and ha", "by": "Jon Robbins"}
 {"when": "2026-12-12T16:03:02Z", "item": "S1307", "action": "status", "from": "started", "to": "done", "note": "With 0 open spec questions, an item that is not ready and has no waits or findings now goes ahead in `ork wave start` and `ork run`; it no longer prints \"needs 0 answers\" or \"held\". Items with open questions still ask, and an empty answer still holds them.", "by": "Jon Robbins"}
+{"when": "2026-12-12T16:09:04Z", "item": "S1829", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: install node project-locally so node-gated t", "by": "Jon Robbins"}
+{"when": "2026-12-12T16:09:04Z", "item": "S1824", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-12: copy Deviations into a reviewer-br", "by": "Jon Robbins"}
+{"when": "2026-12-12T16:09:04Z", "item": "S1825", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-12: ork api refs NAME --guards.", "by": "Jon Robbins"}
+{"when": "2026-12-12T16:09:05Z", "item": "S1827", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-12: prompt rule: a refutation covers t", "by": "Jon Robbins"}
+{"when": "2026-12-12T16:09:05Z", "item": "S1831", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-12: search the UI-pass renders and war", "by": "Jon Robbins"}
+{"when": "2026-12-12T16:09:06Z", "item": "S1092", "action": "retire", "from": "open", "to": "retired", "note": "obsolete: Python slicer no longer gets runs (default taken 2026-12-12)"}
+{"when": "2026-12-12T16:09:06Z", "item": "S1826", "action": "retire", "from": "open", "to": "retired", "note": "run-2 flake fixed by S1755 (3e701f540); run-1 flake unidentifiable (default taken 2026-12-12)"}
