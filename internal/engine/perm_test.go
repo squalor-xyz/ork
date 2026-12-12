@@ -933,6 +933,77 @@ func TestReviewerTempCopiesNeedSafeDirs(t *testing.T) {
 	}
 }
 
+// ReviewerRefsCompare lets cmp and diff compare a run reference copy, first,
+// with a worktree file, second (S1243, owner decision of 2026-12-11). The
+// operands must be in that order, so a refs file as the second operand, or a
+// first operand outside the refs dir, matches no entry.
+func TestReviewerRefsComparePinRefsAndWorktree(t *testing.T) {
+	list := ReviewerRefsCompare("/t/run/refs", "/w")
+	if len(list) == 0 {
+		t.Fatal("no compare entries, so the cases prove nothing")
+	}
+	for _, command := range []string{
+		"cmp /t/run/refs/python-ref/ids.py /w/internal/x/ids.go",
+		"diff /t/run/refs/python-ref/ids.py /w/internal/x/ids.go",
+	} {
+		t.Run(command, func(t *testing.T) {
+			if len(matchingEntries(list, command)) == 0 {
+				t.Errorf("no entry matches %q", command)
+			}
+		})
+	}
+	for _, command := range []string{
+		"cmp /w/internal/x/ids.go /t/run/refs/python-ref/ids.py",
+		"diff /w/internal/x/ids.go /t/run/refs/python-ref/ids.py",
+		"cmp /etc/passwd /w/internal/x/ids.go",
+		"cmp /t/run/refs-other/ids.py /w/internal/x/ids.go",
+		"cp /t/run/refs/python-ref/ids.py /w/internal/x/ids.go",
+	} {
+		t.Run("refused "+command, func(t *testing.T) {
+			if got := matchingEntries(list, command); len(got) != 0 {
+				t.Errorf("entries %q match %q", got, command)
+			}
+		})
+	}
+	for _, bad := range []string{"", "refs", "rel/refs", "/t/../refs", "/a b", "/a*b"} {
+		if got := ReviewerRefsCompare(bad, "/w"); len(got) != 0 {
+			t.Errorf("unsafe refs dir %q: %q", bad, got)
+		}
+		if got := ReviewerRefsCompare("/t/run/refs", bad); len(got) != 0 {
+			t.Errorf("unsafe worktree %q: %q", bad, got)
+		}
+	}
+}
+
+// The compare grant's glob admits every diff flag that reads a named file, so
+// the comment on ReviewerRefsCompare must name each one the table in
+// globflags.go lists for diff (S1243, adj 744).
+func TestReviewerRefsCompareCommentNamesEveryAdmittedFlag(t *testing.T) {
+	src, err := os.ReadFile("perm.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(src)
+	at := strings.Index(text, "func ReviewerRefsCompare(")
+	if at < 0 {
+		t.Fatal("perm.go has no ReviewerRefsCompare")
+	}
+	doc := text[:at]
+	doc = doc[strings.LastIndex(doc, "\n\n")+2:]
+	risks := globFlagsFor("diff")
+	if len(risks) == 0 {
+		t.Fatal("the diff table is empty, so the comment check proves nothing")
+	}
+	for _, risk := range risks {
+		for _, flag := range risk.Flags {
+			// A flag is a whole word: `--from-file` must not match inside a longer flag.
+			if !regexp.MustCompile(`(^|[^A-Za-z0-9-])` + regexp.QuoteMeta(flag) + `($|[^A-Za-z0-9-])`).MatchString(doc) {
+				t.Errorf("the ReviewerRefsCompare comment does not name the diff flag %q:\n%s", flag, doc)
+			}
+		}
+	}
+}
+
 // ImplementerGoRun is the one go run entry (S1417, adj 1010,
 // launch.implementer-go-run, temp-home): the env prefix names the role temp dir
 // three times, and go -C pins the worktree.

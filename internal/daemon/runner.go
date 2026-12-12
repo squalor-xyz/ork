@@ -82,6 +82,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate || req.Role == engine.RoleArchitect) {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempCopies(req.Worktree, req.TMPDir)...)
 	}
+	// The compare grant (S1243, owner decision of 2026-12-11) lets a read-only
+	// reviewer with a run refs dir run cmp or diff from a reference copy to a
+	// worktree file. The claude-local hook gets the same entries here.
+	if req.ReadOnly && req.Role == engine.RoleReviewer && req.RefsDir != "" {
+		allowlist = append(slices.Clone(allowlist), engine.ReviewerRefsCompare(req.RefsDir, req.Worktree)...)
+	}
 	addDir := ""
 	if req.Vendor == "claude-local" && req.ProgressFile != "" {
 		if !filepath.IsAbs(req.ProgressFile) || filepath.Clean(req.ProgressFile) != req.ProgressFile {

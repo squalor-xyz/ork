@@ -4549,6 +4549,21 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   incomplete` line. The section uses the branch diff at the start of the
   round, so a grant first added in that round appears in a later round.
 
+  A read-only reviewer that has a run refs dir may run `cmp` or `diff` with a
+  reference copy first and a worktree file second, to check an embedded copy
+  byte for byte (S1243, owner decision of 2026-12-11). The grant is two
+  entries, `Bash(cmp REFS/* WORKTREE/*)` and `Bash(diff REFS/* WORKTREE/*)`,
+  built by `ReviewerRefsCompare` (`internal/engine/perm.go`,
+  `ReviewerRefsCompare`) and added to the allowlist in
+  `internal/daemon/runner.go`. Its residual risk is the `*`: it admits a second
+  operand outside both dirs, a `..` in either operand (`cmp REFS/../../x
+  WORKTREE/y` reads a file outside both dirs, and the glob does not refuse it),
+  and the diff flags `--from-file`, `--to-file`, `-X` and `--exclude-from`,
+  which read a named file outside the grant (`internal/engine/globflags.go`,
+  `globFlagRisks`). The reviewer's brief has one sentence about it. No other
+  role gets the entries, and a reviewer gets none when the run has no reference
+  copies.
+
   *Proposed* (S852): when the branch adds a name to `apiSubcommands` in
   `internal/cli/api.go`, the reviewer and UI briefs get a
   `## New ork api subcommands` section that names each new `ork api NAME`.

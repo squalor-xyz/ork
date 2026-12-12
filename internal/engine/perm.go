@@ -139,6 +139,34 @@ func ReviewerTempCopies(worktree, tmpDir string) []string {
 	return []string{"Bash(cp " + worktree + "/* " + tmpDir + ")"}
 }
 
+// ReviewerRefsCompare lets a reviewer run cmp or diff from a run reference copy
+// to a worktree file, to check an embedded copy byte for byte (S1243, owner
+// decision of 2026-12-11). It is two entries, `Bash(cmp REFS/* WORKTREE/*)` and
+// `Bash(diff REFS/* WORKTREE/*)`, with REFS the run's refs dir and WORKTREE the
+// worktree: the first operand starts in the refs dir and the second in the
+// worktree. cmp and diff write nothing. Unsafe paths grant nothing. Each call
+// returns its own slice.
+//
+// Residual risk: the `*` of each entry admits a second operand outside both
+// dirs, and a `..` in either operand, so `cmp REFS/../../x WORKTREE/y` reads a
+// file outside both dirs. The glob does not refuse a `..`, as ReviewerTempCopies
+// notes for its source. The `*` also admits the diff flags listed in
+// globFlagRisks in globflags.go, which read a file outside the grant. Those are
+// `--from-file` and `--to-file`, which compare against a named file in place of
+// an operand, and `-X` and `--exclude-from`, which read a named file of exclude
+// patterns.
+func ReviewerRefsCompare(refsDir, worktree string) []string {
+	for _, p := range []string{refsDir, worktree} {
+		if !filepath.IsAbs(p) || filepath.Clean(p) != p || ShellWord(p) != p {
+			return nil
+		}
+	}
+	return []string{
+		"Bash(cmp " + refsDir + "/* " + worktree + "/*)",
+		"Bash(diff " + refsDir + "/* " + worktree + "/*)",
+	}
+}
+
 // ImplementerGoRun lets an implementer or a part of a go-preset project run its
 // worktree's CLI with `go run ./cmd/NAME ARGS` (S1417, adj 987, adj 1010,
 // launch.implementer-go-run, written for the owner's choice temp-home). It is

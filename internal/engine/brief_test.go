@@ -4482,6 +4482,32 @@ func TestBriefNamesReferenceCopies(t *testing.T) {
 	})
 }
 
+// Only the reviewer's Reference copies section says it may cmp or diff a
+// reference copy with a worktree file, after the Read sentence (S1243).
+func TestBriefLetsReviewerCompareReferenceCopies(t *testing.T) {
+	const sentence = "You may compare a reference copy with a worktree file byte for byte with cmp or diff, the reference copy first and the worktree file second, both as absolute paths."
+	for name, in := range refsBriefInputs() {
+		t.Run(name, func(t *testing.T) {
+			in.RefsDir = testRefsDir
+			in.RefFiles = []string{"python-ref/ids.py"}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			refs, ok := briefSection(got, "Reference copies")
+			if !ok {
+				t.Fatal("no Reference copies section")
+			}
+			if has := strings.Contains(refs, sentence); has != (in.Role == RoleReviewer) {
+				t.Fatalf("Reference copies has the cmp or diff sentence = %v, want %v:\n%s", has, in.Role == RoleReviewer, refs)
+			}
+			if in.Role == RoleReviewer && strings.Index(refs, sentence) < strings.Index(refs, "(adj 1023).") {
+				t.Fatalf("the cmp or diff sentence sits before the Read sentence:\n%s", refs)
+			}
+		})
+	}
+}
+
 // With no refs dir, and on every other role's brief, nothing names the
 // reference copies (S1223). It asserts that something does not happen.
 // ork:passes-on-base

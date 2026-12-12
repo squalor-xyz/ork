@@ -60856,7 +60856,7 @@
       "id": "S1243",
       "title": "allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte",
       "short_title": "allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -60866,6 +60866,20 @@
           "text": "**2026-12-12** — Jon 2026-12-11: yes, add cmp and diff to the reviewer allowlist, limited to the refs dir and the worktree.",
           "created_at": "2026-12-12T00:33:27Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a0f740db-86d1-4a20-9b1d-423383e07082",
+          "kind": "",
+          "text": "**2026-12-12** — S1243 adds ReviewerRefsCompare and the reviewer-only cmp/diff grant over a run refs dir and the worktree, with the brief sentence and docs; the diff flag table, the grant's comment and the design doc now name `-X` and `--exclude-from` as the owner decided (roles.glob-grant-diff-flags); the full suite passes (6906 passed, 0 failed).",
+          "created_at": "2026-12-12T02:25:17Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -60894,7 +60908,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
