@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1797 items · — 343 · done 1008 · retired 446
+1797 items · — 338 · done 1008 · retired 451
 
 ## v1.5
 
@@ -96,7 +96,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 42 | [S1151](slices/S1151.md) | when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round |  | - |  |  | — |
 | 43 | [S1152](slices/S1152.md) | Let a grok plan-mode reviewer run the brief's go test -overlay commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1041 | retired |
 | 44 | S1154 | Make ork api outline and ork api sym read Python files so spec checks of Python projects such as slicer can use them instead of Grep (tool feedback adj 934, from slicer s528) |  | - |  | Already fixed: S969 made outline read Python (spec-ahead audit 2026-12-10) | retired |
-| 45 | S1155 | For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches (tool feedback adj 935, from slicer-go S06) |  | - |  |  | — |
+| 45 | S1155 | For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches (tool feedback adj 935, from slicer-go S06) |  | - |  | Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built | retired |
 | 46 | S1156 | Let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle; needs an owner call on the allowlist (tool feedback adj 936, from slicer-go S07) |  | - |  | Jon 2026-12-11: won't fix; only S1187's allowlist form approved | retired |
 | 47 | [S1157](slices/S1157.md) | the anchor-drift section should re-find the cited symbol or item text rather than only shift the line range by git diff offsets |  | - |  | discovered from S1020 | — |
 | 48 | [S1158](slices/S1158.md) | flag tests that count git calls per round (symbolic-ref, merge-base) when a slice adds a call to those commands, the same way Command reply sequences flags Seq routes |  | - |  | discovered from S1020 | — |
@@ -132,7 +132,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 78 | [S1193](slices/S1193.md) | allow running a python script from the reviewer's own temp dir so a probe can compare against the real stdlib loader |  | - |  |  | — |
 | 79 | [S1194](slices/S1194.md) | allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses |  | - |  |  | — |
 | 80 | [S1195](slices/S1195.md) | Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories |  | - |  |  | — |
-| 81 | [S1196](slices/S1196.md) | in the brief's "Files changed after the spec", flag a spec sentence that names a behavior of a dependency slice ("the landings S1101 reads") when an adj record decided on that dependency since the spec was written contradicts it |  | - |  | discovered from S1102 | — |
+| 81 | [S1196](slices/S1196.md) | in the brief's "Files changed after the spec", flag a spec sentence that names a behavior of a dependency slice ("the landings S1101 reads") when an adj record decided on that dependency since the spec was written contradicts it |  | - |  | Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built · discovered from S1102 | retired |
 | 82 | [S1198](slices/S1198.md) | When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it |  | - |  | done by S1336 | retired |
 | 83 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  | done by S1610: ork api outline takes a directory | retired |
 | 84 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  | covered by the spec-check brief's No decision log section | retired |
@@ -140,7 +140,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 86 | S1204 | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 |  | - |  |  | — |
 | 87 | [S1205](slices/S1205.md) | let the implementer sandbox read the reference source a slice names in its Check line |  | - |  |  | — |
 | 88 | [S1206](slices/S1206.md) | run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it |  | - |  |  | — |
-| 89 | [S1214](slices/S1214.md) | when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up |  | - |  |  | — |
+| 89 | [S1214](slices/S1214.md) | when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up |  | - |  | Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built | retired |
 | 90 | [S1215](slices/S1215.md) | flag a Check line `go test -run TestParity/NAME` when there is no `parity/scenarios/NAME.json` and the slice's Files does not create it |  | - |  | covered by S1481 (Jon 2026-12-11) | retired |
 | 91 | [S1216](slices/S1216.md) | name the Python reference checkout as an allowed read-only reference in the brief (or say plainly that it is not one), because the session lists it as an extra working directory while the brief's workspace limit forbids reading it |  | - |  |  | — |
 | 92 | [S1217](slices/S1217.md) | When a slice ports code from a sibling reference repo, add that repo to the role's permitted read paths or name it in the brief, and fail the preflight when it is missing |  | - |  |  | — |
@@ -163,11 +163,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 109 | [S1249](slices/S1249.md) | For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build |  | - |  | discovered from S1102 | — |
 | 110 | [S1250](slices/S1250.md) | Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question |  | - |  | done by S1225 (pretool drops trailing 2>&1) | retired |
 | 111 | [S1251](slices/S1251.md) | For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list |  | - |  |  | — |
-| 112 | [S1253](slices/S1253.md) | offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states |  | - |  | discovered from S1208 | — |
+| 112 | [S1253](slices/S1253.md) | offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states |  | - |  | Jon 2026-12-12: retired; headless HTML render needs a JS engine dependency · discovered from S1208 | retired |
 | 113 | [S1254](slices/S1254.md) | the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand | S | - | internal/engine | discovered from S1245 | done |
 | 114 | [S1255](slices/S1255.md) | check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories |  | - |  | duplicate of S1220 | retired |
 | 115 | [S1256](slices/S1256.md) | add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices |  | - |  |  | — |
-| 116 | S1257 | When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18) |  | - |  |  | — |
+| 116 | S1257 | When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18) |  | - |  | Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built | retired |
 | 117 | [S1258](slices/S1258.md) | List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18) |  | - |  |  | done |
 | 118 | [S1260](slices/S1260.md) | list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail |  | - |  | done by S1258 | retired |
 | 119 | [S1262](slices/S1262.md) | allow listing the staged python-ref directory with ls or Glob |  | - |  |  | — |

@@ -55314,7 +55314,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "949b95e2-10b5-4236-8791-f42a2ba794e9",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: read-only roles get narrow ork api helpers per need (no interpreters).",
+          "created_at": "2026-12-12T15:05:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -57574,7 +57589,7 @@
       "id": "S1155",
       "title": "For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches (tool feedback adj 935, from slicer-go S06)",
       "short_title": "For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches (tool feedback adj 935, from slicer-go S06)",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [],
@@ -57591,7 +57606,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -58945,7 +58960,7 @@
       "id": "S1196",
       "title": "in the brief's \"Files changed after the spec\", flag a spec sentence that names a behavior of a dependency slice (\"the landings S1101 reads\") when an adj record decided on that dependency since the spec was written contradicts it",
       "short_title": "in the brief's \"Files changed after the spec\", flag a spec sentence that names a behavior of a dependency slice (\"the landings S1101 reads\") when an adj record decided on that dependency since the spec was written contradicts it",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -58962,7 +58977,7 @@
         "key": "tool-feedback-ork-7071f5f6",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -59306,7 +59321,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "543c37ff-23a0-45f5-8a51-03db8f9f502b",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-12: yes, a per-project mute.",
+          "created_at": "2026-12-12T15:05:42Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -59769,7 +59799,7 @@
       "id": "S1214",
       "title": "when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up",
       "short_title": "when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -59786,7 +59816,7 @@
         "key": "tool-feedback-ork-3d5a0b14",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -60302,7 +60332,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5d0a14d6-146c-425b-a46e-48354168a754",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: spec this cheap text-search brief advisory.",
+          "created_at": "2026-12-12T15:05:39Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -60330,7 +60375,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "decf6dee-1a93-42b3-ad93-f39923bf046a",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: read-only roles get narrow ork api helpers per need (no interpreters).",
+          "created_at": "2026-12-12T15:05:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -61174,7 +61234,7 @@
       "id": "S1249",
       "title": "For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build",
       "short_title": "For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -61191,7 +61251,7 @@
         "key": "tool-feedback-ork-1d17e5dc",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "default taken 2026-12-12: retired, large; revert-keeping-signature not worth it",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -61248,7 +61308,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a60f8f24-d290-4111-aab4-0d80729da1d6",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-12: fix rounds give a local implementer one review finding per round.",
+          "created_at": "2026-12-12T15:05:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -61301,7 +61376,7 @@
       "id": "S1253",
       "title": "offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states",
       "short_title": "offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -61318,7 +61393,7 @@
         "key": "tool-feedback-ork-b2f00734",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Jon 2026-12-12: retired; headless HTML render needs a JS engine dependency",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -61459,7 +61534,7 @@
       "id": "S1257",
       "title": "When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18)",
       "short_title": "When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18)",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [],
@@ -61476,7 +61551,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -61675,7 +61750,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9c8e3fe0-795f-4c65-bdc8-ea4f432b3a62",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: spec this cheap text-search brief advisory.",
+          "created_at": "2026-12-12T15:05:39Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -62039,7 +62129,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "095d3ca0-49b9-475a-9f9a-5bb2c31940c4",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: spec this cheap text-search brief advisory.",
+          "created_at": "2026-12-12T15:05:39Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -63342,7 +63447,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "83930e1e-39dd-40ec-8d5d-59794eb407cf",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-12: fix it; with 0 open spec questions the slice goes ahead (internal/cli/wave.go hold path).",
+          "created_at": "2026-12-12T15:05:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -63877,7 +63997,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c538079b-a029-47ad-b6b9-aaf591193677",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-12: allow grep -rn in the worktree like rg; folds into the S1781 group.",
+          "created_at": "2026-12-12T15:05:42Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -81106,7 +81241,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "95b82116-e41a-4855-8446-27d1875e4fa4",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: an exact-argument entry matches the full argv, flags included (exact argv).",
+          "created_at": "2026-12-12T15:05:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
