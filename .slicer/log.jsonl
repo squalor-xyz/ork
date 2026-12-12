@@ -16841,3 +16841,6 @@
 {"when": "2026-12-12T03:44:37Z", "item": "S1787", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-12T03:56:23Z", "item": "S1787", "action": "note", "from": "", "to": "", "note": "The cited-path check skips a missing path inside a double-qu", "by": "Jon Robbins"}
 {"when": "2026-12-12T03:56:23Z", "item": "S1787", "action": "status", "from": "started", "to": "done", "note": "The cited-path check skips a missing path inside a double-quoted Go string literal in a code span, and an existing one is still granted (adj 1148).", "by": "Jon Robbins"}
+{"when": "2026-12-12T04:58:10Z", "item": "S1780", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-12T05:15:11Z", "item": "S1780", "action": "note", "from": "", "to": "", "note": "A running spec-ahead draft or check holds one global_cap slo", "by": "Jon Robbins"}
+{"when": "2026-12-12T05:15:11Z", "item": "S1780", "action": "status", "from": "started", "to": "done", "note": "A running spec-ahead draft or check holds one global_cap slot, and releasing it starts any queued relay. The CLI skips the tick without error when the cap is full, with wording that says when work was already done. Tests, vet and gofmt are clean.", "by": "Jon Robbins"}

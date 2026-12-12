@@ -13,6 +13,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
@@ -168,6 +169,86 @@ func TestSpecAheadSkipsAtBuffer(t *testing.T) {
 	}
 	if len(rig.drafts) != 0 || len(rig.requests()) != 0 || len(rig.edits()) != 0 || len(rig.notes()) != 0 {
 		t.Errorf("a full buffer spent roles or wrote: %d drafts, %d checks, %d edits, %d notes", len(rig.drafts), len(rig.requests()), len(rig.edits()), len(rig.notes()))
+	}
+}
+
+// cloudUsed is the cloud slots the daemon counts now.
+func cloudUsed(t *testing.T, d *Daemon) int {
+	t.Helper()
+	f, err := d.loadRegistry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	return d.slotUseLocked(f).CloudUsed
+}
+
+// A running spec-ahead draft holds one global slot and gives it back (S1780).
+func TestSpecAheadHoldsAGlobalSlot(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	var during []int
+	rig.onDraft = func() { during = append(during, cloudUsed(t, rig.d)) }
+	if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(during, []int{1}) {
+		t.Errorf("slots held while the draft ran: %v, want [1]", during)
+	}
+	if got := cloudUsed(t, rig.d); got != 0 {
+		t.Errorf("slots held after specAhead: %d, want 0", got)
+	}
+}
+
+// A spec-ahead spec check holds one global slot while its role runs (S1780).
+func TestSpecAheadCheckHoldsAGlobalSlot(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	var during []int
+	rig.onCheck = func() { during = append(during, cloudUsed(t, rig.d)) }
+	if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(during, []int{1}) {
+		t.Errorf("slots held while the check ran: %v, want [1]", during)
+	}
+	if got := cloudUsed(t, rig.d); got != 0 {
+		t.Errorf("slots held after specAhead: %d, want 0", got)
+	}
+}
+
+// Releasing a spec-ahead slot starts the run that waited for it (S1780).
+func TestSpecAheadReleaseStartsAQueuedRun(t *testing.T) {
+	w := newWaveRig(t, 0, 0)
+	w.start(t, "S1")
+	w.expectStart(t, "S1")
+	release, err := w.d.takeSpecAheadSlot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if second := w.start(t, "S2"); second.State != runrec.StateQueued {
+		t.Fatalf("second run state %q, want queued", second.State)
+	}
+	w.expectNoStart(t)
+	release()
+	w.expectStart(t, "S2")
+}
+
+// With the global cap full, spec-ahead skips the tick and runs no role (S1780).
+func TestSpecAheadSkipsWhenTheCapIsFull(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	autoEdit(t, rig.d, func(f *registry.File) { f.GlobalCap = 1 })
+	rig.d.runs.mu.Lock()
+	rig.d.runs.specAheadSlots = 1
+	rig.d.runs.mu.Unlock()
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil || len(drafted) != 0 || len(skipped) != 0 {
+		t.Fatalf("drafted %v, skipped %v, err %v; want nothing", drafted, skipped, err)
+	}
+	if len(rig.drafts) != 0 || len(rig.requests()) != 0 {
+		t.Errorf("a full cap spent roles: %d drafts, %d checks", len(rig.drafts), len(rig.requests()))
+	}
+	if got := cloudUsed(t, rig.d); got != 1 {
+		t.Errorf("the preset slot changed: %d", got)
 	}
 }
 

@@ -80921,7 +80921,7 @@
       "id": "S1780",
       "title": "ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot)",
       "short_title": "ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -80952,6 +80952,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "09cb78d3-cf6f-49b4-b63f-27c97ebfd4b6",
+          "kind": "",
+          "text": "**2026-12-12** — A running spec-ahead draft or check holds one global_cap slot, and releasing it starts any queued relay. The CLI skips the tick without error when the cap is full, with wording that says when work was already done. Tests, vet and gofmt are clean.",
+          "created_at": "2026-12-12T05:15:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -80973,7 +80987,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

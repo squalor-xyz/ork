@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1792 items · — 348 · done 999 · retired 445
+1792 items · — 347 · done 1000 · retired 445
 
 ## v1.5
 
@@ -507,7 +507,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 453 | [S1777](slices/S1777.md) | ork settings show KEY prints one setting's effective value (ork settings show global-cap prints 2), matching ork settings set --global-cap; today it refuses any argument | M | 1 | internal/cli |  | done |
 | 454 | [S1778](slices/S1778.md) | compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing |  | - |  | discovered from S1763 | — |
 | 455 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines |  | - |  | discovered from S1763 | — |
-| 456 | [S1780](slices/S1780.md) | ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot) | M | 2 | internal/daemon, internal/cli |  | — |
+| 456 | [S1780](slices/S1780.md) | ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot) | M | 2 | internal/daemon, internal/cli |  | done |
 | 457 | S1781 | Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs) |  | - |  |  | — |
 | 458 | [S1782](slices/S1782.md) | when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does |  | - |  | discovered from S1764 | — |
 | 459 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | discovered from S1764 | — |

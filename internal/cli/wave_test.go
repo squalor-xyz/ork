@@ -1913,12 +1913,12 @@ func TestWaveSpecAheadDraftsTheNextUnspecced(t *testing.T) {
 		t.Fatalf("exit %d: %s %s", code, out, errs)
 	}
 	want := []string{
-		`spec.draft {"project":"p","item":"S6"}`,
+		`spec.draft {"project":"p","item":"S6","spec_ahead":true}`,
 		`spec.draft-apply {"project":"p","item":"S6","sections":["Why"]}`,
-		`spec.check {"project":"p","items":["S6"]}`,
-		`spec.draft {"project":"p","item":"S3"}`,
+		`spec.check {"project":"p","items":["S6"],"spec_ahead":true}`,
+		`spec.draft {"project":"p","item":"S3","spec_ahead":true}`,
 		`spec.draft-apply {"project":"p","item":"S3","sections":["Why"]}`,
-		`spec.check {"project":"p","items":["S3"]}`,
+		`spec.check {"project":"p","items":["S3"],"spec_ahead":true}`,
 	}
 	if got := specCalls(log); strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
@@ -1964,6 +1964,79 @@ func TestWaveSpecAheadSpendsNothingWhenTheBufferIsFull(t *testing.T) {
 	}
 }
 
+// With global_cap full the daemon answers CodeCapFull: the command skips the
+// tick, prints one line and exits 0 (S1780).
+func TestWaveSpecAheadSkipsWhenTheCapIsFull(t *testing.T) {
+	app, log, fake := specAheadApp(t, nil)
+	inner := log.reply
+	log.reply = func(method string, params any) (string, error) {
+		if method == daemon.MethodSpecDraft {
+			return "", &ipc.Error{Code: daemon.CodeCapFull, Message: "spec-ahead: global cap 2 is full"}
+		}
+		return inner(method, params)
+	}
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "2")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "spec-ahead: global cap is full; skipped this tick\n") {
+		t.Errorf("output lacks the skipped line:\n%s", out)
+	}
+	if errs != "" {
+		t.Errorf("stderr: %s", errs)
+	}
+	if got := specCalls(log); len(got) != 1 {
+		t.Errorf("spec calls after the cap was full: %q", got)
+	}
+	if got := noteCalls(fake); len(got) != 0 {
+		t.Errorf("notes: %v", got)
+	}
+}
+
+// When the cap fills partway through a batch, the command says it skipped the
+// rest of the tick, and the summary counts what was done (S1780).
+func TestWaveSpecAheadCapFullMidBatch(t *testing.T) {
+	full := &ipc.Error{Code: daemon.CodeCapFull, Message: "spec-ahead: global cap 2 is full"}
+	for name, tc := range map[string]struct {
+		method, item string
+		want         []string
+	}{
+		"second draft": {daemon.MethodSpecDraft, "S3", []string{
+			"S6: ready\n", "spec-ahead: global cap is full; skipped the rest of this tick\n",
+			"drafted 1, ready 1, held 0, questions 0\n"}},
+		"check after apply": {daemon.MethodSpecCheck, "S6", []string{
+			"spec-ahead: global cap is full; S6 applied, not checked; skipped the rest of this tick\n",
+			"drafted 1, ready 0, held 0, questions 0\n"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			app, log, _ := specAheadApp(t, nil)
+			inner := log.reply
+			log.reply = func(method string, params any) (string, error) {
+				switch p := params.(type) {
+				case daemon.SpecDraftParams:
+					if method == tc.method && p.Item == tc.item {
+						return "", full
+					}
+				case daemon.SpecCheckParams:
+					if method == tc.method && p.Items[0] == tc.item {
+						return "", full
+					}
+				}
+				return inner(method, params)
+			}
+			code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "2")
+			if code != ExitOK || errs != "" {
+				t.Fatalf("exit %d: %s %s", code, out, errs)
+			}
+			for _, line := range tc.want {
+				if !strings.Contains(out, line) {
+					t.Errorf("output lacks %q:\n%s", line, out)
+				}
+			}
+		})
+	}
+}
+
 func TestWaveSpecAheadSkipsAQuestion(t *testing.T) {
 	app, log, fake := specAheadApp(t, map[string]string{
 		"S6": `{"item":"S6","sections":[{"name":"Why","current":"","text":"New.","command":"x"}],"owner_needed":"Question: Which store?"}`,
@@ -1974,10 +2047,10 @@ func TestWaveSpecAheadSkipsAQuestion(t *testing.T) {
 		t.Fatalf("exit %d: %s %s", code, out, errs)
 	}
 	want := []string{
-		`spec.draft {"project":"p","item":"S6"}`,
-		`spec.draft {"project":"p","item":"S3"}`,
+		`spec.draft {"project":"p","item":"S6","spec_ahead":true}`,
+		`spec.draft {"project":"p","item":"S3","spec_ahead":true}`,
 		`spec.draft-apply {"project":"p","item":"S3","sections":["Why"]}`,
-		`spec.check {"project":"p","items":["S3"]}`,
+		`spec.check {"project":"p","items":["S3"],"spec_ahead":true}`,
 	}
 	if got := specCalls(log); strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
@@ -2010,8 +2083,8 @@ func TestWaveSpecAheadNothingAppliedGetsNoNote(t *testing.T) {
 				t.Fatalf("exit %d: %s %s", code, out, errs)
 			}
 			want := []string{
-				`spec.draft {"project":"p","item":"S6"}`,
-				`spec.check {"project":"p","items":["S6"]}`,
+				`spec.draft {"project":"p","item":"S6","spec_ahead":true}`,
+				`spec.check {"project":"p","items":["S6"],"spec_ahead":true}`,
 			}
 			if got := specCalls(log); strings.Join(got, "\n") != strings.Join(want, "\n") {
 				t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))

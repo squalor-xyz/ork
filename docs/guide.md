@@ -982,7 +982,7 @@ puts each further one alone in the next wave, with the reason `engine: ID`
 (S218, *proposed*). Such a slice runs alone unless you tick another slice
 with it.
 
-`ork wave spec-ahead PROJECT [--buffer N] [--batch K]` keeps a buffer of specced slices (S863, adj 972). It counts the slices `slicer plan-parallel` can place, and when there are fewer than N (default 8) it runs `ork spec draft --apply --check` on the next K (default 5) open slices with empty sections, in `slicer list` order. It spends model tokens only when you run it. Applied drafts are not reviewed by you (adj 857): each gets a slicer note that starts `spec-ahead (S863, adj 857)`. The note shows in `slicer show ID` and in the `notes` field of `slicer list --json` (add `--all` to include done slices); `slicer find` does not search notes. A draft that applies no section gets no note.
+`ork wave spec-ahead PROJECT [--buffer N] [--batch K]` keeps a buffer of specced slices (S863, adj 972). It counts the slices `slicer plan-parallel` can place, and when there are fewer than N (default 8) it runs `ork spec draft --apply --check` on the next K (default 5) open slices with empty sections, in `slicer list` order. It spends model tokens only when you run it. Applied drafts are not reviewed by you (adj 857): each gets a slicer note that starts `spec-ahead (S863, adj 857)`. The note shows in `slicer show ID` and in the `notes` field of `slicer list --json` (add `--all` to include done slices); `slicer find` does not search notes. A draft that applies no section gets no note. While it drafts or checks, it holds one global_cap slot; when the cap is full it skips this tick (S1780).
 
 *Proposed (S1761):* `ork wave tick [P] [--buffer N] [--json]` prints one tick report, for P or, with no P, for every registered project: runs ready to land, free slots against the cap, ready slices against the spec-ahead threshold (default 8), whether the daemon is behind main, the latest main CI run when `gh` is available, open tool-feedback asks and owner questions, then the next actions as data. It changes nothing.
 
@@ -1743,7 +1743,7 @@ lists them as drafted. A draft with an owner question is not applied: the pass
 files the question in adj as `autopilot.ITEM-draft` and skips the slice, and
 every later pass skips it while that record exists, open, decided or closed,
 until the owner runs `ork spec draft ITEM --answer` (adj 1108). A project with
-no adj, or with `file_answers` off, files nothing. Once per pass,
+no adj, or with `file_answers` off, files nothing. While it drafts or checks, it holds one global_cap slot; when the cap is full it skips this tick (S1780). Once per pass,
 when `dashboard_artifact` or a `report_artifact` is set, it also builds the pages
 that `ork dashboard publish` builds, and `ork auto status` shows when, or the
 build's error on a `pages build error:` line. A session still publishes them

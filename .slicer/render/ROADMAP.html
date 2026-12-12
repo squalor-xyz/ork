@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1792 items · — 348 · done 999 · retired 445</p>
+<p class="summary">1792 items · — 347 · done 1000 · retired 445</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -507,7 +507,7 @@
 <tr class="done"><td>453</td><td>S1777</td><td>ork settings show KEY prints one setting&#x27;s effective value (ork settings show global-cap prints 2), matching ork settings set --global-cap; today it refuses any argument</td><td>M</td><td>1</td><td>internal/cli</td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>454</td><td>S1778</td><td>compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing</td><td></td><td>-</td><td></td><td>discovered from S1763</td><td class="status">—</td></tr>
 <tr class="open"><td>455</td><td>S1779</td><td>in Unreached changes, note when a test in an importing package reaches the listed lines</td><td></td><td>-</td><td></td><td>discovered from S1763</td><td class="status">—</td></tr>
-<tr class="open"><td>456</td><td>S1780</td><td>ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot)</td><td>M</td><td>2</td><td>internal/daemon, internal/cli</td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>456</td><td>S1780</td><td>ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot)</td><td>M</td><td>2</td><td>internal/daemon, internal/cli</td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>457</td><td>S1781</td><td>Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs)</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>458</td><td>S1782</td><td>when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does</td><td></td><td>-</td><td></td><td>discovered from S1764</td><td class="status">—</td></tr>
 <tr class="open"><td>459</td><td>S1783</td><td>flag a new func inserted between an existing doc comment and the func it documents</td><td></td><td>-</td><td></td><td>discovered from S1764</td><td class="status">—</td></tr>
