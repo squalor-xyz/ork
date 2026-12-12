@@ -16803,3 +16803,4 @@
 {"when": "2026-12-12T02:18:31Z", "item": "S1791", "action": "add", "from": "", "to": "open", "note": "Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook"}
 {"when": "2026-12-12T02:18:31Z", "item": "S1791", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T02:18:32Z", "item": "S1791", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→2"}
+{"when": "2026-12-12T02:30:07Z", "item": "S1792", "action": "add", "from": "", "to": "open", "note": "ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix"}
