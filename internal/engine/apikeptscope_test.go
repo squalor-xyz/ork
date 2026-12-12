@@ -66,7 +66,7 @@ func checkAPIKeptFailure1046(t *testing.T, entryBuilds bool) {
 	h := apiHarness900(t, seq...)
 	_, body, _ := overlayVetResult(t, h)
 	line := apiKeptLine1046(body)
-	want := "does not build: internal/x/a.go:3:2: undefined: gone."
+	want := "does not build: internal/x/a.go:3:2: undefined: gone." + baseOverlayAPIKeptFailHint
 	if entryBuilds {
 		want += " Use this file's plain revert command above instead."
 	}

@@ -101,6 +101,9 @@ const baseOverlayAPIKeptLineFormat = "\n  - Base bodies, this slice's API kept (
 const baseOverlayAPIKeptNewFuncsFormat = ". New functions keep their branch body here (%s), so a test that calls only them still passes; run the plain revert command above for such a test."
 const baseOverlayAPIKeptFailFormat = "\n  - Base bodies, this slice's API kept (%s from the branch): does not build: %s."
 
+// S1224, adj 950: an advisory hint when the API-kept overlay does not build.
+const baseOverlayAPIKeptFailHint = " To check the new behavior without it, copy the file into your temp directory, revert only the bodies the slice changed there while keeping its new signatures, and overlay that copy with go test -overlay; otherwise rest on the implementer's mutation table."
+
 // S1064, adj 1026: a base call builds against a signature that gained
 // parameters when it passes their zero values.
 const baseOverlayWiringIntro = "A \"Wiring-only revert\" line reverts this file's function bodies to the base, keeps the declarations this slice added to this file, and passes the zero value for each parameter this slice added to a function of the same package, so a test of what the call now passes should fail. It reverts this file only. Add -run NAME before the package to run one test."
@@ -588,7 +591,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			if writeSourceOverlay(overlayFile, key, merged, source) == nil {
 				quoted := "`" + strings.Join(names, "`, `") + "`"
 				if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, pkg); failed {
-					entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptFailFormat, quoted, vetMessage(output))
+					entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptFailFormat, quoted, vetMessage(output)) + baseOverlayAPIKeptFailHint
 					if candidate.built {
 						entries[candidate.index] += " Use this file's plain revert command above instead."
 					}

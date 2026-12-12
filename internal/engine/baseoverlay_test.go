@@ -81,6 +81,9 @@ func TestBaseOverlayAPIKeptLine(t *testing.T) {
 	if strings.Count(body, apiIntro900) != 1 {
 		t.Error("API intro not listed once")
 	}
+	if strings.Contains(body, baseOverlayAPIKeptFailHint) {
+		t.Error("API line that builds carries the failure hint")
+	}
 	merged := filepath.Join(req.TMPDir, "api", "internal/x/a.go")
 	if got, want := baseOverlayReplace(t, file), map[string]string{wantOverlayKey(h.W, "internal/x/a.go"): merged}; !reflect.DeepEqual(got, want) {
 		t.Errorf("API Replace = %v, want %v", got, want)
@@ -130,6 +133,9 @@ func TestBaseOverlayAPIKeptLineThatDoesNotBuild(t *testing.T) {
 	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch): does not build: internal/x/a.go:3:2: undefined: gone."
 	if !strings.Contains(body, want) {
 		t.Errorf("missing API failure: %s", body)
+	}
+	if strings.Count(body, want+baseOverlayAPIKeptFailHint) != 1 {
+		t.Errorf("API failure lacks the hint once, right after it: %s", body)
 	}
 	if strings.Contains(body, "overlay-1-api.json") || strings.Contains(body, apiIntro900) {
 		t.Error("failed API overlay offered command or intro")

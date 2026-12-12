@@ -60139,7 +60139,7 @@
       "id": "S1224",
       "title": "For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102)",
       "short_title": "For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -60149,6 +60149,20 @@
           "text": "**2026-12-12** — Default taken 2026-12-11: an advisory sentence in the brief only; no new detection.",
           "created_at": "2026-12-12T03:13:44Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d52d399a-14d3-4b08-8cb9-f8fa6507d4e1",
+          "kind": "",
+          "text": "**2026-12-12** — When an API-kept base overlay does not build, the Base overlays entry now carries one advisory sentence (baseOverlayAPIKeptFailHint) right after the failure, and an API-kept line that builds carries none; full suite, vet, gofmt and slicer check pass.",
+          "created_at": "2026-12-12T05:29:59Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -60177,7 +60191,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

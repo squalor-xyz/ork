@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1792 items · — 345 · done 1001 · retired 446</p>
+<p class="summary">1792 items · — 344 · done 1002 · retired 446</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -146,7 +146,7 @@
 <tr class="open"><td>92</td><td>S1217</td><td>When a slice ports code from a sibling reference repo, add that repo to the role&#x27;s permitted read paths or name it in the brief, and fail the preflight when it is missing</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="retired"><td>93</td><td>S1220</td><td>flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously</td><td></td><td>-</td><td></td><td>covered by S1481 (Jon 2026-12-11)</td><td class="status">retired</td></tr>
 <tr class="open"><td>94</td><td>S1221</td><td>Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>95</td><td>S1224</td><td>For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102)</td><td>S</td><td>-</td><td>internal/engine</td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>95</td><td>S1224</td><td>For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102)</td><td>S</td><td>-</td><td>internal/engine</td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>96</td><td>S1227</td><td>in the brief, list the test files outside the slice&#x27;s Files that assert on strings in the templates the slice changes</td><td></td><td>-</td><td></td><td>discovered from S1208</td><td class="status">—</td></tr>
 <tr class="open"><td>97</td><td>S1228</td><td>add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec</td><td></td><td>-</td><td></td><td>discovered from S1208</td><td class="status">—</td></tr>
 <tr class="retired"><td>98</td><td>S1229</td><td>flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case</td><td></td><td>-</td><td></td><td>covered by S1481 (Jon 2026-12-11)</td><td class="status">retired</td></tr>
