@@ -2531,6 +2531,36 @@ func TestLocalRoundNeverResumes(t *testing.T) {
 	}
 }
 
+// S1464 (adj 1152): a stalled claude-local round whose only denials are ork's
+// approval-hook denials is retried once. A vendor denial still stops it, and
+// hook denials still block the retry of any other connection failure.
+func TestStalledLocalRoundWithHookDenialsIsRetriedOnce(t *testing.T) {
+	const stall = "local stream stall: API Error: Request timed out"
+	hook := runrec.DeniedCommand{Tool: "Read", Command: "long.go"}
+	vendor := runrec.DeniedCommand{Tool: "Bash", Command: "unlisted"}
+	for _, tc := range []struct {
+		name, reason string
+		denials      []runrec.DeniedCommand
+		calls        int
+	}{
+		{"hook-only", stall, []runrec.DeniedCommand{hook}, 2},
+		{"vendor-denial", stall, []runrec.DeniedCommand{hook, vendor}, 1},
+		{"other-connection", "api_error connection_failed", []runrec.DeniedCommand{hook}, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+			h.runner.script = func(req Request, n int) (Result, error) {
+				return Result{Exit: ExitConnection, Session: "sess-implementer", Reason: tc.reason, Denials: tc.denials, ApprovalDenials: 1}, nil
+			}
+			requireState(t, h.start(), runrec.StateStopped)
+			if got := len(shapeRequests(h, RoleImplementer)); got != tc.calls {
+				t.Fatalf("implementer calls = %d, want %d", got, tc.calls)
+			}
+		})
+	}
+}
+
 // S1634 (adj 1094): a codex-local round records its end-of-turn context as
 // context_tokens and is never ended for it; a claude-local round given the same
 // call still ends at the 90,000 ceiling.

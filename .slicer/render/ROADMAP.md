@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1795 items · — 344 · done 1005 · retired 446
+1795 items · — 343 · done 1006 · retired 446
 
 ## v1.5
 
@@ -314,7 +314,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 260 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand |  | - |  | discovered from S1431 | — |
 | 261 | [S1461](slices/S1461.md) | at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence |  | - |  | discovered from S1456 | — |
 | 262 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture |  | - |  | discovered from S1431 | — |
-| 263 | [S1464](slices/S1464.md) | claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once | S | - | internal/daemon |  | — |
+| 263 | [S1464](slices/S1464.md) | claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once | S | - | internal/daemon |  | done |
 | 264 | [S1465](slices/S1465.md) | before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths |  | - |  | discovered from S1457 | — |
 | 265 | [S1466](slices/S1466.md) | include the Earlier reports section, or say that the implementer left no report |  | - |  | discovered from S1457 | — |
 | 266 | [S1467](slices/S1467.md) | before starting a reviewer, fail the round when the diff touches none of the slice's Files paths, and run the slice's rg Check lines in the round check |  | - |  | discovered from S1432 | — |

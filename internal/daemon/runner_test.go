@@ -1951,6 +1951,60 @@ func TestRunDepsWiresBothVendorEnvironments(t *testing.T) {
 	}
 }
 
+// S1464: Claude Code's stream idle error on an unclassified claude-local round
+// is a connection exit, so the engine retries the round once. A cloud claude
+// round with the same text keeps its class.
+func TestClaudeLocalStreamStallIsAConnectionExit(t *testing.T) {
+	const stall = "API Error: Request timed out. No data arrived for more than 5 minutes"
+	plain := claude.Round{Class: claude.ClassUnclassified, Reason: stall, SessionID: "s"}
+	for _, tc := range []struct {
+		name, vendor string
+		round        claude.Round
+		exit         engine.ExitClass
+		reason       string
+	}{
+		{"local", "claude-local", plain, engine.ExitConnection, "local stream stall: " + stall},
+		{"cloud", "claude", plain, engine.ExitUnclassified, stall},
+		{"stderr", "claude-local", claude.Round{Class: claude.ClassUnclassified, Stderr: []byte(stall), SessionID: "s"}, engine.ExitConnection, "local stream stall: "},
+		{"tail", "claude-local", claude.Round{Class: claude.ClassUnclassified, Tail: stall, SessionID: "s"}, engine.ExitConnection, "local stream stall: "},
+		{"other-text", "claude-local", claude.Round{Class: claude.ClassUnclassified, Reason: "API Error: 500", SessionID: "s"}, engine.ExitUnclassified, "API Error: 500"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := claudeRunner{round: func(context.Context, claude.Spec) (claude.Round, error) { return tc.round, nil }}
+			got, err := r.Run(context.Background(), engine.Request{Vendor: tc.vendor, TempDir: t.TempDir()})
+			if err != nil || got.Exit != tc.exit || got.Reason != tc.reason || got.Session != "s" {
+				t.Fatalf("exit %q reason %q session %q, want %q and %q; err = %v", got.Exit, got.Reason, got.Session, tc.exit, tc.reason, err)
+			}
+		})
+	}
+	// A stall that also had ork's own hook denials arrives as a denied round
+	// (S1410) and is still a stall (adj 1152).
+	t.Run("hook-only-denials", func(t *testing.T) {
+		hook := runrec.DeniedCommand{Tool: "Read", Command: "long.go"}
+		duplicate := claude.Denial{ToolName: "Read", ToolInput: json.RawMessage(`{"file_path":"long.go"}`)}
+		r := deniedRoundRunner([]runrec.DeniedCommand{hook}, []claude.Denial{duplicate}, stall, "")
+		got, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local"})
+		if err != nil || got.Exit != engine.ExitConnection || got.Reason != "local stream stall: "+stall || got.ApprovalDenials != 1 {
+			t.Fatalf("exit %q reason %q approval count %d, want a connection exit for the stall; err = %v", got.Exit, got.Reason, got.ApprovalDenials, err)
+		}
+	})
+}
+
+// S1464: a stream-capped round keeps its error exit even when the stall text is
+// in it, so the engine falls back instead of running the same row again.
+// ork:passes-on-base
+func TestClaudeLocalCappedStreamStallStaysAnError(t *testing.T) {
+	r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+		s.OnEvent(claude.Event{Kind: claude.EventUsage, UsageStart: true})
+		s.OnEvent(claude.Event{Kind: claude.EventTextDelta, Text: strings.Repeat("x", 65537)})
+		return claude.Round{Class: claude.ClassUnclassified, Reason: "No data arrived for more than 5 minutes", SessionID: "s"}, nil
+	}}
+	got, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local", TempDir: t.TempDir()})
+	if err != nil || got.Exit != engine.ExitError || got.Reason != "local message streamed over 64 KB" {
+		t.Fatalf("exit %q reason %q err %v; want an error exit with the stream cap reason", got.Exit, got.Reason, err)
+	}
+}
+
 func TestClaudeRunnerMapsOutOfCredits(t *testing.T) {
 	for _, vendor := range []string{"claude", "claude-local"} {
 		t.Run(vendor, func(t *testing.T) {

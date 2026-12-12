@@ -29,6 +29,17 @@ const localStreamCapBytes = 64 << 10
 // localStreamCapReason is the error reason of a session the stream cap ended.
 const localStreamCapReason = "local message streamed over 64 KB"
 
+// localStreamStallText is in Claude Code's stream idle error.
+const localStreamStallText = "No data arrived for more than"
+
+// localStreamStall is Claude Code's stream idle error on a claude-local round
+// (S1464): the engine retries it once as a connection exit.
+func localStreamStall(round claude.Round) bool {
+	return strings.Contains(round.Reason, localStreamStallText) ||
+		strings.Contains(string(round.Stderr), localStreamStallText) ||
+		strings.Contains(round.Tail, localStreamStallText)
+}
+
 // claudeRunner connects the engine's vendor-neutral request to S16.
 type claudeRunner struct {
 	approval   func(context.Context, engine.Request, []string, string) (string, func() []runrec.DeniedCommand, error)
@@ -248,6 +259,14 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		c, reason := claude.ClassifyRound(round.ExitCode, &alone, round.Stderr)
 		class = exitClassOf(c)
 		result.Exit, result.Reason = class, reason
+		round.Reason = reason
+	}
+	// A stalled local stream is a connection exit (S1464). This comes after the
+	// reclassification above, so a stall with hook denials is one too (adj
+	// 1152). A stream-capped round is an error exit by now and stays one.
+	if req.Vendor == "claude-local" && class == engine.ExitUnclassified && localStreamStall(round) {
+		class = engine.ExitConnection
+		result.Exit, result.Reason = class, engine.LocalStreamStallReason+round.Reason
 	}
 	// A round that did not exit ok keeps the end of its stderr and stream tail,
 	// redacted, so a quick error exit with no report still says why (S1218,

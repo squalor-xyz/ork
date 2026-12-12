@@ -4243,10 +4243,16 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   that fallback path directly. With no next row, the saved exit remains
   `connection`: an owner retry runs that row again, resuming its session when
   present, without another automatic wait. Denials and read-only tree changes
-  still stop.
+  still stop, except that a stalled claude-local round whose denials all came
+  from ork's approval point is still retried (S1464, adj 1152;
+  `internal/engine/round.go`, `LocalStreamStallReason`).
   The only connection signals are Grok's non-zero exit with both `reqwest
-  error` and `error sending request` in stderr, and Claude's result event
-  with `api_error` equal to `connection_failed`. The sanitized S268 and S216
+  error` and `error sending request` in stderr, Claude's result event
+  with `api_error` equal to `connection_failed`, and, on claude-local only, an
+  unclassified round with `No data arrived for more than` (Claude Code's
+  stream idle error) in its reason, stderr or stream tail (S1464;
+  `internal/daemon/runner.go`, `localStreamStall`). A claude-local role never
+  resumes (adj 960), so its retry is a fresh session. The sanitized S268 and S216
   samples are `testdata/vendors/grok/connection.stderr` and
   `testdata/vendors/claude/connection.stdout`. Codex has no sampled signal.
   For other fallback exits, if no row remains, the stop reason names each
@@ -4928,7 +4934,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     reported denial is one of ork's approval-hook denials, the round is
     classified by its result alone (and stderr, as for any unclassified
     round), because a hook deny does not end the round (S1410, adj 1007).
-  - connection: `api_error` is `connection_failed` (S329, adj 291).
+  - connection: `api_error` is `connection_failed` (S329, adj 291), or, on
+    claude-local only, an otherwise unclassified round that ends on a stream
+    stall (S1464).
   - out of credits: the result text (or, for a round that would be
     unclassified, stderr) contains `You've hit your 5-hour limit`
     (`testdata/vendors/claude/07-usage-limit.stdout`, S780, adj 900). The

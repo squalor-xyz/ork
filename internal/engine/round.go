@@ -131,6 +131,10 @@ func groupedTokens(n int) string {
 // (ork-20261205-002140-f5762635) was 380,362 bytes.
 const localJunkReportBytes = 64 << 10
 
+// LocalStreamStallReason starts the reason a runner gives the connection exit
+// of a stalled claude-local stream (S1464).
+const LocalStreamStallReason = "local stream stall: "
+
 // sliceStatus reads the top-level tracking status, or an empty string on error.
 func sliceStatus(raw []byte) string {
 	var s struct {
@@ -1469,7 +1473,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if connectionFailure && (connectionRetried || res.Session == "") && nextEntry(entries, entryIndex, ExitError) < len(entries) {
 		class = ExitError
 	}
-	resumeConnection := connectionFailure && !connectionRetried && res.Session != "" && len(res.Denials) == 0 && !changed && statusErr == nil
+	// A denial stops the retry, except that a stalled claude-local round is
+	// still retried when its only denials are ork's own approval-hook denials
+	// (S1464, adj 1152).
+	stallWithHookDenials := strings.HasPrefix(res.Reason, LocalStreamStallReason) && len(res.Denials) == res.ApprovalDenials
+	resumeConnection := connectionFailure && !connectionRetried && res.Session != "" && (len(res.Denials) == 0 || stallWithHookDenials) && !changed && statusErr == nil
 
 	text, file := "", ""
 	if class == ExitOK {
