@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1797 items · — 344 · done 1007 · retired 446</p>
+<p class="summary">1797 items · — 343 · done 1008 · retired 446</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -518,7 +518,7 @@
 <tr class="open"><td>464</td><td>S1788</td><td>when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes</td><td></td><td>-</td><td></td><td>discovered from S1775</td><td class="status">—</td></tr>
 <tr class="open"><td>465</td><td>S1789</td><td>let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1</td><td></td><td>-</td><td></td><td>discovered from S1786</td><td class="status">—</td></tr>
 <tr class="open"><td>466</td><td>S1790</td><td>the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches</td><td></td><td>-</td><td></td><td>discovered from S1243</td><td class="status">—</td></tr>
-<tr class="open"><td>467</td><td>S1791</td><td>Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook</td><td>S</td><td>2</td><td>internal/agent/claude</td><td>discovered from S1243</td><td class="status">—</td></tr>
+<tr class="done"><td>467</td><td>S1791</td><td>Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook</td><td>S</td><td>2</td><td>internal/agent/claude</td><td>discovered from S1243</td><td class="status">done</td></tr>
 <tr class="done"><td>468</td><td>S1792</td><td>ork run refuses a child filed with --parent on a done parent (&#x27;S111 is a sliver with no parent&#x27;; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix</td><td>S</td><td>1</td><td>internal/daemon</td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>469</td><td>S1793</td><td>flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base</td><td></td><td>-</td><td></td><td>discovered from S1224</td><td class="status">—</td></tr>
 <tr class="open"><td>470</td><td>S1794</td><td>After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791&#x27;s &quot;Bash(cp /w/* /t)&quot; was refused for /t on 2026-12-12; extend the literal skip to that form</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>

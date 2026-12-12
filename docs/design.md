@@ -4575,7 +4575,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   which read a named file outside the grant (`internal/engine/globflags.go`,
   `globFlagRisks`). The reviewer's brief has one sentence about it. No other
   role gets the entries, and a reviewer gets none when the run has no reference
-  copies.
+  copies. When a cloud Claude role's allowlist holds a `cmp`, `diff` or `cp`
+  grant, `--disallowedTools` denies that command a `..` word, and the `diff`
+  grant also denies `-X`, `--exclude-from`, `--from-file` and `--to-file`
+  (S1791, `internal/agent/claude/args.go`, `Args`); a claude-local hook
+  does not yet refuse them.
 
   *Proposed* (S852): when the branch adds a name to `apiSubcommands` in
   `internal/cli/api.go`, the reviewer and UI briefs get a
