@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1789,
+  "next_id": 1790,
   "preamble": "",
   "passes": [
     {
@@ -81101,6 +81101,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1781791d",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1789",
+      "title": "let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1",
+      "short_title": "let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1786",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-dffd60ae",
         "pass": "v1.5",
         "group": "",
         "reason": "",
