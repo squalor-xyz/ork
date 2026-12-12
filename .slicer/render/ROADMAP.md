@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1795 items · — 345 · done 1004 · retired 446
+1795 items · — 344 · done 1005 · retired 446
 
 ## v1.5
 
@@ -177,7 +177,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 123 | [S1266](slices/S1266.md) | Print tokens the same way in the Usage table and the Roles and models table | S | 1 | internal/relayreport | discovered from S1209 | done |
 | 124 | [S1267](slices/S1267.md) | Hide the empty Roles and models table header when no row matches the filters | S | 1 | internal/relayreport | discovered from S1209 | done |
 | 125 | [S1269](slices/S1269.md) | in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check | S | 1 | internal/engine |  | done |
-| 126 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran | S | - | internal/engine | discovered from S1218 | — |
+| 126 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran | S | - | internal/engine | discovered from S1218 | done |
 | 127 | [S1272](slices/S1272.md) | the "Command reply sequences" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command |  | - |  | discovered from S1244 | — |
 | 128 | [S1273](slices/S1273.md) | spec step "mark the new text proposed" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it | S | - | internal/engine | discovered from S1238 | done |
 | 129 | [S1274](slices/S1274.md) | give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied |  | - |  | done: a quoted -run "A\|B" Check line runs as listed · discovered from S1244 | retired |

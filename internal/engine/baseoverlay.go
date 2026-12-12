@@ -71,6 +71,10 @@ const baseOverlaySeqNote = "A test whose fake commands answer with a fixed seque
 // or callback it relies on is nil or never called there (S1005).
 const baseOverlayHookNote = "A test can also fail with the file reverted only because a hook or callback it relies on, such as a request's OnEvent, is nil or never called on the base, so its assertion fails before the behavior it names is reached. Read the first failure message: a red that comes from a missing hook does not show that the test covers this file's behavior."
 
+// baseOverlayFastPassNote asks for a -v rerun of a suspiciously fast pass.
+// S1271, adj 968: an advisory note on very fast passes.
+const baseOverlayFastPassNote = "A test that starts a fake subprocess yet passes in well under a millisecond may not have run it; rerun it with -v and read that it ran before counting the pass."
+
 // baseOverlayImporterPointer follows the pass note when importer lines are listed
 // for the file (S659, adj 723); baseOverlayImporterFailFormat names each listed
 // importer whose vet failed.
@@ -647,7 +651,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				break
 			}
 		}
-		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern you write: an unquoted pipe makes the command compound and it is denied as multiple operations. " + baseOverlayFirstLinesNote + " " + baseOverlayCollateralNote + " " + baseOverlaySeqNote + " " + baseOverlayHookNote + " " + addedIntro + "A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
+		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern you write: an unquoted pipe makes the command compound and it is denied as multiple operations. " + baseOverlayFirstLinesNote + " " + baseOverlayCollateralNote + " " + baseOverlaySeqNote + " " + baseOverlayHookNote + " " + baseOverlayFastPassNote + " " + addedIntro + "A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
 	}
 	if apiListed {
 		body.WriteString(baseOverlayAPIKeptIntro + "\n\n")

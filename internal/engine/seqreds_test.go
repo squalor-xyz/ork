@@ -47,3 +47,20 @@ func TestBaseOverlayIntroNamesNilHookReds(t *testing.T) {
 		t.Error("want the nil-hook note to say Read the first failure message")
 	}
 }
+
+// TestBaseOverlayIntroNamesFastPasses checks the intro tells the reviewer to
+// rerun a very fast fake-subprocess pass, immediately after the nil-hook note
+// (S1271).
+func TestBaseOverlayIntroNamesFastPasses(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if got := strings.Count(body, baseOverlayFastPassNote); got != 1 {
+		t.Errorf("want the fast-pass note once, got %d", got)
+	}
+	if !strings.Contains(body, baseOverlayHookNote+" "+baseOverlayFastPassNote) {
+		t.Error("want the fast-pass note immediately after the nil-hook note with one space")
+	}
+	if !strings.Contains(baseOverlayFastPassNote, "rerun it with -v") {
+		t.Error("want the fast-pass note to say rerun it with -v")
+	}
+}
