@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/replyseq.go` (`replySequenceFindings`)\n- `internal/engine/replyseq_test.go` (new `TestReplySequenceFindingsListsHelperUsers`)\n- `landed-changed/S1272.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestReplySequenceFindingsListsHelperUsers` fails before the change: a test file that only calls a helper whose Seq route answers the command gets no line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Jon 2026-12-12: spec this cheap text-search brief advisory. `replySequenceFindings` already matches any git subcommand, `git diff --stat HEAD` included. S1244 missed its route because the route is in `withChangedFirstStat` in `internal/engine/round_test.go`, which S1244 listed in Files, so the file was skipped; `watchdog_test.go`, which S1244 did not list, calls that helper and got no line. The fix lists unlisted test files that call such a helper.\n\n1. `internal/engine/replyseq.go`, `replySequenceFindings`: parse every `_test.go` file in the directories, listed or not. A matching Seq route in an unlisted file still gives today's finding. When the matching route sits in a function whose name does not start with \"Test\", record that helper name with its file, line, tool, argv and command words. After the walk, for each recorded helper, for each unlisted `_test.go` file in the same directory other than the helper's own whose text matches `\\bNAME\\b`, add one finding: \"- `PATH` calls `HELPER` (`DEFPATH:LINE`), which routes `TOOL ARGV` with a fixed sequence of replies (Seq); it answers `TOOL WORDS` that Implement names, so one more call to that command shifts the reply each later call gets.\" Keep the helper findings after the direct ones, in sorted path order, one per file and helper.\n2. `internal/engine/replyseq_test.go`, new `TestReplySequenceFindingsListsHelperUsers`: a temp root with `p/a.go`, `p/h_test.go` holding a func `withStat` that returns a `clitest.Route{Tool: \"git\", Args: []string{\"-C\", W, \"diff\", \"--stat\", \"HEAD\"}, Seq: ...}`, `p/u_test.go` that calls `withStat`, and `p/v_test.go` that does not. With Files listing `p/a.go` and `p/h_test.go` and Implement naming `git diff --stat HEAD`, the findings are exactly one line, for `p/u_test.go`. With `p/u_test.go` also in Files there are none. `TestReplySequenceFindings` keeps passing unchanged.\n3. Changelog: `slicer changelog add S1272 --text 'The Command reply sequences advisory also lists test files outside Files that call a helper whose fixed reply sequence answers a command the slice names.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A test file outside Files that calls a helper whose Seq route answers a command Implement names is listed, even when the helper's own file is in Files.\n- A file that does not call the helper, and a file already in Files, are not listed.\n- Every finding the advisory gave before still appears.\n\nCommands:\n- `go test -count=1 -run \"TestReplySequence\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
