@@ -1,0 +1,39 @@
+{
+  "id": "S1847",
+  "title": "let read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261212-174622-5b0f2bc2, project ork, item S1327:\n\nlet read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n\n\nEvidence: an rg -n -o search inside the worktree was denied with \"This command requires approval\" because the implementer allowlist has no rg entry and the brief's checks only use Grep and Read"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

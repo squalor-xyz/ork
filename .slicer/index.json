@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1847,
+  "next_id": 1848,
   "preamble": "",
   "passes": [
     {
@@ -84028,6 +84028,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-3adc9b0e",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1847",
+      "title": "let read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n",
+      "short_title": "let read-only rg through the implementer allowlist, or have the deny text point to Grep, as the S1327 deny text does for head -n",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1327",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-94971e23",
         "pass": "v1.5",
         "group": "",
         "reason": "",
