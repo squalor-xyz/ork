@@ -1335,6 +1335,34 @@ func TestImplementerGitCGrepRefusesWritesEndingInGrep(t *testing.T) {
 	}
 }
 
+// TestExactBash pins the exact-argument entry builder (S1781, Jon 2026-12-12).
+func TestExactBash(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		argv []string
+		want string
+		ok   bool
+	}{
+		{"plain", []string{"slicer", "refs", "S1", "--root", "ROOT"}, "Bash(slicer refs S1 --root ROOT)", true},
+		{"space is quoted", []string{"echo", "a b"}, "Bash(echo 'a b')", true},
+		{"empty argv", nil, "", false},
+		{"empty arg", []string{"slicer", ""}, "", false},
+		{"star", []string{"slicer", "S*"}, "", false},
+		{"comma", []string{"a,b"}, "", false},
+		{"open paren", []string{"a(b"}, "", false},
+		{"close paren", []string{"a)b"}, "", false},
+		{"newline", []string{"a\nb"}, "", false},
+		{"carriage return", []string{"a\rb"}, "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := ExactBash(tc.argv...)
+			if got != tc.want || ok != tc.ok {
+				t.Errorf("ExactBash(%q) = %q, %v; want %q, %v", tc.argv, got, ok, tc.want, tc.ok)
+			}
+		})
+	}
+}
+
 func TestRolePermissionPinsTheImplementersGitGrepEntry(t *testing.T) {
 	e := &Engine{proj: registry.Project{CheckCommand: "go test ./..."}}
 	for _, role := range []string{RoleImplementer, RolePart} {

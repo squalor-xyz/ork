@@ -333,6 +333,26 @@ func quotedCommand(cmd string) bool {
 	return strings.ContainsAny(cmd, "'\"`") || strings.Contains(cmd, "$(")
 }
 
+// ExactBash is the exact-argument allowlist entry for argv (S1781): it matches
+// that full argv, flags included, and nothing else, so a read-only form of a
+// write-capable command can be allowed without its write flags (Jon
+// 2026-12-12). It returns "" and false when argv is empty or an arg would make
+// the entry a pattern (`*`), split the --allowedTools list (`,`, `(`, `)`) or
+// add a command (a newline or a carriage return).
+func ExactBash(argv ...string) (string, bool) {
+	if len(argv) == 0 {
+		return "", false
+	}
+	words := make([]string, 0, len(argv))
+	for _, arg := range argv {
+		if arg == "" || strings.ContainsAny(arg, "*,()\n\r") {
+			return "", false
+		}
+		words = append(words, ShellWord(arg))
+	}
+	return "Bash(" + strings.Join(words, " ") + ")", true
+}
+
 // DefaultImplementerAllowlist is the built-in allowlist of an implementer
 // whose project has no permissions.implementer entry (launch.default-allowlist):
 // the go preset. The check command's entry is left out when the project has no

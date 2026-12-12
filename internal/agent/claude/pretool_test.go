@@ -4,6 +4,7 @@ package claude
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -53,6 +54,30 @@ func TestApprovalAllowsTheGoRunForm(t *testing.T) {
 			got := p.Evaluate(ToolCall{ToolName: "Bash", CWD: root, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
 			if got != tc.want {
 				t.Errorf("%q: %+v, want %+v", tc.command, got, tc.want)
+			}
+		})
+	}
+}
+
+// TestEvaluateExactEntryMatchesFullArgv (S1781): a literal Bash entry with no
+// `*` matches the full argv, flags included, and no other argv.
+// ork:passes-on-base
+func TestEvaluateExactEntryMatchesFullArgv(t *testing.T) {
+	w := t.TempDir()
+	p := ApprovalPolicy{Worktree: w, Allowlist: []string{fmt.Sprintf("Bash(slicer refs S1 --root %s)", w)}}
+	for _, tc := range []struct {
+		command string
+		allowed bool
+	}{
+		{fmt.Sprintf("slicer refs S1 --root %s", w), true},
+		{fmt.Sprintf("slicer refs S1 --root %s --fix", w), false},
+		{fmt.Sprintf("slicer refs S2 --root %s", w), false},
+		{fmt.Sprintf("slicer refs --root %s S1", w), false},
+	} {
+		t.Run(tc.command, func(t *testing.T) {
+			got := p.Evaluate(ToolCall{ToolName: "Bash", CWD: w, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if (got.Decision == "allow") != tc.allowed {
+				t.Errorf("%q: %+v, want allowed %v", tc.command, got, tc.allowed)
 			}
 		})
 	}
