@@ -60140,7 +60140,7 @@
       "title": "For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102)",
       "short_title": "For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -60160,9 +60160,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -61953,9 +61955,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1218",
@@ -67752,7 +67756,7 @@
       "title": "Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018)",
       "short_title": "Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -67786,9 +67790,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
