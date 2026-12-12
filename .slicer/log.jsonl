@@ -17193,3 +17193,4 @@
 {"when": "2026-12-12T18:37:20Z", "item": "S1827", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/roles; effort -→1"}
 {"when": "2026-12-12T18:37:32Z", "item": "S1824", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T18:37:32Z", "item": "S1825", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T18:38:21Z", "item": "S1831", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-12: put the missing-fixture warning in", "by": "Jon Robbins"}
