@@ -16871,3 +16871,4 @@
 {"when": "2026-12-12T05:29:42Z", "item": "S1793", "action": "add", "from": "", "to": "open", "note": "flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base"}
 {"when": "2026-12-12T05:29:42Z", "item": "S1793", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T05:33:07Z", "item": "S1791", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T05:34:17Z", "item": "S1794", "action": "add", "from": "", "to": "open", "note": "After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's \"Bash(cp /w/* /t)\" was refused for /t on 2026-12-12; extend the literal skip to that form"}

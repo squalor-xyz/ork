@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1794,
+  "next_id": 1795,
   "preamble": "",
   "passes": [
     {
@@ -81493,6 +81493,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-887106a7",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1794",
+      "title": "After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's \"Bash(cp /w/* /t)\" was refused for /t on 2026-12-12; extend the literal skip to that form",
+      "short_title": "After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's \"Bash(cp /w/* /t)\" was refused for /t on 2026-12-12; extend the literal skip to that form",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
