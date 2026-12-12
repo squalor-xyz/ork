@@ -1145,10 +1145,31 @@ func TestCheckRunByOrk(t *testing.T) {
 		{"go vet ./... && --yes", false},
 		{"slicer check --root /old/checkout", false},
 		{"--yes", false},
+		{`test -z "$(gofmt -l .)"`, true},
+		{`test -z "$(gofmt -l internal cmd)"`, true},
+		{`test -z "$(gofmt -l ../x)"`, false},
+		{`test -z "$(gofmt -l $(ls))"`, false},
+		{`test -z "$(gofmt -l  )"`, false},
+		{`test -z "$(gofmt -l . && rm x)"`, false},
 	} {
 		if got := checkRunByOrk(tc.command, worktree, worktree); got != tc.want {
 			t.Errorf("checkRunByOrk(%q) = %v, want %v", tc.command, got, tc.want)
 		}
+	}
+}
+
+// S1775: a test -z "$(gofmt -l DIRS)" line runs as gofmt -l DIRS that must print
+// nothing.
+func TestCheckRowsMapsGofmtTestZ(t *testing.T) {
+	const worktree = "/p/.worktrees/S04"
+	rows := checkRows(sliceCheckCommand{command: `test -z "$(gofmt -l ./internal)"`}, worktree, worktree, 1)
+	if len(rows) != 1 {
+		t.Fatalf("checkRows returned %d rows, want 1", len(rows))
+	}
+	row := rows[0]
+	if row.command != "gofmt -l ./internal" || !row.empty || row.notRun != "" {
+		t.Errorf("row = command %q, empty %v, notRun %q; want command %q, empty true, notRun \"\"",
+			row.command, row.empty, row.notRun, "gofmt -l ./internal")
 	}
 }
 

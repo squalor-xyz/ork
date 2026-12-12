@@ -669,7 +669,7 @@ as "prints nothing", "must print nothing", "finds nothing", "matches nothing"
 or "returns nothing" (case-insensitive; S525). Such a line passes when its
 output is empty and its exit is 0, or 1 from `rg`, `grep` or `git grep` (their
 no-match code). Output, exit 2 or more, or exit 1 from any other command
-fails it. *Proposed (S524, adj 677, `checks.read-only-pipes`):* ork runs a
+fails it. *Proposed (S1775):* a line `test -z "$(gofmt -l DIRS)"` runs as `gofmt -l DIRS` and passes only when it prints nothing. *Proposed (S524, adj 677, `checks.read-only-pipes`):* ork runs a
 pipeline of `ls` and `rg` without a shell in the worktree, with one row and
 one timeout for the pipeline. No stage may use an environment assignment
 prefix, an outside-worktree path, other shell syntax, or `rg --pre` or

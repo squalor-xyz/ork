@@ -2642,6 +2642,11 @@ check; the worktree root when the project is the repository root), not the
 worktree root; `DIR` stays the worktree root (adj 724). A relative path in a
 row is read from the project folder and must stay inside the worktree (S1685).
 
+*Proposed (S1775):* a line `test -z "$(gofmt -l DIRS)"` runs as `gofmt -l DIRS`,
+an empty-output check that passes when gofmt lists no file (`internal/engine/brief.go`,
+`checkRows`). Shell syntax in DIRS, a path outside the worktree or an empty
+DIRS keeps the line "not run by ork: orchestrator".
+
 Each command has the project's check timeout (ten minutes when unset), an exit
 status and its own log and check row. An exit other than the one the line
 expects (0 unless it says otherwise, S1315), timeout or output on a line saying

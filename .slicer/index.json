@@ -80582,10 +80582,25 @@
       "id": "S1775",
       "title": "ork should run a Check line of the form test -z \"$(gofmt -l DIRS)\" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve",
       "short_title": "ork should run a Check line of the form test -z \"$(gofmt -l DIRS)\" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cf2019ff-c8f8-433c-bd1e-b73db8773f04",
+          "kind": "",
+          "text": "**2026-12-12** — A Check line test -z \"$(gofmt -l DIRS)\" with plain worktree paths runs as gofmt -l DIRS in ork and passes only on empty output; paths outside the worktree, shell syntax in DIRS, or an empty DIRS stay not run.",
+          "created_at": "2026-12-12T01:21:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -80605,7 +80620,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

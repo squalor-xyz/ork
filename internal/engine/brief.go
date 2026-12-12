@@ -1476,6 +1476,9 @@ func quoteRunPipeSpans(entry string) string {
 
 var envAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 
+// gofmtTestZ matches a whole Check line test -z "$(gofmt -l DIRS)" (S1775).
+var gofmtTestZ = regexp.MustCompile(`^test -z "\$\(gofmt -l ([^"$()\\]+)\)"$`)
+
 type sliceCheckCommand struct {
 	command string
 	empty   bool
@@ -2037,6 +2040,12 @@ func substituteWorktreeDir(command, worktree string) string {
 // all with the chain number chain. When any part is not a plain command ork
 // would run, the line stays one row marked not run (S406, adj 454).
 func checkRows(command sliceCheckCommand, worktree, dir string, chain int) []sliceCheck {
+	// A test -z "$(gofmt -l DIRS)" line runs as gofmt -l DIRS that must print nothing (S1775).
+	if m := gofmtTestZ.FindStringSubmatch(command.command); m != nil {
+		if dirs := strings.TrimSpace(m[1]); dirs != "" && plainCheckSyntax(dirs) {
+			command.command, command.empty = "gofmt -l "+dirs, true
+		}
+	}
 	if parts := splitAndChain(command.command); len(parts) > 1 {
 		rows := make([]sliceCheck, 0, len(parts))
 		for _, part := range parts {
