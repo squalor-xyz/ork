@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1797,
+  "next_id": 1798,
   "preamble": "",
   "passes": [
     {
@@ -81619,6 +81619,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ff1d88e9",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1797",
+      "title": "Flag a local implementer round that exits ok with no report and no worktree diff as a stall with evidence (vendor, model, duration, session id) instead of a report-shape pause; S1791 on 2026-12-12 ran qwen3.6-35b-a3b 4 times this way with an empty tmp dir and no daemon log lines",
+      "short_title": "Flag a local implementer round that exits ok with no report and no worktree diff as a stall with evidence (vendor, model, duration, session id) instead of a report-shape pause; S1791 on 2026-12-12 ran qwen3.6-35b-a3b 4 times this way with an empty tmp dir and no daemon log lines",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
