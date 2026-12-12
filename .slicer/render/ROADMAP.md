@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1797 items · — 337 · done 1008 · retired 452
+1797 items · — 336 · done 1008 · retired 453
 
 ## v1.5
 
@@ -162,7 +162,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 108 | [S1248](slices/S1248.md) | in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists) |  | - |  | discovered from S1223 | — |
 | 109 | [S1249](slices/S1249.md) | For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build |  | - |  | default taken 2026-12-12: retired, large; revert-keeping-signature not worth it · discovered from S1102 | retired |
 | 110 | [S1250](slices/S1250.md) | Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question |  | - |  | done by S1225 (pretool drops trailing 2>&1) | retired |
-| 111 | [S1251](slices/S1251.md) | For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list |  | - |  |  | — |
+| 111 | [S1251](slices/S1251.md) | For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list |  | - |  | duplicate: landed as S1226 (a097eb7f5, adj 1085) | retired |
 | 112 | [S1253](slices/S1253.md) | offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states |  | - |  | Jon 2026-12-12: retired; headless HTML render needs a JS engine dependency · discovered from S1208 | retired |
 | 113 | [S1254](slices/S1254.md) | the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand | S | - | internal/engine | discovered from S1245 | done |
 | 114 | [S1255](slices/S1255.md) | check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories |  | - |  | duplicate of S1220 | retired |
