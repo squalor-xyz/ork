@@ -506,6 +506,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               --source the source, of one Python
                               standard library name; at most 150
                               lines; needs no daemon
+  ork api color HEX... [--against HEX] [--json]
+                              print the HSL hue of each hex color and,
+                              with --against, its WCAG contrast ratio;
+                              needs no daemon
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.

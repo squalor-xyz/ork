@@ -1851,6 +1851,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api changed [--json]
     ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
     ork api pyinspect NAME [--source] [--json]
+    ork api color HEX... [--against HEX] [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
@@ -1986,6 +1987,11 @@ Adj 908 decided to file this need.
 library, and a name with a `__main__` part, `antigravity` or `idlelib.idle`,
 whose import runs a program. It is how a role checks a stdlib claim (Jon,
 2026-12-11).
+
+*Proposed (S1228):* `ork api color` prints the HSL hue of each hex color (#RGB
+or #RRGGBB) and, with `--against HEX`, its WCAG 2 contrast ratio against that
+color. It is pure Go and reads no files, so a read-only role can check a color
+spec without an interpreter (Jon, 2026-12-12).
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built

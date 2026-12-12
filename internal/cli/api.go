@@ -27,7 +27,7 @@ import (
 // apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
 // briefs read this variable from the branch and its base to spot a new
 // subcommand, which the installed ork lacks until the slice lands (S852).
-var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests", "config", "pyinspect"}
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests", "config", "pyinspect", "color"}
 
 // apiConfigKey matches a valid slicer config key: a letter or underscore
 // followed by any number of letters, digits, underscores, or dots.
@@ -72,7 +72,9 @@ func (m *matchFlags) Set(s string) error {
 // slicer config value of the current directory's project and is read-only.
 // `ork api pyinspect` (S1187) prints the signature and doc, or the source, of
 // one Python standard library name through `python3 -I -c` with a fixed
-// program; it prints at most 150 lines. None dials the daemon.
+// program; it prints at most 150 lines. `ork api color` (S1228, *proposed*)
+// prints the HSL hue of hex colors and, with --against, each color's WCAG
+// contrast ratio; it is pure Go and read-only. None dials the daemon.
 // All but tests are read-only; tests runs `go test` and is the one subcommand
 // that is not read-only. Outline, sym, refs, files, changed and tests print at
 // most 150 lines. Spec prints the whole slice. Outline and refs accept --match
@@ -91,12 +93,15 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
-	var match, testRun string
+	var match, testRun, colorAgainst string
 	var outlineMatch matchFlags
 	var testCount int
 	var testCIPath, pySource bool
 	if sub == "pyinspect" {
 		flags.BoolVar(&pySource, "source", false, "print the source instead of the doc")
+	}
+	if sub == "color" {
+		flags.StringVar(&colorAgainst, "against", "", "print each color's contrast ratio against HEX")
 	}
 	if sub == "outline" {
 		flags.Var(&outlineMatch, "match", "keep items whose name contains TEXT; repeat for more names")
@@ -152,6 +157,25 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		if !apiPyName.MatchString(pos[0]) {
 			return apiUsage(o, fmt.Sprintf("api pyinspect: bad NAME %q", pos[0]))
 		}
+	}
+	if sub == "color" {
+		if len(pos) == 0 {
+			return apiUsage(o, "api color needs a HEX")
+		}
+		if len(pos) > apiColorMax {
+			return apiUsage(o, fmt.Sprintf("api color takes at most %d HEX", apiColorMax))
+		}
+		for _, s := range pos {
+			if _, ok := parseHexColor(s); !ok {
+				return apiUsage(o, fmt.Sprintf("api color: bad HEX %q", s))
+			}
+		}
+		if colorAgainst != "" {
+			if _, ok := parseHexColor(colorAgainst); !ok {
+				return apiUsage(o, fmt.Sprintf("api color: bad HEX %q", colorAgainst))
+			}
+		}
+		return a.apiColor(o, pos, colorAgainst)
 	}
 	root, err := a.getwd()
 	if err != nil {
