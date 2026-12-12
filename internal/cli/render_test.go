@@ -130,6 +130,8 @@ func renderViews() []renderView {
 		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPageNamed(t, false) }},
 		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPageNamed(t, true) }},
 		{name: "dashboard-text", text: func(t *testing.T) string { return pageText(renderDashboardPage(t, false)) }},
+		{name: "dashboard-partial-text", text: func(t *testing.T) string { return pageText(renderDashboardPartialPage(t)) }},
+		{name: "dashboard-empty-text", text: func(t *testing.T) string { return pageText(renderDashboardEmptyPage(t)) }},
 		{name: "dashboard-text-400", text: func(t *testing.T) string { return pageTextAt(renderDashboardPage(t, false, "--static"), 400) }},
 		{name: "dashboard-static", text: func(t *testing.T) string { return renderDashboardPage(t, false, "--static") }},
 		{name: "dashboard-run-detail", text: func(t *testing.T) string { return renderDashboardRunDetail() }},
@@ -721,6 +723,12 @@ func renderDashboardPage(t *testing.T, live bool, flags ...string) string {
 		}
 		return string(page)
 	}
+	return writeDashboardPage(t, app, flags...)
+}
+
+// writeDashboardPage returns the page ork dashboard --html --out writes for app.
+func writeDashboardPage(t *testing.T, app *App, flags ...string) string {
+	t.Helper()
 	dir := t.TempDir()
 	renderOK(t, app, append([]string{"dashboard", "--html", "--out", dir}, flags...)...)
 	page, err := os.ReadFile(filepath.Join(dir, "dashboard.html"))
@@ -728,6 +736,37 @@ func renderDashboardPage(t *testing.T, live bool, flags ...string) string {
 		t.Fatal(err)
 	}
 	return string(page)
+}
+
+// renderDashboardPartialPage is the page ork dashboard --html writes with no
+// daemon (S1188, adj 944), set up as TestDashboardWithoutDaemonIsPartial does.
+func renderDashboardPartialPage(t *testing.T) string {
+	t.Helper()
+	app, state := dashboardApp(t, dashboardTestStatus(), 0)
+	app.Call = nil
+	app.Start = nil
+	// The page names the socket that does not answer, so the path is fixed.
+	app.Socket = "/projects/none.sock"
+	renderOK(t, app, "dashboard", "--html")
+	page, err := os.ReadFile(filepath.Join(state, "ork", "reports", "all", "dashboard.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(page)
+}
+
+// renderDashboardEmptyPage is the dashboard page of the projects alpha and beta
+// with no runs, open records, held items or spec questions (S1188, adj 967).
+// Both have a cap: the page only counts an idle project that has none.
+func renderDashboardEmptyPage(t *testing.T) string {
+	t.Helper()
+	app, _ := dashboardApp(t, daemon.StatusResult{BuildID: "dev", Projects: []daemon.ProjectStatus{
+		{Name: "alpha", Path: "/projects/alpha"},
+		{Name: "beta", Path: "/projects/beta"},
+	}}, 0,
+		registry.Project{Name: "alpha", Path: "/projects/alpha", Cap: 2},
+		registry.Project{Name: "beta", Path: "/projects/beta", Cap: 1})
+	return writeDashboardPage(t, app)
 }
 
 // renderDashboardRunDetail is the run detail panel of the dashboard page as
@@ -863,6 +902,26 @@ func TestRenderReportFixtures(t *testing.T) {
 		requireRender(t, "dashboard-text", text, true, "<", "dashboard-data", "location.reload", "setTimeout")
 		if len(text) >= 65536 {
 			t.Errorf("dashboard-text is %d bytes, want under 65,536", len(text))
+		}
+	})
+	// The page written with no daemon and the page of two projects with no runs,
+	// as text (S1188, adj 944, adj 967): the Not known and empty variants.
+	t.Run("dashboard-partial-text", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-partial-text")
+		// The socket path is fixed, so the text is the same on every run.
+		requireRender(t, "dashboard-partial-text", text, false, "Live data incomplete: daemon:", "Not known",
+			"no daemon answers at /projects/none.sock ")
+		requireRender(t, "dashboard-partial-text", text, true, "<", "dashboard-data")
+		if len(text) >= 65536 {
+			t.Errorf("dashboard-partial-text is %d bytes, want under 65,536", len(text))
+		}
+	})
+	t.Run("dashboard-empty-text", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-empty-text")
+		requireRender(t, "dashboard-empty-text", text, false, "Relay runs across projects", "alpha", "beta")
+		requireRender(t, "dashboard-empty-text", text, true, "<", "dashboard-data", "Live data incomplete", "Not known")
+		if len(text) >= 65536 {
+			t.Errorf("dashboard-empty-text is %d bytes, want under 65,536", len(text))
 		}
 	})
 	// The static dashboard page and the relay report page as text at 400 px
@@ -1636,7 +1695,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

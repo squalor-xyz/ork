@@ -58675,10 +58675,25 @@
       "id": "S1188",
       "title": "Add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card (tool feedback adj 944, from S1101)",
       "short_title": "Add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card (tool feedback adj 944, from S1101)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "764bdbe1-ee82-42ef-bf72-7c90001ae629",
+          "kind": "",
+          "text": "**2026-12-12** — the CLI render fixtures dashboard-partial-text and dashboard-empty-text write the no-daemon and no-runs dashboard pages as text, and cliFixturesFor and the UI brief list both.",
+          "created_at": "2026-12-12T07:45:10Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -58698,7 +58713,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
