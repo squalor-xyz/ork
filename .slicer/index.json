@@ -80804,6 +80804,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "512891aa-669f-478a-a9fb-8691dd81a20e",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-11: when the cap is full, spec-ahead skips this tick (autopilot and ork wave spec-ahead); counter held daemon-side around draft and check calls under a SpecAhead param, so manual ork spec draft is not counted.",
+          "created_at": "2026-12-12T01:29:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -81018,7 +81032,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1d61ace6-eb59-4239-8691-c24d95dd7d0a",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-11 (adj 1148): a missing path inside a Go string literal in a code span is ignored; an existing quoted path is still granted.",
+          "created_at": "2026-12-12T01:29:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
