@@ -465,6 +465,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	stateLines := map[string][]string{}
 	bareLines := map[string][]string{}
 	fixtureLines := map[string][]string{}
+	templateLines := map[string][]string{}
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
 		if err != nil {
@@ -506,6 +507,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		stateLines[id] = stateDocFindings(root, string(raw))
 		bareLines[id] = bareRefPathFindings(root, string(raw))
 		fixtureLines[id] = cliFixtureFindings(root, string(raw))
+		templateLines[id] = templateTestFindings(root, string(raw))
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
 	if err := os.MkdirAll(tempDir, 0o700); err != nil {
@@ -586,6 +588,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := cliFixtureSection(fixtureLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := templateTestSection(templateLines); s != nil {
 			sections = append(sections, *s)
 		}
 		sliceJSON := "[" + strings.Join(raws, ",") + "]"

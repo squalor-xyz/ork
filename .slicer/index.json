@@ -60367,7 +60367,7 @@
       "id": "S1227",
       "title": "in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes",
       "short_title": "in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -60377,6 +60377,20 @@
           "text": "**2026-12-12** — Jon 2026-12-12: spec this cheap text-search brief advisory.",
           "created_at": "2026-12-12T15:05:39Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a6c0fd18-712f-44bf-acb2-8368da9d3d92",
+          "kind": "",
+          "text": "**2026-12-12** — S1227 adds templateTestFindings and templateTestSection, wires the Tests on changed templates section into the spec-check brief, and writes the changelog entry; the full suite passes.",
+          "created_at": "2026-12-12T16:57:44Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -60405,7 +60419,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

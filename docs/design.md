@@ -3095,6 +3095,15 @@ was already red.
     leaves the checkout is skipped. The list is advisory
     (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
 
+    (S1227, *proposed*): the spec check brief lists under
+    `## Tests on changed templates` each `_test.go` file outside a slice's
+    Files section that holds a backticked span of its Implement section, at
+    least 6 bytes long, that occurs in a template the Files section lists. A
+    template is a local file under `internal/` or `cmd/` with a `.html`, `.js`,
+    `.css`, `.tmpl`, `.txt` or `.md` ending, outside any `testdata` directory.
+    Each line names the test, the span and the template. The list is advisory
+    (`internal/engine/templatetests.go`, `templateTestFindings`).
+
     (S1075, *proposed*): the spec check brief lists under
     `## Command reply sequences` each clitest route, in a test file of a
     directory that holds a Files Go path, that answers a command the slice's
