@@ -17211,3 +17211,5 @@
 {"when": "2026-12-12T21:13:32Z", "item": "S1830", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-12T21:38:38Z", "item": "S1830", "action": "note", "from": "", "to": "", "note": "The UI pass reported no edits; focused checks pass and full-", "by": "Jon Robbins"}
 {"when": "2026-12-12T21:38:38Z", "item": "S1830", "action": "status", "from": "started", "to": "done", "note": "The UI pass reported no edits; focused checks pass and full-suite verification remains limited by sandbox socket permissions.", "by": "Jon Robbins"}
+{"when": "2026-12-12T21:31:50Z", "item": "S1854", "action": "add", "from": "", "to": "open", "note": "the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ"}
+{"when": "2026-12-12T21:31:51Z", "item": "S1854", "action": "promote", "from": "", "to": "", "note": ""}

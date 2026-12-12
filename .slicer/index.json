@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1854,
+  "next_id": 1855,
   "preamble": "",
   "passes": [
     {
@@ -84300,6 +84300,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-a8d30bd0",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1854",
+      "title": "the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ",
+      "short_title": "the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1830",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-46c648fb",
         "pass": "v1.5",
         "group": "",
         "reason": "",
