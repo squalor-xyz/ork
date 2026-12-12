@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1786 items · — 368 · done 991 · retired 427
+1786 items · — 367 · done 992 · retired 427
 
 ## v1.5
 
@@ -174,7 +174,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 120 | [S1263](slices/S1263.md) | allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree |  | - |  |  | — |
 | 121 | [S1264](slices/S1264.md) | Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass |  | - |  | discovered from S1218 | — |
 | 122 | [S1265](slices/S1265.md) | flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read |  | - |  |  | — |
-| 123 | [S1266](slices/S1266.md) | Print tokens the same way in the Usage table and the Roles and models table | S | 1 | internal/relayreport | discovered from S1209 | — |
+| 123 | [S1266](slices/S1266.md) | Print tokens the same way in the Usage table and the Roles and models table | S | 1 | internal/relayreport | discovered from S1209 | done |
 | 124 | [S1267](slices/S1267.md) | Hide the empty Roles and models table header when no row matches the filters | S | 1 | internal/relayreport | discovered from S1209 | — |
 | 125 | [S1269](slices/S1269.md) | in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check |  | - |  |  | — |
 | 126 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran |  | - |  | discovered from S1218 | — |
