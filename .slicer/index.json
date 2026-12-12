@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1792,
+  "next_id": 1793,
   "preamble": "",
   "passes": [
     {
@@ -81220,6 +81220,34 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1792",
+      "title": "ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix",
+      "short_title": "ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
