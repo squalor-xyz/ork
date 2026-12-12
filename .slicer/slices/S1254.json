@@ -4,9 +4,9 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/replyseq.go` (`replySequenceCommands`)\n- `internal/engine/replyseq_test.go` (`TestReplySequenceCommandsSkipsGoldenUpdate`)\n- `landed-changed/S1254.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Owner default (2026-12-11): the reply-sequence check skips any go test or go vet span in Implement. Such a span is a command the implementer runs by hand, not a call the slice adds to product code.\n\n1. `internal/engine/replyseq.go`, `replySequenceCommands`: after the `-update` skip, also skip (continue) a span whose first field is `go` and whose first field after any `-C DIR` pair is `test` or `vet`. Extend the function comment with one sentence: \"A go test or go vet span is a check the implementer runs by hand, so it is skipped (S1254).\"\n2. `internal/engine/replyseq_test.go`, `TestReplySequenceCommandsSkipsGoldenUpdate`: the first case now wants nil (both spans are go test). Add a case with Implement \"Run `go vet ./...` and `go -C W test ./x`.\" that wants nil, and a case with Implement \"Run `go build ./cmd/ork`.\" that wants `[]replySequenceCommand{{\"go\", []string{\"build\", \"./cmd/ork\"}}}`. Keep every other test unchanged.\n3. Changelog: `slicer changelog add S1254 --text 'The spec-check Command reply sequences list no longer reports a go test or go vet command from Implement.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A go test or go vet span in Implement, with or without -C DIR, yields no reply-sequence command.\n- Other command spans (for example go build, git status --porcelain) still yield commands, and TestReplySequenceFindings still passes unchanged.\n\nCommands:\n- `go test -count=1 -run TestReplySequence ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
