@@ -16859,3 +16859,6 @@
 {"when": "2026-12-12T05:18:35Z", "item": "S1464", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T05:18:35Z", "item": "S1464", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon"}
 {"when": "2026-12-12T05:19:12Z", "item": "S1769", "action": "retire", "from": "open", "to": "retired", "note": "covered: ork retry --merge-main fast-forwards the worktree and checks re-read the slice (checkMergeMain)"}
+{"when": "2026-12-12T05:20:01Z", "item": "S1273", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-12T05:27:42Z", "item": "S1273", "action": "note", "from": "", "to": "", "note": "The spec check now flags an Implement step that says propose", "by": "Jon Robbins"}
+{"when": "2026-12-12T05:27:42Z", "item": "S1273", "action": "status", "from": "started", "to": "done", "note": "The spec check now flags an Implement step that says proposed when any sentence of the step cites a decided record, through the new `proposedStepCites`. The diff-line check is unchanged, and the full suite and vet are green.", "by": "Jon Robbins"}

@@ -134,6 +134,34 @@ func proposedCitedLines(lines []decisionLine) []proposedCite {
 	return out
 }
 
+// proposedStepCites reads the citations of a whole Implement step that says
+// proposed (S1273), so a step that marks text proposed and cites a decided
+// record in another sentence is flagged.
+func proposedStepCites(lines []decisionLine) []proposedCite {
+	var out []proposedCite
+	for _, line := range lines {
+		if len(proposedSentences(withoutInsertionQuotes(line.text))) == 0 {
+			continue
+		}
+		cite := proposedCite{path: line.path, text: line.text}
+		for _, num := range decisionIDs(line.text) {
+			id, err := strconv.Atoi(num)
+			if err == nil && id > 0 && !slices.Contains(cite.ids, id) {
+				cite.ids = append(cite.ids, id)
+			}
+		}
+		for _, m := range decisionCitation.FindAllStringSubmatch(line.text, -1) {
+			cite.keys = append(cite.keys, m[1])
+		}
+		slices.Sort(cite.keys)
+		cite.keys = slices.Compact(cite.keys)
+		if len(cite.ids)+len(cite.keys) > 0 {
+			out = append(out, cite)
+		}
+	}
+	return out
+}
+
 // proposedDecisionLabel is the first line of a decision, trimmed and cut to
 // 80 runes with "..." when longer (S1043).
 func proposedDecisionLabel(decision string) string {

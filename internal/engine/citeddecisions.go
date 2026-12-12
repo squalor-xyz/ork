@@ -694,7 +694,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 			}
 		}
 	}
-	for _, cite := range proposedCitedLines(lines) {
+	for _, cite := range proposedStepCites(lines) {
 		flagCite("Proposed", cite)
 	}
 	for _, cite := range heldCitedLines(lines) {
