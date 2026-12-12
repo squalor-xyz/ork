@@ -65,6 +65,10 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		}
 		if req.Role == engine.RoleSpecCheck {
 			allowlist = append(allowlist, engine.SpecCheckHelpAllowlist(req.HelpCommand)...)
+			// A spec check may confirm git is there with git --version, exactly (S1133, S1781).
+			if entry, ok := engine.ExactBash("git", "--version"); ok {
+				allowlist = append(allowlist, entry)
+			}
 			// A spec check may run slicer refs on each slice it checks, in exactly these forms; --fix writes and is not covered (S1121, S1781).
 			for _, id := range req.SpecItems {
 				if entry, ok := engine.ExactBash("slicer", "refs", id); ok {

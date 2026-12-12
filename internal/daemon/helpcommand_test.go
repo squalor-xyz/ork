@@ -45,6 +45,32 @@ func TestClaudeRunnerGivesTheSpecCheckTheHelpCommand(t *testing.T) {
 	}
 }
 
+func TestClaudeRunnerGivesTheSpecCheckGitVersion(t *testing.T) {
+	entry := "Bash(git --version)"
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, role := range []string{engine.RoleSpecCheck, engine.RoleReviewer} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				check := func(list []string) {
+					if slices.Contains(list, entry) != (role == engine.RoleSpecCheck) {
+						t.Errorf("%s allowlist has wrong grant for %q", role, entry)
+					}
+				}
+				r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+					check(s.Allowlist)
+					return claude.Round{}, nil
+				}, approval: func(_ context.Context, _ engine.Request, list []string, _ string) (string, func() []runrec.DeniedCommand, error) {
+					check(list)
+					return "", func() []runrec.DeniedCommand { return nil }, nil
+				}}
+				_, err := r.Run(context.Background(), engine.Request{Vendor: vendor, Role: role, ReadOnly: true, Worktree: t.TempDir(), TempDir: t.TempDir()})
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
 func TestClaudeRunnerGivesTheSpecCheckSlicerRefs(t *testing.T) {
 	root := t.TempDir()
 	for _, vendor := range []string{"claude", "claude-local"} {

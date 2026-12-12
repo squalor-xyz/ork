@@ -431,6 +431,10 @@ func TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList(t *testing.T) {
 				// and python3 -m unittest (S1098, adj 917).
 				want += ",Bash(git check-ignore*),Bash(git -C /work/tree check-ignore*),Bash(python3 -m unittest*)"
 			}
+			if role == engine.RoleSpecCheck {
+				// A spec check may run git --version (S1133).
+				want += ",Bash(git --version)"
+			}
 			r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
 				if strings.Join(s.Allowlist, ",") != want || s.WriteDir != "" {
 					t.Errorf("read-only spec: allowlist %q, WriteDir %q; want %q and no write directory", s.Allowlist, s.WriteDir, want)
@@ -1382,6 +1386,10 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 						// With no worktree, only the plain check-ignore entry stays (S1041);
 						// python3 -m unittest takes no pin (S1098).
 						readOnly += ",Bash(git check-ignore*),Bash(python3 -m unittest*)"
+					}
+					if role == engine.RoleSpecCheck {
+						// A spec check may run git --version (S1133).
+						readOnly += ",Bash(git --version)"
 					}
 					if vendor == "claude-local" {
 						tools, slash := "Read,Grep,Glob,Bash", []string{"--disable-slash-commands"}

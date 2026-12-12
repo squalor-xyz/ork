@@ -56817,12 +56817,27 @@
       "id": "S1133",
       "title": "let read-only `git --version` through for spec-check roles so git availability for test fixtures can be confirmed",
       "short_title": "let read-only `git --version` through for spec-check roles so git availability for test fixtures can be confirmed",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1781"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ebc32ead-29ab-4393-8100-03e02ba444b8",
+          "kind": "",
+          "text": "**2026-12-12** — A claude or claude-local spec check may run exactly git --version, other roles get no new entry, and the full suite, vet and gofmt are clean.",
+          "created_at": "2026-12-12T17:42:07Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -56842,7 +56857,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
