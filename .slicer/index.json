@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1846,
+  "next_id": 1847,
   "preamble": "",
   "passes": [
     {
@@ -83972,6 +83972,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-65c1987d",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1846",
+      "title": "leave made-up test-input paths out of the brief's \"Reference paths not found\" list, for example spans in an Implement step that describes a test table",
+      "short_title": "leave made-up test-input paths out of the brief's \"Reference paths not found\" list, for example spans in an Implement step that describes a test table",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1264",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3adc9b0e",
         "pass": "v1.5",
         "group": "",
         "reason": "",

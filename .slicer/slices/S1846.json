@@ -1,0 +1,39 @@
+{
+  "id": "S1846",
+  "title": "leave made-up test-input paths out of the brief's \"Reference paths not found\" list, for example spans in an Implement step that describes a test table",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1264, project ork, item S1264:\n\nleave made-up test-input paths out of the brief's \"Reference paths not found\" list, for example spans in an Implement step that describes a test table\n\nEvidence: the S1264 brief listed `x/y.json`, which Implement step 5 uses only as a test input that gives no finding"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
