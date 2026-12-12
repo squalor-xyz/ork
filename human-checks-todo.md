@@ -585,3 +585,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1763 (run ork-20261211-214726-4311d1ee, 2026-12-11)
 
 - [ ] [AFTER LAND] ork projects set slicer-go --feedback-for slicer exits 0 and ork projects show slicer-go prints feedback_for with slicer.
+
+## S1235 (run ork-20261211-232037-805e3fd7, 2026-12-12)
+
+- [ ] Open the dashboard (`ork dashboard`); unsorted headers show a dim up-down arrow; click one and it shows ▲ in teal with no extra arrow.
