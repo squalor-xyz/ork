@@ -81179,7 +81179,7 @@
       "id": "S1787",
       "title": "The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text",
       "short_title": "The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -81189,6 +81189,20 @@
           "text": "**2026-12-12** — Jon 2026-12-11 (adj 1148): a missing path inside a Go string literal in a code span is ignored; an existing quoted path is still granted.",
           "created_at": "2026-12-12T01:29:02Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7ef7b9e8-b875-4744-aada-6eb650d64122",
+          "kind": "",
+          "text": "**2026-12-12** — The cited-path check skips a missing path inside a double-quoted Go string literal in a code span, and an existing one is still granted (adj 1148).",
+          "created_at": "2026-12-12T03:56:23Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -81217,7 +81231,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

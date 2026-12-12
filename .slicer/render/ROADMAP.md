@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1792 items · — 349 · done 998 · retired 445
+1792 items · — 348 · done 999 · retired 445
 
 ## v1.5
 
@@ -514,7 +514,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 460 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches |  | - |  |  | — |
 | 461 | [S1785](slices/S1785.md) | let a slice whose Check says it changes no source file pass the empty-round check instead of failing it |  | - |  |  | — |
 | 462 | [S1786](slices/S1786.md) | A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review | S | 1 | internal/engine |  | done |
-| 463 | [S1787](slices/S1787.md) | The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text | S | 1 | internal/engine |  | — |
+| 463 | [S1787](slices/S1787.md) | The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text | S | 1 | internal/engine |  | done |
 | 464 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes |  | - |  | discovered from S1775 | — |
 | 465 | [S1789](slices/S1789.md) | let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1 |  | - |  | discovered from S1786 | — |
 | 466 | [S1790](slices/S1790.md) | the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches |  | - |  | discovered from S1243 | — |

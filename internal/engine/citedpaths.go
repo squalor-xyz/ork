@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -70,13 +71,19 @@ func implementedBy(rec runrec.Record) string {
 	return ""
 }
 
+// goStringPath is a word that holds a double-quoted path, with both quotes in
+// the word (adj 1148).
+var goStringPath = regexp.MustCompile(`"(?:/|\.\./)[^"\s]*"`)
+
 // citedPaths returns the paths outside the worktree that a slice cites (adj
 // 1029). It reads every backticked span of every section and every Check row
 // command. A word is cited when it, or the value of a NAME=VALUE word, starts
 // with / or ../, which is resolved against projectRoot. A path in the worktree
 // or under the project's .scratch has its own grant (S1054). A refused path (see
 // refusedPath) is neither granted nor reported. A path that does not exist goes
-// to missing. Both lists are sorted and hold each path once.
+// to missing. A missing path inside a Go string literal (a double-quoted word) is
+// skipped, so a test-case fixture path does not refuse the slice (adj 1148). Both
+// lists are sorted and hold each path once.
 func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (granted, missing []string) {
 	var texts []string
 	for _, body := range sliceChecklistSections(string(raw)) {
@@ -106,11 +113,14 @@ func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (gran
 			if !ok || seen[path] {
 				continue
 			}
-			seen[path] = true
 			if pathUnder(worktree, path) || pathUnder(filepath.Join(projectRoot, ".scratch"), path) {
 				continue
 			}
 			info, err := os.Stat(path)
+			if err != nil && goStringPath.MatchString(word) {
+				continue // adj 1148: not marked seen, so an unquoted use is still checked
+			}
+			seen[path] = true
 			file := err == nil && !info.IsDir()
 			if refusedPath(path, file, home, projectRoot, storeRoot, tempDir) {
 				continue
