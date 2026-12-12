@@ -83437,7 +83437,7 @@
       "id": "S1828",
       "title": "in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block",
       "short_title": "in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83447,6 +83447,20 @@
           "text": "**2026-12-12** — from adj #1140 (run ork-20261211-121324-cba6d6d6, item S1733): the round.go:874-889 range covered a whole BriefInput literal when only one argument at round.go:888 changed.",
           "created_at": "2026-12-12T15:29:36Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "804eea8a-e9ad-4041-b60d-b813204e2117",
+          "kind": "",
+          "text": "**2026-12-12** — Unreached changes names the changed lines inside a wider coverage range and quotes the line when only one changed; the new section and note tests, the full suite, go vet and gofmt pass.",
+          "created_at": "2026-12-12T19:19:09Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -83475,7 +83489,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

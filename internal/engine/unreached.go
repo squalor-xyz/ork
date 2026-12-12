@@ -220,6 +220,7 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 	type entry struct {
 		file, pkg string
 		r         lineRange
+		changed   []int
 	}
 	var entries []entry
 	var incomplete []string
@@ -260,7 +261,13 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 				added = allLineNumbers(string(b))
 			}
 			for _, r := range unreachedRanges(blocks[file], added) {
-				entries = append(entries, entry{file, pkg, r})
+				var changed []int
+				for _, n := range added {
+					if r.from <= n && n <= r.to {
+						changed = append(changed, n)
+					}
+				}
+				entries = append(entries, entry{file, pkg, r, changed})
 			}
 		}
 	}
@@ -282,9 +289,16 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		if en.r.to != en.r.from {
 			label += fmt.Sprintf("-%d", en.r.to)
 		}
-		first := ""
+		var parts []string
 		if text := worktreeLine(rec.Worktree, en.file, en.r.from); text != "" {
-			first = " (first line `" + text + "`)"
+			parts = append(parts, "first line `"+text+"`")
+		}
+		if note := changedNote(rec.Worktree, en.file, en.r, en.changed); note != "" {
+			parts = append(parts, note)
+		}
+		first := ""
+		if len(parts) > 0 {
+			first = " (" + strings.Join(parts, "; ") + ")"
 		}
 		ending := "."
 		if test, fn := olderCaller(rec.Worktree, en.file, en.r.from, added[path.Dir(en.file)]); test != "" {
@@ -450,4 +464,31 @@ func worktreeLine(worktree, file string, n int) string {
 		text = string(runes[:80])
 	}
 	return strings.ReplaceAll(text, "`", "'")
+}
+
+// changedNote names the changed lines inside a range wider than them (S1828).
+// It returns "" when every line of the range changed. One changed line is named
+// with its text when the worktree file has it; more are listed, five at most,
+// then a count of the rest.
+func changedNote(worktree, file string, r lineRange, changed []int) string {
+	if len(changed) == r.to-r.from+1 {
+		return ""
+	}
+	if len(changed) == 1 {
+		note := fmt.Sprintf("changed line %d", changed[0])
+		if text := worktreeLine(worktree, file, changed[0]); text != "" {
+			note += " `" + text + "`"
+		}
+		return note
+	}
+	const listed = 5
+	nums := make([]string, 0, listed)
+	for _, n := range changed[:min(len(changed), listed)] {
+		nums = append(nums, strconv.Itoa(n))
+	}
+	note := "changed lines " + strings.Join(nums, ", ")
+	if more := len(changed) - listed; more > 0 {
+		note += fmt.Sprintf(" and %d more", more)
+	}
+	return note
 }
