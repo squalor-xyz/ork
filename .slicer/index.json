@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1793,
+  "next_id": 1794,
   "preamble": "",
   "passes": [
     {
@@ -81458,6 +81458,34 @@
         "urgency": 2,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S1793",
+      "title": "flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base",
+      "short_title": "flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1224",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-887106a7",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
       }
     }
   ],
