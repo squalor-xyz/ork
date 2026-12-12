@@ -17098,3 +17098,29 @@
 {"when": "2026-12-12T16:00:56Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-12T16:00:57Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-12T16:00:57Z", "item": "S1204", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T16:02:34Z", "item": "S1832", "action": "add", "from": "", "to": "open", "note": "add a settings-show CLI render fixture so the settings views render from code instead of by hand"}
+{"when": "2026-12-12T16:02:34Z", "item": "S1832", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:35Z", "item": "S1833", "action": "add", "from": "", "to": "open", "note": "list the slice's stated Deviations next to the spec steps they depart from in the brief, so reviewers check each one"}
+{"when": "2026-12-12T16:02:35Z", "item": "S1833", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:36Z", "item": "S1834", "action": "add", "from": "", "to": "open", "note": "list whether each queued run holds a cap slot in ork api sym output for frontierSlotsLocked callers, or add an ork api refs mode that shows the guards around a call"}
+{"when": "2026-12-12T16:02:36Z", "item": "S1834", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:37Z", "item": "S1835", "action": "add", "from": "", "to": "open", "note": "the CLI render fixture list should get a fixture for each new output state a slice adds (here the api spec no-decision-log state), so the UI pass can render it without changing the tree"}
+{"when": "2026-12-12T16:02:37Z", "item": "S1835", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:38Z", "item": "S1836", "action": "add", "from": "", "to": "open", "note": "Find and fix the flaky test that makes a check fail once and pass on the retry"}
+{"when": "2026-12-12T16:02:38Z", "item": "S1836", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:39Z", "item": "S1837", "action": "add", "from": "", "to": "open", "note": "when an implementer refutes only one step of a multi-step slice, have the brief say which steps the refutation does not cover"}
+{"when": "2026-12-12T16:02:39Z", "item": "S1837", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:40Z", "item": "S1838", "action": "add", "from": "", "to": "open", "note": "In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block"}
+{"when": "2026-12-12T16:02:40Z", "item": "S1838", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:41Z", "item": "S1839", "action": "add", "from": "", "to": "open", "note": "say in the round-check result whether node-gated tests ran or skipped, so a JS behaviour test is not silently unverified"}
+{"when": "2026-12-12T16:02:42Z", "item": "S1839", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:42Z", "item": "S1840", "action": "add", "from": "", "to": "open", "note": "when a slice adds a node-gated test, have the round check run it where node exists, or report that it skipped"}
+{"when": "2026-12-12T16:02:43Z", "item": "S1840", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:43Z", "item": "S1841", "action": "add", "from": "", "to": "open", "note": "when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add"}
+{"when": "2026-12-12T16:02:44Z", "item": "S1841", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:44Z", "item": "S1842", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for ork daemon status with roles idle and running, so a change to RolesRunning shows on the approval card"}
+{"when": "2026-12-12T16:02:45Z", "item": "S1842", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:45Z", "item": "S1843", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for settings output (show, show KEY, increase refusal) so settings slices get renders"}
+{"when": "2026-12-12T16:02:46Z", "item": "S1843", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:02:46Z", "item": "S1844", "action": "add", "from": "", "to": "open", "note": "when a diff adds an output string that no render fixture prints, show that on the approval card as a missing-fixture warning"}
+{"when": "2026-12-12T16:02:47Z", "item": "S1844", "action": "promote", "from": "", "to": "", "note": ""}

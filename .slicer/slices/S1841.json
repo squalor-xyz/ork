@@ -1,0 +1,39 @@
+{
+  "id": "S1841",
+  "title": "when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1144 was decided to file it:\n\nProposal: when a slice adds an ork api subcommand, the CLI render fixture api should be able to show its output, or the brief should name a fixture to add\nRole: ui\nRun: ork-20261211-192413-8b6ada5c\nProject: ork\nItem: S1187\nEvidence: api.txt has no pyinspect section, so the new strings \"cut: N more lines\", \"api pyinspect: bad NAME\" and \"python3 failed:\" have no render to check against"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

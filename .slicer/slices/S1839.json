@@ -1,0 +1,39 @@
+{
+  "id": "S1839",
+  "title": "say in the round-check result whether node-gated tests ran or skipped, so a JS behaviour test is not silently unverified",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1142 was decided to file it:\n\nProposal: say in the round-check result whether node-gated tests ran or skipped, so a JS behaviour test is not silently unverified\nRole: reviewer\nRun: ork-20261211-135537-4b1b1217\nProject: ork\nItem: S1203\nEvidence: TestDashboardTimesUseBrowserZone skips without node in the role sandbox and the round-check log only shows \"ok internal/relayreport 0.301s\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

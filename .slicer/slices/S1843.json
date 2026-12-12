@@ -1,0 +1,39 @@
+{
+  "id": "S1843",
+  "title": "add a CLI render fixture for settings output (show, show KEY, increase refusal) so settings slices get renders",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1147 was decided to file it:\n\nProposal: add a CLI render fixture for settings output (show, show KEY, increase refusal) so settings slices get renders\nRole: ui\nRun: ork-20261211-221733-12e57cf0\nProject: ork\nItem: S1777\nEvidence: the brief lists internal/cli/settings.go with \"none\" under CLI render fixtures"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

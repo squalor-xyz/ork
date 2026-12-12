@@ -1,0 +1,39 @@
+{
+  "id": "S1836",
+  "title": "Find and fix the flaky test that makes a check fail once and pass on the retry",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1131 was decided to file it:\n\nProposal: Find and fix the flaky test that makes a check fail once and pass on the retry\nRole: ork\nRun: ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45\nProject: ork\nItem: \nEvidence: flaky-retry: 2 events costing 6.4 minutes in ork run records; runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

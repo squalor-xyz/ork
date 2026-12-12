@@ -1,0 +1,39 @@
+{
+  "id": "S1833",
+  "title": "list the slice's stated Deviations next to the spec steps they depart from in the brief, so reviewers check each one",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1104 was decided to file it:\n\nProposal: list the slice's stated Deviations next to the spec steps they depart from in the brief, so reviewers check each one\nRole: reviewer\nRun: ork-20261209-151944-37191b19\nProject: ork\nItem: S1640\nEvidence: the oldJSON exclusion in step 6 was only stated in the implementer report's Deviations and left the reported prism symptom unfixed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1842",
+  "title": "add a CLI render fixture for ork daemon status with roles idle and running, so a change to RolesRunning shows on the approval card",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1145 was decided to file it:\n\nProposal: add a CLI render fixture for ork daemon status with roles idle and running, so a change to RolesRunning shows on the approval card\nRole: ui\nRun: ork-20261211-194405-0d332c90\nProject: ork\nItem: S1765\nEvidence: brief lists no daemon-status fixture; internal/cli/daemonstatus.go:144-153 prints roles and main lines that this diff changes for held runs"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

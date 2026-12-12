@@ -1,0 +1,39 @@
+{
+  "id": "S1838",
+  "title": "In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1140 was decided to file it:\n\nProposal: In Unreached changes, name the changed call argument a test does not reach (here entry.Vendor), not only the line range of the whole block\nRole: reviewer\nRun: ork-20261211-121324-cba6d6d6\nProject: ork\nItem: S1733\nEvidence: the round.go:874-889 range covered a whole BriefInput literal when only one argument at round.go:888 changed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

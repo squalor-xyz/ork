@@ -1,0 +1,39 @@
+{
+  "id": "S1840",
+  "title": "when a slice adds a node-gated test, have the round check run it where node exists, or report that it skipped",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1143 was decided to file it:\n\nProposal: when a slice adds a node-gated test, have the round check run it where node exists, or report that it skipped\nRole: gate\nRun: ork-20261211-135537-4b1b1217\nProject: ork\nItem: S1203\nEvidence: TestDashboardTimesUseBrowserZone printed SKIP \"node not on PATH\" in the round 1 and round 2 slice-check logs"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
