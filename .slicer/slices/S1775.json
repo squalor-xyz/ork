@@ -1,0 +1,39 @@
+{
+  "id": "S1775",
+  "title": "ork should run a Check line of the form test -z \"$(gofmt -l DIRS)\" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "ork marks a Check line `test -z \"$(gofmt -l DIRS)\"` as \"not run by ork: orchestrator\" (red); slicer-go S93, S98 and S99 each needed a manual gofmt run before approve."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go` (`checkRows`)\n- `internal/engine/brief_test.go` (`TestCheckRunByOrk`, new `TestCheckRowsMapsGofmtTestZ`)\n- `landed-changed/S1775.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCheckRowsMapsGofmtTestZ` fails before the change: the row is not run."
+    },
+    {
+      "heading": "Implement",
+      "body": "A Check line `test -z \"$(gofmt -l DIRS)\"` passes when gofmt lists no file, which is what `gofmt -l DIRS` with \"prints nothing\" checks. Today `checkStage` rejects the `$(` shell syntax and marks the row \"not run by ork: orchestrator\".\n\n1. `internal/engine/brief.go`: add a package regexp `gofmtTestZ` matching the whole command, `^test -z \"\\$\\(gofmt -l ([^\"$()\\\\]+)\\)\"$` (no shell syntax inside the DIRS group). In `checkRows`, before the `splitAndChain` call, when `gofmtTestZ` matches `command.command`, set `command.command` to \"gofmt -l \" plus the trimmed group 1 and set `command.empty = true`, then continue as today, so the row runs gofmt and passes only on empty output. Paths in DIRS still go through `checkStage`, so a path outside the worktree stays not run. Add one comment sentence: \"A test -z \"$(gofmt -l DIRS)\" line runs as gofmt -l DIRS that must print nothing (S1775).\"\n2. `internal/engine/brief_test.go`, `TestCheckRunByOrk`: add cases for `test -z \"$(gofmt -l .)\"` (true), `test -z \"$(gofmt -l internal cmd)\"` (true), `test -z \"$(gofmt -l ../other)\"` (false) and `test -z \"$(gofmt -l $(ls))\"` (false). Write them as Go raw strings.\n3. New `TestCheckRowsMapsGofmtTestZ` in `internal/engine/brief_test.go`: `checkRows` on the command `test -z \"$(gofmt -l ./internal)\"`, with the worktree constant of `TestCheckRunByOrk` as worktree and dir and chain 1, returns one row whose `command` is `gofmt -l ./internal`, whose `empty` is true and whose `notRun` is \"\".\n4. Changelog: `slicer changelog add S1775 --text 'ork runs a Check line test -z \"$(gofmt -l DIRS)\" itself, as gofmt -l DIRS that must print nothing.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A Check line of the form test -z \"$(gofmt -l DIRS)\" with plain worktree paths runs as gofmt -l DIRS and passes only when it prints nothing.\n- The same form with a path outside the worktree or with nested shell syntax stays not run by ork.\n- Every other Check line form behaves as before.\n\nCommands:\n- `go test -count=1 -run \"TestCheckRunByOrk|TestCheckRowsMapsGofmtTestZ\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
