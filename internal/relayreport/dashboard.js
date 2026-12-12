@@ -432,6 +432,7 @@
     // The sort pass that follows orders the new rows by the kept sort.
     original.set(modelTable, fresh);
     modelEmpty.hidden = fresh.length > 0;
+    modelTable.hidden = fresh.length === 0;
   }
 
   rangeButtons.forEach(function (button) {

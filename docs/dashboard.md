@@ -300,7 +300,8 @@ counts them, and the page only adds them up (`internal/relayreport/dashboard.go`
   project filter sets the project select too, and a click on it or on "Show
   all projects" drops `mproject`; choosing a project in the select does not
   change the page-wide filter. With no row for the filters the section says
-  "No role steps match these filters."
+  "No role steps match these filters." and hides the table, header row
+  included, until a row matches again.
 - Sorting: the table (`model-rows`) sorts by every column like the other
   tables; its number cells sort by `data-sort` (a cost not reported and a
   "-" sort as -1), and the sort stays across a redraw.

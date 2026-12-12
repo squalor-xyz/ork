@@ -2087,7 +2087,7 @@ func TestDashboardPageModelPanelEmpty(t *testing.T) {
 func TestDashboardPageModelPanelEmptyRange(t *testing.T) {
 	in, now := dashboardHistoryFixture()
 	section := modelsSection(t, dashboardPage(t, in, now.Add(48*time.Hour), false))
-	for _, want := range []string{`<p id="models-empty">No role steps match these filters.</p>`, `data-range="7d"`, `<table class="sortable" id="model-rows">`} {
+	for _, want := range []string{`<p id="models-empty">No role steps match these filters.</p>`, `data-range="7d"`, `<table class="sortable" id="model-rows" hidden>`} {
 		if !strings.Contains(section, want) {
 			t.Errorf("models section lacks %q:\n%s", want, section)
 		}
@@ -2478,7 +2478,7 @@ func TestDashboardPageTrendsBrushClick(t *testing.T) {
 func TestDashboardPageModelPanelScript(t *testing.T) {
 	in, now := dashboardHistoryFixture()
 	page := dashboardPage(t, in, now, false)
-	for _, want := range []string{`r.kind !== "dash_model"`, `state.range || "24h"`, "state.mproject", "state.mrole", `getElementById("model-rows")`, "original.set(modelTable, fresh)", `querySelectorAll("[data-range]")`, "delete state.mproject"} {
+	for _, want := range []string{`r.kind !== "dash_model"`, `state.range || "24h"`, "state.mproject", "state.mrole", `getElementById("model-rows")`, "original.set(modelTable, fresh)", `querySelectorAll("[data-range]")`, "delete state.mproject", "modelTable.hidden = fresh.length === 0"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("script lacks %q", want)
 		}
