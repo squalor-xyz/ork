@@ -80956,7 +80956,7 @@
       "title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
       "short_title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -80976,9 +80976,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -80990,7 +80992,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },

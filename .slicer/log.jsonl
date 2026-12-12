@@ -16781,3 +16781,5 @@
 {"when": "2026-12-12T00:34:29Z", "item": "S1787", "action": "add", "from": "", "to": "open", "note": "The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text"}
 {"when": "2026-12-12T01:18:21Z", "item": "S1243", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→1"}
 {"when": "2026-12-12T01:18:24Z", "item": "S1243", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T01:18:52Z", "item": "S1786", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T01:18:52Z", "item": "S1786", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→1"}
