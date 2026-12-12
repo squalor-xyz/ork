@@ -1,0 +1,39 @@
+{
+  "id": "S1866",
+  "title": "let a measurement-only spike slice run a named LongRunning probe through ork's out-of-sandbox check runner, since role sandboxes deny the VSTest socket",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1156 was decided to file it:\n\nProposal: let a measurement-only spike slice run a named LongRunning probe through ork's out-of-sandbox check runner, since role sandboxes deny the VSTest socket\nRole: reviewer\nRun: ork-20261210-174718-d03dbc6a\nProject: prism\nItem: S88\nEvidence: implementers hit SocketException (13) at SocketServer.Start in every round, while ork's round check ran dotnet test with 1574 passed\nRefiled 2026-12-12 from local adj 1108 (asked 2026-12-10) after an ID clash with origin."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

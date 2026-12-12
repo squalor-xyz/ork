@@ -1,0 +1,39 @@
+{
+  "id": "S1863",
+  "title": "name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1153 was decided to file it:\n\nProposal: name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer\nRole: reviewer\nRun: ork-20261209-124318-43ead430\nProject: prism\nItem: S66\nEvidence: round 2 was blocked on ModuleNotFoundError pyarrow; the owner's venv path worked once named\nRefiled 2026-12-12 from local adj 1103 (asked 2026-12-09) after an ID clash with origin."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
