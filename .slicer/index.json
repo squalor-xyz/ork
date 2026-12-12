@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1787,
+  "next_id": 1788,
   "preamble": "",
   "passes": [
     {
@@ -59782,7 +59782,7 @@
       "id": "S1215",
       "title": "flag a Check line `go test -run TestParity/NAME` when there is no `parity/scenarios/NAME.json` and the slice's Files does not create it",
       "short_title": "flag a Check line `go test -run TestParity/NAME` when there is no `parity/scenarios/NAME.json` and the slice's Files does not create it",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -59814,7 +59814,7 @@
         "key": "tool-feedback-ork-1d9f4b4b",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "covered by S1481 (Jon 2026-12-11)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -59856,7 +59856,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9c960f67-924a-4ccb-9f36-24d68e3edb50",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-11: missing reference files for a port slice give a warning in the brief (no preflight fail, no auto-stage).",
+          "created_at": "2026-12-12T00:15:50Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -59967,7 +59982,7 @@
       "id": "S1220",
       "title": "flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously",
       "short_title": "flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -59984,7 +59999,7 @@
         "key": "tool-feedback-ork-a6f43c4f",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "covered by S1481 (Jon 2026-12-11)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -59998,7 +60013,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6cd12e8a-45ac-461b-8c95-0118c5f7195c",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-11: missing reference files for a port slice give a warning in the brief (no preflight fail, no auto-stage).",
+          "created_at": "2026-12-12T00:15:51Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -60279,7 +60309,7 @@
       "id": "S1229",
       "title": "flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case",
       "short_title": "flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -60296,7 +60326,7 @@
         "key": "tool-feedback-ork-56670f27",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "covered by S1481 (Jon 2026-12-11)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -60829,7 +60859,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "038e2ce7-94f1-4d54-87b0-19812183da9d",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-11: yes, add cmp and diff to the reviewer allowlist, limited to the refs dir and the worktree.",
+          "created_at": "2026-12-12T00:33:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -60968,7 +61013,7 @@
       "id": "S1246",
       "title": "let `ork api outline` and `ork api sym` read the read-only Python reference checkout that a slice cites, so a port spec check can outline ops.py",
       "short_title": "let `ork api outline` and `ork api sym` read the read-only Python reference checkout that a slice cites, so a port spec check can outline ops.py",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -60985,7 +61030,7 @@
         "key": "tool-feedback-ork-11bdaabd",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "done by S1111 (04c82de7a)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -61027,7 +61072,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9b55ed11-7750-4215-aa86-62dea950386a",
+          "kind": "",
+          "text": "**2026-12-12** — Default taken 2026-12-11: check backticked Name( calls against the worktree, case-insensitive.",
+          "created_at": "2026-12-12T00:15:51Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -61080,7 +61140,7 @@
       "id": "S1250",
       "title": "Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question",
       "short_title": "Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61112,7 +61172,7 @@
         "key": "tool-feedback-ork-8a404f42",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "done by S1225 (pretool drops trailing 2>&1)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -61207,7 +61267,7 @@
       "id": "S1254",
       "title": "the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand",
       "short_title": "the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61224,13 +61284,29 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "32b02e24-29eb-4064-9d4b-2655831deeb8",
+          "kind": "",
+          "text": "**2026-12-12** — The Command reply sequences check now skips any go test or go vet span in Implement (with or without -C DIR); go build and other spans still yield commands.",
+          "created_at": "2026-12-12T00:21:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1245",
@@ -61243,7 +61319,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -61562,7 +61638,7 @@
       "id": "S1265",
       "title": "flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read",
       "short_title": "flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -61579,7 +61655,7 @@
         "key": "tool-feedback-ork-a338f5c4",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "covered by S1481 (Jon 2026-12-11)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -80522,14 +80598,16 @@
       "title": "ork should run a Check line of the form test -z \"$(gofmt -l DIRS)\" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve",
       "short_title": "ork should run a Check line of the form test -z \"$(gofmt -l DIRS)\" itself (or map it to gofmt -l), instead of marking it 'not run by ork: orchestrator' red; slicer-go S93/S98/S99 each needed a manual gofmt run before approve",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -80695,7 +80773,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "284cee5d-b194-44b1-b5a0-c9c1e9ebe55a",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-11: the daemon counts a running spec-ahead as an active run against global_cap, for both ork wave and autopilot.",
+          "created_at": "2026-12-12T00:33:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -80860,6 +80953,49 @@
       "id": "S1786",
       "title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
       "short_title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "1cafb1de-2d6c-4096-94a3-edf02c81e459",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-11: an explicit slice flag (e.g. tracking-only) declares tracking-only output; not inferred from Files.",
+          "created_at": "2026-12-12T00:33:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1787",
+      "title": "The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text",
+      "short_title": "The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text",
       "status": "open",
       "has_slice": false,
       "depends_on": [],

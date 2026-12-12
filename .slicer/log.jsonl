@@ -16754,3 +16754,28 @@
 {"when": "2026-12-12T01:08:45Z", "item": "S1266", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-12T01:15:03Z", "item": "S1266", "action": "note", "from": "", "to": "", "note": "The dashboard Usage by vendor and model table prints tokens ", "by": "Jon Robbins"}
 {"when": "2026-12-12T01:15:03Z", "item": "S1266", "action": "status", "from": "started", "to": "done", "note": "The dashboard Usage by vendor and model table prints tokens with thousands separators, with the raw count in data-sort; the full suite, go vet, gofmt and slicer check pass.", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:13:46Z", "item": "S1254", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-12T00:13:46Z", "item": "S1254", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T00:13:47Z", "item": "S1254", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-12T00:13:47Z", "item": "S1254", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine"}
+{"when": "2026-12-12T00:14:16Z", "item": "S1775", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine"}
+{"when": "2026-12-12T00:14:35Z", "item": "S1775", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T00:14:36Z", "item": "S1775", "action": "set", "from": "", "to": "", "note": "size,trees"}
+{"when": "2026-12-12T00:14:41Z", "item": "S1775", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T00:15:50Z", "item": "S1250", "action": "retire", "from": "open", "to": "retired", "note": "done by S1225 (pretool drops trailing 2>&1)"}
+{"when": "2026-12-12T00:15:50Z", "item": "S1246", "action": "retire", "from": "open", "to": "retired", "note": "done by S1111 (04c82de7a)"}
+{"when": "2026-12-12T00:15:50Z", "item": "S1217", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: missing reference files for a port", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:15:51Z", "item": "S1221", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: missing reference files for a port", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:15:51Z", "item": "S1248", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: check backticked Name( calls again", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:16:18Z", "item": "S1254", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:21:51Z", "item": "S1254", "action": "note", "from": "", "to": "", "note": "The Command reply sequences check now skips any go test or g", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:21:51Z", "item": "S1254", "action": "status", "from": "started", "to": "done", "note": "The Command reply sequences check now skips any go test or go vet span in Implement (with or without -C DIR); go build and other spans still yield commands.", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:33:25Z", "item": "S1215", "action": "retire", "from": "open", "to": "retired", "note": "covered by S1481 (Jon 2026-12-11)"}
+{"when": "2026-12-12T00:33:25Z", "item": "S1220", "action": "retire", "from": "open", "to": "retired", "note": "covered by S1481 (Jon 2026-12-11)"}
+{"when": "2026-12-12T00:33:26Z", "item": "S1229", "action": "retire", "from": "open", "to": "retired", "note": "covered by S1481 (Jon 2026-12-11)"}
+{"when": "2026-12-12T00:33:26Z", "item": "S1265", "action": "retire", "from": "open", "to": "retired", "note": "covered by S1481 (Jon 2026-12-11)"}
+{"when": "2026-12-12T00:33:26Z", "item": "S1780", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11: the daemon counts a running spec-ahead as an", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:33:27Z", "item": "S1786", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11: an explicit slice flag (e.g. tracking-only) ", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:33:27Z", "item": "S1243", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11: yes, add cmp and diff to the reviewer allowl", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:34:01Z", "item": "S1775", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T00:34:29Z", "item": "S1787", "action": "add", "from": "", "to": "open", "note": "The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text"}

@@ -79,13 +79,21 @@ func TestReplySequenceFindings(t *testing.T) {
 
 func TestReplySequenceCommandsSkipsGoldenUpdate(t *testing.T) {
 	raw := sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go test ./internal/cli -update`, then `go -C W test ./internal/cli -run TestX`."})
-	want := []replySequenceCommand{{"go", []string{"test", "./internal/cli", "-run", "TestX"}}}
-	if got := replySequenceCommands(raw); !reflect.DeepEqual(got, want) {
-		t.Fatalf("got %+v\nwant %+v", got, want)
+	if got := replySequenceCommands(raw); got != nil {
+		t.Fatalf("go test spans: got %+v", got)
 	}
 	raw = sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go test ./internal/cli -update=true`."})
 	if got := replySequenceCommands(raw); got != nil {
 		t.Fatalf("-update=true: got %+v", got)
+	}
+	raw = sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go vet ./...` and `go -C W test ./x`."})
+	if got := replySequenceCommands(raw); got != nil {
+		t.Fatalf("go vet and go test: got %+v", got)
+	}
+	raw = sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go build ./cmd/ork`."})
+	want := []replySequenceCommand{{"go", []string{"build", "./cmd/ork"}}}
+	if got := replySequenceCommands(raw); !reflect.DeepEqual(got, want) {
+		t.Fatalf("go build: got %+v\nwant %+v", got, want)
 	}
 }
 
