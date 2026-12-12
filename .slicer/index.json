@@ -59327,7 +59327,7 @@
       "title": "Candidate: a per-project mute setting (ork projects set NAME --mute on|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04",
       "short_title": "Candidate: a per-project mute setting (ork projects set NAME --mute on|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -59361,9 +59361,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon,internal/cli,internal/tui"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -59375,7 +59377,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -64061,7 +64063,9 @@
       "fields": {
         "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/agent/claude"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",

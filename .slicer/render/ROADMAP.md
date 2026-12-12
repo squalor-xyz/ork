@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1831 items · — 370 · done 1008 · retired 453
+1831 items · — 369 · done 1009 · retired 453
 
 ## v1.5
 
@@ -137,7 +137,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 83 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  | done by S1610: ork api outline takes a directory | retired |
 | 84 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  | covered by the spec-check brief's No decision log section | retired |
 | 85 | [S1203](slices/S1203.md) | ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04 | M | - | internal/relayreport |  | done |
-| 86 | S1204 | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 |  | - |  |  | — |
+| 86 | [S1204](slices/S1204.md) | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 | M | 2 | internal/daemon,internal/cli,internal/tui |  | — |
 | 87 | [S1205](slices/S1205.md) | let the implementer sandbox read the reference source a slice names in its Check line |  | - |  |  | — |
 | 88 | [S1206](slices/S1206.md) | run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it |  | - |  |  | — |
 | 89 | [S1214](slices/S1214.md) | when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up |  | - |  | Jon 2026-12-12: brief advisories needing judgment or cross-repo reads are not built | retired |
@@ -215,7 +215,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 161 | [S1320](slices/S1320.md) | name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render |  | - |  | discovered from S1233 | — |
 | 162 | [S1321](slices/S1321.md) | Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files |  | - |  |  | — |
 | 163 | [S1325](slices/S1325.md) | allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test |  | - |  |  | — |
-| 164 | [S1327](slices/S1327.md) | Implementer sandbox denied a read-only grep -rn inside the worktree | S | 1 |  |  | — |
+| 164 | [S1327](slices/S1327.md) | Implementer sandbox denied a read-only grep -rn inside the worktree | S | 1 | internal/agent/claude |  | — |
 | 165 | [S1328](slices/S1328.md) | Let the implementer sandbox read the project's named Python reference checkout read-only, or provide its source through ork api |  | - |  |  | — |
 | 166 | [S1329](slices/S1329.md) | Allow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it |  | - |  |  | — |
 | 167 | [S1330](slices/S1330.md) | skip a "Proposed text cites decided" flag when the cited key appears only inside a quoted anchor of existing doc text, not in the text the slice adds |  | - |  | discovered from S1315 | — |
@@ -508,7 +508,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 454 | [S1778](slices/S1778.md) | compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing |  | - |  | discovered from S1763 | — |
 | 455 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines |  | - |  | discovered from S1763 | — |
 | 456 | [S1780](slices/S1780.md) | ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot) | M | 2 | internal/daemon, internal/cli |  | done |
-| 457 | [S1781](slices/S1781.md) | Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs) | S | 1 | internal/engine |  | — |
+| 457 | [S1781](slices/S1781.md) | Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs) | S | 1 | internal/engine |  | done |
 | 458 | [S1782](slices/S1782.md) | when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does |  | - |  | discovered from S1764 | — |
 | 459 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | discovered from S1764 | — |
 | 460 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches |  | - |  |  | — |
