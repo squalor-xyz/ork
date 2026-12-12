@@ -83653,6 +83653,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "34ebc343-315a-4dbb-b6e0-048e7405f69a",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: dir ROOT/.tools/node; current Node LTS pinned to an exact version in the script; checksums for darwin-arm64 and linux-x64.",
+          "created_at": "2026-12-12T23:59:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -84669,6 +84683,20 @@
           "kind": "",
           "text": "**2026-12-12** — adj 1163 (ui.muted-project-sidebar-cue) decided 'later' during S1204: the muted project's sidebar row reads just '2 slicer' in needs-you-muted-80x24.txt, and the existing m cue already means bell off (adj 702). Options from the ask: none (keep bare, adj 1162), cue (a short glyph such as x in the cue column), decided here.",
           "created_at": "2026-12-12T22:57:30Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "277be6de-616c-44d4-a6ff-a81faee663c8",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: show a short distinct glyph such as x in the cue column, separate from the bell m (adj 702).",
+          "created_at": "2026-12-12T23:59:54Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",

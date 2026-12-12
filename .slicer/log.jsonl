@@ -17277,3 +17277,5 @@
 {"when": "2026-12-12T23:53:43Z", "item": "S1858", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine"}
 {"when": "2026-12-12T23:54:14Z", "item": "S1861", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T23:54:14Z", "item": "S1861", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon"}
+{"when": "2026-12-12T23:59:54Z", "item": "S1829", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: dir ROOT/.tools/node; current Node LTS pinne", "by": "Jon Robbins"}
+{"when": "2026-12-12T23:59:54Z", "item": "S1860", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: show a short distinct glyph such as x in the", "by": "Jon Robbins"}
