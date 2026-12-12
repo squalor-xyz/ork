@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1853,
+  "next_id": 1854,
   "preamble": "",
   "passes": [
     {
@@ -84258,6 +84258,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f0d3c788",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1853",
+      "title": "when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round",
+      "short_title": "when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a8d30bd0",
         "pass": "v1.5",
         "group": "",
         "reason": "",

@@ -17204,3 +17204,7 @@
 {"when": "2026-12-12T19:22:28Z", "item": "S1851", "action": "add", "from": "", "to": "open", "note": "when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips"}
 {"when": "2026-12-12T19:22:29Z", "item": "S1851", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T20:39:30Z", "item": "S1829", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: a slice adds a script the owner runs once (p", "by": "Jon Robbins"}
+{"when": "2026-12-12T20:41:45Z", "item": "S1852", "action": "add", "from": "", "to": "open", "note": "do not treat backticked dotted code names as adj keys in the Cited decisions section"}
+{"when": "2026-12-12T20:41:46Z", "item": "S1852", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T21:13:42Z", "item": "S1853", "action": "add", "from": "", "to": "open", "note": "when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round"}
+{"when": "2026-12-12T21:13:43Z", "item": "S1853", "action": "promote", "from": "", "to": "", "note": ""}
