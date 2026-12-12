@@ -1,0 +1,39 @@
+{
+  "id": "S1848",
+  "title": "when the worktree HEAD is not on the base branch, say in the brief that the diff against the base includes another slice's commits",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261212-174419-a3bc40df, project ork, item S1272:\n\nwhen the worktree HEAD is not on the base branch, say in the brief that the diff against the base includes another slice's commits\n\nEvidence: ork api changed listed S1264 files (reportsuffix.go, speccheck.go) and the Base overlays listed S1264 tests, but the S1272 work is only in the uncommitted diff on top of the S1264 tip"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

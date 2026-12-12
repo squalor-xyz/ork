@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1848,
+  "next_id": 1849,
   "preamble": "",
   "passes": [
     {
@@ -84070,6 +84070,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-94971e23",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1848",
+      "title": "when the worktree HEAD is not on the base branch, say in the brief that the diff against the base includes another slice's commits",
+      "short_title": "when the worktree HEAD is not on the base branch, say in the brief that the diff against the base includes another slice's commits",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1272",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-74ece344",
         "pass": "v1.5",
         "group": "",
         "reason": "",
