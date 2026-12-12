@@ -16790,3 +16790,5 @@
 {"when": "2026-12-12T01:20:28Z", "item": "S1788", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T01:29:02Z", "item": "S1787", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11 (adj 1148): a missing path inside a Go string", "by": "Jon Robbins"}
 {"when": "2026-12-12T01:29:02Z", "item": "S1780", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: when the cap is full, spec-ahead s", "by": "Jon Robbins"}
+{"when": "2026-12-12T02:07:00Z", "item": "S1789", "action": "add", "from": "", "to": "open", "note": "let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1"}
+{"when": "2026-12-12T02:07:00Z", "item": "S1789", "action": "promote", "from": "", "to": "", "note": ""}
