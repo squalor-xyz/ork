@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1786 items · — 365 · done 992 · retired 429
+1786 items · — 361 · done 992 · retired 433
 
 ## v1.5
 
@@ -141,15 +141,15 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 87 | [S1205](slices/S1205.md) | let the implementer sandbox read the reference source a slice names in its Check line |  | - |  |  | — |
 | 88 | [S1206](slices/S1206.md) | run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it |  | - |  |  | — |
 | 89 | [S1214](slices/S1214.md) | when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up |  | - |  |  | — |
-| 90 | [S1215](slices/S1215.md) | flag a Check line `go test -run TestParity/NAME` when there is no `parity/scenarios/NAME.json` and the slice's Files does not create it |  | - |  |  | — |
+| 90 | [S1215](slices/S1215.md) | flag a Check line `go test -run TestParity/NAME` when there is no `parity/scenarios/NAME.json` and the slice's Files does not create it |  | - |  | covered by S1481 (Jon 2026-12-11) | retired |
 | 91 | [S1216](slices/S1216.md) | name the Python reference checkout as an allowed read-only reference in the brief (or say plainly that it is not one), because the session lists it as an extra working directory while the brief's workspace limit forbids reading it |  | - |  |  | — |
 | 92 | [S1217](slices/S1217.md) | When a slice ports code from a sibling reference repo, add that repo to the role's permitted read paths or name it in the brief, and fail the preflight when it is missing |  | - |  |  | — |
-| 93 | [S1220](slices/S1220.md) | flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously |  | - |  |  | — |
+| 93 | [S1220](slices/S1220.md) | flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously |  | - |  | covered by S1481 (Jon 2026-12-11) | retired |
 | 94 | [S1221](slices/S1221.md) | Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief |  | - |  |  | — |
 | 95 | S1224 | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) |  | - |  |  | — |
 | 96 | [S1227](slices/S1227.md) | in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes |  | - |  | discovered from S1208 | — |
 | 97 | [S1228](slices/S1228.md) | add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec |  | - |  | discovered from S1208 | — |
-| 98 | [S1229](slices/S1229.md) | flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case |  | - |  |  | — |
+| 98 | [S1229](slices/S1229.md) | flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case |  | - |  | covered by S1481 (Jon 2026-12-11) | retired |
 | 99 | [S1230](slices/S1230.md) | allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content |  | - |  |  | — |
 | 100 | [S1231](slices/S1231.md) | flag a Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json |  | - |  | duplicate of S1220 | retired |
 | 101 | [S1232](slices/S1232.md) | warn in the implementer prompt that the Edit tool turns a backslash-u escape in new_string into the literal character, so mutations or code that need a literal backslash-u text must build it by concatenation | S | - | internal/roles | discovered from S1208 | done |
@@ -173,7 +173,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 119 | [S1262](slices/S1262.md) | allow listing the staged python-ref directory with ls or Glob |  | - |  |  | — |
 | 120 | [S1263](slices/S1263.md) | allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree |  | - |  |  | — |
 | 121 | [S1264](slices/S1264.md) | Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass |  | - |  | discovered from S1218 | — |
-| 122 | [S1265](slices/S1265.md) | flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read |  | - |  |  | — |
+| 122 | [S1265](slices/S1265.md) | flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read |  | - |  | covered by S1481 (Jon 2026-12-11) | retired |
 | 123 | [S1266](slices/S1266.md) | Print tokens the same way in the Usage table and the Roles and models table | S | 1 | internal/relayreport | discovered from S1209 | — |
 | 124 | [S1267](slices/S1267.md) | Hide the empty Roles and models table header when no row matches the filters | S | 1 | internal/relayreport | discovered from S1209 | — |
 | 125 | [S1269](slices/S1269.md) | in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check |  | - |  |  | — |
