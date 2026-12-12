@@ -16950,3 +16950,5 @@
 {"when": "2026-12-12T15:12:12Z", "item": "S1133", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon; depends_on -→S1781; effort -→1"}
 {"when": "2026-12-12T15:12:30Z", "item": "S1251", "action": "retire", "from": "open", "to": "retired", "note": "duplicate: landed as S1226 (a097eb7f5, adj 1085)"}
 {"when": "2026-12-12T15:13:56Z", "item": "S1781", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-12T15:16:18Z", "item": "S1204", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: ork status shows 'NAME (muted)' with its ask", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:16:18Z", "item": "S1327", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: keep the read cap; only change the deny text", "by": "Jon Robbins"}
