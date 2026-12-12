@@ -17229,3 +17229,25 @@
 {"when": "2026-12-12T22:44:13Z", "item": "S1855", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T22:49:12Z", "item": "S1856", "action": "add", "from": "", "to": "open", "note": "keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared"}
 {"when": "2026-12-12T22:49:13Z", "item": "S1856", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T22:57:27Z", "item": "S1857", "action": "add", "from": "", "to": "open", "note": "add CLI render fixtures for the run.dismiss reply (unmerged commits, deleted branch) and the retry local-chain warning, so the UI pass can see them"}
+{"when": "2026-12-12T22:57:27Z", "item": "S1858", "action": "add", "from": "", "to": "open", "note": "when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline"}
+{"when": "2026-12-12T22:57:28Z", "item": "S1859", "action": "add", "from": "", "to": "open", "note": "add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output"}
+{"when": "2026-12-12T22:57:28Z", "item": "S1860", "action": "add", "from": "", "to": "open", "note": "decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up)"}
+{"when": "2026-12-12T22:57:29Z", "item": "S1861", "action": "add", "from": "", "to": "open", "note": "ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet"}
+{"when": "2026-12-12T22:57:29Z", "item": "S1857", "action": "note", "from": "", "to": "", "note": "from adj #1136 (run ork-20261211-003711-a7a377d3, item S1744", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:57:29Z", "item": "S1858", "action": "note", "from": "", "to": "", "note": "from adj #1155 (run ork-20261210-172833-b040635c, project pr", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:57:30Z", "item": "S1859", "action": "note", "from": "", "to": "", "note": "from adj #1160 (run ork-20261212-213956-1a8fe0dc, item S1228", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:57:30Z", "item": "S1860", "action": "note", "from": "", "to": "", "note": "adj 1163 (ui.muted-project-sidebar-cue) decided 'later' duri", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:57:30Z", "item": "S1861", "action": "note", "from": "", "to": "", "note": "Orchestrator 2026-12-12: ork status showed run ork-20261212-", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:57:31Z", "item": "S1814", "action": "note", "from": "", "to": "", "note": "Duplicate tool feedback adj #1153 (run ork-20261209-124318-4", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:57:31Z", "item": "S1819", "action": "note", "from": "", "to": "", "note": "Duplicate tool feedback adj #1154 (run ork-20261209-165527-3", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:57:32Z", "item": "S1808", "action": "note", "from": "", "to": "", "note": "Duplicate tool feedback adj #1156 (run ork-20261210-174718-d", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:57:32Z", "item": "S1798", "action": "note", "from": "", "to": "", "note": "Duplicate tool feedback adj #1157 (run ork-20261211-150635-2", "by": "Jon Robbins"}
+{"when": "2026-12-12T22:59:50Z", "item": "S1857", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T22:59:50Z", "item": "S1859", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T22:59:52Z", "item": "S1857", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli; effort -→1"}
+{"when": "2026-12-12T22:59:53Z", "item": "S1859", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli; effort -→1"}
+{"when": "2026-12-12T23:00:14Z", "item": "S1831", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:00:15Z", "item": "S1831", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/engine,internal/tui; effort -→2"}
+{"when": "2026-12-12T23:00:25Z", "item": "S1857", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:00:26Z", "item": "S1859", "action": "promote", "from": "", "to": "", "note": ""}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1857,
+  "next_id": 1862,
   "preamble": "",
   "passes": [
     {
@@ -82091,6 +82091,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "9bd150b5-d476-4d0d-96a2-c557788736f2",
+          "kind": "",
+          "text": "**2026-12-12** — Duplicate tool feedback adj #1157 (run ork-20261211-150635-211a4ff4, prism S97, architect): ork api outline refused ColumnMapRule.cs and ork api sym DiffractResult found nothing in a C# project. Noted here 2026-12-12 with Jon's approval.",
+          "created_at": "2026-12-12T22:57:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -82563,6 +82577,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "4e46530b-69ff-4821-a4db-07ec8e10638b",
+          "kind": "",
+          "text": "**2026-12-12** — Duplicate tool feedback adj #1156 (run ork-20261210-174718-d03dbc6a, prism S88, reviewer): let a measurement-only spike run a named LongRunning probe through ork's out-of-sandbox check runner; implementers hit SocketException (13) every round while ork's round check passed 1574 tests. Noted here 2026-12-12 with Jon's approval.",
+          "created_at": "2026-12-12T22:57:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -82835,6 +82863,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0d64bb18-888a-4ed9-a45a-4d6338b8309d",
+          "kind": "",
+          "text": "**2026-12-12** — Duplicate tool feedback adj #1153 (run ork-20261209-124318-43ead430, prism S66, reviewer): name a shared venv python for verify.py in the brief or the allowlist; round 2 blocked on ModuleNotFoundError pyarrow until the owner's venv path was named. Noted here 2026-12-12 with Jon's approval.",
+          "created_at": "2026-12-12T22:57:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83070,6 +83112,20 @@
           "kind": "",
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1696 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:30Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "33bf1db2-fe63-4f0c-abb4-0b6b39496ed7",
+          "kind": "",
+          "text": "**2026-12-12** — Duplicate tool feedback adj #1154 (run ork-20261209-165527-3302605c, prism-ui U49, gate): Base overlays listed only git show commands for five .cs test files and said they cover non-test Go files only, so the gate had no revert check. Noted here 2026-12-12 with Jon's approval.",
+          "created_at": "2026-12-12T22:57:31Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -83655,7 +83711,7 @@
       "title": "when a diff adds an output string that no CLI render fixture prints, show a missing-fixture warning in the UI brief and on the approval card",
       "short_title": "when a diff adds an output string that no CLI render fixture prints, show a missing-fixture warning in the UI brief and on the approval card",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -83703,9 +83759,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine,internal/tui"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -83717,7 +83775,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -84412,6 +84470,225 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f9c0cd03",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1857",
+      "title": "add CLI render fixtures for the run.dismiss reply (unmerged commits, deleted branch) and the retry local-chain warning, so the UI pass can see them",
+      "short_title": "add CLI render fixtures for the run.dismiss reply (unmerged commits, deleted branch) and the retry local-chain warning, so the UI pass can see them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "544e5caf-fac8-43e1-94d9-f509e5c74116",
+          "kind": "",
+          "text": "**2026-12-12** — from adj #1136 (run ork-20261211-003711-a7a377d3, item S1744, role ui): no fixture in the brief prints \"has unmerged commits\", \"deleted branch\" or \"implementer chain has only local rows\". Filed 2026-12-12 with Jon's approval.",
+          "created_at": "2026-12-12T22:57:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "internal/cli"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1744",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1858",
+      "title": "when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline",
+      "short_title": "when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "acd5015c-8e39-4b78-8ad3-62e8262d1c93",
+          "kind": "",
+          "text": "**2026-12-12** — from adj #1155 (run ork-20261210-172833-b040635c, project prism, item S90, role reviewer): the baseline is needed for step 10, and the implementer's sandbox blocked VSTest in round 1. Filed 2026-12-12 with Jon's approval.",
+          "created_at": "2026-12-12T22:57:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1859",
+      "title": "add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output",
+      "short_title": "add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "04b1e542-083b-41ef-bb3d-c2a5eb6bb05a",
+          "kind": "",
+          "text": "**2026-12-12** — from adj #1160 (run ork-20261212-213956-1a8fe0dc, item S1228, role ui): the brief lists no fixture for apicolor.go and Grep of the 4 renders finds no \":1 against\" or \"bad HEX\" line. Filed 2026-12-12 with Jon's approval.",
+          "created_at": "2026-12-12T22:57:30Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "internal/cli"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1228",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1860",
+      "title": "decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up)",
+      "short_title": "decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "e8a026cc-8bcc-4d3f-ad01-98163b51acad",
+          "kind": "",
+          "text": "**2026-12-12** — adj 1163 (ui.muted-project-sidebar-cue) decided 'later' during S1204: the muted project's sidebar row reads just '2 slicer' in needs-you-muted-80x24.txt, and the existing m cue already means bell off (adj 702). Options from the ask: none (keep bare, adj 1162), cue (a short glyph such as x in the cue column), decided here.",
+          "created_at": "2026-12-12T22:57:30Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1204",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1861",
+      "title": "ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet",
+      "short_title": "ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "06f78b68-ff42-4063-8b76-67808b2412a1",
+          "kind": "",
+          "text": "**2026-12-12** — Orchestrator 2026-12-12: ork status showed run ork-20261212-222524-c2eb1040 as paused with a question, but ork answer refused it with \"busy: its role runs\" and then \"waits for an answer to ui round 1, but reviewer still runs\"; the orchestrator retried in a loop for several minutes. S1739 added the refusal text but the status/answer mismatch remains. Proposed: queue the answer and apply it when the role ends, or have status say the answer is not accepted yet.",
+          "created_at": "2026-12-12T22:57:30Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1739",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",

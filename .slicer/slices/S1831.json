@@ -1,0 +1,39 @@
+{
+  "id": "S1831",
+  "title": "when a diff adds an output string that no CLI render fixture prints, show a missing-fixture warning in the UI brief and on the approval card",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "internal/engine,internal/tui",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** no new render fixtures; no change to the UI round's \"CLI render fixtures for the changed output\" section (`cliFixturesSection`) or to how `addedOutputFragments` picks strings; no pause or gate FAIL from the warning (it is advisory); no change to the dashboard or `ork show`.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Three UI passes (adj 1151, 1109, 1144) found output strings a diff adds that no render printed (\"spec-ahead: global cap is full; skipped this tick\", the S1629 api line, \"cut: N more lines\"), and said so only in their own reports. The owner chose (2026-12-12 notes) that ork search the UI pass's renders for those strings and warn on the approval card and in the gate brief, since the renders exist by the gate."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/clifixtures.go` (`cliChangeFor`, `addedOutputFragments`, new `unrenderedFragments`)\n- `internal/engine/approval.go` (`buildCard`, `uiRenders`, `rendersPath`, `listRenders`, `readRender`)\n- `internal/engine/states.go` (the gate round's sections, beside \"UI pass report\")\n- `internal/runrec/record.go` (`ApprovalCard`, new field `Unrendered`)\n- `internal/tui/card.go` (`rendersLine`)\n- `internal/tui/render_views_test.go` (a fixture for the card with the warning)\n- `internal/engine/clifixtures_test.go`\n- `internal/tui/card_test.go`\n- `docs/design.md`\n- `docs/tui.md` (the `Renders:` card line)\n- `landed-changed/S1831.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestUnrenderedFragmentsNamesStringsNoRenderShows` in `internal/engine/clifixtures_test.go`: given an Added map of two paths with three fragments and renders whose text holds one of them, `unrenderedFragments` returns the other two, in Added path order then fragment order, each once; with no renders it returns nil (no UI pass ran, nothing to search).\n- A gate-brief test beside the existing gate section tests in `internal/engine`: a run whose UI pass wrote a render that lacks a fragment the diff adds gets a gate section titled \"CLI output no render shows\" that quotes that fragment; a run whose renders show every fragment gets no such section.\n- `TestCardRendersLineNamesUnrendered` in `internal/tui/card_test.go`: a card with `Unrendered` set shows a line \"No render shows: ...\" quoting the strings; a card without it shows no such line."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/runrec/record.go`: add `Unrendered []string `json:\"unrendered,omitempty\"`` to `ApprovalCard`, with a comment: the output strings the diff adds to `internal/cli` source that no UI-pass render shows (S1831, *proposed*).\n2. `internal/engine/clifixtures.go`: new `unrenderedFragments(added map[string][]string, renders []string) []string` that returns each fragment of `added` (paths sorted, fragments in order, no duplicates) that is not a substring of any render text. It returns nil when `renders` is empty.\n3. `internal/engine/approval.go`: new `(e *Engine) uiRenderTexts(rec runrec.Record) []string` that reads the text of each render the card keeps, from `rendersPath` of the UI round `uiRenders` finds, with `listRenders` and `readRender` (a file that cannot be read is skipped, as `uiRenders` counts it). Then new `(e *Engine) unrenderedFor(ctx, rec) []string`: when no UI round ran, nil; else the `internal/cli` source paths of the diff the same way the UI round picks `cliPaths` (`touchesUI`), `cliChangeFor` for their Added fragments, and `unrenderedFragments` over the render texts. A diff that cannot be read gives nil.\n4. `internal/engine/approval.go`, `buildCard`: set `card.Unrendered = e.unrenderedFor(ctx, rec)` after the renders.\n5. `internal/engine/states.go`, the gate round: after the \"UI pass report\" section, when `e.unrenderedFor(ctx, rec)` is not empty, add `BriefSection{Title: \"CLI output no render shows\", Body: ...}` that lists each quoted string and says: the diff adds these output strings to `internal/cli` source, and no render of the UI pass shows them; check them through the tests, and name any that is not verified in the report. It is advisory: the gate's criteria do not change.\n6. `internal/tui/card.go`, `rendersLine`: when `card.Unrendered` is not empty, append a line \"No render shows: \" followed by the quoted strings joined by \", \", wrapped with `wrapText` and in the theme's warning style if one exists, else `Dim`. Add a render fixture `approval-card-unrendered` (not general) to `internal/tui/render_views_test.go` with a card that has renders and two `Unrendered` strings.\n7. Docs: `docs/tui.md`, extend the `Renders:` card line bullet with the \"No render shows:\" line, marked *Proposed (S1831):*. `docs/design.md`, extend the line of the paragraph on \"CLI render fixtures for the changed output\" with: *Proposed (S1831):* at the gate, ork searches the UI pass's renders for each output string the diff adds and lists the ones no render shows in the gate brief and on the approval card (`unrenderedFragments`, `ApprovalCard.Unrendered`); the warning is advisory. Change lines; do not insert a bare line.\n8. Changelog: `slicer changelog add S1831 --text 'The gate brief and the approval card now name output strings a diff adds to internal/cli that no UI-pass render shows.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A diff that adds an output string no UI-pass render contains gets a \"CLI output no render shows\" gate section and a \"No render shows:\" line on the approval card naming that string.\n- A diff whose strings all appear in a render, or a run with no UI pass, gets neither.\n- The warning never pauses the run or fails the gate.\n- The `approval-card-unrendered` TUI fixture renders the new line at 80x24, 120x40 and ascii.\n\nCommands:\n- `go test -count=1 -run \"TestUnrenderedFragmentsNamesStringsNoRenderShows\" ./internal/engine` exits 0.\n- `go test -count=1 -run \"TestCardRendersLineNamesUnrendered\" ./internal/tui` exits 0.\n- `go test ./internal/tui -run TestRenderTUIViews -renders ROOT/.scratch/renders -render-fixture approval-card-unrendered` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
