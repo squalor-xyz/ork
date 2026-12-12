@@ -1,0 +1,39 @@
+{
+  "id": "S1813",
+  "title": "Resolve a renamed file to its new path before reporting that decision keys could not be read",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261211-140516-a9cca79a, project prism, item S96:\n\nResolve a renamed file to its new path before reporting that decision keys could not be read\n\nEvidence: The brief's \"Decision keys not found\" section listed every `git mv`'d `Split/*.cs` file as \"could not be read\", although each was renamed to `Diffract/*.cs`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

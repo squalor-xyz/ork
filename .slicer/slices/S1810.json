@@ -1,0 +1,39 @@
+{
+  "id": "S1810",
+  "title": "after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261210-194950-ab6a8159, project prism, item S74:\n\nafter an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract\n\nEvidence: brief Owner decisions and adj 197 still say runsettings, while the owner answer says documented-command"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

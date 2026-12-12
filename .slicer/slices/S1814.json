@@ -1,0 +1,39 @@
+{
+  "id": "S1814",
+  "title": "name in the brief where a pyarrow venv for scripts/verify already exists, or mark verify.py as needing a network install so roles know the acceptance check is blocked",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The architect reported this as tool feedback (friction) on ork in ork run ork-20261211-140516-a9cca79a, project prism, item S96:\n\nname in the brief where a pyarrow venv for scripts/verify already exists, or mark verify.py as needing a network install so roles know the acceptance check is blocked\n\nEvidence: python3 -I scripts/verify/verify.py --help -> ModuleNotFoundError: No module named 'pyarrow'; the README setup needs pip install"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

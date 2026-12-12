@@ -16952,3 +16952,114 @@
 {"when": "2026-12-12T15:13:56Z", "item": "S1781", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-12T15:16:18Z", "item": "S1204", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: ork status shows 'NAME (muted)' with its ask", "by": "Jon Robbins"}
 {"when": "2026-12-12T15:16:18Z", "item": "S1327", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: keep the read cap; only change the deny text", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:12Z", "item": "S1798", "action": "add", "from": "", "to": "open", "note": "give ork api outline and sym C# support, or leave them out of the brief for .NET projects"}
+{"when": "2026-12-12T15:18:12Z", "item": "S1798", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:12Z", "item": "S1798", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:12Z", "item": "S1798", "action": "note", "from": "", "to": "", "note": "**2026-12-11** — Consolidated duplicates into this slice: S1", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:12Z", "item": "S1798", "action": "note", "from": "", "to": "", "note": "**2026-12-11** — Scope includes ork api changed for C#/XAML ", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:13Z", "item": "S1798", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1651 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:13Z", "item": "S1799", "action": "add", "from": "", "to": "open", "note": "for doc-only slices that remove a concept, grep the guidance files for the removed concept's phrases (e.g. \"open question\") and list the hits in the brief"}
+{"when": "2026-12-12T15:18:13Z", "item": "S1799", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:13Z", "item": "S1799", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:13Z", "item": "S1799", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1652 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:14Z", "item": "S1800", "action": "add", "from": "", "to": "open", "note": "Run the slice Check commands from the project root (the directory holding .slicer/), not the repo root, so project-relative paths resolve"}
+{"when": "2026-12-12T15:18:14Z", "item": "S1800", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:14Z", "item": "S1800", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:14Z", "item": "S1800", "action": "note", "from": "", "to": "", "note": "**2026-12-11** — Consolidated duplicates into this slice: S1", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:15Z", "item": "S1800", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1653 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:15Z", "item": "S1801", "action": "add", "from": "", "to": "open", "note": "make `ork api sym` find C# record positional parameters such as `BatchItem.RelativePath`"}
+{"when": "2026-12-12T15:18:15Z", "item": "S1801", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:15Z", "item": "S1801", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:15Z", "item": "S1801", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1658 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:16Z", "item": "S1802", "action": "add", "from": "", "to": "open", "note": "resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root"}
+{"when": "2026-12-12T15:18:16Z", "item": "S1802", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:16Z", "item": "S1802", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:16Z", "item": "S1802", "action": "note", "from": "", "to": "", "note": "**2026-12-11** — Consolidated duplicates into this slice: S1", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:16Z", "item": "S1802", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1659 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:17Z", "item": "S1803", "action": "add", "from": "", "to": "open", "note": "add a built-in move-only checker that compares base and new line multisets and order for refactor slices"}
+{"when": "2026-12-12T15:18:17Z", "item": "S1803", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:17Z", "item": "S1803", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:17Z", "item": "S1803", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1661 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:17Z", "item": "S1804", "action": "add", "from": "", "to": "open", "note": "Make the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root"}
+{"when": "2026-12-12T15:18:17Z", "item": "S1804", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:17Z", "item": "S1804", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:18Z", "item": "S1804", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1663 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:18Z", "item": "S1805", "action": "add", "from": "", "to": "open", "note": "Validate execution tool availability before scheduling another fix round"}
+{"when": "2026-12-12T15:18:18Z", "item": "S1805", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:18Z", "item": "S1805", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:18Z", "item": "S1805", "action": "note", "from": "", "to": "", "note": "**2026-12-11** — Consolidated duplicates into this slice: S1", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:19Z", "item": "S1805", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1665 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:19Z", "item": "S1806", "action": "add", "from": "", "to": "open", "note": "flag non-ASCII bidi or format control characters (Unicode Cf category) added in source lines of a diff"}
+{"when": "2026-12-12T15:18:19Z", "item": "S1806", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:19Z", "item": "S1806", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:19Z", "item": "S1806", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1666 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:20Z", "item": "S1807", "action": "add", "from": "", "to": "open", "note": "give the reviewer one supported way to run a single dotnet test by name, so a revert probe works on .NET slices"}
+{"when": "2026-12-12T15:18:20Z", "item": "S1807", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:20Z", "item": "S1807", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:20Z", "item": "S1807", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1669 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:21Z", "item": "S1808", "action": "add", "from": "", "to": "open", "note": "give the implementer the same test-capable environment that ork's round check uses, or let it ask ork to run filtered tests"}
+{"when": "2026-12-12T15:18:21Z", "item": "S1808", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:21Z", "item": "S1808", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:21Z", "item": "S1808", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1672 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:21Z", "item": "S1809", "action": "add", "from": "", "to": "open", "note": "for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect"}
+{"when": "2026-12-12T15:18:21Z", "item": "S1809", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:21Z", "item": "S1809", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:22Z", "item": "S1809", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1673 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:22Z", "item": "S1810", "action": "add", "from": "", "to": "open", "note": "after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract"}
+{"when": "2026-12-12T15:18:22Z", "item": "S1810", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:22Z", "item": "S1810", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:22Z", "item": "S1810", "action": "note", "from": "", "to": "", "note": "**2026-12-11** — Consolidated duplicates into this slice: S1", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:23Z", "item": "S1810", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1675 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:23Z", "item": "S1811", "action": "add", "from": "", "to": "open", "note": "name untracked new files in the diff command ork suggests, or suggest git diff with intent-to-add, so a reviewer does not miss them"}
+{"when": "2026-12-12T15:18:23Z", "item": "S1811", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:23Z", "item": "S1811", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:23Z", "item": "S1811", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1679 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:24Z", "item": "S1812", "action": "add", "from": "", "to": "open", "note": "Refresh shared slicer renders outside the implementer sandbox before retrying a round whose only failure is stale renders"}
+{"when": "2026-12-12T15:18:24Z", "item": "S1812", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:24Z", "item": "S1812", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:24Z", "item": "S1812", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1683 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:24Z", "item": "S1813", "action": "add", "from": "", "to": "open", "note": "Resolve a renamed file to its new path before reporting that decision keys could not be read"}
+{"when": "2026-12-12T15:18:24Z", "item": "S1813", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:24Z", "item": "S1813", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:25Z", "item": "S1813", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1685 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:25Z", "item": "S1814", "action": "add", "from": "", "to": "open", "note": "name in the brief where a pyarrow venv for scripts/verify already exists, or mark verify.py as needing a network install so roles know the acceptance check is blocked"}
+{"when": "2026-12-12T15:18:25Z", "item": "S1814", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:25Z", "item": "S1814", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:25Z", "item": "S1814", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1686 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:26Z", "item": "S1815", "action": "add", "from": "", "to": "open", "note": "say in the prompt that the Owner needed heading must be exactly \"## Owner needed\" with no number, since the numbered parts list invites \"## 7. Owner needed\""}
+{"when": "2026-12-12T15:18:26Z", "item": "S1815", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:26Z", "item": "S1815", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:26Z", "item": "S1815", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1688 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:27Z", "item": "S1816", "action": "add", "from": "", "to": "open", "note": "When the slice says the decision answers replace parts of its Files list, print the slice's current Files section in the brief, not the original one"}
+{"when": "2026-12-12T15:18:27Z", "item": "S1816", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:27Z", "item": "S1816", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:27Z", "item": "S1816", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1690 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:27Z", "item": "S1817", "action": "add", "from": "", "to": "open", "note": "flag changed lines where whitespace changes beyond the intended word swap (for example `, ` becoming `,` inside an interpolated string)"}
+{"when": "2026-12-12T15:18:27Z", "item": "S1817", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:27Z", "item": "S1817", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:28Z", "item": "S1817", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1692 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:28Z", "item": "S1818", "action": "add", "from": "", "to": "open", "note": "have the round check run every Check row, including dotnet test on PrismUi.slnx and adj lint"}
+{"when": "2026-12-12T15:18:28Z", "item": "S1818", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:28Z", "item": "S1818", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:28Z", "item": "S1818", "action": "note", "from": "", "to": "", "note": "**2026-12-11** — Consolidated duplicates into this slice: S1", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:29Z", "item": "S1818", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1695 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:29Z", "item": "S1819", "action": "add", "from": "", "to": "open", "note": "For a .NET slice, leave out or adapt the Go-only probe and overlay recipe and the \"Base overlays\" note"}
+{"when": "2026-12-12T15:18:29Z", "item": "S1819", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:29Z", "item": "S1819", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:29Z", "item": "S1819", "action": "note", "from": "", "to": "", "note": "**2026-12-11** — Consolidated duplicates into this slice: S1", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:30Z", "item": "S1819", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1696 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:30Z", "item": "S1820", "action": "add", "from": "", "to": "open", "note": "Match the slice Files list, which is relative to the project, against diff paths relative to the repository before warning about out-of-scope files"}
+{"when": "2026-12-12T15:18:30Z", "item": "S1820", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:30Z", "item": "S1820", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:30Z", "item": "S1820", "action": "note", "from": "", "to": "", "note": "**2026-12-11** — Consolidated duplicates into this slice: S1", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:31Z", "item": "S1820", "action": "note", "from": "", "to": "", "note": "Refiled 2026-12-12 from local S1697 after an ID clash with o", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:31Z", "item": "S1798", "action": "note", "from": "", "to": "", "note": "S1649 (done on origin) covers ork api outline for .cs; what ", "by": "Jon Robbins"}
+{"when": "2026-12-12T15:18:32Z", "item": "S1821", "action": "add", "from": "", "to": "open", "note": "ork refile: re-file local-only slices and adj asks under fresh IDs after an ID clash with origin"}
+{"when": "2026-12-12T15:18:32Z", "item": "S1821", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:32Z", "item": "S1821", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:32Z", "item": "S1822", "action": "add", "from": "", "to": "open", "note": "Tool feedback: before filing, match the proposal against open tool-feedback slices for the same tool and add a note to the match instead of filing"}
+{"when": "2026-12-12T15:18:32Z", "item": "S1822", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:32Z", "item": "S1822", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-12T15:18:32Z", "item": "S1823", "action": "add", "from": "", "to": "open", "note": "Tool feedback: a consolidate command that groups likely duplicate open tool-feedback slices and proposes one keeper per group for the owner to confirm"}
+{"when": "2026-12-12T15:18:32Z", "item": "S1823", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T15:18:32Z", "item": "S1823", "action": "edit", "from": "", "to": "", "note": "Why"}

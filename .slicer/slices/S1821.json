@@ -1,0 +1,39 @@
+{
+  "id": "S1821",
+  "title": "ork refile: re-file local-only slices and adj asks under fresh IDs after an ID clash with origin",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner decision adj 1158 (filing.id-clash-recovery), 2026-12-12. S1644 pulls before filing but files anyway on a diverged main (adj 1110), and nothing renumbers. On 2026-12-11 and 12-12 the owner's tool-feedback filings clashed with origin twice and were refiled by hand: back up the local commit to a branch, reset main to origin, re-add each local-only slice with its sections and notes under a new ID, re-ask each open adj record, add a note naming the old ID, commit. Build that as an ork command and a daemon step. Open for the spec: how local-only items are detected, what links must be rewritten (depends-on, adj --ref), and how decided local adj records are carried over."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

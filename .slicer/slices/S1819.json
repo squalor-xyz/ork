@@ -1,0 +1,39 @@
+{
+  "id": "S1819",
+  "title": "For a .NET slice, leave out or adapt the Go-only probe and overlay recipe and the \"Base overlays\" note",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261211-164902-a9c4b26d, project prism-ui, item U56:\n\nFor a .NET slice, leave out or adapt the Go-only probe and overlay recipe and the \"Base overlays\" note\n\nEvidence: Base overlays says \"The overlays cover non-test Go files only\" for a C# slice, so no revert probe recipe applied"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

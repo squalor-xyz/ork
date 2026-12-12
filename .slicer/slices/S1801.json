@@ -1,0 +1,39 @@
+{
+  "id": "S1801",
+  "title": "make `ork api sym` find C# record positional parameters such as `BatchItem.RelativePath`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-211233-de490a2d, project prism, item S72:\n\nmake `ork api sym` find C# record positional parameters such as `BatchItem.RelativePath`\n\nEvidence: `ork api sym RelativePath` printed \"no definition of RelativePath\"; the definition is in `BatchPlan.cs:61`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

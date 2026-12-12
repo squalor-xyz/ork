@@ -1,0 +1,39 @@
+{
+  "id": "S1804",
+  "title": "Make the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-215506-36cc6ebb, project prism, item S79:\n\nMake the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root\n\nEvidence: the glob !{.slicer,decisions,docs/reviews}/** with path libraries/data/prism still matched libraries/data/prism/prism/.slicer/render/slices/S79.md"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

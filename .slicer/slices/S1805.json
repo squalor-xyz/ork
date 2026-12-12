@@ -1,0 +1,39 @@
+{
+  "id": "S1805",
+  "title": "Validate execution tool availability before scheduling another fix round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-123154-8fe9f7ae, project prism, item S80:\n\nValidate execution tool availability before scheduling another fix round\n\nEvidence: This round again failed before command execution because /home/jon/.local/bin/codex-code-mode-host could not be spawned: No such file or directory (os error 2)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

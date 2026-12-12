@@ -1,0 +1,39 @@
+{
+  "id": "S1802",
+  "title": "resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-212857-b2c1affa, project prism, item S73:\n\nresolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root\n\nEvidence: brief said README.md:636 is past the end of a 9-line file; the real file at libraries/data/prism/prism/README.md has its Column map heading at line 636"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

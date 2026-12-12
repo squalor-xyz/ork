@@ -1,0 +1,39 @@
+{
+  "id": "S1809",
+  "title": "for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261210-194950-ab6a8159, project prism, item S74:\n\nfor a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect\n\nEvidence: the round-2 log still shows \"Skipped ...\" lines that a quiet console logger would suppress"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

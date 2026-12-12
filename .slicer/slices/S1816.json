@@ -1,0 +1,39 @@
+{
+  "id": "S1816",
+  "title": "When the slice says the decision answers replace parts of its Files list, print the slice's current Files section in the brief, not the original one",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The architect reported this as tool feedback (friction) on ork in ork run ork-20261211-143053-0810657b, project prism, item S98:\n\nWhen the slice says the decision answers replace parts of its Files list, print the slice's current Files section in the brief, not the original one\n\nEvidence: The brief's Answered line (adj 227) and the implementer's deviation note both had to explain why the internals moved, even though the slice Files section had already been edited to src/Prism/Converge/."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

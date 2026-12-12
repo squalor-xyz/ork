@@ -1,0 +1,39 @@
+{
+  "id": "S1798",
+  "title": "give ork api outline and sym C# support, or leave them out of the brief for .NET projects",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261209-152011-2a811b96, project prism, item S67:\n\ngive ork api outline and sym C# support, or leave them out of the brief for .NET projects\n\nEvidence: in the review round, ork api outline on a .cs file printed \"outline reads a .go, .js, .py or .md file\" and ork api sym Target found no C# method"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

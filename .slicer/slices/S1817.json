@@ -1,0 +1,39 @@
+{
+  "id": "S1817",
+  "title": "flag changed lines where whitespace changes beyond the intended word swap (for example `, ` becoming `,` inside an interpolated string)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-151241-af274cb7, project prism-ui, item U57:\n\nflag changed lines where whitespace changes beyond the intended word swap (for example `, ` becoming `,` inside an interpolated string)\n\nEvidence: CombineViewModel.cs:477 lost a space, and the build, tests and format check all passed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

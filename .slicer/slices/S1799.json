@@ -1,0 +1,39 @@
+{
+  "id": "S1799",
+  "title": "for doc-only slices that remove a concept, grep the guidance files for the removed concept's phrases (e.g. \"open question\") and list the hits in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-154235-020ecd1e, project prism, item S78:\n\nfor doc-only slices that remove a concept, grep the guidance files for the removed concept's phrases (e.g. \"open question\") and list the hits in the brief\n\nEvidence: AGENTS.md:103 still told agents to record open questions in design.md, but the Check only grepped for 'section 1[01]'"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

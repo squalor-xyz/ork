@@ -1,0 +1,39 @@
+{
+  "id": "S1806",
+  "title": "flag non-ASCII bidi or format control characters (Unicode Cf category) added in source lines of a diff",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261210-123154-8fe9f7ae, project prism, item S80:\n\nflag non-ASCII bidi or format control characters (Unicode Cf category) added in source lines of a diff\n\nEvidence: Zip/EntryPlanner.cs:95 gained raw U+202A, U+202E, U+2066 and U+2069 in a move-only slice, and the build, tests and format check all passed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

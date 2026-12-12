@@ -1,0 +1,39 @@
+{
+  "id": "S1815",
+  "title": "say in the prompt that the Owner needed heading must be exactly \"## Owner needed\" with no number, since the numbered parts list invites \"## 7. Owner needed\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261211-143342-25b231b1, project prism-ui, item U55:\n\nsay in the prompt that the Owner needed heading must be exactly \"## Owner needed\" with no number, since the numbered parts list invites \"## 7. Owner needed\"\n\nEvidence: my first report used \"## 7. Owner needed\" and was refused with \"no ## Owner needed section\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
