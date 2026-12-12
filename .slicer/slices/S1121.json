@@ -6,7 +6,7 @@
   "findings_note": "",
   "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/daemon",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/runner.go` (`claudeRunner.Run`, the spec-check allowlist)\n- `internal/daemon/helpcommand_test.go` (new `TestClaudeRunnerGivesTheSpecCheckSlicerRefs`)\n- `internal/engine/speccheck.go` (the \"Spec check\" brief section)\n- `landed-changed/S1121.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestClaudeRunnerGivesTheSpecCheckSlicerRefs` fails before the change: the spec-check allowlist has no `slicer refs` entry."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Jon 2026-12-11: no `slicer refs*` glob; exact-argument entries (S1781) instead, which match the full argv, flags included (Jon 2026-12-12). `slicer refs ID` is read-only without `--fix`.\n\n1. `internal/daemon/runner.go`, `claudeRunner.Run`: where a read-only `RoleSpecCheck` gets `SpecCheckHelpAllowlist`, also append, for each id in `req.SpecItems`, `engine.ExactBash(\"slicer\", \"refs\", id)` and, when `req.ProjectRoot` is not empty, `engine.ExactBash(\"slicer\", \"refs\", id, \"--root\", req.ProjectRoot)`, skipping any entry whose ok is false. The same list goes to the claude-local approval hook, as the help entries do. Add one comment sentence: \"A spec check may run slicer refs on each slice it checks, in exactly these forms; --fix writes and is not covered (S1121, S1781).\"\n2. `internal/engine/speccheck.go`: in the \"Spec check\" section body, after \"you may not change it.\", add: \" To find drifted anchors, run `slicer refs ID --root ROOT` for a slice you check, in exactly that form, with ROOT the project checkout; no other flag is allowed.\" Build it as a plain sentence; ROOT and ID stay as written.\n3. `internal/daemon/helpcommand_test.go`, new `TestClaudeRunnerGivesTheSpecCheckSlicerRefs`, shaped like `TestClaudeRunnerGivesTheSpecCheckTheHelpCommand`: for vendors claude and claude-local, a read-only spec check with `SpecItems` S1 and S2 and `ProjectRoot` a temp dir P gets `Bash(slicer refs S1)`, `Bash(slicer refs S1 --root P)` and the S2 pair in both the round and the approval allowlists, and no entry that starts with `Bash(slicer refs` ends in `--fix)`; a read-only reviewer with the same fields gets none.\n4. Changelog: `slicer changelog add S1121 --text 'A spec check may run slicer refs ID, plain or with --root, on each slice it checks; --fix stays denied.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A claude or claude-local spec check may run `slicer refs ID` and `slicer refs ID --root ROOT` for each slice in its sitting, and no other `slicer refs` form.\n- Other roles get no `slicer refs` entry.\n- The spec-check brief names the allowed form.\n\nCommands:\n- `go test -count=1 -run TestClaudeRunnerGivesTheSpecCheck ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

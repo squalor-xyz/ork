@@ -56373,7 +56373,9 @@
       "short_title": "allow the read-only slicer refs ID --root DIR in spec-check sessions so anchor drift is resolved by the tool",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S1781"
+      ],
       "note_records": [
         {
           "id": "1f067aeb-df75-44db-9fdc-f0fcbde306c9",
@@ -56394,7 +56396,9 @@
       "fields": {
         "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -56406,7 +56410,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -56801,13 +56805,17 @@
       "short_title": "let read-only `git --version` through for spec-check roles so git availability for test fixtures can be confirmed",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S1781"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -56819,7 +56827,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
