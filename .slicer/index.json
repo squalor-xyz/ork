@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1795,
+  "next_id": 1796,
   "preamble": "",
   "passes": [
     {
@@ -81521,6 +81521,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1795",
+      "title": "when the brief lists a \"Likely duplicates\" item that shares the slice's adj key, say so outright so the orchestrator can close it when the slice lands",
+      "short_title": "when the brief lists a \"Likely duplicates\" item that shares the slice's adj key, say so outright so the orchestrator can close it when the slice lands",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1433",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-60f784ab",
         "pass": "v1.5",
         "group": "",
         "reason": "",
