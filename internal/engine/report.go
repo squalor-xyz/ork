@@ -43,10 +43,19 @@ func readCheckLog(runDir, name string) (string, error) {
 	return readRunFile(runDir, name, maxCheckLogBytes, "8 MiB")
 }
 
+// reportSuffixes are the name endings readRunFile accepts (S1264 keeps them in
+// one list, so the spec check can name them).
+var reportSuffixes = []string{".md", ".log", "-exit.txt"}
+
+// hasReportSuffix reports whether name ends in one of reportSuffixes.
+func hasReportSuffix(name string) bool {
+	return slices.ContainsFunc(reportSuffixes, func(s string) bool { return strings.HasSuffix(name, s) })
+}
+
 // readRunFile applies ReadReport's name and file rules and reads the named file
 // with a byte cap of limit; cutLabel names the cap in the cut line.
 func readRunFile(runDir, name string, limit int, cutLabel string) (string, error) {
-	if filepath.Base(name) != name || !(strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".log") || strings.HasSuffix(name, "-exit.txt")) {
+	if filepath.Base(name) != name || !hasReportSuffix(name) {
 		return "", ErrNoReport
 	}
 	entries, err := os.ReadDir(runDir)

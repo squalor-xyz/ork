@@ -61818,7 +61818,7 @@
       "id": "S1264",
       "title": "Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass",
       "short_title": "Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61828,6 +61828,20 @@
           "text": "**2026-12-12** — Jon 2026-12-12: spec this cheap text-search brief advisory.",
           "created_at": "2026-12-12T15:05:39Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a0cba406-4703-403a-a5a3-364971c9485d",
+          "kind": "",
+          "text": "**2026-12-12** — The spec-check brief names each run-dir file a slice's Implement serves through runReport or ReadReport whose suffix ReadReport refuses, when Files lacks internal/engine/report.go; ReadReport's accepted names are unchanged; the full suite is green (6937 passed).",
+          "created_at": "2026-12-12T17:42:21Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -61856,7 +61870,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

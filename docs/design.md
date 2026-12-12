@@ -3164,6 +3164,13 @@ was already red.
     (`internal/engine/barerefpaths.go`, `bareRefPathFindings`). The list is
     advisory.
 
+    (S1264, *proposed*): when a slice's Implement names a plain file name that
+    runReport or ReadReport would serve, the name ends in none of the suffixes
+    `ReadReport` accepts (`.md`, `.log`, `-exit.txt`), and Files lacks
+    `internal/engine/report.go`, the spec check brief lists it under
+    `## Run files ReadReport refuses` (`internal/engine/reportsuffix.go`,
+    `reportSuffixFindings`). The list is advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
