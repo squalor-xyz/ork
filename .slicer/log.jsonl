@@ -16858,3 +16858,4 @@
 {"when": "2026-12-12T05:17:55Z", "item": "S1271", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine"}
 {"when": "2026-12-12T05:18:35Z", "item": "S1464", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T05:18:35Z", "item": "S1464", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon"}
+{"when": "2026-12-12T05:19:12Z", "item": "S1769", "action": "retire", "from": "open", "to": "retired", "note": "covered: ork retry --merge-main fast-forwards the worktree and checks re-read the slice (checkMergeMain)"}

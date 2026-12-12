@@ -80560,7 +80560,7 @@
       "id": "S1769",
       "title": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run",
       "short_title": "ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [
@@ -80592,7 +80592,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "covered: ork retry --merge-main fast-forwards the worktree and checks re-read the slice (checkMergeMain)",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
