@@ -1082,9 +1082,24 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			return nil, showErr
 		}
 		if detail.Parent == "" {
-			return nil, fmt.Errorf("%s is a sliver with no parent", p.Item)
+			// S1792: a sliver with no parent runs as a standalone slice.
+			plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s is a sliver with no parent in slicer; it runs as a standalone slice (S1792)", p.Item))
+		} else {
+			parent, parentErr := d.runs.deps.Slicer.Show(ctx, proj.Path, detail.Parent)
+			if parentErr != nil {
+				return nil, parentErr
+			}
+			// S1792: a sliver of a done parent runs as a standalone slice too. A
+			// chain of a done parent keeps the parent's worktree with no warning
+			// (adj 1150): planSliverChain sets the parent, so the plan stays empty.
+			if parent.Status == "done" {
+				if !p.chained {
+					plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s is a sliver of %s, which is done; it runs as a standalone slice (S1792)", p.Item, detail.Parent))
+				}
+			} else {
+				plan.Parent = detail.Parent
+			}
 		}
-		plan.Parent = detail.Parent
 	}
 	// A local implementer takes a slice above size S as slivers (S359, *proposed*).
 	if !rec.Sliver && !p.Split && !p.chained && engine.IsLocalRun(plan.Lineup) {

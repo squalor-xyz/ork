@@ -506,7 +506,7 @@ runs the parent's slivers one after another in the parent's worktree and
 branch, as one plan and one landing. The slivers are reviewed and gated once,
 after the last one, unless `--review-each-sliver` gives each sliver its own
 review and gate (S1590; adj 1064, adj 1066). The plan of a chain says which
-on its `review:` line. Answer each spec question
+on its `review:` line. A sliver whose parent slicer does not name, or whose parent is done, runs as a standalone slice in its own worktree, with a plan warning (S1792). A chain of a done parent runs in the parent's worktree, with no such warning. Answer each spec question
 with an option number or text. A role's question text is shown as plain
 text, and its line breaks are kept. An empty line or end of input holds the
 slice and exits 1. A failed check also blocks launch. Other spec-check errors

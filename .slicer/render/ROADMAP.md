@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1792 items · — 350 · done 997 · retired 445
+1792 items · — 349 · done 998 · retired 445
 
 ## v1.5
 
@@ -519,7 +519,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 465 | [S1789](slices/S1789.md) | let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1 |  | - |  | discovered from S1786 | — |
 | 466 | [S1790](slices/S1790.md) | the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches |  | - |  | discovered from S1243 | — |
 | 467 | [S1791](slices/S1791.md) | Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook |  | 2 |  | discovered from S1243 | — |
-| 468 | [S1792](slices/S1792.md) | ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix | S | 1 | internal/daemon |  | — |
+| 468 | [S1792](slices/S1792.md) | ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix | S | 1 | internal/daemon |  | done |
 
 ---
 
