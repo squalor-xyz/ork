@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1786 items · — 368 · done 991 · retired 427
+1786 items · — 366 · done 991 · retired 429
 
 ## v1.5
 
@@ -158,10 +158,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 104 | [S1236](slices/S1236.md) | Sort the Tokens column by number when tokens are shown with thousands separators |  | 1 |  | done: Tokens columns already sort by raw data-sort · discovered from S1208 | retired |
 | 105 | [S1242](slices/S1242.md) | allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist |  | - |  |  | — |
 | 106 | [S1243](slices/S1243.md) | allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte |  | - |  |  | — |
-| 107 | [S1246](slices/S1246.md) | let `ork api outline` and `ork api sym` read the read-only Python reference checkout that a slice cites, so a port spec check can outline ops.py |  | - |  |  | — |
+| 107 | [S1246](slices/S1246.md) | let `ork api outline` and `ork api sym` read the read-only Python reference checkout that a slice cites, so a port spec check can outline ops.py |  | - |  | done by S1111 (04c82de7a) | retired |
 | 108 | [S1248](slices/S1248.md) | in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists) |  | - |  | discovered from S1223 | — |
 | 109 | [S1249](slices/S1249.md) | For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build |  | - |  | discovered from S1102 | — |
-| 110 | [S1250](slices/S1250.md) | Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question |  | - |  |  | — |
+| 110 | [S1250](slices/S1250.md) | Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question |  | - |  | done by S1225 (pretool drops trailing 2>&1) | retired |
 | 111 | [S1251](slices/S1251.md) | For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list |  | - |  |  | — |
 | 112 | [S1253](slices/S1253.md) | offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states |  | - |  | discovered from S1208 | — |
 | 113 | [S1254](slices/S1254.md) | the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand | S | - | internal/engine | discovered from S1245 | — |

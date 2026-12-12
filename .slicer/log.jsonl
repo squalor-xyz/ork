@@ -16759,3 +16759,8 @@
 {"when": "2026-12-12T00:14:35Z", "item": "S1775", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T00:14:36Z", "item": "S1775", "action": "set", "from": "", "to": "", "note": "size,trees"}
 {"when": "2026-12-12T00:14:41Z", "item": "S1775", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T00:15:50Z", "item": "S1250", "action": "retire", "from": "open", "to": "retired", "note": "done by S1225 (pretool drops trailing 2>&1)"}
+{"when": "2026-12-12T00:15:50Z", "item": "S1246", "action": "retire", "from": "open", "to": "retired", "note": "done by S1111 (04c82de7a)"}
+{"when": "2026-12-12T00:15:50Z", "item": "S1217", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: missing reference files for a port", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:15:51Z", "item": "S1221", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: missing reference files for a port", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:15:51Z", "item": "S1248", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: check backticked Name( calls again", "by": "Jon Robbins"}
