@@ -1,0 +1,39 @@
+{
+  "id": "S1850",
+  "title": "give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261212-184014-72e7dc42, project slicer-go, item S101:\n\ngive role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run\n\nEvidence: env prefixes are banned and DefaultPySrc ../slicer/src resolves inside .worktrees, so TestParity skips for every role and nobody runs the owner-required parity check"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
