@@ -16783,3 +16783,5 @@
 {"when": "2026-12-12T01:18:24Z", "item": "S1243", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T01:18:52Z", "item": "S1786", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T01:18:52Z", "item": "S1786", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→1"}
+{"when": "2026-12-12T01:20:27Z", "item": "S1788", "action": "add", "from": "", "to": "open", "note": "when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes"}
+{"when": "2026-12-12T01:20:28Z", "item": "S1788", "action": "promote", "from": "", "to": "", "note": ""}
