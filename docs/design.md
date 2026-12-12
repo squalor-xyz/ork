@@ -2785,7 +2785,7 @@ a note that ork ran it, so the role does not run it again
 check passed and an earlier check row of the run recorded `base_red`. It lists
 each such test once, with the round, the merge base (9 characters) and the base
 log, and says a change outside Files that makes them pass repairs a base that
-was already red.
+was already red. *Proposed (S1824):* the reviewer brief copies the implementer report's Deviations part, when it is not none, into a `## Implementer deviations` section (`internal/engine/deviations.go`, `deviationsSection`).
 
 - **Prompts.** Embedded in ork and canonical (`roles.prompts`). They are
   seeded from slicer's v11 contract and now written against v13, with anything

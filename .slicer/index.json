@@ -83301,7 +83301,7 @@
       "id": "S1824",
       "title": "list the slice's stated Deviations next to the spec steps they depart from in the reviewer brief, so reviewers check each one",
       "short_title": "list the slice's stated Deviations next to the spec steps they depart from in the reviewer brief, so reviewers check each one",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83332,6 +83332,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "38ad6610-b27d-4ae7-830b-bb9e2ffb097c",
+          "kind": "",
+          "text": "**2026-12-12** — the reviewer brief copies the implementer report's Deviations part, when it is not none, into an `## Implementer deviations` section, and the design doc cites the new code in the form adj 409 asks for.",
+          "created_at": "2026-12-12T23:50:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83353,7 +83367,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

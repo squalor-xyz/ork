@@ -1090,6 +1090,11 @@ func (e *Engine) review(ctx context.Context) error {
 	if rec.RefutedClaim != "" && !roundAnswered(rec) {
 		rounds[0].sections = append(rounds[0].sections, BriefSection{Title: "Refuted claim", Body: rec.RefutedClaim + "\n\nVerify this claim against the code. Only if it holds, write `Refuted: WHY` in your report; otherwise report findings as usual."})
 	}
+	// S1824, adj 1104: the reviewer checks each deviation the implementer stated.
+	_, implementerText := e.latestReport(rec, RoleImplementer)
+	if section := deviationsSection(implementerText); section != nil {
+		rounds[0].sections = append(rounds[0].sections, *section)
+	}
 	if section := deferredSection(rec.Checks, false); section != nil {
 		rounds[0].sections = append(rounds[0].sections, *section)
 	}
