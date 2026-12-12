@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1788 items · — 361 · done 994 · retired 433
+1788 items · — 360 · done 995 · retired 433
 
 ## v1.5
 
@@ -513,7 +513,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 459 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | discovered from S1764 | — |
 | 460 | [S1784](slices/S1784.md) | list in Unreached changes any new advisory-list entry in check.Run that no Run-level test reaches |  | - |  |  | — |
 | 461 | [S1785](slices/S1785.md) | let a slice whose Check says it changes no source file pass the empty-round check instead of failing it |  | - |  |  | — |
-| 462 | [S1786](slices/S1786.md) | A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review | S | 1 | internal/engine |  | — |
+| 462 | [S1786](slices/S1786.md) | A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review | S | 1 | internal/engine |  | done |
 | 463 | S1787 | The adj 1029 missing-path check flags fixture paths written inside a test-case string in Implement (S1144: /w, /work/tree; S1775: ../other), so a spec must paraphrase them; skip paths inside quoted Go strings or test-case text |  | - |  |  | — |
 | 464 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes |  | - |  | discovered from S1775 | — |
 

@@ -80984,7 +80984,7 @@
       "id": "S1786",
       "title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
       "short_title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -80994,6 +80994,20 @@
           "text": "**2026-12-12** — Jon 2026-12-11: an explicit slice flag (e.g. tracking-only) declares tracking-only output; not inferred from Files.",
           "created_at": "2026-12-12T00:33:27Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e40348a8-058f-47aa-8256-24e252d42a52",
+          "kind": "",
+          "text": "**2026-12-12** — A slice flagged tracking-only runs its round check and review when its round changed only tracking files; the unflagged empty-round path is unchanged.",
+          "created_at": "2026-12-12T02:09:20Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -81022,7 +81036,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
