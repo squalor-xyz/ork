@@ -68805,7 +68805,7 @@
       "title": "claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once",
       "short_title": "claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -68839,9 +68839,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
