@@ -63476,7 +63476,7 @@
       "id": "S1307",
       "title": "When ork run starts the slice, do not print 'held: ID has 0 open spec questions' and exit 1; print the run id and exit 0, or explain what is held",
       "short_title": "When ork run starts the slice, do not print 'held: ID has 0 open spec questions' and exit 1; print the run id and exit 0, or explain what is held",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -63486,6 +63486,20 @@
           "text": "**2026-12-12** — Default taken 2026-12-12: fix it; with 0 open spec questions the slice goes ahead (internal/cli/wave.go hold path).",
           "created_at": "2026-12-12T15:05:41Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1a0412a8-482d-4ce7-b488-ab60b891a1b8",
+          "kind": "",
+          "text": "**2026-12-12** — With 0 open spec questions, an item that is not ready and has no waits or findings now goes ahead in `ork wave start` and `ork run`; it no longer prints \"needs 0 answers\" or \"held\". Items with open questions still ask, and an empty answer still holds them.",
+          "created_at": "2026-12-12T16:03:01Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -63514,7 +63528,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

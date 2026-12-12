@@ -1081,6 +1081,18 @@ func TestWaveStartLeavesOutAnItemWhoseQuestionsStayOpen(t *testing.T) {
 	}
 }
 
+func TestWaveStartZeroQuestionsGoesAhead(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1"},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveStart(t, stub, "", "--yes")
+	started := strings.Join(stub.started, " ")
+	if code != ExitOK || len(stub.started) != 2 || !strings.Contains(started, "S1") || !strings.Contains(started, "S2") {
+		t.Fatalf("code %d started %v: %s %s", code, stub.started, out, errs)
+	}
+	if strings.Contains(out, "held: S1") || strings.Contains(out, "needs 0 answers") {
+		t.Errorf("an item with no open question was held:\n%s", out)
+	}
+}
+
 func TestWaveStartWithNoReadyItemDoesNotStart(t *testing.T) {
 	stub := &specStub{t: t, check: strings.Replace(specCheckTwoQuestions, `{"item":"S2","ready":true},`, `{"item":"S2","ready":false,"questions":[{"ask":{"title":"T","options":[{"label":"a","summary":"A"},{"label":"b","summary":"B"}],"recommend":1,"reason":"r"},"text":"Question: T"}]},`, 1)}
 	code, out, errs := runWaveStart(t, stub, "", "--yes")

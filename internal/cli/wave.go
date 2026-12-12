@@ -946,8 +946,11 @@ func (a *App) specCheck(ctx context.Context, o *output, in *bufio.Reader, w io.W
 		var answers []string
 		if supplied != nil {
 			answers = supplied[item.Item]
-		} else {
+		} else if len(r.Questions) > 0 {
 			answers = askSpecQuestions(in, w, r)
+		} else {
+			// An item with no open question goes ahead without asking (S1307).
+			answers = []string{}
 		}
 		if answers == nil {
 			fmt.Fprintf(w, "held: %s has %d open spec %s\n", r.Item, len(r.Questions), plural(len(r.Questions), "question"))
