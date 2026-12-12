@@ -1,34 +1,36 @@
 {
   "id": "S1271",
   "title": "Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran",
-  "lead": [],
+  "lead": [
+    "The Base overlays intro adds one advisory sentence after the nil-hook note: a test that starts a fake subprocess yet passes in well under a millisecond should be rerun with -v to see that it ran; no new detection (owner default of 2026-12-11)."
+  ],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #968 was decided to file it:\n\nProposal: Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran\nRole: reviewer\nRun: ork-20261205-031633-2ef6c2b4\nProject: ork\nItem: S1218\nEvidence: TestClaudeRunnerKeepsTheExitTailOf* reported 0.005s for the package; -v confirmed both ran"
+      "body": "adj 968 (tool feedback, reviewer of S1218, run ork-20261205-031633-2ef6c2b4): `TestClaudeRunnerKeepsTheExitTailOf*` reported 0.005s for the package, and only -v confirmed both ran. The owner default of 2026-12-11 is an advisory sentence in the brief only."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/baseoverlay.go` (new const `baseOverlayFastPassNote`, `baseOverlaySection`)\n- `internal/engine/seqreds_test.go` (new `TestBaseOverlayIntroNamesFastPasses`)\n- `landed-changed/S1271.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestBaseOverlayIntroNamesFastPasses` fails before the change: the const does not exist."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/engine/baseoverlay.go`: after `baseOverlayHookNote`, add `const baseOverlayFastPassNote = \"A test that starts a fake subprocess yet passes in well under a millisecond may not have run it; rerun it with -v and read that it ran before counting the pass.\"` with the comment \"S1271, adj 968: an advisory note on very fast passes.\"\n2. In `baseOverlaySection`, in the intro string, insert `baseOverlayFastPassNote + \" \"` right after `baseOverlayHookNote + \" \"`.\n3. New `TestBaseOverlayIntroNamesFastPasses` in `internal/engine/seqreds_test.go`, in the shape of `TestBaseOverlayIntroNamesNilHookReds`: the body holds `baseOverlayFastPassNote` once, immediately after `baseOverlayHookNote` and one space.\n4. Changelog: `slicer changelog add S1271 --text 'The base overlay intro tells the reviewer to rerun with -v a fake-subprocess test that passes in well under a millisecond.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A Base overlays section that lists commands carries the fast-pass sentence once, right after the nil-hook note.\n- Every other intro sentence is unchanged.\n\nCommands:\n- `go test -count=1 -run \"TestBaseOverlayIntro\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

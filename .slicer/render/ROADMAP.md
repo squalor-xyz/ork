@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1792 items · — 348 · done 999 · retired 445
+1792 items · — 345 · done 1001 · retired 446
 
 ## v1.5
 
@@ -146,7 +146,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 92 | [S1217](slices/S1217.md) | When a slice ports code from a sibling reference repo, add that repo to the role's permitted read paths or name it in the brief, and fail the preflight when it is missing |  | - |  |  | — |
 | 93 | [S1220](slices/S1220.md) | flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously |  | - |  | covered by S1481 (Jon 2026-12-11) | retired |
 | 94 | [S1221](slices/S1221.md) | Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief |  | - |  |  | — |
-| 95 | S1224 | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) |  | - |  |  | — |
+| 95 | [S1224](slices/S1224.md) | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) | S | - | internal/engine |  | — |
 | 96 | [S1227](slices/S1227.md) | in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes |  | - |  | discovered from S1208 | — |
 | 97 | [S1228](slices/S1228.md) | add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec |  | - |  | discovered from S1208 | — |
 | 98 | [S1229](slices/S1229.md) | flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case |  | - |  | covered by S1481 (Jon 2026-12-11) | retired |
@@ -177,9 +177,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 123 | [S1266](slices/S1266.md) | Print tokens the same way in the Usage table and the Roles and models table | S | 1 | internal/relayreport | discovered from S1209 | done |
 | 124 | [S1267](slices/S1267.md) | Hide the empty Roles and models table header when no row matches the filters | S | 1 | internal/relayreport | discovered from S1209 | done |
 | 125 | [S1269](slices/S1269.md) | in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check | S | 1 | internal/engine |  | done |
-| 126 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran |  | - |  | discovered from S1218 | — |
+| 126 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran | S | - | internal/engine | discovered from S1218 | — |
 | 127 | [S1272](slices/S1272.md) | the "Command reply sequences" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command |  | - |  | discovered from S1244 | — |
-| 128 | [S1273](slices/S1273.md) | spec step "mark the new text proposed" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it |  | - |  | discovered from S1238 | — |
+| 128 | [S1273](slices/S1273.md) | spec step "mark the new text proposed" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it | S | - | internal/engine | discovered from S1238 | — |
 | 129 | [S1274](slices/S1274.md) | give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied |  | - |  | done: a quoted -run "A\|B" Check line runs as listed · discovered from S1244 | retired |
 | 130 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path |  | - |  | discovered from S1240 | — |
 | 131 | [S1277](slices/S1277.md) | let the Check section's joined -run pattern map to one allowed command, or have the brief list the per-test commands |  | - |  | done: a quoted -run "A\|B" Check line runs as listed · discovered from S1240 | retired |
@@ -290,7 +290,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 236 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | — |
 | 237 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  |  | — |
 | 238 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  |  | — |
-| 239 | S1433 | Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018) |  | - |  |  | — |
+| 239 | [S1433](slices/S1433.md) | Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018) | S | - | internal/engine |  | — |
 | 240 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |
 | 241 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  |  | — |
 | 242 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch |  | - |  | discovered from S1421 | — |
@@ -314,7 +314,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 260 | [S1460](slices/S1460.md) | list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand |  | - |  | discovered from S1431 | — |
 | 261 | [S1461](slices/S1461.md) | at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence |  | - |  | discovered from S1456 | — |
 | 262 | [S1462](slices/S1462.md) | spec check should require docs/guide.md and internal/engine/brief_test.go in the Files of a slice that adds a CLI render fixture |  | - |  | discovered from S1431 | — |
-| 263 | S1464 | claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once |  | - |  |  | — |
+| 263 | [S1464](slices/S1464.md) | claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once | S | - | internal/daemon |  | — |
 | 264 | [S1465](slices/S1465.md) | before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths |  | - |  | discovered from S1457 | — |
 | 265 | [S1466](slices/S1466.md) | include the Earlier reports section, or say that the implementer left no report |  | - |  | discovered from S1457 | — |
 | 266 | [S1467](slices/S1467.md) | before starting a reviewer, fail the round when the diff touches none of the slice's Files paths, and run the slice's rg Check lines in the round check |  | - |  | discovered from S1432 | — |
@@ -496,7 +496,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 442 | [S1766](slices/S1766.md) | the dashboard-html and dashboard-live CLI fixtures produce HTML over the 64 KiB render cap, so give them a size-capped or text-only form for the card | S | - | internal/cli | discovered from S1203 | done |
 | 443 | [S1767](slices/S1767.md) | when a diff adds a CLI subcommand with text output and no render fixture, have ork's brief flag that render_test.go needs a fixture for it |  | - |  | discovered from S1761 | — |
 | 444 | [S1768](slices/S1768.md) | flag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff |  | - |  | discovered from S1761 | — |
-| 445 | S1769 | ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run |  | 1 |  |  | — |
+| 445 | S1769 | ork retry should reload the slice's Check section (or offer --reload-spec) so a fixed check takes effect without dismissing the run; S90 slicer-go: dropping a stale adj lint line needed WIP commit + dismiss + new run |  | 1 |  | covered: ork retry --merge-main fast-forwards the worktree and checks re-read the slice (checkMergeMain) | retired |
 | 446 | [S1770](slices/S1770.md) | when a slice runs a fixed program under python3 -I, the brief could list known side-effect stdlib modules (__main__ submodules, idlelib.idle) as probe candidates |  | - |  | discovered from S1187 | — |
 | 447 | [S1771](slices/S1771.md) | add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output |  | - |  | discovered from S1759 | — |
 | 448 | [S1772](slices/S1772.md) | when a diff adds output strings that no CLI fixture prints, have ork's render table suggest a fixture name for the implementer to add |  | - |  | discovered from S1760 | — |
@@ -507,7 +507,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 453 | [S1777](slices/S1777.md) | ork settings show KEY prints one setting's effective value (ork settings show global-cap prints 2), matching ork settings set --global-cap; today it refuses any argument | M | 1 | internal/cli |  | done |
 | 454 | [S1778](slices/S1778.md) | compare the flags the projects set FlagSet defines with the no-field-flag usage list and fail when one is missing |  | - |  | discovered from S1763 | — |
 | 455 | [S1779](slices/S1779.md) | in Unreached changes, note when a test in an importing package reaches the listed lines |  | - |  | discovered from S1763 | — |
-| 456 | [S1780](slices/S1780.md) | ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot) | M | 2 | internal/daemon, internal/cli |  | — |
+| 456 | [S1780](slices/S1780.md) | ork wave spec-ahead counts as one run against the global cap while it runs, so a spec-ahead plus relays never exceed global_cap (Jon 2026-12-11: spec-aheads should consume a slot) | M | 2 | internal/daemon, internal/cli |  | done |
 | 457 | S1781 | Allowlist entries that match exact arguments (e.g. slicer refs without --fix), so read-only forms of write-capable commands can be allowed; prerequisite for the S1121 widening group (Jon 2026-12-11 chose exact-arg entries over globs) |  | - |  |  | — |
 | 458 | [S1782](slices/S1782.md) | when a diff adds CLI output strings that no render fixture prints, ork could also check whether any test asserts the string, and name the string in the brief when none does |  | - |  | discovered from S1764 | — |
 | 459 | [S1783](slices/S1783.md) | flag a new func inserted between an existing doc comment and the func it documents |  | - |  | discovered from S1764 | — |
@@ -518,8 +518,8 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 464 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes |  | - |  | discovered from S1775 | — |
 | 465 | [S1789](slices/S1789.md) | let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1 |  | - |  | discovered from S1786 | — |
 | 466 | [S1790](slices/S1790.md) | the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches |  | - |  | discovered from S1243 | — |
-| 467 | [S1791](slices/S1791.md) | Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook |  | 2 |  | discovered from S1243 | — |
-| 468 | [S1792](slices/S1792.md) | ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix | S | 1 | internal/daemon |  | — |
+| 467 | [S1791](slices/S1791.md) | Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook | S | 2 | internal/agent/claude | discovered from S1243 | — |
+| 468 | [S1792](slices/S1792.md) | ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix | S | 1 | internal/daemon |  | done |
 
 ---
 

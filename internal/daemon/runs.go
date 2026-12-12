@@ -217,6 +217,7 @@ type runManager struct {
 	waveStops       map[string]int             // suppress queued members while a wave stop is in progress
 	specs           map[string]specEntry       // the spec checks the daemon remembers, by project and item; guarded by mu
 	drafts          map[string]specDraftEntry  // the spec drafts the owner has not approved yet, by project and item; guarded by mu (S179)
+	specAheadSlots  int                        // spec-ahead drafts and checks holding a global slot; guarded by mu (S1780)
 	specJobs        int                        // spec checks in flight; guarded by mu
 	specSeq         int                        // numbers the spec check jobs; guarded by mu
 	specCancels     map[int]context.CancelFunc // cancels each spec check job; guarded by mu
@@ -1082,9 +1083,24 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			return nil, showErr
 		}
 		if detail.Parent == "" {
-			return nil, fmt.Errorf("%s is a sliver with no parent", p.Item)
+			// S1792: a sliver with no parent runs as a standalone slice.
+			plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s is a sliver with no parent in slicer; it runs as a standalone slice (S1792)", p.Item))
+		} else {
+			parent, parentErr := d.runs.deps.Slicer.Show(ctx, proj.Path, detail.Parent)
+			if parentErr != nil {
+				return nil, parentErr
+			}
+			// S1792: a sliver of a done parent runs as a standalone slice too. A
+			// chain of a done parent keeps the parent's worktree with no warning
+			// (adj 1150): planSliverChain sets the parent, so the plan stays empty.
+			if parent.Status == "done" {
+				if !p.chained {
+					plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s is a sliver of %s, which is done; it runs as a standalone slice (S1792)", p.Item, detail.Parent))
+				}
+			} else {
+				plan.Parent = detail.Parent
+			}
 		}
-		plan.Parent = detail.Parent
 	}
 	// A local implementer takes a slice above size S as slivers (S359, *proposed*).
 	if !rec.Sliver && !p.Split && !p.chained && engine.IsLocalRun(plan.Lineup) {
@@ -2243,7 +2259,8 @@ func (d *Daemon) recordBlockedByLocked(f *registry.File, rec runrec.Record, held
 // slot stays taken from the first sliver that leaves the queue until the chain
 // has no queued sliver left, so another run cannot take it in the gap. A chain
 // that has not started, or that a sliver stopped, holds none. The caller holds
-// the manager lock.
+// the manager lock. A running spec-ahead draft or check holds one global slot
+// (S1780).
 func (d *Daemon) frontierSlotsLocked(project string) (total, inProject int) {
 	seen := map[string]bool{}
 	add := func(key, proj string) {
@@ -2279,7 +2296,7 @@ func (d *Daemon) frontierSlotsLocked(project string) (total, inProject int) {
 			add(id, members[0].Project)
 		}
 	}
-	return total, inProject
+	return total + d.runs.specAheadSlots, inProject
 }
 
 // slotUseLocked is the slots held now and their caps, counted as admission

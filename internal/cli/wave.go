@@ -267,7 +267,9 @@ const specAheadUsage = "usage: ork wave spec-ahead PROJECT [--buffer N] [--batch
 // (default 5) unspecced slices as ork spec draft --apply --check does
 // (draftApplyCheckOne). Each applied slice gets a slicer note that marks it
 // drafted and not reviewed (adj 1021, slicer-note). A draft with an Owner needed
-// question is printed and not applied. A daemon error stops the command.
+// question is printed and not applied. A daemon error stops the command. Each
+// draft and check holds one global_cap slot; when the cap is full the command
+// prints that it skipped this tick and exits 0 (S1780).
 // *Proposed:* the defaults 8 and 5, the outer session's buffer and batch.
 func (a *App) waveSpecAhead(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("wave spec-ahead", flag.ContinueOnError)
@@ -320,13 +322,27 @@ func (a *App) waveSpecAhead(ctx context.Context, o *output, args []string) int {
 			if i > 0 {
 				fmt.Fprintln(w)
 			}
-			done, applied, ok, code := a.draftApplyCheckOne(ctx, o, project.Name, id, nil)
+			done, applied, ok, full, code := a.draftApplyCheckOne(ctx, o, project.Name, id, nil, true)
 			if applied {
 				// A section is written, even when the check failed after it. A
 				// draft that applied nothing gets no note.
 				if err := (slicercli.Client{Bin: a.Tools.Slicer}).Note(ctx, runrec.Writer{}, project.Path, id, daemon.SpecAheadNote); err != nil {
 					fmt.Fprintf(w, "spec-ahead: note on %s failed: %v\n", id, err)
 				}
+			}
+			if full {
+				// Each draft and check holds one global_cap slot (S1780).
+				switch {
+				case applied:
+					fmt.Fprintf(w, "spec-ahead: global cap is full; %s applied, not checked; skipped the rest of this tick\n", id)
+					drafted++
+				case i > 0:
+					fmt.Fprintln(w, "spec-ahead: global cap is full; skipped the rest of this tick")
+				default:
+					fmt.Fprintln(w, "spec-ahead: global cap is full; skipped this tick")
+					return ExitOK
+				}
+				break
 			}
 			if code != ExitOK {
 				return code

@@ -92,6 +92,9 @@ const (
 	// rule names a source row that the copy does not copy (S261, *proposed*,
 	// owner decision 2026-11-25, matrix.copy-keep).
 	CodeCopyConflict = "copy_conflict"
+
+	// CodeCapFull is a proposed code: a spec-ahead call found global_cap full (S1780).
+	CodeCapFull = "cap_full"
 )
 
 // FrictionParams selects the runs of a friction read (S727, *proposed*). An

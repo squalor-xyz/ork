@@ -1,34 +1,36 @@
 {
   "id": "S1273",
   "title": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it",
-  "lead": [],
+  "lead": [
+    "An Implement step that says proposed is flagged when any sentence of the same step cites a decided record, not only the sentence that says proposed (owner default of 2026-12-11: step-wide)."
+  ],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-080434-9cd5517e, project ork, item S1238:\n\nspec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it\n\nEvidence: S1238 Implement step 5 says \"Mark the new text *proposed*\" while the brief's Cited decisions lists adj 963 and adj 964 as decided"
+      "body": "The implementer of S1238 (run ork-20261205-080434-9cd5517e) reported that Implement step 5 said \"Mark the new text *proposed*\" while the brief's Cited decisions listed adj 963 and adj 964 as decided. The Implement check reads citations only from the sentence that says proposed (`proposedCitedLines`, S944), so a step whose citation sits in another sentence is not flagged. The owner default of 2026-12-11 is to read the whole step."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/proposeddecided.go` (new `proposedStepCites`)\n- `internal/engine/citeddecisions.go` (the Implement scan that fills `proposedDecided`)\n- `internal/engine/proposeddecided_test.go` (new `TestProposedStepCitesReadsTheWholeStep`)\n- `landed-changed/S1273.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestProposedStepCitesReadsTheWholeStep` fails before the change: the function does not exist, and the sentence-only scan returns no cite for the step."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "A step is one non-empty line of the Implement body, as the scan in `citeddecisions.go` already splits it.\n\n1. `internal/engine/proposeddecided.go`: add `proposedStepCites(lines []decisionLine) []proposedCite`. For each line whose `proposedSentences(withoutInsertionQuotes(text))` is non-empty, collect ids (`decisionIDs`) and keys (`decisionCitation`) from the whole line text, not only those sentences, with the same dedup, sort and skip-empty rules as `proposedCitedLines`. Comment: \"proposedStepCites reads the citations of a whole Implement step that says proposed (S1273), so a step that marks text proposed and cites a decided record in another sentence is flagged.\"\n2. `internal/engine/citeddecisions.go`: in the loop that calls `flagCite(\"Proposed\", cite)`, range over `proposedStepCites(lines)` in place of `proposedCitedLines(lines)`. Leave `proposedCitedLines` and its other callers (the diff-line check `proposedDecidedSection`) unchanged.\n3. New `TestProposedStepCitesReadsTheWholeStep` in `internal/engine/proposeddecided_test.go`, table-driven: the line \"5. Add the paragraph (adj 963). Mark the new text *proposed*.\" returns one cite with id 963; a line that cites adj 963 and says nothing proposed returns none; a line that says proposed and cites nothing returns none; and `proposedCitedLines` on the first line still returns none.\n4. Changelog: `slicer changelog add S1273 --text 'The spec check flags an Implement step that says proposed when any sentence of the step cites a decided record.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- An Implement step that says proposed and cites a decided record in another sentence is listed in the brief's proposed-decided findings.\n- A step that does not say proposed is not listed, and the diff-line check for added docs lines reads only the proposed sentence as before.\n\nCommands:\n- `go test -count=1 -run \"TestProposedStepCitesReadsTheWholeStep|TestProposedCitedLines\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

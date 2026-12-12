@@ -36,6 +36,9 @@ type SpecCheckParams struct {
 	Project string                                     `json:"project"`
 	Items   []string                                   `json:"items"`
 	Lineups map[string]map[string][]runrec.LineupEntry `json:"lineups,omitempty"`
+	// SpecAhead marks a spec-ahead call: it holds one global_cap slot while it
+	// runs and fails with CodeCapFull when the cap is full (S1780).
+	SpecAhead bool `json:"spec_ahead,omitempty"`
 }
 
 // SpecItemResult is the check's answer for one item against its current
@@ -312,6 +315,13 @@ func (d *Daemon) specCheck(ctx context.Context, p SpecCheckParams) (*SpecCheckRe
 			seen[item] = true
 			items = append(items, item)
 		}
+	}
+	if p.SpecAhead {
+		release, err := d.takeSpecAheadSlot()
+		if err != nil {
+			return nil, err
+		}
+		defer release()
 	}
 	d.runs.specMu.Lock()
 	defer d.runs.specMu.Unlock()

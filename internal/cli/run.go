@@ -49,6 +49,11 @@ func (a *App) callRewriting(ctx context.Context, o *output, prefix string, rewri
 		if rewrite != nil {
 			err = rewrite(err)
 		}
+		// A spec-ahead call that found global_cap full is a skipped tick, not
+		// an error: the caller says so (S1780).
+		if e := ipc.ErrorOf(err); e.Code == daemon.CodeCapFull {
+			return ExitFailure
+		}
 		return o.failErrWith(prefix, err)
 	}
 	finish := func() int {

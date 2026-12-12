@@ -19,7 +19,8 @@ import (
 // show names the parent, and list --parent returns the parent's slivers in order.
 func sliverRoutes(parent string, ids ...string) []clitest.Route {
 	roles := `{"sliver":true,"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"haiku","reasoning":"xhigh"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"}},{"role":"architect","row":null,"alternatives":[]}]}`
-	var routes []clitest.Route
+	// The parent is open: a sliver plan reads it to see whether it is done (S1792).
+	routes := []clitest.Route{{Tool: "slicer", Args: []string{"show", parent}, Prefix: true, Stdout: `{"id":"` + parent + `","status":"open","title":"t"}`}}
 	var items []string
 	for _, id := range ids {
 		routes = append(routes,
@@ -47,6 +48,63 @@ func TestSliverPlansWithItsParentLink(t *testing.T) {
 	}
 	if strings.Index(chain, `"item":"S1a"`) > strings.Index(chain, `"item":"S1b"`) {
 		t.Fatalf("slivers are not in slicer's order: %s", chain)
+	}
+}
+
+// A sliver whose parent slicer does not name runs as a standalone slice, with a
+// plan warning and no parent (S1792).
+func TestSliverWithNoParentRunsStandalone(t *testing.T) {
+	routes := sliverRoutes("S1", "S1a")
+	for i, route := range routes {
+		if route.Args[0] == "show" && route.Args[1] == "S1a" {
+			routes[i].Stdout = `{"id":"S1a","parent":"","title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`
+		}
+	}
+	d, _, _ := runDaemon(t, nil, routes...)
+	var plan RunPlan
+	if err := json.Unmarshal(request(t, d, MethodRunPlan, `{"project":"p","item":"S1a"}`), &plan); err != nil {
+		t.Fatal(err)
+	}
+	if plan.Parent != "" || !strings.Contains(strings.Join(plan.Warnings, "\n"), "runs as a standalone slice") {
+		t.Fatalf("a sliver with no parent plans parent %q, warnings %q; want no parent and a standalone warning", plan.Parent, plan.Warnings)
+	}
+}
+
+// A sliver whose parent is done runs as a standalone slice in its own worktree
+// and branch, with a plan warning (S1792).
+func TestSliverOfADoneParentRunsStandalone(t *testing.T) {
+	doneParent := clitest.Route{Tool: "slicer", Args: []string{"show", "S1"}, Prefix: true, Stdout: `{"id":"S1","status":"done","title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`}
+	w := newWaveRigRoutes(t, 10, 0, append([]clitest.Route{doneParent}, sliverRoutes("S1", "S1a")...)...)
+	var plan RunPlan
+	if err := json.Unmarshal(request(t, w.d, MethodRunPlan, `{"project":"p","item":"S1a"}`), &plan); err != nil {
+		t.Fatal(err)
+	}
+	if plan.Parent != "" || !strings.Contains(strings.Join(plan.Warnings, "\n"), "runs as a standalone slice") {
+		t.Fatalf("a sliver of a done parent plans parent %q, warnings %q; want no parent and a standalone warning", plan.Parent, plan.Warnings)
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, w.d, MethodRunStart, `{"project":"p","item":"S1a"}`), &rec); err != nil {
+		t.Fatal(err)
+	}
+	if want := filepath.Join(w.p.Path, ".worktrees", "S1a"); rec.Worktree != want || rec.Branch != "S1a" {
+		t.Fatalf("sliver of a done parent worktree %q branch %q, want its own worktree %q branch S1a", rec.Worktree, rec.Branch, want)
+	}
+}
+
+// A chain of a done parent runs in the parent's worktree with no standalone
+// warning: the standalone rule covers single slivers only (S1792, adj 1150).
+func TestSliverChainOfDoneParentHasNoStandaloneWarning(t *testing.T) {
+	doneParent := clitest.Route{Tool: "slicer", Args: []string{"show", "S1"}, Prefix: true, Stdout: `{"id":"S1","status":"done","title":"t","slice":{"sections":[{"heading":"Git","body":"One commit."}]}}`}
+	d, _, p := runDaemon(t, nil, append([]clitest.Route{doneParent}, sliverRoutes("S1", "S1a", "S1b")...)...)
+	var plan RunPlan
+	if err := json.Unmarshal(request(t, d, MethodRunPlan, `{"project":"p","item":"S1","slivers":true}`), &plan); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(strings.Join(plan.Warnings, "\n"), "runs as a standalone slice") {
+		t.Fatalf("a chain of a done parent warns it runs standalone: %q", plan.Warnings)
+	}
+	if want := filepath.Join(p.Path, ".worktrees", "S1"); plan.Parent != "S1" || plan.Worktree != want {
+		t.Fatalf("a chain of a done parent plans parent %q worktree %q, want parent S1 in %q", plan.Parent, plan.Worktree, want)
 	}
 }
 

@@ -322,6 +322,8 @@ type specRig struct {
 	root      string
 	draft     string           // the report of the spec-draft role (S179)
 	drafts    []engine.Request // the rounds the spec-draft role was asked for
+	onDraft   func()           // runs while the spec-draft role runs (S1780)
+	onCheck   func()           // runs while the spec-check role runs (S1780)
 }
 
 func (r *specRig) requests() []engine.Request {
@@ -367,8 +369,11 @@ func newSpecRig(t *testing.T, rules string, extra ...clitest.Route) *specRig {
 		if r.Role == engine.RoleSpecDraft {
 			rig.mu.Lock()
 			rig.drafts = append(rig.drafts, r)
-			report := rig.draft
+			report, onDraft := rig.draft, rig.onDraft
 			rig.mu.Unlock()
+			if onDraft != nil {
+				onDraft()
+			}
 			return engine.Result{Exit: engine.ExitOK, Report: report}, nil
 		}
 		if r.Role != engine.RoleSpecCheck {
@@ -379,7 +384,7 @@ func newSpecRig(t *testing.T, rules string, extra ...clitest.Route) *specRig {
 		}
 		rig.mu.Lock()
 		rig.reqs = append(rig.reqs, r)
-		report, gate := rig.report, rig.gate
+		report, gate, onCheck := rig.report, rig.gate, rig.onCheck
 		if rig.readyReport {
 			report = ""
 			for _, item := range r.SpecItems {
@@ -396,6 +401,9 @@ func newSpecRig(t *testing.T, rules string, extra ...clitest.Route) *specRig {
 		rig.mu.Unlock()
 		if onCarve != nil {
 			onCarve()
+		}
+		if onCheck != nil {
+			onCheck()
 		}
 		if gate != nil {
 			select {
