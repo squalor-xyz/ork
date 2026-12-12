@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1786 items · — 366 · done 991 · retired 429</p>
+<p class="summary">1786 items · — 365 · done 992 · retired 429</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -164,7 +164,7 @@
 <tr class="retired"><td>110</td><td>S1250</td><td>Let the role allowlist match a call that is allowed apart from a trailing 2&gt;&amp;1 and single-quoted arguments, instead of raising a permission question</td><td></td><td>-</td><td></td><td>done by S1225 (pretool drops trailing 2&gt;&amp;1)</td><td class="status">retired</td></tr>
 <tr class="open"><td>111</td><td>S1251</td><td>For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>112</td><td>S1253</td><td>offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard&#x27;s interactive states</td><td></td><td>-</td><td></td><td>discovered from S1208</td><td class="status">—</td></tr>
-<tr class="open"><td>113</td><td>S1254</td><td>the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand</td><td>S</td><td>-</td><td>internal/engine</td><td>discovered from S1245</td><td class="status">—</td></tr>
+<tr class="done"><td>113</td><td>S1254</td><td>the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand</td><td>S</td><td>-</td><td>internal/engine</td><td>discovered from S1245</td><td class="status">done</td></tr>
 <tr class="retired"><td>114</td><td>S1255</td><td>check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories</td><td></td><td>-</td><td></td><td>duplicate of S1220</td><td class="status">retired</td></tr>
 <tr class="open"><td>115</td><td>S1256</td><td>add the project&#x27;s read-only reference paths (the Python source named in Check and Why) to the implementer&#x27;s permitted directories for port slices</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>116</td><td>S1257</td><td>When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18)</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>

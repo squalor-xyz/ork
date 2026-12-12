@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1786 items · — 366 · done 991 · retired 429
+1786 items · — 365 · done 992 · retired 429
 
 ## v1.5
 
@@ -164,7 +164,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 110 | [S1250](slices/S1250.md) | Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question |  | - |  | done by S1225 (pretool drops trailing 2>&1) | retired |
 | 111 | [S1251](slices/S1251.md) | For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list |  | - |  |  | — |
 | 112 | [S1253](slices/S1253.md) | offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states |  | - |  | discovered from S1208 | — |
-| 113 | [S1254](slices/S1254.md) | the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand | S | - | internal/engine | discovered from S1245 | — |
+| 113 | [S1254](slices/S1254.md) | the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand | S | - | internal/engine | discovered from S1245 | done |
 | 114 | [S1255](slices/S1255.md) | check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories |  | - |  | duplicate of S1220 | retired |
 | 115 | [S1256](slices/S1256.md) | add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices |  | - |  |  | — |
 | 116 | S1257 | When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18) |  | - |  |  | — |

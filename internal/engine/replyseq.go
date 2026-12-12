@@ -25,6 +25,8 @@ type replySequenceCommand struct {
 // replySequenceCommands extracts distinct command words from Implement
 // (S1075, S1077), omitting checkout arguments and uppercase placeholders
 // (S1124: a span with an -update argument is a golden rewrite and is skipped).
+// A go test or go vet span is a check the implementer runs by hand, so it is
+// skipped (S1254).
 func replySequenceCommands(raw string) []replySequenceCommand {
 	var commands []replySequenceCommand
 	seen := map[string]bool{}
@@ -35,6 +37,15 @@ func replySequenceCommands(raw string) []replySequenceCommand {
 		}
 		if slices.ContainsFunc(fields, func(f string) bool { return f == "-update" || strings.HasPrefix(f, "-update=") }) {
 			continue
+		}
+		if fields[0] == "go" {
+			rest := fields[1:]
+			if len(rest) >= 2 && rest[0] == "-C" {
+				rest = rest[2:]
+			}
+			if len(rest) > 0 && (rest[0] == "test" || rest[0] == "vet") {
+				continue
+			}
 		}
 		var words []string
 		for i := 1; i < len(fields); i++ {
