@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1792 items · — 349 · done 998 · retired 445</p>
+<p class="summary">1792 items · — 348 · done 999 · retired 445</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -176,7 +176,7 @@
 <tr class="retired"><td>122</td><td>S1265</td><td>flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read</td><td></td><td>-</td><td></td><td>covered by S1481 (Jon 2026-12-11)</td><td class="status">retired</td></tr>
 <tr class="done"><td>123</td><td>S1266</td><td>Print tokens the same way in the Usage table and the Roles and models table</td><td>S</td><td>1</td><td>internal/relayreport</td><td>discovered from S1209</td><td class="status">done</td></tr>
 <tr class="done"><td>124</td><td>S1267</td><td>Hide the empty Roles and models table header when no row matches the filters</td><td>S</td><td>1</td><td>internal/relayreport</td><td>discovered from S1209</td><td class="status">done</td></tr>
-<tr class="open"><td>125</td><td>S1269</td><td>in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check</td><td>S</td><td>1</td><td>internal/engine</td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>125</td><td>S1269</td><td>in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check</td><td>S</td><td>1</td><td>internal/engine</td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>126</td><td>S1271</td><td>Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran</td><td></td><td>-</td><td></td><td>discovered from S1218</td><td class="status">—</td></tr>
 <tr class="open"><td>127</td><td>S1272</td><td>the &quot;Command reply sequences&quot; advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice&#x27;s Implement names that command</td><td></td><td>-</td><td></td><td>discovered from S1244</td><td class="status">—</td></tr>
 <tr class="open"><td>128</td><td>S1273</td><td>spec step &quot;mark the new text proposed&quot; conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it</td><td></td><td>-</td><td></td><td>discovered from S1238</td><td class="status">—</td></tr>
