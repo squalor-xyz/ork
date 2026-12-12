@@ -17131,3 +17131,5 @@
 {"when": "2026-12-12T16:03:51Z", "item": "S1828", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→1"}
 {"when": "2026-12-12T16:03:52Z", "item": "S1830", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli; effort -→2"}
 {"when": "2026-12-12T16:03:52Z", "item": "S1228", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/cli; effort -→1"}
+{"when": "2026-12-12T16:04:01Z", "item": "S1828", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T16:04:01Z", "item": "S1830", "action": "promote", "from": "", "to": "", "note": ""}

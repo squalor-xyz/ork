@@ -529,9 +529,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 475 | S1825 | in ork api sym output for frontierSlotsLocked callers, show whether each queued run holds a cap slot, or add an ork api refs mode that shows the guards around a call |  | - |  |  | — |
 | 476 | S1826 | find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45) |  | - |  |  | — |
 | 477 | S1827 | when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover |  | - |  |  | — |
-| 478 | S1828 | in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block | S | 1 | internal/engine |  | — |
+| 478 | [S1828](slices/S1828.md) | in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block | S | 1 | internal/engine |  | — |
 | 479 | S1829 | node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped |  | - |  |  | — |
-| 480 | S1830 | add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state | S | 2 | internal/cli |  | — |
+| 480 | [S1830](slices/S1830.md) | add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state | S | 2 | internal/cli |  | — |
 | 481 | S1831 | when a diff adds an output string that no CLI render fixture prints, show a missing-fixture warning in the UI brief and on the approval card |  | - |  |  | — |
 | 482 | [S1832](slices/S1832.md) | add a settings-show CLI render fixture so the settings views render from code instead of by hand |  | - |  | discovered from S1533 | — |
 | 483 | [S1833](slices/S1833.md) | list the slice's stated Deviations next to the spec steps they depart from in the brief, so reviewers check each one |  | - |  | discovered from S1640 | — |

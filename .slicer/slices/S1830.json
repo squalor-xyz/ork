@@ -1,0 +1,39 @@
+{
+  "id": "S1830",
+  "title": "add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/cli",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Five UI passes (adj 1101, 1144, 1145, 1147, 1109) found changed CLI output that no render fixture prints, so the pass could check it only through test assertions: `ork settings` (`internal/cli/settings.go` maps to no fixture), the `roles:` and `main:` lines of `ork daemon status` (`internal/cli/daemonstatus.go`), `ork api pyinspect` (the `api` fixture has no pyinspect step) and the S1629 no-decision-log line of `ork api spec` (`renderAPI` writes .adjudicate.json)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/render_test.go` (`renderViews`, `renderFixtureNames`, new `renderSettings`, `renderDaemonStatus`, `renderAPIPyInspect`, `renderAPISpecNoDecisionLog`)\n- `internal/engine/clifixtures.go` (`cliRenderFixtureFiles`, `defaultRenderFixtureNames`)\n- `docs/guide.md` (the `-render-fixture NAME[,NAME...]` fixture list)\n- `docs/design.md` (the `-render-fixture NAME[,NAME...]` fixture list)\n- `landed-changed/S1830.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- No new unit test: the fixtures are test code, and `TestCLIRenderFixtureFilesCoverEveryFixture`, `TestUIPassBriefListsEveryRenderFixture` and `TestRenderFixtureDocsListEveryFixture` already keep the table, the brief and the docs in step with `renderViews` and `renderFixtureNames`.\n- Before the change, `go test ./internal/cli -run TestRenderCLIViews -renders DIR -render-fixture settings` fails with \"no render fixture \"settings\"\"."
+    },
+    {
+      "heading": "Implement",
+      "body": "Add four CLI render fixtures. Each is test code over fixed replies, so no render depends on a temp path, the clock or the host's python3.\n\n1. `internal/cli/render_test.go`, new `renderSettings`: a `fakeReplyApp` with `daemon.MethodSettingsGet` answering a fixed `daemon.SettingsResult` (GlobalCap 2, EffectiveGlobalCap 2, EffectiveDaemonIdleMinutes 30, Owner \"Jon Robbins\", FileAnswers true, a DashboardArtifact slug and VendorOutMinutes {\"codex\": 120}). Join with `renderSteps`: `settings show`, `settings show global-cap`, `settings show vendor-out-minutes`, and `settings decrease --global-cap 5`, which exits 2 with \"settings decrease: --global-cap would be -3 (from 2); the result must be 1 or more\". Add the row `{name: \"settings\", text: renderSettings}` to `renderViews`.\n2. `internal/cli/render_test.go`, new `renderDaemonStatus`: two apps built with `statusApp` (`internal/cli/daemonstatus_test.go`), each with `a.Socket` then set to the fixed string `\"ork.sock\"` so the `socket:` line does not show a temp dir. The first has `daemon.StatusResult{}` (roles idle, main current); the second has `RolesRunning: true` and `Projects: []daemon.ProjectStatus{{SelfHost: true, BehindMain: true}}` (roles running, main behind). Join `daemon status` on each with `renderSteps`. Add the row `daemon-status`.\n3. `internal/cli/render_test.go`, new `renderAPIPyInspect`: write a `#!/bin/sh` script named python3 into a `t.TempDir()` and `t.Setenv(\"PATH\", thatDir)`, so `exec.LookPath(\"python3\")` in `apiPyInspect` finds it. The script switches on its fourth argument (the NAME after `-I -c PROGRAM`): for `json.dumps` it prints a fixed pyInspectResult JSON (name, kind \"function\", a signature, a two-line doc); for `big.name` it prints a result whose doc has 160 lines, so the text ends with \"cut: N more lines\"; for `broken.name` it writes \"Traceback: boom\" to stderr and exits 1, so ork prints \"python3: Traceback: boom\". The app is `apiFixture(t)`. Steps: `api pyinspect json.dumps`, `api pyinspect big.name`, `api pyinspect broken.name`, and `api pyinspect \"bad name!\"`, which prints the usage \"api pyinspect: bad NAME\". Add the row `api-pyinspect`.\n4. `internal/cli/render_test.go`, new `renderAPISpecNoDecisionLog`: as `TestAPISpecWithoutDecisionLogSkipsAdj` in `internal/cli/api_test.go`, a temp root with no .adjudicate.json, a `clitest.Install` slicer route for `show S10 --json --lean --root ROOT` with a slice whose Why cites a key and an adj ID, and one step `api spec S10`; the view ends with \"This project has no decision log (.adjudicate.json), so cited keys were not looked up.\" Add the row `api-spec-no-decision-log`.\n5. Append the four names to `renderFixtureNames` in `internal/cli/render_test.go` and to `defaultRenderFixtureNames` in `internal/engine/clifixtures.go`. Add to `cliRenderFixtureFiles`, in `renderViews` order: `{\"settings\", []string{\"internal/cli/settings.go\"}}`, `{\"daemon-status\", []string{\"internal/cli/daemonstatus.go\"}}`, `{\"api-pyinspect\", []string{\"internal/cli/api.go\", \"internal/cli/apipy.go\"}}`, `{\"api-spec-no-decision-log\", []string{\"internal/cli/api.go\"}}`.\n6. Docs: in `docs/guide.md` and `docs/design.md`, extend the last line of the paragraph that holds the `-render-fixture NAME[,NAME...]` fixture list (before \"A view of several commands\" in guide.md and \"With no flag it writes\" in design.md) with: *Proposed (S1830):* the `settings` fixture is `ork settings show`, `show KEY` and a refused decrease; `daemon-status` is `ork daemon status` with roles idle and with roles running and main behind; `api-pyinspect` is `ork api pyinspect` over a fake python3 (a result, a cut result, a python3 failure and a bad NAME); `api-spec-no-decision-log` is `ork api spec` in a project with no decision log. Change the line; do not insert a bare line.\n7. Changelog: `slicer changelog add S1830 --text 'New CLI render fixtures settings, daemon-status, api-pyinspect and api-spec-no-decision-log, so the UI pass can render ork settings, ork daemon status, ork api pyinspect and the api spec no-decision-log line.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- `-render-fixture settings,daemon-status,api-pyinspect,api-spec-no-decision-log` writes four files.\n- settings.txt shows the full `settings show` list, two `show KEY` values and the refused decrease with exit 2.\n- daemon-status.txt shows \"roles: idle\" with \"main: current\", and \"roles: running (ork daemon restart is refused; --force cancels them)\" with \"main: behind (restart waits for the roles, or use --force)\".\n- api-pyinspect.txt shows a result, a \"cut: N more lines\" line, a \"python3: \" failure and \"api pyinspect: bad NAME\", without the host's python3.\n- api-spec-no-decision-log.txt ends with the no-decision-log line.\n- The fixture table, the UI brief list and both docs lists name all four.\n\nCommands:\n- `go test -count=1 -run \"TestCLIRenderFixtureFilesCoverEveryFixture|TestUIPassBriefListsEveryRenderFixture|TestRenderFixtureDocsListEveryFixture\" ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

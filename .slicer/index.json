@@ -83291,7 +83291,7 @@
       "title": "in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block",
       "short_title": "in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -83379,7 +83379,7 @@
       "title": "add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state",
       "short_title": "add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
