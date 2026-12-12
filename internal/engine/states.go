@@ -506,6 +506,26 @@ func emptyRound(paths []string) bool {
 	return true
 }
 
+// trackingOnlyFlag is the slice flag that declares tracking-only output. The
+// owner decided on 2026-12-11 that it is set explicitly, not inferred from
+// Files (S1786).
+const trackingOnlyFlag = "tracking-only"
+
+// trackingOnly reports whether the slice has the tracking-only flag. A failed
+// read reports false, so the round keeps the empty-round path (S1786).
+func (e *Engine) trackingOnly(ctx context.Context, rec runrec.Record) bool {
+	current, err := e.d.Slicer.Show(ctx, rec.Worktree, rec.Item)
+	if err != nil {
+		return false
+	}
+	for _, f := range current.Fields.Flags {
+		if f == trackingOnlyFlag {
+			return true
+		}
+	}
+	return false
+}
+
 // emptyRoundBack returns an empty implementer round to the implementer with
 // emptyRoundLine as its feedback. No check, reviewer, UI pass, architect or gate
 // runs. The check record and the log let bumpRound see two such rounds in a
@@ -540,7 +560,9 @@ func (e *Engine) checks(ctx context.Context) error {
 		claim = report.Refuted
 	}
 	// S1452: a round whose branch changed no file outside the tracking paths gets
-	// no check, review or gate. A failed git read keeps the round check.
+	// no check, review or gate. A failed git read keeps the round check. A slice
+	// flagged tracking-only passes with tracking changes only, checked by its Check
+	// lines and review (S1786).
 	paths, pathsErr := e.branchPaths(ctx, rec)
 	if claim != "" {
 		if pathsErr != nil {
@@ -551,7 +573,7 @@ func (e *Engine) checks(ctx context.Context) error {
 		}
 		return e.run.Update(func(r *runrec.Record) { r.RefutedClaim = claim; r.State = runrec.StateReview })
 	}
-	if pathsErr == nil && emptyRound(paths) {
+	if pathsErr == nil && emptyRound(paths) && !e.trackingOnly(ctx, rec) {
 		return e.emptyRoundBack(ctx, rec)
 	}
 	run, paused, err := e.runChecks(ctx, rec, runrec.StateChecks, "checks", e.roundCommand())

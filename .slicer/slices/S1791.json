@@ -1,0 +1,39 @@
+{
+  "id": "S1791",
+  "title": "Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261212-013018-4aa6dffd for S1243 (discovered from S1243):\n\nRefuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook\nThe `*` grants (`ReviewerTempCopies`, `ReviewerRefsCompare`) only document `..` traversal. The owner's \"limited to the refs dir and the worktree\" holds only if the hook refuses `..` and out-of-grant paths in these commands. `diff -X FILE` also reads an outside file and is not in `globFlagRisks`.\nImportance: 2\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

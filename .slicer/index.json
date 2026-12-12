@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1789,
+  "next_id": 1792,
   "preamble": "",
   "passes": [
     {
@@ -80998,7 +80998,7 @@
       "id": "S1786",
       "title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
       "short_title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -81008,6 +81008,20 @@
           "text": "**2026-12-12** — Jon 2026-12-11: an explicit slice flag (e.g. tracking-only) declares tracking-only output; not inferred from Files.",
           "created_at": "2026-12-12T00:33:27Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e40348a8-058f-47aa-8256-24e252d42a52",
+          "kind": "",
+          "text": "**2026-12-12** — A slice flagged tracking-only runs its round check and review when its round changed only tracking files; the unflagged empty-round path is unchanged.",
+          "created_at": "2026-12-12T02:09:20Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -81036,7 +81050,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -81107,6 +81121,90 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1789",
+      "title": "let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1",
+      "short_title": "let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1786",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-dffd60ae",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1790",
+      "title": "the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches",
+      "short_title": "the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1243",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-713c8b20",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1791",
+      "title": "Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook",
+      "short_title": "Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1243",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261212-013018-4aa6dffd-later-1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     }
