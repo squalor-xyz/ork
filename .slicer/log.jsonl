@@ -16815,3 +16815,23 @@
 {"when": "2026-12-12T03:10:08Z", "item": "S1792", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon; effort -→1"}
 {"when": "2026-12-12T03:11:57Z", "item": "S1269", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T03:11:58Z", "item": "S1269", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→1"}
+{"when": "2026-12-12T03:13:39Z", "item": "S1260", "action": "retire", "from": "open", "to": "retired", "note": "done by S1258"}
+{"when": "2026-12-12T03:13:40Z", "item": "S1286", "action": "retire", "from": "open", "to": "retired", "note": "done by S1381"}
+{"when": "2026-12-12T03:13:40Z", "item": "S1274", "action": "retire", "from": "open", "to": "retired", "note": "done: a quoted -run \"A|B\" Check line runs as listed"}
+{"when": "2026-12-12T03:13:40Z", "item": "S1277", "action": "retire", "from": "open", "to": "retired", "note": "done: a quoted -run \"A|B\" Check line runs as listed"}
+{"when": "2026-12-12T03:13:41Z", "item": "S1282", "action": "retire", "from": "open", "to": "retired", "note": "done: a quoted -run \"A|B\" Check line runs as listed"}
+{"when": "2026-12-12T03:13:41Z", "item": "S1288", "action": "retire", "from": "open", "to": "retired", "note": "done by S1766"}
+{"when": "2026-12-12T03:13:41Z", "item": "S1302", "action": "retire", "from": "open", "to": "retired", "note": "done: outline reads .js"}
+{"when": "2026-12-12T03:13:42Z", "item": "S1314", "action": "retire", "from": "open", "to": "retired", "note": "done by S1315"}
+{"when": "2026-12-12T03:13:42Z", "item": "S1298", "action": "retire", "from": "open", "to": "retired", "note": "done: js in keyFileExtensions"}
+{"when": "2026-12-12T03:13:42Z", "item": "S1349", "action": "retire", "from": "open", "to": "retired", "note": "done: noAdjBody"}
+{"when": "2026-12-12T03:13:43Z", "item": "S1335", "action": "retire", "from": "open", "to": "retired", "note": "done by S1416/S1741"}
+{"when": "2026-12-12T03:13:43Z", "item": "S1234", "action": "retire", "from": "open", "to": "retired", "note": "dropped 2026-12-11: needs a new dependency; text render fixtures cover it"}
+{"when": "2026-12-12T03:13:43Z", "item": "S1791", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: cloud reviewers get no approval ho", "by": "Jon Robbins"}
+{"when": "2026-12-12T03:13:44Z", "item": "S1273", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: flag a mark-proposed step when ano", "by": "Jon Robbins"}
+{"when": "2026-12-12T03:13:44Z", "item": "S1224", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: an advisory sentence in the brief ", "by": "Jon Robbins"}
+{"when": "2026-12-12T03:13:45Z", "item": "S1433", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: an advisory sentence in the brief ", "by": "Jon Robbins"}
+{"when": "2026-12-12T03:13:45Z", "item": "S1271", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: an advisory sentence in the brief ", "by": "Jon Robbins"}
+{"when": "2026-12-12T03:13:45Z", "item": "S1464", "action": "note", "from": "", "to": "", "note": "Default taken 2026-12-11: retry the round once on a local st", "by": "Jon Robbins"}
+{"when": "2026-12-12T03:13:46Z", "item": "S1769", "action": "note", "from": "", "to": "", "note": "2026-12-11: check whether ork retry --merge-main (S695) cove", "by": "Jon Robbins"}
+{"when": "2026-12-12T03:13:46Z", "item": "S1437", "action": "note", "from": "", "to": "", "note": "2026-12-11: parity fixtures belong to slicer-go; move there.", "by": "Jon Robbins"}

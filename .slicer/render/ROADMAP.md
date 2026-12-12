@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1792 items · — 362 · done 997 · retired 433
+1792 items · — 350 · done 997 · retired 445
 
 ## v1.5
 
@@ -153,7 +153,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 99 | [S1230](slices/S1230.md) | allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content |  | - |  |  | — |
 | 100 | [S1231](slices/S1231.md) | flag a Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json |  | - |  | duplicate of S1220 | retired |
 | 101 | [S1232](slices/S1232.md) | warn in the implementer prompt that the Edit tool turns a backslash-u escape in new_string into the literal character, so mutations or code that need a literal backslash-u text must build it by concatenation | S | - | internal/roles | discovered from S1208 | done |
-| 102 | S1234 | Offer a headless HTML render (text of the page after its script runs, with a hash filter or sort applied) so the UI pass can see the dashboard's interactive states (tool feedback adj 958, from S1208) |  | - |  |  | — |
+| 102 | S1234 | Offer a headless HTML render (text of the page after its script runs, with a hash filter or sort applied) so the UI pass can see the dashboard's interactive states (tool feedback adj 958, from S1208) |  | - |  | dropped 2026-12-11: needs a new dependency; text render fixtures cover it | retired |
 | 103 | [S1235](slices/S1235.md) | Mark sortable headers before the first sort | S | 1 | internal/relayreport | discovered from S1208 | done |
 | 104 | [S1236](slices/S1236.md) | Sort the Tokens column by number when tokens are shown with thousands separators |  | 1 |  | done: Tokens columns already sort by raw data-sort · discovered from S1208 | retired |
 | 105 | [S1242](slices/S1242.md) | allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist |  | - |  |  | — |
@@ -169,7 +169,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 115 | [S1256](slices/S1256.md) | add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices |  | - |  |  | — |
 | 116 | S1257 | When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18) |  | - |  |  | — |
 | 117 | [S1258](slices/S1258.md) | List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18) |  | - |  |  | done |
-| 118 | [S1260](slices/S1260.md) | list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail |  | - |  |  | — |
+| 118 | [S1260](slices/S1260.md) | list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail |  | - |  | done by S1258 | retired |
 | 119 | [S1262](slices/S1262.md) | allow listing the staged python-ref directory with ls or Glob |  | - |  |  | — |
 | 120 | [S1263](slices/S1263.md) | allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree |  | - |  |  | — |
 | 121 | [S1264](slices/S1264.md) | Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass |  | - |  | discovered from S1218 | — |
@@ -180,24 +180,24 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 126 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran |  | - |  | discovered from S1218 | — |
 | 127 | [S1272](slices/S1272.md) | the "Command reply sequences" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command |  | - |  | discovered from S1244 | — |
 | 128 | [S1273](slices/S1273.md) | spec step "mark the new text proposed" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it |  | - |  | discovered from S1238 | — |
-| 129 | [S1274](slices/S1274.md) | give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied |  | - |  | discovered from S1244 | — |
+| 129 | [S1274](slices/S1274.md) | give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied |  | - |  | done: a quoted -run "A\|B" Check line runs as listed · discovered from S1244 | retired |
 | 130 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path |  | - |  | discovered from S1240 | — |
-| 131 | [S1277](slices/S1277.md) | let the Check section's joined -run pattern map to one allowed command, or have the brief list the per-test commands |  | - |  | discovered from S1240 | — |
-| 132 | [S1282](slices/S1282.md) | list the Check's joined-pattern go test lines in the brief as their equivalent prefix form (-run TestLocal) when every name shares a prefix, so roles need not rewrite them |  | - |  | discovered from S1240 | — |
+| 131 | [S1277](slices/S1277.md) | let the Check section's joined -run pattern map to one allowed command, or have the brief list the per-test commands |  | - |  | done: a quoted -run "A\|B" Check line runs as listed · discovered from S1240 | retired |
+| 132 | [S1282](slices/S1282.md) | list the Check's joined-pattern go test lines in the brief as their equivalent prefix form (-run TestLocal) when every name shares a prefix, so roles need not rewrite them |  | - |  | done: a quoted -run "A\|B" Check line runs as listed · discovered from S1240 | retired |
 | 133 | [S1285](slices/S1285.md) | let ork api outline list the top-level functions of a .js file, or say which file types it reads in its help |  | - |  | done by S1538: codemap itemsOf calls jsItems · discovered from S1211 | retired |
-| 134 | [S1286](slices/S1286.md) | Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as "No *Proposed* marker" |  | - |  | discovered from S949 | — |
+| 134 | [S1286](slices/S1286.md) | Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as "No *Proposed* marker" |  | - |  | done by S1381 · discovered from S949 | retired |
 | 135 | [S1287](slices/S1287.md) | List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch |  | - |  | discovered from S949 | — |
-| 136 | [S1288](slices/S1288.md) | the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture |  | - |  | discovered from S1211 | — |
+| 136 | [S1288](slices/S1288.md) | the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture |  | - |  | done by S1766 · discovered from S1211 | retired |
 | 137 | [S1292](slices/S1292.md) | offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only |  | - |  | discovered from S1210 | — |
 | 138 | [S1293](slices/S1293.md) | let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source |  | - |  | discovered from S1210 | — |
 | 139 | [S1294](slices/S1294.md) | do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section |  | - |  | discovered from S1279 | — |
 | 140 | [S1295](slices/S1295.md) | For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit |  | - |  | discovered from S1279 | — |
 | 141 | [S1296](slices/S1296.md) | when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness |  | - |  | discovered from S965 | — |
-| 142 | [S1298](slices/S1298.md) | stop the cited-decision scan from reading a backticked file name such as dashboard.js as an adj key |  | - |  | discovered from S1280 | — |
+| 142 | [S1298](slices/S1298.md) | stop the cited-decision scan from reading a backticked file name such as dashboard.js as an adj key |  | - |  | done: js in keyFileExtensions · discovered from S1280 | retired |
 | 143 | [S1299](slices/S1299.md) | flag a new `git diff MERGEBASE -- FILE` read on a path that `branchChange` may list as untracked, since it returns empty for those files |  | - |  | discovered from S965 | — |
 | 144 | [S1300](slices/S1300.md) | For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command |  | - |  | discovered from S1280 | — |
 | 145 | [S1301](slices/S1301.md) | add the gate's temp directory to the session's working directories so overlay probes can be written there |  | - |  | discovered from S965 | — |
-| 146 | [S1302](slices/S1302.md) | let ork api outline read .js files so dashboard.js functions can be listed without grep |  | - |  | discovered from S1281 | — |
+| 146 | [S1302](slices/S1302.md) | let ork api outline read .js files so dashboard.js functions can be listed without grep |  | - |  | done: outline reads .js · discovered from S1281 | retired |
 | 147 | [S1303](slices/S1303.md) | let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing |  | - |  | discovered from S969 | — |
 | 148 | [S1304](slices/S1304.md) | do not flag "Proposed text cites decided" when the decided record appears only in text the step quotes to locate a paragraph, such as "the paragraph that starts" |  | - |  | discovered from S993 | — |
 | 149 | [S1305](slices/S1305.md) | Do not raise the "Proposed text cites decided" line when the word Proposed comes right after a negation such as "No *Proposed* marker" |  | - |  | discovered from S993 | — |
@@ -207,7 +207,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 153 | [S1310](slices/S1310.md) | flag a planned test that uses requireCheckCommands with a command other than the faked go and gofmt |  | - |  | discovered from S1008 | — |
 | 154 | [S1311](slices/S1311.md) | skip the Proposed-text-cites-decided listing when the Implement step removes the Proposed marker |  | - |  | discovered from S1309 | — |
 | 155 | [S1312](slices/S1312.md) | warn when a single-line rg Check phrase sits next to a spot the Implement says to rewrap, because a rewrap can split the phrase across lines |  | - |  | discovered from S1309 | — |
-| 156 | [S1314](slices/S1314.md) | parse the expected exit code from a Check line ("exits 1 (no match)") and compare against it instead of treating any nonzero exit as red |  | - |  | discovered from S1309 | — |
+| 156 | [S1314](slices/S1314.md) | parse the expected exit code from a Check line ("exits 1 (no match)") and compare against it instead of treating any nonzero exit as red |  | - |  | done by S1315 · discovered from S1309 | retired |
 | 157 | [S1316](slices/S1316.md) | the proposed-text check should not flag a step whose text removes a *Proposed* marker, or a step where "proposed" appears only inside a quoted changelog --text argument |  | - |  | discovered from S1309 | — |
 | 158 | [S1317](slices/S1317.md) | allow cp from the worktree into the gate's temp directory, as the reviewer brief does, so a gate can run its own revert probe |  | - |  |  | — |
 | 159 | [S1318](slices/S1318.md) | when a slice changes the text that internal/cli prints, list the render_test.go assertions whose hardcoded bodies contain the strings the slice changes, so the spec can name them in Files |  | - |  | discovered from S1233 | — |
@@ -222,7 +222,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 168 | [S1332](slices/S1332.md) | flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads scenarios/*.json |  | - |  |  | — |
 | 169 | [S1333](slices/S1333.md) | let `ork api outline` and `ork api sym` read the read-only reference checkout the brief names |  | - |  |  | — |
 | 170 | [S1334](slices/S1334.md) | When a slice's Check or Why names a path outside the worktree (the Python reference), add it to the role's read-only references or warn before spawning |  | - |  |  | — |
-| 171 | S1335 | Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted (tool feedback adj 981) |  | - |  |  | — |
+| 171 | S1335 | Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted (tool feedback adj 981) |  | - |  | done by S1416/S1741 | retired |
 | 172 | [S1337](slices/S1337.md) | Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted |  | - |  |  | — |
 | 173 | [S1338](slices/S1338.md) | the Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox |  | - |  | discovered from S1322 | — |
 | 174 | [S1339](slices/S1339.md) | the dashboard-html and dashboard-live CLI render fixtures produce files over the 64 KiB card limit, and the UI role cannot delete them; give them a trimmed fixture or let the brief warn about it |  | - |  | discovered from S1289 | — |
@@ -234,7 +234,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 180 | [S1345](slices/S1345.md) | The Proposed-text-cites-decided detector should ignore a record that appears only inside quoted anchor text (a paragraph the step says to insert after), not in the text the step adds |  | - |  | discovered from S1106 | — |
 | 181 | [S1346](slices/S1346.md) | name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy |  | - |  |  | — |
 | 182 | [S1347](slices/S1347.md) | add the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run |  | - |  |  | — |
-| 183 | [S1349](slices/S1349.md) | leave the adj check step out of the spec-check prompt for projects that have no .adjudicate.json |  | - |  |  | — |
+| 183 | [S1349](slices/S1349.md) | leave the adj check step out of the spec-check prompt for projects that have no .adjudicate.json |  | - |  | done: noAdjBody | retired |
 | 184 | [S1350](slices/S1350.md) | flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check |  | - |  |  | — |
 | 185 | [S1352](slices/S1352.md) | Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991) | M | - | internal/relayreport,internal/cli |  | done |
 | 186 | [S1353](slices/S1353.md) | add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record |  | - |  | discovered from S1291 | — |
