@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1845,
+  "next_id": 1846,
   "preamble": "",
   "passes": [
     {
@@ -83915,6 +83915,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f1355883",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1845",
+      "title": "when the branch point has commits from another slice that has since landed on main, have ork api changed and Base overlays leave those files out or flag them",
+      "short_title": "when the branch point has commits from another slice that has since landed on main, have ork api changed and Base overlays leave those files out or flag them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1121",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-65c1987d",
         "pass": "v1.5",
         "group": "",
         "reason": "",
