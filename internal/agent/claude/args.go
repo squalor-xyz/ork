@@ -154,6 +154,20 @@ func (s Spec) Args() ([]string, error) {
 				"Bash(rm --recursive*)", "Bash(rm * --recursive*)",
 			)
 		}
+		// A pinned cmp, diff or cp glob grant admits a .. word and diff's file
+		// flags, so a cloud role gets deny rules for them (S1791).
+		for _, bin := range []string{"cmp", "diff", "cp"} {
+			if !slices.ContainsFunc(s.Allowlist, func(entry string) bool { return strings.HasPrefix(entry, "Bash("+bin+" ") }) {
+				continue
+			}
+			denied = append(denied, "Bash("+bin+" *..*)")
+			if bin == "diff" {
+				denied = append(denied,
+					"Bash(diff *-X*)", "Bash(diff *--exclude-from*)",
+					"Bash(diff *--from-file*)", "Bash(diff *--to-file*)",
+				)
+			}
+		}
 		args = append(args, "--disallowedTools", strings.Join(denied, ","))
 		if !s.KeepSkills {
 			args = append(args, "--disable-slash-commands")

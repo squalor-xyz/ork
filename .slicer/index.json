@@ -81430,7 +81430,7 @@
       "id": "S1791",
       "title": "Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook",
       "short_title": "Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -81440,6 +81440,20 @@
           "text": "**2026-12-12** — Default taken 2026-12-11: cloud reviewers get no approval hook, so enforce via --disallowedTools denies for .., -X, --exclude-from, --from-file, --to-file on the cmp/diff/cp grants.",
           "created_at": "2026-12-12T03:13:43Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ac435c77-b7c0-4bd0-8cc4-0d2c9c5e8935",
+          "kind": "",
+          "text": "**2026-12-12** — A cloud Claude role with a cmp, diff or cp glob grant now gets --disallowedTools deny rules for a `..` word, and a diff grant also gets rules for -X, --exclude-from, --from-file and --to-file; claude-local argv is unchanged.",
+          "created_at": "2026-12-12T07:36:57Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -81468,7 +81482,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

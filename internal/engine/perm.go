@@ -122,7 +122,8 @@ func ReviewerTempSlicerWrites(tmpDir string) []string {
 // `-t DIR` flag after the first source (`cp /w/a -t /w/d TMPDIR` would copy
 // into /w/d; the long form is --target-directory), a second source (`cp /w/a
 // /etc/passwd TMPDIR` copies a file from outside the worktree into the temp
-// dir), or a `..` in the source.
+// dir), or a `..` in the source (a cloud Claude role refuses a `..` through
+// `--disallowedTools`, S1791; a claude-local hook does not yet).
 // The first can write under the tree. It cannot refuse -l (--link) or -s
 // (--symbolic-link) after the first source either: `cp /w/a -l TMPDIR` or `cp
 // /w/a -s TMPDIR` puts a hard link or a symbolic link to the worktree file
@@ -154,7 +155,8 @@ func ReviewerTempCopies(worktree, tmpDir string) []string {
 // globFlagRisks in globflags.go, which read a file outside the grant. Those are
 // `--from-file` and `--to-file`, which compare against a named file in place of
 // an operand, and `-X` and `--exclude-from`, which read a named file of exclude
-// patterns.
+// patterns. A cloud Claude role refuses a `..` and these diff flags through
+// `--disallowedTools` (S1791); a claude-local hook does not yet.
 func ReviewerRefsCompare(refsDir, worktree string) []string {
 	for _, p := range []string{refsDir, worktree} {
 		if !filepath.IsAbs(p) || filepath.Clean(p) != p || ShellWord(p) != p {
