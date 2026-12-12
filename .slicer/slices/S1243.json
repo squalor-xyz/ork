@@ -4,35 +4,35 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/engine",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** cmp or diff for any role other than the reviewer; any other compare command; a refs dir path outside the run's refs dir.",
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-011035-014ff3b4, project slicer-go, item S17:\n\nallow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte\n\nEvidence: cmp of the python-ref workflow file against internal/prose/generic-recommended-project-workflow.md was denied because python-ref is outside the allowed directories, although the slice note names it as the reference"
+      "body": "A reviewer in ork-20261205-011035-014ff3b4 (slicer-go S17) could not cmp a staged reference copy against the worktree file the slice embeds: the command was denied because the run's refs dir is outside the allowed directories. Jon decided on 2026-12-11 to add cmp and diff to the reviewer allowlist, limited to the refs dir and the worktree."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/perm.go` (new `ReviewerRefsCompare`)\n- `internal/engine/globflags.go` (`globFlagRisks`)\n- `internal/daemon/runner.go` (the claude runner's allowlist, next to the `ReviewerTempCopies` grant)\n- `internal/engine/brief.go` (the Reference copies section)\n- `internal/engine/perm_test.go` (new `TestReviewerRefsComparePinRefsAndWorktree`)\n- `internal/daemon/runner_test.go` (new `TestClaudeRunnerGivesTheReviewerTheRefsCompare`)\n- `landed-changed/S1243.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestReviewerRefsComparePinRefsAndWorktree` fails before the change: `ReviewerRefsCompare` does not exist.\n- `TestClaudeRunnerGivesTheReviewerTheRefsCompare` fails before the change: no reviewer allowlist holds a cmp or diff entry."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/engine/perm.go`: add `ReviewerRefsCompare(refsDir, worktree string) []string`, shaped like `ReviewerTempCopies`. It returns nil when either path is not absolute, not clean or not a plain shell word (`ShellWord`). Otherwise it returns two entries, `Bash(cmp REFS/* WORKTREE/*)` and `Bash(diff REFS/* WORKTREE/*)`, with REFS the refs dir and WORKTREE the worktree, so the first operand starts in the refs dir and the second in the worktree. Its doc comment cites S1243 and the owner decision of 2026-12-11, says cmp and diff write nothing, and names as residual risk that the `*` admits a second operand outside both dirs and the diff flags listed in `globFlagRisks`, which read a file outside the grant.\n2. `internal/engine/globflags.go`: add a `\"diff\"` entry to `globFlagRisks` with flags `--from-file` and `--to-file`, effect \"compares against a named file, so it reads outside the grant's paths\". The doc comment of `ReviewerRefsCompare` names both flags, as the `globFlagRisks` comment requires.\n3. `internal/daemon/runner.go`: after the `ReviewerTempCopies` grant, when `req.ReadOnly`, `req.Role == engine.RoleReviewer` and `req.RefsDir != \"\"`, append `engine.ReviewerRefsCompare(req.RefsDir, req.Worktree)` to a clone of the allowlist, so the claude-local approval hook gets the same entries as the other grants there do.\n4. `internal/engine/brief.go`: in the Reference copies section, when `in.Role == RoleReviewer`, add one sentence after the Read sentence: \"You may compare a reference copy with a worktree file byte for byte with cmp or diff, the reference copy first and the worktree file second, both as absolute paths.\"\n5. Tests:\n   - `TestReviewerRefsComparePinRefsAndWorktree` in `internal/engine/perm_test.go`: with an absolute refs dir and an absolute worktree built the way `TestReviewerTempCopiesPinWorktreeAndTempDir` builds its paths, `matchingEntries` finds an entry for cmp and for diff of a refs file then a worktree file; it finds none for the operands swapped, for a first operand outside the refs dir, and for a different command such as cp with the same operands. A relative refs dir returns nil.\n   - `TestClaudeRunnerGivesTheReviewerTheRefsCompare` in `internal/daemon/runner_test.go`, a table like `TestClaudeRunnerGivesTheReviewerGateAndArchitectTheTempCopies` on claude and claude-local: a read-only reviewer with a RefsDir gets both entries (and the hook holds them on claude-local); a reviewer without a RefsDir, a write reviewer, a gate, an architect and an implementer with a RefsDir get none.\n   - Rewrite the roles or brief goldens only if the brief change touches one, and review the diff.\n6. Changelog: `slicer changelog add S1243 --text 'A reviewer may run cmp or diff from a run reference copy to a worktree file, to check an embedded copy byte for byte.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A read-only reviewer of a run with staged reference copies may run cmp or diff with a refs dir file first and a worktree file second.\n- No other role gets the entries, and no reviewer gets them when the run has no reference copies.\n- The diff flags that widen the grant are listed in globFlagRisks and named in the grant's comment.\n\nCommands:\n- `go test -count=1 -run \"TestReviewerRefsCompare|TestClaudeRunnerGivesTheReviewerTheRefsCompare|TestGlobFlag\" ./internal/engine ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit on the slice branch: \"S1243: Let a reviewer cmp or diff a reference copy against the worktree\"."
     }
   ],
   "notes": []

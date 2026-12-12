@@ -157,7 +157,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 103 | [S1235](slices/S1235.md) | Mark sortable headers before the first sort | S | 1 | internal/relayreport | discovered from S1208 | done |
 | 104 | [S1236](slices/S1236.md) | Sort the Tokens column by number when tokens are shown with thousands separators |  | 1 |  | done: Tokens columns already sort by raw data-sort · discovered from S1208 | retired |
 | 105 | [S1242](slices/S1242.md) | allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist |  | - |  |  | — |
-| 106 | [S1243](slices/S1243.md) | allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte |  | - |  |  | — |
+| 106 | [S1243](slices/S1243.md) | allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte | S | 1 | internal/engine |  | — |
 | 107 | [S1246](slices/S1246.md) | let `ork api outline` and `ork api sym` read the read-only Python reference checkout that a slice cites, so a port spec check can outline ops.py |  | - |  | done by S1111 (04c82de7a) | retired |
 | 108 | [S1248](slices/S1248.md) | in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists) |  | - |  | discovered from S1223 | — |
 | 109 | [S1249](slices/S1249.md) | For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build |  | - |  | discovered from S1102 | — |
