@@ -45,6 +45,46 @@ func TestClaudeRunnerGivesTheSpecCheckTheHelpCommand(t *testing.T) {
 	}
 }
 
+func TestClaudeRunnerGivesTheSpecCheckSlicerRefs(t *testing.T) {
+	root := t.TempDir()
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, role := range []string{engine.RoleSpecCheck, engine.RoleReviewer} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				var want []string
+				if role == engine.RoleSpecCheck {
+					want = []string{
+						"Bash(slicer refs S1)", "Bash(slicer refs S1 --root " + engine.ShellWord(root) + ")",
+						"Bash(slicer refs S2)", "Bash(slicer refs S2 --root " + engine.ShellWord(root) + ")",
+					}
+				}
+				check := func(list []string) {
+					for _, entry := range want {
+						if !slices.Contains(list, entry) {
+							t.Errorf("%s allowlist lacks %q", role, entry)
+						}
+					}
+					for _, entry := range list {
+						if strings.HasPrefix(entry, "Bash(slicer refs") && !slices.Contains(want, entry) {
+							t.Errorf("%s allowlist grants %q", role, entry)
+						}
+					}
+				}
+				r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+					check(s.Allowlist)
+					return claude.Round{}, nil
+				}, approval: func(_ context.Context, _ engine.Request, list []string, _ string) (string, func() []runrec.DeniedCommand, error) {
+					check(list)
+					return "", func() []runrec.DeniedCommand { return nil }, nil
+				}}
+				_, err := r.Run(context.Background(), engine.Request{Vendor: vendor, Role: role, ReadOnly: true, SpecItems: []string{"S1", "S2"}, ProjectRoot: root, Worktree: t.TempDir(), TempDir: t.TempDir()})
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
 func TestProjectsSetHelpCommand(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
 	for _, cmd := range []string{"PYTHONPATH=src python3 -m slicer", ""} {

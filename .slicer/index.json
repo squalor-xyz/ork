@@ -56371,7 +56371,7 @@
       "id": "S1121",
       "title": "allow the read-only slicer refs ID --root DIR in spec-check sessions so anchor drift is resolved by the tool",
       "short_title": "allow the read-only slicer refs ID --root DIR in spec-check sessions so anchor drift is resolved by the tool",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1781"
@@ -56383,6 +56383,20 @@
           "text": "**2026-12-11** — Jon 2026-12-11: do not allow slicer refs* globs; build exact-argument allowlist entries first, then spec the S1109-S1195 widenings on top.",
           "created_at": "2026-12-11T22:10:03Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ce427131-682d-4a71-90e0-1d63348724b2",
+          "kind": "",
+          "text": "**2026-12-12** — A claude or claude-local spec check may run `slicer refs ID` and `slicer refs ID --root ROOT` for each slice in its sitting, as exact-argument allowlist entries with no --fix; other roles get none, and the spec-check brief names the form.",
+          "created_at": "2026-12-12T16:56:11Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -56411,7 +56425,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

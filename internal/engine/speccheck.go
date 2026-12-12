@@ -530,7 +530,7 @@ entries:
 		if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return nil, fmt.Errorf("old report: %w", err)
 		}
-		sections := []BriefSection{{Title: "Spec check", Body: "Check these slices in one pass: " + strings.Join(cfg.Items, ", ") + ". Report one `## Slice ID` section for each, in this order. The project checkout is your working directory; you may not change it." + orientationRequest(cfg.LocalItems)}}
+		sections := []BriefSection{{Title: "Spec check", Body: "Check these slices in one pass: " + strings.Join(cfg.Items, ", ") + ". Report one `## Slice ID` section for each, in this order. The project checkout is your working directory; you may not change it. To find drifted anchors, run `slicer refs ID --root ROOT` for a slice you check, in exactly that form, with ROOT the project checkout; no other flag is allowed." + orientationRequest(cfg.LocalItems)}}
 		if noteBody.Len() > 0 {
 			sections = append(sections, BriefSection{Title: "Notes recorded after the spec", Body: noteBody.String()})
 		}

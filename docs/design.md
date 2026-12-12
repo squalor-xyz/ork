@@ -3997,7 +3997,9 @@ was already red.
   Skipping produces no new answers' decisions, local orientation pack or
   local carve; cached material remains available. The daemon still refuses
   open questions against the same spec and a local slice above size S
-  without its filed slivers.
+  without its filed slivers. A claude or claude-local spec check may run
+  `slicer refs ID` and `slicer refs ID --root ROOT` for each slice it checks,
+  and no other `slicer refs` form; `--fix` stays denied (S1121, S1781).
   Ork flags every live slice note recorded after the spec was last written
   (the newest slicer edit or promote). The check judges each flagged note
   against Implement and Failing tests, and Files and Check, asking the owner

@@ -65,6 +65,17 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		}
 		if req.Role == engine.RoleSpecCheck {
 			allowlist = append(allowlist, engine.SpecCheckHelpAllowlist(req.HelpCommand)...)
+			// A spec check may run slicer refs on each slice it checks, in exactly these forms; --fix writes and is not covered (S1121, S1781).
+			for _, id := range req.SpecItems {
+				if entry, ok := engine.ExactBash("slicer", "refs", id); ok {
+					allowlist = append(allowlist, entry)
+				}
+				if req.ProjectRoot != "" {
+					if entry, ok := engine.ExactBash("slicer", "refs", id, "--root", req.ProjectRoot); ok {
+						allowlist = append(allowlist, entry)
+					}
+				}
+			}
 		}
 	}
 	// A UI pass on claude or claude-local may write its renders under its run
