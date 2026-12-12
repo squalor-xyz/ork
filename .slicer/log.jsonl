@@ -16774,3 +16774,4 @@
 {"when": "2026-12-12T00:33:26Z", "item": "S1780", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11: the daemon counts a running spec-ahead as an", "by": "Jon Robbins"}
 {"when": "2026-12-12T00:33:27Z", "item": "S1786", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11: an explicit slice flag (e.g. tracking-only) ", "by": "Jon Robbins"}
 {"when": "2026-12-12T00:33:27Z", "item": "S1243", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-11: yes, add cmp and diff to the reviewer allowl", "by": "Jon Robbins"}
+{"when": "2026-12-12T00:34:01Z", "item": "S1775", "action": "edit", "from": "", "to": "", "note": "Implement"}
