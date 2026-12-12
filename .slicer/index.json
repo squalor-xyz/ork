@@ -61315,7 +61315,7 @@
       "id": "S1251",
       "title": "For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list",
       "short_title": "For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61347,7 +61347,7 @@
         "key": "tool-feedback-ork-8a5a8e47",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "duplicate: landed as S1226 (a097eb7f5, adj 1085)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
