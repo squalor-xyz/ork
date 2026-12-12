@@ -83218,7 +83218,7 @@
       "title": "list the slice's stated Deviations next to the spec steps they depart from in the reviewer brief, so reviewers check each one",
       "short_title": "list the slice's stated Deviations next to the spec steps they depart from in the reviewer brief, so reviewers check each one",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -83252,9 +83252,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -83266,7 +83268,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -83275,7 +83277,7 @@
       "title": "in ork api sym output for frontierSlotsLocked callers, show whether each queued run holds a cap slot, or add an ork api refs mode that shows the guards around a call",
       "short_title": "in ork api sym output for frontierSlotsLocked callers, show whether each queued run holds a cap slot, or add an ork api refs mode that shows the guards around a call",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -83309,9 +83311,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/codemap"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -83323,7 +83327,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -83375,7 +83379,7 @@
       "title": "when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover",
       "short_title": "when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -83409,9 +83413,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/roles"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -83423,7 +83429,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },

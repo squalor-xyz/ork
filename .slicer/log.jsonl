@@ -17185,3 +17185,11 @@
 {"when": "2026-12-12T18:33:15Z", "item": "S1272", "action": "status", "from": "started", "to": "done", "note": "The Command reply sequences advisory also lists unlisted test files in a helper's directory that call a helper with a fixed Seq route for a command Implement names; reply-sequence tests, full suite, vet and gofmt pass.", "by": "Jon Robbins"}
 {"when": "2026-12-12T18:30:43Z", "item": "S1848", "action": "add", "from": "", "to": "open", "note": "when the worktree HEAD is not on the base branch, say in the brief that the diff against the base includes another slice's commits"}
 {"when": "2026-12-12T18:30:44Z", "item": "S1848", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T18:37:14Z", "item": "S1824", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T18:37:14Z", "item": "S1825", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T18:37:15Z", "item": "S1827", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T18:37:20Z", "item": "S1824", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→1"}
+{"when": "2026-12-12T18:37:20Z", "item": "S1825", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/codemap; effort -→2"}
+{"when": "2026-12-12T18:37:20Z", "item": "S1827", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/roles; effort -→1"}
+{"when": "2026-12-12T18:37:32Z", "item": "S1824", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T18:37:32Z", "item": "S1825", "action": "promote", "from": "", "to": "", "note": ""}

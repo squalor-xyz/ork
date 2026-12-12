@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1848 items · — 378 · done 1015 · retired 455
+1848 items · — 377 · done 1016 · retired 455
 
 ## v1.5
 
@@ -178,7 +178,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 124 | [S1267](slices/S1267.md) | Hide the empty Roles and models table header when no row matches the filters | S | 1 | internal/relayreport | discovered from S1209 | done |
 | 125 | [S1269](slices/S1269.md) | in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check | S | 1 | internal/engine |  | done |
 | 126 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran | S | - | internal/engine | discovered from S1218 | done |
-| 127 | [S1272](slices/S1272.md) | the "Command reply sequences" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command | S | 1 | internal/engine | discovered from S1244 | — |
+| 127 | [S1272](slices/S1272.md) | the "Command reply sequences" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command | S | 1 | internal/engine | discovered from S1244 | done |
 | 128 | [S1273](slices/S1273.md) | spec step "mark the new text proposed" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it | S | - | internal/engine | discovered from S1238 | done |
 | 129 | [S1274](slices/S1274.md) | give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied |  | - |  | done: a quoted -run "A\|B" Check line runs as listed · discovered from S1244 | retired |
 | 130 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path |  | - |  | discovered from S1240 | — |
@@ -525,10 +525,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 471 | [S1795](slices/S1795.md) | when the brief lists a "Likely duplicates" item that shares the slice's adj key, say so outright so the orchestrator can close it when the slice lands |  | - |  | discovered from S1433 | — |
 | 472 | [S1796](slices/S1796.md) | flag a slice lead or step text that says "resume"/"same session" when the lineup vendor is claude-local, since adj 960 makes local retries fresh |  | - |  | discovered from S1464 | — |
 | 473 | S1797 | Flag a local implementer round that exits ok with no report and no worktree diff as a stall with evidence (vendor, model, duration, session id) instead of a report-shape pause; S1791 on 2026-12-12 ran qwen3.6-35b-a3b 4 times this way with an empty tmp dir and no daemon log lines |  | - |  |  | — |
-| 474 | S1824 | list the slice's stated Deviations next to the spec steps they depart from in the reviewer brief, so reviewers check each one |  | - |  |  | — |
-| 475 | S1825 | in ork api sym output for frontierSlotsLocked callers, show whether each queued run holds a cap slot, or add an ork api refs mode that shows the guards around a call |  | - |  |  | — |
+| 474 | [S1824](slices/S1824.md) | list the slice's stated Deviations next to the spec steps they depart from in the reviewer brief, so reviewers check each one | S | 1 | internal/engine |  | — |
+| 475 | [S1825](slices/S1825.md) | in ork api sym output for frontierSlotsLocked callers, show whether each queued run holds a cap slot, or add an ork api refs mode that shows the guards around a call | S | 2 | internal/codemap |  | — |
 | 476 | S1826 | find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45) |  | - |  | run-2 flake fixed by S1755 (3e701f540); run-1 flake unidentifiable (default taken 2026-12-12) | retired |
-| 477 | S1827 | when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover |  | - |  |  | — |
+| 477 | [S1827](slices/S1827.md) | when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover | S | 1 | internal/roles |  | — |
 | 478 | [S1828](slices/S1828.md) | in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block | S | 1 | internal/engine |  | — |
 | 479 | S1829 | node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped |  | - |  |  | — |
 | 480 | [S1830](slices/S1830.md) | add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state | S | 2 | internal/cli |  | — |

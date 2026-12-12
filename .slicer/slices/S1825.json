@@ -1,0 +1,39 @@
+{
+  "id": "S1825",
+  "title": "in ork api sym output for frontierSlotsLocked callers, show whether each queued run holds a cap slot, or add an ork api refs mode that shows the guards around a call",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/codemap",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** early-return guards before a use (an `if` that returns earlier in the function); guards in other files; `ork api sym` output; Python files.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 1107 (run ork-20261209-153658-ab97405d, item S1617): tracing whether a refill-queued run under a full project cap is re-picked on the next pass took several greps across `internal/daemon/runs.go` (`hasRoomLocked`, `unfinishedOfItemLocked`, `frontierSlotsLocked`). Default taken 2026-12-12: `ork api refs NAME --guards`, which prints the conditions that enclose each use."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/codemap/codemap.go` (`RefsValueShown`, `refsInFile`, `renderRefs`, `refUse`, `refDoc`)\n- `internal/codemap/refsguards_test.go` (new, `TestRefsGuardsListsEnclosingConditions`)\n- `internal/cli/api.go` (the refs flags and call)\n- `internal/cli/cli.go` (the `ork api refs` usage line)\n- `docs/guide.md`\n- `landed-changed/S1825.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRefsGuardsListsEnclosingConditions` fails before the change: `RefsValueShown` takes no guards argument."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/codemap/codemap.go`: add a `guards bool` parameter to `RefsValueShown`, after `match`; `RefsValue` passes false. Add `guards []string` to `refUse` and `Guards []string` with tag `json:\"guards,omitempty\"` to `refDoc`.\n2. In `refsInFile`, take a `guards bool` argument. When it is true, record for each use the guards between the use and its innermost enclosing `*ast.FuncDecl` or `*ast.FuncLit`, outermost first: for an `*ast.IfStmt` whose Body holds the use, \"if COND\"; whose Else holds it, \"else of if COND\"; for an `*ast.CaseClause` holding the use, \"case LIST\" or \"default\"; for an `*ast.CommClause`, \"select case COMM\" or \"select default\"; for an `*ast.ForStmt` with a Cond, \"for COND\"; for an `*ast.RangeStmt`, \"range X\". COND, LIST, COMM and X are the source text of that node (sliced from src by its positions), with runs of whitespace joined to one space and cut to 120 bytes with \"...\" appended. Use a parent stack in `ast.Inspect` (push on enter, pop on the nil call). An `if` whose Init or Cond holds the use adds no guard for that `if`.\n3. `renderRefs`: when a use has guards, print each one on its own line after the use line, indented by four spaces. Two uses that differ only in guards stay two lines. Keep the 150-line cap counting use lines only, as today.\n4. `internal/cli/api.go`: when `sub == \"refs\"`, register `--guards` (bool, \"list the if, case, for and range conditions that enclose each use\") and pass it to `RefsValueShown`. `internal/cli/cli.go`: the usage line becomes `ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--guards] [--json]`.\n5. New test file refsguards_test.go in internal/codemap (SPDX header), `TestRefsGuardsListsEnclosingConditions`: a temp root with one Go file whose function calls `slot()` inside `if n < cap {`, inside a `for _, r := range runs {`, plus one call inside the else branch of `if ok {`, plus one call in a `switch kind { case \"a\":`. `RefsValueShown(root, \"\", \"slot\", nil, \"\", true)` prints, under each use line, the guards in order: \"range runs\" then \"if n < cap\"; \"else of if ok\"; `case \"a\"`. The JSON doc's `Guards` matches. With guards false, the text is the same as `RefsValue` gives today (no indented lines).\n6. `docs/guide.md`: the usage line as in step 4, and after the S1076 paragraph a new paragraph: *Proposed (S1825):* `ork api refs NAME --guards` prints under each use the `if`, `else`, `case`, `select`, `for` and `range` conditions that enclose it inside its function, outermost first, as indented lines. An early return before the use is not listed.\n7. Changelog: `slicer changelog add S1825 --text '`ork api refs NAME --guards` prints the if, case, for and range conditions that enclose each use.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- ork api refs NAME with the guards flag prints, under each use, the enclosing if, else, case, select, for and range conditions in that function, outermost first, and the JSON form gives them as a guards list.\n- Without the guards flag, refs output is unchanged.\n\nCommands:\n- `go test -count=1 -run \"TestRefsGuardsListsEnclosingConditions|TestRefs\" ./internal/codemap` exits 0.\n- `go test -count=1 -run TestAPI ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
