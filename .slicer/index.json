@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1796,
+  "next_id": 1797,
   "preamble": "",
   "passes": [
     {
@@ -81591,6 +81591,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-60f784ab",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1796",
+      "title": "flag a slice lead or step text that says \"resume\"/\"same session\" when the lineup vendor is claude-local, since adj 960 makes local retries fresh",
+      "short_title": "flag a slice lead or step text that says \"resume\"/\"same session\" when the lineup vendor is claude-local, since adj 960 makes local retries fresh",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1464",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ff1d88e9",
         "pass": "v1.5",
         "group": "",
         "reason": "",
