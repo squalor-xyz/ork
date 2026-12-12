@@ -16870,3 +16870,6 @@
 {"when": "2026-12-12T05:27:42Z", "item": "S1273", "action": "status", "from": "started", "to": "done", "note": "The spec check now flags an Implement step that says proposed when any sentence of the step cites a decided record, through the new `proposedStepCites`. The diff-line check is unchanged, and the full suite and vet are green.", "by": "Jon Robbins"}
 {"when": "2026-12-12T05:29:42Z", "item": "S1793", "action": "add", "from": "", "to": "open", "note": "flag an `ork:passes-on-base` test whose expectation now uses a symbol the slice added, since it can no longer pass on the base"}
 {"when": "2026-12-12T05:29:42Z", "item": "S1793", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T05:33:06Z", "item": "S1433", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-12T05:42:11Z", "item": "S1433", "action": "note", "from": "", "to": "", "note": "The API-kept base overlay intro now warns that a test replac", "by": "Jon Robbins"}
+{"when": "2026-12-12T05:42:11Z", "item": "S1433", "action": "status", "from": "started", "to": "done", "note": "The API-kept base overlay intro now warns that a test replacing a seam can fail there only because the base bodies never call it, and tells the reviewer to check that the fake ran; ork adds no detection.", "by": "Jon Robbins"}

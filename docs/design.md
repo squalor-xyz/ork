@@ -3222,6 +3222,11 @@ was already red.
     a function the slice added keeps its branch body; a failed API-kept line
     whose entry built points to the plain revert command.
 
+    (S1433, adj 1018): the intro also says that a test which replaces a seam
+    the slice's new call reads fails under this line only because the base
+    bodies never call the seam, so the reviewer checks that the fake ran
+    before counting that red as coverage. ork does not detect such a test.
+
     (S1064, adj 1026): after that step, for each of those files, ork rewrites
     the API-kept copy, or the base copy when there is none, so each call of a
     function or method of the same package that gained parameters passes

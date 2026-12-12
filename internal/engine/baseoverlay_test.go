@@ -123,6 +123,19 @@ func TestBaseOverlayAPIKeptLineWhenTheEntryDoesNotBuild(t *testing.T) {
 	}
 }
 
+func TestBaseOverlayAPIKeptIntroNamesUnwiredSeams(t *testing.T) {
+	h := apiHarness900(t, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if got := strings.Count(body, baseOverlayAPIKeptIntro); got != 1 {
+		t.Errorf("API intro count = %d, want 1: %s", got, body)
+	}
+	for _, words := range []string{"seam", "call count above zero"} {
+		if !strings.Contains(baseOverlayAPIKeptIntro, words) {
+			t.Errorf("API intro does not name %q", words)
+		}
+	}
+}
+
 func TestBaseOverlayAPIKeptLineThatDoesNotBuild(t *testing.T) {
 	plain := apiHarness900(t, clitest.Reply{})
 	overlayVetResult(t, plain)

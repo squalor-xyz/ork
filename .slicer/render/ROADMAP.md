@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1793 items · — 344 · done 1003 · retired 446
+1793 items · — 343 · done 1004 · retired 446
 
 ## v1.5
 
@@ -290,7 +290,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 236 | [S1428](slices/S1428.md) | fail the round check when a slice's implementer Check path does not exist after implementation |  | - |  |  | — |
 | 237 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  |  | — |
 | 238 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  |  | — |
-| 239 | [S1433](slices/S1433.md) | Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018) | S | - | internal/engine |  | — |
+| 239 | [S1433](slices/S1433.md) | Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018) | S | - | internal/engine |  | done |
 | 240 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |
 | 241 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  |  | — |
 | 242 | [S1436](slices/S1436.md) | in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch |  | - |  | discovered from S1421 | — |

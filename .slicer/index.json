@@ -67797,7 +67797,7 @@
       "id": "S1433",
       "title": "Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018)",
       "short_title": "Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -67828,6 +67828,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "96e7d49b-68a8-4406-b9da-14c9fbae563c",
+          "kind": "",
+          "text": "**2026-12-12** — The API-kept base overlay intro now warns that a test replacing a seam can fail there only because the base bodies never call it, and tells the reviewer to check that the fake ran; ork adds no detection.",
+          "created_at": "2026-12-12T05:42:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -67849,7 +67863,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
