@@ -179,7 +179,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 125 | [S1269](slices/S1269.md) | in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check | S | 1 | internal/engine |  | — |
 | 126 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran |  | - |  | discovered from S1218 | — |
 | 127 | [S1272](slices/S1272.md) | the "Command reply sequences" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command |  | - |  | discovered from S1244 | — |
-| 128 | [S1273](slices/S1273.md) | spec step "mark the new text proposed" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it |  | - |  | discovered from S1238 | — |
+| 128 | [S1273](slices/S1273.md) | spec step "mark the new text proposed" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it | S | - | internal/engine | discovered from S1238 | — |
 | 129 | [S1274](slices/S1274.md) | give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied |  | - |  | done: a quoted -run "A\|B" Check line runs as listed · discovered from S1244 | retired |
 | 130 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path |  | - |  | discovered from S1240 | — |
 | 131 | [S1277](slices/S1277.md) | let the Check section's joined -run pattern map to one allowed command, or have the brief list the per-test commands |  | - |  | done: a quoted -run "A\|B" Check line runs as listed · discovered from S1240 | retired |
@@ -518,7 +518,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 464 | [S1788](slices/S1788.md) | when a slice rewrites a Check line before substituteWorktreeDir runs, flag placeholder DIR inside quoted spans that the rewrite exposes |  | - |  | discovered from S1775 | — |
 | 465 | [S1789](slices/S1789.md) | let a harness route answer one call of a repeated slicer show (for example a per-call Seq that targets only the call that needs to fail), or document that a global show failure pauses the run before round 1 |  | - |  | discovered from S1786 | — |
 | 466 | [S1790](slices/S1790.md) | the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches |  | - |  | discovered from S1243 | — |
-| 467 | [S1791](slices/S1791.md) | Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook |  | 2 |  | discovered from S1243 | — |
+| 467 | [S1791](slices/S1791.md) | Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook | S | 2 | internal/agent/claude | discovered from S1243 | — |
 | 468 | [S1792](slices/S1792.md) | ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix | S | 1 | internal/daemon |  | done |
 
 ---

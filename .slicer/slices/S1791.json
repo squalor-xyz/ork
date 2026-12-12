@@ -1,34 +1,36 @@
 {
   "id": "S1791",
   "title": "Refuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook",
-  "lead": [],
+  "lead": [
+    "A cloud Claude role whose allowlist holds a pinned cmp, diff or cp glob grant gets `--disallowedTools` deny rules for a `..` word and for the diff flags that read an outside file (owner default 2026-12-11: cloud reviewers get no approval hook)."
+  ],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/agent/claude",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
   "sections": [
     {
       "heading": "Why",
-      "body": "Raised by the reviewer in round 1 of ork run ork-20261212-013018-4aa6dffd for S1243 (discovered from S1243):\n\nRefuse a `..` word, and `-X/--exclude-from`, for the pinned compare and copy glob grants in the approval hook\nThe `*` grants (`ReviewerTempCopies`, `ReviewerRefsCompare`) only document `..` traversal. The owner's \"limited to the refs dir and the worktree\" holds only if the hook refuses `..` and out-of-grant paths in these commands. `diff -X FILE` also reads an outside file and is not in `globFlagRisks`.\nImportance: 2\nUrgency: 1\nEffort: 2"
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261212-013018-4aa6dffd for S1243. The `*` grants of `ReviewerTempCopies` and `ReviewerRefsCompare` (`internal/engine/perm.go`) admit a `..` in an operand and the diff flags `--from-file`, `--to-file`, `-X` and `--exclude-from`, which read a file outside the grant. A cloud reviewer has no approval hook, so the deny list on its command line is where to refuse them (owner default of 2026-12-11)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/agent/claude/args.go` (`Spec.Args`)\n- `internal/agent/claude/args_test.go` (new `TestArgsCloudCompareGrantDenyRules`)\n- `internal/engine/perm.go` (`ReviewerTempCopies`, `ReviewerRefsCompare` comments)\n- `landed-changed/S1791.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestArgsCloudCompareGrantDenyRules` fails before the change: the cloud argv has no deny rule for a `..` word or the diff file flags."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. `internal/agent/claude/args.go`, in the cloud branch of `Spec.Args`, next to the `Bash(rm *)` deny rules: for each binary among cmp, diff and cp, when an allowlist entry starts with \"Bash(\" plus the binary plus a space, append the deny rule \"Bash(BIN *..*)\" to `denied`. When an entry starts with \"Bash(diff \", also append \"Bash(diff *-X*)\", \"Bash(diff *--exclude-from*)\", \"Bash(diff *--from-file*)\" and \"Bash(diff *--to-file*)\". Add one comment sentence: \"A pinned cmp, diff or cp glob grant admits a .. word and diff's file flags, so a cloud role gets deny rules for them (S1791).\"\n2. `internal/engine/perm.go`: in the residual-risk paragraphs of `ReviewerTempCopies` and `ReviewerRefsCompare`, change the line that says the glob does not refuse a `..` to add that a cloud Claude role refuses it, and diff's file flags, through `--disallowedTools` (S1791); a claude-local hook does not yet.\n3. New `TestArgsCloudCompareGrantDenyRules` in `internal/agent/claude/args_test.go`, in the shape of `TestArgsCloudRemovalDenyRules`: a cloud `Spec` with `ReadOnly: true` and the allowlist entries `\"Bash(cmp /r/* /w/*)\"`, `\"Bash(diff /r/* /w/*)\"` and `\"Bash(cp /w/* /t)\"`; the `--disallowedTools` value holds each of the seven rules above. A second case with only `Read` in the allowlist holds none of them.\n4. Changelog: `slicer changelog add S1791 --text 'A cloud reviewer with the cmp, diff or cp glob grant is denied a .. operand and the diff flags that read an outside file.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria:\n- A cloud Claude role with a cmp, diff or cp glob grant gets deny rules for a `..` word in that command.\n- A cloud role with the diff grant also gets deny rules for -X, --exclude-from, --from-file and --to-file.\n- A role without those grants gets no new deny rule, and claude-local argv is unchanged.\n\nCommands:\n- `go test -count=1 -run \"TestArgsCloudCompareGrantDenyRules|TestArgsCloudRemovalDenyRules\" ./internal/agent/claude` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
