@@ -84557,7 +84557,7 @@
       "title": "when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline",
       "short_title": "when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -84591,9 +84591,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -84702,7 +84704,7 @@
       "title": "ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet",
       "short_title": "ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -84736,9 +84738,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1739",

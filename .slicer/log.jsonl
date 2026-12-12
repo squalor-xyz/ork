@@ -17273,3 +17273,7 @@
 {"when": "2026-12-12T23:50:15Z", "item": "S1824", "action": "status", "from": "started", "to": "done", "note": "the reviewer brief copies the implementer report's Deviations part, when it is not none, into an `## Implementer deviations` section, and the design doc cites the new code in the form adj 409 asks for.", "by": "Jon Robbins"}
 {"when": "2026-12-12T23:46:27Z", "item": "S1869", "action": "add", "from": "", "to": "open", "note": "when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings)"}
 {"when": "2026-12-12T23:46:27Z", "item": "S1869", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:53:42Z", "item": "S1858", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:53:43Z", "item": "S1858", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine"}
+{"when": "2026-12-12T23:54:14Z", "item": "S1861", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:54:14Z", "item": "S1861", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon"}

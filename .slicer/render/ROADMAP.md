@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1869 items · — 394 · done 1020 · retired 455
+1869 items · — 393 · done 1021 · retired 455
 
 ## v1.5
 
@@ -525,7 +525,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 471 | [S1795](slices/S1795.md) | when the brief lists a "Likely duplicates" item that shares the slice's adj key, say so outright so the orchestrator can close it when the slice lands |  | - |  | discovered from S1433 | — |
 | 472 | [S1796](slices/S1796.md) | flag a slice lead or step text that says "resume"/"same session" when the lineup vendor is claude-local, since adj 960 makes local retries fresh |  | - |  | discovered from S1464 | — |
 | 473 | S1797 | Flag a local implementer round that exits ok with no report and no worktree diff as a stall with evidence (vendor, model, duration, session id) instead of a report-shape pause; S1791 on 2026-12-12 ran qwen3.6-35b-a3b 4 times this way with an empty tmp dir and no daemon log lines |  | - |  |  | — |
-| 474 | [S1824](slices/S1824.md) | list the slice's stated Deviations next to the spec steps they depart from in the reviewer brief, so reviewers check each one | S | 1 | internal/engine |  | — |
+| 474 | [S1824](slices/S1824.md) | list the slice's stated Deviations next to the spec steps they depart from in the reviewer brief, so reviewers check each one | S | 1 | internal/engine |  | done |
 | 475 | [S1825](slices/S1825.md) | in ork api sym output for frontierSlotsLocked callers, show whether each queued run holds a cap slot, or add an ork api refs mode that shows the guards around a call | S | 2 | internal/codemap |  | — |
 | 476 | S1826 | find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45) |  | - |  | run-2 flake fixed by S1755 (3e701f540); run-1 flake unidentifiable (default taken 2026-12-12) | retired |
 | 477 | [S1827](slices/S1827.md) | when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover | S | 1 | internal/roles |  | — |
@@ -559,10 +559,10 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 505 | [S1855](slices/S1855.md) | flag a diff that removes a space after a comma inside an unchanged list in a CLI string |  | - |  | discovered from S1204 | — |
 | 506 | [S1856](slices/S1856.md) | keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared |  | - |  | discovered from S1204 | — |
 | 507 | [S1857](slices/S1857.md) | add CLI render fixtures for the run.dismiss reply (unmerged commits, deleted branch) and the retry local-chain warning, so the UI pass can see them | S | 1 | internal/cli | discovered from S1744 | — |
-| 508 | S1858 | when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline |  | - |  |  | — |
+| 508 | [S1858](slices/S1858.md) | when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline | S | - | internal/engine |  | — |
 | 509 | [S1859](slices/S1859.md) | add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output | S | 1 | internal/cli | discovered from S1228 | — |
 | 510 | S1860 | decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up) |  | - |  | discovered from S1204 | — |
-| 511 | S1861 | ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet |  | - |  | discovered from S1739 | — |
+| 511 | [S1861](slices/S1861.md) | ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet | S | - | internal/daemon | discovered from S1739 | — |
 | 512 | [S1862](slices/S1862.md) | add a CLI render fixture for the run.dismiss reply and the retry local-chain warning so the UI pass can see them |  | - |  | discovered from S1744 | — |
 | 513 | [S1863](slices/S1863.md) | name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer |  | - |  |  | — |
 | 514 | [S1864](slices/S1864.md) | let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply |  | - |  |  | — |
