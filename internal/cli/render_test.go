@@ -159,7 +159,63 @@ func renderViews() []renderView {
 		// ork handoff resume on a saved snapshot, and ork handoff note (S1620).
 		{name: "handoff-resume", text: renderHandoffResume},
 		{name: "handoff-note", text: renderHandoffNote},
+		{name: "settings", text: renderSettings},
+		{name: "daemon-status", text: renderDaemonStatus},
+		{name: "api-pyinspect", text: renderAPIPyInspect},
+		{name: "api-spec-no-decision-log", text: renderAPISpecNoDecisionLog},
 	}
+}
+
+func renderSettings(t *testing.T) string {
+	w := newWorld(t, stubSource{})
+	answers := true
+	settings := &registry.File{Version: registry.Version, Projects: []registry.Project{}, GlobalCap: 2, DaemonIdleMinutes: 30, Owner: "Jon Robbins", FileAnswers: &answers, DashboardArtifact: "demo", VendorOutMinutes: map[string]int{"codex": 120}}
+	if err := registry.Save(w.regPath, settings); err != nil {
+		t.Fatal(err)
+	}
+	app := w.app
+	if code, _, stderr := renderRun(app, "settings", "show"); code != ExitOK {
+		t.Fatalf("settings fixture daemon: exit %d: %s", code, stderr)
+	}
+	return renderSteps(t,
+		renderStep{app, []string{"settings", "show"}},
+		renderStep{app, []string{"settings", "show", "global-cap"}},
+		renderStep{app, []string{"settings", "show", "vendor-out-minutes"}},
+		renderStep{app, []string{"settings", "decrease", "--global-cap", "5"}},
+	)
+}
+
+func renderDaemonStatus(t *testing.T) string {
+	idle := statusApp(t, statusBuild, daemon.StatusResult{}, nil)
+	running := statusApp(t, statusBuild, daemon.StatusResult{RolesRunning: true, Projects: []daemon.ProjectStatus{{SelfHost: true, BehindMain: true}}}, nil)
+	idle.Socket, running.Socket = "ork.sock", "ork.sock"
+	return renderSteps(t, renderStep{idle, []string{"daemon", "status"}}, renderStep{running, []string{"daemon", "status"}})
+}
+
+func renderAPIPyInspect(t *testing.T) string {
+	dir := t.TempDir()
+	big, err := json.Marshal(pyInspectResult{Name: "big.name", Kind: "function", Signature: "()", Doc: strings.Repeat("A line of documentation.\n", 160)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	script := "#!/bin/sh\ncase \"$4\" in\n" +
+		"json.dumps) printf '%s\\n' '{\"name\":\"json.dumps\",\"kind\":\"function\",\"signature\":\"(obj)\",\"doc\":\"Encode an object.\\nReturn JSON.\"}' ;;\n" +
+		"big.name) printf '%s\\n' '" + string(big) + "' ;;\n" +
+		"broken.name) printf '%s\\n' 'Traceback: boom' >&2; exit 1 ;;\nesac\n"
+	if err := os.WriteFile(filepath.Join(dir, "python3"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+	app := apiFixture(t)
+	return renderSteps(t, renderStep{app, []string{"api", "pyinspect", "json.dumps"}}, renderStep{app, []string{"api", "pyinspect", "big.name"}}, renderStep{app, []string{"api", "pyinspect", "broken.name"}}, renderStep{app, []string{"api", "pyinspect", "bad name!"}})
+}
+
+func renderAPISpecNoDecisionLog(t *testing.T) string {
+	root := t.TempDir()
+	spec := `{"id":"S10","title":"Spec view","has_slice":true,"slice":{"id":"S10","title":"Spec view","sections":[{"heading":"Why","body":"See ` + "`storage.engine`" + ` and adj 7."},{"heading":"Files","body":"The files live here."}]}}`
+	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: spec})
+	app := &App{Getwd: func() (string, error) { return root, nil }, Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")}}
+	return renderSteps(t, renderStep{app, []string{"api", "spec", "S10"}})
 }
 
 // renderStep is one command of a fixture that shows several: the app that
@@ -1695,7 +1751,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

@@ -83567,7 +83567,7 @@
       "id": "S1830",
       "title": "add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state",
       "short_title": "add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83577,6 +83577,20 @@
           "text": "**2026-12-12** — from adj #1101 (run ork-20261209-040202-7c7164e3, item S1533): brief lists no fixture for internal/cli/settings.go; four added strings had no render. from adj #1147 (run ork-20261211-221733-12e57cf0, item S1777): the brief lists internal/cli/settings.go with \"none\" under CLI render fixtures. from adj #1145 (run ork-20261211-194405-0d332c90, item S1765): brief lists no daemon-status fixture; internal/cli/daemonstatus.go:144-153 prints roles and main lines that this diff changes for held runs. from adj #1144 (run ork-20261211-192413-8b6ada5c, item S1187): api.txt has no pyinspect section, so the new strings \"cut: N more lines\", \"api pyinspect: bad NAME\" and \"python3 failed:\" have no render to check against. from adj #1109 (run ork-20261209-205726-ade80a5a, item S1629): the api fixture (render_test.go renderAPI) writes .adjudicate.json, so the new S1629 output has no fixture and could only be checked through test assertions.",
           "created_at": "2026-12-12T15:29:38Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6b6405f8-3f16-4998-9785-7c334bb4f56e",
+          "kind": "",
+          "text": "**2026-12-12** — The UI pass reported no edits; focused checks pass and full-suite verification remains limited by sandbox socket permissions.",
+          "created_at": "2026-12-12T21:38:38Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -83605,7 +83619,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

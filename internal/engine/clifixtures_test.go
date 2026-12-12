@@ -120,12 +120,12 @@ func TestCLIFixturesForDashboard(t *testing.T) {
 // it instead of none (S832, adj 823, adj 824).
 func TestCLIFixturesForAPI(t *testing.T) {
 	path := "internal/cli/api.go"
-	want := []string{"api"}
+	want := []string{"api", "api-pyinspect", "api-spec-no-decision-log"}
 	if got := cliFixturesFor(cliRenderFixtureFiles, path); !reflect.DeepEqual(got, want) {
 		t.Fatalf("cliFixturesFor(%s) = %v, want %v", path, got, want)
 	}
 	body := cliFixturesSection([]string{path}, cliChange{}, cliRenderFixtureFiles).Body
-	if !slices.Contains(strings.Split(body, "\n"), "- `"+path+"`: api") {
+	if !slices.Contains(strings.Split(body, "\n"), "- `"+path+"`: api,api-pyinspect,api-spec-no-decision-log") {
 		t.Errorf("the section has no line naming api for %s:\n%s", path, body)
 	}
 	if strings.Contains(body, "No fixture prints this file's output") {
