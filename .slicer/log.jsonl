@@ -17251,3 +17251,20 @@
 {"when": "2026-12-12T23:00:15Z", "item": "S1831", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/engine,internal/tui; effort -→2"}
 {"when": "2026-12-12T23:00:25Z", "item": "S1857", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T23:00:26Z", "item": "S1859", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:00:52Z", "item": "S1862", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for the run.dismiss reply and the retry local-chain warning so the UI pass can see them"}
+{"when": "2026-12-12T23:00:53Z", "item": "S1862", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:00:53Z", "item": "S1863", "action": "add", "from": "", "to": "open", "note": "name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer"}
+{"when": "2026-12-12T23:00:54Z", "item": "S1863", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:00:54Z", "item": "S1864", "action": "add", "from": "", "to": "open", "note": "let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply"}
+{"when": "2026-12-12T23:00:55Z", "item": "S1864", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:00:56Z", "item": "S1865", "action": "add", "from": "", "to": "open", "note": "when an owner answer widens a fix round, carry the base test count into the brief so the implementer need not rerun the baseline"}
+{"when": "2026-12-12T23:00:56Z", "item": "S1865", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:00:57Z", "item": "S1866", "action": "add", "from": "", "to": "open", "note": "let a measurement-only spike slice run a named LongRunning probe through ork's out-of-sandbox check runner, since role sandboxes deny the VSTest socket"}
+{"when": "2026-12-12T23:00:57Z", "item": "S1866", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:00:58Z", "item": "S1867", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` and `ork api sym` read C# files (classes, methods, records)"}
+{"when": "2026-12-12T23:00:59Z", "item": "S1867", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:00:59Z", "item": "S1868", "action": "add", "from": "", "to": "open", "note": "add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines"}
+{"when": "2026-12-12T23:01:00Z", "item": "S1868", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T23:04:44Z", "item": "S1829", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: engine puts ROOT/.tools/node/bin first on PA", "by": "Jon Robbins"}
+{"when": "2026-12-12T23:04:44Z", "item": "S1858", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: carry the latest reported Tests counts from ", "by": "Jon Robbins"}
+{"when": "2026-12-12T23:04:45Z", "item": "S1861", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: queue the answer and apply it when the runni", "by": "Jon Robbins"}
