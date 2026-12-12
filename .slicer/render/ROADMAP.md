@@ -148,7 +148,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 94 | [S1221](slices/S1221.md) | Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief |  | - |  |  | — |
 | 95 | [S1224](slices/S1224.md) | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) | S | - | internal/engine |  | done |
 | 96 | [S1227](slices/S1227.md) | in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes | S | 1 | internal/engine | discovered from S1208 | — |
-| 97 | [S1228](slices/S1228.md) | add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec |  | - |  | discovered from S1208 | — |
+| 97 | [S1228](slices/S1228.md) | add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec | S | 1 | internal/cli | discovered from S1208 | — |
 | 98 | [S1229](slices/S1229.md) | flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case |  | - |  | covered by S1481 (Jon 2026-12-11) | retired |
 | 99 | [S1230](slices/S1230.md) | allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content |  | - |  |  | — |
 | 100 | [S1231](slices/S1231.md) | flag a Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json |  | - |  | duplicate of S1220 | retired |
@@ -529,9 +529,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 475 | S1825 | in ork api sym output for frontierSlotsLocked callers, show whether each queued run holds a cap slot, or add an ork api refs mode that shows the guards around a call |  | - |  |  | — |
 | 476 | S1826 | find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45) |  | - |  |  | — |
 | 477 | S1827 | when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover |  | - |  |  | — |
-| 478 | S1828 | in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block |  | - |  |  | — |
+| 478 | S1828 | in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block | S | 1 | internal/engine |  | — |
 | 479 | S1829 | node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped |  | - |  |  | — |
-| 480 | S1830 | add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state |  | - |  |  | — |
+| 480 | S1830 | add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state | S | 2 | internal/cli |  | — |
 | 481 | S1831 | when a diff adds an output string that no CLI render fixture prints, show a missing-fixture warning in the UI brief and on the approval card |  | - |  |  | — |
 | 482 | [S1832](slices/S1832.md) | add a settings-show CLI render fixture so the settings views render from code instead of by hand |  | - |  | discovered from S1533 | — |
 | 483 | [S1833](slices/S1833.md) | list the slice's stated Deviations next to the spec steps they depart from in the brief, so reviewers check each one |  | - |  | discovered from S1640 | — |
