@@ -5,6 +5,7 @@ package engine
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -110,14 +111,35 @@ func TestCitedPathsFinds(t *testing.T) {
 	}
 }
 
+// TestCitedPathsMissing: a missing path is reported, and a word with only an
+// opening quote is not a Go literal, so it is still reported (adj 1148).
+//
+// ork:passes-on-base
 func TestCitedPathsMissing(t *testing.T) {
 	c := newCitedTree(t)
 	abs := filepath.Join(c.root, "gone", "dir")
-	granted, missing := c.cited(t, [2]string{"Why", spans("../sib/nope.md", abs, abs+":4", c.sib)})
-	want := []string{filepath.Join(c.sib, "nope.md"), abs}
+	unclosed := filepath.Join(c.root, "gone", "unclosed")
+	granted, missing := c.cited(t, [2]string{"Why", spans("../sib/nope.md", abs, abs+":4", c.sib, `"`+unclosed)})
+	want := []string{filepath.Join(c.sib, "nope.md"), abs, unclosed}
 	slices.Sort(want)
 	if !slices.Equal(missing, want) || !slices.Equal(granted, []string{c.sib}) {
 		t.Fatalf("granted %q missing %q, want granted %q missing %q", granted, missing, c.sib, want)
+	}
+}
+
+// TestCitedPathsSkipsMissingGoLiteral: a missing path in a double-quoted Go
+// string literal is skipped, so a test-case fixture does not refuse the slice
+// (adj 1148). An existing quoted path is still granted, and the same missing
+// path written unquoted elsewhere in the slice is still reported.
+func TestCitedPathsSkipsMissingGoLiteral(t *testing.T) {
+	c := newCitedTree(t)
+	abs := filepath.Join(c.root, "gone", "fixture")
+	rel := filepath.Join("..", "gone", "fixture")
+	granted, missing := c.cited(t,
+		[2]string{"Implement", spans(fmt.Sprintf("call %q %q %q", abs, rel, c.sib))},
+		[2]string{"Why", spans(abs)})
+	if !slices.Equal(missing, []string{abs}) || !slices.Equal(granted, []string{c.sib}) {
+		t.Fatalf("granted %q missing %q, want granted %q and missing %q", granted, missing, c.sib, abs)
 	}
 }
 

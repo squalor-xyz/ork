@@ -2814,7 +2814,7 @@ was already red.
     (`admittedCheckLines`), and fails the launch when a cited path does not
     exist (*Decided (adj 1030):* the project root and its ancestors get no
     grant, nor does a file whose parent is the home dir, the project root or
-    an ancestor of either). *Decided (adj 1036):* nothing in `/etc`, `/dev`,
+    an ancestor of either). A missing path inside a double-quoted Go string literal in a code span is skipped; an existing one is still granted (S1787, adj 1148). *Decided (adj 1036):* nothing in `/etc`, `/dev`,
     `/proc`, `/sys`, `/usr`, `/bin`, `/sbin`, `/run`, `/boot`, `/root`,
     `/System` or `/Library`, or in `/var` or `/private` outside the temp dir,
     is granted or reported missing. A sliver chain checks the cited paths of
