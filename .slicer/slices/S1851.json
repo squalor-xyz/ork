@@ -1,0 +1,39 @@
+{
+  "id": "S1851",
+  "title": "when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (deterministic-check) on ork in ork run ork-20261212-184014-72e7dc42, project slicer-go, item S101:\n\nwhen a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips\n\nEvidence: the slice-checks-3-6 row ran go test ./parity/... with no sign SLICER_PY_SRC was set and recorded it as passing, though TestParity skips without the Python source"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

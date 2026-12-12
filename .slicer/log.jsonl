@@ -17201,3 +17201,6 @@
 {"when": "2026-12-12T18:39:57Z", "item": "S1849", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-12T19:19:02Z", "item": "S1850", "action": "add", "from": "", "to": "open", "note": "give role sandboxes a way to run go test with SLICER_PY_SRC set, so the parity Check can run"}
 {"when": "2026-12-12T19:19:02Z", "item": "S1850", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T19:22:28Z", "item": "S1851", "action": "add", "from": "", "to": "open", "note": "when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips"}
+{"when": "2026-12-12T19:22:29Z", "item": "S1851", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-12T20:39:30Z", "item": "S1829", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: a slice adds a script the owner runs once (p", "by": "Jon Robbins"}

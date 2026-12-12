@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1851,
+  "next_id": 1852,
   "preamble": "",
   "passes": [
     {
@@ -83527,6 +83527,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "69aaebb6-1588-4772-bf2b-50582a4dad31",
+          "kind": "",
+          "text": "**2026-12-12** — Jon 2026-12-12: a slice adds a script the owner runs once (pinned node version + checksum) into a git-excluded project-local path; runs use that node if present.",
+          "created_at": "2026-12-12T20:39:30Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -84188,6 +84202,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-b2020226",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1851",
+      "title": "when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips",
+      "short_title": "when a Check line needs an env var, run it with the env var set, or mark the row not satisfied when the target skips",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c8961013",
         "pass": "v1.5",
         "group": "",
         "reason": "",
