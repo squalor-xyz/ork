@@ -1,0 +1,39 @@
+{
+  "id": "S1884",
+  "title": "the render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261213-051408-982e713b, project ork, item S1857:\n\nthe render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count\n\nEvidence: I found the 87-column warning line in retry-local-chain.txt line 2 only by counting by hand"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

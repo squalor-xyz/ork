@@ -17317,3 +17317,11 @@
 {"when": "2026-12-13T05:27:02Z", "item": "S1857", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T05:41:55Z", "item": "S1857", "action": "note", "from": "", "to": "", "note": "CLI render fixtures `dismiss` and `retry-local-chain` added ", "by": "Jon Robbins"}
 {"when": "2026-12-13T05:41:55Z", "item": "S1857", "action": "status", "from": "started", "to": "done", "note": "CLI render fixtures `dismiss` and `retry-local-chain` added and registered in the fixture table, the default and worktree name lists, and both docs; full suite green (6959 passed, 0 failed).", "by": "Jon Robbins"}
+{"when": "2026-12-13T05:32:25Z", "item": "S1882", "action": "add", "from": "", "to": "open", "note": "run the parity tests with SLICER_PY_SRC set as one of the gate checks"}
+{"when": "2026-12-13T05:32:26Z", "item": "S1882", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:34:26Z", "item": "S1883", "action": "add", "from": "", "to": "open", "note": "bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths"}
+{"when": "2026-12-13T05:34:26Z", "item": "S1883", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:36:51Z", "item": "S1884", "action": "add", "from": "", "to": "open", "note": "the render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count"}
+{"when": "2026-12-13T05:36:51Z", "item": "S1884", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:37:52Z", "item": "S1885", "action": "add", "from": "", "to": "open", "note": "let a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends"}
+{"when": "2026-12-13T05:37:52Z", "item": "S1885", "action": "promote", "from": "", "to": "", "note": ""}
