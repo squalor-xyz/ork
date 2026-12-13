@@ -1,0 +1,39 @@
+{
+  "id": "S1872",
+  "title": "in the Unreached changes section, name which of the listed ranges are error-only defensive branches",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261213-004455-5bd01930, project slicer-go, item S83:\n\nin the Unreached changes section, name which of the listed ranges are error-only defensive branches\n\nEvidence: both listed ranges (advice.go:521-522, vcs.go:427-429) were error-skip branches that needed reading to dismiss"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

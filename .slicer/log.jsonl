@@ -17288,3 +17288,9 @@
 {"when": "2026-12-13T00:37:37Z", "item": "S1825", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-13T00:52:07Z", "item": "S1825", "action": "note", "from": "", "to": "", "note": "Updated the CLI usage golden for `--guards`; the focused usa", "by": "Jon Robbins"}
 {"when": "2026-12-13T00:52:08Z", "item": "S1825", "action": "status", "from": "open", "to": "done", "note": "Updated the CLI usage golden for `--guards`; the focused usage, CLI, and codemap checks pass.", "by": "Jon Robbins"}
+{"when": "2026-12-13T00:49:05Z", "item": "S1871", "action": "add", "from": "", "to": "open", "note": "give the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache"}
+{"when": "2026-12-13T00:49:06Z", "item": "S1871", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T00:50:01Z", "item": "S1872", "action": "add", "from": "", "to": "open", "note": "in the Unreached changes section, name which of the listed ranges are error-only defensive branches"}
+{"when": "2026-12-13T00:50:02Z", "item": "S1872", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T00:51:33Z", "item": "S1873", "action": "add", "from": "", "to": "open", "note": "name the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing"}
+{"when": "2026-12-13T00:51:34Z", "item": "S1873", "action": "promote", "from": "", "to": "", "note": ""}
