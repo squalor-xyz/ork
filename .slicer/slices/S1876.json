@@ -1,0 +1,39 @@
+{
+  "id": "S1876",
+  "title": "Mark the run's step lines when the card leaves them no room",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261213-045358-ce0256f8 for S1831 (discovered from S1831):\n\nMark the run's step lines when the card leaves them no room\n`internal/tui/pane.go:892-893` sets the step lines to nil when `room == 0`, with no marker. The lines go silently whenever the card fills the pane. This was already true before this slice; the S1831 fixture just makes it show at 80x24.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
