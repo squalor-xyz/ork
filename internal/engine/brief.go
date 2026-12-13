@@ -264,7 +264,7 @@ const grepToolLine = "Search file contents with the Grep tool. `git grep`, `rg` 
 // worktree also searches the tracking and decision directories, and how to
 // leave them out (S692). Same vendors as grepToolLine.
 // (S1269: a second glob replaces the exclusion)
-const grepScopeLine = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead."
+const grepScopeLine = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!**/{.slicer,decisions}/**` (at any depth), or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead."
 
 // S1080: omit these instructions in Grok plan mode; adj 486 forbids allow rules.
 const (
