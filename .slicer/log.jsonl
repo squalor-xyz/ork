@@ -17580,3 +17580,8 @@
 {"when": "2026-12-13T18:27:44Z", "item": "S1806", "action": "status", "from": "started", "to": "done", "note": "Reviewer and gate briefs flag added Unicode format characters as advisory findings.", "by": "Jon Robbins"}
 {"when": "2026-12-13T18:26:15Z", "item": "S1919", "action": "add", "from": "", "to": "open", "note": "ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file"}
 {"when": "2026-12-13T18:26:16Z", "item": "S1919", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T18:41:15Z", "item": "S1920", "action": "add", "from": "", "to": "open", "note": "Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round"}
+{"when": "2026-12-13T18:41:16Z", "item": "S1921", "action": "add", "from": "", "to": "open", "note": "Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round"}
+{"when": "2026-12-13T18:41:16Z", "item": "S1920", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-13 wave session: Jon asked for this (\"Instead o", "by": "Jon Robbins"}
+{"when": "2026-12-13T18:41:16Z", "item": "S1921", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-13 wave session: Jon asked for this (\"Instead o", "by": "Jon Robbins"}
+{"when": "2026-12-13T18:41:17Z", "item": "S1542", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-13 wave session: see the two local-help slices ", "by": "Jon Robbins"}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1920,
+  "next_id": 1922,
   "preamble": "",
   "passes": [
     {
@@ -71976,7 +71976,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0b7ac0e7-7440-4755-b815-aa8a5ea53f04",
+          "kind": "",
+          "text": "**2026-12-13** — Jon, 2026-12-13 wave session: see the two local-help slices filed alongside (unparseable round becomes a question; help step to a cloud model).",
+          "created_at": "2026-12-13T18:41:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -87076,6 +87091,92 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-06cf36e2",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1920",
+      "title": "Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round",
+      "short_title": "Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "aa825765-24c9-487b-a689-c2f58cf95ca3",
+          "kind": "",
+          "text": "**2026-12-13** — Jon, 2026-12-13 wave session: Jon asked for this (\"Instead of erroring out, can the local model ask for help?\" then \"Both yes\"). Related: S1542 (gate-failure escalation ladder), S1895 (local exit diagnosis). Design open: spec-ahead to raise questions.",
+          "created_at": "2026-12-13T18:41:16Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1921",
+      "title": "Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round",
+      "short_title": "Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "e4694595-45e1-4779-bd1f-ae196c591483",
+          "kind": "",
+          "text": "**2026-12-13** — Jon, 2026-12-13 wave session: Jon asked for this (\"Instead of erroring out, can the local model ask for help?\" then \"Both yes\"). Related: S1542 (gate-failure escalation ladder), S1895 (local exit diagnosis). Design open: spec-ahead to raise questions.",
+          "created_at": "2026-12-13T18:41:16Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
