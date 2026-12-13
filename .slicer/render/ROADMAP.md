@@ -594,9 +594,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 540 | [S1890](slices/S1890.md) | run a slice's Check command that reads a granted read-only reference path as an ork row, so neither role has to try it and be denied |  | - |  |  | — |
 | 541 | [S1891](slices/S1891.md) | give implementer roles an allowed form that runs the parity tests with SLICER_PY_SRC set |  | - |  |  | — |
 | 542 | [S1892](slices/S1892.md) | let a spec mark a backticked name in Failing tests as example input, or report this check before the round starts |  | - |  |  | — |
-| 543 | S1893 | Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes) | M | - |  |  | — |
-| 544 | S1894 | ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06 | S | - |  |  | — |
-| 545 | S1895 | Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud | M | - |  |  | — |
+| 543 | [S1893](slices/S1893.md) | Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes) | M | 2 |  |  | — |
+| 544 | [S1894](slices/S1894.md) | ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06 | S | 1 |  |  | — |
+| 545 | [S1895](slices/S1895.md) | Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud | S | 2 |  |  | — |
 | 546 | [S1896](slices/S1896.md) | tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check` |  | - |  |  | — |
 
 ---

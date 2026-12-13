@@ -17399,3 +17399,11 @@
 {"when": "2026-12-13T06:07:11Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
 {"when": "2026-12-13T06:07:16Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "27", "to": "18", "note": "move"}
 {"when": "2026-12-13T06:07:40Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "", "to": "note,size,effort,well_specified", "note": "set"}
+{"when": "2026-12-13T06:14:56Z", "item": "S1894", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T06:14:57Z", "item": "S1894", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-13T06:15:47Z", "item": "S1893", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T06:15:47Z", "item": "S1893", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-13T06:15:51Z", "item": "S1893", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T06:16:18Z", "item": "S1895", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T06:16:19Z", "item": "S1895", "action": "set", "from": "", "to": "", "note": "size M→S; effort -→2"}
+{"when": "2026-12-13T06:16:25Z", "item": "S1895", "action": "edit", "from": "", "to": "", "note": "Implement"}

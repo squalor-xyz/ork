@@ -85841,7 +85841,7 @@
       "title": "Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes)",
       "short_title": "Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
@@ -85860,7 +85860,7 @@
         "reason": "",
         "importance": 3,
         "urgency": 3,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -85869,7 +85869,7 @@
       "title": "ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06",
       "short_title": "ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
@@ -85888,7 +85888,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -85897,12 +85897,12 @@
       "title": "Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud",
       "short_title": "Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "M",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -85916,7 +85916,7 @@
         "reason": "",
         "importance": 3,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },

@@ -23,7 +23,7 @@
 | r47 | Implementer | whole slice, not a sliver, effort 3, size M | Codex | OpenAI | gpt-6.1-sol | high | M/3 (owner 2026-12-07) |
 | r48 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Codex | OpenAI | gpt-6.1-sol | medium | L at effort 1-2 (owner 2026-12-07) |
 | r15 | Implementer | whole slice, not a sliver, effort 3, size L | Codex | OpenAI | gpt-6.1-sol | high | L/3 (owner 2026-12-07) |
-| r51 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Claude Code | Claude | haiku | high | S or M at effort 1-2, ahead of sonnet; after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku) |
+| r51 | Implementer | well specified, whole slice, not a sliver | Claude Code | Claude | haiku | high | first Claude choice for a well-specified whole slice of any size (most slices carry no size/effort); after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku) |
 | r3 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-07) |
 | r49 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-07) |
 | r5 | Reviewer | every slice | Claude Code | Claude | opus | medium | every slice; no high rows (owner 2026-12-07) |
