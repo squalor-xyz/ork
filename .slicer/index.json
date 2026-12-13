@@ -83623,7 +83623,7 @@
       "title": "node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped",
       "short_title": "node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -83699,9 +83699,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -84731,7 +84733,7 @@
       "title": "decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up)",
       "short_title": "decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -84765,9 +84767,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/tui"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1204",
@@ -85413,7 +85417,7 @@
       "title": "Tool friction: answering an owner finding with a change option (S1824 '2 widen-now', S1831 '2 cap') let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing",
       "short_title": "Tool friction: answering an owner finding with a change option (S1824 '2 widen-now', S1831 '2 cap') let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -85443,15 +85447,43 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "b67a9f49-1143-401d-bbfc-055abd2aa719",
+          "kind": "",
+          "text": "**2026-12-13** — Owner call (Jon Robbins, 2026-12-13, adj 1169): option 2, change/keep tags. Roles tag each owner-question option as change or keep; picking a change option starts a fix round with the answer as its note.",
+          "created_at": "2026-12-13T05:55:34Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "557e2fcd-04fc-45dc-ad12-69d27a54a962",
+          "kind": "decision",
+          "text": "**2026-12-13** — Jon Robbins 2026-12-13, adj 1169: option 2, roles tag each owner-question option change or keep; a change answer starts a fix round with the answer as its note. Folded into the spec.",
+          "created_at": "2026-12-13T05:56:43Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [
-          "needs-owner"
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "internal/engine"
         ],
-        "trees": [],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1831",
@@ -85474,7 +85506,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2883caaf-dd75-449d-b07c-bbda32e33d52",
+          "kind": "",
+          "text": "**2026-12-13** — Spec-ahead 2026-12-13: Jon decided 2026-12-13 the slicer-go parity harness retires when the Python slicer becomes a wrapper (slicer-go S123). Gating on SLICER_PY_SRC parity is then short-lived; not specced. Recommend retire S1882 (or park until S123 slips).",
+          "created_at": "2026-12-13T05:57:43Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
