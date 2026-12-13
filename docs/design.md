@@ -3604,8 +3604,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     `adj check` reports `not found` (S537, `review.decision-key-citation`).
     Citations use a lowercase dotted key after `owner DATE`, `adj N`, or
     `adj`, with optional backticks, brackets or parentheses. Citation phrases
-    are case-insensitive. The check reads the diff
-    against the merge base and scans new files absent from its headers.
+    are case-insensitive. The check reads the diff against the merge base and
+    scans new files absent from its headers. A listed path that is gone from
+    the worktree, deleted or renamed away, adds no notice, since its added
+    lines are already in the diff (S1813).
     It skips `.slicer/`, `decisions/` and `landed-changed/`, and every
     `_test.go` file, whose citation-shaped test fixtures are not citations
     (S652). It skips nonregular, binary or over-1-MiB new files. Missing evidence adds an

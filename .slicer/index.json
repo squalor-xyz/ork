@@ -82841,7 +82841,7 @@
       "id": "S1813",
       "title": "Resolve a renamed file to its new path before reporting that decision keys could not be read",
       "short_title": "Resolve a renamed file to its new path before reporting that decision keys could not be read",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82851,6 +82851,20 @@
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1685 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:25Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e919a60e-0076-45b3-b0c1-3bbdf1e992a8",
+          "kind": "",
+          "text": "**2026-12-13** — branch-diff decision-key scan skips a path that is deleted or renamed away (ENOENT) instead of reporting it as could not be read; other unreadable paths still give the notice.",
+          "created_at": "2026-12-13T16:21:40Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -82883,7 +82897,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

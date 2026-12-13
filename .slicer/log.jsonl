@@ -17518,3 +17518,6 @@
 {"when": "2026-12-13T15:34:02Z", "item": "S1912", "action": "add", "from": "", "to": "open", "note": "flag a new top-level func inserted between an existing doc comment and the func it documents"}
 {"when": "2026-12-13T15:34:02Z", "item": "S1912", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-13T15:34:03Z", "item": "S1912", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1783", "by": "Jon Robbins"}
+{"when": "2026-12-13T16:09:58Z", "item": "S1813", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T16:21:40Z", "item": "S1813", "action": "note", "from": "", "to": "", "note": "branch-diff decision-key scan skips a path that is deleted o", "by": "Jon Robbins"}
+{"when": "2026-12-13T16:21:40Z", "item": "S1813", "action": "status", "from": "started", "to": "done", "note": "branch-diff decision-key scan skips a path that is deleted or renamed away (ENOENT) instead of reporting it as could not be read; other unreadable paths still give the notice.", "by": "Jon Robbins"}
