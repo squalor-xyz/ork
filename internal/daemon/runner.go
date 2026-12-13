@@ -46,6 +46,7 @@ type claudeRunner struct {
 	round      func(context.Context, claude.Spec) (claude.Round, error)
 	fixtureDir string
 	env        []string
+	root       string // the project root, for ROOT/.tools/node/bin (S1829)
 }
 
 func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Result, error) {
@@ -177,7 +178,7 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	callCtx, endStream := context.WithCancel(ctx)
 	defer endStream()
 	streamed, capped := 0, false
-	env := claudeEnv(r.env, processTemp, req.Vendor)
+	env := claudeEnv(engine.ToolsPathEnv(r.root, r.env), processTemp, req.Vendor)
 	if req.RefsDir != "" {
 		env = roleEnv(env, map[string]string{refsDirEnv: req.RefsDir})
 	}
@@ -388,6 +389,7 @@ func (r vendorRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 type codexRunner struct {
 	fixtureDir string
 	env        []string
+	root       string // the project root, for ROOT/.tools/node/bin (S1829)
 	round      func(context.Context, codex.Spec) (codex.Round, error)
 }
 
@@ -411,7 +413,7 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 	live := newLiveRedactor(r.env, req.OnLive)
 	// streamed holds the agent messages of the round, for the exit tail (S1732).
 	var streamed strings.Builder
-	env := codexEnv(r.env, req.TempDir)
+	env := codexEnv(engine.ToolsPathEnv(r.root, r.env), req.TempDir)
 	if req.TMPDir != "" {
 		env = roleEnv(env, map[string]string{"TMPDIR": req.TMPDir})
 	}
@@ -469,6 +471,7 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 type grokRunner struct {
 	fixtureDir string
 	env        []string
+	root       string // the project root, for ROOT/.tools/node/bin (S1829)
 	round      func(context.Context, grok.Spec) (grok.Round, error)
 }
 
@@ -478,7 +481,7 @@ func (r grokRunner) Run(ctx context.Context, req engine.Request) (engine.Result,
 		call = grok.Run
 	}
 	live := newLiveRedactor(r.env, req.OnLive)
-	round, err := call(ctx, grok.Spec{Bin: req.Vendor, Dir: req.Worktree, Env: r.env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, Allowlist: req.Allowlist, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev grok.Event) {
+	round, err := call(ctx, grok.Spec{Bin: req.Vendor, Dir: req.Worktree, Env: engine.ToolsPathEnv(r.root, r.env), Prompt: req.Brief, Model: req.Model, Effort: req.Effort, Allowlist: req.Allowlist, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev grok.Event) {
 		if text, ok := ev.TextDelta(); ok {
 			live.send(text, 0, false)
 		}

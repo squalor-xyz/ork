@@ -83622,7 +83622,7 @@
       "id": "S1829",
       "title": "node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped",
       "short_title": "node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83695,6 +83695,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "91118100-466a-40e0-ae0d-6fa500873613",
+          "kind": "",
+          "text": "**2026-12-13** — Human checks at approval (S1829):\n- later: run `sh scripts/install-node.sh` once on the host; `.tools/node/bin/node --version` prints v26.15.0, and the next round check log shows `TestDashboardTimesUseBrowserZone` run, not SKIP.",
+          "created_at": "2026-12-13T07:23:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6f731908-0341-4659-9256-4122b135328b",
+          "kind": "",
+          "text": "**2026-12-13** — S1829 review fix applied: the redundant round-check test is removed and its wiring stays covered by TestRunChecksWiresToolsNodeFirst; ROOT/.tools/node/bin goes first on PATH for round checks, slice-check rows, landing checks (including the contract probe) and role runs when it exists; full suite green (6977 passed); the install script's SHA-256 values are still not verified against SHASUMS256.txt (see deviations).",
+          "created_at": "2026-12-13T07:23:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83716,7 +83744,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

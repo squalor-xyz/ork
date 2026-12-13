@@ -771,7 +771,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	defer e.beginWork(prefix, nil)()
 	check := e.d.Check
 	if check == nil {
-		check = RunCheck
+		check = checkFuncFor(e.proj.Path) // S1829: ROOT/.tools/node/bin first on PATH when it exists
 	}
 	timeout := time.Duration(e.proj.CheckMinutes) * time.Minute
 	if timeout <= 0 {
@@ -2007,7 +2007,7 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 					runErr = &clirun.TimeoutError{Call: clirun.Call{Timeout: timeout}, Result: res}
 					break
 				}
-				res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: append(os.Environ(), row.env...), Dir: dir, Stdin: stdin, Timeout: left})
+				res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: checkRowEnv(e.proj.Path, row.env), Dir: dir, Stdin: stdin, Timeout: left})
 				stderr = append(stderr, res.Stderr...)
 				var stageExit *clirun.ExitError
 				if errors.Is(runErr, exec.ErrNotFound) {

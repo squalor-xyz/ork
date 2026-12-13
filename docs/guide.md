@@ -126,6 +126,8 @@ The run plan names missing merge drivers too, in the same words, as
 `ork wave start` and in the TUI launch confirm. It is shown before the start and
 does not refuse it; the plan never runs the commands (S348, adj 480).
 
+*Proposed (S1829):* node-gated tests, such as `TestDashboardTimesUseBrowserZone`, skip when node is not on PATH. Run `sh scripts/install-node.sh` once to install a pinned Node LTS into `.tools/node` in the project. The directory is git-ignored, and the script checks the archive's SHA-256 and writes nothing outside `.tools`. When `.tools/node/bin` exists, ork puts it first on PATH for the round check, the slice check, the landing checks and the role sandboxes (`internal/engine/toolspath.go`, `ToolsPathEnv`); when it does not, nothing changes.
+
 ork never reads vendor credentials. Log in with each vendor CLI's own login
 (`AGENTS.md`, Project Rules).
 
