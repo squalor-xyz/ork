@@ -593,3 +593,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1860 (run ork-20261213-063906-cf469bae, 2026-12-13)
 
 - [ ] the UI pass's needs-you-muted-80x24.txt shows the muted project row ending in x.
+
+## S1829 (run ork-20261213-065003-c55c0de5, 2026-12-13)
+
+- [ ] run `sh scripts/install-node.sh` once on the host; `.tools/node/bin/node --version` prints v26.15.0, and the next round check log shows `TestDashboardTimesUseBrowserZone` run, not SKIP.
