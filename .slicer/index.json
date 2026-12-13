@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1913,
+  "next_id": 1914,
   "preamble": "",
   "passes": [
     {
@@ -86766,6 +86766,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-bc92b7b1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1913",
+      "title": "allow reviewers to run the branch build of slicer check (go run ./cmd/slicer check --root WORKTREE) so new lints can be dogfooded on the repo's own slices",
+      "short_title": "allow reviewers to run the branch build of slicer check (go run ./cmd/slicer check --root WORKTREE) so new lints can be dogfooded on the repo's own slices",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-4270294b",
         "pass": "v1.5",
         "group": "",
         "reason": "",
