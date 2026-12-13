@@ -24,7 +24,7 @@
     },
     {
       "heading": "Implement",
-      "body": "- `internal/daemon`: one helper, `roleCost(role)`, returns the step's cost and whether it is known. A vendor whose name ends in `-local` returns 0 and known, whatever the record holds, so old records are corrected at read time; any other vendor keeps today's rule (known when CostUSD or SessionCostUSD is non-zero).\n- `statsUsage` in `runs.go`: use it for the per-row cost and the mid-sliver cost.\n- `statsScore` in `score.go`: use it for an attempt's cost.\n- Not in this slice: rewriting stored run records, and the dashboard's per-run cost total."
+      "body": "- `internal/daemon`: one helper, `roleCost(role)`, returns the step's cost and whether it is known. A vendor whose name ends in `-local` returns 0 and known, whatever the record holds, so old records are corrected at read time; any other vendor keeps today's rule (known when CostUSD or SessionCostUSD is non-zero).\n- `statsUsage` in `runs.go`: use it for the per-row cost and the mid-sliver cost.\n- `statsScore` in `score.go`: use it for an attempt's cost.\n- Not in this slice: rewriting stored run records, and the dashboard's per-run cost total.\n\nOwner decisions (2026-12-13):\nDoes a local attempt's $0 count in the score's per-size cost median? -> no-median: the attempt shows $0.00 and gets full cost marks, but stays out of the per-size cost median, so cloud scores do not change [stats.local-cost-score]."
     },
     {
       "heading": "Check",
