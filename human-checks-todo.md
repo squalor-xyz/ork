@@ -589,3 +589,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1235 (run ork-20261211-232037-805e3fd7, 2026-12-12)
 
 - [ ] Open the dashboard (`ork dashboard`); unsorted headers show a dim up-down arrow; click one and it shows ▲ in teal with no extra arrow.
+
+## S1860 (run ork-20261213-063906-cf469bae, 2026-12-13)
+
+- [ ] the UI pass's needs-you-muted-80x24.txt shows the muted project row ending in x.
