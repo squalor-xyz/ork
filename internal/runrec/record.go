@@ -549,6 +549,15 @@ func (r *Record) CloseFriction(kind string, now time.Time) int {
 	return n
 }
 
+// ReportedTests is one counted "Tests: N passed, M failed" line of a role's
+// report, with the role and round that reported it (S1858).
+type ReportedTests struct {
+	Role   string `json:"role"`
+	Round  int    `json:"round"`
+	Passed int    `json:"passed"`
+	Failed int    `json:"failed"`
+}
+
 // Record is the content of run.json.
 type Record struct {
 	RefutedClaim     string                   `json:"refuted_claim,omitempty"`
@@ -605,6 +614,7 @@ type Record struct {
 	Findings         []Finding                `json:"findings,omitempty"`
 	ToolFeedback     []ToolFeedback           `json:"tool_feedback,omitempty"`  // advisory, at most MaxToolFeedback, in report order (relay v12, adj 325)
 	FilingWarning    string                   `json:"filing_warning,omitempty"` // the last pre-filing pull warning of the run (S1644, adj 1110)
+	EarlierTests     *ReportedTests           `json:"earlier_tests,omitempty"`  // the latest Tests counts a role reported, kept for later rounds' briefs (S1858, Jon 2026-12-12)
 	Card             *ApprovalCard            `json:"card,omitempty"`
 	Fixes            []OwnerFix               `json:"fixes,omitempty"`
 	Writes           []Write                  `json:"writes"`

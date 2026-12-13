@@ -2712,6 +2712,217 @@ func mustPreset(t *testing.T, name string) []string {
 	return list
 }
 
+// S1858 (adj 1155): the run record keeps the latest Tests counts a role
+// reported. A report without a counted line leaves them as they are.
+func TestEarlierRoundTestCountsAreStored(t *testing.T) {
+	const failing = "Diff stat.\n\nTests: 12 passed, 1 failed\n\n## Owner needed\n\nnone\n"
+	const reliance = "VERDICT: PASS\n\nTests: relied on ork round results\n\n## Owner needed\n\nnone\n"
+	const counted = "VERDICT: PASS\n\nTests: 20 passed, 0 failed\n\n## Owner needed\n\nnone\n"
+	const both = "VERDICT: PASS\n\nTests: relied on ork round results\nTests: 7 passed, 0 failed\n\n## Owner needed\n\nnone\n"
+	first := runrec.ReportedTests{Role: RoleImplementer, Round: 1, Passed: 12, Failed: 1}
+	// The implementer reports 12 and 1. The reviewer and then the gate run next.
+	// ork counts no Tests line of a reviewer.
+	uncounted := strings.Replace(cleanReview, ownerHeading, "Tests: 5 passed, 0 failed\n\n"+ownerHeading, 1)
+	for _, tc := range []struct {
+		name, review, gate string
+		want               runrec.ReportedTests
+	}{
+		{"no Tests line, then the reliance line", cleanReview, reliance, first},
+		{"a Tests line ork does not count", uncounted, reliance, first},
+		{"a later counted line wins", cleanReview, counted, runrec.ReportedTests{Role: RoleGate, Round: 1, Passed: 20}},
+		{"a counted line beside the reliance line", cleanReview, both, runrec.ReportedTests{Role: RoleGate, Round: 1, Passed: 7}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			h.runner.script = func(req Request, n int) (Result, error) {
+				res := defaultResult(req)
+				switch req.Role {
+				case RoleImplementer:
+					res.Report = failing
+				case RoleReviewer:
+					res.Report = tc.review
+				case RoleGate:
+					res.Report = tc.gate
+				}
+				return res, nil
+			}
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if rec.EarlierTests == nil || *rec.EarlierTests != tc.want {
+				t.Fatalf("earlier_tests = %+v, want %+v", rec.EarlierTests, tc.want)
+			}
+		})
+	}
+	t.Run("a fix round", func(t *testing.T) {
+		h := newHarness(t)
+		h.runner.script = func(req Request, n int) (Result, error) {
+			res := defaultResult(req)
+			switch {
+			case req.Role == RoleReviewer && req.Round == 1:
+				res.Report = findingsReview("1. engine.go:42 drops the error.")
+			case req.Role == RoleImplementer && req.Round == 2:
+				res.Report = "Diff stat.\n\nTests: 30 passed, 2 failed\n\n## Owner needed\n\nnone\n"
+			case req.Role == RoleGate:
+				res.Report = reliance
+			}
+			return res, nil
+		}
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		want := runrec.ReportedTests{Role: RoleImplementer, Round: 2, Passed: 30, Failed: 2}
+		if rec.EarlierTests == nil || *rec.EarlierTests != want {
+			t.Fatalf("earlier_tests = %+v, want %+v", rec.EarlierTests, want)
+		}
+	})
+	// The counts are kept when the same report asks the owner, the case where an
+	// answer widens the next round.
+	t.Run("a report that asks the owner", func(t *testing.T) {
+		h := newHarness(t)
+		h.runner.script = func(req Request, n int) (Result, error) {
+			res := defaultResult(req)
+			if req.Role == RoleImplementer {
+				res.Report = strings.Replace(failing, "none", retryQuestion, 1)
+			}
+			return res, nil
+		}
+		rec := requireState(t, h.start(), runrec.StatePaused)
+		if rec.EarlierTests == nil || *rec.EarlierTests != first {
+			t.Fatalf("earlier_tests = %+v, want %+v", rec.EarlierTests, first)
+		}
+	})
+	// The gate's counts are not stored while ork refuses its report for a
+	// misnumbered owner finding.
+	t.Run("a refused report", func(t *testing.T) {
+		h := newHarness(t)
+		h.runner.script = func(req Request, n int) (Result, error) {
+			res := defaultResult(req)
+			switch req.Role {
+			case RoleImplementer:
+				res.Report = failing
+			case RoleGate:
+				res.Report = strings.Replace(counted, ownerHeading, misnumbered+"\n\n"+ownerHeading, 1)
+			}
+			return res, nil
+		}
+		rec := requireState(t, h.start(), runrec.StatePaused)
+		if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || rec.Pending.Role != RoleGate {
+			t.Fatalf("pending = %+v, want the gate's shape pause", rec.Pending)
+		}
+		if rec.EarlierTests == nil || *rec.EarlierTests != first {
+			t.Fatalf("earlier_tests = %+v, want %+v", rec.EarlierTests, first)
+		}
+	})
+}
+
+// S1858: a record written before the counts were stored adds no section.
+//
+// ork:passes-on-base
+func TestImplementerBriefWithoutStoredTestCountsHasNoSection(t *testing.T) {
+	h := newHarness(t)
+	var e *Engine
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleReviewer && req.Round == 1 {
+			if err := e.run.Update(func(r *runrec.Record) { r.EarlierTests = nil }); err != nil {
+				return res, err
+			}
+			res.Report = findingsReview("1. engine.go:42 drops the error.")
+		}
+		return res, nil
+	}
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	again := secondImplementerRequest(t, h)
+	if body, ok := briefSection(again.Brief, "Earlier-round test counts"); ok {
+		t.Errorf("round %d brief has the section: %q", again.Round, body)
+	}
+}
+
+// S1858 (adj 1155): a later implementer round, resumed or fresh, is told the
+// Tests counts an earlier round reported, labelled as earlier-round counts.
+func TestImplementerBriefShowsEarlierRoundTestCounts(t *testing.T) {
+	const title = "Earlier-round test counts"
+	const gateCounts = "VERDICT: FAIL\n\n- engine.go:10 missing nil check\nTests: 20 passed, 3 failed\n\n## Owner needed\n\nnone\n"
+	const want = "Round 1 gate reported Tests: 20 passed, 3 failed. These are earlier-round counts, not this round's; use them as the baseline when your sandbox cannot run the tests, and say so in your report."
+	// The gate fails round 1, so its counts are the latest ones and the role
+	// the section names differs from the role that reads it.
+	gateFailsOnce := func(h *harness) {
+		h.cfg.Lineup[RoleGate] = []runrec.LineupEntry{{Vendor: "claude", Model: "opus"}}
+		h.runner.script = func(req Request, n int) (Result, error) {
+			res := defaultResult(req)
+			if req.Role == RoleGate && req.Round == 1 {
+				res.Report = gateCounts
+			}
+			return res, nil
+		}
+	}
+	for _, tc := range []struct {
+		name, vendor, model, resume string
+	}{
+		{"resumed", "claude", "sonnet", "sess-implementer"},
+		{"fresh", "claude-local", "local", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			gateFailsOnce(h)
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: tc.vendor, Model: tc.model}}
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			reqs := shapeRequests(h, RoleImplementer)
+			if len(reqs) != 2 || reqs[1].Round != 2 || reqs[1].Resume != tc.resume {
+				t.Fatalf("implementer requests = %d, want a round 2 with resume %q", len(reqs), tc.resume)
+			}
+			if body, ok := briefSection(reqs[1].Brief, title); !ok || strings.TrimSpace(body) != want {
+				t.Errorf("round 2 section = %q (found %v), want %q", body, ok, want)
+			}
+			if _, ok := briefSection(reqs[0].Brief, title); ok {
+				t.Error("the round 1 implementer brief has the section")
+			}
+			// The round 2 gate reads the same round and record, and gets none.
+			laterOther := false
+			for _, req := range h.runner.requests() {
+				if req.Role == RoleImplementer {
+					continue
+				}
+				laterOther = laterOther || req.Round == 2
+				if _, ok := briefSection(req.Brief, title); ok {
+					t.Errorf("the round %d %s brief has the section", req.Round, req.Role)
+				}
+			}
+			if !laterOther {
+				t.Error("no round 2 brief for another role ran")
+			}
+		})
+	}
+	// A round 1 rerun after an owner answer holds counts from its own first
+	// attempt, and still gets no section.
+	t.Run("round 1 rerun", func(t *testing.T) {
+		h := newHarness(t)
+		again := resumeHistoryNamed(t, "answered question").run(t, h)
+		if again.Round != 1 {
+			t.Fatalf("round = %d, want 1", again.Round)
+		}
+		if _, ok := briefSection(again.Brief, title); ok {
+			t.Errorf("a round 1 implementer brief has the section:\n%s", again.Brief)
+		}
+	})
+}
+
+// resumeHistoryNamed picks one of the resume histories.
+func resumeHistoryNamed(t *testing.T, name string) resumeHistory {
+	t.Helper()
+	for _, hist := range resumeHistories() {
+		if hist.name == name {
+			return hist
+		}
+	}
+	t.Fatalf("no resume history %q", name)
+	return resumeHistory{}
+}
+
 // S1244: the same histories on a cloud row resume the stored session (adj 26).
 //
 // ork:passes-on-base

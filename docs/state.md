@@ -700,7 +700,11 @@ for `wave_name`.
 `committed` and `stopped` are final. `queued` is not final: the run waits for
 a slot under the caps and has no process and no writes. `round` counts implementer rounds and
 `fails` counts gate FAILs; *proposed* (S1530; adj 1058, adj 1059): the run
-stops when an implementer row has two and no cloud row is left. `reason` says why a slice is stopped or paused.
+stops when an implementer row has two and no cloud row is left. `reason` says why a slice is stopped or paused,
+and `earlier_tests` holds the latest counted Tests line a role reported
+(`role`, `round`, `passed`, `failed`), shown to later implementer rounds as
+earlier-round counts (S1858). It is omitted until a role reports one. The
+version stays 1; an older ork refuses a `run.json` with `earlier_tests`.
 `pending` (kind `question`, `shape`, `lost`, `interrupted`, `budget`, `rounds` or `error`, with
 the state and role to re-enter, the reason, and for a question the optional adj
 `key`, the text and the answer) is set while a slice is paused.

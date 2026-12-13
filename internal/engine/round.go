@@ -1092,6 +1092,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if section := otherAnswersSection(rec.Questions, r.role); section != nil {
 		in.Sections = append(in.Sections, *section)
 	}
+	// S1858 (adj 1155): a resumed implementer gets no Earlier reports, and its
+	// sandbox may not run the baseline.
+	if t := rec.EarlierTests; r.role == RoleImplementer && r.n > 1 && t != nil {
+		in.Sections = append(in.Sections, BriefSection{Title: "Earlier-round test counts", Body: fmt.Sprintf("Round %d %s reported Tests: %d passed, %d failed. These are earlier-round counts, not this round's; use them as the baseline when your sandbox cannot run the tests, and say so in your report.", t.Round, t.Role, t.Passed, t.Failed)})
+	}
 	var reports []string
 	for _, report := range e.earlierReports(rec) {
 		reports = append(reports, report.Text)
@@ -1723,6 +1728,14 @@ func (e *Engine) routeReport(r round, rep *Report, tri *Triaged, findings, text,
 		}
 		// Filing is advisory and its failure never reaches the round.
 		e.fileToolFeedback(added)
+	}
+	// Keep a counted Tests line for later implementer briefs (S1858). A gate's
+	// reliance line sets HasTests too, but holds no counts.
+	if rep.HasTests && testsLine.MatchString(text) {
+		counts := runrec.ReportedTests{Role: r.role, Round: r.n, Passed: rep.Passed, Failed: rep.Failed}
+		if err := e.run.Update(func(rr *runrec.Record) { rr.EarlierTests = &counts }); err != nil {
+			return outcome{}, err
+		}
 	}
 	if rep.Question != "" {
 		err := e.run.Update(func(rr *runrec.Record) {
