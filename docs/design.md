@@ -1390,8 +1390,9 @@ slice.
     remaining questions persisted in `queued_questions`; the role reruns
     after all answers. Repeating an answered blocker pauses with an error
     instead of asking again. The resumed role receives all its recorded answers.
-    A non-blocking finding can be answered from the pane without pausing or
-    advancing the run; its answer and timestamp stay on the finding, and a
+    A non-blocking finding can be answered from the pane without pausing or,
+    unless the answer picks a change option (S1881, adj 1169), advancing the
+    run; its answer and timestamp stay on the finding, and a
     decision key also records the answer in adj when the project has adj.
     *Proposed (S223):* a non-blocking owner finding is also asked in the
     relay ledger at once, with `slicer relay-run ask` and no `--blocker`, so
@@ -1406,8 +1407,10 @@ slice.
     it is open, so an answered finding, whichever way it was answered, leaves
     the card. It is not filed in adj (`process.owner-answers`, adj 170),
     and an answer the owner gave in ork is never replaced. An answer that
-    changes the slice reaches the implementer through the owner's fix action on
-    the card; ork starts no fix round for it. A question still open stays an
+    picks a `[change]` option, and that ork has by the time it builds the
+    card, starts a fix round (S1881, adj 1169); any other change the owner
+    wants reaches the implementer through the owner's fix action on the card.
+    A question still open stays an
     open finding. These ledger calls are advisory: a failed ask, write or read
     leaves the finding as it was and the run goes on. None is made once the run
     has a commit.
@@ -1482,7 +1485,8 @@ slice.
   (`auto_land` false; absent means on), the run's `stop_after` is not
   `commit`, the card read the slice's human checks, the latest check in
   `checks[]` is green and no owner finding in `findings[]` is open (an
-  answered one is not). It marks each open human check `later`, then runs the
+  answered one is not, unless it picked a change option that no fix round has
+  taken, S1881). It marks each open human check `later`, then runs the
   same step as `Engine.Approve` (`accept`: the checks note, the approval
   record, state `finish`), and the state machine goes on to the finish step,
   the commit and the landing in the same call. Any other run rests in
@@ -2350,11 +2354,21 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   ```text
   Question: ONE LINE TITLE
   Options:
-  1. LABEL: summary
-  2. LABEL: summary
+  1. [change] LABEL: summary
+  2. [keep] LABEL: summary
   Recommend: 1 - one-line reasoning
   Decision key: area.topic
   ```
+
+  The tag after an option's number says whether picking it asks for a change in
+  the slice (S1881, adj 1169). The label and summary leave the tag out, an
+  untagged option is a keep option, and any other bracketed word there is a
+  shape error. An owner finding answered with a change option (its number, or
+  its label with or without the summary) starts a fix round before the run
+  lands, with the answer as its note (`internal/engine/approval.go`,
+  `changeAnswer`). While no fix round has taken such an answer the run does not
+  auto-land, and at the round limit it stays at approval with
+  `owner change answer not applied: round limit reached`.
 
   The dash in `Recommend: N - reason` may be an ASCII hyphen, an en dash or an
   em dash (S132, *proposed*); a role that writes `Recommend: 2 – reason` is not
@@ -5985,7 +5999,9 @@ Proposed (S137): finding calls share a per-run lock. Finished-run calls open
 the record and load an engine fresh inside that lock on every call, preserving
 dismissal and cleanup timestamps. Dismissal and cleanup use the same lock;
 no finished-run engine is cached. `ork file RUN N` calls `run.file`.
-`run.answer` with `finding: N` answers a non-blocking owner finding without advancing the run;
+`run.answer` with `finding: N` answers a non-blocking owner finding without advancing the run,
+except that a change option picked on a run awaiting approval starts a fix round that the daemon
+runs (S1881, adj 1169, `internal/daemon/runs.go`, `runFixRound`);
 a keyed finding in a project with adj requires the caller's `by` and files
 in adj before recording the answer. Without adj it records the answer only.
 Unfiled later findings and unanswered owner findings each add one to Needs you

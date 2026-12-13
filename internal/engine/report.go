@@ -357,6 +357,10 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 }
 
 var optionLine = regexp.MustCompile(`^([1-4])\. ([^:]+): (.+)$`)
+
+// optionTag is the bracketed word a label may start with: [change] or [keep]
+// (S1881, adj 1169).
+var optionTag = regexp.MustCompile(`^\[([^\]]*)\]\s*`)
 var recommendLine = regexp.MustCompile(`^Recommend: ([1-4]) [-–—] (.+)$`)
 
 // fenceLine is a code fence line: three or more backticks, then at most one word.
@@ -436,6 +440,13 @@ func parseOwnerBlock(body string) (q *OwnerQuestion, leading, context []string, 
 			return bad(fmt.Sprintf("option %d is numbered %s, and %d was expected: %s", i+1, m[1], i+1, quoteLine(line)))
 		}
 		label, summary := strings.TrimSpace(m[2]), strings.TrimSpace(m[3])
+		change := false // an untagged option is a keep option
+		if tag := optionTag.FindStringSubmatch(label); tag != nil {
+			if tag[1] != "change" && tag[1] != "keep" {
+				return bad(fmt.Sprintf("option %d has the tag [%s], which is not [change] or [keep]: %s", i+1, tag[1], quoteLine(line)))
+			}
+			label, change = strings.TrimPrefix(label, tag[0]), tag[1] == "change"
+		}
 		if label == "" || summary == "" {
 			return bad(fmt.Sprintf("option %d, %s, has an empty label or summary", i+1, quoteLine(line)))
 		}
@@ -443,7 +454,7 @@ func parseOwnerBlock(body string) (q *OwnerQuestion, leading, context []string, 
 			return bad(fmt.Sprintf("option %d repeats the label %q", i+1, label))
 		}
 		labels[label] = true
-		q.Options = append(q.Options, Option{Label: label, Summary: summary})
+		q.Options = append(q.Options, Option{Label: label, Summary: summary, Change: change})
 	}
 	m := recommendAnyLine.FindStringSubmatch(last)
 	if m == nil {

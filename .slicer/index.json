@@ -85430,7 +85430,7 @@
       "id": "S1881",
       "title": "Tool friction: answering an owner finding with a change option (S1824 '2 widen-now', S1831 '2 cap') let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing",
       "short_title": "Tool friction: answering an owner finding with a change option (S1824 '2 widen-now', S1831 '2 cap') let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -85489,6 +85489,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "cca27ab6-6376-4d66-ad31-e7fc6967e609",
+          "kind": "",
+          "text": "**2026-12-13** — S1881 is implemented; a finding answered with a change option now starts a fix round before the run lands, and the full suite, vet and gofmt are clean.",
+          "created_at": "2026-12-13T06:37:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -85510,7 +85524,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

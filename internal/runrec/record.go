@@ -237,10 +237,13 @@ type OwnerQuestion struct {
 	Reason    string   `json:"reason"`
 }
 
-// Option is one answer the owner can pick.
+// Option is one answer the owner can pick. Change says picking it asks for a
+// change in the slice, so an owner finding answered with it starts a fix round
+// (S1881, adj 1169).
 type Option struct {
 	Label   string `json:"label"`
 	Summary string `json:"summary"`
+	Change  bool   `json:"change,omitempty"`
 }
 
 // Question is an owner question taken from a role report, and its answer.
@@ -670,6 +673,8 @@ type FindingScores struct {
 // as a slice, and Filed holds the new slice's id once ork has. LedgerQuestion
 // is the id of the finding's question in the relay ledger, asked without
 // --blocker (S223, proposed); it is empty when the ask was not made or failed.
+// FixRound is the round an owner finding's change answer started (S1881); it is
+// 0 while no fix round has taken the answer.
 type Finding struct {
 	Scores         *FindingScores `json:"scores,omitempty"`
 	Answer         string         `json:"answer,omitempty"`
@@ -682,6 +687,7 @@ type Finding struct {
 	Ask            *OwnerQuestion `json:"ask,omitempty"`
 	Key            string         `json:"key,omitempty"`
 	LedgerQuestion string         `json:"ledger_question,omitempty"`
+	FixRound       int            `json:"fix_round,omitempty"`
 	At             time.Time      `json:"at"`
 	Filed          string         `json:"filed,omitempty"`
 	FiledAt        time.Time      `json:"filed_at,omitzero"`

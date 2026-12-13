@@ -1800,18 +1800,29 @@ func (e *Engine) gatePassed(ctx context.Context, rep *Report, inCode bool) error
 	// no approve call. Its human checks never block: each open one is marked
 	// later, and the landing adds them to the todo file.
 	auto := chainMid(e.run.Snapshot()) || e.autoLandReady(e.run.Snapshot(), card) // a mid sliver of a chain is accepted here whatever the auto-land setting (S62)
-	if auto {
-		for i := range card.HumanChecks {
-			if !card.HumanChecks[i].Resolved() {
-				card.HumanChecks[i].State = runrec.CheckLater
+	// A change answer that no fix round took starts one here, whatever auto
+	// says (S1881, adj 1169). It is read with the card's write: an answer given
+	// before this write is taken here, a later one by AnswerFinding.
+	change := false
+	err := e.run.Update(func(rr *runrec.Record) {
+		change = slices.ContainsFunc(rr.Findings, unappliedChange)
+		if auto && !change {
+			for i := range card.HumanChecks {
+				if !card.HumanChecks[i].Resolved() {
+					card.HumanChecks[i].State = runrec.CheckLater
+				}
 			}
 		}
-	}
-	err := e.run.Update(func(rr *runrec.Record) { rr.Card = card; rr.State = runrec.StateAwaitingApproval; rr.Reason = "" })
+		rr.Card, rr.State, rr.Reason = card, runrec.StateAwaitingApproval, ""
+	})
 	if err != nil {
 		return err
 	}
-	if auto {
+	if change {
+		if started, err := e.applyChangeAnswers(); err != nil || started {
+			return err
+		}
+	} else if auto {
 		if err := e.accept(ctx); err != nil {
 			// The run waits for the owner's approve, with the reason on it.
 			e.orchestratorPhase(ctx, "wait", "approval")

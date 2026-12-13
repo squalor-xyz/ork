@@ -3052,7 +3052,11 @@ func (d *Daemon) findingAction(ctx context.Context, p RunAction, answer bool) (R
 	var id string
 	var err error
 	if answer {
-		id, err = eng.AnswerFinding(ctx, p.Finding, p.Text, p.By)
+		fix := false
+		id, err = eng.AnswerFinding(engine.WithFixStarted(ctx, func() { fix = true }), p.Finding, p.Text, p.By)
+		if fix {
+			d.runFixRound(p.Run)
+		}
 		if err != nil {
 			return RunReply{}, err
 		}
@@ -3063,6 +3067,24 @@ func (d *Daemon) findingAction(ctx context.Context, p RunAction, answer bool) (R
 		return RunReply{}, err
 	}
 	return RunReply{Record: eng.Snapshot(), Message: "filed as " + id}, nil
+}
+
+// runFixRound runs the fix round a finding's answer started (S1881). Like
+// run.fix it takes no slot. A job still marked busy has given up the engine and
+// is ending, so it is waited for.
+func (d *Daemon) runFixRound(id string) {
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	r := d.runs.runs[id]
+	for r != nil && r.busy && !d.runs.closed {
+		done := r.done
+		d.runs.mu.Unlock()
+		<-done
+		d.runs.mu.Lock()
+	}
+	if r != nil && !d.runs.closed {
+		d.launchRun(r, r.engine.Run)
+	}
 }
 
 // runRecordLock returns the mutex shared by finding actions, dismissal and

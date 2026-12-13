@@ -249,7 +249,7 @@ The registry holds optional per-project settings. Change them with
 | `--push on\|off` | push the base branch after landing; off by default. This is the existing landing switch (adj 162, `landing.in-ork`) |
 | `--wake-commit on\|off` | commit tracking files on a relay wake (`ork wait --wake`) and on an autopilot pass (S1594, proposed); off by default (S803, adj 806). A started run does not read it, so it may change while runs are unfinished |
 | `--file-later on\|off` | file every open later finding as a slice on a relay wake (`ork wait --wake`) and on an autopilot pass (S1594, proposed), through `run.file`; off by default (S809, adj 808, decided). A started run does not read it, so it may change while runs are unfinished. With it off, the owner files them with `ork file RUN N` or the run pane |
-| `--auto-land on\|off` | ork approves and lands a run whose gate passes with no open owner finding and a green check, with no `ork approve`; on when unset, `off` is the opt-out (*proposed*, S331, adj 281). Refused while runs are unfinished: a started run reads it at its gate |
+| `--auto-land on\|off` | ork approves and lands a run whose gate passes with no open owner finding, no change answer without a fix round (S1881) and a green check, with no `ork approve`; on when unset, `off` is the opt-out (*proposed*, S331, adj 281). Refused while runs are unfinished: a started run reads it at its gate |
 | `--bell on\|off` | the terminal bell for the project's runs and counts; on when unset (*proposed*, S224). Allowed while runs are unfinished; the TUI reads it at start, so restart ork to apply it |
 | `--mute on\|off` | *Proposed (S1204):* leave the project's asks (open records, held items, spec questions) out of `ork status`, which shows `NAME (muted)`; they stay open. Off when unset. Allowed while runs are unfinished. A mute also leaves them out of the web dashboard (adj 1161) and the TUI's Needs you list (adj 1162); the TUI reads it at start, so restart ork to apply it there |
 | `--notify CMD` | *Proposed (S311):* run this executable when a run needs the owner or lands; `--notify ''` clears it. The whole value is one executable name or path, including spaces, with no arguments or implicit shell (adj 358). Allowed while runs are unfinished (adj 279). `ork projects list` and `ork doctor` display it; doctor warns if it cannot resolve to an executable |
@@ -1128,7 +1128,7 @@ one *later*, and at landing it adds the checks marked later to
 `- [ ] TEXT` lines (a deferred line starts with `[AFTER LAND]`). The file is
 created with a header when it is missing, and the section is committed with the
 landing's tracking commit. A run goes to the card below instead when the gate
-fails, an owner finding is open, the check is red, the project opted out, the
+fails, an owner finding is open, a change answer has no fix round yet (S1881), the check is red, the project opted out, the
 run was started with `--stop-after commit`, the card could not read the
 slice's human checks, or ork could not record the approval (the reason shows on
 the run). A landing that pauses (a merge conflict, a red re-check, a failed
@@ -1142,7 +1142,10 @@ you approve by hand adds the checks you marked *later* to the same file.
 When the gate passes and the run does not land by itself, it waits in **Needs
 you** as "Approve". Open it.
 The approval card shows the gate result, the diff summary, owner findings and
-the slice's human checks (`docs/tui.md:836-945`).
+the slice's human checks (`docs/tui.md:836-945`). When you answer an owner
+finding with an option tagged `[change]`, ork starts a fix round with your answer
+as its note before the run lands (S1881, adj 1169). A `[keep]` or untagged
+option, or other text, only records the answer.
 
 *Proposed (S217):* on open and refresh, the card warns about overlapping
 uncommitted files in main (excluding tracking files landing handles), or

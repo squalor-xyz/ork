@@ -261,7 +261,8 @@ Notes on the fields:
   An older ork refuses the key because `Load` uses strict keys.
 
 - `auto_land` (*proposed*, S331; owner decision 2026-11-11, adj 281) says ork
-  approves a run whose gate passes with no open owner finding and a green
+  approves a run whose gate passes with no open owner finding, no change answer
+  without a fix round (S1881) and a green
   check, and lands it with no `ork approve` call. Absent means on, for every
   project; `false` is the owner's opt-out, written only by `ork projects set
   NAME --auto-land on|off` (`on` stores `true`) or by editing the file. A
@@ -865,8 +866,9 @@ the record when that round ends. While a sibling's queued question is asked
 first, it rides in `pending.retry.note`. Records without `note` still load; an
 older ork refuses one that has it, for the same reason.
 Both `pending` and each entry in `questions[]` may carry `ask`, the structured
-question object: `title`, `options:[{label,summary}]`, one-based `recommend`
-and `reason` (adj #168). The raw question text is kept alongside it. Older
+question object: `title`, `options:[{label,summary,change}]`, one-based `recommend`
+and `reason` (adj #168). `change` (omitted when false; S1881, adj 1169) marks an
+option the role tagged `[change]`. The raw question text is kept alongside it. Older
 records without `ask` continue to use free text. An older ork refuses a
 `run.json` with `ask` because `Store.Open` uses strict keys. `feedback`
 names the file (kind
@@ -962,7 +964,10 @@ Proposed (S137): optional `scores` carries a role's proposed `importance`,
 `urgency` and `effort` (each 1 to 3). ork applies a complete proposal with
 `slicer set` after filing; absent scores leave the slice unscored.
 An answered non-blocking owner finding has `answer` and `answered_at`.
-Recording it does not pause or advance the run. A key also files the answer
+Recording it does not pause or advance the run, except that an answer that
+picks a change option, given while the run awaits approval, starts a fix round
+(S1881, adj 1169). `fix_round` (omitted when zero) is the round that took such
+an answer as its note. A key also files the answer
 in adj when the project has adj.
 `ledger_question` (omitted when empty; *proposed*, S223) is the id of the owner
 finding's question in the relay ledger, asked without `--blocker`. ork writes an
@@ -971,8 +976,8 @@ before the finish step; an answer found there is recorded as `answer` and
 `answered_at` and is not filed in adj. It stays empty when the ask failed, the
 run had no ledger run, or the run already had a commit.
 The record version stays 1. Records without these fields still load; an older
-ork that does not know `scores`, `answer`, `answered_at` or `ledger_question`
-refuses a `run.json` containing them because `Store.Open` uses strict keys.
+ork that does not know `scores`, `answer`, `answered_at`, `ledger_question`,
+`fix_round` or `change` refuses a `run.json` containing them because `Store.Open` uses strict keys.
 Landed, dismissed and superseded runs retain their findings for the run pane,
 but those findings no longer contribute to Needs you or status counts.
 

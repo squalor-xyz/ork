@@ -1041,6 +1041,32 @@ func TestOwnerFreeText(t *testing.T) {
 	}
 }
 
+// S1881 (adj 1169): an option may carry a [change] or [keep] tag after its
+// number. An untagged option is a keep option, and another tag is a shape error.
+func TestOwnerOptionTags(t *testing.T) {
+	block := func(option string) string {
+		return "Question: Which?\nOptions:\n" + option + "\n2. other: something else\nRecommend: 2 - fine\n"
+	}
+	for line, want := range map[string]Option{
+		"1. [change] cap: limit to 2 lines": {Label: "cap", Summary: "limit to 2 lines", Change: true},
+		"1. [keep] as-is: leave it":         {Label: "as-is", Summary: "leave it"},
+		"1. cap: limit":                     {Label: "cap", Summary: "limit"},
+	} {
+		q, err := parseOwnerQuestion(block(line))
+		if err != nil || q == nil {
+			t.Fatalf("%q: %v, %v", line, q, err)
+		}
+		if q.Options[0] != want {
+			t.Errorf("%q parsed as %+v, want %+v", line, q.Options[0], want)
+		}
+	}
+	if q, err := parseOwnerQuestion(block("1. [other] cap: x")); err == nil {
+		t.Errorf("unknown tag accepted: %+v", q.Options)
+	} else if cause := shapeCause(err); !strings.Contains(cause, "[other]") {
+		t.Errorf("unknown tag: cause %q does not name the tag", cause)
+	}
+}
+
 // S288: context after the block, even inside a copied fence, is kept as
 // context; it no longer refuses the block (it did under S256).
 func TestFenceDoesNotHideContextInsideTheBlock(t *testing.T) {

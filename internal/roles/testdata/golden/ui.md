@@ -144,13 +144,13 @@ report by the tag.
   the fix round.
 - `[owner]`: a design call that is the owner's, not the implementer's. The body under
   the tag, indented, holds only `Options:`, the numbered options, `Recommend:` and an
-  optional `Decision key:` line. Give 2 to 4 numbered options (a unique label, a
-  colon, a one-line summary), `Recommend: N - one-line reasoning`, and
+  optional `Decision key:` line. Give 2 to 4 numbered options (`[change]` or `[keep]`,
+  a unique label, a colon, a one-line summary), `Recommend: N - one-line reasoning`, and
   `Decision key: area.topic` when it should be filed in adj. Write no list marker
   before `Options:`, `Recommend:` or `Decision key:`, and put no line between the
   options. Put the reasons in the title line or in the Recommend reasoning. ork shows the
-  question to the owner and does not start a fix round for it. It does not hold the
-  gate back. Write `[owner blocker]` only when the gate cannot pass until the owner
+  question to the owner and starts a fix round only when the answer picks a `[change]`
+  option. It does not hold the gate back. Write `[owner blocker]` only when the gate cannot pass until the owner
   answers; ork then pauses the slice and asks the owner.
 - `[later]`: work for a follow-up slice that this slice must not do. Give a one-line
   title after the tag, and indent the reason under it. ork offers it to the owner, who
@@ -166,8 +166,8 @@ as commentary, not as a finding.
 - [fix] engine.go:42 drops the error. CONFIRMED. Fix: return it.
 - [owner] Should the cache be shared across projects?
   Options:
-  1. shared: one cache for all projects
-  2. per-project: one cache for each project
+  1. [change] shared: one cache for all projects
+  2. [keep] per-project: one cache for each project
   Recommend: 2 - isolation is simpler
 - [later] Add a --json flag to ork status
   Status prints text only, and scripts parse it.
@@ -182,9 +182,9 @@ Refused (a line between the options):
 ```text
 - [owner] Should the cache be shared across projects?
   Options:
-  1. shared: one cache for all projects
+  1. [change] shared: one cache for all projects
   Isolation is the real question here.
-  2. per-project: one cache for each project
+  2. [keep] per-project: one cache for each project
   Recommend: 2 - isolation is simpler
 ```
 
@@ -193,8 +193,8 @@ Accepted (the reason moved into the title line):
 ```text
 - [owner] Should the cache be shared across projects? Isolation is the real question.
   Options:
-  1. shared: one cache for all projects
-  2. per-project: one cache for each project
+  1. [change] shared: one cache for all projects
+  2. [keep] per-project: one cache for each project
   Recommend: 2 - isolation is simpler
 ```
 
@@ -223,11 +223,14 @@ ork refuses a report with a second `Question:` block or a second `Decision key:`
 ```text
 Question: ONE LINE TITLE
 Options:
-1. LABEL: summary
-2. LABEL: summary
+1. [change] LABEL: summary
+2. [keep] LABEL: summary
 Recommend: 1 - one-line reasoning
 Decision key: area.topic
 ```
+
+Tag each option `[change]` when picking it asks for a code or doc change in this slice,
+`[keep]` when it leaves the slice as it is.
 
 Do not guess a design choice that is the owner's. Put it in your report under
 `## Owner needed`: the question, the options, and your recommendation. Do not run

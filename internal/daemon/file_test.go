@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -187,6 +188,42 @@ func TestNonBlockingOwnerFindingAnsweredWithoutPausing(t *testing.T) {
 	}
 	if r.Snapshot().State != runrec.StateCommitted || r.Snapshot().Pending != nil {
 		t.Fatal("answer changed run state")
+	}
+}
+
+// S1881 (adj 1169): a change answer on the card starts the fix round as a job of
+// the daemon, after the answer's reply.
+func TestChangeAnswerOnTheCardRunsTheFixRound(t *testing.T) {
+	pass := passRunner()
+	var implementers atomic.Int32
+	runner := roundRunner(func(ctx context.Context, r engine.Request) (engine.Result, error) {
+		res, err := pass(ctx, r)
+		switch r.Role {
+		case engine.RoleImplementer:
+			implementers.Add(1)
+		case engine.RoleReviewer:
+			res.Report = "## (A) Correctness\n- [owner] Cap the list?\n  Options:\n  1. [keep] as-is: leave it\n  2. [change] cap: limit it\n  Recommend: 1 - it works\n\n## (B) Test gaps\nnothing\n\n## (C) Direction\nnothing\n\n## (D) Doc accuracy\nnothing\n\n## Owner needed\nnone\n"
+		}
+		return res, err
+	})
+	d, store, _ := runDaemon(t, runner,
+		clitest.Route{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: twoHumanChecks})
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, d, "run.start", `{"project":"p","item":"S1","well_specified":true,"split":false}`), &rec); err != nil {
+		t.Fatal(err)
+	}
+	waitState(t, store, rec.ID, runrec.StateAwaitingApproval)
+	waitIdle(t, d, rec.ID)
+
+	request(t, d, "run.answer", fmt.Sprintf(`{"run":%q,"finding":1,"text":"2 - cap"}`, rec.ID))
+	waitIdle(t, d, rec.ID)
+	after, err := store.Open(rec.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := after.Snapshot()
+	if got.State != runrec.StateAwaitingApproval || got.Round != 2 || len(got.Fixes) != 1 || implementers.Load() != 2 {
+		t.Fatalf("state %q (reason %q), round %d, fixes %+v, %d implementer runs", got.State, got.Reason, got.Round, got.Fixes, implementers.Load())
 	}
 }
 
