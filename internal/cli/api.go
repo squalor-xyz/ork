@@ -96,7 +96,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	var match, testRun, colorAgainst string
 	var outlineMatch matchFlags
 	var testCount int
-	var testCIPath, pySource bool
+	var testCIPath, pySource, guards bool
 	if sub == "pyinspect" {
 		flags.BoolVar(&pySource, "source", false, "print the source instead of the doc")
 	}
@@ -108,6 +108,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	if sub == "refs" {
 		flags.StringVar(&match, "match", "", "keep uses whose enclosing name contains TEXT")
+		flags.BoolVar(&guards, "guards", false, "list the if, case, for and range conditions that enclose each use")
 	}
 	if sub == "tests" {
 		flags.BoolVar(&testCIPath, "ci-path", false, "run go test with only Go, git and system basics on PATH")
@@ -225,7 +226,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		if refsAPIRoot(refsDir, pos[1:]) {
 			base, shown = refsDir, refsDir
 		}
-		doc, text, code = codemap.RefsValueShown(base, shown, pos[0], pos[1:], match)
+		doc, text, code = codemap.RefsValueShown(base, shown, pos[0], pos[1:], match, guards)
 	default:
 		raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, pos[0])
 		if err != nil {

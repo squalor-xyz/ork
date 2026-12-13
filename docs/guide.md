@@ -1846,7 +1846,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork ai skill [--output PATH | --install] [--force]
     ork api outline PATH [--match TEXT]... [--json]
     ork api sym NAME [PATH...] [--json]
-    ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]
+    ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--guards] [--json]
     ork api files ID [--json]
     ork api spec ID [--json]
     ork api config KEY [--json]
@@ -1881,6 +1881,11 @@ and the bare uses of NAME in files of package PKG, so a common name such as
 *Proposed (S1076):* `ork api refs NAME --match TEXT` keeps the uses whose
 enclosing function name contains TEXT, case-sensitive, as outline's `--match`
 does.
+
+*Proposed (S1825):* `ork api refs NAME --guards` prints under each use the
+`if`, `else`, `case`, `select`, `for` and `range` conditions that enclose it
+inside its function, outermost first, as indented lines. An early return before
+the use is not listed.
 
 *Proposed (S1348):* `ork api outline PATH --match A --match B` keeps the
 items whose name contains A or B. `--match` is plain text, not a pattern, so

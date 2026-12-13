@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/codemap/codemap.go` (`RefsValueShown`, `refsInFile`, `renderRefs`, `refUse`, `refDoc`)\n- `internal/codemap/refsguards_test.go` (new, `TestRefsGuardsListsEnclosingConditions`)\n- `internal/cli/api.go` (the refs flags and call)\n- `internal/cli/cli.go` (the `ork api refs` usage line)\n- `docs/guide.md`\n- `landed-changed/S1825.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/codemap/codemap.go` (`RefsValueShown`, `refsInFile`, `renderRefs`, `refUse`, `refDoc`)\n- `internal/codemap/refsguards_test.go` (new, `TestRefsGuardsListsEnclosingConditions`)\n- `internal/cli/api.go` (the refs flags and call)\n- `internal/cli/cli.go` (the `ork api refs` usage line)\n- `internal/cli/api_test.go` (refs usage and flag tests)\n- `docs/guide.md`\n- `landed-changed/S1825.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

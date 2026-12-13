@@ -17284,3 +17284,7 @@
 {"when": "2026-12-13T00:43:08Z", "item": "S1827", "action": "status", "from": "started", "to": "done", "note": "Implementer, lead and part prompts now say a refutation covers the whole slice (or part); a step whose premise alone is false is skipped and named under Deviations. Golden files rewritten; go test ./... ok, go vet clean, gofmt clean.", "by": "Jon Robbins"}
 {"when": "2026-12-13T00:03:26Z", "item": "S1870", "action": "add", "from": "", "to": "open", "note": "have the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files"}
 {"when": "2026-12-13T00:03:27Z", "item": "S1870", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T00:36:12Z", "item": "S1825", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T00:37:37Z", "item": "S1825", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T00:52:07Z", "item": "S1825", "action": "note", "from": "", "to": "", "note": "Updated the CLI usage golden for `--guards`; the focused usa", "by": "Jon Robbins"}
+{"when": "2026-12-13T00:52:08Z", "item": "S1825", "action": "status", "from": "open", "to": "done", "note": "Updated the CLI usage golden for `--guards`; the focused usage, CLI, and codemap checks pass.", "by": "Jon Robbins"}

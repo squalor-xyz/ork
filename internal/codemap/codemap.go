@@ -754,12 +754,12 @@ func Refs(root, name string, paths []string) (string, int) {
 // name gives the argument as typed. A nonempty match keeps uses whose enclosing
 // name contains match, case-sensitive (S1076).
 func RefsValue(root, name string, paths []string, match string) (any, string, int) {
-	return RefsValueShown(root, "", name, paths, match)
+	return RefsValueShown(root, "", name, paths, match, false)
 }
 
 // RefsValueShown is RefsValue with each printed path joined onto shown when
 // shown is not empty (S1111, adj 1023).
-func RefsValueShown(root, shown, name string, paths []string, match string) (any, string, int) {
+func RefsValueShown(root, shown, name string, paths []string, match string, guards bool) (any, string, int) {
 	pkg, ident, qualified := strings.Cut(name, ".")
 	if !qualified {
 		pkg, ident = "", name
@@ -780,7 +780,7 @@ func RefsValueShown(root, shown, name string, paths []string, match string) (any
 		if err != nil {
 			return nil, err.Error() + "\n", 1
 		}
-		uses = append(uses, refsInFile(f, src, pkg, ident)...)
+		uses = append(uses, refsInFile(f, src, pkg, ident, guards)...)
 	}
 	if match != "" && len(uses) > 0 {
 		kept := uses[:0]
@@ -802,9 +802,10 @@ func RefsValueShown(root, shown, name string, paths []string, match string) (any
 }
 
 type refUse struct {
-	path string
-	line int
-	in   string
+	path   string
+	line   int
+	in     string
+	guards []string
 }
 
 type refsDoc struct {
@@ -814,15 +815,16 @@ type refsDoc struct {
 }
 
 type refDoc struct {
-	Path string `json:"path"`
-	Line int    `json:"line"`
-	In   string `json:"in"`
+	Path   string   `json:"path"`
+	Line   int      `json:"line"`
+	In     string   `json:"in"`
+	Guards []string `json:"guards,omitempty"`
 }
 
 // refsInFile lists the uses of name in one file. With a pkg, a use is the Sel
 // of a selector pkg.name, or a bare name (not the Sel of any selector) in a
 // file of package pkg.
-func refsInFile(f goFile, src []byte, pkg, name string) []refUse {
+func refsInFile(f goFile, src []byte, pkg, name string, guards bool) []refUse {
 	fset := token.NewFileSet()
 	file, _ := parser.ParseFile(fset, f.abs, src, parser.SkipObjectResolution)
 	if file == nil {
@@ -865,7 +867,13 @@ func refsInFile(f goFile, src []byte, pkg, name string) []refUse {
 	}
 	items, _ := goDecls(f.abs, src)
 	var uses []refUse
+	var stack []ast.Node
 	ast.Inspect(file, func(n ast.Node) bool {
+		if n == nil {
+			stack = stack[:len(stack)-1]
+			return true
+		}
+		stack = append(stack, n)
 		id, ok := n.(*ast.Ident)
 		if !ok || id.Name != name {
 			return true
@@ -887,10 +895,67 @@ func refsInFile(f goFile, src []byte, pkg, name string) []refUse {
 		if it, ok := tightestItem(items, line, line); ok {
 			label = it.Name
 		}
-		uses = append(uses, refUse{path: f.rel, line: line, in: label})
+		use := refUse{path: f.rel, line: line, in: label}
+		if guards {
+			use.guards = enclosingGuards(stack, fset, src, id.Pos())
+		}
+		uses = append(uses, use)
 		return true
 	})
 	return uses
+}
+
+func enclosingGuards(stack []ast.Node, fset *token.FileSet, src []byte, pos token.Pos) []string {
+	start := -1
+	for i, n := range stack {
+		switch n.(type) {
+		case *ast.FuncDecl, *ast.FuncLit:
+			start = i
+		}
+	}
+	if start < 0 {
+		return nil
+	}
+	fragment := func(a, b token.Pos) string {
+		s := strings.Join(strings.Fields(string(src[fset.Position(a).Offset:fset.Position(b).Offset])), " ")
+		if len(s) > 120 {
+			s = s[:120] + "..."
+		}
+		return s
+	}
+	contains := func(n ast.Node) bool { return n != nil && n.Pos() <= pos && pos < n.End() }
+	var out []string
+	for _, n := range stack[start+1:] {
+		switch v := n.(type) {
+		case *ast.IfStmt:
+			if contains(v.Body) {
+				out = append(out, "if "+fragment(v.Cond.Pos(), v.Cond.End()))
+			} else if contains(v.Else) {
+				out = append(out, "else of if "+fragment(v.Cond.Pos(), v.Cond.End()))
+			}
+		case *ast.CaseClause:
+			if len(v.List) == 0 {
+				out = append(out, "default")
+			} else {
+				out = append(out, "case "+fragment(v.List[0].Pos(), v.List[len(v.List)-1].End()))
+			}
+		case *ast.CommClause:
+			if v.Comm == nil {
+				out = append(out, "select default")
+			} else {
+				out = append(out, "select case "+fragment(v.Comm.Pos(), v.Comm.End()))
+			}
+		case *ast.ForStmt:
+			if v.Cond != nil && contains(v.Body) {
+				out = append(out, "for "+fragment(v.Cond.Pos(), v.Cond.End()))
+			}
+		case *ast.RangeStmt:
+			if contains(v.Body) {
+				out = append(out, "range "+fragment(v.X.Pos(), v.X.End()))
+			}
+		}
+	}
+	return out
 }
 
 func renderRefs(name string, uses []refUse) (string, refsDoc, int) {
@@ -907,7 +972,7 @@ func renderRefs(name string, uses []refUse) (string, refsDoc, int) {
 	for _, u := range uses {
 		if n := len(kept); n > 0 {
 			prev := kept[n-1]
-			if prev.path == u.path && prev.line == u.line && prev.in == u.in {
+			if prev.path == u.path && prev.line == u.line && prev.in == u.in && slices.Equal(prev.guards, u.guards) {
 				continue
 			}
 		}
@@ -924,7 +989,10 @@ func renderRefs(name string, uses []refUse) (string, refsDoc, int) {
 	docs := make([]refDoc, 0, len(shown))
 	for _, u := range shown {
 		fmt.Fprintf(&b, "%s:%d  %s\n", u.path, u.line, u.in)
-		docs = append(docs, refDoc{Path: u.path, Line: u.line, In: u.in})
+		for _, guard := range u.guards {
+			fmt.Fprintf(&b, "    %s\n", guard)
+		}
+		docs = append(docs, refDoc{Path: u.path, Line: u.line, In: u.in, Guards: u.guards})
 	}
 	if cut > 0 {
 		fmt.Fprintf(&b, "cut: %d more uses omitted; narrow with PATH\n", cut)

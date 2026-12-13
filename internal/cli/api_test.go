@@ -316,7 +316,7 @@ func TestAPIRefsUsage(t *testing.T) {
 	if stdout != "" || !strings.Contains(stderr, "ork: api refs needs a NAME or PKG.NAME\n") {
 		t.Fatalf("stdout %q stderr %q", stdout, stderr)
 	}
-	if !strings.Contains(stderr, "ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]") {
+	if !strings.Contains(stderr, "ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--guards] [--json]") {
 		t.Fatalf("group usage lacks ork api refs NAME|PKG.NAME\n%s", stderr)
 	}
 	code, stdout, stderr = run(t, app, "api", "refs", "--json")
@@ -335,6 +335,21 @@ func TestAPIRefsUsage(t *testing.T) {
 	}
 	if strings.Contains(stdout, "ork api refs") || strings.Contains(stderr, "ork api refs") {
 		t.Fatalf("--json printed the group usage\nstdout %s\nstderr %s", stdout, stderr)
+	}
+}
+
+func TestAPIRefsGuards(t *testing.T) {
+	app := apiFixture(t)
+	dir, err := app.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "use.go"), []byte("package sample\nfunc Use() { if ready { Draw() } }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "refs", "Draw", "--guards")
+	if code != 0 || stderr != "" || stdout != "use.go:2  Use\n    if ready\n" {
+		t.Fatalf("exit %d stderr %q stdout %q", code, stderr, stdout)
 	}
 }
 
