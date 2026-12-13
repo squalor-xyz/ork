@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,23 +16,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/round.go:27-36`\n- `internal/engine/diffbase_test.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestDiffBaseSection` (extended): the body also names `git status --short` and says `git diff` leaves out untracked files."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- `diffBaseSection`: add one sentence to the body: `git diff BASE` leaves out files the branch adds but has not committed (untracked); list them with `git status --short` (lines starting `??`) or read them in `ork api changed`, which names them.\n- `TestDiffBaseSection`: add `git status --short` and `untracked` to the wanted strings."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: the reviewer and gate Diff base section says that git diff against the base omits untracked new files and names git status --short and ork api changed to find them.\n\n- `go test ./internal/engine -run 'TestDiffBaseSection|TestReviewerAndGateBriefsNameTheMergeBase'` passes.\n- `go test ./...` passes.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S1811: the Diff base section names untracked new files`."
     }
   ],
   "notes": []

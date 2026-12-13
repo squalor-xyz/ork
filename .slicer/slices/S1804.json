@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,23 +16,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go:263-267`\n- `internal/engine/brief_test.go`\n- `docs/design.md:2938-2946`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestReadOnlyBriefsNameTheirShellRules` and `TestClaudeAndCodexReadOnlyDoneWhen` (existing, each holds a copy of the line) fail until they name the new glob."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- `grepScopeLine`: change the glob `!{.slicer,decisions}/**` to `!**/{.slicer,decisions}/**`, which also leaves out a nested project's `.slicer/` (for example `libraries/data/prism/prism/.slicer/`), and say so (\"at any depth\").\n- `internal/engine/brief_test.go`: update the two copies of the line.\n- `docs/design.md`: update the glob in the Grep scope item."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: the brief's Grep scope item gives a glob that leaves out .slicer and decisions folders at any depth, and design.md names the same glob.\n\n- `go test ./internal/engine -run 'TestReadOnlyBriefsNameTheirShellRules|TestClaudeAndCodexReadOnlyDoneWhen'` passes.\n- `grep -nF '!**/{.slicer,decisions}/**' docs/design.md` prints the updated line.\n- `go test ./...` passes."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S1804: Grep scope glob leaves out nested .slicer folders`."
     }
   ],
   "notes": []

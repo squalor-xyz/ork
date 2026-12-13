@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "M",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,23 +16,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/formatchars.go` (new)\n- `internal/engine/formatchars_test.go` (new)\n- `internal/engine/round.go:936-960`\n- `internal/engine/round.go:1052-1066`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestFormatCharLines`: added lines holding U+202E and U+2066 give one finding each with path, rune code points and the line text with each such rune shown as `<U+XXXX>`; a line with only ASCII and a line with a plain non-ASCII letter (U+00E9) give none.\n- `TestFormatCharsSection`: no findings and no unavailable notice give nil; findings give a \"Format characters\" section that says it is advisory; an unreadable diff gives a \"Check incomplete\" body."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- `formatchars.go`: `formatCharLines(lines []decisionLine) []string` returns, for each added line holding a rune in Unicode category Cf (`unicode.Is(unicode.Cf, r)`), one line `PATH: U+XXXX[, U+YYYY]: TEXT` with each such rune in TEXT replaced by `<U+XXXX>`, in input order, at most 20. `formatCharsSection(lines []decisionLine, unavailable []string) *BriefSection` builds the \"Format characters\" section: the list, then \"Invisible format and bidi control characters change how code reads without changing what tests see. Check each one is intended. This check is advisory and does not block the run.\" An unavailable read gives \"Check incomplete: the branch diff against the base could not be read.\"\n- `round.go`: in the reviewer and the gate briefs, after `decisionAdvisorySections`, add the section from `e.branchDecisionLines(ctx, rec, change)` (the added diff lines plus untracked files, as `frictionEventSection` uses them).\n- Note: `decisionDiffLines` skips `_test.go`, `.slicer/`, `decisions/` and `landed-changed/` paths; that is accepted here.\n- `docs/design.md`: one new paragraph (blank line before and after) near the other advisory reviewer sections naming \"Format characters\" (S1806, *proposed*)."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: when the branch adds a line holding a Unicode format or bidi control character, the reviewer and gate briefs list it under Format characters with path, code points and a visible form of the line; the section is advisory and absent when no such character is added.\n\n- `go test ./internal/engine -run 'TestFormatChar'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S1806: reviewer and gate briefs flag added Unicode format characters`."
     }
   ],
   "notes": []

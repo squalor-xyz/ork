@@ -17459,3 +17459,48 @@
 {"when": "2026-12-13T09:28:19Z", "item": "S1895", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T09:59:11Z", "item": "S1895", "action": "note", "from": "", "to": "", "note": "Empty requested exit-reason breakdowns now print `exit reaso", "by": "Jon Robbins"}
 {"when": "2026-12-13T09:59:11Z", "item": "S1895", "action": "status", "from": "started", "to": "done", "note": "Empty requested exit-reason breakdowns now print `exit reasons: none`, with a passing regression test.", "by": "Jon Robbins"}
+{"when": "2026-12-13T10:03:48Z", "item": "S1815", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T10:03:49Z", "item": "S1815", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T10:03:49Z", "item": "S1815", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T10:03:49Z", "item": "S1815", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T10:03:50Z", "item": "S1815", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T10:03:50Z", "item": "S1811", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T10:03:50Z", "item": "S1811", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T10:03:50Z", "item": "S1811", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T10:03:51Z", "item": "S1811", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T10:03:51Z", "item": "S1811", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T10:03:51Z", "item": "S1813", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T10:03:51Z", "item": "S1813", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T10:03:52Z", "item": "S1813", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T10:03:52Z", "item": "S1813", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T10:03:52Z", "item": "S1813", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T10:03:52Z", "item": "S1804", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T10:03:53Z", "item": "S1804", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T10:03:53Z", "item": "S1804", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T10:03:53Z", "item": "S1804", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T10:03:53Z", "item": "S1804", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T10:03:54Z", "item": "S1806", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T10:03:54Z", "item": "S1806", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T10:03:54Z", "item": "S1806", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T10:03:55Z", "item": "S1806", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T10:03:55Z", "item": "S1806", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T10:03:55Z", "item": "S1643", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T10:03:55Z", "item": "S1643", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T10:03:56Z", "item": "S1643", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T10:03:56Z", "item": "S1643", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T10:03:56Z", "item": "S1643", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T10:04:01Z", "item": "S1904", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T10:04:01Z", "item": "S1815", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T10:04:02Z", "item": "S1811", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T10:04:02Z", "item": "S1813", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T10:04:02Z", "item": "S1804", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T10:04:03Z", "item": "S1806", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-13T10:04:03Z", "item": "S1643", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-13T10:04:03Z", "item": "S1815", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T10:04:04Z", "item": "S1811", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T10:04:04Z", "item": "S1813", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T10:04:04Z", "item": "S1804", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T10:04:05Z", "item": "S1806", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T10:04:05Z", "item": "S1643", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T10:04:07Z", "item": "S1904", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T10:04:08Z", "item": "S1904", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}

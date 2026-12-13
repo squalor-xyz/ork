@@ -75922,8 +75922,14 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T10:04:05Z",
+        "note": "",
+        "digest": "sha256:8034c7aca456c336765cd0411fba63e705faa5a50871ce94fddf2b585838a3cd"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -75937,7 +75943,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -82394,8 +82400,14 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T10:04:04Z",
+        "note": "",
+        "digest": "sha256:427ff9b028bcaf716a817ea54c16d846e71522674ab78a91000985b454fb48d7"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -82409,7 +82421,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -82494,8 +82506,14 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T10:04:05Z",
+        "note": "",
+        "digest": "sha256:a0ca4969957697ebd4cdb151a00842b452e70bf432fe78920d558d757c4c5039"
+      },
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -82509,7 +82527,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -82737,8 +82755,14 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T10:04:04Z",
+        "note": "",
+        "digest": "sha256:254d96fc3fde2cf94ea3dec4e0e84c399bc65619ba4e33369b26ba97393f7fea"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -82752,7 +82776,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -82823,8 +82847,14 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T10:04:04Z",
+        "note": "",
+        "digest": "sha256:a7fe150866cf22dec691213f902af7b4bf5a96fefaca49be504b1a7356d01bd7"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -82838,7 +82868,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -82923,8 +82953,14 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T10:04:03Z",
+        "note": "",
+        "digest": "sha256:aa472b836dba22f77a64ff4c8d577999a17e95a88f5d3a4582ba9bbd5dd5820f"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -82938,7 +82974,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -86372,12 +86408,18 @@
       "title": "Tool friction: the launch path check (adj 1029) refused S1829 over a backticked .gitignore pattern (slash .tools slash) in Implement; a gitignore pattern or a path the slice creates should not block launch",
       "short_title": "Tool friction: the launch path check (adj 1029) refused S1829 over a backticked .gitignore pattern (slash .tools slash) in Implement; a gitignore pattern or a path the slice creates should not block launch",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T10:04:08Z",
+        "note": "",
+        "digest": "sha256:171e8c6112303849e631dc3e76d2dbab00774df2f1a0d32ec23a4e565632d1c4"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -86391,7 +86433,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },

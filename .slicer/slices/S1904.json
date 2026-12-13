@@ -1,0 +1,39 @@
+{
+  "id": "S1904",
+  "title": "Tool friction: the launch path check (adj 1029) refused S1829 over a backticked .gitignore pattern (slash .tools slash) in Implement; a gitignore pattern or a path the slice creates should not block launch",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`CheckCitedPaths` (`internal/engine/citedpaths.go:52-57`) refuses a launch when a slice cites a path that does not exist. `citedWord` (`internal/engine/citedpaths.go:145-161`) treats any backticked word that starts with `/` as an absolute host path, so the root-anchored gitignore pattern `/.tools/` in S1829's Implement resolved to the host path `/.tools` and `runCitedPaths` (`internal/engine/citedpaths.go:22-36`) returned \"cites paths that do not exist\". A sibling-repo file the slice itself creates (marked `(new)` in Files) fails the same way. Neither can be granted or read, so neither should block launch."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/citedpaths.go:84-141`\n- `internal/engine/citedpaths_test.go`\n- `docs/design.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCitedPathsSkipsRootAnchoredPattern`: a slice whose Implement backticks `/.tools/` and `/nosuchtop/x.go` (first path element absent at the filesystem root) reports neither as missing and grants neither.\n- `TestCitedPathsSkipsNewFilesEntry`: a Files line `` `../sib/new.go` (new) `` whose path does not exist is not reported missing; the same path cited without the `(new)` line is still reported."
+    },
+    {
+      "heading": "Implement",
+      "body": "- `citedPaths`: when a cited path does not exist, skip it (neither granted nor missing) when (a) the word started with `/` and the path's first element does not exist at the filesystem root (`os.Stat` of `/` plus that element fails): it is a root-anchored pattern or a repository-relative path, not a host path; or (b) the slice's Files section holds a line that names the same word in backticks and contains `(new)`. Read Files with `sliceChecklistSections(string(raw))[\"Files\"]`.\n- Keep every other missing path an error, as today (`TestCitedPathsMissing` stays green).\n- `docs/design.md`: extend the paragraph that describes the adj 1029 missing-path refusal with one sentence naming both skips."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: a backticked root-anchored pattern such as /.tools/ and a Files path marked (new) no longer refuse a launch; any other cited path that does not exist still does.\n\n- `go test ./internal/engine -run 'TestCitedPaths'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S1904: the cited-path check skips root-anchored patterns and (new) Files paths`."
+    }
+  ],
+  "notes": []
+}

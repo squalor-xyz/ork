@@ -605,7 +605,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 551 | S1901 | After landing, verify the chosen owner answer shows in the landed diff; flag the run if not |  | - |  |  | — |
 | 552 | S1902 | Auto-split: an architect's split of a size-L slice becomes child slices (slicer add --parent) that enter the normal queue |  | - |  |  | — |
 | 553 | [S1903](slices/S1903.md) | the Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base |  | - |  | discovered from S1881 | — |
-| 554 | S1904 | Tool friction: the launch path check (adj 1029) refused S1829 over a backticked .gitignore pattern (slash .tools slash) in Implement; a gitignore pattern or a path the slice creates should not block launch |  | - |  |  | — |
+| 554 | [S1904](slices/S1904.md) | Tool friction: the launch path check (adj 1029) refused S1829 over a backticked .gitignore pattern (slash .tools slash) in Implement; a gitignore pattern or a path the slice creates should not block launch | S | 1 |  |  | — |
 | 555 | [S1905](slices/S1905.md) | flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate |  | - |  | discovered from S1829 | — |
 | 556 | [S1906](slices/S1906.md) | bash: allow `-v` on the allowed `SLICER_PY_SRC=... go test -count=1 ... ./parity/` form, or have the hook match the env prefix the same way for both |  | - |  |  | — |
 | 557 | [S1907](slices/S1907.md) | flag base-overlay test commands that may open an interactive editor, or set EDITOR=false in overlay runs |  | - |  |  | — |
@@ -890,18 +890,18 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 829 | [S1801](slices/S1801.md) | make `ork api sym` find C# record positional parameters such as `BatchItem.RelativePath` |  | - |  |  | — |
 | 830 | [S1802](slices/S1802.md) | resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root |  | - |  |  | — |
 | 831 | [S1803](slices/S1803.md) | add a built-in move-only checker that compares base and new line multisets and order for refactor slices |  | - |  |  | — |
-| 832 | [S1804](slices/S1804.md) | Make the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root |  | - |  |  | — |
+| 832 | [S1804](slices/S1804.md) | Make the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root | S | 1 |  |  | — |
 | 833 | [S1805](slices/S1805.md) | Validate execution tool availability before scheduling another fix round |  | - |  |  | — |
-| 834 | [S1806](slices/S1806.md) | flag non-ASCII bidi or format control characters (Unicode Cf category) added in source lines of a diff |  | - |  |  | — |
+| 834 | [S1806](slices/S1806.md) | flag non-ASCII bidi or format control characters (Unicode Cf category) added in source lines of a diff | M | 2 |  |  | — |
 | 835 | [S1807](slices/S1807.md) | give the reviewer one supported way to run a single dotnet test by name, so a revert probe works on .NET slices |  | - |  |  | — |
 | 836 | [S1808](slices/S1808.md) | give the implementer the same test-capable environment that ork's round check uses, or let it ask ork to run filtered tests |  | - |  |  | — |
 | 837 | [S1809](slices/S1809.md) | for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect |  | - |  |  | — |
 | 838 | [S1810](slices/S1810.md) | after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract |  | - |  |  | — |
-| 839 | [S1811](slices/S1811.md) | name untracked new files in the diff command ork suggests, or suggest git diff with intent-to-add, so a reviewer does not miss them |  | - |  |  | — |
+| 839 | [S1811](slices/S1811.md) | name untracked new files in the diff command ork suggests, or suggest git diff with intent-to-add, so a reviewer does not miss them | S | 1 |  |  | — |
 | 840 | [S1812](slices/S1812.md) | Refresh shared slicer renders outside the implementer sandbox before retrying a round whose only failure is stale renders |  | - |  |  | — |
-| 841 | [S1813](slices/S1813.md) | Resolve a renamed file to its new path before reporting that decision keys could not be read |  | - |  |  | — |
+| 841 | [S1813](slices/S1813.md) | Resolve a renamed file to its new path before reporting that decision keys could not be read | S | 1 |  |  | — |
 | 842 | [S1814](slices/S1814.md) | name in the brief where a pyarrow venv for scripts/verify already exists, or mark verify.py as needing a network install so roles know the acceptance check is blocked |  | - |  |  | — |
-| 843 | [S1815](slices/S1815.md) | say in the prompt that the Owner needed heading must be exactly "## Owner needed" with no number, since the numbered parts list invites "## 7. Owner needed" |  | - |  |  | — |
+| 843 | [S1815](slices/S1815.md) | say in the prompt that the Owner needed heading must be exactly "## Owner needed" with no number, since the numbered parts list invites "## 7. Owner needed" | S | 1 |  |  | — |
 | 844 | [S1816](slices/S1816.md) | When the slice says the decision answers replace parts of its Files list, print the slice's current Files section in the brief, not the original one |  | - |  |  | — |
 | 845 | [S1817](slices/S1817.md) | flag changed lines where whitespace changes beyond the intended word swap (for example `, ` becoming `,` inside an interpolated string) |  | - |  |  | — |
 | 846 | [S1818](slices/S1818.md) | have the round check run every Check row, including dotnet test on PrismUi.slnx and adj lint |  | - |  |  | — |
@@ -2007,7 +2007,7 @@ v1.2
 | 1906 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | — |
 | 1907 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay |  | - |  |  | — |
 | 1908 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit |  | - |  |  | — |
-| 1909 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix |  | - |  |  | — |
+| 1909 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix | S | 1 |  |  | — |
 
 ---
 

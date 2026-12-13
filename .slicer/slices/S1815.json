@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,23 +16,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/roles/prompts/implementer-local.md:84-100`\n- `internal/roles/testdata/golden/implementer-local.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestPromptGoldens` (existing) fails until the golden is rewritten with `go test ./internal/roles -update`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- `internal/roles/prompts/implementer-local.md`: after the numbered report list (item 7 is `## Owner needed`), add the rule the cloud prompt already has (`internal/roles/prompts/implementer.md`, \"The numbers above are for you ... never number a heading\"): the numbers are not part of the report; write the heading exactly `## Owner needed`, with no number. Extend the existing sentence \"A program reads these two lines\" paragraph rather than adding a bare line.\n- Rewrite the golden with `go test ./internal/roles -update` and check the diff holds only that sentence."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: the local implementer prompt says the report numbers are not part of the report and that the Owner needed heading has no number; the roles golden matches.\n\n- `grep -n 'never number a heading' internal/roles/prompts/implementer-local.md` prints the new sentence.\n- `go test ./internal/roles` passes.\n- `go test ./...` passes."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S1815: local implementer prompt: never number the Owner needed heading`."
     }
   ],
   "notes": []
