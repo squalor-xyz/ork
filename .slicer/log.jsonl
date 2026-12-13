@@ -17410,3 +17410,15 @@
 {"when": "2026-12-13T06:16:56Z", "item": "S1893", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T06:16:56Z", "item": "S1894", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T06:16:56Z", "item": "S1895", "action": "ready", "from": "", "to": "", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:27:49Z", "item": "S1897", "action": "add", "from": "", "to": "open", "note": "ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures"}
+{"when": "2026-12-13T06:27:49Z", "item": "S1897", "action": "note", "from": "", "to": "", "note": "Filed 2026-12-13 at Jon's request (efficiency ideas from the", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:27:50Z", "item": "S1898", "action": "add", "from": "", "to": "open", "note": "Daemon starts a spec-ahead role in a free slot when fewer than N slices are ready (default 8), instead of the outer session spawning one"}
+{"when": "2026-12-13T06:27:50Z", "item": "S1898", "action": "note", "from": "", "to": "", "note": "Filed 2026-12-13 at Jon's request (efficiency ideas from the", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:27:51Z", "item": "S1899", "action": "add", "from": "", "to": "open", "note": "Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox"}
+{"when": "2026-12-13T06:27:51Z", "item": "S1899", "action": "note", "from": "", "to": "", "note": "Filed 2026-12-13 at Jon's request (efficiency ideas from the", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:27:52Z", "item": "S1900", "action": "add", "from": "", "to": "open", "note": "Watch CI after each push: poll gh run list, file a failed run as a slice with its failing log lines"}
+{"when": "2026-12-13T06:27:52Z", "item": "S1900", "action": "note", "from": "", "to": "", "note": "Filed 2026-12-13 at Jon's request (efficiency ideas from the", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:27:53Z", "item": "S1901", "action": "add", "from": "", "to": "open", "note": "After landing, verify the chosen owner answer shows in the landed diff; flag the run if not"}
+{"when": "2026-12-13T06:27:53Z", "item": "S1901", "action": "note", "from": "", "to": "", "note": "Filed 2026-12-13 at Jon's request (efficiency ideas from the", "by": "Jon Robbins"}
+{"when": "2026-12-13T06:27:53Z", "item": "S1902", "action": "add", "from": "", "to": "open", "note": "Auto-split: an architect's split of a size-L slice becomes child slices (slicer add --parent) that enter the normal queue"}
+{"when": "2026-12-13T06:27:54Z", "item": "S1902", "action": "note", "from": "", "to": "", "note": "Filed 2026-12-13 at Jon's request (efficiency ideas from the", "by": "Jon Robbins"}
