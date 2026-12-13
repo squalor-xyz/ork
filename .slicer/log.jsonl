@@ -17558,3 +17558,7 @@
 {"when": "2026-12-13T17:09:21Z", "item": "S1636", "action": "ready", "from": "", "to": "", "note": "specced 2026-12-13 from code reading; not run through ork spec check", "by": "spec-ahead subagent (opus)"}
 {"when": "2026-12-13T17:09:22Z", "item": "S1637", "action": "ready", "from": "", "to": "", "note": "specced 2026-12-13 from code reading; not run through ork spec check", "by": "spec-ahead subagent (opus)"}
 {"when": "2026-12-13T17:09:22Z", "item": "S1817", "action": "ready", "from": "", "to": "", "note": "specced 2026-12-13 from code reading; not run through ork spec check", "by": "spec-ahead subagent (opus)"}
+{"when": "2026-12-13T17:12:13Z", "item": "S1812", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-13 wave session: ork runs slicer render itself,", "by": "Jon Robbins"}
+{"when": "2026-12-13T17:12:13Z", "item": "S1805", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-13 wave session: preflight before each round th", "by": "Jon Robbins"}
+{"when": "2026-12-13T17:12:23Z", "item": "S1914", "action": "add", "from": "", "to": "open", "note": "Hook: when it denies a HOME override for go run, say which HOME and Go caches to use"}
+{"when": "2026-12-13T17:12:27Z", "item": "S1914", "action": "note", "from": "", "to": "", "note": "From slicer-go S115 (retired by Jon, 2026-12-13 wave session", "by": "Jon Robbins"}
