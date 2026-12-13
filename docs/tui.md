@@ -30,8 +30,10 @@ owner approves that section.
   message. ork does not guess.
 - **Bell.** A terminal bell when an open or held count rises or a run ends
   (`ui.notify`, S100). A project with `bell: false` rings nothing; its
-  counts and sidebar badge still update, and its sidebar row ends with a dim
-  `m` (`ui.muted-bell-cue`, adj 702, S234). The TUI reads the setting at start.
+  counts and sidebar badge still update. Its sidebar row ends with a dim
+  `m` (`ui.muted-bell-cue`, adj 702, S234). A project muted with `--mute` ends
+  its row with an `x` instead (`ui.muted-project-sidebar-cue`, adj 1164,
+  S1860). The TUI reads the setting at start.
 
 ## Welcome
 
@@ -635,7 +637,7 @@ or `true`. With `"bell": false`, every bell for that project is silent;
 counts and sidebar badges still update. The project's sidebar row ends with a
 dim `m` in its last column, and its label is clipped one column shorter on that
 row only (`ui.muted-bell-cue`, adj 702, S234); the `Needs you` and `Running`
-rows and projects with the bell on do not change. The TUI reads the setting at
+rows and projects with the bell on and no `--mute` do not change. The TUI reads the setting at
 start, so restart ork after editing it. The setter command lands in S224.
 The status line shows project count, last refresh,
 and the pending count only when it is nonzero. Daemon uptime and token

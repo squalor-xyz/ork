@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1903 items · — 421 · done 1026 · retired 456
+1903 items · — 419 · done 1028 · retired 456
 
 ## v1.5
 
@@ -561,7 +561,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 507 | [S1857](slices/S1857.md) | add CLI render fixtures for the run.dismiss reply (unmerged commits, deleted branch) and the retry local-chain warning, so the UI pass can see them | S | 1 | internal/cli | discovered from S1744 | done |
 | 508 | [S1858](slices/S1858.md) | when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline | S | - | internal/engine |  | done |
 | 509 | [S1859](slices/S1859.md) | add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output | S | 1 | internal/cli | discovered from S1228 | — |
-| 510 | [S1860](slices/S1860.md) | decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up) | S | - | internal/tui | discovered from S1204 | — |
+| 510 | [S1860](slices/S1860.md) | decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up) | S | - | internal/tui | discovered from S1204 | done |
 | 511 | [S1861](slices/S1861.md) | ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet | S | - | internal/daemon | discovered from S1739 | — |
 | 512 | [S1862](slices/S1862.md) | add a CLI render fixture for the run.dismiss reply and the retry local-chain warning so the UI pass can see them |  | - |  | duplicate of S1857 (landed) · discovered from S1744 | retired |
 | 513 | [S1863](slices/S1863.md) | name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer |  | - |  |  | — |
@@ -582,7 +582,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 528 | [S1878](slices/S1878.md) | have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture |  | - |  | discovered from S1857 | — |
 | 529 | [S1879](slices/S1879.md) | Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing) | S | - | internal/tui | discovered from S1831 | — |
 | 530 | [S1880](slices/S1880.md) | Deviations parser: also match a line starting 'N. Deviations' or '**Deviations', stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing) | S | - | internal/engine | discovered from S1824 | — |
-| 531 | [S1881](slices/S1881.md) | Tool friction: answering an owner finding with a change option (S1824 '2 widen-now', S1831 '2 cap') let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing | M | - | internal/engine | discovered from S1831 | — |
+| 531 | [S1881](slices/S1881.md) | Tool friction: answering an owner finding with a change option (S1824 '2 widen-now', S1831 '2 cap') let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing | M | - | internal/engine | discovered from S1831 | done |
 | 532 | [S1882](slices/S1882.md) | run the parity tests with SLICER_PY_SRC set as one of the gate checks |  | - |  |  | — |
 | 533 | [S1883](slices/S1883.md) | bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths |  | - |  | discovered from S1857 | — |
 | 534 | [S1884](slices/S1884.md) | the render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count |  | - |  | discovered from S1857 | — |

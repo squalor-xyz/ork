@@ -541,17 +541,27 @@ func (m *Model) sidebar(w, h int) []string {
 				marker = "~"
 			}
 		}
-		// A project with its bell off (adj 702, ui.muted-bell-cue) ends its row
-		// with a dim m, so its label gives up one column.
-		muted := idx >= 0 && !m.projects[idx].reg.BellOn()
+		// A project muted with --mute (adj 1164, ui.muted-project-sidebar-cue) ends
+		// its row with a dim x; a project with its bell off (adj 702,
+		// ui.muted-bell-cue) ends it with a dim m. Either cue takes one column, so
+		// its label gives up one. A muted project shows the x only.
+		cue := ""
+		if idx >= 0 {
+			switch {
+			case m.projects[idx].reg.Muted:
+				cue = "x"
+			case !m.projects[idx].reg.BellOn():
+				cue = "m"
+			}
+		}
 		room := w - 4
-		if muted {
+		if cue != "" {
 			room--
 		}
 		// The name gives way first. With 3 or more columns for it, or when it
 		// fits, it ends in "..." as clip does; with fewer it is cut with no
 		// ellipsis, and the badge is cut from the right only when it alone is
-		// wider than the room (S688, adj 733). So the marker and the m cue
+		// wider than the room (S688, adj 733). So the marker and the cue
 		// keep their columns at every width.
 		avail := room - lipgloss.Width(badge)
 		if avail >= 3 || lipgloss.Width(label) <= avail {
@@ -561,8 +571,7 @@ func (m *Model) sidebar(w, h int) []string {
 			badge = cutWidth(badge, room)
 		}
 		label += strings.Repeat(" ", max(room-lipgloss.Width(label)-lipgloss.Width(badge), 0)) + badge + marker
-		if muted {
-			cue := "m"
+		if cue != "" {
 			if idx != m.active && !dim {
 				cue = m.cfg.Theme.Dim.Render(cue)
 			}
