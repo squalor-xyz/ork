@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria: the card's unrendered-output warning never takes more than 3 lines (2 lines of strings and the marker), counts the strings left out correctly, and is unchanged when it fits in 2 lines.\n\n- `go test ./internal/tui -run 'TestCardUnrendered|TestCardRendersLineNamesUnrendered'` passes.\n- [HUMAN CHECK] the UI pass's approval-card-unrendered-80x24.txt shows two warning lines then +N more; see the gate brief.\n- `go test ./...`, `go vet ./...` pass; `gofmt -l .` prints nothing."
+      "body": "Acceptance criteria: the card's unrendered-output warning never takes more than 3 lines (2 lines of strings and the marker), counts the strings left out correctly, and is unchanged when it fits in 2 lines.\n\n- `go test ./internal/tui -run 'TestCardUnrendered|TestCardRendersLineNamesUnrendered'` passes.\n- [HUMAN CHECK] the UI pass's approval-card-unrendered-80x24.txt shows two warning lines then +N more; see the gate brief.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",
