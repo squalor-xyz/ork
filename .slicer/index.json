@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1919,
+  "next_id": 1920,
   "preamble": "",
   "passes": [
     {
@@ -87048,6 +87048,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-fb57acce",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1919",
+      "title": "ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file",
+      "short_title": "ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1806",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-06cf36e2",
         "pass": "v1.5",
         "group": "",
         "reason": "",
