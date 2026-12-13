@@ -17279,3 +17279,6 @@
 {"when": "2026-12-12T23:54:14Z", "item": "S1861", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon"}
 {"when": "2026-12-12T23:59:54Z", "item": "S1829", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: dir ROOT/.tools/node; current Node LTS pinne", "by": "Jon Robbins"}
 {"when": "2026-12-12T23:59:54Z", "item": "S1860", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12: show a short distinct glyph such as x in the", "by": "Jon Robbins"}
+{"when": "2026-12-13T00:34:05Z", "item": "S1827", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T00:43:08Z", "item": "S1827", "action": "note", "from": "", "to": "", "note": "Implementer, lead and part prompts now say a refutation cove", "by": "Jon Robbins"}
+{"when": "2026-12-13T00:43:08Z", "item": "S1827", "action": "status", "from": "started", "to": "done", "note": "Implementer, lead and part prompts now say a refutation covers the whole slice (or part); a step whose premise alone is false is skipped and named under Deviations. Golden files rewritten; go test ./... ok, go vet clean, gofmt clean.", "by": "Jon Robbins"}

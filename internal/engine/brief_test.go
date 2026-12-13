@@ -734,17 +734,18 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S1071 scopes the -run pipe rule to an unquoted pipe.
 			// S1694 adds the refuted-report line to the implementer prompt.
 			// S1232 adds the backslash-u escape bullet to the implementer Rules.
+			// S1827 adds the whole-slice refutation sentence to the implementer prompt.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
-				want = "3e6b310cb4d857301be892b2d9cbd52f91cf4c6168e06ed1c697f0d6cc659d5f"
+				want = "932e73fd4f9e603e629df017387a372d76eb9b38b2a247b066f2dbe29b8355b8"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "3dd6c8b37c0d885a6afd3844e8d2dd4d7e2745cb7b187fa8297feeaf78861705"
+				want = "809f247ddecd1bc62d963a288657b3760137b16550fceb4594478ed4ad08a9ee"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "71872b1e436005e052d4f2a7396d35775937cb41a77cca22d0650dc069fe68b8"
+				want = "7ba2fab8b3295c724759d9b3bad6107aa91543f46faa3235ac3c4489a98e14f6"
 			default:
 				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}

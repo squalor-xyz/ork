@@ -83476,7 +83476,7 @@
       "id": "S1827",
       "title": "when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover",
       "short_title": "when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83507,6 +83507,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "adf91025-9e69-47dc-b500-26e1a42cc8bc",
+          "kind": "",
+          "text": "**2026-12-13** — Implementer, lead and part prompts now say a refutation covers the whole slice (or part); a step whose premise alone is false is skipped and named under Deviations. Golden files rewritten; go test ./... ok, go vet clean, gofmt clean.",
+          "created_at": "2026-12-13T00:43:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83528,7 +83542,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
