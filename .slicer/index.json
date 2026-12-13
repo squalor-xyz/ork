@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1870,
+  "next_id": 1871,
   "preamble": "",
   "passes": [
     {
@@ -85001,6 +85001,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-89e61d41",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1870",
+      "title": "have the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files",
+      "short_title": "have the pinned-hash advisory also cover tests that hash a brief embedding a role prompt .md listed in Files",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1827",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-cb1e06fa",
         "pass": "v1.5",
         "group": "",
         "reason": "",
