@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1925,
+  "next_id": 1927,
   "preamble": "",
   "passes": [
     {
@@ -49,6 +49,108 @@
     }
   ],
   "items": [
+    {
+      "id": "S1897",
+      "title": "ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures",
+      "short_title": "ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "196959ce-77be-4110-a682-59cdbd01153c",
+          "kind": "",
+          "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. Code version of the S1759 tick guide; related S1355 (skill design).",
+          "created_at": "2026-12-13T06:27:49Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "readiness": {
+        "by": "claude",
+        "at": "2026-12-13T20:51:33Z",
+        "note": "",
+        "digest": "sha256:5d81beb2ca3f691c7d450c25d60eb7783c1d5424304d8a6407d3692377377da6"
+      },
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "internal/daemon"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1898",
+      "title": "Daemon starts a spec-ahead role in a free slot when fewer than N slices are ready (default 8), instead of the outer session spawning one",
+      "short_title": "Daemon starts a spec-ahead role in a free slot when fewer than N slices are ready (default 8), instead of the outer session spawning one",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "61f3026d-c69f-45db-9e57-afa39b689415",
+          "kind": "",
+          "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. Builds on S863 (buffer).",
+          "created_at": "2026-12-13T06:27:50Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "readiness": {
+        "by": "claude",
+        "at": "2026-12-13T20:51:33Z",
+        "note": "",
+        "digest": "sha256:a5414f2cdc24a28a2f667713039b1368ec42743d28eb58fdea28f053a698e3c2"
+      },
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [
+          "internal/daemon"
+        ],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
     {
       "id": "S1239",
       "title": "At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)",
@@ -45988,7 +46090,7 @@
       "id": "S862",
       "title": "Trial the local models in grok-local and codex-local as implementer and compare them with claude-local on the implementer scorecard",
       "short_title": "Local models in other harnesses",
-      "status": "retired",
+      "status": "done",
       "has_slice": false,
       "depends_on": [
         "S855",
@@ -71607,7 +71709,22 @@
       "status": "retired",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e5c1af1b-27d5-427a-a92c-816ae7c7b42f",
+          "kind": "",
+          "text": "**2026-12-13** — Session 2026-12-13, Jon chose: carve local runs for every eligible slice, not only above size S (adj 1172 supersedes adj 1084). Size-S carve filed as S1925.",
+          "created_at": "2026-12-13T20:47:57Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -86331,92 +86448,6 @@
       }
     },
     {
-      "id": "S1897",
-      "title": "ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures",
-      "short_title": "ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures",
-      "status": "open",
-      "has_slice": false,
-      "depends_on": [],
-      "note_records": [
-        {
-          "id": "196959ce-77be-4110-a682-59cdbd01153c",
-          "kind": "",
-          "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. Code version of the S1759 tick guide; related S1355 (skill design).",
-          "created_at": "2026-12-13T06:27:49Z",
-          "attempt": 0,
-          "by": "Jon Robbins",
-          "verified_by": "",
-          "verified_at": "",
-          "stale_after": "",
-          "retracted_by": "",
-          "retracted_at": "",
-          "retracted_reason": ""
-        }
-      ],
-      "claim": null,
-      "fields": {
-        "size": "",
-        "flags": [],
-        "trees": [],
-        "trees_literal": false,
-        "findings": "",
-        "discovered_from": "",
-        "parent": "",
-        "cites": [],
-        "key": "",
-        "pass": "v1.5",
-        "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
-        "attempts": 0
-      }
-    },
-    {
-      "id": "S1898",
-      "title": "Daemon starts a spec-ahead role in a free slot when fewer than N slices are ready (default 8), instead of the outer session spawning one",
-      "short_title": "Daemon starts a spec-ahead role in a free slot when fewer than N slices are ready (default 8), instead of the outer session spawning one",
-      "status": "open",
-      "has_slice": false,
-      "depends_on": [],
-      "note_records": [
-        {
-          "id": "61f3026d-c69f-45db-9e57-afa39b689415",
-          "kind": "",
-          "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. Builds on S863 (buffer).",
-          "created_at": "2026-12-13T06:27:50Z",
-          "attempt": 0,
-          "by": "Jon Robbins",
-          "verified_by": "",
-          "verified_at": "",
-          "stale_after": "",
-          "retracted_by": "",
-          "retracted_at": "",
-          "retracted_reason": ""
-        }
-      ],
-      "claim": null,
-      "fields": {
-        "size": "",
-        "flags": [],
-        "trees": [],
-        "trees_literal": false,
-        "findings": "",
-        "discovered_from": "",
-        "parent": "",
-        "cites": [],
-        "key": "",
-        "pass": "v1.5",
-        "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
-        "attempts": 0
-      }
-    },
-    {
       "id": "S1899",
       "title": "Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox",
       "short_title": "Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox",
@@ -87349,6 +87380,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-35de93c1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1925",
+      "title": "Local carve for size S slices too: carve every eligible slice for a local run, not only above size S (adj 1172)",
+      "short_title": "Local carve for size S slices too: carve every eligible slice for a local run, not only above size S (adj 1172)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1544",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1926",
+      "title": "Vendor-out default 120 minutes for every vendor, not codex 120 and others 60 (adj 1173)",
+      "short_title": "Vendor-out default 120 minutes for every vendor, not codex 120 and others 60 (adj 1173)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1533",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
