@@ -3568,6 +3568,12 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     architect gets none. The reviewer round shares its branch read with its
     other sections; the gate round makes its own;
 
+  - *Proposed (S1806):* the reviewer and gate briefs include `## Format characters`
+    when added source lines contain Unicode format controls or the diff cannot
+    be read (`internal/engine/formatchars.go`, `formatCharsSection`). It lists
+    up to 20 lines with paths, code points and visible markers. The check is
+    advisory and does not block the run.
+
   - before the reviewer starts, a `## Timed events` section built from the
     `Timed event:` lines of the newest implementer report (S769, adj 800,
     `roles.reviewer-timed-events`). The implementer writes one line for each

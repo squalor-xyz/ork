@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1918 items · — 426 · done 1036 · retired 456
+1918 items · — 424 · done 1038 · retired 456
 
 ## v1.5
 
@@ -900,7 +900,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 839 | [S1803](slices/S1803.md) | add a built-in move-only checker that compares base and new line multisets and order for refactor slices |  | - |  |  | — |
 | 840 | [S1804](slices/S1804.md) | Make the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root | S | 1 |  |  | done |
 | 841 | [S1805](slices/S1805.md) | Validate execution tool availability before scheduling another fix round |  | - |  |  | — |
-| 842 | [S1806](slices/S1806.md) | flag non-ASCII bidi or format control characters (Unicode Cf category) added in source lines of a diff | M | 2 |  |  | — |
+| 842 | [S1806](slices/S1806.md) | flag non-ASCII bidi or format control characters (Unicode Cf category) added in source lines of a diff | M | 2 |  |  | done |
 | 843 | [S1807](slices/S1807.md) | give the reviewer one supported way to run a single dotnet test by name, so a revert probe works on .NET slices |  | - |  |  | — |
 | 844 | [S1808](slices/S1808.md) | give the implementer the same test-capable environment that ork's round check uses, or let it ask ork to run filtered tests |  | - |  |  | — |
 | 845 | [S1809](slices/S1809.md) | for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect |  | - |  |  | — |
@@ -2015,10 +2015,10 @@ v1.2
 | 1914 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | — |
 | 1915 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay | S | 1 |  |  | — |
 | 1916 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit | S | 1 |  |  | — |
-| 1917 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix | S | 1 |  |  | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 1918 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 1917 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 1918 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix | S | 1 |  |  | done |

@@ -943,6 +943,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.Sections = append(in.Sections, *section)
 		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+		lines, unavailable := e.branchDecisionLines(ctx, rec, change)
+		if section := formatCharsSection(lines, unavailable); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -1060,6 +1064,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.Sections = append(in.Sections, *section)
 		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+		lines, unavailable := e.branchDecisionLines(ctx, rec, change)
+		if section := formatCharsSection(lines, unavailable); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
