@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1905 items · — 419 · done 1030 · retired 456
+1905 items · — 418 · done 1031 · retired 456
 
 ## v1.5
 
@@ -595,7 +595,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 541 | [S1891](slices/S1891.md) | give implementer roles an allowed form that runs the parity tests with SLICER_PY_SRC set |  | - |  |  | — |
 | 542 | [S1892](slices/S1892.md) | let a spec mark a backticked name in Failing tests as example input, or report this check before the round starts |  | - |  |  | — |
 | 543 | [S1893](slices/S1893.md) | Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes) | M | 2 |  |  | done |
-| 544 | [S1894](slices/S1894.md) | ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06 | S | 1 |  |  | — |
+| 544 | [S1894](slices/S1894.md) | ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06 | S | 1 |  |  | done |
 | 545 | [S1895](slices/S1895.md) | Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud | S | 2 |  |  | — |
 | 546 | [S1896](slices/S1896.md) | tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check` |  | - |  |  | — |
 | 547 | S1897 | ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures |  | - |  |  | — |

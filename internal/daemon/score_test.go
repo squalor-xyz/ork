@@ -124,7 +124,7 @@ func TestStatsScoreComposite(t *testing.T) {
 	got := scoreRead(t, scoreScenario(t), `{"project":"p"}`)
 	want := []scoreAttemptBody{
 		{Run: "r1", Item: "S1", Size: "S", Vendor: "claude", Model: "sonnet", Landed: true, FirstPass: true, Minutes: 10, CostUSD: scoreUSD(1), Score: 100},
-		{Run: "r2", Item: "S2", Size: "S", Vendor: "claude-local", Model: "qwen3.8-27b", Landed: true, FixRounds: 1, FixFindings: 2, ErrorExits: 1, ShapeRetries: 1, Minutes: 30, Score: 54},
+		{Run: "r2", Item: "S2", Size: "S", Vendor: "claude-local", Model: "qwen3.8-27b", Landed: true, FixRounds: 1, FixFindings: 2, ErrorExits: 1, ShapeRetries: 1, Minutes: 30, CostUSD: scoreUSD(0), Score: 55},
 		{Run: "r3", Item: "S3", Size: "M", Vendor: "claude", Model: "sonnet", Minutes: 5, CostUSD: scoreUSD(.5), Score: 45},
 	}
 	if got.Project != "p" || !reflect.DeepEqual(got.Attempts, want) {
@@ -138,8 +138,8 @@ func TestStatsScoreGroups(t *testing.T) {
 		{Vendor: "claude", Model: "sonnet", Size: "S", Attempts: 1, Landed: 1, FirstPass: 1, Minutes: 10, CostUSD: scoreUSD(1), Score: 100},
 		{Vendor: "claude", Model: "sonnet", Size: "M", Attempts: 1, Minutes: 5, CostUSD: scoreUSD(.5), Score: 45},
 		{Vendor: "claude", Model: "sonnet", Size: "all", Attempts: 2, Landed: 1, FirstPass: 1, Minutes: 7.5, CostUSD: scoreUSD(.75), Score: 73},
-		{Vendor: "claude-local", Model: "qwen3.8-27b", Size: "S", Attempts: 1, Landed: 1, FixRounds: 1, FixFindings: 2, ErrorExits: 1, ShapeRetries: 1, Minutes: 30, Score: 54},
-		{Vendor: "claude-local", Model: "qwen3.8-27b", Size: "all", Attempts: 1, Landed: 1, FixRounds: 1, FixFindings: 2, ErrorExits: 1, ShapeRetries: 1, Minutes: 30, Score: 54},
+		{Vendor: "claude-local", Model: "qwen3.8-27b", Size: "S", Attempts: 1, Landed: 1, FixRounds: 1, FixFindings: 2, ErrorExits: 1, ShapeRetries: 1, Minutes: 30, CostUSD: scoreUSD(0), Score: 55},
+		{Vendor: "claude-local", Model: "qwen3.8-27b", Size: "all", Attempts: 1, Landed: 1, FixRounds: 1, FixFindings: 2, ErrorExits: 1, ShapeRetries: 1, Minutes: 30, CostUSD: scoreUSD(0), Score: 55},
 	}
 	if !reflect.DeepEqual(got.Groups, want) {
 		t.Fatalf("groups %+v, want %+v", got.Groups, want)
@@ -268,6 +268,40 @@ func TestStatsScoreZeroMedianCost(t *testing.T) {
 	got := scoreRead(t, d, `{"project":"p"}`)
 	if got.Attempts[2].Score != 100 {
 		t.Fatalf("zero median cost: %+v", got.Attempts[2])
+	}
+}
+
+// A local attempt's recorded cost stays out of the S median: the cloud attempt
+// costing 9 is 5/9 of full cost marks (median of 1 and 9), not 1/9 (median of
+// 0.5, 1 and 9), so its score is 99, not 98.
+func TestStatsScoreLocalVendorCostsZero(t *testing.T) {
+	d, store := scoreDaemon(t)
+	local := scoreRole("qwen3.8-27b", "ok", 10, 0.5)
+	local.Vendor = "claude-local"
+	records := []runrec.Record{
+		{ID: "cheap", Project: "p", Item: "S1", State: runrec.StateCommitted, Round: 1, Roles: []runrec.RoleRecord{scoreRole("sonnet", "ok", 10, 1)}},
+		{ID: "dear", Project: "p", Item: "S1", State: runrec.StateCommitted, Round: 1, Roles: []runrec.RoleRecord{scoreRole("sonnet", "ok", 10, 9)}},
+		{ID: "local", Project: "p", Item: "S1", State: runrec.StateCommitted, Round: 1, Roles: []runrec.RoleRecord{local}},
+	}
+	for i, r := range records {
+		putUsageRun(t, store, r, fmt.Sprintf("2026-11-%02dT09:00:00Z", 20+i))
+	}
+	got := scoreRead(t, d, `{"project":"p"}`)
+	if a := got.Attempts[2]; a.CostUSD == nil || *a.CostUSD != 0 {
+		t.Fatalf("local attempt cost %+v, want a known cost of 0", a)
+	}
+	if a := got.Attempts[1]; a.Score != 99 {
+		t.Fatalf("cloud attempt score %d, want 99: the local cost must not move the median", a.Score)
+	}
+	// M has no cloud cost, so the local attempts' $0 gives full cost marks: the
+	// 30-minute attempt is 20/30 of full time marks, averaged with full cost marks.
+	for i, minutes := range []int{10, 30} {
+		local := scoreRole("qwen3.8-27b", "ok", minutes, 0)
+		local.Vendor = "claude-local"
+		putUsageRun(t, store, runrec.Record{ID: fmt.Sprint("m", i), Project: "p", Item: "S3", State: runrec.StateCommitted, Round: 1, Roles: []runrec.RoleRecord{local}}, fmt.Sprintf("2026-11-%02dT09:00:00Z", 23+i))
+	}
+	if a := scoreRead(t, d, `{"project":"p"}`).Attempts[4]; a.Score != 99 {
+		t.Fatalf("local-only size score %d, want 99: full cost marks for a local attempt", a.Score)
 	}
 }
 

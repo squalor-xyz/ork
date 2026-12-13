@@ -5355,7 +5355,7 @@ ork doctor [--upgrade]      check versions, CLIs, logins, contract, ork path,
 project's run records (`stats.usage`). The fold sums each role round's own
 tokens, cost and run time by role, vendor and model. A round whose record has
 no cost and no session cost total is a vendor that reported none, and the text
-shows `-`. Session totals are not added. The fold also counts non-ok exit
+shows `-`. A local vendor's round (its name ends in `-local`) shows `$0.00`, whatever its record holds (S1894). Session totals are not added. The fold also counts non-ok exit
 classes, the round count of each run, runs that reached round 2 with no fix
 finding in a round-1 reviewer, architect, UI pass or gate report (each report is read from its file in the run directory, as the role record names it, and a round-1 report that cannot be read leaves the run uncounted, S1554), and fix,
 owner and later findings parsed with the engine's accepted-report rules,
@@ -5386,7 +5386,7 @@ fix rounds; fix findings as the accepted-report fix counts over every role;
 and landing fixes as LandFixes. Error/lost exits, non-nil shape retries,
 minutes from usageSeconds and the sum of own CostUSD count implementer
 records only. Cost is known when any implementer record has non-zero own or
-session cost, including known zero own cost; session totals are never added.
+session cost, including known zero own cost, and a local vendor's record is known at $0 (S1894); session totals are never added.
 
 With L and F the landed and first-pass indicators, R the fix rounds, N the
 fix findings, A the no-landing-fixes indicator, E the no-error/lost-exits
@@ -5394,15 +5394,16 @@ indicator, H the no-shape-retries indicator and T the time-and-cost value,
 the composite is
 `math.Round(30*L + 25*F + 15*(1-min(R,3)/3) + 10*(1-min(N,5)/5) + 5*A + 5*E + 5*H + 5*T)`
 (adj 858, 879). It ranges from 0 to 100. Within each size, across all models,
-Mt is median minutes and Mc median known cost, averaging the two middle
-values for even counts. Time value is 1 for zero minutes or minutes at most
-Mt, else Mt/minutes. Cost value is 1 for cost at most Mc or Mc zero, else
-Mc/cost. T averages time and cost values, or uses time alone for unknown
-cost or no known costs. The median helper sorts a copy and returns zero for
-an empty input.
+Mt is median minutes and Mc median known cost of non-local attempts
+(adj 1171), averaging the two middle values for even counts. Time value is 1
+for zero minutes or minutes at most Mt, else Mt/minutes. Cost value is 1 for
+cost at most Mc or Mc zero, else Mc/cost. T averages time and cost values for
+an attempt with a known cost, or uses time alone for unknown cost. A local
+attempt's $0 is a known cost, so it gets full cost marks even where Mc is
+zero. The median helper sorts a copy and returns zero for an empty input.
 
 Groups are per vendor/model/size plus an all-sizes row per vendor/model.
-Rounds, findings and minutes are means; cost averages known costs only;
+Rounds, findings and minutes are means; cost averages known costs only, counting a local attempt's $0;
 landed and first pass are counts, with landing fixes, exits and shape retries
 summed. Group scores round the mean of integer attempt scores. Groups sort
 by vendor, model, then S, M, L, other sizes alphabetically, -, all. The CLI

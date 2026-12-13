@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1905 items · — 419 · done 1030 · retired 456</p>
+<p class="summary">1905 items · — 418 · done 1031 · retired 456</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="retired"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td>obsolete: Python slicer no longer gets runs (default taken 2026-12-12)</td><td class="status">retired</td></tr>
@@ -595,7 +595,7 @@
 <tr class="open"><td>541</td><td>S1891</td><td>give implementer roles an allowed form that runs the parity tests with SLICER_PY_SRC set</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>542</td><td>S1892</td><td>let a spec mark a backticked name in Failing tests as example input, or report this check before the round starts</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="done"><td>543</td><td>S1893</td><td>Clear a run&#x27;s tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes)</td><td>M</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="open"><td>544</td><td>S1894</td><td>ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>544</td><td>S1894</td><td>ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>545</td><td>S1895</td><td>Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>546</td><td>S1896</td><td>tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check`</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>547</td><td>S1897</td><td>ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>

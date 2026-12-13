@@ -1631,7 +1631,7 @@ accepted-report triage rules, including reports kept with `--accept-shape`
 and bold finding tags.
 A tag quoted inside an owner finding does not count as a fix. Records with
 zero own cost and zero session cost cannot distinguish a reported zero
-from an unreported cost; these show `-`.
+from an unreported cost; these show `-`. A local vendor's step shows `$0.00`, whatever its record holds (S1894).
 
 Per `stats.untagged-fixes` (adj 855), each untagged list item or paragraph
 kept by review triage counts separately alongside tagged fixes. Wrapped
@@ -1658,19 +1658,19 @@ retries 5, and time and cost 5 (adj 858). Fix rounds are
 `max(0, Round - 1 - LandFixes - len(Fixes))`; first pass means landed with
 zero fix rounds. Fix findings sum the accepted-report fix counts over every
 role. Error/lost exits, shape retries, minutes and own cost count implementer
-records only. Cost is unknown when none has non-zero own or session cost.
+records only. Cost is unknown when none has non-zero own or session cost, except a local vendor's step, which is known at `$0` (S1894).
 The fix-round value is `1 - min(rounds, 3)/3`; the findings value is
 `1 - min(findings, 5)/5`. The other quality values are 1 when their stated
 condition holds, else 0 (adj 879).
 
 Time and cost are normalised within each slice size across all models in
-the selected attempts. Let Mt be median minutes and Mc median known cost;
+the selected attempts. Let Mt be median minutes and Mc median known cost of non-local attempts (adj 1171);
 an even median averages its two middle values. Time value is 1 at zero or
 at most Mt, else Mt/minutes. Cost value is 1 at most Mc or when Mc is zero,
 else Mc/cost. Their mean is the time-and-cost value; unknown cost uses time
 alone. Round the weighted sum to the nearest integer for each attempt;
 each group score rounds the mean of those integer scores. Group rounds,
-findings and minutes are means; cost averages known costs only. Landed and
+findings and minutes are means; cost averages known costs only, counting a local attempt's `$0`. Landed and
 first pass are counts; landing fixes, error/lost exits and shape retries
 are sums. Text columns are shortened to fit 80 columns; JSON keeps names.
 

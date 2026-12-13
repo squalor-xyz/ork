@@ -17442,3 +17442,6 @@
 {"when": "2026-12-13T07:25:50Z", "item": "S1893", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T08:05:56Z", "item": "S1893", "action": "note", "from": "", "to": "", "note": "Corrected the prune retention comment and placed prune help ", "by": "Jon Robbins"}
 {"when": "2026-12-13T08:05:56Z", "item": "S1893", "action": "status", "from": "started", "to": "done", "note": "Corrected the prune retention comment and placed prune help with the run-maintenance commands.", "by": "Jon Robbins"}
+{"when": "2026-12-13T08:39:30Z", "item": "S1894", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T08:59:02Z", "item": "S1894", "action": "note", "from": "", "to": "", "note": "A local-model step (vendor name ending in -local) shows $0.0", "by": "Jon Robbins"}
+{"when": "2026-12-13T08:59:03Z", "item": "S1894", "action": "status", "from": "started", "to": "done", "note": "A local-model step (vendor name ending in -local) shows $0.00 in ork stats --usage and --score, counts as $0 in mid-sliver cost, and stays out of the score's per-size cost median; stored run records are not rewritten.", "by": "Jon Robbins"}

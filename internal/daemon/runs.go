@@ -4094,6 +4094,26 @@ func usageCostValue(known bool, cost float64) *float64 {
 	return &v
 }
 
+// localVendor reports whether a vendor runs on this machine: its name ends in
+// -local (for example claude-local, codex-local).
+func localVendor(vendor string) bool {
+	return strings.HasSuffix(vendor, "-local")
+}
+
+// roleCost returns a step's cost in USD and whether that cost is known. A local
+// vendor costs nothing, so its step is $0 and known whatever the record holds;
+// the claude CLI prices a local model's run as if a cloud model ran (S1894).
+// Any other vendor is known when its own or session cost is non-zero.
+func roleCost(role runrec.RoleRecord) (float64, bool) {
+	if localVendor(role.Vendor) {
+		return 0, true
+	}
+	if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+		return role.CostUSD, true
+	}
+	return 0, false
+}
+
 // statsUsage folds the project's stored run records into usage totals (S386,
 // *proposed*). ork keeps only the latest finished runs, so the read covers the
 // runs still on disk. Tokens and cost are each round's own, not the vendor
@@ -4152,9 +4172,9 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 			if mid && usageFindingRole(role.Role) && role.Vendor != "ork" {
 				chains.MidSteps++
 				chains.MidTokens += role.Tokens
-				if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+				if cost, known := roleCost(role); known {
 					midKnown = true
-					midCost += role.CostUSD
+					midCost += cost
 				} else {
 					midUnknown = true
 				}
@@ -4168,9 +4188,9 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 			acc.steps++
 			acc.tokens += role.Tokens
 			acc.seconds += usageSeconds(role)
-			if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+			if cost, known := roleCost(role); known {
 				acc.known = true
-				acc.cost += role.CostUSD
+				acc.cost += cost
 			}
 			if role.Exit != "" && role.Exit != string(engine.ExitOK) {
 				exits[exitKey{role.Role, role.Vendor, role.Exit}]++

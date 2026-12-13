@@ -85959,10 +85959,25 @@
       "id": "S1894",
       "title": "ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06",
       "short_title": "ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "be35825b-495e-4aa8-9752-444cee85647a",
+          "kind": "",
+          "text": "**2026-12-13** — A local-model step (vendor name ending in -local) shows $0.00 in ork stats --usage and --score, counts as $0 in mid-sliver cost, and stays out of the score's per-size cost median; stored run records are not rewritten.",
+          "created_at": "2026-12-13T08:59:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "readiness": {
         "by": "Jon Robbins",
@@ -85986,7 +86001,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
