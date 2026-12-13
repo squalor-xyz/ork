@@ -75581,6 +75581,12 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "spec-ahead subagent (opus)",
+        "at": "2026-12-13T17:09:21Z",
+        "note": "specced 2026-12-13 from code reading; not run through ork spec check",
+        "digest": "sha256:2b5d93242d823f75e2d579ad4ca789b95e0f3392aa10d9ea7e1e1cdfee5b255c"
+      },
       "fields": {
         "size": "S",
         "flags": [],
@@ -75609,8 +75615,14 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "spec-ahead subagent (opus)",
+        "at": "2026-12-13T17:09:21Z",
+        "note": "specced 2026-12-13 from code reading; not run through ork spec check",
+        "digest": "sha256:26a9d07da25515d77127f1a5202dec6817c5dcb75873a7b9037102f98ace22d5"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -75624,7 +75636,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -75634,11 +75646,19 @@
       "short_title": "copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S1904"
+      ],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "spec-ahead subagent (opus)",
+        "at": "2026-12-13T17:09:21Z",
+        "note": "specced 2026-12-13 from code reading; not run through ork spec check",
+        "digest": "sha256:f2dfa9b82c72d2c9740a30b7c233ef5847bd7d31b24f71d19f58f3253b11314e"
+      },
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -75652,7 +75672,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -82211,6 +82231,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "b6ab4bb2-b2a4-4635-80c7-2a5ed1e8fb93",
+          "kind": "",
+          "text": "**2026-12-13** — Spec-ahead 2026-12-13: appears covered by S1642 (internal/engine/states.go, the slice Check rows run in the project folder via CheckDir). Retire candidate; confirm against a monorepo run.",
+          "created_at": "2026-12-13T17:08:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83083,7 +83117,9 @@
       "short_title": "flag changed lines where whitespace changes beyond the intended word swap (for example `, ` becoming `,` inside an interpolated string)",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S1806"
+      ],
       "note_records": [
         {
           "id": "fb3b6886-e7e3-4d82-9f20-7556db8cc685",
@@ -83101,8 +83137,14 @@
         }
       ],
       "claim": null,
+      "readiness": {
+        "by": "spec-ahead subagent (opus)",
+        "at": "2026-12-13T17:09:22Z",
+        "note": "specced 2026-12-13 from code reading; not run through ork spec check",
+        "digest": "sha256:b04a2c3e12792bfb75ddb23e04035f5a57c04ef0b15e676f719d01b8740a1a28"
+      },
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -83116,7 +83158,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },

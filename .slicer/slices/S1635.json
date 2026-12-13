@@ -16,23 +16,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/runner.go`\n- `internal/daemon/runner_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestClaudeEnvPinsGoCaches`: `claudeEnv` with a base of HOME=/h only adds GOMODCACHE=/h/go/pkg/mod and GOCACHE set to the go-build directory under the OS user cache dir derived from that HOME (Linux: /h/.cache/go-build, or XDG_CACHE_HOME/go-build when the base sets XDG_CACHE_HOME; darwin: /h/Library/Caches/go-build); a base with GOPATH=/g:/g2 gives GOMODCACHE=/g/pkg/mod; a base that already sets GOMODCACHE or GOCACHE keeps its value unchanged; a base without HOME adds neither."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- Cause: the allowed form `HOME=T ... go -C W run ./cmd/*` (`internal/engine/perm.go`, `ImplementerGoRun`) redirects HOME, and Go derives its default GOPATH (so GOMODCACHE) and GOCACHE from HOME, so the run downloads modules and rebuilds into the temp dir.\n- Add `goCacheEnv(base []string) map[string]string` in `internal/daemon/runner.go`: read HOME, GOPATH, GOMODCACHE, GOCACHE and XDG_CACHE_HOME from base (the process environment when base is nil). Return nothing when HOME is empty. GOMODCACHE: base value if set, else the first GOPATH list entry (`filepath.SplitList`) plus pkg/mod, else HOME/go/pkg/mod. GOCACHE: base value if set, else on darwin HOME/Library/Caches/go-build, else XDG_CACHE_HOME/go-build when set, else HOME/.cache/go-build (Go's own defaults; a `go env -w` file is not read, residual risk).\n- `claudeEnv`: merge `goCacheEnv(base)` into the set it passes to `roleEnv`, so a Claude role's process carries explicit cache paths that a HOME prefix does not move. `codexEnv` is unchanged.\n- Update `TestClaudeCloudEnvHasNoBashCap` and any other exact-env test in `internal/daemon/runner_test.go` that the new entries break, keeping what each test guards.\n- `docs/design.md`: extend the paragraph on the `temp-home` go run entry (S1417, adj 1010) with one sentence: a Claude role's environment pins GOMODCACHE and GOCACHE to the real caches, so the HOME prefix does not move them."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: a Claude role's environment names GOMODCACHE and GOCACHE explicitly (the inherited values, or Go's defaults derived from the real HOME), so the allowed HOME-prefixed go run form reuses the real module and build caches; values already set are kept.\n\n- `go test ./internal/daemon -run 'TestClaudeEnv|TestClaudeCloudEnv'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S1635: pin GOMODCACHE and GOCACHE in a Claude role environment`."
     }
   ],
   "notes": []

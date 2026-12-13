@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "M",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,23 +16,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/wsdrift.go` (new)\n- `internal/engine/wsdrift_test.go` (new)\n- `internal/engine/round.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestWhitespaceDriftLines`: in a --unified=0 diff, a hunk replacing `x = $\"{a}, {b}\";` with `x = $\"{c},{b}\";` gives one finding (path, new line text); a hunk replacing `foo bar` with `baz bar` (word swap, same spacing) gives none; a change only in leading indentation gives none; a hunk whose removed and added line counts differ gives none; `.slicer/` and `_test.go` paths are skipped as `skipDecisionKeyPath` does.\n- `TestWhitespaceDriftSection`: no findings give nil; findings give a \"Whitespace drift\" section that says it is advisory; an unreadable diff gives a \"Check incomplete\" body."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- `wsdrift.go`: `whitespaceDriftLines(diff string) []string` parses hunks of a --unified=0 diff (path from the `+++ b/` header, as `decisionDiffLines` in `internal/engine/decisionkeys.go` does). In each hunk, when the run of removed lines and the run of added lines have the same count, pair them in order. For each pair, build a skeleton of each line: trim leading and trailing whitespace, then replace each maximal run of non-whitespace with `x`. When the two skeletons differ, emit `PATH: TEXT` with TEXT the added line. Keep input order, at most 20.\n- `whitespaceDriftSection(diff string, readErr error) *BriefSection`: the list, then \"Each line changed its inner spacing, not only its words. Check each spacing change is intended. This check is advisory and does not block the run.\" A read error gives \"Check incomplete: the branch diff against the base could not be read.\"\n- `round.go`: in the reviewer and the gate briefs, next to the \"Format characters\" section S1806 adds, add this section from the same `git diff --no-color --no-ext-diff --no-renames --unified=0 MERGEBASE` read (`e.gitRead`) that `branchDecisionLines` uses; reuse its output rather than a second git call when practical.\n- `docs/design.md`: one new paragraph (blank line before and after) next to the S1806 paragraph naming \"Whitespace drift\" (S1817, *proposed*)."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: the reviewer and gate briefs list each changed line whose inner whitespace differs from the line it replaced (beyond indentation), advisory only; a pure word swap with the same spacing is not listed.\n\n- `go test ./internal/engine -run 'TestWhitespaceDrift'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S1817: flag inner whitespace drift on changed lines`."
     }
   ],
   "notes": []

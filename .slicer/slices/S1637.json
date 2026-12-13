@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,23 +16,23 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/citedpaths.go`\n- `internal/engine/citedpaths_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestCitedPathsGrantsProseWhyPath`: a slice whose Why names an existing sibling file (a ../sib/file path built in the test's temp tree) in plain prose, not in backticks, gets that file in granted; a plain-prose Why path that does not exist is in neither granted nor missing; a backticked path that does not exist is still in missing."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "- Cause: `citedPaths` reads only backticked spans of each section and the Check rows, so a reference file the Why names in prose (S40 named the Python install.sh without backticks) is never granted, so `stageCitedCopies` (`internal/engine/citedcopies.go`) never copies it into cited/.\n- `citedPaths`: also read the words of the Why section outside backticks (strip trailing sentence punctuation such as `.`, `,`, `;`, `)` before `citedWord`). A path found only this way is granted when it exists and passes the same worktree, .scratch and `refusedPath` rules; when it does not exist it is skipped, never added to missing, so prose cannot refuse a launch.\n- `docs/design.md`: extend the paragraph on the cited copies (adj 1079) with one sentence: a path the Why names in prose is copied too, and a missing one is ignored."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: an existing reference file named only in a slice's Why prose is granted and copied into cited/ like a backticked one; a prose path that does not exist never refuses a launch; backticked behavior is unchanged.\n\n- `go test ./internal/engine -run 'TestCitedPaths|TestStageCitedCopies'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",
-      "body": ""
+      "body": "One commit: `S1637: grant and copy reference files the Why names in prose`."
     }
   ],
   "notes": []

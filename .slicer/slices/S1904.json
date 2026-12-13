@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "`CheckCitedPaths` (`internal/engine/citedpaths.go:52-57`) refuses a launch when a slice cites a path that does not exist. `citedWord` (`internal/engine/citedpaths.go:145-161`) treats any backticked word that starts with `/` as an absolute host path, so the root-anchored gitignore pattern `/.tools/` in S1829's Implement resolved to the host path `/.tools` and `runCitedPaths` (`internal/engine/citedpaths.go:22-36`) returned \"cites paths that do not exist\". A sibling-repo file the slice itself creates (marked `(new)` in Files) fails the same way. Neither can be granted or read, so neither should block launch."
+      "body": "`CheckCitedPaths` (`internal/engine/citedpaths.go:52-57`) refuses a launch when a slice cites a path that does not exist. `citedWord` (`internal/engine/citedpaths.go:145-161`) treats any backticked word that starts with a slash as an absolute host path, so the root-anchored gitignore pattern /.tools/ in S1829's Implement resolved to a host path and `runCitedPaths` (`internal/engine/citedpaths.go:22-36`) returned \"cites paths that do not exist\". A sibling-repo file the slice itself creates (marked (new) in Files) fails the same way. Neither can be granted or read, so neither should block launch."
     },
     {
       "heading": "Files",
@@ -20,11 +20,11 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestCitedPathsSkipsRootAnchoredPattern`: a slice whose Implement backticks `/.tools/` and `/nosuchtop/x.go` (first path element absent at the filesystem root) reports neither as missing and grants neither.\n- `TestCitedPathsSkipsNewFilesEntry`: a Files line `` `../sib/new.go` (new) `` whose path does not exist is not reported missing; the same path cited without the `(new)` line is still reported."
+      "body": "- `TestCitedPathsSkipsRootAnchoredPattern`: a slice whose Implement backticks the pattern /.tools/ and the path /nosuchtop/x.go (first path element absent at the filesystem root) reports neither as missing and grants neither.\n- `TestCitedPathsSkipsNewFilesEntry`: a Files line naming ../sib/new.go in backticks followed by (new), whose path does not exist, is not reported missing; the same path cited without the (new) line is still reported."
     },
     {
       "heading": "Implement",
-      "body": "- `citedPaths`: when a cited path does not exist, skip it (neither granted nor missing) when (a) the word started with `/` and the path's first element does not exist at the filesystem root (`os.Stat` of `/` plus that element fails): it is a root-anchored pattern or a repository-relative path, not a host path; or (b) the slice's Files section holds a line that names the same word in backticks and contains `(new)`. Read Files with `sliceChecklistSections(string(raw))[\"Files\"]`.\n- Keep every other missing path an error, as today (`TestCitedPathsMissing` stays green).\n- `docs/design.md`: extend the paragraph that describes the adj 1029 missing-path refusal with one sentence naming both skips."
+      "body": "- `citedPaths`: when a cited path does not exist, skip it (neither granted nor missing) when (a) the word started with a slash and the path's first element does not exist at the filesystem root (`os.Stat` of the root plus that element fails): it is a root-anchored pattern or a repository-relative path, not a host path; or (b) the slice's Files section holds a line that names the same word in backticks and contains (new). Read Files with `sliceChecklistSections(string(raw))[\"Files\"]`.\n- Keep every other missing path an error, as today (`TestCitedPathsMissing` stays green).\n- `docs/design.md`: extend the paragraph that describes the adj 1029 missing-path refusal with one sentence naming both skips."
     },
     {
       "heading": "Check",
