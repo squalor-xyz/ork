@@ -82933,7 +82933,7 @@
       "id": "S1815",
       "title": "say in the prompt that the Owner needed heading must be exactly \"## Owner needed\" with no number, since the numbered parts list invites \"## 7. Owner needed\"",
       "short_title": "say in the prompt that the Owner needed heading must be exactly \"## Owner needed\" with no number, since the numbered parts list invites \"## 7. Owner needed\"",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82943,6 +82943,20 @@
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1688 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6312e2bf-3034-4736-9d02-c57e340319d9",
+          "kind": "",
+          "text": "**2026-12-13** — The local implementer prompt says the report numbers are not part of the report and that the Owner needed heading is written exactly `## Owner needed` with no number; the roles golden is rewritten and holds only that sentence; the full suite passes.",
+          "created_at": "2026-12-13T10:39:39Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -82975,7 +82989,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

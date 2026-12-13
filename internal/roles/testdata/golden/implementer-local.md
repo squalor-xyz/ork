@@ -91,7 +91,7 @@ concise, as Markdown, with these parts in order:
 6. Deviations (or "none"), doubts, checks your sandbox blocked, and Spec edits (or "none").
 7. `## Owner needed`: your question, or "none".
 
-A program reads these two lines; write each exactly, alone on its line, with integers:
+The numbers above are for you. They are not part of the report: never number a heading, so write the Owner needed heading exactly `## Owner needed`, with no number. A program reads these two lines; write each exactly, alone on its line, with integers:
 
 ```text
 Tests: N passed, M failed
