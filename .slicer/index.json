@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1905,
+  "next_id": 1906,
   "preamble": "",
   "passes": [
     {
@@ -86341,6 +86341,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1905",
+      "title": "flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate",
+      "short_title": "flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1829",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d9bc6300",
         "pass": "v1.5",
         "group": "",
         "reason": "",
