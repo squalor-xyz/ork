@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria: a Deviations part written as a heading, a numbered item or a bold label reaches the reviewer brief, and \"none\" in any of those forms gives no section.\n\n- `go test ./internal/engine -run TestDeviationsSection` passes.\n- `go test ./...` and `go vet ./...` pass; `gofmt -l .` prints nothing.\n- `slicer changelog check S1880` passes."
+      "body": "Acceptance criteria: a Deviations part written as a heading, a numbered item or a bold label reaches the reviewer brief, and \"none\" in any of those forms gives no section.\n\n- `go test ./internal/engine -run TestDeviationsSection` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing.\n- `slicer changelog check S1880` passes."
     },
     {
       "heading": "Git",

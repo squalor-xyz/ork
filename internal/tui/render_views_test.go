@@ -81,10 +81,15 @@ func renderViews() []renderView {
 			c.Passed = 0
 			return cardHarness(t, c).m
 		}},
-		// S1831: the card that names output strings no render shows.
+		// S1831: the card that names output strings no render shows. S1879: enough
+		// strings to overflow the two lines the warning takes at 80 columns.
 		{name: "approval-card-unrendered", general: false, build: func(t *testing.T) *Model {
 			c := rendersCard()
-			c.Unrendered = []string{"spec-ahead: global cap is full; skipped this tick", "cut: N more lines"}
+			c.Unrendered = []string{
+				"spec-ahead: global cap is full; skipped this tick", "cut: N more lines",
+				"launch: the title runs past the pane", "approval: checks wait for a human",
+				"diff: twelve files changed in internal/cli",
+			}
 			return cardHarness(t, c).m
 		}},
 		{name: "decisions-no-adj", general: false, build: func(t *testing.T) *Model {

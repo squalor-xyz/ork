@@ -1,0 +1,39 @@
+{
+  "id": "S1927",
+  "title": "when a slice adds a source-scanning regex, run it against the worktree's own files and list the matches in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261213-204244-11776244, project ork, item S1636:\n\nwhen a slice adds a source-scanning regex, run it against the worktree's own files and list the matches in the brief\n\nEvidence: testsBuildThemselves matched internal/engine/baseoverlay_test.go fixtures, so ork's own engine package reports true"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
