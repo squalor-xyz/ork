@@ -353,17 +353,11 @@
       "id": "r51",
       "role": "implementer",
       "when": {
-        "size": [
-          "S",
-          "M"
-        ],
-        "effort": [
-          1,
-          2
-        ],
+        "size": [],
+        "effort": [],
         "importance": [],
         "urgency": [],
-        "well_specified": null,
+        "well_specified": true,
         "split": false,
         "sliver": false
       },
@@ -371,7 +365,7 @@
       "vendor": "Claude",
       "model": "haiku",
       "reasoning": "high",
-      "note": "S or M at effort 1-2, ahead of sonnet; after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku)"
+      "note": "first Claude choice for a well-specified whole slice of any size (most slices carry no size/effort); after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku)"
     },
     {
       "id": "r3",

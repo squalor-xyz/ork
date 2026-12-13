@@ -23,6 +23,7 @@
 | r47 | Implementer | whole slice, not a sliver, effort 3, size M | Codex | OpenAI | gpt-6.1-sol | high | M/3 (owner 2026-12-07) |
 | r48 | Implementer | whole slice, not a sliver, effort 1 or 2, size L | Codex | OpenAI | gpt-6.1-sol | medium | L at effort 1-2 (owner 2026-12-07) |
 | r15 | Implementer | whole slice, not a sliver, effort 3, size L | Codex | OpenAI | gpt-6.1-sol | high | L/3 (owner 2026-12-07) |
+| r51 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Claude Code | Claude | haiku | high | S or M at effort 1-2, ahead of sonnet; after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku) |
 | r3 | Implementer | whole slice, not a sliver | Claude Code | Claude | sonnet | high | fallback for every whole slice (owner 2026-12-07) |
 | r49 | Implementer | whole slice, not a sliver, effort 3 | Claude Code | Claude | opus | medium | effort 3 last resort, after sonnet high (owner 2026-12-07) |
 | r5 | Reviewer | every slice | Claude Code | Claude | opus | medium | every slice; no high rows (owner 2026-12-07) |
@@ -32,7 +33,6 @@
 | r50 | Gate | every slice | Codex | OpenAI | gpt-6.1-sol | medium | fallback (owner 2026-12-07) |
 | r7 | Architect | size L | Claude Code | Claude | opus | high | size L only |
 | r10 | Orchestrator | every slice | Claude Code | Claude | sonnet | medium | the outer session the owner talks to orchestrates; ork's engine spawns roles itself; the owner may change its model (owner 2026-12-07) |
-| r51 | Implementer | whole slice, not a sliver, effort 1 or 2, size S or M | Claude Code | Claude | haiku | high | S or M at effort 1-2, ahead of sonnet; after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku) |
 
 ## Rules
 
