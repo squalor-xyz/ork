@@ -1,0 +1,39 @@
+{
+  "id": "S1909",
+  "title": "list `git show` (read-only) in the implementer allowed forms, or name `git diff <rev>^ <rev>` as the form to use",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-084937-73f33ba3, project slicer-go, item S131:\n\nlist `git show` (read-only) in the implementer allowed forms, or name `git diff <rev>^ <rev>` as the form to use\n\nEvidence: `git -C .../S131 show 10863bf --stat` was denied, forcing a workaround"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

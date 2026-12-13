@@ -1,0 +1,39 @@
+{
+  "id": "S1910",
+  "title": "when a diff changes a condition in a function, list the doc paragraphs that cite that function so the reviewer can check them for statements the change made untrue",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261213-080712-85eab925, project ork, item S1894:\n\nwhen a diff changes a condition in a function, list the doc paragraphs that cite that function so the reviewer can check them for statements the change made untrue\n\nEvidence: design.md:5401 \"no known costs\" clause outlived the score.go:146 condition change"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

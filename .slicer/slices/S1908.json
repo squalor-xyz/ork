@@ -1,0 +1,39 @@
+{
+  "id": "S1908",
+  "title": "add rg to the implementer allowlist, or name the Grep tool for regex line checks",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-080712-85eab925, project ork, item S1894:\n\nadd rg to the implementer allowlist, or name the Grep tool for regex line checks\n\nEvidence: a Bash rg -n -P search was denied with \"This command requires approval\"; the Grep tool ran the same search"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
