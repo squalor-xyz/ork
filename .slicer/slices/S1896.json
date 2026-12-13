@@ -1,0 +1,39 @@
+{
+  "id": "S1896",
+  "title": "tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S75, project slicer-go, item S75:\n\ntell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check`\n\nEvidence: `go -C /home/jon/code/squalor-xyz/slicer-go run ./cmd/slicer check` was denied with \"Permission for this tool use was denied. It requires approval, and this session has no approval surface\"; it was only for current warning output, and the warning formats were read from `internal/check` instead"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

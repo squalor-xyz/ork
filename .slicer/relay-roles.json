@@ -350,6 +350,30 @@
       "note": "L/3 (owner 2026-12-07)"
     },
     {
+      "id": "r51",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S",
+          "M"
+        ],
+        "effort": [
+          1,
+          2
+        ],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "haiku",
+      "reasoning": "high",
+      "note": "S or M at effort 1-2, ahead of sonnet; after 2 gate fails: sonnet high (u8) (owner 2026-12-13: use more haiku)"
+    },
+    {
       "id": "r3",
       "role": "implementer",
       "when": {
@@ -570,6 +594,6 @@
       "text": "The spec check before a wave runs the Spec check row (r16): one read-only pass over every ticked slice, answered in one sitting. The matrix has no spec-check or ui role (slicer's ledger records them as roles spec-check and ui, but a row is a reviewer row), so r14 and r16 are reviewer rows with notes; they are never a fallback of the reviewer or the gate, and the reviewer's rule u1 does not apply to the spec check because it reads specs and writes no code."
     }
   ],
-  "next_row": 51,
+  "next_row": 52,
   "next_rule": 17
 }

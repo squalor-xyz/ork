@@ -17394,3 +17394,7 @@
 {"when": "2026-12-13T06:03:30Z", "item": "S1893", "action": "add", "from": "", "to": "open", "note": "Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes)"}
 {"when": "2026-12-13T06:03:31Z", "item": "S1894", "action": "add", "from": "", "to": "open", "note": "ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06"}
 {"when": "2026-12-13T06:03:31Z", "item": "S1895", "action": "add", "from": "", "to": "open", "note": "Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud"}
+{"when": "2026-12-13T06:04:51Z", "item": "S1896", "action": "add", "from": "", "to": "open", "note": "tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check`"}
+{"when": "2026-12-13T06:04:52Z", "item": "S1896", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T06:07:11Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-13T06:07:16Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "27", "to": "18", "note": "move"}

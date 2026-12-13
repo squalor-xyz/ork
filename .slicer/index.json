@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1896,
+  "next_id": 1897,
   "preamble": "",
   "passes": [
     {
@@ -85915,6 +85915,34 @@
         "group": "",
         "reason": "",
         "importance": 3,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1896",
+      "title": "tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check`",
+      "short_title": "tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-048247bc",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
         "urgency": 2,
         "effort": null,
         "attempts": 0
