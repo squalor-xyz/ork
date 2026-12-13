@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1905 items · — 421 · done 1028 · retired 456
+1905 items · — 419 · done 1030 · retired 456
 
 ## v1.5
 
@@ -530,7 +530,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 476 | S1826 | find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45) |  | - |  | run-2 flake fixed by S1755 (3e701f540); run-1 flake unidentifiable (default taken 2026-12-12) | retired |
 | 477 | [S1827](slices/S1827.md) | when an implementer refutes one step of a multi-step slice, have the brief say which steps the refutation does not cover | S | 1 | internal/roles |  | done |
 | 478 | [S1828](slices/S1828.md) | in Unreached changes, name the changed call argument no test reaches, not only the line range of the whole block | S | 1 | internal/engine |  | done |
-| 479 | [S1829](slices/S1829.md) | node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped | M | - | internal/engine |  | — |
+| 479 | [S1829](slices/S1829.md) | node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped | M | - | internal/engine |  | done |
 | 480 | [S1830](slices/S1830.md) | add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state | S | 2 | internal/cli |  | done |
 | 481 | [S1831](slices/S1831.md) | when a diff adds an output string that no CLI render fixture prints, show a missing-fixture warning in the UI brief and on the approval card | M | 2 | internal/engine,internal/tui |  | done |
 | 482 | [S1832](slices/S1832.md) | add a settings-show CLI render fixture so the settings views render from code instead of by hand |  | - |  | discovered from S1533 | — |
@@ -594,7 +594,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 540 | [S1890](slices/S1890.md) | run a slice's Check command that reads a granted read-only reference path as an ork row, so neither role has to try it and be denied |  | - |  |  | — |
 | 541 | [S1891](slices/S1891.md) | give implementer roles an allowed form that runs the parity tests with SLICER_PY_SRC set |  | - |  |  | — |
 | 542 | [S1892](slices/S1892.md) | let a spec mark a backticked name in Failing tests as example input, or report this check before the round starts |  | - |  |  | — |
-| 543 | [S1893](slices/S1893.md) | Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes) | M | 2 |  |  | — |
+| 543 | [S1893](slices/S1893.md) | Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes) | M | 2 |  |  | done |
 | 544 | [S1894](slices/S1894.md) | ork stats --usage: cost local-model steps (claude-local qwen) at $0; it shows $44.38 for 20 local implementer steps since 2026-12-06 | S | 1 |  |  | — |
 | 545 | [S1895](slices/S1895.md) | Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud | S | 2 |  |  | — |
 | 546 | [S1896](slices/S1896.md) | tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check` |  | - |  |  | — |

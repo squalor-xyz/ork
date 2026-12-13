@@ -5,6 +5,13 @@ The files ork owns. Everything else is read live from slicer, adj and git
 (`state.format`); the optional relay report page is HTML. ork keeps the latest 100 finished runs
 (`state.runs-retention`), and every finished run updated in the last 8 days (adj 1050).
 
+The first retention pass after a run lands removes its `tmp/` along with its
+role temp root (adj 1056). `ork prune --older-than DURATION [--dry-run]`
+removes both temporary roots of committed or stopped runs last updated before
+the cutoff, while keeping run records, reports and logs. The duration is a
+whole number of days such as `14d` or a Go duration such as `36h`. The command
+prints the bytes per run and a total; dry-run lists them without removing files.
+
 ## What ork owns
 
 | Data | File |

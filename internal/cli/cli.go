@@ -16,12 +16,14 @@ import (
 	"io"
 	"net"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/roles"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // Exit codes.
@@ -199,6 +201,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork dismiss RUN [--force]   clear a stopped run from Needs you; removes its
                               worktree and a merged branch; --force also deletes
                               an unmerged branch after printing its head SHA
+  ork prune --older-than DURATION [--dry-run]
+                              remove old final runs' temporary files
   ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
                               [--allow PATTERN ...] [--restart-chain]
                               [--merge-main]
@@ -694,6 +698,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.status(ctx, o, rest)
 	case "stats":
 		return a.stats(ctx, o, rest)
+	case "prune":
+		return a.prune(ctx, o, rest)
 	case "handoff":
 		return a.handoff(ctx, o, rest)
 	case "auto":
@@ -718,6 +724,47 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.daemonCommand(ctx, o, rest)
 	}
 	return o.usage("unknown command %q", cmd)
+}
+
+func (a *App) prune(ctx context.Context, o *output, args []string) int {
+	fs := flag.NewFlagSet("prune", flag.ContinueOnError)
+	age := fs.String("older-than", "", "age of final runs")
+	dry := fs.Bool("dry-run", false, "list without removing")
+	fs.BoolVar(&o.json, "json", o.json, "print JSON")
+	pos, err := parse(fs, args)
+	if err != nil {
+		return o.usage("prune: %v", err)
+	}
+	if len(pos) != 0 {
+		return o.usage("prune takes no positional arguments")
+	}
+	var duration time.Duration
+	if strings.HasSuffix(*age, "d") {
+		n, parseErr := strconv.ParseInt(strings.TrimSuffix(*age, "d"), 10, 64)
+		if parseErr != nil || n <= 0 || n > int64((time.Duration(1<<63-1))/(24*time.Hour)) {
+			return o.usage("prune: --older-than must be a positive duration")
+		}
+		duration = time.Duration(n) * 24 * time.Hour
+	} else {
+		duration, err = time.ParseDuration(*age)
+		if err != nil || duration <= 0 {
+			return o.usage("prune: --older-than must be a positive duration")
+		}
+	}
+	var result []runrec.PrunedTmp
+	if code := a.call(ctx, o, "run.prune", daemon.PruneParams{Before: time.Now().Add(-duration), DryRun: *dry}, &result); code != ExitOK {
+		return code
+	}
+	if o.json {
+		return o.printJSON(result)
+	}
+	var total int64
+	for _, row := range result {
+		fmt.Fprintf(o.stdout, "%s %d\n", row.ID, row.Bytes)
+		total += row.Bytes
+	}
+	fmt.Fprintf(o.stdout, "total %d\n", total)
+	return ExitOK
 }
 
 // dialCause cuts a failed dial to its cause (S742, *proposed*): Go's

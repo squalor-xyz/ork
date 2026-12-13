@@ -61,8 +61,25 @@ func decode(params json.RawMessage, v any) error {
 	return nil
 }
 
+// PruneParams selects final runs last updated before Before.
+type PruneParams struct {
+	Before time.Time `json:"before"`
+	DryRun bool      `json:"dry_run"`
+}
+
 func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessage) (any, error) {
 	switch method {
+	case "run.prune":
+		var p PruneParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		if p.Before.IsZero() {
+			return nil, badParams(fmt.Errorf("before is required"))
+		}
+		d.runs.mu.Lock()
+		defer d.runs.mu.Unlock()
+		return d.runs.deps.Store.PruneTmp(p.Before, p.DryRun)
 	case MethodSpecPermission:
 		var p SpecPermissionParams
 		if err := decode(params, &p); err != nil {

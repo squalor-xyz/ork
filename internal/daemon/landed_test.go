@@ -22,6 +22,35 @@ import (
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
+func TestPruneRequestRemovesOldFinalTmp(t *testing.T) {
+	d, store, _ := runDaemon(t, nil)
+	_, err := store.Create(runrec.Record{ID: "old", State: runrec.StateStopped})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(store.RunDir("old"), "tmp", "asset")
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("data"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	result, err := d.handle(context.Background(), "run.prune", json.RawMessage(`{"before":"2100-01-01T00:00:00Z"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(b) != `[{"id":"old","bytes":4}]` {
+		t.Errorf("result %s", b)
+	}
+	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("asset still exists: %v", err)
+	}
+}
+
 type landingSource struct {
 	stubSource
 	git string

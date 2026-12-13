@@ -20,6 +20,34 @@ import (
 	"github.com/squalor-xyz/ork/internal/registry"
 )
 
+func TestPruneCommand(t *testing.T) {
+	app := &App{Call: func(_ context.Context, method string, params, result any) error {
+		if method != "run.prune" {
+			t.Fatalf("method = %s", method)
+		}
+		b, _ := json.Marshal(params)
+		if !strings.Contains(string(b), `"dry_run":true`) {
+			t.Errorf("params = %s", b)
+		}
+		return json.Unmarshal([]byte(`[{"id":"old","bytes":5}]`), result)
+	}}
+	code, out, stderr := run(t, app, "prune", "--older-than", "14d", "--dry-run")
+	if code != 0 || out != "old 5\ntotal 5\n" || stderr != "" {
+		t.Fatalf("exit %d out %q stderr %q", code, out, stderr)
+	}
+}
+
+// TestPruneCommandRejectsInvalidAge guards against accepting invalid input.
+// ork:passes-on-base
+func TestPruneCommandRejectsInvalidAge(t *testing.T) {
+	for _, args := range [][]string{{"prune"}, {"prune", "--older-than", "0d"}, {"prune", "--older-than", "-1h"}, {"prune", "--older-than", "1.5d"}} {
+		code, _, _ := run(t, &App{}, args...)
+		if code != ExitUsage {
+			t.Errorf("%v: exit %d, want usage", args, code)
+		}
+	}
+}
+
 func frictionEvent(kind, run, item, at string, seconds int) engine.FrictionEvent {
 	t, err := time.Parse(time.RFC3339, at)
 	if err != nil {

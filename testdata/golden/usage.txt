@@ -138,6 +138,8 @@ usage: ork COMMAND [ARGS] [--json]
   ork dismiss RUN [--force]   clear a stopped run from Needs you; removes its
                               worktree and a merged branch; --force also deletes
                               an unmerged branch after printing its head SHA
+  ork prune --older-than DURATION [--dry-run]
+                              remove old final runs' temporary files
   ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
                               [--allow PATTERN ...] [--restart-chain]
                               [--merge-main]
