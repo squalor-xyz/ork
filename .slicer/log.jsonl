@@ -17565,3 +17565,11 @@
 {"when": "2026-12-13T17:50:52Z", "item": "S1643", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-13T18:06:33Z", "item": "S1643", "action": "note", "from": "", "to": "", "note": "the out-of-scope warning resolves the project prefix of File", "by": "Jon Robbins"}
 {"when": "2026-12-13T18:06:33Z", "item": "S1643", "action": "status", "from": "started", "to": "done", "note": "the out-of-scope warning resolves the project prefix of Files and changelog paths, so listed files in a repository-subfolder project are no longer reported out of scope; full suite 6995 passed, 0 failed.", "by": "Jon Robbins"}
+{"when": "2026-12-13T17:58:48Z", "item": "S1915", "action": "add", "from": "", "to": "open", "note": "state in the brief when TestParity will skip for the implementer (Python source path is worktree-relative, unreachable from the sandbox) so the implementer does not spend a check on a skip"}
+{"when": "2026-12-13T17:58:48Z", "item": "S1915", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T17:59:58Z", "item": "S1916", "action": "add", "from": "", "to": "open", "note": "When a slice's Check names TestParity with \"Python present\", ork's round check should set an absolute SLICER_PY_SRC so the parity test runs instead of skipping"}
+{"when": "2026-12-13T17:59:59Z", "item": "S1916", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T18:01:45Z", "item": "S1917", "action": "add", "from": "", "to": "open", "note": "route tests cannot answer git calls that use the literal name git (projectPrefix); the test harness should note that new git reads must go through the Deps binary"}
+{"when": "2026-12-13T18:01:46Z", "item": "S1917", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T18:04:28Z", "item": "S1918", "action": "add", "from": "", "to": "open", "note": "let the implementer run TestParity/check with SLICER_PY_SRC set to an allowed read-only Python checkout, or state in the brief that the Python-present check runs only in ork's round check"}
+{"when": "2026-12-13T18:04:29Z", "item": "S1918", "action": "promote", "from": "", "to": "", "note": ""}
