@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1903,
+  "next_id": 1904,
   "preamble": "",
   "passes": [
     {
@@ -86229,6 +86229,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1903",
+      "title": "the Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base",
+      "short_title": "the Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1881",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-19244355",
         "pass": "v1.5",
         "group": "",
         "reason": "",

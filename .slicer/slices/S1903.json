@@ -1,0 +1,39 @@
+{
+  "id": "S1903",
+  "title": "the Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261213-060022-ac2270e2, project ork, item S1881:\n\nthe Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base\n\nEvidence: the states.go entry listed only Helper lines, yet TestChangeAnswerBeforeGateHoldsAutoLand fails with overlay-6 at approval_later_test.go:299"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
