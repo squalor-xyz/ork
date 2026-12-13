@@ -85845,6 +85845,12 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T06:16:56Z",
+        "note": "",
+        "digest": "sha256:5badf192521a9b63bd6fb242abda00a4ad3701131489afbb4618f280d1c0a4ae"
+      },
       "fields": {
         "size": "M",
         "flags": [],
@@ -85873,6 +85879,12 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T06:16:56Z",
+        "note": "",
+        "digest": "sha256:239e68629f44c7f10bafa3e46ebfa2a481c50e6ba55eddc2f872a3783080bb7c"
+      },
       "fields": {
         "size": "S",
         "flags": [],
@@ -85901,6 +85913,12 @@
       "depends_on": [],
       "note_records": [],
       "claim": null,
+      "readiness": {
+        "by": "Jon Robbins",
+        "at": "2026-12-13T06:16:56Z",
+        "note": "",
+        "digest": "sha256:62c5fac0b9985648d210ec88a8aa49c29cc7163d93d178b066e9019108a97aed"
+      },
       "fields": {
         "size": "S",
         "flags": [],
