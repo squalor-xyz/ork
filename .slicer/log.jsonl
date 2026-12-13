@@ -17306,3 +17306,11 @@
 {"when": "2026-12-13T05:10:48Z", "item": "S1876", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
 {"when": "2026-12-13T05:11:37Z", "item": "S1877", "action": "add", "from": "", "to": "open", "note": "substitute the main checkout path for the ROOT placeholder in slice Check commands before running them"}
 {"when": "2026-12-13T05:11:37Z", "item": "S1877", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:14:05Z", "item": "S1878", "action": "add", "from": "", "to": "open", "note": "have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture"}
+{"when": "2026-12-13T05:14:06Z", "item": "S1878", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:14:21Z", "item": "S1879", "action": "add", "from": "", "to": "open", "note": "Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing)"}
+{"when": "2026-12-13T05:14:22Z", "item": "S1880", "action": "add", "from": "", "to": "open", "note": "Deviations parser: also match a line starting 'N. Deviations' or '**Deviations', stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing)"}
+{"when": "2026-12-13T05:14:22Z", "item": "S1881", "action": "add", "from": "", "to": "open", "note": "Tool friction: answering an owner finding with a change option (S1824 '2 widen-now', S1831 '2 cap') let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing"}
+{"when": "2026-12-13T05:14:23Z", "item": "S1879", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-12 standing rule: routine owner calls take the r", "by": "Jon Robbins"}
+{"when": "2026-12-13T05:14:23Z", "item": "S1880", "action": "note", "from": "", "to": "", "note": "Option 2 widen-now taken on run ork-20261212-230201-6ab856f6", "by": "Jon Robbins"}
+{"when": "2026-12-13T05:14:24Z", "item": "S1881", "action": "note", "from": "", "to": "", "note": "Evidence: ork-20261213-045358-ce0256f8 landed about 3 min af", "by": "Jon Robbins"}
