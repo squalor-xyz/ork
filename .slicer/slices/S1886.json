@@ -1,0 +1,39 @@
+{
+  "id": "S1886",
+  "title": "Drop the hard-coded fixture-name lists in two brief tests",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 2 of ork run ork-20261213-051408-982e713b for S1857 (discovered from S1857):\n\nDrop the hard-coded fixture-name lists in two brief tests\ninternal/engine/brief_test.go:2363 and :2440 must change with every new fixture. They repeat the check that `TestUIPassBriefListsEveryRenderFixture` already makes (adj 1116).\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

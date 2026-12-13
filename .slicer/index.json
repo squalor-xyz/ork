@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1886,
+  "next_id": 1887,
   "preamble": "",
   "passes": [
     {
@@ -84846,7 +84846,7 @@
       "id": "S1862",
       "title": "add a CLI render fixture for the run.dismiss reply and the retry local-chain warning so the UI pass can see them",
       "short_title": "add a CLI render fixture for the run.dismiss reply and the retry local-chain warning so the UI pass can see them",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -84863,7 +84863,7 @@
         "key": "tool-feedback-ork-26e66a2e",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1857 (landed)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -85556,6 +85556,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1886",
+      "title": "Drop the hard-coded fixture-name lists in two brief tests",
+      "short_title": "Drop the hard-coded fixture-name lists in two brief tests",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1857",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261213-051408-982e713b-later-5",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

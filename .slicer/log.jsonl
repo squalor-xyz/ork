@@ -17325,3 +17325,7 @@
 {"when": "2026-12-13T05:36:51Z", "item": "S1884", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-13T05:37:52Z", "item": "S1885", "action": "add", "from": "", "to": "open", "note": "let a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends"}
 {"when": "2026-12-13T05:37:52Z", "item": "S1885", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:42:16Z", "item": "S1886", "action": "add", "from": "", "to": "open", "note": "Drop the hard-coded fixture-name lists in two brief tests"}
+{"when": "2026-12-13T05:42:17Z", "item": "S1886", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:42:17Z", "item": "S1886", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-13T05:42:18Z", "item": "S1862", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1857 (landed)"}
