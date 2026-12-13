@@ -4117,7 +4117,7 @@ func roleCost(role runrec.RoleRecord) (float64, bool) {
 // statsUsage folds the project's stored run records into usage totals (S386,
 // *proposed*). ork keeps only the latest finished runs, so the read covers the
 // runs still on disk. Tokens and cost are each round's own, not the vendor
-// session total. The reply carries no report or record text. It also counts
+// session total. The reply carries no report text. It also counts
 // sliver chains and reads the spec checks from slicer's ledger (S1587).
 func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, error) {
 	var since time.Time
@@ -4134,6 +4134,7 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 	}
 	rows := map[usageKey]*usageAcc{}
 	exits := map[exitKey]int{}
+	reasons := map[UsageExitReason]int{}
 	rounds := map[int]int{}
 	findings := map[string]*findingAcc{}
 	var runCount, empty int
@@ -4194,6 +4195,18 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 			}
 			if role.Exit != "" && role.Exit != string(engine.ExitOK) {
 				exits[exitKey{role.Role, role.Vendor, role.Exit}]++
+				if p.ExitReasons {
+					reason, _, _ := strings.Cut(role.Reason, "\n")
+					reason = strings.TrimSpace(reason)
+					runes := []rune(reason)
+					if len(runes) > 90 {
+						reason = string(runes[:90])
+					}
+					if reason == "" {
+						reason = "(none)"
+					}
+					reasons[UsageExitReason{Role: role.Role, Vendor: role.Vendor, Class: role.Exit, Reason: reason}]++
+				}
 			}
 			fix, owner, later := countUsageFindings(role.Role, findingReportText(dir, role))
 			if fix+owner+later == 0 {
@@ -4296,6 +4309,29 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 	})
 	for _, key := range exitKeys {
 		res.Exits = append(res.Exits, UsageExit{Role: key.role, Vendor: key.vendor, Class: key.class, Count: exits[key]})
+	}
+	if p.ExitReasons {
+		list := make([]UsageExitReason, 0, len(reasons))
+		for key, count := range reasons {
+			key.Count = count
+			list = append(list, key)
+		}
+		slices.SortFunc(list, func(a, b UsageExitReason) int {
+			if a.Count != b.Count {
+				return b.Count - a.Count
+			}
+			if c := strings.Compare(a.Reason, b.Reason); c != 0 {
+				return c
+			}
+			if c := strings.Compare(a.Role, b.Role); c != 0 {
+				return c
+			}
+			if c := strings.Compare(a.Vendor, b.Vendor); c != 0 {
+				return c
+			}
+			return strings.Compare(a.Class, b.Class)
+		})
+		res.ExitReasons = &list
 	}
 	roundKeys := make([]int, 0, len(rounds))
 	for n := range rounds {

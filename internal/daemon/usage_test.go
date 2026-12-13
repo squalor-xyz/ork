@@ -506,6 +506,61 @@ func TestStatsUsageCountsExits(t *testing.T) {
 	}
 }
 
+func TestStatsUsageExitReasons(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putUsageRun(t, store, runrec.Record{ID: "reasons", Project: p.Name, Roles: []runrec.RoleRecord{
+		{Role: "implementer", Vendor: "codex-local", Exit: "error", Reason: "  same  \nignored"},
+		{Role: "implementer", Vendor: "codex-local", Exit: "error", Reason: "same"},
+		{Role: "implementer", Vendor: "codex-local", Exit: "error", Reason: "other"},
+		{Role: "implementer", Vendor: "codex-local", Exit: "lost"},
+		{Role: "implementer", Vendor: "codex-local", Exit: "ok", Reason: "ignored"},
+	}}, "")
+	v, err := d.handle(context.Background(), "stats.usage", json.RawMessage(`{"project":"p","exit_reasons":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		ExitReasons []struct {
+			Role, Vendor, Class, Reason string
+			Count                       int
+		} `json:"exit_reasons"`
+	}
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	want := `[{"Role":"implementer","Vendor":"codex-local","Class":"error","Reason":"same","Count":2},{"Role":"implementer","Vendor":"codex-local","Class":"lost","Reason":"(none)","Count":1},{"Role":"implementer","Vendor":"codex-local","Class":"error","Reason":"other","Count":1}]`
+	actual, _ := json.Marshal(got.ExitReasons)
+	if string(actual) != want {
+		t.Fatalf("exit reasons %s, want %s", actual, want)
+	}
+}
+
+func TestStatsUsageExitReasonsTruncate(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putUsageRun(t, store, runrec.Record{ID: "long", Project: p.Name, Roles: []runrec.RoleRecord{{Role: "implementer", Vendor: "codex-local", Exit: "error", Reason: strings.Repeat("x", 91) + "\nignored"}}}, "")
+	v, err := d.handle(context.Background(), "stats.usage", json.RawMessage(`{"project":"p","exit_reasons":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		ExitReasons []struct{ Reason string } `json:"exit_reasons"`
+	}
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got.ExitReasons) != 1 || got.ExitReasons[0].Reason != strings.Repeat("x", 90) {
+		t.Fatalf("exit reasons: %+v", got.ExitReasons)
+	}
+}
+
 func TestStatsUsageCountsEmptyFixRounds(t *testing.T) {
 	d, store, p := runDaemon(t, nil)
 	nothing := usageReview("nothing", "nothing", "nothing", "nothing")

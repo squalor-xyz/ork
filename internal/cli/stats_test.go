@@ -788,6 +788,30 @@ func TestStatsUsageCountsExits(t *testing.T) {
 	assertUsageWidth(t, out)
 }
 
+func TestStatsUsageExitReasonsText(t *testing.T) {
+	var res daemon.UsageResult
+	if err := json.Unmarshal([]byte(`{"project":"p","runs":1,"exit_reasons":[{"role":"implementer","vendor":"codex-local","class":"error","count":2,"reason":"`+strings.Repeat("x", 90)+`"}]}`), &res); err != nil {
+		t.Fatal(err)
+	}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage", "--exit-reasons")
+	params, _ := json.Marshal(got)
+	want := usageAligned([][]string{{"role", "vendor", "class", "count", "reason"}, {"implementer", "codex-local", "error", "2", strings.Repeat("x", 90)}}, 3)
+	if code != 0 || stderr != "" || !strings.Contains(string(params), `"exit_reasons":true`) || !strings.Contains(out, "\nexit reasons\n"+want+"\nrounds per run\n") {
+		t.Fatalf("exit %d stderr %q params %s output %s", code, stderr, params, out)
+	}
+}
+
+func TestStatsUsageExitReasonsEmpty(t *testing.T) {
+	reasons := []daemon.UsageExitReason{}
+	res := daemon.UsageResult{Project: "p", Runs: 1, ExitReasons: &reasons}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage", "--exit-reasons")
+	if code != 0 || stderr != "" || !strings.Contains(out, "\nexits: none\n\nexit reasons: none\n\nrounds per run\n") {
+		t.Fatalf("exit %d stderr %q output %s", code, stderr, out)
+	}
+}
+
 func TestStatsUsageCountsEmptyFixRounds(t *testing.T) {
 	res := daemon.UsageResult{
 		Project: "p", Runs: 5, EmptyFixRounds: 1,

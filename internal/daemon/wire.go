@@ -119,22 +119,24 @@ type FrictionResult struct {
 // Project means every project's runs. Since is a YYYY-MM-DD date: runs created
 // before 00:00 UTC of it are left out.
 type UsageParams struct {
-	Project string `json:"project,omitempty"`
-	Since   string `json:"since,omitempty"`
+	Project     string `json:"project,omitempty"`
+	Since       string `json:"since,omitempty"`
+	ExitReasons bool   `json:"exit_reasons,omitempty"`
 }
 
 // UsageResult is what `ork stats --usage --json` prints (S386, *proposed*).
-// It holds totals only. A nil cost is a vendor that reported none. No report
-// or record text is included.
+// A nil cost is a vendor that reported none. Exit reasons are included only
+// when requested; report text is not included.
 type UsageResult struct {
-	Project        string         `json:"project"`
-	Since          string         `json:"since,omitempty"`
-	Runs           int            `json:"runs"`
-	Rows           []UsageRow     `json:"rows"`
-	Exits          []UsageExit    `json:"exits"`
-	Rounds         []UsageRounds  `json:"rounds"`
-	EmptyFixRounds int            `json:"empty_fix_rounds"`
-	Findings       []UsageFinding `json:"findings"`
+	Project        string             `json:"project"`
+	Since          string             `json:"since,omitempty"`
+	Runs           int                `json:"runs"`
+	Rows           []UsageRow         `json:"rows"`
+	Exits          []UsageExit        `json:"exits"`
+	ExitReasons    *[]UsageExitReason `json:"exit_reasons,omitempty"`
+	Rounds         []UsageRounds      `json:"rounds"`
+	EmptyFixRounds int                `json:"empty_fix_rounds"`
+	Findings       []UsageFinding     `json:"findings"`
 	// Chains counts the sliver chains among the counted runs (S1587).
 	Chains UsageChains `json:"chains"`
 	// Outside holds the model calls made outside a run, as slicer's ledger
@@ -184,6 +186,15 @@ type UsageExit struct {
 	Vendor string `json:"vendor"`
 	Class  string `json:"class"`
 	Count  int    `json:"count"`
+}
+
+// UsageExitReason counts non-ok exits with the same reason.
+type UsageExitReason struct {
+	Role   string `json:"role"`
+	Vendor string `json:"vendor"`
+	Class  string `json:"class"`
+	Count  int    `json:"count"`
+	Reason string `json:"reason"`
 }
 
 // UsageRounds is how many runs recorded this round count.

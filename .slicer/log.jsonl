@@ -17456,3 +17456,6 @@
 {"when": "2026-12-13T08:51:25Z", "item": "S1909", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-13T08:53:17Z", "item": "S1910", "action": "add", "from": "", "to": "open", "note": "when a diff changes a condition in a function, list the doc paragraphs that cite that function so the reviewer can check them for statements the change made untrue"}
 {"when": "2026-12-13T08:53:18Z", "item": "S1910", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T09:28:19Z", "item": "S1895", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T09:59:11Z", "item": "S1895", "action": "note", "from": "", "to": "", "note": "Empty requested exit-reason breakdowns now print `exit reaso", "by": "Jon Robbins"}
+{"when": "2026-12-13T09:59:11Z", "item": "S1895", "action": "status", "from": "started", "to": "done", "note": "Empty requested exit-reason breakdowns now print `exit reasons: none`, with a passing regression test.", "by": "Jon Robbins"}

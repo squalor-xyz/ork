@@ -1619,9 +1619,9 @@ role, vendor and exit class; how many runs had each round count; how many
 runs reached round 2 with no fix finding in a round-1 reviewer, architect, UI
 pass or gate report; and fix, owner and later findings per role. Tokens and
 cost are each step's own, not the vendor session total. `--since` takes a
-`YYYY-MM-DD` date and leaves runs created before that UTC day out. Each line
+`YYYY-MM-DD` date and leaves runs created before that UTC day out. Without exit reasons, each line
 fits 80 columns. `--json` carries every number the text shows and no report
-text. Plain `ork stats` does not change. `--usage` and `--friction` are
+text. With `--exit-reasons`, `--usage` also groups non-ok exits by their first-line reason, limited to 90 characters. Plain `ork stats` does not change. `--usage` and `--friction` are
 separate reads. *Proposed* (S1587): `--usage` also prints the sliver chains and the spec check's runs and time from slicer's ledger. A `~` before the mid-sliver cost means at least one of those steps has no recorded cost, so the sum is partial. When no mid-sliver step has a cost, the cost shows `-` with no `~`. With no run record in the window, it still prints the ledger rows or the read error after `no usage recorded`.
 
 Only text columns are shortened to fit; numeric counts stay intact. Shortened

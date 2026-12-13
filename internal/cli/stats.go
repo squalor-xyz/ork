@@ -22,6 +22,7 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	since := fs.String("since", "", "pass the date through to slicer")
 	friction := fs.Bool("friction", false, "show ork's relay friction instead of slicer's statistics")
 	usage := fs.Bool("usage", false, "show tokens, cost, exits and findings from run records")
+	exitReasons := fs.Bool("exit-reasons", false, "show exit reasons with --usage")
 	score := fs.Bool("score", false, "show the 0-100 implementer score per model and slice size")
 	// ork stats --report and --serve were removed (S1103, adj 927); ork
 	// dashboard --project NAME writes and serves the relay report page. For
@@ -55,6 +56,9 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	if reads > 1 {
 		return o.usage("stats: --friction, --usage and --score are separate reads")
 	}
+	if *exitReasons && !*usage {
+		return o.usage("stats: --exit-reasons requires --usage")
+	}
 	var root string
 	var project registry.Project
 	if len(pos) == 1 {
@@ -77,7 +81,7 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 		return a.statsFriction(ctx, o, project, root, *since)
 	}
 	if *usage {
-		return a.statsUsage(ctx, o, project, root, *since)
+		return a.statsUsage(ctx, o, project, root, *since, *exitReasons)
 	}
 	if *score {
 		return a.statsScore(ctx, o, project, root, *since)
@@ -132,7 +136,7 @@ func (a *App) statsFriction(ctx context.Context, o *output, project registry.Pro
 // project's run records. This prints that fold and, of slicer's statistics,
 // only the spec check's runs and time (S1587). The project is the named one,
 // else the registered project at the current directory.
-func (a *App) statsUsage(ctx context.Context, o *output, project registry.Project, root, since string) int {
+func (a *App) statsUsage(ctx context.Context, o *output, project registry.Project, root, since string, exitReasons bool) int {
 	if project.Name == "" {
 		path, err := registry.DefaultPath()
 		if err != nil {
@@ -153,7 +157,7 @@ func (a *App) statsUsage(ctx context.Context, o *output, project registry.Projec
 		}
 	}
 	var res daemon.UsageResult
-	if code := a.call(ctx, o, daemon.MethodStatsUsage, daemon.UsageParams{Project: project.Name, Since: since}, &res); code != ExitOK {
+	if code := a.call(ctx, o, daemon.MethodStatsUsage, daemon.UsageParams{Project: project.Name, Since: since, ExitReasons: exitReasons}, &res); code != ExitOK {
 		return code
 	}
 	if o.json {
@@ -283,6 +287,19 @@ func printUsage(o *output, res daemon.UsageResult) {
 			rows = append(rows, []string{e.Role, e.Vendor, e.Class, fmt.Sprint(e.Count)})
 		}
 		frictionTable(o, fitUsage(rows, 2, 1, 0), 3)
+	}
+	if res.ExitReasons != nil {
+		fmt.Fprintln(o.stdout)
+		if len(*res.ExitReasons) == 0 {
+			fmt.Fprintln(o.stdout, "exit reasons: none")
+		} else {
+			fmt.Fprintln(o.stdout, "exit reasons")
+			rows := [][]string{{"role", "vendor", "class", "count", "reason"}}
+			for _, e := range *res.ExitReasons {
+				rows = append(rows, []string{e.Role, e.Vendor, e.Class, fmt.Sprint(e.Count), e.Reason})
+			}
+			frictionTable(o, rows, 3)
+		}
 	}
 	fmt.Fprintln(o.stdout)
 	fmt.Fprintln(o.stdout, "rounds per run")
