@@ -85617,7 +85617,7 @@
       "id": "S1879",
       "title": "Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing)",
       "short_title": "Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -85627,6 +85627,34 @@
           "text": "**2026-12-13** — Jon 2026-12-12 standing rule: routine owner calls take the recommendation; option 2 cap was taken on run ork-20261213-045358-ce0256f8 finding 1.",
           "created_at": "2026-12-13T05:14:23Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "631daf86-bcc9-4860-a195-957ad7a3708a",
+          "kind": "",
+          "text": "**2026-12-13** — Human checks at approval (S1879):\n- later: the UI pass's approval-card-unrendered-80x24.txt shows two warning lines then +N more; see the gate brief.",
+          "created_at": "2026-12-13T20:51:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1620a59c-129a-405a-a8be-32b072e8e06c",
+          "kind": "",
+          "text": "**2026-12-13** — The approval card's unrendered-output warning takes at most two wrapped lines, then `+N more; see the gate brief`, in the Warn style; the full suite, go vet and gofmt pass.",
+          "created_at": "2026-12-13T20:51:43Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -85655,7 +85683,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

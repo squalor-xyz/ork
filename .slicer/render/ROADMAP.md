@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1924 items · — 429 · done 1039 · retired 456
+1924 items · — 427 · done 1041 · retired 456
 
 ## v1.5
 
@@ -580,7 +580,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 526 | [S1876](slices/S1876.md) | Mark the run's step lines when the card leaves them no room |  | 1 |  | discovered from S1831 | — |
 | 527 | [S1877](slices/S1877.md) | substitute the main checkout path for the ROOT placeholder in slice Check commands before running them |  | - |  | discovered from S1831 | — |
 | 528 | [S1878](slices/S1878.md) | have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture |  | - |  | discovered from S1857 | — |
-| 529 | [S1879](slices/S1879.md) | Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing) | S | - | internal/tui | discovered from S1831 | — |
+| 529 | [S1879](slices/S1879.md) | Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing) | S | - | internal/tui | discovered from S1831 | done |
 | 530 | [S1880](slices/S1880.md) | Deviations parser: also match a line starting 'N. Deviations' or '**Deviations', stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing) | S | - | internal/engine | discovered from S1824 | — |
 | 531 | [S1881](slices/S1881.md) | Tool friction: answering an owner finding with a change option (S1824 '2 widen-now', S1831 '2 cap') let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing | M | - | internal/engine | discovered from S1831 | done |
 | 532 | [S1882](slices/S1882.md) | run the parity tests with SLICER_PY_SRC set as one of the gate checks |  | - |  |  | — |
@@ -2018,13 +2018,13 @@ v1.2
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 1919 | [S1631](slices/S1631.md) | Owner session pane | L `[needs-owner]` | 3 |  |  | — |
-| 1920 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | — |
-| 1921 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay | S | 1 |  |  | — |
-| 1922 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit | S | 1 |  |  | — |
+| 1920 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay | S | 1 |  |  | — |
+| 1921 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit | S | 1 |  |  | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 1923 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 1922 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 1923 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | done |
 | 1924 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix | S | 1 |  |  | done |
