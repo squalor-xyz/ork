@@ -163,6 +163,8 @@ func renderViews() []renderView {
 		{name: "daemon-status", text: renderDaemonStatus},
 		{name: "api-pyinspect", text: renderAPIPyInspect},
 		{name: "api-spec-no-decision-log", text: renderAPISpecNoDecisionLog},
+		{name: "dismiss", text: renderDismiss},
+		{name: "retry-local-chain", text: renderRetryLocalChain},
 	}
 }
 
@@ -610,6 +612,30 @@ func renderFeedback(t *testing.T) string {
 		steps = append(steps, renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackFile: reply}, nil), args})
 	}
 	return renderSteps(t, steps...)
+}
+
+// renderDismiss shows ork dismiss on a stopped run whose branch has unmerged
+// commits, which the daemon keeps, and with --force, which deletes it (S1857).
+// The daemon replies are canned, so no render depends on git or the clock.
+func renderDismiss(t *testing.T) string {
+	const run = `{"id":"r1","project":"demo","item":"S1","state":"stopped","branch":"ork-r1"`
+	kept := run + `,"message":"branch ork-r1 has unmerged commits; ork dismiss r1 --force deletes it"}`
+	deleted := run + `,"message":"deleted branch ork-r1 at 3f2a9c81d0b4e7a65c1f0d2b8e9a7c6d5f4e3b21"}`
+	return renderSteps(t,
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodRunDismiss: kept}, nil), []string{"dismiss", "r1"}},
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodRunDismiss: deleted}, nil), []string{"dismiss", "r1", "--force"}},
+	)
+}
+
+// renderRetryLocalChain shows ork retry --implementer with a chain of only local
+// rows, which warns that a local failure has no cloud row to fall back to, and
+// with a cloud row, which does not warn (S1857).
+func renderRetryLocalChain(t *testing.T) string {
+	const queued = `{"id":"r1","project":"demo","item":"S1","state":"queued","branch":"S1"}`
+	return renderSteps(t,
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodRunRetry: queued}, nil), []string{"retry", "r1", "--implementer", "claude-local:sonnet:high"}},
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodRunRetry: queued}, nil), []string{"retry", "r1", "--implementer", "claude:sonnet:high"}},
+	)
 }
 
 // renderStatsFriction is ork stats --friction (S768, adj 781): the report of the
@@ -1751,7 +1777,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

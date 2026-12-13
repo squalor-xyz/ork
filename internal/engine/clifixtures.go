@@ -93,6 +93,8 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"daemon-status", []string{"internal/cli/daemonstatus.go"}},
 	{"api-pyinspect", []string{"internal/cli/api.go", "internal/cli/apipy.go"}},
 	{"api-spec-no-decision-log", []string{"internal/cli/api.go"}},
+	{"dismiss", []string{"internal/cli/run.go"}},
+	{"retry-local-chain", []string{"internal/cli/run.go"}},
 }
 
 // CLIRenderFixtureFiles returns a copy of the table, so a caller cannot change
@@ -110,7 +112,7 @@ const cliRenderTestPath = "internal/cli/render_test.go"
 
 // defaultRenderFixtureNames is the UI brief's list of -render-fixture names
 // when the worktree's renderFixtureNames cannot be read (S936, *proposed*).
-var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log"}
+var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain"}
 
 // renderFixtureNamesLine starts the line in cliRenderTestPath that lists the
 // fixtures -render-fixture accepts beside the five default files.
