@@ -1,0 +1,43 @@
+{
+  "id": "S1926",
+  "title": "Vendor-out default 120 minutes for every vendor, not codex 120 and others 60 (adj 1173)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "adj 1173 (launch.vendor-out-minutes = all-120; Jon, session 2026-12-13: \"all 120min\"). S1533 landed ork settings set --vendor-out-minutes VENDOR=N with codex 120 and others 60 (internal/engine/vendors.go). Make 120 minutes the default for every vendor and update help, docs/design.md, docs/state.md and docs/guide.md. Unspecced."
+    }
+  ],
+  "notes": []
+}

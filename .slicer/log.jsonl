@@ -17598,3 +17598,11 @@
 {"when": "2026-12-13T19:59:58Z", "item": "S1924", "action": "add", "from": "", "to": "open", "note": "the report-shape refusal text says no Tests line and no Owner needed section, which conflicts with the prompt's required shape; the refusal should name the real problem"}
 {"when": "2026-12-13T19:59:59Z", "item": "S1924", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-13T20:42:55Z", "item": "S1879", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T20:47:55Z", "item": "S862", "action": "status", "from": "retired", "to": "done", "note": "Session 2026-12-13, Jon chose: close S862, no code needed (grok-local and codex-local rows exist; ork already launches both).", "by": "Jon Robbins"}
+{"when": "2026-12-13T20:47:56Z", "item": "S1925", "action": "add", "from": "", "to": "open", "note": "Local carve for size S slices too: carve every eligible slice for a local run, not only above size S (adj 1172)"}
+{"when": "2026-12-13T20:47:56Z", "item": "S1925", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T20:47:56Z", "item": "S1925", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-13T20:47:57Z", "item": "S1926", "action": "add", "from": "", "to": "open", "note": "Vendor-out default 120 minutes for every vendor, not codex 120 and others 60 (adj 1173)"}
+{"when": "2026-12-13T20:47:57Z", "item": "S1926", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T20:47:57Z", "item": "S1926", "action": "edit", "from": "", "to": "", "note": "Goal"}
+{"when": "2026-12-13T20:47:57Z", "item": "S1532", "action": "note", "from": "", "to": "", "note": "Session 2026-12-13, Jon chose: carve local runs for every el", "by": "Jon Robbins"}

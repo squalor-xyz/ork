@@ -1,0 +1,43 @@
+{
+  "id": "S1925",
+  "title": "Local carve for size S slices too: carve every eligible slice for a local run, not only above size S (adj 1172)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    },
+    {
+      "heading": "Goal",
+      "body": "adj 1172 (launch.local-carve-scope-v2 = every; Jon, session 2026-12-13) supersedes adj 1084 (above-s). S1544 landed with the above-S scope: localSliverGate (internal/daemon/runs.go) marks only size M or L slices with no slivers for the carve. Extend it to size S; effort 3 still refused, local implementers only (adj 1087). Unspecced."
+    }
+  ],
+  "notes": []
+}
