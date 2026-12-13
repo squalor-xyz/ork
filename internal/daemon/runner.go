@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -558,13 +559,69 @@ const localAPITimeout = "1800000"
 // maximum in its "No data arrived" error.
 const localStreamIdleTimeout = "1800000"
 
+// lastEnvValue returns the value of the last entry named name in env, which is
+// the one os/exec keeps when a name repeats, or "" when there is none.
+func lastEnvValue(env []string, name string) string {
+	value := ""
+	for _, entry := range env {
+		if k, v, ok := strings.Cut(entry, "="); ok && k == name {
+			value = v
+		}
+	}
+	return value
+}
+
+// goCacheEnv returns the Go module and build cache paths for a Claude role
+// (S1635), read from base (the process environment when nil). The allowed
+// `HOME=T ... go -C W run` form moves HOME, and Go derives its default
+// GOMODCACHE and GOCACHE from HOME, so the run would download modules and
+// rebuild again. A value already set in base is kept. The defaults are Go's:
+// GOMODCACHE is the first GOPATH entry plus pkg/mod, else HOME/go/pkg/mod;
+// GOCACHE is HOME/Library/Caches/go-build on darwin, else XDG_CACHE_HOME or
+// HOME/.cache, plus go-build. A `go env -w` file is not read (residual risk).
+// With no HOME it returns nothing.
+func goCacheEnv(base []string) map[string]string {
+	if base == nil {
+		base = os.Environ()
+	}
+	home := lastEnvValue(base, "HOME")
+	if home == "" {
+		return nil
+	}
+	set := map[string]string{}
+	if mod := lastEnvValue(base, "GOMODCACHE"); mod != "" {
+		set["GOMODCACHE"] = mod
+	} else {
+		root := filepath.Join(home, "go")
+		for _, dir := range filepath.SplitList(lastEnvValue(base, "GOPATH")) {
+			if dir != "" {
+				root = dir
+				break
+			}
+		}
+		set["GOMODCACHE"] = filepath.Join(root, "pkg", "mod")
+	}
+	if cache := lastEnvValue(base, "GOCACHE"); cache != "" {
+		set["GOCACHE"] = cache
+	} else if runtime.GOOS == "darwin" {
+		set["GOCACHE"] = filepath.Join(home, "Library", "Caches", "go-build")
+	} else if xdg := lastEnvValue(base, "XDG_CACHE_HOME"); xdg != "" {
+		set["GOCACHE"] = filepath.Join(xdg, "go-build")
+	} else {
+		set["GOCACHE"] = filepath.Join(home, ".cache", "go-build")
+	}
+	return set
+}
+
 // claudeEnv points the role's TMPDIR at its own temp directory (S271,
 // *proposed*), so it needs no "env TMPDIR=DIR" prefix or mkdir. The role's
 // directory wins over a vendor_env TMPDIR. A claude-local role also gets the
 // Bash output cap (S360), the API timeout (S1405) and the stream idle timeout
-// (S1463).
+// (S1463). A Claude role also gets the Go cache paths (S1635), so a HOME prefix
+// does not move them.
 func claudeEnv(base []string, tempDir, vendor string) []string {
 	set := map[string]string{}
+	maps.Copy(set, goCacheEnv(base))
 	if tempDir != "" {
 		set["TMPDIR"] = tempDir
 	}

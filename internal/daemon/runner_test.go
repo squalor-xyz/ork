@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -2198,6 +2199,37 @@ func TestClaudeCloudEnvHasNoBashCap(t *testing.T) {
 	}
 }
 
+// S1635: a Claude role's environment names GOMODCACHE and GOCACHE, so the
+// allowed `HOME=T ... go -C W run` form, which moves HOME, still reuses the
+// real module and build caches. A value already in the base is kept, and a
+// base without HOME gets neither entry. The cache directory follows Go's
+// defaults: HOME/Library/Caches/go-build on darwin, otherwise XDG_CACHE_HOME
+// (when set) or HOME/.cache, plus go-build.
+func TestClaudeEnvPinsGoCaches(t *testing.T) {
+	linuxCache, xdgCache := "/h/.cache/go-build", "/x/go-build"
+	if runtime.GOOS == "darwin" {
+		linuxCache, xdgCache = "/h/Library/Caches/go-build", "/h/Library/Caches/go-build"
+	}
+	for _, tc := range []struct {
+		name string
+		base []string
+		want []string
+	}{
+		{"home", []string{"HOME=/h"}, []string{"HOME=/h", "GOCACHE=" + linuxCache, "GOMODCACHE=/h/go/pkg/mod"}},
+		{"xdg cache", []string{"HOME=/h", "XDG_CACHE_HOME=/x"}, []string{"HOME=/h", "XDG_CACHE_HOME=/x", "GOCACHE=" + xdgCache, "GOMODCACHE=/h/go/pkg/mod"}},
+		{"gopath", []string{"HOME=/h", "GOPATH=/g:/g2"}, []string{"HOME=/h", "GOPATH=/g:/g2", "GOCACHE=" + linuxCache, "GOMODCACHE=/g/pkg/mod"}},
+		{"kept", []string{"HOME=/h", "GOMODCACHE=/m", "GOCACHE=/c"}, []string{"HOME=/h", "GOCACHE=/c", "GOMODCACHE=/m"}},
+		{"no home", []string{"GOPATH=/g", "KEY=value"}, []string{"GOPATH=/g", "KEY=value"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := claudeEnv(tc.base, "", "claude")
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("environment %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 // The round's cited paths reach the claude Spec and the approval policy (adj
 // 1029), on claude-local and on a cloud write role's path hook; a request
 // without them passes none.
@@ -2274,8 +2306,11 @@ func TestClaudeRoundEnvNamesRefsDir(t *testing.T) {
 // S271: a Claude role's process sees TMPDIR as its own temp directory, so it
 // needs no "env TMPDIR=DIR" prefix (which no allowlist pattern matches) and no
 // mkdir. The owner's vendor_env TMPDIR does not win over the role's directory.
+// HOME is empty here, so the S1635 Go cache paths add nothing and the exact
+// environments compared below differ only in TMPDIR.
 func TestClaudeRoundEnvSetsTMPDIR(t *testing.T) {
 	t.Setenv("ORK_S271_ENV", "inherited")
+	t.Setenv("HOME", "")
 	for _, tc := range []struct {
 		name string
 		env  []string

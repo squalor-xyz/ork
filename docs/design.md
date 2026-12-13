@@ -4834,7 +4834,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/*)`, with W
   the worktree and T the role's process TMPDIR, so it can run the project CLI
   with its state in the temp dir; no go build form is allowed, because each
-  writes a file.
+  writes a file. A Claude role's environment pins GOMODCACHE and GOCACHE
+  to the real caches (S1635), so the HOME prefix does not move them.
   Stored lists are not rewritten when presets change. Run
   `ork projects set NAME --preset go|python` again to replace a stored list,
   or add individual entries with `--allow implementer=PATTERN` (adj 190).
