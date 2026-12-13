@@ -17562,3 +17562,6 @@
 {"when": "2026-12-13T17:12:13Z", "item": "S1805", "action": "note", "from": "", "to": "", "note": "Jon, 2026-12-13 wave session: preflight before each round th", "by": "Jon Robbins"}
 {"when": "2026-12-13T17:12:23Z", "item": "S1914", "action": "add", "from": "", "to": "open", "note": "Hook: when it denies a HOME override for go run, say which HOME and Go caches to use"}
 {"when": "2026-12-13T17:12:27Z", "item": "S1914", "action": "note", "from": "", "to": "", "note": "From slicer-go S115 (retired by Jon, 2026-12-13 wave session", "by": "Jon Robbins"}
+{"when": "2026-12-13T17:50:52Z", "item": "S1643", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T18:06:33Z", "item": "S1643", "action": "note", "from": "", "to": "", "note": "the out-of-scope warning resolves the project prefix of File", "by": "Jon Robbins"}
+{"when": "2026-12-13T18:06:33Z", "item": "S1643", "action": "status", "from": "started", "to": "done", "note": "the out-of-scope warning resolves the project prefix of Files and changelog paths, so listed files in a repository-subfolder project are no longer reported out of scope; full suite 6995 passed, 0 failed.", "by": "Jon Robbins"}

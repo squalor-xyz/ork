@@ -4,6 +4,7 @@ package engine
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -311,5 +312,65 @@ func TestGateBriefDoesNotMarkADeletedFileIdentical(t *testing.T) {
 	}
 	if strings.Contains(body, "identical") {
 		t.Errorf("deleted file marked identical: %s", body)
+	}
+}
+
+// S1643: git status paths are relative to the repository root, and the Files list is
+// relative to the project, which is the libraries/p folder of the repository here.
+func TestGateBriefScopeResolvesProjectPrefix(t *testing.T) {
+	h := filesScopeHarnessWith(t, []string{"src/a.cs"}, " M libraries/p/src/a.cs\x00 M libraries/p/src/b.cs\x00", "", func(P, W string) []clitest.Route {
+		return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Stdout: "libraries/p/\n"}}
+	})
+	// The check directory is the project folder in the worktree, which a real checkout has.
+	h.runner.script = func(req Request, n int) (Result, error) {
+		return Result{}, os.MkdirAll(filepath.Join(h.W, "libraries", "p"), 0o755)
+	}
+	brief, _ := scopeGateBrief(t, h)
+	body := scopeBody(t, brief)
+	if strings.Contains(body, "libraries/p/src/a.cs") {
+		t.Errorf("scope section names a listed file: %s", body)
+	}
+	if !strings.Contains(body, "- libraries/p/src/b.cs") {
+		t.Errorf("scope section lacks the unlisted file: %s", body)
+	}
+}
+
+// S1643: a failed prefix read leaves the Files list as it is, so the file is still reported.
+// ork:passes-on-base
+func TestGateBriefScopeKeepsTheListWhenPrefixReadFails(t *testing.T) {
+	h := filesScopeHarnessWith(t, []string{"src/a.cs"}, " M libraries/p/src/a.cs\x00", "", func(P, W string) []clitest.Route {
+		// The fifth prefix read is the scope read. The four reads before it belong to the
+		// checks that run before the gate and must succeed; the reads after it succeed too.
+		ok := clitest.Reply{Stdout: "libraries/p/\n"}
+		bad := clitest.Reply{Exit: 128, Stderr: "fatal: not a git repository\n"}
+		return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Seq: []clitest.Reply{ok, ok, ok, ok, bad, ok, ok}}}
+	})
+	h.runner.script = func(req Request, n int) (Result, error) {
+		return Result{}, os.MkdirAll(filepath.Join(h.W, "libraries", "p"), 0o755)
+	}
+	brief, _ := scopeGateBrief(t, h)
+	body := scopeBody(t, brief)
+	if !strings.Contains(body, "- libraries/p/src/a.cs") {
+		t.Errorf("scope section lacks the file after a failed prefix read: %s", body)
+	}
+}
+
+// S1643: the item's changelog entry is project-relative, so the prefix applies to it too.
+func TestGateBriefScopeResolvesProjectPrefixForTheChangelogEntry(t *testing.T) {
+	h := filesScopeHarnessWith(t, []string{"src/a.cs"}, " M libraries/p/src/a.cs\x00?? libraries/p/landed-changed/S04.md\x00?? libraries/p/landed-changed/S05.md\x00", "", func(P, W string) []clitest.Route {
+		return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Stdout: "libraries/p/\n"}}
+	}, entryFolderOn)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		return Result{}, os.MkdirAll(filepath.Join(h.W, "libraries", "p"), 0o755)
+	}
+	// The gate's existence check reads the entry from the worktree root (states.go), so the file goes there.
+	writeFile(t, filepath.Join(h.W, "landed-changed", "S04.md"), "entry text\n")
+	brief, _ := scopeGateBrief(t, h)
+	body := scopeBody(t, brief)
+	if strings.Contains(body, "libraries/p/landed-changed/S04.md") {
+		t.Errorf("scope section flags the item's own entry: %s", body)
+	}
+	if !strings.Contains(body, "- libraries/p/landed-changed/S05.md") {
+		t.Errorf("scope section lacks the other item's entry: %s", body)
 	}
 }

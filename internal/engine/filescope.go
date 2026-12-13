@@ -61,6 +61,16 @@ func (e *Engine) scopeSection(ctx context.Context, rec runrec.Record) *BriefSect
 	if entry, on, err := e.changelogEntry(ctx, rec); err == nil && on {
 		allowed = append(append([]string(nil), allowed...), entry)
 	}
+	// S1643: git status paths are relative to the repository root, while the Files
+	// list and the changelog entry are relative to the project. A prefix read error
+	// leaves the list as it is.
+	if prefix, err := projectPrefixWith(ctx, e.d.gitBin(), e.proj.Path); err == nil && prefix != "" {
+		joined := make([]string, len(allowed))
+		for i, entry := range allowed {
+			joined[i] = prefix + entry
+		}
+		allowed = joined
+	}
 	warnings := ScopeWarnings(changed, allowed)
 	if len(warnings) == 0 {
 		return nil
