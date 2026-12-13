@@ -1,0 +1,39 @@
+{
+  "id": "S1890",
+  "title": "run a slice's Check command that reads a granted read-only reference path as an ork row, so neither role has to try it and be denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261213-054418-fbdcf10d, project slicer-go, item S116:\n\nrun a slice's Check command that reads a granted read-only reference path as an ork row, so neither role has to try it and be denied\n\nEvidence: no role could run `go run ./parity/drift --py-src` against the granted slicer src path, so the slice's main Check line is still for the orchestrator to run"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

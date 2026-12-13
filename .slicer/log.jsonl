@@ -17329,3 +17329,34 @@
 {"when": "2026-12-13T05:42:17Z", "item": "S1886", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-13T05:42:17Z", "item": "S1886", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-13T05:42:18Z", "item": "S1862", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1857 (landed)"}
+{"when": "2026-12-13T05:44:16Z", "item": "S1887", "action": "add", "from": "", "to": "open", "note": "classify the backticked commands listed under \"Run:\" in a slice's Check, or say in the brief why none were classified"}
+{"when": "2026-12-13T05:44:17Z", "item": "S1887", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:45:58Z", "item": "S1888", "action": "add", "from": "", "to": "open", "note": "let the implementer run a slice Check command against a read-only reference path the brief grants, or drop it from Done when"}
+{"when": "2026-12-13T05:45:58Z", "item": "S1888", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:46:46Z", "item": "S1889", "action": "add", "from": "", "to": "open", "note": "allow reviewers to run the slice's own Check command go run ./parity/drift --py-src against the brief's read-only reference path"}
+{"when": "2026-12-13T05:46:46Z", "item": "S1889", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:47:03Z", "item": "S1890", "action": "add", "from": "", "to": "open", "note": "run a slice's Check command that reads a granted read-only reference path as an ork row, so neither role has to try it and be denied"}
+{"when": "2026-12-13T05:47:04Z", "item": "S1890", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:52:05Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-13T05:52:05Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T05:52:06Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T05:52:06Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T05:52:06Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T05:52:06Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T05:52:07Z", "item": "S1886", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-13T05:52:07Z", "item": "S1886", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T05:52:07Z", "item": "S1886", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T05:52:07Z", "item": "S1886", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T05:52:08Z", "item": "S1886", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T05:52:15Z", "item": "S1879", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:52:16Z", "item": "S1880", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T05:52:16Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-13T05:52:17Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-13T05:52:17Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-13T05:52:17Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-13T05:52:17Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T05:52:18Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-13T05:52:18Z", "item": "S1879", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/tui"}
+{"when": "2026-12-13T05:52:18Z", "item": "S1880", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine"}
+{"when": "2026-12-13T05:52:27Z", "item": "S1881", "action": "note", "from": "", "to": "", "note": "Spec-ahead 2026-12-13: open owner call before speccing: how ", "by": "Jon Robbins"}
+{"when": "2026-12-13T05:52:27Z", "item": "S1881", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}

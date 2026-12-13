@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1887,
+  "next_id": 1891,
   "preamble": "",
   "passes": [
     {
@@ -85323,7 +85323,7 @@
       "title": "Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing)",
       "short_title": "Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -85343,9 +85343,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/tui"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1831",
@@ -85366,7 +85368,7 @@
       "title": "Deviations parser: also match a line starting 'N. Deviations' or '**Deviations', stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing)",
       "short_title": "Deviations parser: also match a line starting 'N. Deviations' or '**Deviations', stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -85386,9 +85388,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S1824",
@@ -85425,12 +85429,28 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "f0a8827f-4a0f-4698-a38e-655a70660960",
+          "kind": "",
+          "text": "**2026-12-13** — Spec-ahead 2026-12-13: open owner call before speccing: how ork tells an answer asks for a change. Code: AnswerFinding (internal/engine/later.go) only records the answer; autoLandReady (approval.go) only waits for answers; Fix (approval.go) is the existing owner fix round. Options: (1) every owner-finding answer given before landing starts a fix round with the answer as the note, unless it picks an option the role marked no-change; (2) roles mark each option change or keep in the owner-question format and only change options start a fix round; (3) answers never auto-start a round, but auto-land and approve refuse while an answered finding has no later fix round, until ork fix or an explicit keep. Recommend 2.",
+          "created_at": "2026-12-13T05:52:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -85584,6 +85604,118 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1887",
+      "title": "classify the backticked commands listed under \"Run:\" in a slice's Check, or say in the brief why none were classified",
+      "short_title": "classify the backticked commands listed under \"Run:\" in a slice's Check, or say in the brief why none were classified",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-62ce8747",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1888",
+      "title": "let the implementer run a slice Check command against a read-only reference path the brief grants, or drop it from Done when",
+      "short_title": "let the implementer run a slice Check command against a read-only reference path the brief grants, or drop it from Done when",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-85f30468",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1889",
+      "title": "allow reviewers to run the slice's own Check command go run ./parity/drift --py-src against the brief's read-only reference path",
+      "short_title": "allow reviewers to run the slice's own Check command go run ./parity/drift --py-src against the brief's read-only reference path",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0c0cf561",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1890",
+      "title": "run a slice's Check command that reads a granted read-only reference path as an ork row, so neither role has to try it and be denied",
+      "short_title": "run a slice's Check command that reads a granted read-only reference path as an ork row, so neither role has to try it and be denied",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ca64303e",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

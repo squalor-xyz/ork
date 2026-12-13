@@ -1,0 +1,39 @@
+{
+  "id": "S1887",
+  "title": "classify the backticked commands listed under \"Run:\" in a slice's Check, or say in the brief why none were classified",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S116, project slicer-go, item S116:\n\nclassify the backticked commands listed under \"Run:\" in a slice's Check, or say in the brief why none were classified\n\nEvidence: S116's Check lists three commands (`go test ./parity/drift/`, the drift run, and the vet, gofmt and test chain), but the brief shows \"none\" under all three classifications"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1888",
+  "title": "let the implementer run a slice Check command against a read-only reference path the brief grants, or drop it from Done when",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-054418-fbdcf10d, project slicer-go, item S116:\n\nlet the implementer run a slice Check command against a read-only reference path the brief grants, or drop it from Done when\n\nEvidence: the brief grants read access to the slicer src directory, but the worktree hook denied go run ./parity/drift --py-src on that path"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
