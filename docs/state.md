@@ -1015,7 +1015,10 @@ the renders directory, or a render file it lists, exists and could not be read
 `replaced while being read`), like `checks_error` for the checks. A missing
 directory is no error: the card then has `ui_round` and no `renders`.
 The record version stays 1; an older ork refuses a `run.json` with
-`renders_error` because `Store.Open` uses strict keys.
+`renders_error` because `Store.Open` uses strict keys. `unrendered` (omitted
+when empty; *proposed*, S1831) lists the output strings the diff adds to
+`internal/cli` source that no UI-pass render shows; it is advisory. An older
+ork refuses a `run.json` with it because `Store.Open` uses strict keys.
 `fixes` (omitted when empty; *proposed*, S118) keeps each note the owner sent
 to a fix round from the card: the `round` that acts on it, the `note` and the
 time. The note is also the file `owner-fix-N.md` in the run directory, which is

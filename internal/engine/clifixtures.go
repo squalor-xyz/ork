@@ -7,6 +7,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"maps"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -319,6 +320,25 @@ func allLinesAdded(text string) string {
 	return strings.Join(lines, "\n")
 }
 
+// unrenderedFragments returns each fragment of added that no render text holds,
+// by path in sorted order and then in fragment order, each once (S1831,
+// *proposed*). With no render text it returns nil: there is nothing to search.
+func unrenderedFragments(added map[string][]string, renders []string) []string {
+	if len(renders) == 0 {
+		return nil
+	}
+	var out []string
+	for _, path := range slices.Sorted(maps.Keys(added)) {
+		for _, f := range added[path] {
+			shown := slices.ContainsFunc(renders, func(text string) bool { return strings.Contains(text, f) })
+			if !shown && !slices.Contains(out, f) {
+				out = append(out, f)
+			}
+		}
+	}
+	return out
+}
+
 // cliChangeFor reads what the slice's diff adds to the changed CLI source paths
 // and to render_test.go (S737, *proposed*). A diff that cannot be read gives the
 // zero cliChange, and no pause: the section is then built as it was before S737.
@@ -414,6 +434,18 @@ func cliFixturesSection(paths []string, change cliChange, table []CLIFixtureSour
 		b.WriteString("none. No fixture prints this file's output, so the pass names the changed output lines that no render shows in its report, and writes no render for them.")
 	}
 	return BriefSection{Title: uiCLIFixturesTitle, Body: b.String()}
+}
+
+// unrenderedSection is the gate brief's warning that names the output strings
+// no UI-pass render shows (S1831, *proposed*). It changes no gate criterion.
+func unrenderedSection(missing []string) BriefSection {
+	var b strings.Builder
+	b.WriteString("The diff adds these output strings to `internal/cli` source, and no render of the UI pass shows them:\n")
+	for _, f := range missing {
+		b.WriteString("\n- " + strconv.Quote(f))
+	}
+	b.WriteString("\n\nCheck them through the tests, and name any that is not verified in your report. This warning is advisory: the gate's criteria do not change.")
+	return BriefSection{Title: "CLI output no render shows", Body: b.String()}
 }
 
 // tableListsAll reports whether every name is a fixture of table.

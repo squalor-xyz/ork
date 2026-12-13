@@ -416,6 +416,10 @@ type ApprovalCard struct {
 	Renders        []Render `json:"renders,omitempty"`
 	RendersDropped int      `json:"renders_dropped,omitempty"`
 	RendersError   string   `json:"renders_error,omitempty"`
+
+	// Unrendered lists the output strings the diff adds to internal/cli source
+	// that no UI-pass render shows (S1831, *proposed*). It is advisory.
+	Unrendered []string `json:"unrendered,omitempty"`
 }
 
 // Render is one view the UI pass wrote as a text file, for example

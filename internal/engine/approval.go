@@ -178,6 +178,7 @@ func (e *Engine) buildCard(ctx context.Context, rec runrec.Record, rep *Report) 
 		}
 	}
 	card.UIRound, card.Renders, card.RendersDropped, card.RendersError = e.uiRenders(rec)
+	card.Unrendered = e.unrenderedFor(ctx, rec)
 	marks := map[string]string{}
 	if rec.Card != nil {
 		for _, c := range rec.Card.HumanChecks {
@@ -480,6 +481,36 @@ func (e *Engine) uiRenders(rec runrec.Record) (round int, renders []runrec.Rende
 		renders = append(renders, runrec.Render{Name: ent.Name(), Size: len(text)})
 	}
 	return round, renders, dropped, readErr
+}
+
+// uiRenderTexts reads the text of each render the card keeps, from the UI pass
+// uiRenders finds (S1831, *proposed*). A file that cannot be read is skipped. It
+// returns nil when no UI pass ran.
+func (e *Engine) uiRenderTexts(rec runrec.Record) []string {
+	round, renders, _, _ := e.uiRenders(rec)
+	var texts []string
+	for _, r := range renders {
+		if text, err := ReadRender(e.run.Dir(), round, r.Name); err == nil {
+			texts = append(texts, text)
+		}
+	}
+	return texts
+}
+
+// unrenderedFor returns the output strings the diff adds to the slice's
+// internal/cli source that no UI-pass render shows (S1831, *proposed*). It is
+// nil when there is no render to search, or the slice or the diff cannot be
+// read. It is advisory: it never pauses the run.
+func (e *Engine) unrenderedFor(ctx context.Context, rec runrec.Record) []string {
+	texts := e.uiRenderTexts(rec)
+	if len(texts) == 0 {
+		return nil
+	}
+	_, cliPaths, err := e.touchesUI(ctx, rec)
+	if err != nil || len(cliPaths) == 0 {
+		return nil
+	}
+	return unrenderedFragments(e.cliChangeFor(ctx, rec, cliPaths).Added, texts)
 }
 
 // ErrNoRender is the error of ReadRender for a render that is not there.

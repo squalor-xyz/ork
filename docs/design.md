@@ -1231,7 +1231,12 @@ slice.
     keeps the table in step with `renderViews`. The table lists fixtures per
     file, not per changed line, so
     the pass still checks that a render shows the changed lines. The renders
-    Done-when item stays and the reviewer's brief gets no such section.
+    Done-when item stays and the reviewer's brief gets no such section. *Proposed
+    (S1831):* at the gate, ork searches the UI pass's renders for each output
+    string the diff adds and lists the ones no render shows in the gate brief and
+    on the approval card (`internal/engine/clifixtures.go`,
+    `unrenderedFragments`; `internal/runrec/record.go`, `ApprovalCard`, field
+    `Unrendered`); the warning is advisory.
 
     The section also reads the worktree diff (*proposed*, S737, merging S749
     and S752; adj 729): ork runs `git diff -U0` against the merge base for each
@@ -1294,7 +1299,7 @@ slice.
     `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) or
     `settings` (S843, *proposed*; the project settings pane at its top) or
     `settings-end` (S843, *proposed*; the same pane after G, at its end) or
-    `approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) or
+    `approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) or `approval-card-unrendered` (S1831, *proposed*; the card with the unrendered output warning) or
     `stop-refusal-stopped` (S1754, *proposed*; the status line after stop on a stopped run, with a full-length run id)
     to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds

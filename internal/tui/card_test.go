@@ -329,6 +329,28 @@ func TestApprovalCardShowsVerdictTestsDiffstat(t *testing.T) {
 	}
 }
 
+// The card names the output strings no render shows, in the warning style
+// (S1831).
+func TestCardRendersLineNamesUnrendered(t *testing.T) {
+	const want = `No render shows: "alpha line", "beta line"`
+	card := rendersCard()
+	card.Unrendered = []string{"alpha line", "beta line"}
+	h := cardHarness(t, card)
+	if v := h.at(120, 40); !strings.Contains(v, want) {
+		t.Errorf("the card lacks %q:\n%s", want, v)
+	}
+	th := h.m.cfg.Theme
+	if th.Warn.Render(want) == th.Dim.Render(want) {
+		t.Fatal("the harness theme cannot tell Warn from Dim")
+	}
+	if lines := h.m.rendersLine(card, 80); len(lines) != 2 || lines[1] != th.Warn.Render(want) {
+		t.Errorf("renders lines = %q, want the warning in the Warn style second", lines)
+	}
+	if v := cardHarness(t, rendersCard()).at(120, 40); strings.Contains(v, "No render shows") {
+		t.Errorf("a card with nothing unrendered shows the line:\n%s", v)
+	}
+}
+
 func TestApprovalCardPrintsRelianceLine(t *testing.T) {
 	c := approvalCard(openChecksThree()...)
 	c.Passed = 0

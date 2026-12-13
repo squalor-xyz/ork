@@ -1376,7 +1376,10 @@ the action area under the run tree, in this order:
   (round R) could not be read: WHY` instead, and when some were listed and
   another could not be read, the count is followed by `, some could not be
   read: WHY`. For a single file WHY reads `NAME (WHY)`, for example
-  `b-80x24.txt (permission denied)`. Without a UI pass the card has no such line.
+  `b-80x24.txt (permission denied)`. Without a UI pass the card has no such line. *Proposed (S1831):*
+  when the diff adds output strings to `internal/cli` source that no render
+  shows, the lines below read `No render shows: "TEXT", "TEXT"`, wrapped, in the
+  warning style. It is advisory: it pauses nothing.
 
 A digit marks the human check of that number and moves it on: ticked, then
 later, then open again. The mark is saved in the run record at once (`run.check`).

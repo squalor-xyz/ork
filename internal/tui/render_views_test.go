@@ -81,6 +81,12 @@ func renderViews() []renderView {
 			c.Passed = 0
 			return cardHarness(t, c).m
 		}},
+		// S1831: the card that names output strings no render shows.
+		{name: "approval-card-unrendered", general: false, build: func(t *testing.T) *Model {
+			c := rendersCard()
+			c.Unrendered = []string{"spec-ahead: global cap is full; skipped this tick", "cut: N more lines"}
+			return cardHarness(t, c).m
+		}},
 		{name: "decisions-no-adj", general: false, build: func(t *testing.T) *Model {
 			h := decisionsHarness(t)
 			h.send(press("3"))

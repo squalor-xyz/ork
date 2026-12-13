@@ -17294,3 +17294,6 @@
 {"when": "2026-12-13T00:50:02Z", "item": "S1872", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-13T00:51:33Z", "item": "S1873", "action": "add", "from": "", "to": "open", "note": "name the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing"}
 {"when": "2026-12-13T00:51:34Z", "item": "S1873", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T04:54:04Z", "item": "S1831", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-13T05:11:39Z", "item": "S1831", "action": "note", "from": "", "to": "", "note": "the gate brief and the approval card now name the output str", "by": "Jon Robbins"}
+{"when": "2026-12-13T05:11:39Z", "item": "S1831", "action": "status", "from": "started", "to": "done", "note": "the gate brief and the approval card now name the output strings a diff adds to internal/cli that no UI-pass render shows, the new run record field is documented, and the full suite passes.", "by": "Jon Robbins"}

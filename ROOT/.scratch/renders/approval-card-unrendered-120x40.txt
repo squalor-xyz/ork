@@ -1,0 +1,40 @@
+ork                        │ Overview │ Questions │ Waves │ Roadmap │ Decisions
+  Running                0 │────────────────────────────────────────────────────────────────────────────────────────────
+0>Needs you              1 │Needs you 1
+1 ork                    1 │  Approve 1
+                           │  +  ork  engine  S22  awaiting approval  2m  owner action  2 of 6 steps                    
+                           │    Run engine
+                           │    owner action
+                           │    internal/engine/engine.go | 12 ++++++++----
+                           │    internal/tui/pane.go      | 40 ++++++++++++++++++++++++++++++++++++++++
+                           │    internal/tui/card.go      | (new)
+                           │    
+                           │    [......]
+                           │    implementer > reviewer > gate
+                           │
+                           │    Gate PASS (round 1)  Tests: 12 passed, 0 failed
+                           │    Diff: 2 files, +48 -4, 1 new file
+                           │    Renders: 3 from the UI pass (round 1)
+                           │    No render shows: "spec-ahead: global cap is full; skipped this tick", "cut: N more
+                           │    lines"
+                           │    
+                           │    Human checks (3 of 3 open)
+                           │    1 [ ] Open the pane on a running relay and see it move on.
+                           │    2 [ ] Resize to 80x24 and read the card.
+                           │    3 [ ] Press F, type a note and send it.
+                           │    
+                           │    Approve lands it, then removes its worktree and branch.
+                           │
+                           │Running 0
+                           │  nothing running
+                           │
+                           │Recent
+                           │  none
+                           │
+                           │Ready to land
+                           │  none
+                           │
+                           │
+                           │────────────────────────────────────────────────────────────────────────────────────────────
+                           │ x stop; 1-3 tick/later; F fix round; pgup/pgdown line; ctrl+d/u half page; esc close pane
+                           │ 1 project | refreshed 16:42:00

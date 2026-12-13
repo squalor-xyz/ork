@@ -157,6 +157,16 @@ func (m *Model) rendersLine(card *runrec.ApprovalCard, width int) []string {
 	for i := range lines {
 		lines[i] = m.cfg.Theme.Dim.Render(lines[i])
 	}
+	// S1831, *proposed*: the output strings no render shows, as a warning.
+	if len(card.Unrendered) > 0 {
+		quoted := make([]string, len(card.Unrendered))
+		for i, f := range card.Unrendered {
+			quoted[i] = strconv.Quote(f)
+		}
+		for _, line := range wrapText("No render shows: "+strings.Join(quoted, ", "), width) {
+			lines = append(lines, m.cfg.Theme.Warn.Render(line))
+		}
+	}
 	return lines
 }
 
