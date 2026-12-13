@@ -268,8 +268,9 @@ const grepScopeLine = "A Grep over the whole worktree also searches `.slicer/` a
 
 // S1080: omit these instructions in Grok plan mode; adj 486 forbids allow rules.
 const (
-	apiChangedSentence = "Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. "
-	apiChangedDiffBase = ", or run `ork api changed`, which uses the same base"
+	apiChangedSentence  = "Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. "
+	apiChangedDiffBase  = ", or run `ork api changed`, which uses the same base"
+	apiChangedUntracked = " or read them in `ork api changed`, which names them"
 )
 
 // BuildBrief returns the brief for a role: the role prompt with its
@@ -639,6 +640,7 @@ func BuildBrief(in BriefInput) (string, error) {
 		if grokPlan {
 			body = strings.ReplaceAll(body, apiChangedSentence, "")
 			body = strings.ReplaceAll(body, apiChangedDiffBase, "")
+			body = strings.ReplaceAll(body, apiChangedUntracked, "")
 		}
 		fmt.Fprintf(&b, "## %s\n\n%s\n\n", s.Title, strings.TrimSpace(body))
 	}

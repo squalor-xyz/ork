@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1910 items · — 421 · done 1033 · retired 456
+1910 items · — 420 · done 1034 · retired 456
 
 ## v1.5
 
@@ -897,7 +897,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 836 | [S1808](slices/S1808.md) | give the implementer the same test-capable environment that ork's round check uses, or let it ask ork to run filtered tests |  | - |  |  | — |
 | 837 | [S1809](slices/S1809.md) | for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect |  | - |  |  | — |
 | 838 | [S1810](slices/S1810.md) | after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract |  | - |  |  | — |
-| 839 | [S1811](slices/S1811.md) | name untracked new files in the diff command ork suggests, or suggest git diff with intent-to-add, so a reviewer does not miss them | S | 1 |  |  | — |
+| 839 | [S1811](slices/S1811.md) | name untracked new files in the diff command ork suggests, or suggest git diff with intent-to-add, so a reviewer does not miss them | S | 1 |  |  | done |
 | 840 | [S1812](slices/S1812.md) | Refresh shared slicer renders outside the implementer sandbox before retrying a round whose only failure is stale renders |  | - |  |  | — |
 | 841 | [S1813](slices/S1813.md) | Resolve a renamed file to its new path before reporting that decision keys could not be read | S | 1 |  |  | — |
 | 842 | [S1814](slices/S1814.md) | name in the brief where a pyarrow venv for scripts/verify already exists, or mark verify.py as needing a network install so roles know the acceptance check is blocked |  | - |  |  | — |

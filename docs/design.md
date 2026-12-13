@@ -3923,7 +3923,8 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
 
   *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
   section that names the merge base hash and says to diff against it, not
-  against the base branch by name.
+  against the base branch by name. It also says that the diff leaves out
+  untracked new files and names `git status --short` to list them.
 
   *Proposed (S1080):* a brief for a read-only role on grok or grok-local
   names no `ork api` command and says not to run one, because Grok plan mode

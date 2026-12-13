@@ -17,7 +17,7 @@ func TestDiffBaseSection(t *testing.T) {
 	if section.Title != "Diff base" {
 		t.Errorf("title = %q, want Diff base", section.Title)
 	}
-	for _, want := range []string{"abc1234", "git diff abc1234", "git diff --stat abc1234", "ork api changed", "git diff main", "Do not diff against the base branch by name", "which are not this slice's changes"} {
+	for _, want := range []string{"abc1234", "git diff abc1234", "git diff --stat abc1234", "ork api changed", "git diff main", "Do not diff against the base branch by name", "which are not this slice's changes", "git status --short", "untracked"} {
 		if !strings.Contains(section.Body, want) {
 			t.Errorf("body lacks %q: %s", want, section.Body)
 		}

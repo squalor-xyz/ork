@@ -31,7 +31,7 @@ func diffBaseSection(mergeBase string) *BriefSection {
 	}
 	return &BriefSection{
 		Title: "Diff base",
-		Body:  fmt.Sprintf("This branch left the base branch at %s. Diff against it: `git diff %s` and `git diff --stat %s`, or run `ork api changed`, which uses the same base. Do not diff against the base branch by name (`git diff main`): that also shows the commits the base branch gained after this branch point, which are not this slice's changes.", mergeBase, mergeBase, mergeBase),
+		Body:  fmt.Sprintf("This branch left the base branch at %s. Diff against it: `git diff %s` and `git diff --stat %s`, or run `ork api changed`, which uses the same base. `git diff %s` leaves out files the branch adds but has not committed (untracked); list them with `git status --short` (lines starting `??`) or read them in `ork api changed`, which names them. Do not diff against the base branch by name (`git diff main`): that also shows the commits the base branch gained after this branch point, which are not this slice's changes.", mergeBase, mergeBase, mergeBase, mergeBase),
 	}
 }
 
