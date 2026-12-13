@@ -17607,3 +17607,11 @@
 {"when": "2026-12-13T20:47:57Z", "item": "S1926", "action": "edit", "from": "", "to": "", "note": "Goal"}
 {"when": "2026-12-13T20:47:57Z", "item": "S1532", "action": "note", "from": "", "to": "", "note": "Session 2026-12-13, Jon chose: carve local runs for every el", "by": "Jon Robbins"}
 {"when": "2026-12-13T20:48:06Z", "item": "S1880", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-13T20:51:24Z", "item": "S1897", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T20:51:24Z", "item": "S1898", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-13T20:51:25Z", "item": "S1897", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/daemon; importance 2→3; urgency 2→3; effort -→2"}
+{"when": "2026-12-13T20:51:25Z", "item": "S1898", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon; importance 2→3; urgency 2→3; effort -→1"}
+{"when": "2026-12-13T20:51:32Z", "item": "S1898", "action": "move", "from": "1898", "to": "1", "note": ""}
+{"when": "2026-12-13T20:51:32Z", "item": "S1897", "action": "move", "from": "1898", "to": "1", "note": ""}
+{"when": "2026-12-13T20:51:33Z", "item": "S1897", "action": "ready", "from": "", "to": "", "note": "", "by": "claude"}
+{"when": "2026-12-13T20:51:33Z", "item": "S1898", "action": "ready", "from": "", "to": "", "note": "", "by": "claude"}
