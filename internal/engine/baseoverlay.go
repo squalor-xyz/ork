@@ -15,6 +15,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -75,6 +76,10 @@ const baseOverlayHookNote = "A test can also fail with the file reverted only be
 // S1271, adj 968: an advisory note on very fast passes.
 const baseOverlayFastPassNote = "A test that starts a fake subprocess yet passes in well under a millisecond may not have run it; rerun it with -v and read that it ran before counting the pass."
 
+// baseOverlayInnerBuildLine ends the entry of a changed non-test Go file whose
+// package's tests run go build themselves (S1636, see testsBuildThemselves).
+const baseOverlayInnerBuildLine = "\n  - Inconclusive here: this package's tests run go build themselves, and that inner build ignores -overlay, so a pass under this overlay does not show the test misses the change."
+
 // baseOverlayImporterPointer follows the pass note when importer lines are listed
 // for the file (S659, adj 723); baseOverlayImporterFailFormat names each listed
 // importer whose vet failed.
@@ -113,6 +118,31 @@ const baseOverlayAPIKeptFailHint = " To check the new behavior without it, copy 
 const baseOverlayWiringIntro = "A \"Wiring-only revert\" line reverts this file's function bodies to the base, keeps the declarations this slice added to this file, and passes the zero value for each parameter this slice added to a function of the same package, so a test of what the call now passes should fail. It reverts this file only. Add -run NAME before the package to run one test."
 const baseOverlayWiringLineFormat = "\n  - Wiring-only revert (zero values passed for the parameters this slice added to %s): `%s`"
 const baseOverlayWiringFailFormat = "\n  - Wiring-only revert (zero values passed to %s): does not build: %s."
+
+// innerGoBuildPattern matches a test file that runs go build, go run or go
+// install as a subprocess, such as exec.Command("go", "build", ...) (S1636).
+var innerGoBuildPattern = regexp.MustCompile(`"go", ?"(build|run|install)"`)
+
+// testsBuildThemselves reports whether a _test.go file directly in dir runs go
+// build, go run or go install (S1636). The inner build ignores -overlay, so a
+// base overlay pass there does not show the test misses the change. An
+// unreadable directory reports false.
+func testsBuildThemselves(dir string) bool {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return false
+	}
+	for _, entry := range entries {
+		if !strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+		source, err := os.ReadFile(filepath.Join(dir, entry.Name()))
+		if err == nil && innerGoBuildPattern.Match(source) {
+			return true
+		}
+	}
+	return false
+}
 
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
 // behind main (S598, *proposed*; adj 591): that binary may have no vet step, or
@@ -298,7 +328,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	type builtOverlay struct {
 		file, overlay, head, tail string
 		index, count              int
-		passed, diskRead          bool
+		passed, diskRead, inner   bool
 		took                      time.Duration
 	}
 	var built []builtOverlay
@@ -322,6 +352,16 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			sources[dir] = make(map[string][]byte)
 		}
 		sources[dir][file] = content
+	}
+	// innerBuild caches testsBuildThemselves by package directory (S1636).
+	innerBuild := make(map[string]bool)
+	innerBuildOf := func(dir string) bool {
+		v, ok := innerBuild[dir]
+		if !ok {
+			v = testsBuildThemselves(filepath.Join(rec.Worktree, dir))
+			innerBuild[dir] = v
+		}
+		return v
 	}
 	for _, read := range reads {
 		p, isNew, key, replacement := read.path, read.isNew, read.key, read.replacement
@@ -474,7 +514,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				entry += fmt.Sprintf("\n  - Product file only, with this slice's tests kept (a test that needs a new symbol fails to build, which shows it is red): `go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(productOverlay), ShellWord(packageArg(p)))
 			}
 		}
-		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), count: count, passed: passed, diskRead: diskRead, took: took})
+		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), count: count, passed: passed, diskRead: diskRead, inner: innerBuildOf(path.Dir(p)), took: took})
 		entries = append(entries, head+entry)
 		commands++
 	}
@@ -629,6 +669,13 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 	}
 
+	// The Inconclusive line goes last in its entry, after the API-kept and wiring
+	// lines appended above (S1636).
+	for _, entry := range built {
+		if entry.inner {
+			entries[entry.index] += baseOverlayInnerBuildLine
+		}
+	}
 	var body strings.Builder
 	if len(goFiles) > 0 && e.d.behind(ctx, e.proj) {
 		body.WriteString(baseOverlayOlderBinaryNote + "\n\n")

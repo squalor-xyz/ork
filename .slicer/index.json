@@ -75640,10 +75640,25 @@
       "id": "S1636",
       "title": "flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay",
       "short_title": "flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6a4b6582-d2f2-48e8-a8e1-b06158d8c90a",
+          "kind": "",
+          "text": "**2026-12-13** — Base overlays put the Inconclusive line last in the entry of each changed non-test Go file whose package's tests run go build, go run or go install themselves, after the API-kept and wiring lines; the engine package's own test files no longer match the detector; full module suite 7005 passed, 0 failed.",
+          "created_at": "2026-12-13T21:41:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "readiness": {
         "by": "spec-ahead subagent (opus)",
@@ -75667,7 +75682,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

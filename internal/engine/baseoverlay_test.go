@@ -2848,6 +2848,93 @@ func TestBaseOverlayMarkedTestInRevertedFileGetsNoLine(t *testing.T) {
 	})
 }
 
+// TestTestsBuildThemselves: a package whose test files run go build, go run or
+// go install reports true (S1636); other packages, and an unreadable directory,
+// report false.
+func TestTestsBuildThemselves(t *testing.T) {
+	for _, tc := range []struct {
+		name, file, source string
+		want               bool
+	}{
+		// The sources are interpreted strings, so the quotes around go and the
+		// verb are escaped in this file; the test writes the real text to disk.
+		{"build", "a_test.go", "exec.Command(\"go\", \"build\", \"./cmd/x\")", true},
+		{"run", "a_test.go", "exec.Command(\"go\", \"run\", \"./cmd/x\")", true},
+		{"install", "a_test.go", "exec.Command(\"go\", \"install\", \"./cmd/x\")", true},
+		{"command context", "a_test.go", "exec.CommandContext(ctx, \"go\", \"install\", \"./cmd/x\")", true},
+		{"no space after comma", "a_test.go", "exec.Command(\"go\",\"build\")", true},
+		{"vet only", "a_test.go", "exec.Command(\"go\", \"vet\", \"./...\")", false},
+		{"no subprocess", "a_test.go", "func TestX(t *testing.T) {}", false},
+		{"non-test file", "a.go", "exec.Command(\"go\", \"build\")", false},
+		{"subdirectory", "sub/a_test.go", "exec.Command(\"go\", \"build\")", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			full := filepath.Join(dir, filepath.FromSlash(tc.file))
+			if err := os.MkdirAll(filepath.Dir(full), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(full, []byte(tc.source+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if got := testsBuildThemselves(dir); got != tc.want {
+				t.Errorf("testsBuildThemselves = %v, want %v", got, tc.want)
+			}
+		})
+	}
+	if testsBuildThemselves(filepath.Join(t.TempDir(), "missing")) {
+		t.Error("testsBuildThemselves of a missing directory = true, want false")
+	}
+	// The engine package has no test that runs go build, so its base overlay
+	// entries must not carry the Inconclusive line; a fixture written as a literal
+	// in a test file here would make every internal/engine entry wrong.
+	if testsBuildThemselves(".") {
+		t.Error("testsBuildThemselves(\".\") = true for internal/engine: a test file here holds the go build pattern, so its base overlay entries would wrongly carry the Inconclusive line")
+	}
+}
+
+// overlayInnerBuildWant is the Inconclusive line a changed non-test Go file gets
+// when its package's tests run go build themselves (S1636).
+const overlayInnerBuildWant = "  - Inconclusive here: this package's tests run go build themselves, and that inner build ignores -overlay, so a pass under this overlay does not show the test misses the change."
+
+// TestBaseOverlayMarksInnerGoBuildInconclusive: the changed non-test file of a
+// package whose tests run go build gets the Inconclusive line after its overlay
+// lines, and a file of a package without such tests gets none (S1636).
+func TestBaseOverlayMarksInnerGoBuildInconclusive(t *testing.T) {
+	files := map[string]string{
+		"internal/x/a_test.go": "package x\nimport \"os/exec\"\nfunc TestBuild(t *T) { exec.Command(\"go\", \"build\", \"./cmd/x\") }\n",
+		"internal/y/b_test.go": "package y\nfunc TestPlain(t *T) {}\n",
+	}
+	changed := "internal/x/a.go\x00internal/y/b.go\x00internal/x/a_test.go\x00internal/y/b_test.go\x00"
+	h := overlaySourceHarness(t, files, changed, false, clitest.Reply{}, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if n := strings.Count(body, overlayInnerBuildWant); n != 1 {
+		t.Fatalf("Inconclusive lines = %d, want 1: %s", n, body)
+	}
+	x := strings.Index(body, "- `internal/x/a.go`")
+	y := strings.Index(body, "- `internal/y/b.go`")
+	at := strings.Index(body, overlayInnerBuildWant)
+	if x < 0 || y < 0 || at <= x || at >= y {
+		t.Fatalf("Inconclusive line is not in the internal/x/a.go entry (entries at %d and %d, line at %d): %s", x, y, at, body)
+	}
+}
+
+// TestBaseOverlayInnerBuildLineEndsTheEntry: the Inconclusive line comes after
+// the API-kept line of its entry, and no sub-line of that entry follows it (S1636).
+func TestBaseOverlayInnerBuildLineEndsTheEntry(t *testing.T) {
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a.go": apiBranch900, "internal/x/a_test.go": "package x\nimport \"os/exec\"\nfunc TestOne(t *T) { exec.Command(\"go\", \"build\", \"./cmd/x\") }\n"}, map[string]string{"internal/x/a.go": apiBase900}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	api := strings.Index(body, "  - Base bodies, this slice's API kept (")
+	at := strings.Index(body, overlayInnerBuildWant)
+	if api < 0 || at < 0 || at < api {
+		t.Fatalf("API-kept line at %d and Inconclusive line at %d, want the API-kept line first: %s", api, at, body)
+	}
+	next, _, _ := strings.Cut(strings.TrimPrefix(body[at+len(overlayInnerBuildWant):], "\n"), "\n")
+	if strings.HasPrefix(next, "  ") {
+		t.Fatalf("a sub-line of the entry follows the Inconclusive line: %q", next)
+	}
+}
+
 // overlayHelperLines returns the section's helper lines (S675).
 func overlayHelperLines(body string) []string {
 	var lines []string
