@@ -78,7 +78,7 @@ ork (TUI)  ork status --json (CLI)
   state directory before the retry starts (`autoRetriedAdd`), so a run gets
   one retry across restarts. *Proposed (S1619):* after the refill comes the
   spec-ahead step (`internal/daemon/specahead.go`, `specAhead`; adj 1083). When
-  `SpecAheadPick` counts fewer than 8 slices placed in a wave, it drafts the next
+  `SpecAheadPick` counts fewer than the project's `spec_ahead_buffer` slices (default 8; S1898, adj 1175) placed in a wave, it drafts the next
   5 unspecced slices (`specDraft`), applies each section with no problem
   (`specDraftApply`), puts the spec-ahead note on the slice and runs `specCheck`.
   A draft with an owner question is filed in adj as `autopilot.ITEM-draft`
@@ -91,7 +91,7 @@ ork (TUI)  ork status --json (CLI)
   set the daemon does not idle-exit; a registry it cannot read counts as none.
   The pass results are held in memory and are gone after a restart. A daemon
   that exits lets a tracking commit in flight finish, so git leaves no
-  `index.lock`, and cancels the rest of the pass. *Proposed (S1646; adj 1111):* `auto.pass` (`ork auto pass [PROJECT]`) runs one pass now (`internal/daemon/auto.go`, `autoPassNow`). It sends the request to the loop (`autoLoop`), which runs `autoPassFor` on its own goroutine and context, so it never overlaps the timed pass and a client that leaves does not cancel it; the timer restarts after it. With a name it runs that project whatever its switch and leaves the switch alone; with none it runs the projects with `auto` set and is refused when there is none. It replies with the `auto.status` result. A daemon with no loop runs the pass in the call.
+  `index.lock`, and cancels the rest of the pass. *Proposed (S1646; adj 1111):* `auto.pass` (`ork auto pass [PROJECT]`) runs one pass now (`internal/daemon/auto.go`, `autoPassNow`). It sends the request to the loop (`autoLoop`), which runs `autoPassFor` on its own goroutine and context, so it never overlaps the timed pass and a client that leaves does not cancel it; the timer restarts after it. With a name it runs that project whatever its switch and leaves the switch alone; with none it runs the projects with `auto` set and is refused when there is none. It replies with the `auto.status` result. A daemon with no loop runs the pass in the call. *S1897 (adj 1068, adj 1174, adj 1176; decided):* each project's pass first approves its qualifying runs that wait at approval with a PASS card (`internal/daemon/autoland.go`, `autoLand`), the wake push pulls with `--ff-only` first, and a pass that files a question or hits an error runs the project's `notify_command` with `ORK_EVENT` `auto-question` or `auto-failure` (`internal/daemon/notify.go`, `autoNotify`). The pull and push skip with an error if a landing holds the project lock (`internal/daemon/wake.go`, `projectWake`).
 
 - **Stop and restart (S46).** `ork daemon stop` requests shutdown over the
   socket. It refuses while a role or engine job is active, unless `--force`

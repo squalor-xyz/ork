@@ -48,6 +48,156 @@ func wakeStep(t *testing.T, out map[string]any, name string) map[string]any {
 	return step
 }
 
+func TestProjectWakePullsBeforePush(t *testing.T) {
+	d, project := trackingDaemon(t)
+	wakeSettings(t, d, `{"name":"p","push":true}`)
+	bare := filepath.Join(t.TempDir(), "origin.git")
+	trackingGit(t, t.TempDir(), "init", "-q", "--bare", "-b", "main", bare)
+	trackingGit(t, project, "remote", "add", "origin", bare)
+	trackingGit(t, project, "push", "-u", "origin", "HEAD")
+	other := t.TempDir()
+	trackingGit(t, other, "clone", "-q", bare, "clone")
+	clone := filepath.Join(other, "clone")
+	trackingGit(t, clone, "config", "user.name", "Test")
+	trackingGit(t, clone, "config", "user.email", "test@example.invalid")
+	trackingWrite(t, filepath.Join(clone, "remote.txt"), "remote\n")
+	trackingGit(t, clone, "add", "remote.txt")
+	trackingGit(t, clone, "commit", "-q", "-m", "remote")
+	trackingGit(t, clone, "push", "-q")
+	want := trackingGit(t, clone, "rev-parse", "HEAD")
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := trackingGit(t, project, "rev-parse", "HEAD"); got != want {
+		t.Fatalf("project HEAD = %s, want pulled %s; result %v", got, want, out)
+	}
+}
+
+func TestProjectWakeSkipsPullDuringLanding(t *testing.T) {
+	d, project := trackingDaemon(t)
+	wakeSettings(t, d, `{"name":"p","push":true}`)
+	bare := filepath.Join(t.TempDir(), "origin.git")
+	trackingGit(t, t.TempDir(), "init", "-q", "--bare", "-b", "main", bare)
+	trackingGit(t, project, "remote", "add", "origin", bare)
+	trackingGit(t, project, "push", "-u", "origin", "HEAD")
+	other := t.TempDir()
+	trackingGit(t, other, "clone", "-q", bare, "clone")
+	clone := filepath.Join(other, "clone")
+	trackingGit(t, clone, "config", "user.name", "Test")
+	trackingGit(t, clone, "config", "user.email", "test@example.invalid")
+	trackingGit(t, clone, "commit", "-q", "--allow-empty", "-m", "remote")
+	trackingGit(t, clone, "push", "-q")
+	before := trackingGit(t, project, "rev-parse", "HEAD")
+	release, ok := d.runs.deps.Landings.TryAcquire(project)
+	if !ok {
+		t.Fatal("could not hold landing lock")
+	}
+	defer release()
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := trackingGit(t, project, "rev-parse", "HEAD"); got != before {
+		t.Fatalf("pull changed HEAD during landing: %s, was %s", got, before)
+	}
+	if push := wakeStep(t, out, "push"); push["state"] != "error" || push["error"] != "git pull skipped: a landing is in progress" {
+		t.Fatalf("push = %v, want landing lock error", push)
+	}
+}
+
+// TestProjectWakeReleasesLandingLock checks both successful and failed pulls.
+// ork:passes-on-base
+func TestProjectWakeReleasesLandingLock(t *testing.T) {
+	for _, withRemote := range []bool{false, true} {
+		t.Run(fmt.Sprint(withRemote), func(t *testing.T) {
+			d, project := trackingDaemon(t)
+			wakeSettings(t, d, `{"name":"p","push":true}`)
+			if withRemote {
+				bare := filepath.Join(t.TempDir(), "origin.git")
+				trackingGit(t, t.TempDir(), "init", "-q", "--bare", "-b", "main", bare)
+				trackingGit(t, project, "remote", "add", "origin", bare)
+				trackingGit(t, project, "push", "-u", "origin", "HEAD")
+			}
+			if _, err := wakeCall(d, `{"project":"p"}`); err != nil {
+				t.Fatal(err)
+			}
+			release, ok := d.runs.deps.Landings.TryAcquire(project)
+			if !ok {
+				t.Fatal("wake retained the landing lock")
+			}
+			release()
+		})
+	}
+}
+
+func TestProjectWakeHoldsLandingLockDuringPush(t *testing.T) {
+	d, project := trackingDaemon(t)
+	wakeSettings(t, d, `{"name":"p","push":true}`)
+	dir := t.TempDir()
+	started := filepath.Join(dir, "started")
+	proceed := filepath.Join(dir, "proceed")
+	script := filepath.Join(dir, "git")
+	body := "#!/bin/sh\ncase \"$3\" in\n" +
+		"symbolic-ref) echo main ;;\n" +
+		"push) : > '" + started + "'; while [ ! -f '" + proceed + "' ]; do sleep 0.01; done ;;\n" +
+		"esac\n"
+	if err := os.WriteFile(script, []byte(body), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	setGitBin(d, script)
+	done := make(chan error, 1)
+	go func() {
+		_, err := wakeCall(d, `{"project":"p"}`)
+		done <- err
+	}()
+	defer func() {
+		_ = os.WriteFile(proceed, nil, 0o600)
+		<-done
+	}()
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		if _, err := os.Stat(started); err == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("push did not start")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	release, ok := d.runs.deps.Landings.TryAcquire(project)
+	if ok {
+		release()
+		t.Fatal("landing lock is free during push")
+	}
+}
+
+func TestProjectWakePullFailureSkipsPush(t *testing.T) {
+	d, project := trackingDaemon(t)
+	wakeSettings(t, d, `{"name":"p","push":true}`)
+	bare := filepath.Join(t.TempDir(), "origin.git")
+	trackingGit(t, t.TempDir(), "init", "-q", "--bare", "-b", "main", bare)
+	trackingGit(t, project, "remote", "add", "origin", bare)
+	trackingGit(t, project, "push", "-u", "origin", "HEAD")
+	trackingGit(t, project, "branch", "--unset-upstream")
+	trackingGit(t, project, "config", "push.default", "current")
+	trackingWrite(t, filepath.Join(project, "local.txt"), "local\n")
+	trackingGit(t, project, "add", "local.txt")
+	trackingGit(t, project, "commit", "-q", "-m", "local")
+	before := trackingGit(t, bare, "rev-parse", "main")
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	push := wakeStep(t, out, "push")
+	if after := trackingGit(t, bare, "rev-parse", "main"); after != before {
+		t.Fatalf("remote moved to %s after pull failed", after)
+	}
+	if msg, _ := push["error"].(string); push["state"] != "error" || !strings.HasPrefix(msg, "git pull:") {
+		t.Fatalf("push = %v, want git pull error", push)
+	}
+}
+
 func TestProjectWakeCommitsThenPushes(t *testing.T) {
 	d, P := trackingDaemon(t)
 	wakeSettings(t, d, `{"name":"p","push":true,"wake_commit":true}`)
@@ -182,8 +332,18 @@ func TestProjectWakeNothingToCommitStillPushes(t *testing.T) {
 	}
 }
 
+func wakeBrokenPushRemote(t *testing.T, project string) {
+	t.Helper()
+	bare := filepath.Join(t.TempDir(), "origin.git")
+	trackingGit(t, t.TempDir(), "init", "-q", "--bare", "-b", "main", bare)
+	trackingGit(t, project, "remote", "add", "origin", bare)
+	trackingGit(t, project, "push", "-u", "origin", "HEAD")
+	trackingGit(t, project, "remote", "set-url", "--push", "origin", filepath.Join(t.TempDir(), "missing"))
+}
+
 func TestProjectWakePushFailureIsAResult(t *testing.T) {
-	d, _ := trackingDaemon(t)
+	d, project := trackingDaemon(t)
+	wakeBrokenPushRemote(t, project)
 	wakeSettings(t, d, `{"name":"p","push":true}`)
 	out, err := wakeCall(d, `{"project":"p"}`)
 	if err != nil {
@@ -218,6 +378,7 @@ func TestPushErrorText(t *testing.T) {
 
 func TestProjectWakePushErrorHasNoCallText(t *testing.T) {
 	d, project := trackingDaemon(t)
+	wakeBrokenPushRemote(t, project)
 	wakeSettings(t, d, `{"name":"p","push":true}`)
 	out, err := wakeCall(d, `{"project":"p"}`)
 	if err != nil {

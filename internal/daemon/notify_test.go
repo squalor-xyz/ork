@@ -62,6 +62,80 @@ func notifyFixture(t *testing.T, body string) (*Daemon, *runrec.Store, registry.
 	return d, store, p, p.NotifyCommand + ".events"
 }
 
+func TestAutoPassNotifiesNewQuestionsAndErrors(t *testing.T) {
+	d, _ := trackingDaemonWith(t, autoQuietRefill()...)
+	command := filepath.Join(t.TempDir(), "notify")
+	if err := os.WriteFile(command, []byte("#!/bin/sh\nprintf '%s|%s|%s\\n' \"$ORK_EVENT\" \"$ORK_PROJECT\" \"$ORK_NEXT\" >> \"$0.events\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	autoEdit(t, d, func(f *registry.File) {
+		f.Projects[0].Auto = true
+		f.Projects[0].Push = true
+		f.Projects[0].NotifyCommand = command
+	})
+	d.autoPass(context.Background())
+	if got := notifyAwait(t, command+".events"); got != "auto-failure|p|ork auto status\n" {
+		t.Fatalf("notice = %q", got)
+	}
+}
+
+func TestAutoPassNotifiesFiledDraftQuestion(t *testing.T) {
+	rig, _ := askRig(t, adjNoRecord, adjNoRecord)
+	command := filepath.Join(t.TempDir(), "notify")
+	if err := os.WriteFile(command, []byte("#!/bin/sh\nprintf '%s|%s|%s\\n' \"$ORK_EVENT\" \"$ORK_PROJECT\" \"$ORK_NEXT\" >> \"$0.events\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	autoEdit(t, rig.d, func(f *registry.File) {
+		f.Projects[0].Auto = true
+		f.Projects[0].NotifyCommand = command
+	})
+	rig.d.autoPass(context.Background())
+	if got := notifyAwait(t, command+".events"); got != "auto-question|p|ork status --project p\n" {
+		t.Fatalf("notice = %q", got)
+	}
+}
+
+// TestAutoPassDoesNotNotifyExistingDraftQuestion guards against repeat notices.
+// ork:passes-on-base
+func TestAutoPassDoesNotNotifyExistingDraftQuestion(t *testing.T) {
+	const open42 = `{"decided":[],"open":[{"id":42,"key":"autopilot.s1-draft"}],"closed":[]}`
+	rig, _ := askRig(t, open42)
+	command := filepath.Join(t.TempDir(), "notify")
+	if err := os.WriteFile(command, []byte("#!/bin/sh\necho notice >> \"$0.events\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	autoEdit(t, rig.d, func(f *registry.File) {
+		f.Projects[0].Auto = true
+		f.Projects[0].NotifyCommand = command
+	})
+	rig.d.autoPass(context.Background())
+	rig.d.runs.notifications.wg.Wait()
+	if got := notifyRead(command + ".events"); got != "" {
+		t.Fatalf("unexpected notice: %s", got)
+	}
+}
+
+func TestAutoPassNotifiesFiledRefillQuestion(t *testing.T) {
+	rig := newRefillRig(t, 3, refillPlan("S1", "S2"), []string{"S1", "S2"}, refillAdjRoutes(refillNotFound)...)
+	rig.withAdj(t)
+	rig.readyReport = false
+	rig.report = refillReport("cli.example-key")
+	command := filepath.Join(t.TempDir(), "notify")
+	if err := os.WriteFile(command, []byte("#!/bin/sh\nprintf '%s|%s|%s\\n' \"$ORK_EVENT\" \"$ORK_PROJECT\" \"$ORK_REASON\" >> \"$0.events\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	autoEdit(t, rig.d, func(f *registry.File) {
+		if err := os.MkdirAll(f.Projects[0].Path, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		f.Projects[0].NotifyCommand = command
+	})
+	rig.d.autoPass(context.Background())
+	if got := notifyAwait(t, command+".events"); got != "auto-question|p|S1: adj 42\n" {
+		t.Fatalf("notice = %q", got)
+	}
+}
+
 const notifyCapture = `printf '%s|%s|%s|%s|%s|%s|%s|%s\n' "$ORK_EVENT" "$ORK_PROJECT" "$ORK_RUN" "$ORK_ITEM" "$ORK_STATE" "$ORK_REASON" "$ORK_NEXT" "$#" >> "$0.events"
 `
 

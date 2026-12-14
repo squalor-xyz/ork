@@ -1743,7 +1743,7 @@ It never retries a stop by the owner, a run paused on a question, rounds,
 budget or shape, or a stop on exit error, and a run gets no second retry, also
 after a daemon restart. A run stopped before a restart is retried after it.
 `ork auto status` lists the retried runs. *Proposed (S1619):* after the refill,
-when fewer than 8 slices are ready, the pass drafts, applies and spec-checks the
+when fewer than the project's `spec_ahead_buffer` slices are ready (default 8), the pass drafts, applies and spec-checks the
 next 5 unspecced slices, as `ork wave spec-ahead` does (adj 1083, adj 857, adj
 972). It puts a slicer note on each slice it wrote to, and `ork auto status`
 lists them as drafted. A draft with an owner question is not applied: the pass

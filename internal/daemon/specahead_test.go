@@ -335,6 +335,32 @@ func TestSpecAheadFilesAnOwnerQuestion(t *testing.T) {
 	}
 }
 
+// S1898 (adj 1175): the spec-ahead step of a pass uses the project's
+// spec_ahead_buffer, and 8 when it is unset.
+func TestAutoPassUsesProjectSpecAheadBuffer(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		buffer int // 0 leaves the field unset
+		placed []string
+		drafts int
+	}{
+		{"a buffer of 3 with 3 ready drafts nothing", 3, []string{"R1", "R2", "R3"}, 0},
+		{"a buffer of 3 with 2 ready drafts", 3, []string{"R1", "R2"}, 1},
+		{"unset with 7 ready drafts", 0, ready8[:7], 1},
+		{"unset with 8 ready drafts nothing", 0, ready8, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rig, proj := aheadRig(t, aheadPlan(tc.placed, "S1"), aheadList("S1"))
+			rig.d.cfg.Clock = &fakeClock{}
+			autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].SpecAheadBuffer = tc.buffer })
+			rig.d.autoPassFor(context.Background(), proj.Name)
+			if len(rig.drafts) != tc.drafts {
+				t.Errorf("the draft role ran %d times, want %d", len(rig.drafts), tc.drafts)
+			}
+		})
+	}
+}
+
 // adj 1108: a filed draft question that the owner has decided or closed still
 // skips the slice. The pass does not redraft it or file again; the owner runs
 // ork spec draft ID --answer.

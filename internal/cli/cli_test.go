@@ -2117,6 +2117,24 @@ func TestProjectsSetRoundCheck(t *testing.T) {
 	}
 }
 
+// --spec-ahead-buffer sets the autopilot's spec-ahead buffer; 0 clears it
+// (S1898, adj 1175).
+func TestProjectsSetSpecAheadBuffer(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "full", Path: "/p/full"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "full", "--spec-ahead-buffer", "3")
+	if code != 0 || stdout != "updated full: spec_ahead_buffer=3\n" {
+		t.Fatalf("exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	saved, _ := registry.Load(w.regPath)
+	if got := saved.Projects[0].SpecAheadBuffer; got != 3 {
+		t.Fatalf("saved %d, want 3", got)
+	}
+	code, stdout, _ = run(t, w.app, "projects", "set", "full", "--spec-ahead-buffer", "0")
+	if code != 0 || stdout != "updated full: spec_ahead_buffer=unset\n" {
+		t.Fatalf("clear: exit %d: %q", code, stdout)
+	}
+}
+
 // --check is verified in the project's folder; --no-verify stores it anyway
 // (S295, *proposed*).
 func TestProjectsSetCheckVerifiesAndNoVerifyStoresIt(t *testing.T) {

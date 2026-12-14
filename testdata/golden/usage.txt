@@ -282,6 +282,7 @@ usage: ork COMMAND [ARGS] [--json]
                               [--build CMD] [--auto-rebuild on|off] [--dry-run]
                               [--check-minutes N]
                               [--cap N] [--budget-minutes N] [--budget-tokens N]
+                              [--spec-ahead-buffer N]
                               [--env-line LINE]... [--ref-bundle PATH]...
                               [--preset go|python]
                               [--permission ROLE=read-only|ROLE=]...
@@ -332,9 +333,12 @@ usage: ork COMMAND [ARGS] [--json]
                               it behind main, lets running roles end, builds,
                               and restarts itself; a failed build keeps the old
                               daemon;
+                              --spec-ahead-buffer N drafts specs ahead while
+                              fewer than N slices are ready (default 8; S1898,
+                              adj 1175), and 0 clears it;
                               while runs are unfinished only --cap, --bell,
                               --mute, --notify, --file-later, --ref-bundle,
-                              --feedback-for,
+                              --feedback-for, --spec-ahead-buffer,
                               --report-artifact, the budgets and the worktree
                               and branch patterns may change;
                               --dry-run runs every check and shows the change

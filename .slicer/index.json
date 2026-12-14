@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1935,
+  "next_id": 1936,
   "preamble": "",
   "passes": [
     {
@@ -53,7 +53,7 @@
       "id": "S1897",
       "title": "ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures",
       "short_title": "ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -63,6 +63,20 @@
           "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. Code version of the S1759 tick guide; related S1355 (skill design).",
           "created_at": "2026-12-13T06:27:49Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7d73c524-9818-4280-801a-9be732822fc7",
+          "kind": "",
+          "text": "**2026-12-14** — S1897 now specifies a supported changelog dry-run check, which succeeds and includes its entry.",
+          "created_at": "2026-12-14T06:28:56Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -97,14 +111,14 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S1898",
       "title": "Daemon starts a spec-ahead role in a free slot when fewer than N slices are ready (default 8), instead of the outer session spawning one",
       "short_title": "Daemon starts a spec-ahead role in a free slot when fewer than N slices are ready (default 8), instead of the outer session spawning one",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -114,6 +128,20 @@
           "text": "**2026-12-13** — Filed 2026-12-13 at Jon's request (efficiency ideas from the ork wave tick). Dupe-checked with slicer find. Builds on S863 (buffer).",
           "created_at": "2026-12-13T06:27:50Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e0f7c7a7-2020-474f-815c-9c96957b97f6",
+          "kind": "",
+          "text": "**2026-12-14** — `ork projects set --spec-ahead-buffer N` sets each project's spec-ahead buffer (unset means 8), and the autopilot pass drafts only while fewer slices than that are ready; the full suite, go vet and gofmt pass, and the Check section no longer names the changelog check, per the owner's answer.",
+          "created_at": "2026-12-14T06:15:59Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -148,7 +176,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -87746,6 +87774,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9f7b20ce",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1935",
+      "title": "Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check)",
+      "short_title": "Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",

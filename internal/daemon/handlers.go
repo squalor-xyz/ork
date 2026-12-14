@@ -879,7 +879,7 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	for _, n := range []struct {
 		name string
 		v    *int
-	}{{"check_minutes", p.CheckMinutes}, {"cap", p.Cap}, {"budget_minutes", p.BudgetMinutes}, {"budget_tokens", p.BudgetTokens}} {
+	}{{"check_minutes", p.CheckMinutes}, {"cap", p.Cap}, {"budget_minutes", p.BudgetMinutes}, {"budget_tokens", p.BudgetTokens}, {"spec_ahead_buffer", p.SpecAheadBuffer}} {
 		if n.v != nil && *n.v < 0 {
 			return registry.Project{}, bad("%s must not be negative, got %d", n.name, *n.v)
 		}
@@ -1097,6 +1097,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	}
 	if p.BudgetTokens != nil {
 		proj.Budgets.Tokens = *p.BudgetTokens
+	}
+	if p.SpecAheadBuffer != nil {
+		proj.SpecAheadBuffer = *p.SpecAheadBuffer
 	}
 	if !p.DryRun {
 		if err := registry.Save(d.registryPath(), f); err != nil {

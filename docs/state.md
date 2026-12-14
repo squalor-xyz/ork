@@ -287,6 +287,13 @@ Notes on the fields:
   it may change while runs are unfinished. An older ork refuses a registry
   with `auto` because `Load` uses strict keys.
 
+- `spec_ahead_buffer` (S1898; adj 1175) is the number of ready slices the
+  autopilot keeps specced ahead (the spec-ahead step, design.md, Autopilot
+  pass). Absent or 0 means 8. The owner sets it with `ork projects set NAME
+  --spec-ahead-buffer N` (0 clears it) or by editing the file. No run reads
+  it, so it may change while runs are unfinished. An older ork refuses a
+  registry with `spec_ahead_buffer` because `Load` uses strict keys.
+
 - `ui_doc` (*proposed*, S136, owner decision 2026-10-27) is the path of the
   project's UI design doc, relative to the project (the example uses
   `docs/ui.md`). The UI pass's brief names it, so the pass judges the screens

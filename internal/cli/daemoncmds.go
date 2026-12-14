@@ -641,6 +641,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	capN := fs.Int("cap", 0, "the project's concurrent run cap")
 	budgetMinutes := fs.Int("budget-minutes", 0, "the run time budget in minutes")
 	budgetTokens := fs.Int("budget-tokens", 0, "the run token budget")
+	specAheadBuffer := fs.Int("spec-ahead-buffer", 0, "draft specs ahead while fewer than N slices are ready (default 8); 0 clears it")
 	preset := fs.String("preset", "", "go or python: set the implementer's allowlist to the language's list")
 	replaceAllow := fs.Bool("replace-allow", false, "make the --allow patterns replace the role's list instead of adding to it")
 	var envLines, permissions, allows, vendorEnvs, unsetVendorEnvs stringList
@@ -818,6 +819,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	if given["budget-tokens"] {
 		p.BudgetTokens = budgetTokens
 	}
+	if given["spec-ahead-buffer"] {
+		p.SpecAheadBuffer = specAheadBuffer
+	}
 	if given["env-line"] {
 		lines := []string(slices.Clone(envLines))
 		if len(lines) == 1 && lines[0] == "" {
@@ -849,7 +853,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --mute, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --mute, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -953,6 +957,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.BudgetTokens != nil {
 		changed = append(changed, number("budget_tokens", proj.Budgets.Tokens))
+	}
+	if p.SpecAheadBuffer != nil {
+		changed = append(changed, number("spec_ahead_buffer", proj.SpecAheadBuffer))
 	}
 	if p.EnvironmentLines != nil {
 		if len(proj.EnvironmentLines) == 0 {
