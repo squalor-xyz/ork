@@ -17658,3 +17658,6 @@
 {"when": "2026-12-14T05:42:50Z", "item": "S1933", "action": "add", "from": "", "to": "open", "note": "Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud"}
 {"when": "2026-12-14T05:42:50Z", "item": "S1933", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-14T05:42:50Z", "item": "S1933", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-14T05:46:07Z", "item": "S1934", "action": "add", "from": "", "to": "open", "note": "skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`"}
+{"when": "2026-12-14T05:46:08Z", "item": "S1934", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T06:10:32Z", "item": "S1897", "action": "edit", "from": "", "to": "", "note": "Check"}
