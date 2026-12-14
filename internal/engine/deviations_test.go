@@ -23,6 +23,12 @@ func TestDeviationsSection(t *testing.T) {
 		{"dash none with period", "## Deviations\n\n- None.\n\n## Owner needed\n\nnone\n", ""},
 		{"empty body", "## Deviations\n\n## Owner needed\n\nnone\n", ""},
 		{"no heading", "## Tests\n\nTests: 1 passed, 0 failed\n\n## Owner needed\n\nnone\n", ""},
+		{"numbered item", "2. Deviations:\n\n- first\n- second\n\n3. Owner needed\n\nnone\n", deviationsLead + "- first\n- second"},
+		{"numbered none", "2. Deviations: none.\n\n3. Owner needed\n\nnone\n", ""},
+		{"bold label", "**Deviations**\n\n- first\n\n**Owner needed**\n\nnone\n", deviationsLead + "- first"},
+		{"bold none", "**Deviations:** none\n\n**Owner needed**\n\nnone\n", ""},
+		{"bold label text on its line", "**Deviations:** used X instead of Y\n\n## Owner needed\n\nnone\n", deviationsLead + "used X instead of Y"},
+		{"bold label with more words", "**Deviations and notes**\n\nnone\n\n## Owner needed\n\nnone\n", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := deviationsSection(tc.report)

@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1926 items · — 430 · done 1041 · retired 455</p>
+<p class="summary">1926 items · — 429 · done 1042 · retired 455</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="retired"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td>obsolete: Python slicer no longer gets runs (default taken 2026-12-12)</td><td class="status">retired</td></tr>
@@ -581,7 +581,7 @@
 <tr class="open"><td>527</td><td>S1877</td><td>substitute the main checkout path for the ROOT placeholder in slice Check commands before running them</td><td></td><td>-</td><td></td><td>discovered from S1831</td><td class="status">—</td></tr>
 <tr class="open"><td>528</td><td>S1878</td><td>have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture</td><td></td><td>-</td><td></td><td>discovered from S1857</td><td class="status">—</td></tr>
 <tr class="open"><td>529</td><td>S1879</td><td>Cap the approval card&#x27;s unrendered-output warning at 2 wrapped lines, then &#x27;+N more; see the gate brief&#x27; in the Warn style (owner finding answer on S1831, not applied before landing)</td><td>S</td><td>-</td><td>internal/tui</td><td>discovered from S1831</td><td class="status">—</td></tr>
-<tr class="open"><td>530</td><td>S1880</td><td>Deviations parser: also match a line starting &#x27;N. Deviations&#x27; or &#x27;**Deviations&#x27;, stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing)</td><td>S</td><td>-</td><td>internal/engine</td><td>discovered from S1824</td><td class="status">—</td></tr>
+<tr class="done"><td>530</td><td>S1880</td><td>Deviations parser: also match a line starting &#x27;N. Deviations&#x27; or &#x27;**Deviations&#x27;, stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing)</td><td>S</td><td>-</td><td>internal/engine</td><td>discovered from S1824</td><td class="status">done</td></tr>
 <tr class="done"><td>531</td><td>S1881</td><td>Tool friction: answering an owner finding with a change option (S1824 &#x27;2 widen-now&#x27;, S1831 &#x27;2 cap&#x27;) let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing</td><td>M</td><td>-</td><td>internal/engine</td><td>discovered from S1831</td><td class="status">done</td></tr>
 <tr class="open"><td>532</td><td>S1882</td><td>run the parity tests with SLICER_PY_SRC set as one of the gate checks</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>533</td><td>S1883</td><td>bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths</td><td></td><td>-</td><td></td><td>discovered from S1857</td><td class="status">—</td></tr>

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1926 items · — 430 · done 1041 · retired 455
+1926 items · — 429 · done 1042 · retired 455
 
 ## v1.5
 
@@ -581,7 +581,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 527 | [S1877](slices/S1877.md) | substitute the main checkout path for the ROOT placeholder in slice Check commands before running them |  | - |  | discovered from S1831 | — |
 | 528 | [S1878](slices/S1878.md) | have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture |  | - |  | discovered from S1857 | — |
 | 529 | [S1879](slices/S1879.md) | Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing) | S | - | internal/tui | discovered from S1831 | — |
-| 530 | [S1880](slices/S1880.md) | Deviations parser: also match a line starting 'N. Deviations' or '**Deviations', stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing) | S | - | internal/engine | discovered from S1824 | — |
+| 530 | [S1880](slices/S1880.md) | Deviations parser: also match a line starting 'N. Deviations' or '**Deviations', stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing) | S | - | internal/engine | discovered from S1824 | done |
 | 531 | [S1881](slices/S1881.md) | Tool friction: answering an owner finding with a change option (S1824 '2 widen-now', S1831 '2 cap') let the run land without a fix round; the answer was never implemented. Owner finding answers that ask for a change must start a fix round before landing | M | - | internal/engine | discovered from S1831 | done |
 | 532 | [S1882](slices/S1882.md) | run the parity tests with SLICER_PY_SRC set as one of the gate checks |  | - |  |  | — |
 | 533 | [S1883](slices/S1883.md) | bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths |  | - |  | discovered from S1857 | — |
