@@ -724,7 +724,7 @@ func TestAutoPassKeepsGoingAfterAProjectError(t *testing.T) {
 	autoSecondRepo(t, cPath)
 	cOrigin := autoPushRepo(t, cPath)
 	trackingGit(t, cPath, "commit", "-q", "--allow-empty", "-m", "ahead")
-	// a has no remote, so its push fails.
+	// a has no remote, so its pull fails before the push.
 	autoEdit(t, d, func(f *registry.File) {
 		a := f.Projects[0]
 		a.Name, a.Auto, a.Push = "a", true, true
@@ -746,8 +746,8 @@ func TestAutoPassKeepsGoingAfterAProjectError(t *testing.T) {
 		t.Fatalf("status = %+v", report)
 	}
 	a, c := report.Projects[0], report.Projects[1]
-	if a.LastPass == "" || a.Tracking != "off" || a.Push != "error" || !strings.HasPrefix(a.Error, "git push: exit ") {
-		t.Errorf("a = %+v, want a push error", a)
+	if a.LastPass == "" || a.Tracking != "off" || a.Push != "error" || !strings.HasPrefix(a.Error, "git pull: exit ") {
+		t.Errorf("a = %+v, want a pull error", a)
 	}
 	if c.LastPass == "" || c.Push != "ok" || c.Error != "" {
 		t.Errorf("c = %+v, want a push", c)

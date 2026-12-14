@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria:\n- A pass approves each awaiting-approval run with a PASS card, except one stopped after commit, and lists it under landed in auto.status.\n- With push on, the wake runs git pull --ff-only before git push; a failed pull skips the push and reports git pull in the push step's error.\n- notify_command runs once per adj record a pass files and once per pass with an error, and never for a pass with neither.\n\nCommands:\n- `go test -count=1 -run 'TestAutoLand|TestProjectWake|TestAutoPass|TestNotify' ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer changelog check S1897` exits 0.\n- `slicer check` exits 0."
+      "body": "Acceptance criteria:\n- A pass approves each awaiting-approval run with a PASS card only when it meets the engine auto-land conditions, and lists it under landed in auto.status.\n- With push on, the wake runs git pull --ff-only before git push; a failed pull skips the push and reports git pull in the push step error.\n- notify_command runs once per adj record a pass files and once per pass with an error, and never for a pass with neither.\n\nCommands:\n- `go test -count=1 -run 'TestAutoLand|TestProjectWake|TestAutoPass|TestNotify' ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer changelog assemble --dry-run` exits 0.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

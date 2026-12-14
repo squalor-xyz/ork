@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
@@ -98,9 +99,14 @@ func appendHumanChecksTodo(path, item, run, date string, lines []string) (err er
 // owner finding is still open or has a change answer that no fix round took
 // (S1881). It is read when the gate has passed, so the verdict is PASS.
 func (e *Engine) autoLandReady(rec runrec.Record, card *runrec.ApprovalCard) bool {
+	return AutoLandReady(e.proj, rec, card)
+}
+
+// AutoLandReady applies the gate eligibility rules to a run and its card.
+func AutoLandReady(proj registry.Project, rec runrec.Record, card *runrec.ApprovalCard) bool {
 	// A mid sliver of a chain is accepted at its gate and does not land (S62);
 	// the gate code handles it before this is asked.
-	if !e.proj.AutoLandOn() || rec.StopAfter == runrec.StopAfterCommit || card.ChecksError != "" || chainMid(rec) {
+	if card == nil || !proj.AutoLandOn() || rec.StopAfter == runrec.StopAfterCommit || card.ChecksError != "" || chainMid(rec) {
 		return false
 	}
 	if n := len(rec.Checks); n == 0 || !rec.Checks[n-1].OK {

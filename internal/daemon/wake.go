@@ -6,7 +6,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"strings"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/engine"
@@ -68,6 +70,20 @@ func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, er
 	}
 	if res.Tracking.State == "error" {
 		res.Push = WakeStep{State: "error", Error: res.Tracking.Error}
+		return res, nil
+	}
+	release, ok := d.runs.deps.Landings.TryAcquire(proj.Path)
+	if !ok {
+		res.Push = WakeStep{State: "error", Error: "git pull skipped: a landing is in progress"}
+		return res, nil
+	}
+	defer release()
+	git := d.runDeps(proj).GitBin
+	if git == "" {
+		git = "git"
+	}
+	if _, err := clirun.Run(ctx, clirun.Call{Bin: git, Args: []string{"-C", proj.Path, "pull", "--ff-only"}, Env: append(os.Environ(), "GIT_TERMINAL_PROMPT=0"), Timeout: 2 * time.Minute}); err != nil {
+		res.Push = WakeStep{State: "error", Error: strings.Replace(pushErrorText(err), "git push:", "git pull:", 1)}
 		return res, nil
 	}
 	if _, err := engine.PlainGit(d.runDeps(proj))(ctx, proj.Path, "push"); err != nil {

@@ -979,6 +979,7 @@ type AutoProject struct {
 	Push     string     `json:"push,omitempty"`
 	Error    string     `json:"error,omitempty"`
 	Started  []string   `json:"started,omitempty"`
+	Landed   []string   `json:"landed,omitempty"`
 	Skipped  []AutoSkip `json:"skipped,omitempty"`
 	Retried  []string   `json:"retried,omitempty"`
 	Drafted  []string   `json:"drafted,omitempty"`
@@ -987,6 +988,7 @@ type AutoProject struct {
 // AutoSkip is a slice the autopilot pass did not start and why (S1617,
 // *proposed*).
 type AutoSkip struct {
+	filed  []int
 	Item   string `json:"item"`
 	Reason string `json:"reason"`
 }

@@ -5,6 +5,7 @@ package daemon
 import (
 	"context"
 	"errors"
+	"fmt"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -50,6 +51,8 @@ type autoLast struct {
 	at         time.Time
 	res        *WakeResult
 	err        string
+	landed     []string
+	landErr    string
 	started    []string
 	skipped    []AutoSkip
 	refillErr  string
@@ -112,9 +115,9 @@ func (d *Daemon) autoStatus() (AutoStatusResult, error) {
 				item.Tracking, item.Push = last.res.Tracking.State, last.res.Push.State
 				item.Error = wakeErrors(last.res)
 			}
-			item.Started, item.Skipped, item.Retried, item.Drafted = last.started, last.skipped, last.retried, last.drafted
-			if last.refillErr != "" || last.recoverErr != "" || last.aheadErr != "" {
-				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
+			item.Started, item.Skipped, item.Retried, item.Drafted, item.Landed = last.started, last.skipped, last.retried, last.drafted, last.landed
+			if last.landErr != "" || last.refillErr != "" || last.recoverErr != "" || last.aheadErr != "" {
+				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.landErr, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
 			}
 		}
 		out.Projects = append(out.Projects, item)
@@ -176,6 +179,11 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		}
 		on = true
 		last := autoLast{at: d.cfg.Clock.Now()}
+		var landErr error
+		last.landed, landErr = d.autoLand(ctx, proj)
+		if landErr != nil {
+			last.landErr = ipc.ErrorOf(landErr).Message
+		}
 		last.res, err = d.projectWake(ctx, WakeParams{Project: proj.Name})
 		if err != nil {
 			last.err = ipc.ErrorOf(err).Message
@@ -197,9 +205,27 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		var aheadSkipped []AutoSkip
 		var aheadErr error
 		last.drafted, aheadSkipped, aheadErr = d.specAhead(ctx, proj, autoSpecBuffer, autoSpecBatch)
+		for _, skip := range last.skipped {
+			for _, id := range skip.filed {
+				d.runs.notifications.autoNotify(proj, "auto-question", fmt.Sprintf("%s: adj %d", skip.Item, id))
+			}
+		}
+		for _, skip := range aheadSkipped {
+			if strings.HasPrefix(skip.Reason, "draft question; adj ") {
+				d.runs.notifications.autoNotify(proj, "auto-question", skip.Item+": "+skip.Reason)
+			}
+		}
 		last.skipped = append(last.skipped, aheadSkipped...)
 		if aheadErr != nil {
 			last.aheadErr = ipc.ErrorOf(aheadErr).Message
+		}
+		wakeErr := ""
+		if last.res != nil {
+			wakeErr = wakeErrors(last.res)
+		}
+		reason := strings.Join(slices.DeleteFunc([]string{last.err, last.landErr, last.recoverErr, last.refillErr, last.aheadErr, wakeErr}, func(s string) bool { return s == "" }), "; ")
+		if reason != "" {
+			d.runs.notifications.autoNotify(proj, "auto-failure", reason)
 		}
 		d.auto.mu.Lock()
 		if d.auto.last == nil {

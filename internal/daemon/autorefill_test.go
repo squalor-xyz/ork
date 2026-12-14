@@ -283,7 +283,7 @@ func TestAutoRefillFilesASpecQuestionAndSkips(t *testing.T) {
 	if got := argValues(args, "--ref"); !reflect.DeepEqual(got, []string{"S1"}) {
 		t.Errorf("ref = %v", got)
 	}
-	if !reflect.DeepEqual(started, []string{"S2"}) || !reflect.DeepEqual(skipped, []AutoSkip{{Item: "S1", Reason: "adj 42"}}) {
+	if !reflect.DeepEqual(started, []string{"S2"}) || !reflect.DeepEqual(skipped, []AutoSkip{{Item: "S1", Reason: "adj 42", filed: []int{42}}}) {
 		t.Errorf("started %v skipped %v, want [S2] and S1 for adj 42", started, skipped)
 	}
 
@@ -318,7 +318,7 @@ func TestAutoRefillKeysAnUnkeyedQuestion(t *testing.T) {
 	if len(asks) != 1 || !reflect.DeepEqual(argValues(asks[0], "--key"), []string{"autopilot.s1-q1"}) {
 		t.Fatalf("first pass asks = %v, want one under autopilot.s1-q1", asks)
 	}
-	if !reflect.DeepEqual(skipped, []AutoSkip{{Item: "S1", Reason: "adj 42"}}) {
+	if !reflect.DeepEqual(skipped, []AutoSkip{{Item: "S1", Reason: "adj 42", filed: []int{42}}}) {
 		t.Errorf("first pass skipped %v, want S1 for adj 42", skipped)
 	}
 

@@ -17636,3 +17636,8 @@
 {"when": "2026-12-13T21:39:34Z", "item": "S1928", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-14T05:02:26Z", "item": "S1897", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-14T05:03:13Z", "item": "S1929", "action": "add", "from": "", "to": "open", "note": "Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?)"}
+{"when": "2026-12-14T05:03:37Z", "item": "S1897", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T05:03:48Z", "item": "S1897", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-14T06:11:32Z", "item": "S1897", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T06:28:56Z", "item": "S1897", "action": "note", "from": "", "to": "", "note": "S1897 now specifies a supported changelog dry-run check, whi", "by": "Jon Robbins"}
+{"when": "2026-12-14T06:28:56Z", "item": "S1897", "action": "status", "from": "started", "to": "done", "note": "S1897 now specifies a supported changelog dry-run check, which succeeds and includes its entry.", "by": "Jon Robbins"}

@@ -120,7 +120,7 @@ func (d *Daemon) autoRefill(ctx context.Context, proj registry.Project) (started
 			ready = append(ready, RunParams{Project: proj.Name, Item: res.Item, WellSpecified: true})
 			continue
 		}
-		skipped = append(skipped, AutoSkip{Item: res.Item, Reason: d.autoNotReady(ctx, proj, f, res)})
+		skipped = append(skipped, d.autoNotReady(ctx, proj, f, res))
 	}
 	if len(ready) == 0 {
 		return nil, skipped, nil
@@ -145,37 +145,46 @@ func (d *Daemon) autoRefill(ctx context.Context, proj registry.Project) (started
 
 // autoNotReady says why a checked slice is not started, and files its spec
 // questions in adj when the project does (adj 1071).
-func (d *Daemon) autoNotReady(ctx context.Context, proj registry.Project, f *registry.File, res SpecItemResult) string {
+func (d *Daemon) autoNotReady(ctx context.Context, proj registry.Project, f *registry.File, res SpecItemResult) (skip AutoSkip) {
+	skip.Item = res.Item
 	switch {
 	case res.NoSpec:
-		return "no spec"
+		skip.Reason = "no spec"
 	case len(res.Questions) > 0:
 		if !proj.Adj {
-			return "spec question; project has no adj"
+			skip.Reason = "spec question; project has no adj"
+			return
 		}
 		if !f.FileAnswersOn() {
-			return "spec question; file_answers is off"
+			skip.Reason = "spec question; file_answers is off"
+			return
 		}
 		deps := d.runDeps(proj)
 		var ids []string
 		for i, q := range res.Questions {
-			id, err := autoAskSpecQuestion(ctx, deps, proj, res.Item, i, q)
+			id, filed, err := autoAskSpecQuestion(ctx, deps, proj, res.Item, i, q)
 			if err != nil {
-				return "adj ask failed: " + err.Error()
+				skip.Reason = "adj ask failed: " + err.Error()
+				return
+			}
+			if filed {
+				skip.filed = append(skip.filed, id)
 			}
 			ids = append(ids, strconv.Itoa(id))
 		}
-		return "adj " + strings.Join(ids, ", ")
+		skip.Reason = "adj " + strings.Join(ids, ", ")
 	case len(res.WaitsOn) > 0:
 		ids := make([]string, len(res.WaitsOn))
 		for i, id := range res.WaitsOn {
 			ids[i] = strconv.Itoa(id)
 		}
-		return "waits on adj " + strings.Join(ids, ", ")
+		skip.Reason = "waits on adj " + strings.Join(ids, ", ")
 	case len(res.Findings) > 0:
-		return "finding"
+		skip.Reason = "finding"
+	default:
+		skip.Reason = "spec check is not ready"
 	}
-	return "spec check is not ready"
+	return
 }
 
 // autoAskSpecQuestion files one spec question in adj under its decision key, or
@@ -183,7 +192,7 @@ func (d *Daemon) autoNotReady(ctx context.Context, proj registry.Project, f *reg
 // A key that adj already has, open or decided, files nothing and returns the
 // record that holds it, so a later pass does not ask the same question again.
 // The slice is the record's ref.
-func autoAskSpecQuestion(ctx context.Context, deps engine.Deps, proj registry.Project, item string, i int, q engine.SpecQuestion) (int, error) {
+func autoAskSpecQuestion(ctx context.Context, deps engine.Deps, proj registry.Project, item string, i int, q engine.SpecQuestion) (int, bool, error) {
 	key := q.Key
 	if key == "" {
 		key = autoQuestionKey(item, i)
@@ -200,17 +209,18 @@ func autoAskSpecQuestion(ctx context.Context, deps engine.Deps, proj registry.Pr
 		}
 	}
 	if err := engine.ValidateRecordAsk(spec); err != nil {
-		return 0, err
+		return 0, false, err
 	}
 	w := runrec.Writer{Now: deps.Now, Sleep: deps.Sleep, Backoff: deps.Backoff}
 	state, id, err := deps.Adj.Check(ctx, w, proj.Path, key)
 	if err != nil {
-		return 0, err
+		return 0, false, err
 	}
 	if state != "not found" {
-		return id, nil
+		return id, false, nil
 	}
-	return deps.Adj.AskQuestion(ctx, w, proj.Path, spec)
+	id, err = deps.Adj.AskQuestion(ctx, w, proj.Path, spec)
+	return id, err == nil, err
 }
 
 // firstLine is the first non-blank line of text, the title of a question that
