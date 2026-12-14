@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1929 items · — 430 · done 1044 · retired 455
+1929 items · — 429 · done 1045 · retired 455
 
 ## v1.5
 
@@ -637,7 +637,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 578 | [S1897](slices/S1897.md) | ork wave: daemon-side tick loop that lands passing runs, pulls and pushes, refills slots within caps, and wakes the owner only for questions and failures | M | 2 | internal/daemon |  | — |
-| 579 | [S1898](slices/S1898.md) | Daemon starts a spec-ahead role in a free slot when fewer than N slices are ready (default 8), instead of the outer session spawning one | S | 1 | internal/daemon |  | — |
+| 579 | [S1898](slices/S1898.md) | Daemon starts a spec-ahead role in a free slot when fewer than N slices are ready (default 8), instead of the outer session spawning one | S | 1 | internal/daemon |  | done |
 | 580 | [S1239](slices/S1239.md) | At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04) | S | 1 |  |  | done |
 | 581 | [S1261](slices/S1261.md) | When a spec check ends with no role process (or its launching ork run exits), release the daemon spec lock and mark the relay-run step failed, instead of holding the lock until the daemon restarts | M | - |  | discovered from S1218 | done |
 | 582 | [S1315](slices/S1315.md) | Treat a Check line that says a command exits 1 (or exits nonzero / no match) as green when the command exits 1, instead of marking the row red | S | - |  | discovered from S1309 | done |

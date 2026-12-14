@@ -401,6 +401,19 @@ type Project struct {
 	// Auto says the project is on the autopilot allowlist (S1594; adj 1069,
 	// adj 1070). Off by default.
 	Auto bool `json:"auto,omitempty"`
+
+	// SpecAheadBuffer is the number of ready slices the autopilot keeps specced
+	// ahead (S1898; adj 1175). Zero means unset: SpecAheadBufferOr gives 8.
+	SpecAheadBuffer int `json:"spec_ahead_buffer,omitempty"`
+}
+
+// SpecAheadBufferOr is the spec-ahead buffer of the project: SpecAheadBuffer,
+// or 8 when it is unset (S1898; adj 1175; the default of adj 1138).
+func (p Project) SpecAheadBufferOr() int {
+	if p.SpecAheadBuffer == 0 {
+		return 8
+	}
+	return p.SpecAheadBuffer
 }
 
 // MaskedValue replaces every vendor_env value in a result that leaves the
