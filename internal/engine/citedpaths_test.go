@@ -78,7 +78,6 @@ func TestCitedPathsFinds(t *testing.T) {
 	inW := citedFile(t, filepath.Join(c.W, "internal", "in.go"))
 	scratch := citedFile(t, filepath.Join(c.P, ".scratch", "note", "n.md"))
 	after := citedFile(t, filepath.Join(c.sib, "after", "after.md"))
-	prose := citedFile(t, filepath.Join(c.sib, "prose", "prose.md"))
 
 	for _, tc := range []struct {
 		name     string
@@ -96,8 +95,7 @@ func TestCitedPathsFinds(t *testing.T) {
 		// Only the Check row, with DIR as the worktree, names this path.
 		{"check line DIR placeholder", [][2]string{{"Check", spans("ls DIR/../../../sib/assets")}}, []string{dir}},
 		{"not cited", [][2]string{
-			{"Why", spans(inW, c.W, scratch, c.sib+"/*.md", c.sib+"/?.md", c.sib+"/{a}.md", "$HOME/x", c.sib+"/$X", "~/x", "/", "go test ./...", "run // "+after) +
-				"- prose names " + prose + " with no backticks\n"},
+			{"Why", spans(inW, c.W, scratch, c.sib+"/*.md", c.sib+"/?.md", c.sib+"/{a}.md", "$HOME/x", c.sib+"/$X", "~/x", "/", "go test ./...", "run // "+after)},
 		}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -182,6 +180,23 @@ func TestCitedPathsSkipsNewFilesEntry(t *testing.T) {
 	granted, missing = c.cited(t, [2]string{"Files", "- `../sib/new.go`\n"})
 	if len(granted) != 0 || !slices.Equal(missing, []string{path}) {
 		t.Fatalf("granted %q missing %q, want missing %q", granted, missing, path)
+	}
+}
+
+// TestCitedPathsGrantsProseWhyPath: a path that the Why names in plain prose is
+// granted when it exists, but not when the worktree or a home dot entry holds it.
+// A prose path that does not exist is in neither list, so it cannot refuse a
+// launch, and a backticked path that does not exist is still reported (S1637).
+func TestCitedPathsGrantsProseWhyPath(t *testing.T) {
+	c := newCitedTree(t)
+	ref := citedFile(t, filepath.Join(c.sib, "install.sh"))
+	inW := citedFile(t, filepath.Join(c.W, "internal", "in.go"))
+	secret := citedFile(t, filepath.Join(c.home, ".ssh", "id_ed25519"))
+	tagged := filepath.Join(c.sib, "tagged.md")
+	why := "The slice compares ../sib/install.sh, and ../sib/gone.sh is not there. It also names " + inW + " and " + secret + ", and `../sib/tagged.md` is missing.\n"
+	granted, missing := c.cited(t, [2]string{"Why", why})
+	if !slices.Equal(granted, []string{ref}) || !slices.Equal(missing, []string{tagged}) {
+		t.Fatalf("granted %q missing %q, want granted %q and missing %q", granted, missing, ref, tagged)
 	}
 }
 

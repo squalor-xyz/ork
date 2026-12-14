@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1935 items · — 432 · done 1048 · retired 455
+1935 items · — 431 · done 1049 · retired 455
 
 ## v1.5
 
@@ -2029,13 +2029,13 @@ v1.2
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 1930 | [S1631](slices/S1631.md) | Owner session pane | L `[needs-owner]` | 3 |  |  | — |
-| 1931 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit | S | 1 |  |  | — |
 
 ---
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
-| 1932 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
-| 1933 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | done |
-| 1934 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay | S | 1 |  |  | done |
+| 1931 | [S18](slices/S18.md) | ork logos | S | 1 |  |  | done |
+| 1932 | [S1635](slices/S1635.md) | Allowed go run form: keep GOMODCACHE and GOCACHE on the real caches when HOME is redirected | S | 1 |  |  | done |
+| 1933 | [S1636](slices/S1636.md) | flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay | S | 1 |  |  | done |
+| 1934 | [S1637](slices/S1637.md) | copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit | S | 1 |  |  | done |
 | 1935 | [S1643](slices/S1643.md) | leave paths that are in the slice's Files out of the out-of-scope warning, after resolving the libraries/data/prism/prism/ prefix | S | 1 |  |  | done |

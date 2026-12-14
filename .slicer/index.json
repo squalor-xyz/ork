@@ -75834,12 +75834,27 @@
       "id": "S1637",
       "title": "copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit",
       "short_title": "copy every reference file the slice's Why cites into cited/, not only the one in Files or Workspace limit",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1904"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "33a4b3d8-e3e2-45e2-955d-9dcc4cced1fe",
+          "kind": "",
+          "text": "**2026-12-14** — ork grants and copies into cited/ an existing reference file that a slice names in plain prose in its Why, a prose path that does not exist is ignored and never refuses a launch, and backticked behaviour is unchanged.",
+          "created_at": "2026-12-14T13:51:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "readiness": {
         "by": "spec-ahead subagent (opus)",

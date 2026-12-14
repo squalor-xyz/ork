@@ -17681,3 +17681,5 @@
 {"when": "2026-12-14T06:10:40Z", "item": "S1935", "action": "add", "from": "", "to": "open", "note": "Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check)"}
 {"when": "2026-12-14T06:10:41Z", "item": "S1935", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-14T06:10:41Z", "item": "S1935", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-14T13:51:55Z", "item": "S1637", "action": "note", "from": "", "to": "", "note": "ork grants and copies into cited/ an existing reference file", "by": "Jon Robbins"}
+{"when": "2026-12-14T13:51:55Z", "item": "S1637", "action": "status", "from": "open", "to": "done", "note": "ork grants and copies into cited/ an existing reference file that a slice names in plain prose in its Why, a prose path that does not exist is ignored and never refuses a launch, and backticked behaviour is unchanged.", "by": "Jon Robbins"}

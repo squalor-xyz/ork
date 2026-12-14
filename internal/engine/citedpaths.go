@@ -75,27 +75,41 @@ func implementedBy(rec runrec.Record) string {
 // the word (adj 1148).
 var goStringPath = regexp.MustCompile(`"(?:/|\.\./)[^"\s]*"`)
 
+// citedText is a text a slice cites from. prose marks the Why's words outside
+// backticks (S1637).
+type citedText struct {
+	text  string
+	prose bool
+}
+
 // citedPaths returns the paths outside the worktree that a slice cites (adj
-// 1029). It reads every backticked span of every section and every Check row
-// command. A word is cited when it, or the value of a NAME=VALUE word, starts
-// with / or ../, which is resolved against projectRoot. A path in the worktree
-// or under the project's .scratch has its own grant (S1054). A refused path (see
-// refusedPath) is neither granted nor reported. A path that does not exist goes
-// to missing. A missing path inside a Go string literal (a double-quoted word) is
-// skipped, so a test-case fixture path does not refuse the slice (adj 1148). A
-// missing rooted word whose first element is absent at the filesystem root, or a
-// path that a Files line marks (new), is skipped too (S1904). Both lists are
-// sorted and hold each path once.
+// 1029). It reads every backticked span of every section, every Check row
+// command and the words of the Why outside backticks (S1637). A word is cited
+// when it, or the value of a NAME=VALUE word, starts with / or ../, which is
+// resolved against projectRoot. A path in the worktree or under the project's
+// .scratch has its own grant (S1054). A refused path (see refusedPath) is neither
+// granted nor reported. A path that does not exist goes to missing. A missing
+// path inside a Go string literal (a double-quoted word) is skipped, so a
+// test-case fixture path does not refuse the slice (adj 1148). A missing rooted
+// word whose first element is absent at the filesystem root, or a path that a
+// Files line marks (new), is skipped too (S1904). A missing path named in the
+// Why's prose is skipped as well, so prose cannot refuse the slice (S1637). Both
+// lists are sorted and hold each path once.
 func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (granted, missing []string) {
 	sections := sliceChecklistSections(string(raw))
-	var texts []string
+	var texts []citedText
 	for _, body := range sections {
 		for _, span := range backticked.FindAllStringSubmatch(body, -1) {
-			texts = append(texts, span[1])
+			texts = append(texts, citedText{text: span[1]})
 		}
 	}
 	for _, row := range sliceChecks(string(raw), worktree, worktree) {
-		texts = append(texts, row.command)
+		texts = append(texts, citedText{text: row.command})
+	}
+	// Each line of the Why, with its backticked spans cut out, so a `//` ends
+	// only its own line.
+	for _, line := range strings.Split(backticked.ReplaceAllString(sections["Why"], " "), "\n") {
+		texts = append(texts, citedText{text: line, prose: true})
 	}
 	newFiles := newFileWords(sections["Files"], projectRoot)
 	// A symlink's target is judged against the resolved roots.
@@ -108,8 +122,8 @@ func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (gran
 	tempDir := os.TempDir()
 	realHome, realProject, realStore, realTemp := real(home), real(projectRoot), real(storeRoot), real(tempDir)
 	seen := map[string]bool{}
-	for _, text := range texts {
-		for _, word := range strings.Fields(text) {
+	for _, cited := range texts {
+		for _, word := range strings.Fields(cited.text) {
 			if strings.HasPrefix(word, "//") {
 				break // a comment: the rest of the line is prose
 			}
@@ -124,8 +138,8 @@ func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (gran
 			if err != nil && goStringPath.MatchString(word) {
 				continue // adj 1148: not marked seen, so an unquoted use is still checked
 			}
-			if err != nil && (rooted && absentAtRoot(path) || newFiles[path]) {
-				continue // S1904: neither granted nor missing; not marked seen either
+			if err != nil && (rooted && absentAtRoot(path) || newFiles[path] || cited.prose) {
+				continue // S1904, S1637: neither granted nor missing; not marked seen either
 			}
 			seen[path] = true
 			file := err == nil && !info.IsDir()
