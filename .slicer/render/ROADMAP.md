@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1929 items · — 430 · done 1044 · retired 455
+1929 items · — 429 · done 1045 · retired 455
 
 ## v1.5
 
@@ -577,7 +577,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 523 | [S1873](slices/S1873.md) | name the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing |  | - |  | discovered from S1825 | — |
 | 524 | [S1874](slices/S1874.md) | set GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache |  | - |  |  | — |
 | 525 | [S1875](slices/S1875.md) | edit: keep trailing spaces in new_string |  | - |  |  | — |
-| 526 | [S1876](slices/S1876.md) | Mark the run's step lines when the card leaves them no room |  | 1 |  | discovered from S1831 | — |
+| 526 | [S1876](slices/S1876.md) | Mark the run's step lines when the card leaves them no room |  | 1 |  | discovered from S1831 | done |
 | 527 | [S1877](slices/S1877.md) | substitute the main checkout path for the ROOT placeholder in slice Check commands before running them |  | - |  | discovered from S1831 | — |
 | 528 | [S1878](slices/S1878.md) | have the two UI brief fixture-list tests build their expected text from defaultRenderFixtureNames, or name brief_test.go wherever a slice adds a render fixture |  | - |  | discovered from S1857 | — |
 | 529 | [S1879](slices/S1879.md) | Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing) | S | - | internal/tui | discovered from S1831 | done |

@@ -1325,7 +1325,7 @@ the action area under the run tree, in this order:
   blocks: the summary, the findings, the human checks and the line below them
   (S141). At 24 rows, or when the pane is short, they are the first lines to
   go, and they never take room the scrolling body needs: when the body would
-  keep fewer than 8 lines (or all of its lines, if fewer), they are left out.
+  keep fewer than 8 lines (or all of its lines, if fewer), they are left out. When the card leaves no room for the step lines, a dim `+N step lines hidden` line stands in for them (S1876, adj 1178): in the blank row above the card or, with no blank row, at the end of the title's last line, where a title too long for the count is cut with `...` first.
 - `Human checks (K of N open)` and one line per `[HUMAN CHECK]` item of the
   slice: `1 [ ] TEXT` open, `2 [x] TEXT` ticked, `3 [~] TEXT (later)` marked
   for later. With no items the line reads `Human checks: none`; if the daemon

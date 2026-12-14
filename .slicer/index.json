@@ -85665,10 +85665,39 @@
       "id": "S1876",
       "title": "Mark the run's step lines when the card leaves them no room",
       "short_title": "Mark the run's step lines when the card leaves them no room",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4b1a050b-11fc-4e07-9447-4a9b747c0083",
+          "kind": "",
+          "text": "**2026-12-14** — Human checks at approval (S1876):\n- later: the UI pass's approval-card-unrendered-80x24.txt shows +N step lines hidden on the Run header line, and no card line is lost.",
+          "created_at": "2026-12-14T05:44:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7daf4bf3-51de-4612-92ea-fd9b87ddaf27",
+          "kind": "",
+          "text": "**2026-12-14** — The run pane shows a dim `+N step lines hidden` count when the approval card leaves no room for the step lines; with no spare row the count sits on the title's last line and a title too long for it is cut with \"...\" so the count stays whole; renders and reports drop without it; full suite, go vet and gofmt are green.",
+          "created_at": "2026-12-14T05:44:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -85686,7 +85715,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
