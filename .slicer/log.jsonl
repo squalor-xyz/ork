@@ -17638,3 +17638,17 @@
 {"when": "2026-12-14T05:03:13Z", "item": "S1929", "action": "add", "from": "", "to": "open", "note": "Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?)"}
 {"when": "2026-12-14T05:06:45Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-14T05:08:40Z", "item": "S1876", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-14T05:18:38Z", "item": "S1930", "action": "add", "from": "", "to": "open", "note": "flag a Check `go test -run` alternation branch that matches fewer test families than intended, for example one that is a near-miss of existing test names in the listed packages"}
+{"when": "2026-12-14T05:18:39Z", "item": "S1930", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T05:24:22Z", "item": "S1802", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-14T05:24:22Z", "item": "S1802", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-14T05:24:23Z", "item": "S1802", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-14T05:24:23Z", "item": "S1802", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T05:24:24Z", "item": "S1802", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-14T05:25:06Z", "item": "S1931", "action": "add", "from": "", "to": "open", "note": "refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests"}
+{"when": "2026-12-14T05:25:07Z", "item": "S1931", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T05:42:14Z", "item": "S1932", "action": "add", "from": "", "to": "open", "note": "flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire"}
+{"when": "2026-12-14T05:42:14Z", "item": "S1932", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T05:42:50Z", "item": "S1933", "action": "add", "from": "", "to": "open", "note": "Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud"}
+{"when": "2026-12-14T05:42:50Z", "item": "S1933", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T05:42:50Z", "item": "S1933", "action": "edit", "from": "", "to": "", "note": "Why"}
