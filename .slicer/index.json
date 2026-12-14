@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1929,
+  "next_id": 1930,
   "preamble": "",
   "passes": [
     {
@@ -87521,6 +87521,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-7ca8c5da",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1929",
+      "title": "Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?)",
+      "short_title": "Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
