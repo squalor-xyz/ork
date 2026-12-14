@@ -158,16 +158,34 @@ func (m *Model) rendersLine(card *runrec.ApprovalCard, width int) []string {
 		lines[i] = m.cfg.Theme.Dim.Render(lines[i])
 	}
 	// S1831, *proposed*: the output strings no render shows, as a warning.
-	if len(card.Unrendered) > 0 {
-		quoted := make([]string, len(card.Unrendered))
-		for i, f := range card.Unrendered {
-			quoted[i] = strconv.Quote(f)
-		}
-		for _, line := range wrapText("No render shows: "+strings.Join(quoted, ", "), width) {
-			lines = append(lines, m.cfg.Theme.Warn.Render(line))
-		}
+	for _, line := range unrenderedLines(card.Unrendered, width) {
+		lines = append(lines, m.cfg.Theme.Warn.Render(line))
 	}
 	return lines
+}
+
+// unrenderedLines is the S1831 warning: the quoted output strings no render
+// shows. It takes at most two wrapped lines (S1879). When the strings need
+// more, it keeps the strings that fit whole in those two lines and adds
+// "+N more; see the gate brief" for the N it leaves out.
+func unrenderedLines(unrendered []string, width int) []string {
+	if len(unrendered) == 0 {
+		return nil
+	}
+	const head = "No render shows: "
+	quoted := make([]string, len(unrendered))
+	for i, f := range unrendered {
+		quoted[i] = strconv.Quote(f)
+	}
+	if lines := wrapText(head+strings.Join(quoted, ", "), width); len(lines) <= 2 {
+		return lines
+	}
+	shown := 0
+	for shown < len(quoted) && len(wrapText(head+strings.Join(quoted[:shown+1], ", "), width)) <= 2 {
+		shown++
+	}
+	lines := wrapText(head+strings.Join(quoted[:shown], ", "), width)
+	return append(lines, fmt.Sprintf("+%d more; see the gate brief", len(quoted)-shown))
 }
 
 // renderOn is the one-based render on show, or 0 for the card. A render is

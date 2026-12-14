@@ -597,3 +597,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1829 (run ork-20261213-065003-c55c0de5, 2026-12-13)
 
 - [ ] run `sh scripts/install-node.sh` once on the host; `.tools/node/bin/node --version` prints v26.15.0, and the next round check log shows `TestDashboardTimesUseBrowserZone` run, not SKIP.
+
+## S1879 (run ork-20261213-204336-4de732e5, 2026-12-13)
+
+- [ ] the UI pass's approval-card-unrendered-80x24.txt shows two warning lines then +N more; see the gate brief.

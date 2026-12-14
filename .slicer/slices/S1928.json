@@ -1,0 +1,39 @@
+{
+  "id": "S1928",
+  "title": "list rg (ripgrep) on the allowed command forms for implementer rounds, or say that the Grep tool is the search route; this round's allowed list in the brief has no rg, yet earlier rounds ran it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-204244-11776244, project ork, item S1636:\n\nlist rg (ripgrep) on the allowed command forms for implementer rounds, or say that the Grep tool is the search route; this round's allowed list in the brief has no rg, yet earlier rounds ran it\n\nEvidence: Bash `rg -n ...` on internal/engine/baseoverlay.go was refused with \"Permission for this tool use was denied. It requires approval, and this session has no approval surface\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
