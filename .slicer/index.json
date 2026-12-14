@@ -85153,7 +85153,7 @@
       "id": "S1859",
       "title": "add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output",
       "short_title": "add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -85163,6 +85163,20 @@
           "text": "**2026-12-12** — from adj #1160 (run ork-20261212-213956-1a8fe0dc, item S1228, role ui): the brief lists no fixture for apicolor.go and Grep of the 4 renders finds no \":1 against\" or \"bad HEX\" line. Filed 2026-12-12 with Jon's approval.",
           "created_at": "2026-12-12T22:57:30Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "809121ba-79df-4d6b-9478-cb45caf3547a",
+          "kind": "",
+          "text": "**2026-12-14** — the api-color render fixture writes api-color.txt with the hue, gray, --against and bad HEX lines; its name is in the fixture table, both name lists, the file table and both docs lists; go test ./... passes (7026 passed).",
+          "created_at": "2026-12-14T21:32:06Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -85191,7 +85205,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

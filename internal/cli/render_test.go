@@ -165,6 +165,7 @@ func renderViews() []renderView {
 		{name: "api-spec-no-decision-log", text: renderAPISpecNoDecisionLog},
 		{name: "dismiss", text: renderDismiss},
 		{name: "retry-local-chain", text: renderRetryLocalChain},
+		{name: "api-color", text: renderAPIColor},
 	}
 }
 
@@ -1244,6 +1245,18 @@ func renderAPITests(t *testing.T) string {
 	)
 }
 
+// renderAPIColor is ork api color (S1228; S1859): a hue and a gray color, the
+// --against lines, and a bad HEX that exits with the usage. The command reads no
+// files and needs no daemon, so one fixture app serves every step.
+func renderAPIColor(t *testing.T) string {
+	app := apiFixture(t)
+	return renderSteps(t,
+		renderStep{app, []string{"api", "color", "#1e66f5", "#808080"}},
+		renderStep{app, []string{"api", "color", "--against", "#ffffff", "#1e66f5", "#808080"}},
+		renderStep{app, []string{"api", "color", "nothex"}},
+	)
+}
+
 // renderProjectsSetRefusals shows the texts a projects set refusal and a run
 // error print on stderr: the command's own usage errors, the daemon's refusals,
 // the role refusal that starts with its permissions key, and the no-check
@@ -1777,7 +1790,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
