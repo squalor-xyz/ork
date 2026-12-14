@@ -17683,3 +17683,22 @@
 {"when": "2026-12-14T06:10:41Z", "item": "S1935", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-14T13:51:55Z", "item": "S1637", "action": "note", "from": "", "to": "", "note": "ork grants and copies into cited/ an existing reference file", "by": "Jon Robbins"}
 {"when": "2026-12-14T13:51:55Z", "item": "S1637", "action": "status", "from": "open", "to": "done", "note": "ork grants and copies into cited/ an existing reference file that a slice names in plain prose in its Why, a prose path that does not exist is ignored and never refuses a launch, and backticked behaviour is unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-14T17:12:28Z", "item": "S1936", "action": "add", "from": "", "to": "open", "note": "classify the Check commands written as list items followed by \"passes\", \"prints nothing\" or \"exits 0\", or say that they were not parsed"}
+{"when": "2026-12-14T17:12:28Z", "item": "S1936", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T17:12:29Z", "item": "S1937", "action": "add", "from": "", "to": "open", "note": "do not mark the check incomplete for an adj ID that belongs to another project's store and is cited only as an example"}
+{"when": "2026-12-14T17:12:30Z", "item": "S1937", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r46", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r8", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r27", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r41", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r4", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r29", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r43", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r45", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r8", "action": "relay-roles", "from": "3", "to": "1", "note": "move"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r4", "action": "relay-roles", "from": "7", "to": "5", "note": "move"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.r51", "action": "relay-roles", "from": "17", "to": "9", "note": "move"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.u6", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
+{"when": "2026-12-14T21:00:09Z", "item": "relay-roles.u8", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}

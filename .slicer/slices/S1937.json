@@ -1,0 +1,39 @@
+{
+  "id": "S1937",
+  "title": "do not mark the check incomplete for an adj ID that belongs to another project's store and is cited only as an example",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S56, project adjudicate, item S56:\n\ndo not mark the check incomplete for an adj ID that belongs to another project's store and is cited only as an example\n\nEvidence: the brief says \"Check incomplete: adj 462 could not be read\", and S56's Why cites 462 as the record seen in ork"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

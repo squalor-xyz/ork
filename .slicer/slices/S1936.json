@@ -1,0 +1,39 @@
+{
+  "id": "S1936",
+  "title": "classify the Check commands written as list items followed by \"passes\", \"prints nothing\" or \"exits 0\", or say that they were not parsed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S56, project adjudicate, item S56:\n\nclassify the Check commands written as list items followed by \"passes\", \"prints nothing\" or \"exits 0\", or say that they were not parsed\n\nEvidence: all three command lists in the S56 brief read \"none\", while the slice's Check section has nine backticked commands"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
