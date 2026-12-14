@@ -17733,3 +17733,7 @@
 {"when": "2026-12-14T21:21:40Z", "item": "S1859", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-14T21:32:06Z", "item": "S1859", "action": "note", "from": "", "to": "", "note": "the api-color render fixture writes api-color.txt with the h", "by": "Jon Robbins"}
 {"when": "2026-12-14T21:32:07Z", "item": "S1859", "action": "status", "from": "started", "to": "done", "note": "the api-color render fixture writes api-color.txt with the hue, gray, --against and bad HEX lines; its name is in the fixture table, both name lists, the file table and both docs lists; go test ./... passes (7026 passed).", "by": "Jon Robbins"}
+{"when": "2026-12-14T21:21:31Z", "item": "S1938", "action": "add", "from": "", "to": "open", "note": "when a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table"}
+{"when": "2026-12-14T21:21:31Z", "item": "S1938", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T21:28:12Z", "item": "S1939", "action": "add", "from": "", "to": "open", "note": "when a slice adds a render fixture, list the engine tests that pin exact fixture lists (TestUIPassBriefNamesRenderFixtures, TestUIPassBriefFallsBackToBuiltInFixtureNames, TestCLIFixturesForAPI) in the brief's Files"}
+{"when": "2026-12-14T21:28:12Z", "item": "S1939", "action": "promote", "from": "", "to": "", "note": ""}
