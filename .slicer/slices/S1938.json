@@ -1,0 +1,39 @@
+{
+  "id": "S1938",
+  "title": "when a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1859, project ork, item S1859:\n\nwhen a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table\n\nEvidence: `internal/engine/brief_test.go` lines 2364 and 2441 pin the built-in fixture list, and S1859 Files omits that file"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

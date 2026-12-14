@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1938,
+  "next_id": 1939,
   "preamble": "",
   "passes": [
     {
@@ -87873,6 +87873,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c021b474",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1938",
+      "title": "when a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table",
+      "short_title": "when a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1859",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-12b226d0",
         "pass": "v1.5",
         "group": "",
         "reason": "",
