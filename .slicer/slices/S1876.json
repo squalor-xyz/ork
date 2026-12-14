@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria: when the approval card fills the pane, the step lines are replaced by one dim line naming how many are hidden; panes with room are unchanged.\n\n- `go test ./internal/tui -run TestPaneNoRoomMarksHiddenSteps` passes.\n- [HUMAN CHECK] the UI pass's approval-card-unrendered-80x24.txt shows +N step lines hidden below the card.\n- `go test ./...`, `go vet ./...` pass; `gofmt -l .` prints nothing."
+      "body": "Acceptance criteria: when the approval card fills the pane, the step lines are replaced by one dim line naming how many are hidden; panes with room are unchanged.\n\n- `go test ./internal/tui -run TestPaneNoRoomMarksHiddenSteps` passes.\n- [HUMAN CHECK] the UI pass's approval-card-unrendered-80x24.txt shows +N step lines hidden below the card.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",
