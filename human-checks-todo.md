@@ -601,3 +601,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1879 (run ork-20261213-204336-4de732e5, 2026-12-13)
 
 - [ ] the UI pass's approval-card-unrendered-80x24.txt shows two warning lines then +N more; see the gate brief.
+
+## S1876 (run ork-20261214-050842-058a2d5f, 2026-12-14)
+
+- [ ] the UI pass's approval-card-unrendered-80x24.txt shows +N step lines hidden on the Run header line, and no card line is lost.

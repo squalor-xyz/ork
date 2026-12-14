@@ -1,0 +1,39 @@
+{
+  "id": "S1932",
+  "title": "flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261214-050228-e4fb0dcd, project ork, item S1897:\n\nflag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire\n\nEvidence: internal/daemon/wake.go:79 pulls without the lock while internal/engine/filingpull.go:51 guards the same pull"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

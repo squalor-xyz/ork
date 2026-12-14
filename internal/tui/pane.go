@@ -889,14 +889,40 @@ func (m *Model) paneLinesAs(w, h int, status string, inline bool) []string {
 	for viewing && len(lines) < room {
 		lines = append(lines, "") // the footer stays at the bottom of the pane
 	}
+	// With no room the step lines go; a dim count says how many (S1876). A render
+	// or report has no step lines, so it drops without the count.
+	hidden := 0
 	if room == 0 {
+		if !viewing {
+			hidden = len(lines)
+		}
 		lines = nil
 	} else if len(lines) > room {
 		lines = window(lines, m.pane.offset, room, m.cfg.Theme, "")
 	}
 	out := append(header, lines...)
+	marker := fmt.Sprintf("+%d step lines hidden", hidden)
 	if len(out)+len(footer) < h {
-		out = append(out, "")
+		row := ""
+		if hidden > 0 {
+			row = indent + m.cfg.Theme.Dim.Render(marker)
+		}
+		out = append(out, row)
+	} else if hidden > 0 && len(out) > 0 {
+		// No spare row: the count goes on the title's last line, and no card line
+		// goes. A title too long to leave the count its columns is cut with "..." (S1876).
+		at := min(len(wrapText(title, width)), len(out)) - 1
+		tail := "  " + m.cfg.Theme.Dim.Render(marker)
+		if lipgloss.Width(out[at])+lipgloss.Width(tail) <= w {
+			out[at] += tail
+		} else {
+			cut := clip(wrapText(title, width)[at], max(w-len(indent)-lipgloss.Width(tail), 1))
+			style := m.cfg.Theme.Title
+			if stale {
+				style = m.cfg.Theme.Dim
+			}
+			out[at] = indent + style.Render(cut) + tail
+		}
 	}
 	out = append(out, footer...)
 	for i := range out {

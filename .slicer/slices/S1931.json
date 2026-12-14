@@ -1,0 +1,39 @@
+{
+  "id": "S1931",
+  "title": "refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1802, project ork, item S1802:\n\nrefuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests\n\nEvidence: S1802 was drafted and applied by spec-ahead with a `## Files` heading and no body, while Implement and Failing tests name six files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
