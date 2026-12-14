@@ -580,8 +580,9 @@ type SetProjectParams struct {
 	BudgetMinutes      *int                            `json:"budget_minutes,omitempty"`
 	BudgetTokens       *int                            `json:"budget_tokens,omitempty"`
 	EnvironmentLines   *[]string                       `json:"environment_lines,omitempty"`
-	RefBundle          *[]string                       `json:"ref_bundle,omitempty"`      // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
-	ReportArtifact     *string                         `json:"report_artifact,omitempty"` // S1589; adj 1072: the slug of the published relay report; empty clears it; no run reads it
+	RefBundle          *[]string                       `json:"ref_bundle,omitempty"`        // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
+	ReportArtifact     *string                         `json:"report_artifact,omitempty"`   // S1589; adj 1072: the slug of the published relay report; empty clears it; no run reads it
+	SpecAheadBuffer    *int                            `json:"spec_ahead_buffer,omitempty"` // S1898; adj 1175: the ready slices the autopilot keeps specced ahead; 0 clears it to 8; no run reads it
 	Permissions        map[string]*registry.Permission `json:"permissions,omitempty"`
 	Preset             *string                         `json:"implementer_preset,omitempty"` // S265, *proposed*: go or python
 	AllowAdd           map[string][]string             `json:"allow_add,omitempty"`          // S265, *proposed*
@@ -603,7 +604,7 @@ type SetProjectResult struct {
 func (p SetProjectParams) SetsNothing() bool {
 	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.Muted == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.SlicerCheckCommand == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
-		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
+		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && p.SpecAheadBuffer == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
 
 // fieldsReadByARun names, as command line flags, the fields p sets that a

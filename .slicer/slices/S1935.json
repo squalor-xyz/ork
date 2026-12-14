@@ -1,0 +1,39 @@
+{
+  "id": "S1935",
+  "title": "Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S1880, S1897 and S1898 (2026-12-13/14) each named `slicer changelog check` in Check; the command does not exist, so S1897 ended red after 3 rounds and S1898 paused for a question. The spec check passed all three. Running `CMD --help` for each Check command prefix at spec-check time would catch it before any round runs."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

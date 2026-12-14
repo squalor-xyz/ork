@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria:\n- With spec_ahead_buffer 3 and 3 ready slices, a pass drafts nothing; with 2 ready it drafts. With the field unset, the threshold is 8.\n- ork project set --spec-ahead-buffer -1 is refused; 0 clears it to the default.\n- Each draft still holds one global slot (existing S1780 tests pass).\n\nCommands:\n- `go test -count=1 -run 'TestAutoPass|TestSpecAhead|TestProjectSet' ./internal/daemon ./internal/registry ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer changelog check S1898` exits 0.\n- `slicer check` exits 0."
+      "body": "Acceptance criteria:\n- With spec_ahead_buffer 3 and 3 ready slices, a pass drafts nothing; with 2 ready it drafts. With the field unset, the threshold is 8.\n- ork project set --spec-ahead-buffer -1 is refused; 0 clears it to the default.\n- Each draft still holds one global slot (existing S1780 tests pass).\n\nCommands:\n- `go test -count=1 -run 'TestAutoPass|TestSpecAhead|TestProjectSet' ./internal/daemon ./internal/registry ./internal/cli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

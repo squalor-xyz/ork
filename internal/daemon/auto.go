@@ -62,13 +62,10 @@ type autoLast struct {
 	aheadErr   string
 }
 
-// autoSpecBuffer and autoSpecBatch are the spec-ahead step's buffer and batch
-// (S1619, *proposed*; adj 972): draft when fewer than 8 slices are ready, at most
-// 5 at a time.
-const (
-	autoSpecBuffer = 8
-	autoSpecBatch  = 5
-)
+// autoSpecBatch is the spec-ahead step's batch (S1619, *proposed*): at most 5
+// slices drafted at a time (adj 972, decided: command). The buffer is the
+// project's spec_ahead_buffer (S1898; adj 1175, decided).
+const autoSpecBatch = 5
 
 // autoSet puts a project on the autopilot allowlist or takes it off. Unfinished
 // runs do not block it: no run reads the switch. It holds the run lock through
@@ -204,7 +201,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		// to start is not drafted over (S1619).
 		var aheadSkipped []AutoSkip
 		var aheadErr error
-		last.drafted, aheadSkipped, aheadErr = d.specAhead(ctx, proj, autoSpecBuffer, autoSpecBatch)
+		last.drafted, aheadSkipped, aheadErr = d.specAhead(ctx, proj, proj.SpecAheadBufferOr(), autoSpecBatch)
 		for _, skip := range last.skipped {
 			for _, id := range skip.filed {
 				d.runs.notifications.autoNotify(proj, "auto-question", fmt.Sprintf("%s: adj %d", skip.Item, id))

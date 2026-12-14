@@ -78,7 +78,7 @@ ork (TUI)  ork status --json (CLI)
   state directory before the retry starts (`autoRetriedAdd`), so a run gets
   one retry across restarts. *Proposed (S1619):* after the refill comes the
   spec-ahead step (`internal/daemon/specahead.go`, `specAhead`; adj 1083). When
-  `SpecAheadPick` counts fewer than 8 slices placed in a wave, it drafts the next
+  `SpecAheadPick` counts fewer than the project's `spec_ahead_buffer` slices (default 8; S1898, adj 1175) placed in a wave, it drafts the next
   5 unspecced slices (`specDraft`), applies each section with no problem
   (`specDraftApply`), puts the spec-ahead note on the slice and runs `specCheck`.
   A draft with an owner question is filed in adj as `autopilot.ITEM-draft`
