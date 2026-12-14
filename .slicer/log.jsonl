@@ -17661,3 +17661,6 @@
 {"when": "2026-12-14T05:46:07Z", "item": "S1934", "action": "add", "from": "", "to": "open", "note": "skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`"}
 {"when": "2026-12-14T05:46:08Z", "item": "S1934", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-14T06:10:32Z", "item": "S1897", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-14T06:10:40Z", "item": "S1935", "action": "add", "from": "", "to": "open", "note": "Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check)"}
+{"when": "2026-12-14T06:10:41Z", "item": "S1935", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-14T06:10:41Z", "item": "S1935", "action": "edit", "from": "", "to": "", "note": "Why"}

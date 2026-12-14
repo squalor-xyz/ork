@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1935,
+  "next_id": 1936,
   "preamble": "",
   "passes": [
     {
@@ -87732,6 +87732,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9f7b20ce",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1935",
+      "title": "Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check)",
+      "short_title": "Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
