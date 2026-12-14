@@ -83348,7 +83348,7 @@
       "id": "S1817",
       "title": "flag changed lines where whitespace changes beyond the intended word swap (for example `, ` becoming `,` inside an interpolated string)",
       "short_title": "flag changed lines where whitespace changes beyond the intended word swap (for example `, ` becoming `,` inside an interpolated string)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1806"
@@ -83360,6 +83360,20 @@
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1692 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:28Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f932ec42-2f8c-4e99-960b-31dc6333ece8",
+          "kind": "",
+          "text": "**2026-12-14** — Whitespace drift uses token alignment and reports unreadable diffs without claiming findings; focused tests pass, while the full suite has sandbox-related failures.",
+          "created_at": "2026-12-14T06:48:41Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -83392,7 +83406,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

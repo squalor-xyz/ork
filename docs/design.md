@@ -3577,6 +3577,12 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     up to 20 lines with paths, code points and visible markers. The check is
     advisory and does not block the run.
 
+  - *Proposed (S1817):* reviewer and gate briefs include `## Whitespace drift`
+    when spacing changes between adjacent tokens both paired lines keep, or the
+    branch diff cannot be read (`internal/engine/wsdrift.go`, `whitespaceDriftSection`).
+    Added or removed words alone are not flagged (adj 1185). The check is
+    advisory and does not block the run.
+
   - before the reviewer starts, a `## Timed events` section built from the
     `Timed event:` lines of the newest implementer report (S769, adj 800,
     `roles.reviewer-timed-events`). The implementer writes one line for each
