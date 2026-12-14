@@ -1,0 +1,39 @@
+{
+  "id": "S1934",
+  "title": "skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1817, project ork, item S1817:\n\nskip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`\n\nEvidence: the S1817 brief said struct `round` has no field or json name `go`; the spec text is the file name `round.go`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
