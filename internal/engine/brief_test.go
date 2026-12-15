@@ -4336,6 +4336,37 @@ func TestBriefChangedHelpersForReviewRoles(t *testing.T) {
 	}
 }
 
+// TestBriefMovedHelperForReviewAndGate covers S1803 adj 1195: only the
+// reviewer and gate briefs name ork api moved.
+func TestBriefMovedHelperForReviewAndGate(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		in := baseBrief()
+		in.Role = role
+		in.ReadOnly = true
+		in.Vendor = "claude"
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(got, "ork api moved") {
+			t.Fatalf("%s brief lacks ork api moved", role)
+		}
+	}
+	for _, role := range []string{RoleArchitect, RoleImplementer, RoleUI, RoleSpecDraft, RoleSpecCheck} {
+		in := baseBrief()
+		in.Role = role
+		in.Vendor = "claude"
+		in.ReadOnly = role != RoleImplementer
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(got, "ork api moved") {
+			t.Fatalf("%s brief names ork api moved", role)
+		}
+	}
+}
+
 func TestReviewerBriefNamesAPIChanged(t *testing.T) {
 	h := newHarness(t)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)

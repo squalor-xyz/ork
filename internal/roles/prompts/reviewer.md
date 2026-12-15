@@ -164,6 +164,22 @@ go -C {{worktree}} test -overlay {{temp_dir}}/overlay.json -run TestProbe ./PKGD
 
 The tree gets no file. Name any probe result in your report as yours.
 
+### .NET slices
+
+A .NET slice has no overlay, so run one existing test by name and read its result.
+This is not a revert check: the command runs the tree as it stands, and
+`--no-build` runs the last built assembly. Run one plain command, with the project
+path under the worktree, and put the test name in place of NAME:
+
+```text
+DOTNET_CLI_USE_MSBUILD_SERVER=0 dotnet test {{worktree}}/PROJECTPATH --no-build --filter "FullyQualifiedName~NAME" -nodeReuse:false
+```
+
+The build-server and node-reuse settings are unverified against the cause of
+SocketException (13). If the command aborts with SocketException (13), report the
+failure verbatim and do not retry with other flags. Name any result in your report
+as yours, and say that a pass does not confirm a revert.
+
 ## Gate mode
 
 When the brief says "gate" and lists the criteria (a small fix round is reviewed and
