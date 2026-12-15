@@ -1,0 +1,39 @@
+{
+  "id": "S1954",
+  "title": "Autopilot redrafts a slice whose draft question is decided",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The autopilot's spec-ahead step skips a slice whose filed draft question is decided (adj 1108) and waits for the owner to run `ork spec draft ID --answer`. On 2026-12-15 the ork pass at 13:54 UTC skipped S1798, S1799, S1800, S1801 and S1803 with \"draft question decided\" (adj 1177, 1179, 1180, 1181, 1184), all decided that day, so the slices stalled until a hand step. The step is deterministic: the decision is in adj. Jon asked on 2026-12-15 for a fix (\"file a fix for the stuck drafts\").\n\nCandidate fix: when the filed draft question is decided, the pass redrafts with the decided answers (as `--answer` does) and runs the spec check; a closed (rejected) question still skips. This supersedes the decided-case of adj 1108 and needs that recorded."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
