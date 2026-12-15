@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria: adding a name to `defaultRenderFixtureNames` no longer needs an edit to `internal/engine/brief_test.go`, and both tests still pass.\n\n- `go test ./internal/engine -run 'TestUIPassBrief'` passes.\n- `go test ./internal/cli -run TestUIPassBriefListsEveryRenderFixture` passes.\n- `rg -c retry-local-chain internal/engine/brief_test.go` prints nothing (exit 1).\n- `go vet ./...` passes and `gofmt -l .` prints nothing."
+      "body": "Acceptance criteria: adding a name to `defaultRenderFixtureNames` no longer needs an edit to `internal/engine/brief_test.go`, and both tests still pass.\n\n- `go test ./internal/engine -run 'TestUIPassBrief'` passes.\n- `go test ./internal/cli -run TestUIPassBriefListsEveryRenderFixture` passes.\n- `rg -c retry-local-chain internal/engine/brief_test.go` prints nothing (exit 1).\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
     },
     {
       "heading": "Git",
