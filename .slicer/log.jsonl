@@ -17877,3 +17877,5 @@
 {"when": "2026-12-15T15:03:43Z", "item": "S1799", "action": "status", "from": "started", "to": "done", "note": "Doc-only slices with a `Removed phrases:` line get a `## Removed phrases` brief section for the implementer and reviewer, listing AGENTS.md, CLAUDE.md and docs/ lines that still hold a named phrase; the reviewer's two findings are applied; full module suite green (7043 passed, 0 failed).", "by": "Jon Robbins"}
 {"when": "2026-12-15T15:04:29Z", "item": "S1958", "action": "add", "from": "", "to": "open", "note": "when an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval"}
 {"when": "2026-12-15T15:04:30Z", "item": "S1958", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T15:30:40Z", "item": "S1959", "action": "add", "from": "", "to": "open", "note": "have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests"}
+{"when": "2026-12-15T15:30:41Z", "item": "S1959", "action": "promote", "from": "", "to": "", "note": ""}
