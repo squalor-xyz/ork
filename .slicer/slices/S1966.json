@@ -1,0 +1,39 @@
+{
+  "id": "S1966",
+  "title": "in \"Tests on changed templates\", match only the template text the slice changes, and skip common words such as `command`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1808, project ork, item S1808:\n\nin \"Tests on changed templates\", match only the template text the slice changes, and skip common words such as `command`\n\nEvidence: the S1808 brief listed hundreds of test files, each only for asserting on `command`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

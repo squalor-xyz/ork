@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1965,
+  "next_id": 1967,
   "preamble": "",
   "passes": [
     {
@@ -83131,7 +83131,7 @@
       "id": "S1810",
       "title": "after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract",
       "short_title": "after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83162,6 +83162,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a13fcc18-9304-4c9c-a2e8-c38ca7666858",
+          "kind": "",
+          "text": "**2026-12-15** — A cited adj record is no longer marked superseded by an owner answer when the owner line's own record is superseded in adj, so a newer decided record is not shown as replaced by the stale answer; the target tests, the Check tests, go vet, gofmt and the full go test suite pass.",
+          "created_at": "2026-12-15T17:22:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83181,7 +83195,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -83613,7 +83627,7 @@
       "id": "S1818",
       "title": "have the round check run every Check row, including dotnet test on PrismUi.slnx and adj lint",
       "short_title": "have the round check run every Check row, including dotnet test on PrismUi.slnx and adj lint",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83659,7 +83673,7 @@
         "key": "tool-feedback-ork-3f33122b",
         "pass": "v1.4",
         "group": "",
-        "reason": "",
+        "reason": "Covered by S317, S1642 and S1685 (adj 1217, retire now).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -88922,6 +88936,62 @@
         "urgency": 3,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S1965",
+      "title": "leave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement",
+      "short_title": "leave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1818",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fbd6a603",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1966",
+      "title": "in \"Tests on changed templates\", match only the template text the slice changes, and skip common words such as `command`",
+      "short_title": "in \"Tests on changed templates\", match only the template text the slice changes, and skip common words such as `command`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1808",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5a678604",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
       }
     }
   ],

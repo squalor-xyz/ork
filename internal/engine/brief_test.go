@@ -3257,6 +3257,36 @@ func TestOwnerDecisionKeyChecksReachBriefs(t *testing.T) {
 	}
 }
 
+// S1810, adj 1207: a later owner answer for a key marks the earlier line
+// superseded and labels the last line current. A key answered once, or twice
+// with the same answer, gets no mark.
+func TestOwnerDecisionBodyMarksSupersededAnswer(t *testing.T) {
+	const decisions = "Owner decisions (2026-12-15):\n" +
+		"Which runner? -> runsettings [testing.single-test, adj 197].\n" +
+		"Which runner? -> documented-command [testing.single-test].\n" +
+		"Which store? -> memory [brief.once].\n" +
+		"Which lint? -> golangci [brief.same].\n" +
+		"Which lint again? -> golangci [brief.same]."
+	const want = "Owner decisions (2026-12-15):\n" +
+		"Which runner? -> runsettings [testing.single-test, adj 197]. (superseded by the owner answer below: documented-command)\n" +
+		"Which runner? -> documented-command [testing.single-test]. (current)\n" +
+		"Which store? -> memory [brief.once].\n" +
+		"Which lint? -> golangci [brief.same].\n" +
+		"Which lint again? -> golangci [brief.same]."
+	h := newHarness(t)
+	h.cfg.Decisions = decisions
+	h.start()
+	requests := h.runner.requests()
+	if len(requests) == 0 {
+		t.Fatal("no role ran")
+	}
+	for _, r := range requests {
+		if !strings.Contains(r.Brief, "## Owner decisions\n\n"+want) {
+			t.Errorf("%s brief lacks the marked owner decisions:\n%s", r.Role, r.Brief)
+		}
+	}
+}
+
 const ownerDecisionKeyText = "Owner decisions (2026-11-25): Which store? -> memory: rebuilt [brief.target]."
 
 func TestOwnerDecisionKeysAreNotCheckedWhenAdjIsOff(t *testing.T) {

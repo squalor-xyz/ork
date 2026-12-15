@@ -1,0 +1,39 @@
+{
+  "id": "S1818",
+  "title": "have the round check run every Check row, including dotnet test on PrismUi.slnx and adj lint",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S1818 asks for the round check to run every Check row, including `dotnet test` on `PrismUi.slnx` and `adj lint`. It came from gate tool feedback in ork run ork-20261211-163614-39ad3db7 (project prism, item S99). The evidence given is that the round check command ran `dotnet build` and had no `adj lint` part, while the slice's Check listed both rows.\n\nork already runs a slice's own plain-command Check rows, separately from the project `check_command`:\n\n- S317 runs them before the gate and in the landing re-check. They run once, and again only after product changes (adj 357).\n- S1642 runs them from the project folder inside the worktree.\n- S1685 lets a row in a subfolder project use `../` paths that stay inside the worktree.\n\nThe owner decided to retire S1818 by hand as covered by S317, S1642 and S1685, with no run (\"Retire now\", `checks.slice-check-schedule-2`, adj 1217). The adj 357 schedule stays: Check rows do not run with each round check."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Start no run and change no file (adj 1217).\n2. The owner, or a delegate acting on that decision, retires S1818 by hand in slicer as covered by S317, S1642 and S1685."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: S1818 is retired by hand as covered by S317, S1642 and S1685, with no run and no code change.\n\n- `go -C DIR test -run TestSliceChecksRunBeforeGateWithEnvironmentAndEvidence ./internal/engine`\n- `go -C DIR test -run TestSliceChecksFailuresReachFixBrief ./internal/engine`\n- `go -C DIR test -run TestSliceChecksRunFromTheProjectFolder ./internal/engine`\n- `go -C DIR test -run TestSliceChecksRunParentPathsInsideTheWorktree ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`\n\n- [HUMAN CHECK] The owner sees that S1818 is retired, that the reason names S317, S1642 and S1685 (adj 1217), and that no run was started to close it."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
