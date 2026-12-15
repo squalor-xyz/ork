@@ -1,0 +1,39 @@
+{
+  "id": "S1829",
+  "title": "node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Node-gated tests skip in ork's round check, slice check and role sandboxes because node is not on the daemon's PATH: `TestDashboardTimesUseBrowserZone` (`internal/relayreport/jscheck_test.go`, \"node not on PATH (adj 976)\") printed SKIP in run ork-20261211-135537-4b1b1217 (adj 1142, adj 1143), and the round-check log showed only `ok internal/relayreport`. Jon decided 2026-12-12 (notes on this item): install node project-locally, never system-wide, with a script the owner runs once that pins an exact current Node LTS and checks its checksum for darwin-arm64 and linux-x64, into ROOT/.tools/node (git-excluded); the engine puts ROOT/.tools/node/bin first on PATH for the round check, the slice check and role sandboxes when that directory exists."
+    },
+    {
+      "heading": "Files",
+      "body": "- `scripts/install-node.sh` (new)\n- `.gitignore`\n- `internal/engine/states.go`\n- `internal/engine/toolspath.go` (new)\n- `internal/engine/toolspath_test.go` (new)\n- `internal/daemon/runner.go`\n- `docs/guide.md`\n- `landed-changed/S1829.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestToolsNodePathFirst` (new, `internal/engine/toolspath_test.go`): with ROOT/.tools/node/bin present, the env built for a check row and the env built for a role have PATH starting with that directory, and the rest of PATH unchanged after it; with the directory absent, PATH is unchanged; a check row that sets its own `PATH=` keeps it."
+    },
+    {
+      "heading": "Implement",
+      "body": "\n1. `scripts/install-node.sh` (POSIX sh, starts with the SPDX line as a comment): pins `NODE_VERSION=v26.15.0` (the newest LTS, \"Lithium\", in https://nodejs.org/dist/index.json on 2026-12-13) and the SHA-256 of `node-v26.15.0-darwin-arm64.tar.gz` and `node-v26.15.0-linux-x64.tar.gz`. Verify both sums against https://nodejs.org/dist/v26.15.0/SHASUMS256.txt before committing; the spec copied them as 6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406 (darwin-arm64) and a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0 (linux-x64). It takes the project root as its one argument (default: the repo containing the script), picks the platform from `uname -s`/`uname -m` and refuses any other, downloads with curl into ROOT/.tools/node.tmp, checks the sum with `sha256sum` or `shasum -a 256`, refuses on mismatch, then unpacks and moves it to ROOT/.tools/node (replacing an older one). It never uses sudo and writes nothing outside ROOT/.tools.\n2. `.gitignore`: add a line that ignores the root .tools directory (slash, .tools, slash).\n3. `internal/engine/toolspath.go`: `toolsPathEnv(root string, env []string) []string` returns env with ROOT/.tools/node/bin put first on PATH when that directory exists, else env unchanged.\n4. Apply it to the round check and the slice check rows (`runChecks` and the row runner in `states.go` that builds `append(os.Environ(), row.env...)`; a row's own `PATH=` still wins) and to the role envs in `internal/daemon/runner.go` (claude, codex and grok), with the project root as ROOT.\n5. `docs/guide.md`: a new paragraph on running `scripts/install-node.sh` once so node-gated tests run, and that ork puts ROOT/.tools/node/bin first on PATH when it exists (S1829).\n6. Changelog: `slicer changelog add S1829 --text 'scripts/install-node.sh installs a pinned Node LTS into .tools/node; ork puts it first on PATH for checks and roles, so node-gated tests run.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: when ROOT/.tools/node/bin exists, round checks, slice checks and roles find that node first; when it does not, nothing changes; the install script pins one exact version, checks its checksum, and writes only under ROOT/.tools.\n\n- `go test ./internal/engine -run TestToolsNodePathFirst` passes.\n- `sh -n scripts/install-node.sh` passes.\n- [HUMAN CHECK] run `sh scripts/install-node.sh` once on the host; `.tools/node/bin/node --version` prints v26.15.0, and the next round check log shows `TestDashboardTimesUseBrowserZone` run, not SKIP.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -126,6 +126,8 @@ The run plan names missing merge drivers too, in the same words, as
 `ork wave start` and in the TUI launch confirm. It is shown before the start and
 does not refuse it; the plan never runs the commands (S348, adj 480).
 
+*Proposed (S1829):* node-gated tests, such as `TestDashboardTimesUseBrowserZone`, skip when node is not on PATH. Run `sh scripts/install-node.sh` once to install a pinned Node LTS into `.tools/node` in the project. The directory is git-ignored, and the script checks the archive's SHA-256 and writes nothing outside `.tools`. When `.tools/node/bin` exists, ork puts it first on PATH for the round check, the slice check, the landing checks and the role sandboxes (`internal/engine/toolspath.go`, `ToolsPathEnv`); when it does not, nothing changes.
+
 ork never reads vendor credentials. Log in with each vendor CLI's own login
 (`AGENTS.md`, Project Rules).
 
@@ -249,11 +251,13 @@ The registry holds optional per-project settings. Change them with
 | `--push on\|off` | push the base branch after landing; off by default. This is the existing landing switch (adj 162, `landing.in-ork`) |
 | `--wake-commit on\|off` | commit tracking files on a relay wake (`ork wait --wake`) and on an autopilot pass (S1594, proposed); off by default (S803, adj 806). A started run does not read it, so it may change while runs are unfinished |
 | `--file-later on\|off` | file every open later finding as a slice on a relay wake (`ork wait --wake`) and on an autopilot pass (S1594, proposed), through `run.file`; off by default (S809, adj 808, decided). A started run does not read it, so it may change while runs are unfinished. With it off, the owner files them with `ork file RUN N` or the run pane |
-| `--auto-land on\|off` | ork approves and lands a run whose gate passes with no open owner finding and a green check, with no `ork approve`; on when unset, `off` is the opt-out (*proposed*, S331, adj 281). Refused while runs are unfinished: a started run reads it at its gate |
+| `--auto-land on\|off` | ork approves and lands a run whose gate passes with no open owner finding, no change answer without a fix round (S1881) and a green check, with no `ork approve`; on when unset, `off` is the opt-out (*proposed*, S331, adj 281). Refused while runs are unfinished: a started run reads it at its gate |
 | `--bell on\|off` | the terminal bell for the project's runs and counts; on when unset (*proposed*, S224). Allowed while runs are unfinished; the TUI reads it at start, so restart ork to apply it |
+| `--mute on\|off` | *Proposed (S1204):* leave the project's asks (open records, held items, spec questions) out of `ork status`, which shows `NAME (muted)`; they stay open. Off when unset. Allowed while runs are unfinished. A mute also leaves them out of the web dashboard (adj 1161) and the TUI's Needs you list (adj 1162); the TUI reads it at start, so restart ork to apply it there |
 | `--notify CMD` | *Proposed (S311):* run this executable when a run needs the owner or lands; `--notify ''` clears it. The whole value is one executable name or path, including spaces, with no arguments or implicit shell (adj 358). Allowed while runs are unfinished (adj 279). `ork projects list` and `ork doctor` display it; doctor warns if it cannot resolve to an executable |
 | `--ui-doc PATH` | the project's UI design doc, relative to the project; the UI pass reads it |
 | `--ui-pass-skills A,B` | comma-separated skill names stored in `ui_pass_skills`; only a Claude UI pass is advised to load them (*proposed*, S209) |
+| `--feedback-for TOOL[,TOOL]` | tool names whose tool feedback this project receives instead of the project registered under that name, for example `ork projects set slicer-go --feedback-for slicer`; `''` clears (*proposed*, S1763) |
 | `--spec-check-rows rNN,rNN` | the matrix rows the spec check runs on, in order: the first with an adapter runs, the next is its fallback; **a row listed here leaves every run's reviewer and gate chains**; `""` clears it, and with none set ork uses every row the matrix's `Spec check row (rNN)` rules name, in rule order (*proposed*, S258) |
 | `--dry-run` | takes no value: every check a real call runs, including the busy check, still runs, and the output shows the project as it would be saved, without saving it; it still needs a field flag, so `--dry-run` alone is a usage error (*proposed*, S248) |
 
@@ -285,9 +289,9 @@ ork does not check whether a skill exists or read vendor files. With no list, th
 gets only the neutral prompt; a Codex UI pass always gets no skills line.
 
 An empty value or 0 clears a field. While the project has unfinished runs the
-command is refused, except a call that sets only `--cap`, `--bell`,
+command is refused, except a call that sets only `--cap`, `--bell`, `--mute`,
 `--budget-minutes`, `--budget-tokens`, `--worktree-pattern`, `--branch-pattern`,
-`--build`, `--wake-commit`, `--file-later` or `--ref-bundle`, which no running
+`--build`, `--wake-commit`, `--file-later`, `--ref-bundle` or `--feedback-for`, which no running
 slice reads (*proposed*, S265). The refusal names the fields it will not change
 now; set them after the runs finish or stop. The daemon needs no restart: the
 next run uses the new values (`docs/design.md:2704-2716`, `docs/state.md:188-211`).
@@ -319,7 +323,7 @@ Cloud Claude also receives conservative
 recursive rm deny rules; their runtime behavior is unprobed.
 
 *Proposed (S346; adj 479):* when a run's implementer was denied a call that you
-want to allow (`ork show RUN` names the denied calls), retry the run with the
+want to allow (`ork show RUN` names the denied calls and, *proposed* (S1731), the reason the approval hook gave for each shown one), retry the run with the
 pattern: `ork retry RUN --allow "Bash(git mv*)"`. Repeat `--allow` to grant
 several. The grant goes to that run's implementer only (and the lead or parts of
 a split run, less the slicer writes for a part); the reviewer, the gate and the
@@ -346,7 +350,10 @@ Two settings belong to the whole registry. Change them with `ork settings set
 [--global-cap N] [--daemon-idle-minutes N]` and read them with `ork settings
 show`. `global_cap` defaults to 2 and `daemon_idle_minutes` to 10; 0 clears
 one. Unlike `projects set`, `settings set` works while runs are unfinished, and
-a higher cap starts queued runs at once.
+a higher cap starts queued runs at once. `ork settings show global-cap` prints
+just the effective value (`2`), and `ork settings increase --global-cap 1` or
+`ork settings decrease --global-cap 1` steps an integer setting and prints the
+new value; a result below 1 is refused (*proposed*, S1777).
 
 *Proposed (S314):* two more settings say who you are to adj. `ork settings set
 --owner NAME` stores your name once for all projects (an `ADJ_DECIDED_BY` in
@@ -502,7 +509,7 @@ runs the parent's slivers one after another in the parent's worktree and
 branch, as one plan and one landing. The slivers are reviewed and gated once,
 after the last one, unless `--review-each-sliver` gives each sliver its own
 review and gate (S1590; adj 1064, adj 1066). The plan of a chain says which
-on its `review:` line. Answer each spec question
+on its `review:` line. A sliver whose parent slicer does not name, or whose parent is done, runs as a standalone slice in its own worktree, with a plan warning (S1792). A chain of a done parent runs in the parent's worktree, with no such warning. Answer each spec question
 with an option number or text. A role's question text is shown as plain
 text, and its line breaks are kept. An empty line or end of input holds the
 slice and exits 1. A failed check also blocks launch. Other spec-check errors
@@ -665,7 +672,7 @@ as "prints nothing", "must print nothing", "finds nothing", "matches nothing"
 or "returns nothing" (case-insensitive; S525). Such a line passes when its
 output is empty and its exit is 0, or 1 from `rg`, `grep` or `git grep` (their
 no-match code). Output, exit 2 or more, or exit 1 from any other command
-fails it. *Proposed (S524, adj 677, `checks.read-only-pipes`):* ork runs a
+fails it. *Proposed (S1775):* a line `test -z "$(gofmt -l DIRS)"` runs as `gofmt -l DIRS` and passes only when it prints nothing. *Proposed (S524, adj 677, `checks.read-only-pipes`):* ork runs a
 pipeline of `ls` and `rg` without a shell in the worktree, with one row and
 one timeout for the pipeline. No stage may use an environment assignment
 prefix, an outside-worktree path, other shell syntax, or `rg --pre` or
@@ -978,7 +985,20 @@ puts each further one alone in the next wave, with the reason `engine: ID`
 (S218, *proposed*). Such a slice runs alone unless you tick another slice
 with it.
 
-`ork wave spec-ahead PROJECT [--buffer N] [--batch K]` keeps a buffer of specced slices (S863, adj 972). It counts the slices `slicer plan-parallel` can place, and when there are fewer than N (default 8) it runs `ork spec draft --apply --check` on the next K (default 5) open slices with empty sections, in `slicer list` order. It spends model tokens only when you run it. Applied drafts are not reviewed by you (adj 857): each gets a slicer note that starts `spec-ahead (S863, adj 857)`. The note shows in `slicer show ID` and in the `notes` field of `slicer list --json` (add `--all` to include done slices); `slicer find` does not search notes. A draft that applies no section gets no note.
+`ork wave spec-ahead PROJECT [--buffer N] [--batch K]` keeps a buffer of specced slices (S863, adj 972). It counts the slices `slicer plan-parallel` can place, and when there are fewer than N (default 8) it runs `ork spec draft --apply --check` on the next K (default 5) open slices with empty sections, in `slicer list` order. It spends model tokens only when you run it. Applied drafts are not reviewed by you (adj 857): each gets a slicer note that starts `spec-ahead (S863, adj 857)`. The note shows in `slicer show ID` and in the `notes` field of `slicer list --json` (add `--all` to include done slices); `slicer find` does not search notes. A draft that applies no section gets no note. While it drafts or checks, it holds one global_cap slot; when the cap is full it skips this tick (S1780).
+
+*Proposed (S1761):* `ork wave tick [P] [--buffer N] [--json]` prints one tick report, for P or, with no P, for every registered project: runs ready to land, free slots against the cap, ready slices against the spec-ahead threshold (default 8), whether the daemon is behind main, the latest main CI run when `gh` is available, open tool-feedback asks and owner questions, then the next actions as data. It changes nothing.
+
+An unset project cap uses the cloud cap in the tick report (adj 1141).
+Unresolved owner questions and tool-feedback asks get read-only inspection
+commands; the report selects no owner answer. `next` lists land, answer,
+refill, spec-ahead, rebuild-daemon, check-ci and file-feedback in that order,
+omitting actions that are not due. Refill needs free project slots and placed
+slices; spec-ahead needs fewer placed slices than the threshold. A daemon
+behind main gets a rebuild action only while roles are idle. CI that is not
+completed successfully, including unavailable CI, gets a check-ci action.
+CI is read in each registered project directory. A tick never starts the
+daemon when it is down (`internal/cli/wavetick.go`, `waveTick`). The text view prints a count and one short line per tool-feedback ask and owner question; `--json` holds the full records.
 
 Like `ork run`, `wave start` asks the spec-check questions on standard input
 unless `--spec-check off` skips the check for this start (also for saved waves),
@@ -1068,7 +1088,10 @@ appear in the **Questions** view and under **Needs you** on the Overview.
   (for example `r1 implement`); `ork status` shows the role at work. Add
   `--wait` to wait until the run rests again. `ork retry RUN` works the same
   way, also for a stopped run (S296). RUN is the ork run id; a slicer relay
-  run id gets an error that names the ork run.
+  run id gets an error that names the ork run. A question that a role raises
+  while another role of the run still runs can be answered at once; ork queues
+  the answer and applies it when that role ends, and ork answer and ork status
+  say the answer is queued (S1861, Jon 2026-12-12).
 - Findings tagged owner but not blocking do not pause the run. Answer one
   with `o` in the run pane (`internal/tui/keys.go`, `newKeyMap`).
 - A finding tagged later can become a new slice: `f` in the run pane, or
@@ -1107,7 +1130,7 @@ one *later*, and at landing it adds the checks marked later to
 `- [ ] TEXT` lines (a deferred line starts with `[AFTER LAND]`). The file is
 created with a header when it is missing, and the section is committed with the
 landing's tracking commit. A run goes to the card below instead when the gate
-fails, an owner finding is open, the check is red, the project opted out, the
+fails, an owner finding is open, a change answer has no fix round yet (S1881), the check is red, the project opted out, the
 run was started with `--stop-after commit`, the card could not read the
 slice's human checks, or ork could not record the approval (the reason shows on
 the run). A landing that pauses (a merge conflict, a red re-check, a failed
@@ -1121,7 +1144,10 @@ you approve by hand adds the checks you marked *later* to the same file.
 When the gate passes and the run does not land by itself, it waits in **Needs
 you** as "Approve". Open it.
 The approval card shows the gate result, the diff summary, owner findings and
-the slice's human checks (`docs/tui.md:836-945`).
+the slice's human checks (`docs/tui.md:836-945`). When you answer an owner
+finding with an option tagged `[change]`, ork starts a fix round with your answer
+as its note before the run lands (S1881, adj 1169). A `[keep]` or untagged
+option, or other text, only records the answer.
 
 *Proposed (S217):* on open and refresh, the card warns about overlapping
 uncommitted files in main (excluding tracking files landing handles), or
@@ -1183,7 +1209,8 @@ the applied lines and `S1: ready`, two slices with one held, and a question;
 S847), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
 tables, and the empty report), `status-rebuild-building` (S785, *proposed*;
-`ork status` while the daemon builds), `status-rebuild-released` (S1400,
+`ork status` while the daemon builds), `status-rebuild-queued` (S1655,
+*proposed*; a queued run waits for the rebuild), `status-rebuild-released` (S1400,
 *proposed*; `ork status` after the hold limit released role starts), `api`
 (`ork api outline`, `sym`, `files` and `spec` on one sample file and slice,
 then *proposed (S1375)* `ork api config` printing a string, a list, `--json`
@@ -1207,13 +1234,13 @@ daemon snapshot, a title over 80 runes and a wait reason over 140 runes.
 *Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` fixture is the
 HTML source of the static all-projects dashboard page, and the
 `dashboard-live` fixture is its live form, the one S1101 serves with
-`ork dashboard` (the web dashboard, docs/dashboard.md). Both show two active
+`ork dashboard` (the web dashboard, docs/dashboard.md); both replace the inlined `dashboard.js` with one line that names the file, so each stays under the 64 KiB render cap (*proposed*, S1766). Both show two active
 projects and one idle one: a project
 over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing
 and one held slice. *Proposed (S1101):* both are built by `ork dashboard` from
 a fixed daemon status, and the `dashboard-help` fixture is
-`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Decided (S1496; adj 1033: static flag):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status. To show a phone layout, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures render the static dashboard page and the relay report page as text at 400 px: they drop the columns the phone rules hide, put a `[width 400 px: ...]` line of estimated column widths above each table, flag each cell whose longest word (or whole text, for a nowrap cell) is wider than its column with a `[breaks: ...]` or `[overflows: ...]` line, and end with a count; the widths are an estimate at 6.5 px per character, not a layout. *Proposed (S1594):* the `auto-status` fixture is `ork auto status` with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one. *Proposed (S1646):* the `auto-pass` fixture is `ork auto pass ork` with one project off that has a pass that started a slice and one on with no pass. *Proposed (S1620):* the `handoff-resume` fixture is `ork handoff resume` on a saved snapshot with a running and a paused run (the paused run's question has two lines), a vendor out, twelve notes, a held slice with its ask, a failed read and an idle line, and the `handoff-note` fixture is `ork handoff note` add, list and done. *Proposed (S1606):* the `handoff-save` fixture is `ork handoff save --scratch DIR` over a fixed daemon reply with the JSON, markdown and scratch paths. *Proposed (S1641):* the `status-daemon-path` fixture is `ork status` with the `daemon PATH:` line, and the `projects-show-check-tools` fixture is `ork projects show` with the `daemon` block, a PATH and one check command whose first word is not found. *Proposed (S1672):* the `projects-show-no-daemon-path` fixture is `ork projects show` over a reply with no daemon PATH, so its `daemon` block has the `PATH not reported (restart the daemon)` row and no `check_command` row.
+`ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is that page as text, without markup or script, and with each chart as one `[chart: LABEL]` line. *Decided (S1496; adj 1033: static flag):* the `dashboard-static` fixture is the HTML source of the page `ork dashboard --html --static` writes from the same status. To show a phone layout, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures render the static dashboard page and the relay report page as text at 400 px: they drop the columns the phone rules hide, put a `[width 400 px: ...]` line of estimated column widths above each table, flag each cell whose longest word (or whole text, for a nowrap cell) is wider than its column with a `[breaks: ...]` or `[overflows: ...]` line, and end with a count; the widths are an estimate at 6.5 px per character, not a layout. *Proposed (S1594):* the `auto-status` fixture is `ork auto status` with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one. *Proposed (S1646):* the `auto-pass` fixture is `ork auto pass ork` with one project off that has a pass that started a slice and one on with no pass. *Proposed (S1620):* the `handoff-resume` fixture is `ork handoff resume` on a saved snapshot with a running and a paused run (the paused run's question has two lines), a vendor out, twelve notes, a held slice with its ask, a failed read and an idle line, and the `handoff-note` fixture is `ork handoff note` add, list and done. *Proposed (S1606):* the `handoff-save` fixture is `ork handoff save --scratch DIR` over a fixed daemon reply with the JSON, markdown and scratch paths. *Proposed (S1641):* the `status-daemon-path` fixture is `ork status` with the `daemon PATH:` line, and the `projects-show-check-tools` fixture is `ork projects show` with the `daemon` block, a PATH and one check command whose first word is not found. *Proposed (S1672):* the `projects-show-no-daemon-path` fixture is `ork projects show` over a reply with no daemon PATH, so its `daemon` block has the `PATH not reported (restart the daemon)` row and no `check_command` row. *Proposed (S1352):* the `dashboard-run-detail` fixture is the dashboard run detail panel as text, its Steps table and its Timeline of steps and waits, for one run. *Proposed (S1188):* the `dashboard-partial-text` fixture is the dashboard page written with no daemon, as text, with its `Not known` cells, and `dashboard-empty-text` is the page for two projects with no runs. *Proposed (S1830):* the `settings` fixture is `ork settings show`, `show KEY` and a refused decrease; `daemon-status` is `ork daemon status` with roles idle and with roles running and main behind; `api-pyinspect` is `ork api pyinspect` over a fake python3 (a result, a cut result, a python3 failure and a bad NAME); `api-spec-no-decision-log` is `ork api spec` in a project with no decision log. *Proposed (S1857):* the `dismiss` fixture is `ork dismiss` with an unmerged branch, which the daemon keeps, and with `--force`, which deletes it; `retry-local-chain` is `ork retry --implementer` with an all-local chain (the local-rows warning) and with a cloud row (no warning). *Proposed (S1859):* the `api-color` fixture is `ork api color` with a hue and a gray color, with --against, and with a bad HEX.
 
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
@@ -1252,7 +1279,8 @@ named ones; `waves-target` (the Waves release target column) and
 for 80x24, cut in the middle) and
 `decisions-no-adj` (S270; the Decisions tab of a project without adj) and
 `bell-muted` (S234, *proposed*; the sidebar cue of a project with bell off),
-`bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted no-slicer
+`needs-you-muted` (S1204, adj 1162; the aggregate Needs you with a muted
+project), `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted no-slicer
 and removed rows) and
 `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked items
 showing ready, no-spec and Check-finding notes) and
@@ -1269,7 +1297,8 @@ share line 2 with a daemon wait) and
 `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) and
 `settings` (S843, *proposed*; the project settings pane at its top) and
 `settings-end` (S843, *proposed*; the same pane after G, at its end) and
-`approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) are
+`approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) and `approval-card-unrendered` (S1831, *proposed*; the card with the unrendered output warning) and
+`stop-refusal-stopped` (S1754, *proposed*; the status line after stop on a stopped run, with a full-length run id) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without
@@ -1380,17 +1409,17 @@ Set it with `ork projects set NAME --bell on|off` (*proposed*, S224).
 | You need to know why a run is paused, or read the report that was refused | `ork show RUN` (*proposed*, S297) prints the whole pause reason (and the question with its options), the roles with their report names, the check results with their log names, the owner and later findings, and the paused role's newest report (or the run's last report when that role has none). A failed attempt has a `cause:` line under its role row when its cause was recorded, even after a later retry (S864, *proposed*). `ork show RUN NAME` prints one report (`reviewer-1-attempt-3.md`) or one check log (`checks-2.log`); *proposed (S1551):* a report name may leave out `.md`. Both take `--json`. It reads only reports and check logs, so you need not open `~/.local/state/ork` |
 | A run is paused at a budget limit | `t` or `ork retry RUN` grants one more role round (`docs/design.md:1860-1869`) |
 | A run is paused after red rounds or no progress (*proposed*, S294) | Read the named failure in Needs you or `ork status`. `t` or `ork retry RUN` grants two more implementer rounds; `ork retry RUN --rounds N` grants a positive count. If still red at the granted limit, it pauses again. To change the check, `ork stop RUN`, set the check (`ork projects set P --check CMD`), then `ork retry RUN` resumes the stopped run at the checks with the new command (*proposed*, S296). Or stop the run. The pane shows the choices in words; status adds retry and stop commands in its trailing next-step hint |
-| A run is stopped | Read the reason in the pane. Fix the cause and continue, or clear it with `ork dismiss RUN`. *Proposed (S296):* `ork retry RUN [--rounds N]` resumes a stopped run that has no commit and whose worktree is intact: it grants N more implementer rounds (2 by default), reloads the project's settings, begins a new ledger run and resets the gate FAIL count. It re-enters the checks (a green check goes on to review) when the stopped run's last pause held a red check or no feedback; it starts an implementer fix round that carries the findings (the gate's, the reviewer's, the architect's or the owner's) when the pause held those (*proposed*, S349); and it starts implementer round 1 when no implementer round has run. A dismissed run can be resumed too, which clears the dismissal. `ork status` and `ork show RUN` name the command (`ork retry RUN [--rounds N] or ork dismiss RUN`), and name none for a run that a newer run of the item has superseded. `ork retry` gets past the project and global caps, like every owner action. `ork run` or `ork wave start` on the same item resumes the newest stopped run by itself when its worktree is exactly what the last implementer round left; it joins the new run's wave and keeps the stopped run's lineup, budgets and stop-after (the message says so). Otherwise it starts a new run at implementer round 1 in the same worktree and prints why. A dismissed run is not resumed that way. With no free slot the start is refused, naming the stopped run: resume it with `ork retry RUN`, or `ork dismiss RUN` to start a new run. A committed run that stopped while landing (`land blocked: ...`) is different (adj 458, adj 459): `ork retry RUN` merges the base branch again, re-runs the landing checks and lands when they are green. A red re-check gets one implementer fix round, then stops with `land blocked` again if it is still red. `ork retry RUN --rounds N` is refused, because that landing gets one fix round. A committed run that stopped in any other state, or whose worktree or branch is gone, is refused with a line that says why. `ork run` and `ork wave start` do not resume a committed run stopped in land |
+| A run is stopped | Read the reason in the pane. Fix the cause and continue, or clear it with `ork dismiss RUN`. When another run owns the worktree, dismiss keeps the worktree and branch and names that run. Otherwise dismiss removes its worktree and merged branch; it keeps an unmerged branch unless `--force`, which prints the head SHA and deletes it (adj 1128, adj 1132). `ork retry RUN --implementer VENDOR:MODEL:EFFORT` replaces the implementer chain from its first row; repeat the flag for alternatives (adj 1130). *Proposed (S296):* `ork retry RUN [--rounds N]` resumes a stopped run that has no commit and whose worktree is intact: it grants N more implementer rounds (2 by default), reloads the project's settings, begins a new ledger run and resets the gate FAIL count. It re-enters the checks (a green check goes on to review) when the stopped run's last pause held a red check or no feedback; it starts an implementer fix round that carries the findings (the gate's, the reviewer's, the architect's or the owner's) when the pause held those (*proposed*, S349); and it starts implementer round 1 when no implementer round has run. A dismissed run can be resumed only if its worktree still exists. `ork status` and `ork show RUN` name the command (`ork retry RUN [--rounds N] or ork dismiss RUN`), and name none for a run that a newer run of the item has superseded. `ork retry` gets past the project and global caps, like every owner action. `ork run` or `ork wave start` on the same item resumes the newest stopped run by itself when its worktree is exactly what the last implementer round left; it joins the new run's wave and keeps the stopped run's lineup, budgets and stop-after (the message says so). Otherwise it starts a new run at implementer round 1 in the same worktree and prints why. A dismissed run is not resumed that way. With no free slot the start is refused, naming the stopped run: resume it with `ork retry RUN`, or `ork dismiss RUN` to start a new run. A committed run that stopped while landing (`land blocked: ...`) is different (adj 458, adj 459): `ork retry RUN` merges the base branch again, re-runs the landing checks and lands when they are green. A red re-check gets one implementer fix round, then stops with `land blocked` again if it is still red. `ork retry RUN --rounds N` is refused, because that landing gets one fix round. A committed run that stopped in any other state, or whose worktree or branch is gone, is refused with a line that says why. `ork run` and `ork wave start` do not resume a committed run stopped in land |
 | A run is paused with a reason like `implementer round 1 hung: no output for 30m` | ork killed a role that sent nothing for 30 minutes. Time the machine slept does not count, so a wake alone does not cause this (S235, *proposed*). Read the reason in the pane, then retry with `t` or `ork retry RUN`: the same role runs again and is told that the earlier process was lost. ork does not retry for you |
 | A relay that ork did not start shows `!!` and `stale` | Open its pane and press `x`. It ends the ledger run as stopped (`internal/tui/pane.go`, `paneKey`, `internal/tui/ledgerend.go`, `ledgerEndCommand`), but only when the run is stale and no unfinished ork run owns it (`internal/daemon/runs.go`, `endLedger`). `ork stop RUN` does not take such a run: it names ork runs and waves, and the daemon answers `no run` for a ledger id (`internal/daemon/runs.go`, `ownerRunReply`) |
 | Codex is out of credits or at a limit | Nothing is needed: ork marks it out for 120 minutes (60 for the other vendors; `ork settings set --vendor-out-minutes codex=N` changes it, S1533) and starts new rounds on the next row of another vendor. Check with `ork vendor`. To keep it out longer, `ork vendor out codex` holds until you run `back` (it survives a daemon restart), and `ork vendor out codex --until 07:12` holds until then. `ork vendor back codex` ends the mark early, for example after you add credits. A run that waits for the one Codex slot is not stuck: it starts when the other Codex role ends. A retry keeps the row a run fell back to, so a run on Claude stays there after Codex is back; `ork retry RUN --restart-chain` (adj 706) restarts its chain at the first row instead, skipping a vendor that is still out. A vendor that is out is still tried when no later row is on another vendor, so give a local implementer a cloud row after it (`--implementer` repeats, for example `--implementer claude-local:MODEL:low --implementer claude:sonnet:high`), or a failed or out local row has nowhere to go; the run plan warns about an implementer chain of only local rows (S1238, adj 963). A claude-local implementer report over 64 KB is an error exit that falls back to that cloud row (adj 964) |
 | You want to stop work | `x` on a row or `ork stop RUN`; `ork stop WAVE-ID` for a wave |
-| Status or the TUI status line says `rebuild pending: waiting for N roles` (*proposed*, S431) | The project has `ork projects set NAME --auto-rebuild on`, a landing left the daemon behind main, and the daemon is draining: from the start of the drain, before the build, it starts no new role and no queued run, and a new run queues (*proposed*, S1638); it lets the N running roles finish and kills none, builds meanwhile, restarts itself, and the queued runs then start in their old order (S721, adj 761: it does not drain when every changed file is a test, doc, decision record, tracking file or root `.md` file; any other changed file, an unreadable diff or a modified daemon build drains). A run that reaches its next role waits with `waiting for daemon rebuild`. Nothing is needed. After the restart each held run is paused as interrupted: `t` or `ork retry RUN` starts its role on the new build. Spec checks do not wait for the drain (S1365, adj 997). 20 minutes after the build the daemon releases the hold, held and queued runs go on with the current build, status says `rebuild pending: hold released; restarts when no role runs`, and the daemon restarts as soon as no role, check or job runs. While the drain runs `ork daemon stop` is refused, because the held runs still count as active work; `ork daemon stop --force` ends the drain but also cancels any role that runs |
+| Status or the TUI status line says `rebuild pending: waiting for N roles` (*proposed*, S431) | The project has `ork projects set NAME --auto-rebuild on` and a landing left the daemon behind main, or the owner ran `ork daemon restart --drain` (*proposed*, S1764), and the daemon is draining: from the start of the drain, before the build, it starts no new role and no queued run, and a new run queues (*proposed*, S1638); it lets the N running roles finish and kills none, builds meanwhile, restarts itself, and the queued runs then start in their old order (S721, adj 761: it does not drain when every changed file is a test, doc, decision record, tracking file or root `.md` file; any other changed file, an unreadable diff or a modified daemon build drains). A run that reaches its next role waits with `waiting for daemon rebuild`, and so does a queued run while the restart is pending (*proposed*, S1655; S1638 keeps it queued). Nothing is needed. After the restart each held run resumes its role on the new build (adj 467). Spec checks do not wait for the drain (S1365, adj 997). 20 minutes after the build the daemon releases the hold, held and queued runs go on with the current build, status says `rebuild pending: hold released; restarts when no role runs`, and the daemon restarts as soon as no role, check or job runs. While the drain runs `ork daemon stop` is refused while a role still runs (a run that only waits at the hold does not count, S1765); `ork daemon stop --force` ends the drain but also cancels any role that runs |
 | Status says `daemon not rebuilt: build failed (exit 1)` with output lines (*proposed*, S431) | The build command of a project with `--auto-rebuild on` failed, the built file was not an executable, or the build left the daemon's own executable at its old revision (the message names the file: the build command must write the file the daemon runs from). The old daemon keeps running, the hold is released and held runs went on with the old build. Fix the build, then land the next change: the daemon tries again only when main moves. Or run `ork daemon restart --rebuild` by hand when no role runs. `ork projects set NAME --auto-rebuild off` returns to the manual restart |
 | The daemon died or you stopped it | Start `ork` again. On start the daemon checks every unfinished run against live processes and marks a role with no process and no report as lost, then the slice waits for you (`docs/design.md:167-173`) |
 | A run is paused with a reason that says a tool `was not found on the daemon's PATH` (*proposed*, S1641) | A check, or a slice Check row, exited 127 or could not start its command: the daemon runs with the PATH it started with, which can lack a directory your shell has (a daemon that started itself on demand may have a shorter PATH than your login shell). No round is spent, and the reason ends with the shell's `not found` line or the end of the output. Only a bare name that a PATH could supply pauses (adj 1113): a command named by a path (one with a `/`, such as `./scripts/check.sh`) is an ordinary red round. Run `ork daemon restart` from a shell that has the tool, then `ork retry RUN`. ork saves the PATH of that restart in `~/.local/state/ork/daemon-path`, and every daemon started later, on demand or by a rebuild, uses it. `ork status` prints `daemon PATH:`, and `ork projects show NAME` prints it with whether the first word of each check command resolves on it. *Proposed (S1672):* a daemon that reports no PATH shows `PATH not reported (restart the daemon)` and no `check_command` row |
 | Commands warn that the daemon build differs | `ork daemon restart`. It refuses while a role runs unless you add `--force` (`docs/design.md:41-48`) |
-| The self-host daemon is behind main (*proposed*, S315) | Set a build-only command once with `ork projects set ork --build 'sh ./build-only-in-home-dir.sh'`, then run `ork daemon restart --rebuild`. It refuses while a role runs, naming the run, even with `--force`. A failed build prints its last twenty output lines and `daemon not restarted`; the old daemon stays running. The script writes `~/.local/bin/ork` outside the workspace, so the owner or a session with approval runs it. ork does not rebuild on its own unless the project sets `--auto-rebuild on` (next rows). `--build ''` clears the setting; without it the behind notice keeps the plain restart hint. `build-in-home-dir.sh` remains the manual build-and-restart script |
+| The self-host daemon is behind main (*proposed*, S315) | Set a build-only command once with `ork projects set ork --build 'sh ./build-only-in-home-dir.sh'`, then run `ork daemon restart --rebuild`. It refuses while a role runs, naming the run, even with `--force`; a run that only waits for the rebuild (`waiting for daemon rebuild`) does not count, and the new daemon resumes it (*proposed*, S1765). A failed build prints its last twenty output lines and `daemon not restarted`; the old daemon stays running. The script writes `~/.local/bin/ork` outside the workspace, so the owner or a session with approval runs it. ork does not rebuild on its own unless the project sets `--auto-rebuild on` (next rows); `ork daemon restart --drain` starts that same drain once, without the setting (*proposed*, S1764). `--build ''` clears the setting; without it the behind notice keeps the plain restart hint. `build-in-home-dir.sh` remains the manual build-and-restart script |
 | A merged slice left its worktree behind | `c` on the Ready row removes the merged worktree and branch (`internal/tui/keys.go`, `newKeyMap`) |
 
 Run `ork doctor` after you upgrade slicer or adj. The slicer contract must
@@ -1590,9 +1619,9 @@ role, vendor and exit class; how many runs had each round count; how many
 runs reached round 2 with no fix finding in a round-1 reviewer, architect, UI
 pass or gate report; and fix, owner and later findings per role. Tokens and
 cost are each step's own, not the vendor session total. `--since` takes a
-`YYYY-MM-DD` date and leaves runs created before that UTC day out. Each line
+`YYYY-MM-DD` date and leaves runs created before that UTC day out. Without exit reasons, each line
 fits 80 columns. `--json` carries every number the text shows and no report
-text. Plain `ork stats` does not change. `--usage` and `--friction` are
+text. With `--exit-reasons`, `--usage` also groups non-ok exits by their first-line reason, limited to 90 characters. Plain `ork stats` does not change. `--usage` and `--friction` are
 separate reads. *Proposed* (S1587): `--usage` also prints the sliver chains and the spec check's runs and time from slicer's ledger. A `~` before the mid-sliver cost means at least one of those steps has no recorded cost, so the sum is partial. When no mid-sliver step has a cost, the cost shows `-` with no `~`. With no run record in the window, it still prints the ledger rows or the read error after `no usage recorded`.
 
 Only text columns are shortened to fit; numeric counts stay intact. Shortened
@@ -1602,7 +1631,7 @@ accepted-report triage rules, including reports kept with `--accept-shape`
 and bold finding tags.
 A tag quoted inside an owner finding does not count as a fix. Records with
 zero own cost and zero session cost cannot distinguish a reported zero
-from an unreported cost; these show `-`.
+from an unreported cost; these show `-`. A local vendor's step shows `$0.00`, whatever its record holds (S1894).
 
 Per `stats.untagged-fixes` (adj 855), each untagged list item or paragraph
 kept by review triage counts separately alongside tagged fixes. Wrapped
@@ -1629,19 +1658,19 @@ retries 5, and time and cost 5 (adj 858). Fix rounds are
 `max(0, Round - 1 - LandFixes - len(Fixes))`; first pass means landed with
 zero fix rounds. Fix findings sum the accepted-report fix counts over every
 role. Error/lost exits, shape retries, minutes and own cost count implementer
-records only. Cost is unknown when none has non-zero own or session cost.
+records only. Cost is unknown when none has non-zero own or session cost, except a local vendor's step, which is known at `$0` (S1894).
 The fix-round value is `1 - min(rounds, 3)/3`; the findings value is
 `1 - min(findings, 5)/5`. The other quality values are 1 when their stated
 condition holds, else 0 (adj 879).
 
 Time and cost are normalised within each slice size across all models in
-the selected attempts. Let Mt be median minutes and Mc median known cost;
+the selected attempts. Let Mt be median minutes and Mc median known cost of non-local attempts (adj 1171);
 an even median averages its two middle values. Time value is 1 at zero or
 at most Mt, else Mt/minutes. Cost value is 1 at most Mc or when Mc is zero,
 else Mc/cost. Their mean is the time-and-cost value; unknown cost uses time
 alone. Round the weighted sum to the nearest integer for each attempt;
 each group score rounds the mean of those integer scores. Group rounds,
-findings and minutes are means; cost averages known costs only. Landed and
+findings and minutes are means; cost averages known costs only, counting a local attempt's `$0`. Landed and
 first pass are counts; landing fixes, error/lost exits and shape retries
 are sums. Text columns are shortened to fit 80 columns; JSON keeps names.
 
@@ -1714,18 +1743,18 @@ It never retries a stop by the owner, a run paused on a question, rounds,
 budget or shape, or a stop on exit error, and a run gets no second retry, also
 after a daemon restart. A run stopped before a restart is retried after it.
 `ork auto status` lists the retried runs. *Proposed (S1619):* after the refill,
-when fewer than 8 slices are ready, the pass drafts, applies and spec-checks the
+when fewer than the project's `spec_ahead_buffer` slices are ready (default 8), the pass drafts, applies and spec-checks the
 next 5 unspecced slices, as `ork wave spec-ahead` does (adj 1083, adj 857, adj
 972). It puts a slicer note on each slice it wrote to, and `ork auto status`
 lists them as drafted. A draft with an owner question is not applied: the pass
 files the question in adj as `autopilot.ITEM-draft` and skips the slice, and
 every later pass skips it while that record exists, open, decided or closed,
 until the owner runs `ork spec draft ITEM --answer` (adj 1108). A project with
-no adj, or with `file_answers` off, files nothing. Once per pass,
+no adj, or with `file_answers` off, files nothing. While it drafts or checks, it holds one global_cap slot; when the cap is full it skips this tick (S1780). Once per pass,
 when `dashboard_artifact` or a `report_artifact` is set, it also builds the pages
 that `ork dashboard publish` builds, and `ork auto status` shows when, or the
 build's error on a `pages build error:` line. A session still publishes them
-(adj 1063). S1646: `ork auto pass [PROJECT]` runs one pass now (adj 1111, decided), for the projects on the list or for PROJECT even when its switch is off; it first says on stderr which pass it runs (`running one pass for PROJECT...`, S1680), then prints the `ork auto status` lines; it never changes the switch, never overlaps the timed pass (it waits for a pass in progress) and keeps running if you leave the command, and the 10-minute timer restarts after it. With no PROJECT and none on the list it is refused.
+(adj 1063). S1646: `ork auto pass [PROJECT]` runs one pass now (adj 1111, decided), for the projects on the list or for PROJECT even when its switch is off; it first says on stderr which pass it runs (`running one pass for PROJECT...`, S1680), then prints the `ork auto status` lines; when the daemon refuses the pass or cannot be reached, it ends with the stderr line `no pass ran` and a nonzero exit, but a command cancelled while the pass runs prints no such line, because the pass keeps running in the daemon, and with `--json` neither stderr line is printed (S1690; `internal/cli/auto.go`, the `auto pass` case); it never changes the switch, never overlaps the timed pass (it waits for a pass in progress) and keeps running if you leave the command, and the 10-minute timer restarts after it. With no PROJECT and none on the list it is refused.
 
 ### Web dashboard (S1101, proposed)
 
@@ -1796,8 +1825,14 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork approve WAVE-ID
     ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
               [--allow PATTERN ...] [--restart-chain] [--merge-main]
+              [--implementer VENDOR:MODEL:EFFORT ...]
+                                 replace the implementer chain from its first
+                                 row; repeat the flag for alternatives
     ork stop RUN|WAVE
-    ork dismiss RUN
+    ork dismiss RUN [--force]    clear a stopped run from Needs you; removes
+                                 its worktree and a merged branch; --force
+                                 also deletes an unmerged branch after
+                                 printing its head SHA
     ork file RUN N               file a later finding as a slice
     ork note P ITEM [--] TEXT    add a slice note
     ork finding RUN N (accept | TEXT)
@@ -1807,7 +1842,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork roles print [ROLE]
     ork roles matrix PROJECT
     ork daemon status
-    ork daemon run | stop [--force] | restart [--force] [--rebuild]
+    ork daemon run | stop [--force] | restart [--force] [--rebuild | --drain]
     ork doctor
     ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME
               [--item ID] [--run RUN]
@@ -1816,12 +1851,14 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork ai skill [--output PATH | --install] [--force]
     ork api outline PATH [--match TEXT]... [--json]
     ork api sym NAME [PATH...] [--json]
-    ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]
+    ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--guards] [--json]
     ork api files ID [--json]
     ork api spec ID [--json]
     ork api config KEY [--json]
     ork api changed [--json]
     ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
+    ork api pyinspect NAME [--source] [--json]
+    ork api color HEX... [--against HEX] [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
@@ -1849,6 +1886,11 @@ and the bare uses of NAME in files of package PKG, so a common name such as
 *Proposed (S1076):* `ork api refs NAME --match TEXT` keeps the uses whose
 enclosing function name contains TEXT, case-sensitive, as outline's `--match`
 does.
+
+*Proposed (S1825):* `ork api refs NAME --guards` prints under each use the
+`if`, `else`, `case`, `select`, `for` and `range` conditions that enclose it
+inside its function, outermost first, as indented lines. An early return before
+the use is not listed.
 
 *Proposed (S1348):* `ork api outline PATH --match A --match B` keeps the
 items whose name contains A or B. `--match` is plain text, not a pattern, so
@@ -1951,6 +1993,18 @@ claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
 line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
 Adj 908 decided to file this need.
 
+*Proposed (S1187):* `ork api pyinspect` prints the signature and doc, or with
+`--source` the source, of one Python standard library name, through
+`python3 -I -c` with a fixed program. It refuses a name outside the standard
+library, and a name with a `__main__` part, `antigravity` or `idlelib.idle`,
+whose import runs a program. It is how a role checks a stdlib claim (Jon,
+2026-12-11).
+
+*Proposed (S1228):* `ork api color` prints the HSL hue of each hex color (#RGB
+or #RRGGBB) and, with `--against HEX`, its WCAG 2 contrast ratio against that
+color. It is pure Go and reads no files, so a read-only role can check a color
+spec without an interpreter (Jon, 2026-12-12).
+
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built
 from the same text (front matter `name: ork`, then the guide). Both read the
@@ -1963,6 +2017,18 @@ it, with nothing written, unless you add `--force`; a file that already holds
 the text is left alone. With `--json`, `ai instructions` prints `{"text": ...}`
 and a write prints `{"written": [PATH, ...]}`, plus `unchanged` when a file
 needed no write. Checking a skill into a project is the owner's call.
+
+*Proposed (S1759):* `ork ai tick` prints the orchestrator tick guide: how to act
+on `ork wave tick` output (land then push, answer routine questions, batch owner
+questions, refill slots, spec ahead, rebuild a stale idle daemon, check CI, file
+tool friction, fix local runs instead of falling back). `ork ai skill --install`
+also writes it as the `ork-tick` skill beside `ork`.
+
+*Proposed (S1760):* `ork ai hook --install [--force]` adds a Claude Code
+SessionStart hook to `.claude/settings.json` that runs `ork wave tick` for every
+registered project, so each session and each resume starts from the tick report.
+It keeps every other setting, leaves a matching hook alone, and refuses to
+replace a different ork hook without `--force`. It needs no daemon.
 
 *Proposed (S722; adj 767, 768):* `ork ai feedback` prints the one tool feedback
 entry that ork, slicer and adj share: its fields (tool, kind, proposal,

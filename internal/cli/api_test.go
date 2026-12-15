@@ -316,7 +316,7 @@ func TestAPIRefsUsage(t *testing.T) {
 	if stdout != "" || !strings.Contains(stderr, "ork: api refs needs a NAME or PKG.NAME\n") {
 		t.Fatalf("stdout %q stderr %q", stdout, stderr)
 	}
-	if !strings.Contains(stderr, "ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]") {
+	if !strings.Contains(stderr, "ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--guards] [--json]") {
 		t.Fatalf("group usage lacks ork api refs NAME|PKG.NAME\n%s", stderr)
 	}
 	code, stdout, stderr = run(t, app, "api", "refs", "--json")
@@ -335,6 +335,21 @@ func TestAPIRefsUsage(t *testing.T) {
 	}
 	if strings.Contains(stdout, "ork api refs") || strings.Contains(stderr, "ork api refs") {
 		t.Fatalf("--json printed the group usage\nstdout %s\nstderr %s", stdout, stderr)
+	}
+}
+
+func TestAPIRefsGuards(t *testing.T) {
+	app := apiFixture(t)
+	dir, err := app.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "use.go"), []byte("package sample\nfunc Use() { if ready { Draw() } }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "refs", "Draw", "--guards")
+	if code != 0 || stderr != "" || stdout != "use.go:2  Use\n    if ready\n" {
+		t.Fatalf("exit %d stderr %q stdout %q", code, stderr, stdout)
 	}
 }
 
@@ -1260,6 +1275,64 @@ func TestAPISpecWithoutDecisionLogSkipsAdj(t *testing.T) {
 	}
 	if calls := fake.CallsTo("adj"); len(calls) != 0 {
 		t.Fatalf("adj calls after json %v", calls)
+	}
+}
+
+// TestAPISpecWithoutDecisionLogSkipsCodeNames covers S1668: with no decision
+// log, a slice that names only a Go code name prints no Cited decisions
+// section, and a slice that cites a real dotted key still prints the
+// no-decision-log line. No adj call runs.
+func TestAPISpecWithoutDecisionLogSkipsCodeNames(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "w.go"), []byte("package w\n\nfunc touch() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	spec := func(id, why string) string {
+		raw, err := json.Marshal(map[string]any{
+			"id": id, "title": "Spec view", "has_slice": true,
+			"slice": map[string]any{
+				"id": id, "title": "Spec view",
+				"sections": []map[string]string{{"heading": "Why", "body": why}},
+			},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: spec("S10", "See `watch.touch`.")},
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S11", "--json", "--lean", "--root", root}, Stdout: spec("S11", "See `storage.engine`.")},
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S12", "--json", "--lean", "--root", root}, Stdout: spec("S12", "See `daemon.info`.")},
+	)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if strings.Contains(stdout, "## Cited decisions") || strings.Contains(stdout, "not looked up") {
+		t.Fatalf("code name counted as a cite:\n%s", stdout)
+	}
+	code, stdout, stderr = run(t, app, "api", "spec", "S12")
+	if code != 0 || stderr != "" || strings.Contains(stdout, "## Cited decisions") {
+		t.Fatalf("wire method counted as a cite: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	code, stdout, stderr = run(t, app, "api", "spec", "S11")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if !strings.HasSuffix(stdout, "## Cited decisions\n\nThis project has no decision log (.adjudicate.json), so cited keys were not looked up.\n") {
+		t.Fatalf("real key lacks the no-decision-log line:\n%q", stdout)
+	}
+	if calls := fake.CallsTo("adj"); len(calls) != 0 {
+		t.Fatalf("adj calls %v", calls)
 	}
 }
 

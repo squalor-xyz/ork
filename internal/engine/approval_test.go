@@ -58,6 +58,16 @@ func withHumanChecks(checks ...string) func(*harnessOpts) {
 
 // sliceWith is the slice JSON with the given Why and Check section bodies and
 // Check heading. The bodies are already escaped for a JSON string.
+//
+// A runnable Check row (for example `slicer check`) is run by ork as a slice
+// check in the worktree (runSliceChecks), not answered by the harness slicer
+// routes. A test whose slice holds such a row must put a stub on PATH
+// (writeCheckTool plus t.Setenv("PATH", ...)) and add the git routes the
+// slice-check step reads: `git -C W ls-files --cached --others
+// --exclude-standard -z`, `rev-parse --show-toplevel`, `symbolic-ref --short
+// HEAD` and `rev-parse --git-common-dir` (for W and for P).
+// TestReviewerBriefListsSlicerCheckForItem in slicercheckbrief_test.go is the
+// example.
 func sliceWith(checkHeading, why, check string) func(*harnessOpts) {
 	return func(o *harnessOpts) {
 		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"show", item}, Prefix: true, Stdout: `{"id":"S04","title":"Engine","status":"started","slice":{"id":"S04","title":"Engine","size":"M","sections":[` +

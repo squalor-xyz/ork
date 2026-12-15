@@ -1,0 +1,39 @@
+{
+  "id": "S1227",
+  "title": "in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1208, project ork, item S1208:\n\nin the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes\n\nEvidence: internal/cli/dashboard_test.go:132 and :339 check the dashboard.html Projects row markup, which S1208 changes, and the file is not in the S1208 Files list"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/templatetests.go` (new: `templateTestFindings`, `templateTestSection`)\n- `internal/engine/templatetests_test.go` (new: `TestTemplateTestFindings`)\n- `internal/engine/speccheck.go` (the spec-check brief advisories)\n- `landed-changed/S1227.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestTemplateTestFindings` fails before the change: `templateTestFindings` does not exist."
+    },
+    {
+      "heading": "Implement",
+      "body": "Jon 2026-12-12: spec this cheap text-search brief advisory. A slice that changes a template (an embedded HTML, JS, CSS or prompt file) can break a test elsewhere that asserts on the template's text, as `dashboard_test.go` in internal/cli did for S1208, which changed a template in internal/relayreport.\n\n1. New `internal/engine/templatetests.go`: `func templateTestFindings(root, raw string) []string`. Templates are the Files paths (from `sliceChecklistSections(raw)[\"Files\"]` with `filesLine` and `lineAnchor`, as `cliFixtureFindings` reads them) that are local, start with `internal/` or `cmd/`, have no `testdata` path element, end in `.html`, `.js`, `.css`, `.tmpl`, `.txt` or `.md`, and are regular files under root. Strings are the backticked spans of `ImplementBody(raw)` (`backtickToken`) that are at least 6 bytes long and occur in the template's current text. Walk `internal` and `cmd` under root (skip a dir named `testdata` or one that starts with \".\"), and for each `_test.go` file that Files does not list and whose text holds one of a template's strings, add one finding per test file and template, naming the first such string: \"- `TEST` asserts on `STRING` from `TEMPLATE`, which the slice changes; Files does not list the test.\" Findings are in sorted test path order, then template order. No template or no string gives nil.\n2. Same file, `func templateTestSection(findings map[string][]string) *BriefSection`, shaped like `cliFixtureSection`: title \"Tests on changed templates\", lines \"- ID: finding\" in slice id order, then \"For each line above where the slice changes that text, write a Finding: line after the slice's Ready: add the test to Files and say in Implement how its assertion changes. This list is advisory.\" It returns nil when no slice has a finding.\n3. `internal/engine/speccheck.go`: next to `fixtureLines`, add `templateLines[id] = templateTestFindings(root, string(raw))`, and append `templateTestSection(templateLines)` after the `cliFixtureSection` append when it is not nil.\n4. New `TestTemplateTestFindings` in `internal/engine/templatetests_test.go`, table-driven over a temp root holding `internal/r/page.html` with the text `<td class=\"proj\">` and `internal/c/page_test.go` holding the same text: a finding for that test when Files lists the template and Implement names `<td class=\"proj\">`; none when Files also lists the test; none when the span is under 6 bytes or not in the template; none when the template is under testdata. Add one case for `templateTestSection`: nil for no findings, and the title \"Tests on changed templates\" otherwise.\n5. Changelog: `slicer changelog add S1227 --text 'The spec-check brief lists test files outside the Files list of a slice that assert on template text the slice changes.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- The spec-check brief lists each test file outside Files that holds a string the slice's Implement names from a changed template, with the template and the string.\n- A test already in Files, a short or absent string and a testdata path give no line.\n- With no finding the brief has no such section.\n\nCommands:\n- `go test -count=1 -run TestTemplateTestFindings ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

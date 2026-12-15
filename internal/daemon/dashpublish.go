@@ -89,7 +89,12 @@ func DashboardInput(ctx context.Context, cfg ReportConfig) (relayreport.Dashboar
 		in.Slots = &relayreport.SlotUse{CloudUsed: s.CloudUsed, CloudCap: s.CloudCap, LocalUsed: s.LocalUsed, LocalCap: s.LocalCap}
 	}
 	for _, p := range status.Projects {
-		dp := relayreport.DashboardProject{Name: p.Name, Cap: caps[p.Name], NeedsYou: p.NeedsYou, Unavailable: p.Unavailable, Runs: p.EngineRuns}
+		dp := relayreport.DashboardProject{Name: p.Name, Cap: caps[p.Name], NeedsYou: p.ShownNeedsYou(), Unavailable: p.Unavailable, Runs: p.EngineRuns}
+		// A muted project's asks stay off the Needs you table (S1204; adj 1161).
+		if p.Muted {
+			in.Projects = append(in.Projects, dp)
+			continue
+		}
 		for _, r := range p.Open {
 			dp.Needs = append(dp.Needs, relayreport.DashboardNeed{Kind: "decision", ID: fmt.Sprintf("#%d", r.ID), Title: r.Key + ": " + r.Title})
 		}

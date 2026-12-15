@@ -754,8 +754,8 @@ func TestDashboardPageVendorSections(t *testing.T) {
 	}
 	usage := pageSection(t, page, "<h2>Usage by vendor and model, last 24 hours</h2>")
 	for _, want := range []string{
-		`<td>codex</td><td>gpt-5</td><td class="opt">1</td><td>4 attempts</td><td class="opt">1</td><td>3</td><td>1</td><td class="opt">1000</td><td class="opt">$0.50</td><td class="opt">40 min</td>`,
-		`<td>claude</td><td>opus</td><td class="opt">0</td><td>1 attempt</td><td class="opt">1</td><td>0</td><td>0</td><td class="opt">200</td><td class="opt">not reported</td><td class="opt">10 min</td>`,
+		`<td>codex</td><td>gpt-5</td><td class="opt">1</td><td>4 attempts</td><td class="opt">1</td><td>3</td><td>1</td><td class="opt" data-sort="1000">1,000</td><td class="opt">$0.50</td><td class="opt">40 min</td>`,
+		`<td>claude</td><td>opus</td><td class="opt">0</td><td>1 attempt</td><td class="opt">1</td><td>0</td><td>0</td><td class="opt" data-sort="200">200</td><td class="opt">not reported</td><td class="opt">10 min</td>`,
 		"Counts cover the runs ork keeps (state.runs-retention).",
 	} {
 		if !strings.Contains(usage, want) {
@@ -1418,6 +1418,9 @@ func TestDashboardPageSortableTables(t *testing.T) {
 	}
 	if !strings.Contains(full, `setAttribute("aria-sort"`) {
 		t.Error("the script does not set aria-sort")
+	}
+	if !strings.Contains(full, `th:not([aria-sort]) button::after{content:" \21C5";color:var(--muted)}`) {
+		t.Error("the page lacks the muted up-down arrow on unsorted headers")
 	}
 }
 
@@ -2084,7 +2087,7 @@ func TestDashboardPageModelPanelEmpty(t *testing.T) {
 func TestDashboardPageModelPanelEmptyRange(t *testing.T) {
 	in, now := dashboardHistoryFixture()
 	section := modelsSection(t, dashboardPage(t, in, now.Add(48*time.Hour), false))
-	for _, want := range []string{`<p id="models-empty">No role steps match these filters.</p>`, `data-range="7d"`, `<table class="sortable" id="model-rows">`} {
+	for _, want := range []string{`<p id="models-empty">No role steps match these filters.</p>`, `data-range="7d"`, `<table class="sortable" id="model-rows" hidden>`} {
 		if !strings.Contains(section, want) {
 			t.Errorf("models section lacks %q:\n%s", want, section)
 		}
@@ -2475,7 +2478,7 @@ func TestDashboardPageTrendsBrushClick(t *testing.T) {
 func TestDashboardPageModelPanelScript(t *testing.T) {
 	in, now := dashboardHistoryFixture()
 	page := dashboardPage(t, in, now, false)
-	for _, want := range []string{`r.kind !== "dash_model"`, `state.range || "24h"`, "state.mproject", "state.mrole", `getElementById("model-rows")`, "original.set(modelTable, fresh)", `querySelectorAll("[data-range]")`, "delete state.mproject"} {
+	for _, want := range []string{`r.kind !== "dash_model"`, `state.range || "24h"`, "state.mproject", "state.mrole", `getElementById("model-rows")`, "original.set(modelTable, fresh)", `querySelectorAll("[data-range]")`, "delete state.mproject", "modelTable.hidden = fresh.length === 0"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("script lacks %q", want)
 		}

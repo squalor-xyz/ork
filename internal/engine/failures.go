@@ -236,10 +236,33 @@ func beforeSlicerCheckOutput(log string) string {
 // parse (the tail of a long log cuts it) or has no warnings array with an
 // entry is left as it is.
 func withoutSlicerWarnings(log string) string {
+	obj, before, after, found := lastSlicerCheck(log)
+	if !found {
+		return log
+	}
+	var warnings []json.RawMessage
+	if err := json.Unmarshal(obj["warnings"], &warnings); err != nil || len(warnings) == 0 {
+		return log
+	}
+	delete(obj, "warnings")
+	out, err := json.MarshalIndent(obj, "", "  ")
+	if err != nil {
+		return log
+	}
+	return before + string(out) + "\n" +
+		fmt.Sprintf("(%d slicer check warnings left out; the check log has them)", len(warnings)) +
+		after
+}
+
+// lastSlicerCheck parses the object of the last `slicer check --json` output in
+// log (S1576, S1692). before is the log up to that output and after is the text
+// that follows its JSON. found is false when there is no such output or its
+// JSON does not parse.
+func lastSlicerCheck(log string) (obj map[string]json.RawMessage, before, after string, found bool) {
 	const heading = "\n$ slicer check --json\n"
 	at := strings.LastIndex(log, heading)
 	if at < 0 {
-		return log
+		return nil, "", "", false
 	}
 	start := at + len(heading)
 	rest := log[start:]
@@ -249,24 +272,46 @@ func withoutSlicerWarnings(log string) string {
 			end = i + 1
 		}
 	}
-	body := rest[:end]
-	trimmed := strings.TrimRight(body, " \t\r\n")
-	var m map[string]json.RawMessage
-	if err := json.Unmarshal([]byte(trimmed), &m); err != nil {
-		return log
+	trimmed := strings.TrimRight(rest[:end], " \t\r\n")
+	if err := json.Unmarshal([]byte(trimmed), &obj); err != nil {
+		return nil, "", "", false
 	}
-	var warnings []json.RawMessage
-	if err := json.Unmarshal(m["warnings"], &warnings); err != nil || len(warnings) == 0 {
-		return log
+	return obj, log[:start], rest[len(trimmed):], true
+}
+
+// slicerCheckForItem reads the last `slicer check --json` output in log for one
+// item (S1692, adj 1129). ok is its ok value. own holds the problems, then the
+// warnings, whose problemItem is item, compared without case; otherProblems and
+// otherWarnings count the rest. found is false when log has no such output.
+func slicerCheckForItem(log, item string) (ok bool, own []string, otherProblems, otherWarnings int, found bool) {
+	obj, _, _, found := lastSlicerCheck(log)
+	if !found {
+		return false, nil, 0, 0, false
 	}
-	delete(m, "warnings")
-	out, err := json.MarshalIndent(m, "", "  ")
-	if err != nil {
-		return log
+	// A field that is not what it should be counts as none.
+	_ = json.Unmarshal(obj["ok"], &ok)
+	var problems, warnings []string
+	_ = json.Unmarshal(obj["problems"], &problems)
+	_ = json.Unmarshal(obj["warnings"], &warnings)
+	isOwn := func(text string) bool {
+		got := problemItem(text)
+		return got != "" && strings.EqualFold(got, item)
 	}
-	return log[:start] + string(out) + "\n" +
-		fmt.Sprintf("(%d slicer check warnings left out; the check log has them)", len(warnings)) +
-		body[len(trimmed):] + rest[end:]
+	for _, p := range problems {
+		if isOwn(p) {
+			own = append(own, p)
+		} else {
+			otherProblems++
+		}
+	}
+	for _, w := range warnings {
+		if isOwn(w) {
+			own = append(own, w)
+		} else {
+			otherWarnings++
+		}
+	}
+	return ok, own, otherProblems, otherWarnings, true
 }
 
 // aloneMarker ends the heading line of the focused rerun in a check log:

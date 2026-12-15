@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -113,6 +114,33 @@ func (n *notifier) changed(run *runrec.Run, before, after runrec.Record) {
 
 func notifyLine(s string) string {
 	return strings.Join(strings.Fields(runrec.PlainText(s)), " ")
+}
+
+func (n *notifier) autoNotify(proj registry.Project, event, reason string) {
+	if proj.NotifyCommand == "" {
+		return
+	}
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.closed {
+		return
+	}
+	n.wg.Add(1)
+	go func() {
+		defer n.wg.Done()
+		command := proj.NotifyCommand
+		if strings.ContainsRune(command, os.PathSeparator) && !filepath.IsAbs(command) {
+			command = filepath.Join(proj.Path, command)
+		}
+		next := "ork auto status"
+		if event == "auto-question" {
+			next = "ork status --project " + proj.Name
+		}
+		env := append(os.Environ(), "ORK_EVENT="+event, "ORK_PROJECT="+proj.Name, "ORK_REASON="+notifyLine(reason), "ORK_NEXT="+notifyLine(next))
+		if _, err := clirun.Run(n.ctx, clirun.Call{Bin: command, Dir: proj.Path, Env: env, Timeout: 10 * time.Second}); err != nil {
+			n.failure(proj.Name, event, err)
+		}
+	}()
 }
 
 func (n *notifier) failure(id, event string, err error) {

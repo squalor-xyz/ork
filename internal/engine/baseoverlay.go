@@ -15,6 +15,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -38,6 +39,11 @@ const baseOverlaySlowRun = 60 * time.Second
 const baseOverlaySlowRunFormat = " The full package run took %ds; add -run NAME before the package to run one test."
 
 const baseOverlayPassNote = "Passes in full with this file reverted: no test in the package fails for this change, so no test in this package covers it."
+
+// baseOverlayMaxCount caps the -count of the automatic pass run, which takes
+// the -count the slice's Check runs the package with (S1693).
+const baseOverlayMaxCount = 20
+const baseOverlayPassCountFormat = "Passes in full with this file reverted (run %d times, as the Check runs it):"
 
 // baseOverlayGuardMarker is the doc-comment line (`// ork:passes-on-base`) with
 // which a test says it passes on the base by design, as a guard against
@@ -66,6 +72,14 @@ const baseOverlaySeqNote = "A test whose fake commands answer with a fixed seque
 // or callback it relies on is nil or never called there (S1005).
 const baseOverlayHookNote = "A test can also fail with the file reverted only because a hook or callback it relies on, such as a request's OnEvent, is nil or never called on the base, so its assertion fails before the behavior it names is reached. Read the first failure message: a red that comes from a missing hook does not show that the test covers this file's behavior."
 
+// baseOverlayFastPassNote asks for a -v rerun of a suspiciously fast pass.
+// S1271, adj 968: an advisory note on very fast passes.
+const baseOverlayFastPassNote = "A test that starts a fake subprocess yet passes in well under a millisecond may not have run it; rerun it with -v and read that it ran before counting the pass."
+
+// baseOverlayInnerBuildLine ends the entry of a changed non-test Go file whose
+// package's tests run go build themselves (S1636, see testsBuildThemselves).
+const baseOverlayInnerBuildLine = "\n  - Inconclusive here: this package's tests run go build themselves, and that inner build ignores -overlay, so a pass under this overlay does not show the test misses the change."
+
 // baseOverlayImporterPointer follows the pass note when importer lines are listed
 // for the file (S659, adj 723); baseOverlayImporterFailFormat names each listed
 // importer whose vet failed.
@@ -91,15 +105,44 @@ const baseOverlayAddedFirstNote = "Test lines for tests this slice added come fi
 
 // S900, adj 873, 875, 886: keep the branch API while disabling its new calls.
 // S1046, S1025: name the file scope and the branch bodies of added functions.
-const baseOverlayAPIKeptIntro = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test. It reverts this file only: every other changed file stays as on the branch, so a test whose new behavior lives in another changed file still passes under it; use that file's own entry. A function this slice added keeps its branch body, so a test that calls only an entirely new function still passes under it; such a test turns red only under the plain revert command."
+const baseOverlayAPIKeptIntro = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test. It reverts this file only: every other changed file stays as on the branch, so a test whose new behavior lives in another changed file still passes under it; use that file's own entry. A function this slice added keeps its branch body, so a test that calls only an entirely new function still passes under it; such a test turns red only under the plain revert command. A test that replaces a seam, such as a function variable or field the slice's new call reads, fails under it only because the base bodies never call the seam; check that the fake ran, for example a call count above zero, before counting that red as coverage of the behavior (S1433)."
 const baseOverlayAPIKeptLineFormat = "\n  - Base bodies, this slice's API kept (%s from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `%s`"
+const baseOverlayAPIKeptNewFuncsFormat = ". New functions keep their branch body here (%s), so a test that calls only them still passes; run the plain revert command above for such a test."
 const baseOverlayAPIKeptFailFormat = "\n  - Base bodies, this slice's API kept (%s from the branch): does not build: %s."
+
+// S1224, adj 950: an advisory hint when the API-kept overlay does not build.
+const baseOverlayAPIKeptFailHint = " To check the new behavior without it, copy the file into your temp directory, revert only the bodies the slice changed there while keeping its new signatures, and overlay that copy with go test -overlay; otherwise rest on the implementer's mutation table."
 
 // S1064, adj 1026: a base call builds against a signature that gained
 // parameters when it passes their zero values.
 const baseOverlayWiringIntro = "A \"Wiring-only revert\" line reverts this file's function bodies to the base, keeps the declarations this slice added to this file, and passes the zero value for each parameter this slice added to a function of the same package, so a test of what the call now passes should fail. It reverts this file only. Add -run NAME before the package to run one test."
 const baseOverlayWiringLineFormat = "\n  - Wiring-only revert (zero values passed for the parameters this slice added to %s): `%s`"
 const baseOverlayWiringFailFormat = "\n  - Wiring-only revert (zero values passed to %s): does not build: %s."
+
+// innerGoBuildPattern matches a test file that runs go build, go run or go
+// install as a subprocess, such as exec.Command("go", "build", ...) (S1636).
+var innerGoBuildPattern = regexp.MustCompile(`"go", ?"(build|run|install)"`)
+
+// testsBuildThemselves reports whether a _test.go file directly in dir runs go
+// build, go run or go install (S1636). The inner build ignores -overlay, so a
+// base overlay pass there does not show the test misses the change. An
+// unreadable directory reports false.
+func testsBuildThemselves(dir string) bool {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return false
+	}
+	for _, entry := range entries {
+		if !strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+		source, err := os.ReadFile(filepath.Join(dir, entry.Name()))
+		if err == nil && innerGoBuildPattern.Match(source) {
+			return true
+		}
+	}
+	return false
+}
 
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
 // behind main (S598, *proposed*; adj 591): that binary may have no vet step, or
@@ -158,10 +201,37 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	if len(goFiles) == 0 && len(otherFiles) == 0 {
 		return nil
 	}
+	// Read each Go file's base copy once, then list the files new in the slice
+	// first (each group in name order), so a new file's own revert and added tests
+	// lead the section and survive the cap (S1258).
+	type goRead struct {
+		path, key, replacement string
+		isNew                  bool
+		err                    error
+	}
+	reads := make([]goRead, 0, len(goFiles))
+	for _, p := range goFiles {
+		read := goRead{path: p}
+		read.isNew, read.key, read.replacement, read.err = e.writeRevCopy(ctx, rec, filepath.Join(tmpDir, "base"), mergeBase, p)
+		reads = append(reads, read)
+	}
+	slices.SortStableFunc(reads, func(a, b goRead) int {
+		switch {
+		case a.isNew == b.isNew:
+			return 0
+		case a.isNew:
+			return -1
+		}
+		return 1
+	})
 	leftOut := 0
-	if len(goFiles) > baseOverlayLimit {
-		leftOut = len(goFiles) - baseOverlayLimit
-		goFiles = goFiles[:baseOverlayLimit]
+	if len(reads) > baseOverlayLimit {
+		leftOut = len(reads) - baseOverlayLimit
+		reads = reads[:baseOverlayLimit]
+	}
+	goFiles = goFiles[:0]
+	for _, read := range reads {
+		goFiles = append(goFiles, read.path)
 	}
 	closure := append(slices.Clone(goFiles), testFiles...)
 	otherLeftOut := 0
@@ -257,8 +327,8 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	// the note is put in once the importer lines are known (S659).
 	type builtOverlay struct {
 		file, overlay, head, tail string
-		index                     int
-		passed, diskRead          bool
+		index, count              int
+		passed, diskRead, inner   bool
 		took                      time.Duration
 	}
 	var built []builtOverlay
@@ -283,16 +353,26 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		sources[dir][file] = content
 	}
-	for _, p := range goFiles {
-		isNew, key, replacement, err := e.writeBaseOverlay(ctx, rec, tmpDir, mergeBase, p, len(entries)+1)
-		if err != nil {
+	// innerBuild caches testsBuildThemselves by package directory (S1636).
+	innerBuild := make(map[string]bool)
+	innerBuildOf := func(dir string) bool {
+		v, ok := innerBuild[dir]
+		if !ok {
+			v = testsBuildThemselves(filepath.Join(rec.Worktree, dir))
+			innerBuild[dir] = v
+		}
+		return v
+	}
+	for _, read := range reads {
+		p, isNew, key, replacement := read.path, read.isNew, read.key, read.replacement
+		n := len(entries) + 1
+		overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-%d.json", n))
+		if read.err != nil || writeOverlayJSON(overlayFile, map[string]string{key: replacement}) != nil {
 			unread = append(unread, "`"+p+"`")
 			continue
 		}
 		replacements[key] = replacement
 		packages = append(packages, packageArg(p))
-		n := len(entries) + 1
-		overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-%d.json", n))
 		line := "- `" + p + "`"
 		if isNew {
 			line += " (new in this slice; the overlay hides it)"
@@ -358,10 +438,11 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		head := line + ": `" + command + "`"
 		passed := false
 		var took time.Duration
+		count := checkTestCount(checkBody, packageArg(p))
 		if len(revertedTests) > 0 {
 			head += ". Tests this slice added in `" + strings.Join(revertedTests, "`, `") + "` do not run."
 		} else {
-			passed, took = e.overlayPackagePasses(ctx, rec, overlayFile, packageArg(p))
+			passed, took = e.overlayPackagePasses(ctx, rec, overlayFile, packageArg(p), count)
 		}
 		var entry string
 		diskRead := false
@@ -433,7 +514,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				entry += fmt.Sprintf("\n  - Product file only, with this slice's tests kept (a test that needs a new symbol fails to build, which shows it is red): `go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(productOverlay), ShellWord(packageArg(p)))
 			}
 		}
-		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), passed: passed, diskRead: diskRead, took: took})
+		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), count: count, passed: passed, diskRead: diskRead, inner: innerBuildOf(path.Dir(p)), took: took})
 		entries = append(entries, head+entry)
 		commands++
 	}
@@ -487,6 +568,10 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			note = ". " + baseOverlayDiskReadEntryNote
 			if !entry.diskRead {
 				note = ". " + baseOverlayPassNote
+				if entry.count > 1 {
+					_, rest, _ := strings.Cut(baseOverlayPassNote, ":")
+					note = ". " + fmt.Sprintf(baseOverlayPassCountFormat, entry.count) + rest
+				}
 				if listedImporters[entry.file] > 0 {
 					note += " " + baseOverlayImporterPointer
 				}
@@ -536,7 +621,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		if !hasBase || !hasBranch {
 			continue
 		}
-		source, names, err := apiKeptSource(candidate.file, base, branch)
+		source, names, newFuncs, err := apiKeptSource(candidate.file, base, branch)
 		if err != nil {
 			continue
 		}
@@ -550,13 +635,16 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			if writeSourceOverlay(overlayFile, key, merged, source) == nil {
 				quoted := "`" + strings.Join(names, "`, `") + "`"
 				if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, pkg); failed {
-					entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptFailFormat, quoted, vetMessage(output))
+					entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptFailFormat, quoted, vetMessage(output)) + baseOverlayAPIKeptFailHint
 					if candidate.built {
 						entries[candidate.index] += " Use this file's plain revert command above instead."
 					}
 				} else {
 					command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(pkg))
 					entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptLineFormat, quoted, command)
+					if len(newFuncs) > 0 {
+						entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptNewFuncsFormat, "`"+strings.Join(newFuncs, "`, `")+"`")
+					}
 					apiListed = true
 				}
 			}
@@ -581,6 +669,13 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 	}
 
+	// The Inconclusive line goes last in its entry, after the API-kept and wiring
+	// lines appended above (S1636).
+	for _, entry := range built {
+		if entry.inner {
+			entries[entry.index] += baseOverlayInnerBuildLine
+		}
+	}
 	var body strings.Builder
 	if len(goFiles) > 0 && e.d.behind(ctx, e.proj) {
 		body.WriteString(baseOverlayOlderBinaryNote + "\n\n")
@@ -603,7 +698,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				break
 			}
 		}
-		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern you write: an unquoted pipe makes the command compound and it is denied as multiple operations. " + baseOverlayFirstLinesNote + " " + baseOverlayCollateralNote + " " + baseOverlaySeqNote + " " + baseOverlayHookNote + " " + addedIntro + "A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
+		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern you write: an unquoted pipe makes the command compound and it is denied as multiple operations. " + baseOverlayFirstLinesNote + " " + baseOverlayCollateralNote + " " + baseOverlaySeqNote + " " + baseOverlayHookNote + " " + baseOverlayFastPassNote + " " + addedIntro + "A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
 	}
 	if apiListed {
 		body.WriteString(baseOverlayAPIKeptIntro + "\n\n")
@@ -1148,10 +1243,10 @@ func (e *Engine) baseOverlayImporters(ctx context.Context, rec runrec.Record) (m
 // overlayPackagePasses annotates only completed, successful test runs. Any
 // failure, including an unavailable tool or deadline, leaves the entry plain.
 // It also returns how long the run took (S1684).
-func (e *Engine) overlayPackagePasses(ctx context.Context, rec runrec.Record, overlayFile, pkg string) (bool, time.Duration) {
+func (e *Engine) overlayPackagePasses(ctx context.Context, rec runrec.Record, overlayFile, pkg string, count int) (bool, time.Duration) {
 	start := e.d.now()
 	_, err := clirun.Run(ctx, clirun.Call{
-		Bin: e.d.goBin(), Args: []string{"-C", rec.Worktree, "test", "-overlay", overlayFile, "-count=1", pkg},
+		Bin: e.d.goBin(), Args: []string{"-C", rec.Worktree, "test", "-overlay", overlayFile, "-count=" + strconv.Itoa(count), pkg},
 		Timeout: baseOverlayTestTimeout,
 	})
 	return err == nil, e.d.now().Sub(start)
@@ -1245,21 +1340,10 @@ func namesForm(line string, forms []string) bool {
 	return false
 }
 
-// writeBaseOverlay writes the base copy of p (unless the base lacks it) and
-// overlay-N.json. It reports whether p is new in the slice and the Replace key
-// and value. A path that is not in the base maps to "", which `go` reads as a
-// file that does not exist.
-func (e *Engine) writeBaseOverlay(ctx context.Context, rec runrec.Record, tmpDir, mergeBase, p string, n int) (bool, string, string, error) {
-	isNew, key, replacement, err := e.writeRevCopy(ctx, rec, filepath.Join(tmpDir, "base"), mergeBase, p)
-	if err != nil {
-		return false, "", "", err
-	}
-	return isNew, key, replacement, writeOverlayJSON(filepath.Join(tmpDir, fmt.Sprintf("overlay-%d.json", n)), map[string]string{key: replacement})
-}
-
 // writeRevCopy writes the copy of p at the revision rev (a commit or a tree)
 // to dir/p unless rev lacks it. It returns whether p is new (rev lacks it) and
-// the Replace key and value ("" for a new file). The base overlays use the
+// the Replace key and value ("" for a new file; `go` reads "" as a file that
+// does not exist). The base overlays use the
 // merge base and dir tmpDir/base; the fix round overlays use a round's tree
 // (S1421).
 func (e *Engine) writeRevCopy(ctx context.Context, rec runrec.Record, dir, rev, p string) (isNew bool, key, replacement string, err error) {
@@ -1327,6 +1411,43 @@ func notInBase(err error) bool {
 	}
 	stderr := string(exit.Result.Stderr)
 	return strings.Contains(stderr, "does not exist in") || strings.Contains(stderr, "exists on disk, but not in")
+}
+
+// checkTestCount is the largest -count above 1 that a `go test` command of the
+// Check body (with or without -C DIR) runs pkg with, which a command naming
+// ./... does for every package. It returns 1 when there is none, and at most
+// baseOverlayMaxCount (S1693).
+func checkTestCount(checkBody, pkg string) int {
+	count := 1
+	for _, c := range checkBodyCommands(checkBody) {
+		words := strings.Fields(c.command)
+		if len(words) < 2 || words[0] != "go" {
+			continue
+		}
+		rest := words[1:]
+		if rest[0] == "-C" && len(rest) >= 2 {
+			rest = rest[2:]
+		}
+		if len(rest) == 0 || rest[0] != "test" {
+			continue
+		}
+		named := false
+		n := 1
+		for _, w := range rest[1:] {
+			if w == pkg || w == "./..." {
+				named = true
+			}
+			if v, ok := strings.CutPrefix(w, "-count="); ok {
+				if parsed, err := strconv.Atoi(v); err == nil && parsed > n {
+					n = parsed
+				}
+			}
+		}
+		if named {
+			count = max(count, n)
+		}
+	}
+	return min(count, baseOverlayMaxCount)
 }
 
 // packageArg is the go package argument for the directory of file p.

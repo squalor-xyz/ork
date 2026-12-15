@@ -27,7 +27,7 @@ import (
 // apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
 // briefs read this variable from the branch and its base to spot a new
 // subcommand, which the installed ork lacks until the slice lands (S852).
-var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests", "config"}
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests", "config", "pyinspect", "color"}
 
 // apiConfigKey matches a valid slicer config key: a letter or underscore
 // followed by any number of letters, digits, underscores, or dots.
@@ -70,7 +70,11 @@ func (m *matchFlags) Set(s string) error {
 // *proposed*), `ork api changed` (S812, *proposed*), `ork api tests` (S851,
 // adj 867) and `ork api config`. `ork api config` (S983, adj 983) prints one
 // slicer config value of the current directory's project and is read-only.
-// None dials the daemon.
+// `ork api pyinspect` (S1187) prints the signature and doc, or the source, of
+// one Python standard library name through `python3 -I -c` with a fixed
+// program; it prints at most 150 lines. `ork api color` (S1228, *proposed*)
+// prints the HSL hue of hex colors and, with --against, each color's WCAG
+// contrast ratio; it is pure Go and read-only. None dials the daemon.
 // All but tests are read-only; tests runs `go test` and is the one subcommand
 // that is not read-only. Outline, sym, refs, files, changed and tests print at
 // most 150 lines. Spec prints the whole slice. Outline and refs accept --match
@@ -89,15 +93,22 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
-	var match, testRun string
+	var match, testRun, colorAgainst string
 	var outlineMatch matchFlags
 	var testCount int
-	var testCIPath bool
+	var testCIPath, pySource, guards bool
+	if sub == "pyinspect" {
+		flags.BoolVar(&pySource, "source", false, "print the source instead of the doc")
+	}
+	if sub == "color" {
+		flags.StringVar(&colorAgainst, "against", "", "print each color's contrast ratio against HEX")
+	}
 	if sub == "outline" {
 		flags.Var(&outlineMatch, "match", "keep items whose name contains TEXT; repeat for more names")
 	}
 	if sub == "refs" {
 		flags.StringVar(&match, "match", "", "keep uses whose enclosing name contains TEXT")
+		flags.BoolVar(&guards, "guards", false, "list the if, case, for and range conditions that enclose each use")
 	}
 	if sub == "tests" {
 		flags.BoolVar(&testCIPath, "ci-path", false, "run go test with only Go, git and system basics on PATH")
@@ -140,9 +151,39 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 			return apiUsage(o, fmt.Sprintf("api config: bad KEY %q", pos[0]))
 		}
 	}
+	if sub == "pyinspect" {
+		if len(pos) != 1 {
+			return apiUsage(o, "api pyinspect takes one NAME")
+		}
+		if !apiPyName.MatchString(pos[0]) {
+			return apiUsage(o, fmt.Sprintf("api pyinspect: bad NAME %q", pos[0]))
+		}
+	}
+	if sub == "color" {
+		if len(pos) == 0 {
+			return apiUsage(o, "api color needs a HEX")
+		}
+		if len(pos) > apiColorMax {
+			return apiUsage(o, fmt.Sprintf("api color takes at most %d HEX", apiColorMax))
+		}
+		for _, s := range pos {
+			if _, ok := parseHexColor(s); !ok {
+				return apiUsage(o, fmt.Sprintf("api color: bad HEX %q", s))
+			}
+		}
+		if colorAgainst != "" {
+			if _, ok := parseHexColor(colorAgainst); !ok {
+				return apiUsage(o, fmt.Sprintf("api color: bad HEX %q", colorAgainst))
+			}
+		}
+		return a.apiColor(o, pos, colorAgainst)
+	}
 	root, err := a.getwd()
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if sub == "pyinspect" {
+		return a.apiPyInspect(ctx, o, root, pos[0], pySource)
 	}
 	if sub == "spec" {
 		return a.apiSpec(ctx, o, root, pos[0])
@@ -185,7 +226,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		if refsAPIRoot(refsDir, pos[1:]) {
 			base, shown = refsDir, refsDir
 		}
-		doc, text, code = codemap.RefsValueShown(base, shown, pos[0], pos[1:], match)
+		doc, text, code = codemap.RefsValueShown(base, shown, pos[0], pos[1:], match, guards)
 	default:
 		raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, pos[0])
 		if err != nil {
@@ -325,7 +366,7 @@ func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
 		}
 		return o.printJSON(view)
 	}
-	text, err := engine.SpecText(raw, check, show)
+	text, err := engine.SpecText(root, raw, check, show)
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
 	}

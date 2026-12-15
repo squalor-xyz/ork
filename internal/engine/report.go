@@ -22,13 +22,40 @@ var ErrNoReport = errors.New("no such report")
 
 const maxReportBytes = 64 << 10
 
+// maxCheckLogBytes caps a check log read for a reviewer's or gate's slicer check
+// section (S1742). The `slicer check --json` block is at the end of the log, so
+// a log over maxReportBytes must still be read.
+const maxCheckLogBytes = 8 << 20
+
 // ReadReport reads a regular .md file (a role report), .log file (a check
 // log, S297) or -exit.txt file (a role's exit log, S1218) by its plain name in
 // the run directory. Links, paths, missing files and failed reads return
 // ErrNoReport. Text is sanitized for the terminal and cut at a line end when
 // over 64 KiB.
 func ReadReport(runDir, name string) (string, error) {
-	if filepath.Base(name) != name || !(strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".log") || strings.HasSuffix(name, "-exit.txt")) {
+	return readRunFile(runDir, name, maxReportBytes, "64 KiB")
+}
+
+// readCheckLog reads a check log by its plain name in the run directory with the
+// same name and file rules as ReadReport. It is cut at a line end when over
+// 8 MiB (S1742).
+func readCheckLog(runDir, name string) (string, error) {
+	return readRunFile(runDir, name, maxCheckLogBytes, "8 MiB")
+}
+
+// reportSuffixes are the name endings readRunFile accepts (S1264 keeps them in
+// one list, so the spec check can name them).
+var reportSuffixes = []string{".md", ".log", "-exit.txt"}
+
+// hasReportSuffix reports whether name ends in one of reportSuffixes.
+func hasReportSuffix(name string) bool {
+	return slices.ContainsFunc(reportSuffixes, func(s string) bool { return strings.HasSuffix(name, s) })
+}
+
+// readRunFile applies ReadReport's name and file rules and reads the named file
+// with a byte cap of limit; cutLabel names the cap in the cut line.
+func readRunFile(runDir, name string, limit int, cutLabel string) (string, error) {
+	if filepath.Base(name) != name || !hasReportSuffix(name) {
 		return "", ErrNoReport
 	}
 	entries, err := os.ReadDir(runDir)
@@ -37,7 +64,7 @@ func ReadReport(runDir, name string) (string, error) {
 	}
 	for _, ent := range entries {
 		if ent.Name() == name {
-			if text, ok := readReport(runDir, ent); ok {
+			if text, ok := readReport(runDir, ent, limit, cutLabel); ok {
 				return text, nil
 			}
 			break
@@ -46,7 +73,7 @@ func ReadReport(runDir, name string) (string, error) {
 	return "", ErrNoReport
 }
 
-func readReport(dir string, ent fs.DirEntry) (string, bool) {
+func readReport(dir string, ent fs.DirEntry, limit int, cutLabel string) (string, bool) {
 	info, err := ent.Info()
 	if err != nil || !info.Mode().IsRegular() {
 		return "", false
@@ -63,17 +90,17 @@ func readReport(dir string, ent fs.DirEntry) (string, bool) {
 	if err != nil || err2 != nil || !opened.Mode().IsRegular() || !current.Mode().IsRegular() || !os.SameFile(info, opened) || !os.SameFile(current, opened) {
 		return "", false
 	}
-	b, err := io.ReadAll(io.LimitReader(f, maxReportBytes+1))
+	b, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
 	if err != nil {
 		return "", false
 	}
 	text := runrec.PlainText(string(b))
-	if len(b) > maxReportBytes {
-		text = runrec.PlainText(string(b[:maxReportBytes]))
+	if len(b) > limit {
+		text = runrec.PlainText(string(b[:limit]))
 		if i := strings.LastIndex(text, "\n"); i >= 0 {
 			text = text[:i]
 		}
-		text += "\n(cut: over 64 KiB)"
+		text += "\n(cut: over " + cutLabel + ")"
 	}
 	return text, true
 }
@@ -87,6 +114,7 @@ type ToolFeedback = runrec.ToolFeedback
 
 // Report is what the engine reads from a role's report.
 type Report struct {
+	Refuted         string // reason the slice premise is false
 	Outcome         string // verified outcome for the plain v13 finish step
 	Ask             *OwnerQuestion
 	Verdict         string // "PASS" or "FAIL" for a gate, else empty
@@ -228,6 +256,18 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 	var rep Report
 	var problems []string
 	text, rep.ToolFeedback = splitToolFeedback(role, text)
+	if role == RoleImplementer || role == RoleReviewer {
+		count := 0
+		for _, line := range strings.Split(text, "\n") {
+			if strings.HasPrefix(line, "Refuted:") {
+				count++
+				rep.Refuted = strings.TrimSpace(strings.TrimPrefix(line, "Refuted:"))
+			}
+		}
+		if count > 1 || (count == 1 && rep.Refuted == "") {
+			problems = append(problems, "need at most one non-empty Refuted: line")
+		}
+	}
 	if role == RoleImplementer && !finish && len(needsOutcome) > 0 && needsOutcome[0] {
 		matches := outcomeLine.FindAllStringSubmatch(text, -1)
 		if len(matches) != 1 || strings.TrimSpace(matches[0][1]) == "" {
@@ -317,6 +357,10 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 }
 
 var optionLine = regexp.MustCompile(`^([1-4])\. ([^:]+): (.+)$`)
+
+// optionTag is the bracketed word a label may start with: [change] or [keep]
+// (S1881, adj 1169).
+var optionTag = regexp.MustCompile(`^\[([^\]]*)\]\s*`)
 var recommendLine = regexp.MustCompile(`^Recommend: ([1-4]) [-–—] (.+)$`)
 
 // fenceLine is a code fence line: three or more backticks, then at most one word.
@@ -396,6 +440,13 @@ func parseOwnerBlock(body string) (q *OwnerQuestion, leading, context []string, 
 			return bad(fmt.Sprintf("option %d is numbered %s, and %d was expected: %s", i+1, m[1], i+1, quoteLine(line)))
 		}
 		label, summary := strings.TrimSpace(m[2]), strings.TrimSpace(m[3])
+		change := false // an untagged option is a keep option
+		if tag := optionTag.FindStringSubmatch(label); tag != nil {
+			if tag[1] != "change" && tag[1] != "keep" {
+				return bad(fmt.Sprintf("option %d has the tag [%s], which is not [change] or [keep]: %s", i+1, tag[1], quoteLine(line)))
+			}
+			label, change = strings.TrimPrefix(label, tag[0]), tag[1] == "change"
+		}
 		if label == "" || summary == "" {
 			return bad(fmt.Sprintf("option %d, %s, has an empty label or summary", i+1, quoteLine(line)))
 		}
@@ -403,7 +454,7 @@ func parseOwnerBlock(body string) (q *OwnerQuestion, leading, context []string, 
 			return bad(fmt.Sprintf("option %d repeats the label %q", i+1, label))
 		}
 		labels[label] = true
-		q.Options = append(q.Options, Option{Label: label, Summary: summary})
+		q.Options = append(q.Options, Option{Label: label, Summary: summary, Change: change})
 	}
 	m := recommendAnyLine.FindStringSubmatch(last)
 	if m == nil {

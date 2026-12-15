@@ -1,0 +1,39 @@
+{
+  "id": "S1725",
+  "title": "Describe the new-function sentence of the API-kept line in `docs/design.md`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261210-185819-6393e8c6 for S1689 (discovered from S1689):\n\nDescribe the new-function sentence of the API-kept line in `docs/design.md`\n`docs/design.md:3172-3184` describes the API-kept line and the S1046 intro but not the sentence S1689 appends. `docs/design.md` was not in this slice's Files, so it cannot be fixed here.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

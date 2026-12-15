@@ -1,0 +1,39 @@
+{
+  "id": "S1907",
+  "title": "flag base-overlay test commands that may open an interactive editor, or set EDITOR=false in overlay runs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261213-080902-f204914d, project slicer-go, item S119:\n\nflag base-overlay test commands that may open an interactive editor, or set EDITOR=false in overlay runs\n\nEvidence: the overlay-2.json run of TestEdit_Refuses hung past 300s and was stopped; with track.go reverted the --file path probably falls through to viaEditor (vi)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

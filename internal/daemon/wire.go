@@ -36,6 +36,7 @@ const (
 	MethodMatrixCopy     = "matrix.copy"     // proposed (S261); params MatrixCopyParams, result MatrixCopyResult
 	MethodDaemonInfo     = "daemon.info"     // no params, result DaemonInfoResult
 	MethodDaemonStop     = "daemon.stop"     // params StopParams, result StopResult
+	MethodDaemonDrain    = "daemon.drain"    // no params, result DrainResult
 	MethodStatus         = "status"          // params StatusParams, result StatusResult
 	MethodItemNew        = "item.new"        // proposed; params ItemNewParams, result ItemNewResult
 	MethodFeedbackFile   = "feedback.file"   // proposed (S723); params FeedbackFileParams, result FeedbackFileResult
@@ -91,6 +92,9 @@ const (
 	// rule names a source row that the copy does not copy (S261, *proposed*,
 	// owner decision 2026-11-25, matrix.copy-keep).
 	CodeCopyConflict = "copy_conflict"
+
+	// CodeCapFull is a proposed code: a spec-ahead call found global_cap full (S1780).
+	CodeCapFull = "cap_full"
 )
 
 // FrictionParams selects the runs of a friction read (S727, *proposed*). An
@@ -115,22 +119,24 @@ type FrictionResult struct {
 // Project means every project's runs. Since is a YYYY-MM-DD date: runs created
 // before 00:00 UTC of it are left out.
 type UsageParams struct {
-	Project string `json:"project,omitempty"`
-	Since   string `json:"since,omitempty"`
+	Project     string `json:"project,omitempty"`
+	Since       string `json:"since,omitempty"`
+	ExitReasons bool   `json:"exit_reasons,omitempty"`
 }
 
 // UsageResult is what `ork stats --usage --json` prints (S386, *proposed*).
-// It holds totals only. A nil cost is a vendor that reported none. No report
-// or record text is included.
+// A nil cost is a vendor that reported none. Exit reasons are included only
+// when requested; report text is not included.
 type UsageResult struct {
-	Project        string         `json:"project"`
-	Since          string         `json:"since,omitempty"`
-	Runs           int            `json:"runs"`
-	Rows           []UsageRow     `json:"rows"`
-	Exits          []UsageExit    `json:"exits"`
-	Rounds         []UsageRounds  `json:"rounds"`
-	EmptyFixRounds int            `json:"empty_fix_rounds"`
-	Findings       []UsageFinding `json:"findings"`
+	Project        string             `json:"project"`
+	Since          string             `json:"since,omitempty"`
+	Runs           int                `json:"runs"`
+	Rows           []UsageRow         `json:"rows"`
+	Exits          []UsageExit        `json:"exits"`
+	ExitReasons    *[]UsageExitReason `json:"exit_reasons,omitempty"`
+	Rounds         []UsageRounds      `json:"rounds"`
+	EmptyFixRounds int                `json:"empty_fix_rounds"`
+	Findings       []UsageFinding     `json:"findings"`
 	// Chains counts the sliver chains among the counted runs (S1587).
 	Chains UsageChains `json:"chains"`
 	// Outside holds the model calls made outside a run, as slicer's ledger
@@ -180,6 +186,15 @@ type UsageExit struct {
 	Vendor string `json:"vendor"`
 	Class  string `json:"class"`
 	Count  int    `json:"count"`
+}
+
+// UsageExitReason counts non-ok exits with the same reason.
+type UsageExitReason struct {
+	Role   string `json:"role"`
+	Vendor string `json:"vendor"`
+	Class  string `json:"class"`
+	Count  int    `json:"count"`
+	Reason string `json:"reason"`
 }
 
 // UsageRounds is how many runs recorded this round count.
@@ -286,6 +301,11 @@ type StopResult struct {
 	Stopped bool `json:"stopped"`
 }
 
+type DrainResult struct {
+	Started bool   `json:"started"`
+	Message string `json:"message"`
+}
+
 // ProjectStatus is one project in a status. NeedsYou counts the project's
 // open adj questions, needs-owner items, Needs-section engine runs and open
 // spec-check questions.
@@ -307,6 +327,21 @@ type ProjectStatus struct {
 	ActiveRelays  []Relay              `json:"active_relays"`
 	Parts         map[string]PartState `json:"parts,omitempty"`
 	Errors        []PartError          `json:"errors,omitempty"`
+	Muted         bool                 `json:"muted,omitempty"` // S1204, *proposed*: the project's asks are not shown
+}
+
+// ShownNeedsYou is NeedsYou as ork status and the web dashboard show it
+// (S1204, adj 1161): a muted project's open records, held items and spec
+// questions are not counted.
+func (p ProjectStatus) ShownNeedsYou() int {
+	if !p.Muted {
+		return p.NeedsYou
+	}
+	n := p.NeedsYou - len(p.Open) - len(p.Held)
+	for _, q := range p.SpecQuestions {
+		n -= len(q.Keys)
+	}
+	return max(n, 0)
 }
 
 // OpenRecord is a proposed status wire summary of an open adj record. Refs,
@@ -524,12 +559,14 @@ type SetProjectParams struct {
 	FileLater          *bool                           `json:"file_later,omitempty"`     // S809; adj 808 (decided): true or false; a started run does not read it, and a relay wake does
 	Bell               *bool                           `json:"bell,omitempty"`           // S224, *proposed*: true or false; a started run does not read it
 	NotifyCommand      *string                         `json:"notify_command,omitempty"` // S311, proposed; empty clears it
+	Muted              *bool                           `json:"muted,omitempty"`          // S1204, *proposed*: true or false; no run reads it
 	AutoLand           *bool                           `json:"auto_land,omitempty"`      // S331, *proposed*; adj 281: false opts the project out of automatic landing; a started run reads it at its gate
 	UIDoc              *string                         `json:"ui_doc,omitempty"`
 	HelpCommand        *string                         `json:"help_command,omitempty"`
 	UIPassSkills       *[]string                       `json:"ui_pass_skills,omitempty"`
 	SpecCheckRows      *[]string                       `json:"spec_check_rows,omitempty"` // S258, *proposed*: the whole ordered list; [] clears it
 	UIPassRows         *[]string                       `json:"ui_pass_rows,omitempty"`    // S344: ordered list; [] clears it
+	FeedbackFor        *[]string                       `json:"feedback_for,omitempty"`    // S1763, *proposed*: the tool names whose tool feedback the project receives; [] clears it
 	WorktreePattern    *string                         `json:"worktree_pattern,omitempty"`
 	BranchPattern      *string                         `json:"branch_pattern,omitempty"`
 	CheckCommand       *string                         `json:"check_command,omitempty"`
@@ -543,8 +580,9 @@ type SetProjectParams struct {
 	BudgetMinutes      *int                            `json:"budget_minutes,omitempty"`
 	BudgetTokens       *int                            `json:"budget_tokens,omitempty"`
 	EnvironmentLines   *[]string                       `json:"environment_lines,omitempty"`
-	RefBundle          *[]string                       `json:"ref_bundle,omitempty"`      // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
-	ReportArtifact     *string                         `json:"report_artifact,omitempty"` // S1589; adj 1072: the slug of the published relay report; empty clears it; no run reads it
+	RefBundle          *[]string                       `json:"ref_bundle,omitempty"`        // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
+	ReportArtifact     *string                         `json:"report_artifact,omitempty"`   // S1589; adj 1072: the slug of the published relay report; empty clears it; no run reads it
+	SpecAheadBuffer    *int                            `json:"spec_ahead_buffer,omitempty"` // S1898; adj 1175: the ready slices the autopilot keeps specced ahead; 0 clears it to 8; no run reads it
 	Permissions        map[string]*registry.Permission `json:"permissions,omitempty"`
 	Preset             *string                         `json:"implementer_preset,omitempty"` // S265, *proposed*: go or python
 	AllowAdd           map[string][]string             `json:"allow_add,omitempty"`          // S265, *proposed*
@@ -564,22 +602,25 @@ type SetProjectResult struct {
 // SetsNothing reports whether the call sets no field. The struct holds maps,
 // so it cannot be compared with ==. The daemon and the command line both use it.
 func (p SetProjectParams) SetsNothing() bool {
-	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
+	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.Muted == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.SlicerCheckCommand == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
-		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
+		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && p.SpecAheadBuffer == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
 
 // fieldsReadByARun names, as command line flags, the fields p sets that a
 // started run reads, in the order of the struct (S265, *proposed*). The cap,
-// the budgets, the worktree and branch patterns, the bell, wake_commit and
-// file_later are not among them: the cap is read at each admission, the
+// the budgets, the worktree and branch patterns, the bell, the mute (no run
+// reads it), wake_commit and file_later are not among them: the cap is read at
+// each admission, the
 // budgets are copied into the run record at start, the patterns are used only
 // when a run is planned, the TUI reads the bell at its start (S224, owner
 // 2026-11-11), and wake_commit and file_later are read only by a relay wake
 // (S803; adj 806, decided; S809; adj 808, decided) and on an autopilot pass
 // (S1594, proposed). The ref bundle is not among
 // them either: like the budgets, it is copied only when a run starts (S1420;
-// adj 1014). No run reads report_artifact (S1589; adj 1072).
+// adj 1014). No run reads report_artifact (S1589; adj 1072). Feedback_for is
+// not among them: like the cap, a run reads it each time it files a tool
+// feedback entry (S1763; adj 1146, decided).
 // Auto-land is among them: a started run reads it at its gate (S331, *proposed*).
 func (p SetProjectParams) fieldsReadByARun() []string {
 	var names []string
@@ -939,6 +980,7 @@ type AutoProject struct {
 	Push     string     `json:"push,omitempty"`
 	Error    string     `json:"error,omitempty"`
 	Started  []string   `json:"started,omitempty"`
+	Landed   []string   `json:"landed,omitempty"`
 	Skipped  []AutoSkip `json:"skipped,omitempty"`
 	Retried  []string   `json:"retried,omitempty"`
 	Drafted  []string   `json:"drafted,omitempty"`
@@ -947,6 +989,7 @@ type AutoProject struct {
 // AutoSkip is a slice the autopilot pass did not start and why (S1617,
 // *proposed*).
 type AutoSkip struct {
+	filed  []int
 	Item   string `json:"item"`
 	Reason string `json:"reason"`
 }

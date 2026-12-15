@@ -1,0 +1,39 @@
+{
+  "id": "S1869",
+  "title": "when a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261212-230201-6ab856f6, project ork, item S1824:\n\nwhen a slice parses a role report part, check the parser against that role prompt's report shape (numbered items or headings)\n\nEvidence: deviations.go only matches # headings, while implementer.md:208 asks for \"6. Deviations ...\" as a numbered item"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

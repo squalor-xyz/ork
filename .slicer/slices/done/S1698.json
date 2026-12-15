@@ -1,0 +1,39 @@
+{
+  "id": "S1698",
+  "title": "docs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261210-123453-bb65b31a for S1690 (discovered from S1690):\n\ndocs/guide.md: say that `ork auto pass` ends with `no pass ran` when the daemon refuses or cannot be reached\n`docs/guide.md:1728` describes the stderr line `running one pass for PROJECT...` (S1680) but not the new closing line. The implementer's report says \"no doc describes this stderr line\", which misses this paragraph. `docs/guide.md` is not in the slice's Files list.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `docs/guide.md:1728` (the S1646 paragraph on `ork auto pass`)\n- `landed-changed/S1698.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `docs/guide.md`, extend line 1728 (the S1646 paragraph; change the existing line, do not insert a bare line, see AGENTS.md Editing): after the clause on `running one pass for PROJECT...`, say that when the daemon refuses the pass or cannot be reached, the command ends with the stderr line `no pass ran` and a nonzero exit, and that a command cancelled while the pass runs prints no such line, because the pass keeps running in the daemon (S1690; `internal/cli/auto.go`, the `auto pass` case of the auto command).\n2. Changelog: `slicer changelog add S1698 --text 'docs/guide.md says that ork auto pass ends with no pass ran when the daemon refuses the pass or cannot be reached.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- `docs/guide.md` names the `no pass ran` line of `ork auto pass` and when it is printed.\n- The text matches `internal/cli/auto.go`: printed on a refused or failed call, not on a cancelled command, never with --json.\n- No code changes.\n\nCommands:\n- `rg -n 'no pass ran' docs/guide.md` prints at least one line.\n- `go test -count=1 ./internal/docscheck` exits 0.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

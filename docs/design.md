@@ -78,7 +78,7 @@ ork (TUI)  ork status --json (CLI)
   state directory before the retry starts (`autoRetriedAdd`), so a run gets
   one retry across restarts. *Proposed (S1619):* after the refill comes the
   spec-ahead step (`internal/daemon/specahead.go`, `specAhead`; adj 1083). When
-  `SpecAheadPick` counts fewer than 8 slices placed in a wave, it drafts the next
+  `SpecAheadPick` counts fewer than the project's `spec_ahead_buffer` slices (default 8; S1898, adj 1175) placed in a wave, it drafts the next
   5 unspecced slices (`specDraft`), applies each section with no problem
   (`specDraftApply`), puts the spec-ahead note on the slice and runs `specCheck`.
   A draft with an owner question is filed in adj as `autopilot.ITEM-draft`
@@ -91,7 +91,7 @@ ork (TUI)  ork status --json (CLI)
   set the daemon does not idle-exit; a registry it cannot read counts as none.
   The pass results are held in memory and are gone after a restart. A daemon
   that exits lets a tracking commit in flight finish, so git leaves no
-  `index.lock`, and cancels the rest of the pass. *Proposed (S1646; adj 1111):* `auto.pass` (`ork auto pass [PROJECT]`) runs one pass now (`internal/daemon/auto.go`, `autoPassNow`). It sends the request to the loop (`autoLoop`), which runs `autoPassFor` on its own goroutine and context, so it never overlaps the timed pass and a client that leaves does not cancel it; the timer restarts after it. With a name it runs that project whatever its switch and leaves the switch alone; with none it runs the projects with `auto` set and is refused when there is none. It replies with the `auto.status` result. A daemon with no loop runs the pass in the call.
+  `index.lock`, and cancels the rest of the pass. *Proposed (S1646; adj 1111):* `auto.pass` (`ork auto pass [PROJECT]`) runs one pass now (`internal/daemon/auto.go`, `autoPassNow`). It sends the request to the loop (`autoLoop`), which runs `autoPassFor` on its own goroutine and context, so it never overlaps the timed pass and a client that leaves does not cancel it; the timer restarts after it. With a name it runs that project whatever its switch and leaves the switch alone; with none it runs the projects with `auto` set and is refused when there is none. It replies with the `auto.status` result. A daemon with no loop runs the pass in the call. *S1897 (adj 1068, adj 1174, adj 1176; decided):* each project's pass first approves its qualifying runs that wait at approval with a PASS card (`internal/daemon/autoland.go`, `autoLand`), the wake push pulls with `--ff-only` first, and a pass that files a question or hits an error runs the project's `notify_command` with `ORK_EVENT` `auto-question` or `auto-failure` (`internal/daemon/notify.go`, `autoNotify`). The pull and push skip with an error if a landing holds the project lock (`internal/daemon/wake.go`, `projectWake`).
 
 - **Stop and restart (S46).** `ork daemon stop` requests shutdown over the
   socket. It refuses while a role or engine job is active, unless `--force`
@@ -1018,8 +1018,12 @@ slice.
   before the round check, ork reads the branch's changes against the merge base.
   When no file outside `.slicer/`, `decisions/` and `landed-changed/` changed,
   no check, reviewer, UI pass, architect or gate runs, and the implementer gets
-  the round back with a one-line log. Two such rounds in a row pause for the
-  owner as a round with no progress does. *Proposed (S1561):* in a project with
+  the round back with a one-line log, unless the slice has the tracking-only flag
+  (`slicer set ID --add-flag tracking-only`), whose round goes on to its checks
+  and review (*proposed*, S1786). Two such rounds in a row pause for the
+  owner as a round with no progress does. A refuted claim in an empty round skips
+  checks and goes to the reviewer; if the reviewer agrees, ork retires the slice
+  with the reviewer reason and stops the run (S1694, adj 1126). An owner answer on the round, or a `[fix]` finding in the reviewer report, keeps the slice open: the claim is dropped and the report is triaged as usual (*proposed*, S1745). *Proposed (S1561):* in a project with
   `go.mod`, the round check (and its replay) is also red when a `TestX` name in
   the slice's Failing tests has no `func TestX(` in any `_test.go` file of the
   worktree. The log ends with one `Failing tests names TestX, which no _test.go
@@ -1134,7 +1138,8 @@ slice.
     `stats-friction` (`ork stats --friction`: the report with
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
-    builds), `status-rebuild-released` (S1400, *proposed*; `ork status` after
+    builds), `status-rebuild-queued` (S1655, *proposed*; a queued run waits for
+    the rebuild), `status-rebuild-released` (S1400, *proposed*; `ork status` after
     the hold limit released role starts), `api` (`ork api outline`, `sym`,
     `files` and `spec` on one sample file and slice, then *proposed (S1375)*
     `ork api config` printing a string, a list, `--json` and a refused key),
@@ -1166,7 +1171,7 @@ slice.
     is the page `ork dashboard --html --out DIR` writes from a fixed daemon
     status and registry, and `dashboard-live` is one build of the page
     `ork dashboard` serves. The `dashboard-help` fixture is
-    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Decided (S1496; adj 1033: static flag):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry. For a phone width, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures are the static dashboard page and the relay report page as text at 400 px, with the hidden phone columns dropped, a line of estimated column widths above each table, a `[breaks: ...]` or `[overflows: ...]` line for each cell wider than its column and a final count; it is an estimate, not a layout (`internal/cli/pagetext_test.go`, `pageTextAt`). *Proposed (S1594):* the `auto-status` fixture is `ork auto status` over a fixed daemon reply, with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one. *Proposed (S1646):* the `auto-pass` fixture is `ork auto pass ork` over a fixed daemon reply, with one project off that has a pass that started a slice and one on with no pass. *Proposed (S1620):* the `handoff-resume` fixture is `ork handoff resume` on a saved snapshot with a two-line question on its paused run and a vendor out, and the `handoff-note` fixture is `ork handoff note` add, list and done over fixed daemon replies. *Proposed (S1606):* the `handoff-save` fixture is `ork handoff save --scratch DIR` over a fixed daemon reply with the JSON, markdown and scratch paths. *Proposed (S1641):* the `status-daemon-path` fixture is `ork status` over a daemon reply with `daemon_path`, and the `projects-show-check-tools` fixture is `ork projects show` over a reply with a PATH and one check tool that is not found. *Proposed (S1672):* the `projects-show-no-daemon-path` fixture is `ork projects show` over a reply with no daemon PATH, which prints `PATH not reported (restart the daemon)` and no `check_command` row.
+    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line. *Decided (S1496; adj 1033: static flag):* the `dashboard-static` fixture is the page `ork dashboard --html --static` writes from the same status and registry. For a phone width, adj 1057 chose a text render at a width. *Proposed (S1539):* the `dashboard-text-400` and `report-text-400` fixtures are the static dashboard page and the relay report page as text at 400 px, with the hidden phone columns dropped, a line of estimated column widths above each table, a `[breaks: ...]` or `[overflows: ...]` line for each cell wider than its column and a final count; it is an estimate, not a layout (`internal/cli/pagetext_test.go`, `pageTextAt`). *Proposed (S1594):* the `auto-status` fixture is `ork auto status` over a fixed daemon reply, with one project on and one off. *Proposed (S1617):* the project on has a started slice and a skipped one. *Proposed (S1646):* the `auto-pass` fixture is `ork auto pass ork` over a fixed daemon reply, with one project off that has a pass that started a slice and one on with no pass. *Proposed (S1620):* the `handoff-resume` fixture is `ork handoff resume` on a saved snapshot with a two-line question on its paused run and a vendor out, and the `handoff-note` fixture is `ork handoff note` add, list and done over fixed daemon replies. *Proposed (S1606):* the `handoff-save` fixture is `ork handoff save --scratch DIR` over a fixed daemon reply with the JSON, markdown and scratch paths. *Proposed (S1641):* the `status-daemon-path` fixture is `ork status` over a daemon reply with `daemon_path`, and the `projects-show-check-tools` fixture is `ork projects show` over a reply with a PATH and one check tool that is not found. *Proposed (S1672):* the `projects-show-no-daemon-path` fixture is `ork projects show` over a reply with no daemon PATH, which prints `PATH not reported (restart the daemon)` and no `check_command` row. *Proposed (S1352):* the `dashboard-run-detail` fixture is the dashboard run detail panel of one landed run as text (`internal/relayreport/rundetail.go`, `RunDetailText`), its Steps table and its Timeline of steps and waits. *Proposed (S1188):* the `dashboard-partial-text` fixture is the dashboard page written with no daemon, as text, with its `Not known` cells, and `dashboard-empty-text` is the page for two projects with no runs. *Proposed (S1830):* the `settings` fixture is `ork settings show`, `show KEY` and a refused decrease; `daemon-status` is `ork daemon status` with roles idle and with roles running and main behind; `api-pyinspect` is `ork api pyinspect` over a fake python3 (a result, a cut result, a python3 failure and a bad NAME); `api-spec-no-decision-log` is `ork api spec` in a project with no decision log. *Proposed (S1857):* the `dismiss` fixture is `ork dismiss` with an unmerged branch, which the daemon keeps, and with `--force`, which deletes it; `retry-local-chain` is `ork retry --implementer` with an all-local chain (the local-rows warning) and with a cloud row (no warning). *Proposed (S1859):* the `api-color` fixture is `ork api color` with a hue and a gray color, with --against, and with a bad HEX.
 
     A relative `-renders` path
     is resolved against the module root (the worktree), not the package
@@ -1226,7 +1231,12 @@ slice.
     keeps the table in step with `renderViews`. The table lists fixtures per
     file, not per changed line, so
     the pass still checks that a render shows the changed lines. The renders
-    Done-when item stays and the reviewer's brief gets no such section.
+    Done-when item stays and the reviewer's brief gets no such section. *Proposed
+    (S1831):* at the gate, ork searches the UI pass's renders for each output
+    string the diff adds and lists the ones no render shows in the gate brief and
+    on the approval card (`internal/engine/clifixtures.go`,
+    `unrenderedFragments`; `internal/runrec/record.go`, `ApprovalCard`, field
+    `Unrendered`); the warning is advisory.
 
     The section also reads the worktree diff (*proposed*, S737, merging S749
     and S752; adj 729): ork runs `git diff -U0` against the merge base for each
@@ -1271,7 +1281,8 @@ slice.
     the middle), `decisions-no-adj`
     (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
     *proposed*; the sidebar cue of a project with bell off),
-    `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted
+    `needs-you-muted` (S1204, adj 1162; the aggregate Needs you with a muted
+    project), `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted
     no-slicer and removed rows) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
     items showing ready, no-spec and Check-finding notes) or
@@ -1288,7 +1299,8 @@ slice.
     `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) or
     `settings` (S843, *proposed*; the project settings pane at its top) or
     `settings-end` (S843, *proposed*; the same pane after G, at its end) or
-    `approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code)
+    `approval-card-gate-in-code` (S1552, *proposed*; the card of a gate ork passed in code) or `approval-card-unrendered` (S1831, *proposed*; the card with the unrendered output warning) or
+    `stop-refusal-stopped` (S1754, *proposed*; the status line after stop on a stopped run, with a full-length run id)
     to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
@@ -1378,8 +1390,9 @@ slice.
     remaining questions persisted in `queued_questions`; the role reruns
     after all answers. Repeating an answered blocker pauses with an error
     instead of asking again. The resumed role receives all its recorded answers.
-    A non-blocking finding can be answered from the pane without pausing or
-    advancing the run; its answer and timestamp stay on the finding, and a
+    A non-blocking finding can be answered from the pane without pausing or,
+    unless the answer picks a change option (S1881, adj 1169), advancing the
+    run; its answer and timestamp stay on the finding, and a
     decision key also records the answer in adj when the project has adj.
     *Proposed (S223):* a non-blocking owner finding is also asked in the
     relay ledger at once, with `slicer relay-run ask` and no `--blocker`, so
@@ -1394,8 +1407,10 @@ slice.
     it is open, so an answered finding, whichever way it was answered, leaves
     the card. It is not filed in adj (`process.owner-answers`, adj 170),
     and an answer the owner gave in ork is never replaced. An answer that
-    changes the slice reaches the implementer through the owner's fix action on
-    the card; ork starts no fix round for it. A question still open stays an
+    picks a `[change]` option, and that ork has by the time it builds the
+    card, starts a fix round (S1881, adj 1169); any other change the owner
+    wants reaches the implementer through the owner's fix action on the card.
+    A question still open stays an
     open finding. These ledger calls are advisory: a failed ask, write or read
     leaves the finding as it was and the run goes on. None is made once the run
     has a commit.
@@ -1458,7 +1473,7 @@ slice.
   as for any red round. A failed config read pauses the run in `gate` (pending
   kind `error`) with a reason that starts `changelog entry check: `. The
   item's own entry file is added to the Files list for the `Out of scope
-  files` section, so it is never flagged there. *Proposed* (S1553): while the
+  files` section, so it is never flagged there. In a project in a repository subfolder, the Files paths and the entry are joined to the project prefix first, because git status paths are relative to the repository (`internal/engine/filescope.go`, `scopeSection`). *Proposed* (S1553): while the
   entry is missing, each implementer brief of a first or fix round has a
   Changelog entry section that names the path and the `slicer changelog add`
   command (`internal/engine/changelog.go`, `changelogSection`). A failed config
@@ -1470,7 +1485,8 @@ slice.
   (`auto_land` false; absent means on), the run's `stop_after` is not
   `commit`, the card read the slice's human checks, the latest check in
   `checks[]` is green and no owner finding in `findings[]` is open (an
-  answered one is not). It marks each open human check `later`, then runs the
+  answered one is not, unless it picked a change option that no fix round has
+  taken, S1881). It marks each open human check `later`, then runs the
   same step as `Engine.Approve` (`accept`: the checks note, the approval
   record, state `finish`), and the state machine goes on to the finish step,
   the commit and the landing in the same call. Any other run rests in
@@ -2108,8 +2124,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   A refused report's question is not recorded; only the retry's is. Normal
   budgets still apply before the automatic attempt. A restart between attempts pauses
   the run (kind `shape`, marker cleared) because nothing relaunches it; `Retry`
-  resumes the role with the shape brief. A lost running process follows normal
-  recovery.
+  resumes the role with the shape brief. A local vendor's shape retry also gets a
+  "Report skeleton" section (*proposed*, S1733), a fill-in report. A lost running process follows normal recovery.
   *Proposed (S298; owner decisions 2026-11-05):* the shape error names what is
   wrong with an `[owner]` finding: a missing `Options:` line, a count of
   options other than 2 to 4, an option numbered out of turn, an option line
@@ -2338,11 +2354,21 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   ```text
   Question: ONE LINE TITLE
   Options:
-  1. LABEL: summary
-  2. LABEL: summary
+  1. [change] LABEL: summary
+  2. [keep] LABEL: summary
   Recommend: 1 - one-line reasoning
   Decision key: area.topic
   ```
+
+  The tag after an option's number says whether picking it asks for a change in
+  the slice (S1881, adj 1169). The label and summary leave the tag out, an
+  untagged option is a keep option, and any other bracketed word there is a
+  shape error. An owner finding answered with a change option (its number, or
+  its label with or without the summary) starts a fix round before the run
+  lands, with the answer as its note (`internal/engine/approval.go`,
+  `changeAnswer`). While no fix round has taken such an answer the run does not
+  auto-land, and at the round limit it stays at approval with
+  `owner change answer not applied: round limit reached`.
 
   The dash in `Recommend: N - reason` may be an ASCII hyphen, an en dash or an
   em dash (S132, *proposed*); a role that writes `Recommend: 2 – reason` is not
@@ -2635,7 +2661,13 @@ HUMAN CHECK and `[AFTER LAND]` entries keep their existing workflow.
 *Proposed (S1642):* a row runs, and the run-start check validates its paths,
 in the project folder inside the worktree (the same folder as the project
 check; the worktree root when the project is the repository root), not the
-worktree root; `DIR` stays the worktree root (adj 724).
+worktree root; `DIR` stays the worktree root (adj 724). A relative path in a
+row is read from the project folder and must stay inside the worktree (S1685).
+
+*Proposed (S1775):* a line `test -z "$(gofmt -l DIRS)"` runs as `gofmt -l DIRS`,
+an empty-output check that passes when gofmt lists no file (`internal/engine/brief.go`,
+`checkRows`). Shell syntax in DIRS, a path outside the worktree or an empty
+DIRS keeps the line "not run by ork: orchestrator".
 
 Each command has the project's check timeout (ten minutes when unset), an exit
 status and its own log and check row. An exit other than the one the line
@@ -2757,15 +2789,22 @@ The reviewer receives the same `Ork round check result` section as the gate
 (S629, adj 646): round, command, log name, success status and captured log,
 including failing lines. It uses the same report reader and 64 KiB truncation.
 The reviewer is not told to run the suite. *Proposed (S921):* when the check
-passed, the section also says that ork ran it outside every role's sandbox and
-that it replaces an earlier report's count of sandbox-limited failures.
+passed, the section also says that ork ran it outside every role's sandbox,
+and that this result replaces an earlier report's count of sandbox-limited
+failures. *Decided (S1692, adj 1129, `runs.filter-slicer-check`):* a reviewer
+or gate brief also gets a `slicer check for ITEM` section. It is ork's own
+`slicer check --json` result from the run's newest round check log: `ok`, the
+problems and warnings that name the item, and a count of the others left out.
+A `slicer check` Check line is then listed under "Check commands ork runs" with
+a note that ork ran it, so the role does not run it again
+(`internal/engine/brief.go`, `addSlicerCheckForItem`). That section reads the check log up to 8 MiB (`internal/engine/report.go`, `readCheckLog`), not the 64 KiB cap of the report reader, because the `slicer check --json` block is at the end of the log (S1742).
 
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round
 check passed and an earlier check row of the run recorded `base_red`. It lists
 each such test once, with the round, the merge base (9 characters) and the base
 log, and says a change outside Files that makes them pass repairs a base that
-was already red.
+was already red. *Proposed (S1824):* the reviewer brief copies the implementer report's Deviations part, when it is not none, into a `## Implementer deviations` section (`internal/engine/deviations.go`, `deviationsSection`). The part starts at a Deviations heading, a numbered item such as `2. Deviations:`, or a bold label such as `**Deviations**` (S1880).
 
 - **Prompts.** Embedded in ork and canonical (`roles.prompts`). They are
   seeded from slicer's v11 contract and now written against v13, with anything
@@ -2786,8 +2825,9 @@ was already red.
     Claude roles get it as a read-only `--add-dir`, and Codex and Grok roles
     get no grant. *Decided (S1487, adj 1029):* this narrows the rule that the
     originals stay unread: ork also grants a Claude role read-only access to
-    each existing path outside the worktree that the slice cites in backticks
-    or in a Check line env value (`internal/engine/citedpaths.go`,
+    each existing path outside the worktree that the slice cites in backticks,
+    in a Check line env value, or in the Why outside backticks
+    (`internal/engine/citedpaths.go`,
     `citedPaths`), read from the slice on the main checkout, never the home
     dir, its ancestors, a dot entry under it or ork's run store (nor a dir
     that holds the store, nor a file whose parent does), names them in the
@@ -2795,7 +2835,7 @@ was already red.
     (`admittedCheckLines`), and fails the launch when a cited path does not
     exist (*Decided (adj 1030):* the project root and its ancestors get no
     grant, nor does a file whose parent is the home dir, the project root or
-    an ancestor of either). *Decided (adj 1036):* nothing in `/etc`, `/dev`,
+    an ancestor of either). A missing path inside a double-quoted Go string literal in a code span is skipped; an existing one is still granted (S1787, adj 1148). A missing cited path is also skipped, neither granted nor reported, when it is a word that starts with a slash whose first element is absent at the filesystem root (a root-anchored pattern such as /.tools/) or when a Files line marked (new) names it (S1904). *Decided (adj 1036):* nothing in `/etc`, `/dev`,
     `/proc`, `/sys`, `/usr`, `/bin`, `/sbin`, `/run`, `/boot`, `/root`,
     `/System` or `/Library`, or in `/var` or `/private` outside the temp dir,
     is granted or reported missing. A sliver chain checks the cited paths of
@@ -2803,7 +2843,8 @@ was already red.
     before each round ork copies each regular file in that cited set into the
     role's process temp dir under `cited/` and the brief names each copy in a
     Cited reference copies section, for every vendor; this adds no sandbox
-    grant (`internal/engine/citedcopies.go`, `stageCitedCopies`);
+    grant (`internal/engine/citedcopies.go`, `stageCitedCopies`). A path the
+    Why names in prose is copied too, and a missing one is ignored;
   - the environment lines from the project's AGENTS.md;
   - the role's own temp directory;
   - the report path. *Proposed (S256):* for a read-only role (reviewer,
@@ -2901,7 +2942,7 @@ was already red.
     `git grep -O` can run a program, so no allowlist entry was added.
     The item after the Grep tool item names `.slicer/` and `decisions/` as
     searched by a Grep over the whole worktree and gives the glob
-    `!{.slicer,decisions}/**` that leaves them out, or a `path` inside the code
+    `!**/{.slicer,decisions}/**` that leaves them out, or a `path` inside the code
     being searched. It goes to the same roles as the Grep tool item.
     `codex` and `grok` roles do not get either item, because their search tools
     are not established here;
@@ -3044,6 +3085,14 @@ was already red.
     (S981):* a bare / word, such as a separator in a message template or a Go
     string, is not listed.
 
+    (S1664, *proposed*): the spec check brief lists under
+    `## Render tests that render nothing` each part of a Check row that runs
+    `go test` with a `-run` pattern naming `TestRenderCLIViews` or
+    `TestRenderTUIViews` and holds no `-renders` flag (for the TUI test,
+    `-render-print` also counts), since the test returns at once and checks
+    nothing. The list is advisory
+    (`internal/engine/rendertestflags.go`, `renderTestFlagFindings`).
+
     (S914, *proposed*): the spec check brief lists under
     `## Paths a slice worktree lacks` each relative path in a slice's Files,
     Implement, Failing tests or Check text that `git check-ignore` reports as
@@ -3068,13 +3117,22 @@ was already red.
     leaves the checkout is skipped. The list is advisory
     (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
 
+    (S1227, *proposed*): the spec check brief lists under
+    `## Tests on changed templates` each `_test.go` file outside a slice's
+    Files section that holds a backticked span of its Implement section, at
+    least 6 bytes long, that occurs in a template the Files section lists. A
+    template is a local file under `internal/` or `cmd/` with a `.html`, `.js`,
+    `.css`, `.tmpl`, `.txt` or `.md` ending, outside any `testdata` directory.
+    Each line names the test, the span and the template. The list is advisory
+    (`internal/engine/templatetests.go`, `templateTestFindings`).
+
     (S1075, *proposed*): the spec check brief lists under
     `## Command reply sequences` each clitest route, in a test file of a
     directory that holds a Files Go path, that answers a command the slice's
     Implement names in backticks with a fixed `Seq` of replies, (a Prefix
     route only when its arguments are the command's first words, S1089)
     when Files does not list that test file
-    (`internal/engine/replyseq.go`, `replySequenceFindings`). The list is advisory.
+    (`internal/engine/replyseq.go`, `replySequenceFindings`). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory.
 
     (S1073, *proposed*): the spec check brief lists under
     `## Pinned output hashes` each test in the directory of a changed Go file
@@ -3115,6 +3173,25 @@ was already red.
     `TestWireMethodsMatchDaemonConstants` needs its value in `wireMethods`
     (`internal/engine/wiremethodfiles.go`, `wireMethodFindings`). The list is
     advisory.
+
+    (S1743, *proposed*): when a slice's Files lists `internal/runrec/record.go`
+    but not `docs/state.md`, the spec check brief lists it under
+    `## Run record fields without docs/state.md`
+    (`internal/engine/statedocfiles.go`, `stateDocFindings`). The list is
+    advisory.
+
+    (S1615, *proposed*): the spec check brief lists under
+    `## Reference paths not found` each backticked relative path in a slice's
+    sections, other than Files, that is not in Files and not in the checkout
+    (`internal/engine/barerefpaths.go`, `bareRefPathFindings`). The list is
+    advisory.
+
+    (S1264, *proposed*): when a slice's Implement names a plain file name that
+    runReport or ReadReport would serve, the name ends in none of the suffixes
+    `ReadReport` accepts (`.md`, `.log`, `-exit.txt`), and Files lacks
+    `internal/engine/report.go`, the spec check brief lists it under
+    `## Run files ReadReport refuses` (`internal/engine/reportsuffix.go`,
+    `reportSuffixFindings`). The list is advisory.
 
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
@@ -3183,6 +3260,11 @@ was already red.
     a function the slice added keeps its branch body; a failed API-kept line
     whose entry built points to the plain revert command.
 
+    (S1433, adj 1018): the intro also says that a test which replaces a seam
+    the slice's new call reads fails under this line only because the base
+    bodies never call the seam, so the reviewer checks that the fake ran
+    before counting that red as coverage. ork does not detect such a test.
+
     (S1064, adj 1026): after that step, for each of those files, ork rewrites
     the API-kept copy, or the base copy when there is none, so each call of a
     function or method of the same package that gained parameters passes
@@ -3244,7 +3326,10 @@ was already red.
     number of calls, so the reviewer reads the first failure message. *Proposed
     (S1005):* it also says that a test can fail on the base only because a hook
     or callback it relies on is nil or never called there, so the reviewer reads
-    the first failure message before counting the red. Each built entry also gets indented
+    the first failure message before counting the red. An entry for a file
+    whose package's tests run go build, go run or go install themselves ends
+    with an indented Inconclusive line, because that inner build ignores
+    -overlay (S1636). Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName
@@ -3461,7 +3546,9 @@ was already red.
     changed product line range none of them reaches, at most 20. A new file
     that is not committed yet has no diff, so each of its lines counts as
     changed. Only the slice's new tests in the same package count; *Proposed (S1416):* a test the slice changed counts too. It is
-    advisory and never blocks the run.
+    advisory and never blocks the run. A listed range names an older test of the package that calls its function (S1741). *Proposed (S1828):* a range wider than its changed lines also names them, and quotes the line when only one changed.
+
+    (S1747, *proposed*): when a branch adds a `git worktree remove` in Go code, the reviewer brief lists each `filledTree(` call under `## Runs that share a worktree path` (`internal/engine/sharedtree.go`, `sharedTreeSection`). The list is advisory.
 
   - before the reviewer and the gate start, a `## Stale doc references` section
     when `docs/` still names a command that the branch removed from role
@@ -3485,6 +3572,18 @@ was already red.
     blocks or pauses the run. The reviewer and the gate get it and the
     architect gets none. The reviewer round shares its branch read with its
     other sections; the gate round makes its own;
+
+  - *Proposed (S1806):* the reviewer and gate briefs include `## Format characters`
+    when added source lines contain Unicode format controls or the diff cannot
+    be read (`internal/engine/formatchars.go`, `formatCharsSection`). It lists
+    up to 20 lines with paths, code points and visible markers. The check is
+    advisory and does not block the run.
+
+  - *Proposed (S1817):* reviewer and gate briefs include `## Whitespace drift`
+    when spacing changes between adjacent tokens both paired lines keep, or the
+    branch diff cannot be read (`internal/engine/wsdrift.go`, `whitespaceDriftSection`).
+    Added or removed words alone are not flagged (adj 1185). The check is
+    advisory and does not block the run.
 
   - before the reviewer starts, a `## Timed events` section built from the
     `Timed event:` lines of the newest implementer report (S769, adj 800,
@@ -3522,8 +3621,10 @@ was already red.
     `adj check` reports `not found` (S537, `review.decision-key-citation`).
     Citations use a lowercase dotted key after `owner DATE`, `adj N`, or
     `adj`, with optional backticks, brackets or parentheses. Citation phrases
-    are case-insensitive. The check reads the diff
-    against the merge base and scans new files absent from its headers.
+    are case-insensitive. The check reads the diff against the merge base and
+    scans new files absent from its headers. A listed path that is gone from
+    the worktree, deleted or renamed away, adds no notice, since its added
+    lines are already in the diff (S1813).
     It skips `.slicer/`, `decisions/` and `landed-changed/`, and every
     `_test.go` file, whose citation-shaped test fixtures are not citations
     (S652). It skips nonregular, binary or over-1-MiB new files. Missing evidence adds an
@@ -3841,7 +3942,8 @@ was already red.
 
   *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
   section that names the merge base hash and says to diff against it, not
-  against the base branch by name.
+  against the base branch by name. It also says that the diff leaves out
+  untracked new files and names `git status --short` to list them.
 
   *Proposed (S1080):* a brief for a read-only role on grok or grok-local
   names no `ork api` command and says not to run one, because Grok plan mode
@@ -3951,7 +4053,10 @@ was already red.
   Skipping produces no new answers' decisions, local orientation pack or
   local carve; cached material remains available. The daemon still refuses
   open questions against the same spec and a local slice above size S
-  without its filed slivers.
+  without its filed slivers. A claude or claude-local spec check may run
+  `slicer refs ID` and `slicer refs ID --root ROOT` for each slice it checks,
+  and no other `slicer refs` form; `--fix` stays denied (S1121, S1781). It
+  may also run `git --version`, exactly, to confirm git is there (S1133).
   Ork flags every live slice note recorded after the spec was last written
   (the newest slicer edit or promote). The check judges each flagged note
   against Implement and Failing tests, and Files and Check, asking the owner
@@ -4068,7 +4173,11 @@ was already red.
   `answers.json` files are discarded and logged with their full path; the
   check asks the owner's questions again.
 - **Hung role** (S182, *proposed*). Every engine run role round has a watchdog.
-  Cloud roles keep
+  A process group reported gone on two consecutive checks ends the round with
+  exit `died`: ork retries the same row once, then pauses as lost if it dies
+  again in that round (S1691, adj 1127). A round that reports no process group
+  within 2 minutes of its start also ends `died` (adj 1137, S1746). Before a process group is reported,
+  or while it is alive, this check does not end the round. Cloud roles keep
   the time of the last vendor stream event or assistant text (`Request.OnEvent`
   and `OnLive`). When a role has sent neither for 30 minutes, the watchdog ends
   the context the round runs under, and the vendor adapter kills the role's
@@ -4193,10 +4302,16 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   that fallback path directly. With no next row, the saved exit remains
   `connection`: an owner retry runs that row again, resuming its session when
   present, without another automatic wait. Denials and read-only tree changes
-  still stop.
+  still stop, except that a stalled claude-local round whose denials all came
+  from ork's approval point is still retried (S1464, adj 1152;
+  `internal/engine/round.go`, `LocalStreamStallReason`).
   The only connection signals are Grok's non-zero exit with both `reqwest
-  error` and `error sending request` in stderr, and Claude's result event
-  with `api_error` equal to `connection_failed`. The sanitized S268 and S216
+  error` and `error sending request` in stderr, Claude's result event
+  with `api_error` equal to `connection_failed`, and, on claude-local only, an
+  unclassified round with `No data arrived for more than` (Claude Code's
+  stream idle error) in its reason, stderr or stream tail (S1464;
+  `internal/daemon/runner.go`, `localStreamStall`). A claude-local role never
+  resumes (adj 960), so its retry is a fresh session. The sanitized S268 and S216
   samples are `testdata/vendors/grok/connection.stderr` and
   `testdata/vendors/claude/connection.stdout`. Codex has no sampled signal.
   For other fallback exits, if no row remains, the stop reason names each
@@ -4506,6 +4621,25 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   incomplete` line. The section uses the branch diff at the start of the
   round, so a grant first added in that round appears in a later round.
 
+  A read-only reviewer that has a run refs dir may run `cmp` or `diff` with a
+  reference copy first and a worktree file second, to check an embedded copy
+  byte for byte (S1243, owner decision of 2026-12-11). The grant is two
+  entries, `Bash(cmp REFS/* WORKTREE/*)` and `Bash(diff REFS/* WORKTREE/*)`,
+  built by `ReviewerRefsCompare` (`internal/engine/perm.go`,
+  `ReviewerRefsCompare`) and added to the allowlist in
+  `internal/daemon/runner.go`. Its residual risk is the `*`: it admits a second
+  operand outside both dirs, a `..` in either operand (`cmp REFS/../../x
+  WORKTREE/y` reads a file outside both dirs, and the glob does not refuse it),
+  and the diff flags `--from-file`, `--to-file`, `-X` and `--exclude-from`,
+  which read a named file outside the grant (`internal/engine/globflags.go`,
+  `globFlagRisks`). The reviewer's brief has one sentence about it. No other
+  role gets the entries, and a reviewer gets none when the run has no reference
+  copies. When a cloud Claude role's allowlist holds a `cmp`, `diff` or `cp`
+  grant, `--disallowedTools` denies that command a `..` word, and the `diff`
+  grant also denies `-X`, `--exclude-from`, `--from-file` and `--to-file`
+  (S1791, `internal/agent/claude/args.go`, `Args`); a claude-local hook
+  does not yet refuse them.
+
   *Proposed* (S852): when the branch adds a name to `apiSubcommands` in
   `internal/cli/api.go`, the reviewer and UI briefs get a
   `## New ork api subcommands` section that names each new `ork api NAME`.
@@ -4569,7 +4703,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   An allowlisted call proceeds. Bash wildcards cannot introduce shell
   operators or substitutions absent from the allowlist entry. For example,
   `Bash(go test*)` does not approve `go test; make test`, while a configured
-  `Bash(go vet ./... && go test ./...*)` approves that check command. A trailing `2>&1` after a space is dropped before this match (S1225, adj 955), so `go test ./... 2>&1` matches `Bash(go test*)`; any other redirect, a `2>&1` before a pipe or another command, and the path checks are unchanged. *Decided (S1354, adj 993):* on claude-local, a call that is only stages joined by unquoted `|` is allowed with reason "read-only pipe" when the first stage is `head`, `tail`, `cat`, `grep`, `wc`, `sort`, `uniq`, `cut`, `git diff`, `git log`, `git show`, `git status` or `ork api`, every later stage is one of those filters, no word names a path outside the worktree or holds `..`, `~` or a glob, and the last stage is `wc` or a `head` or `tail` of at most the role's Read cap (adj 382); the pipe is written to the read log as `pipe COMMAND`. A later stage of one capitalized word that is not on PATH also counts (adj 995). Any other pipe still asks the owner (adj 330).
+  `Bash(go vet ./... && go test ./...*)` approves that check command. A trailing `2>&1` after a space is dropped before this match (S1225, adj 955), so `go test ./... 2>&1` matches `Bash(go test*)`; any other redirect, a `2>&1` before a pipe or another command, and the path checks are unchanged. *Decided (S1354, adj 993):* on claude-local, a call that is only stages joined by unquoted `|` is allowed with reason "read-only pipe" when the first stage is `head`, `tail`, `cat`, `grep`, `wc`, `sort`, `uniq`, `cut`, `git diff`, `git log`, `git show`, `git status` or `ork api`, every later stage is one of those filters, no word names a path outside the worktree or holds `..`, `~` or a glob, and the last stage is `wc` or a `head` or `tail` of at most the role's Read cap (adj 382); the pipe is written to the read log as `pipe COMMAND`. A later stage of one capitalized word that is not on PATH also counts (adj 995). A read-only pipe or command that only lacks the bound is denied with a reason that says to pipe it through `head -n N` within the Read cap (S1327); any other pipe still asks the owner (adj 330).
   S361 (adj 349) also allows simple `ls` (optionally `-la`), `wc`
   (optionally `-l`), `head`, `tail`, `cat` and `stat` calls on only the
   role's own temp directory and its descendants, exact report file or exact
@@ -4711,7 +4845,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/*)`, with W
   the worktree and T the role's process TMPDIR, so it can run the project CLI
   with its state in the temp dir; no go build form is allowed, because each
-  writes a file.
+  writes a file. A Claude role's environment pins GOMODCACHE and GOCACHE
+  to the real caches (S1635), so the HOME prefix does not move them.
   Stored lists are not rewritten when presets change. Run
   `ork projects set NAME --preset go|python` again to replace a stored list,
   or add individual entries with `--allow implementer=PATTERN` (adj 190).
@@ -4863,7 +4998,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     reported denial is one of ork's approval-hook denials, the round is
     classified by its result alone (and stderr, as for any unclassified
     round), because a hook deny does not end the round (S1410, adj 1007).
-  - connection: `api_error` is `connection_failed` (S329, adj 291).
+  - connection: `api_error` is `connection_failed` (S329, adj 291), or, on
+    claude-local only, an otherwise unclassified round that ends on a stream
+    stall (S1464).
   - out of credits: the result text (or, for a round that would be
     unclassified, stderr) contains `You've hit your 5-hour limit`
     (`testdata/vendors/claude/07-usage-limit.stdout`, S780, adj 900). The
@@ -4885,7 +5022,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     `$XDG_STATE_HOME/ork/fixtures/claude/` (else
     `~/.local/state/ork/fixtures/claude/`) at mode 0600. Nothing is redacted
     on save. Redaction happens when the owner promotes a candidate into
-    `testdata/` (`vendor.fixture-candidates`). *Proposed (S1218):* an implementer or part round on Claude or claude-local that does not exit ok, a cancelled one included, also keeps a redacted exit log in the run directory: the last 4,096 bytes of stderr, then the stream tail, with each secret env value (as the live ring finds them) replaced by `[redacted]` (`internal/daemon/runner.go`, `exitTail`; `internal/engine/round.go`, `runRound`). The role record names it, and `ork show RUN NAME` prints it. *Proposed (S1268):* a part with nothing in it is written as `(empty)` under its header.
+    `testdata/` (`vendor.fixture-candidates`). *Proposed (S1218):* an implementer or part round on Claude, claude-local, codex or codex-local (S1732; the codex stream tail is the agent messages it streamed, and a failed turn's message or `codex exited N` is its reason) that does not exit ok, a cancelled one included, also keeps a redacted exit log in the run directory: the last 4,096 bytes of stderr, then the stream tail, with each secret env value (as the live ring finds them) replaced by `[redacted]` (`internal/daemon/runner.go`, `exitTail`; `internal/engine/round.go`, `runRound`). The role record names it, and `ork show RUN NAME` prints it. *Proposed (S1268):* a part with nothing in it is written as `(empty)` under its header.
 
 
 The S17 engine-to-Claude bridge forwards the worktree, brief, model,
@@ -5199,7 +5336,9 @@ ork finding RUN N (accept | TEXT)
                             answer an owner finding; accept takes the
                             recommended option (S733, adj 752)
 ork new P TITLE [FLAGS]     file a slice from a request or note
-ork dismiss RUN             clear a stopped run from Needs you
+ork dismiss RUN [--force]   clear a stopped run from Needs you; removes its
+                            worktree and a merged branch; --force also deletes
+                            an unmerged branch after printing its head SHA
 ork retry RUN [TEXT]        retry a paused role or step; TEXT is a note for
                             the rerun (S256, proposed); resume a stopped
                             run from its worktree, --rounds N more rounds
@@ -5237,7 +5376,7 @@ ork doctor [--upgrade]      check versions, CLIs, logins, contract, ork path,
 project's run records (`stats.usage`). The fold sums each role round's own
 tokens, cost and run time by role, vendor and model. A round whose record has
 no cost and no session cost total is a vendor that reported none, and the text
-shows `-`. Session totals are not added. The fold also counts non-ok exit
+shows `-`. A local vendor's round (its name ends in `-local`) shows `$0.00`, whatever its record holds (S1894). Session totals are not added. The fold also counts non-ok exit
 classes, the round count of each run, runs that reached round 2 with no fix
 finding in a round-1 reviewer, architect, UI pass or gate report (each report is read from its file in the run directory, as the role record names it, and a round-1 report that cannot be read leaves the run uncounted, S1554), and fix,
 owner and later findings parsed with the engine's accepted-report rules,
@@ -5268,7 +5407,7 @@ fix rounds; fix findings as the accepted-report fix counts over every role;
 and landing fixes as LandFixes. Error/lost exits, non-nil shape retries,
 minutes from usageSeconds and the sum of own CostUSD count implementer
 records only. Cost is known when any implementer record has non-zero own or
-session cost, including known zero own cost; session totals are never added.
+session cost, including known zero own cost, and a local vendor's record is known at $0 (S1894); session totals are never added.
 
 With L and F the landed and first-pass indicators, R the fix rounds, N the
 fix findings, A the no-landing-fixes indicator, E the no-error/lost-exits
@@ -5276,15 +5415,16 @@ indicator, H the no-shape-retries indicator and T the time-and-cost value,
 the composite is
 `math.Round(30*L + 25*F + 15*(1-min(R,3)/3) + 10*(1-min(N,5)/5) + 5*A + 5*E + 5*H + 5*T)`
 (adj 858, 879). It ranges from 0 to 100. Within each size, across all models,
-Mt is median minutes and Mc median known cost, averaging the two middle
-values for even counts. Time value is 1 for zero minutes or minutes at most
-Mt, else Mt/minutes. Cost value is 1 for cost at most Mc or Mc zero, else
-Mc/cost. T averages time and cost values, or uses time alone for unknown
-cost or no known costs. The median helper sorts a copy and returns zero for
-an empty input.
+Mt is median minutes and Mc median known cost of non-local attempts
+(adj 1171), averaging the two middle values for even counts. Time value is 1
+for zero minutes or minutes at most Mt, else Mt/minutes. Cost value is 1 for
+cost at most Mc or Mc zero, else Mc/cost. T averages time and cost values for
+an attempt with a known cost, or uses time alone for unknown cost. A local
+attempt's $0 is a known cost, so it gets full cost marks even where Mc is
+zero. The median helper sorts a copy and returns zero for an empty input.
 
 Groups are per vendor/model/size plus an all-sizes row per vendor/model.
-Rounds, findings and minutes are means; cost averages known costs only;
+Rounds, findings and minutes are means; cost averages known costs only, counting a local attempt's $0;
 landed and first pass are counts, with landing fixes, exits and shape retries
 summed. Group scores round the mean of integer attempt scores. Groups sort
 by vendor, model, then S, M, L, other sizes alphabetically, -, all. The CLI
@@ -5426,7 +5566,10 @@ replans without another spec check.
 
 Suggestions call `slicer plan-parallel --json --lean --root ROOT` for the
 registered project. Tool errors keep their code and message, including a
-missing `files_section`. The owner chooses the item ids (`wave.start-input`).
+missing `files_section`. An exit 2 with a plan on stdout is slicer's empty
+plan, not an error, so suggest, the wave tick and the autopilot pass see no
+wave and spec-ahead still drafts (S1941). The owner chooses the item ids
+(`wave.start-input`).
 The CLI plans each item as well specified = yes and split = no, shows each
 `run.plan`, then asks `Start this wave? [y/N]` (*proposed*, adj 189,
 `launch.well-specified-default`). It asks neither input. `--well-specified`
@@ -5816,7 +5959,7 @@ says of a run, as file names and text fields, never file text: `id`, `item`,
 `state`, `reason`, `next`, `pending` (`kind`, `state`, `role`, `round`,
 `reason`, `question`, `ask`, `key`; no owner retry note), `roles[]` (`role`,
 `round`, `attempt`, `exit`, `report`, `denied` as a count and `denied_first`
-as the first three denied commands), `checks[]` (`round`, `command`, `ok`, `seconds`, `log`, `deferred`;
+as the first three denied commands, `denied_reasons` parallel to it (*proposed*, S1731)), `checks[]` (`round`, `command`, `ok`, `seconds`, `log`, `deferred`;
 not the record's log hash), `findings[]` (`n`, `kind`, `title`, `text`, `ask`, `answer`,
 `filed`) and `latest_report`. For a paused run `reason` is the whole stored
 pause reason, without the `; next: ...` suffix that `ork status` adds, and
@@ -5832,7 +5975,7 @@ its whole reason, the question with its numbered options and `Recommend`
 when the kind is `question`, the next command, each role attempt with its
 report name, a `cause:` line when the attempt ended in an exit other than ok
 and its cause was recorded (S864, *proposed*), and, when it had denials,
-`denied N:` and the first three, the
+`denied N:` and the first three, each with a `reason N:` line when the hook gave one (*proposed*, S1731), the
 checks with their log names, the findings with their text and, for a paused
 run, `latest_report` (the pending role and round's newest report when it has
 one, else the last report of the run) under a `-- NAME --` rule, followed by
@@ -5881,15 +6024,26 @@ Proposed (S137): finding calls share a per-run lock. Finished-run calls open
 the record and load an engine fresh inside that lock on every call, preserving
 dismissal and cleanup timestamps. Dismissal and cleanup use the same lock;
 no finished-run engine is cached. `ork file RUN N` calls `run.file`.
-`run.answer` with `finding: N` answers a non-blocking owner finding without advancing the run;
+`run.answer` with `finding: N` answers a non-blocking owner finding without advancing the run,
+except that a change option picked on a run awaiting approval starts a fix round that the daemon
+runs (S1881, adj 1169, `internal/daemon/runs.go`, `runFixRound`);
 a keyed finding in a project with adj requires the caller's `by` and files
 in adj before recording the answer. Without adj it records the answer only.
 Unfiled later findings and unanswered owner findings each add one to Needs you
 and status counts only while their run is not landed, dismissed or superseded.
 The wire retains dismissed runs with `dismissed: true`, hidden from lists,
 so an open run pane can still show their findings.
-`run.dismiss` takes `{run}` and returns the run record (adj #117). It refuses
-a run that is not stopped or is busy. An unknown run returns `not_found`.
+`run.dismiss` takes `{run, force}` and returns the run record (adj #117). It
+refuses a run that is not stopped or is busy, and an unknown run returns
+`not_found`. Dismissal removes the run's worktree and a merged branch
+(`internal/daemon/runs.go`, `dismissCleanup`; adj 1128). An unmerged branch
+is kept unless `force` is set (adj 1132). Without `force`, the reply `message`
+reads "branch X has unmerged commits; ork dismiss RUN --force deletes it".
+With `force`, the branch is deleted and the `message` gives its head SHA.
+`dismissRun` marks the record under the manager lock
+(`internal/daemon/runs.go`, `dismissRun`). When another run uses the worktree,
+the reply `message` names that run, and both the worktree and the branch are
+kept.
 `run.retry` of a stopped run (S296, *proposed*) takes `{run, rounds?, no_wait?}`
 and resumes it, from the store when the manager holds none; refusals are
 `refused`. `run.start` answers the run record plus an optional `message`
@@ -6339,7 +6493,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   runs through the tool call and registry save, refusing unfinished runs
   with `project_busy`. Slicer steps defer refusals to slicer. Successful
   tool writes refresh the cache; a refresh failure does not undo the write.
-- `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--bell on|off] [--auto-land on|off] [--ui-doc PATH]
+- `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--bell on|off] [--mute on|off] [--auto-land on|off] [--ui-doc PATH]
   [--ui-pass-skills A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
   [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--slicer-check CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
@@ -6486,7 +6640,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   the project, an invalid `ui_pass_skills` name, an invalid `spec_check_rows` id, a pattern without `{id}` or
   `{id_lower}`, a negative number) or
   `project_busy` (while runs are unfinished, only for a call that sets a field
-  other than `--cap`, `--bell`, `--file-later`, `--wake-commit`, the budgets and the worktree and branch
+  other than `--cap`, `--bell`, `--mute` (S1204, *proposed*), `--file-later`, `--wake-commit`, the budgets and the worktree and branch
   patterns, S265 and S224 *proposed*; owner decision 2026-11-11: a started run
   does not read `bell`; S809, adj 808: a started run does not read `file_later`; the message names the refused flags), and then changes
   nothing. `--dry-run` (S248, *proposed*) takes no value: every check a real

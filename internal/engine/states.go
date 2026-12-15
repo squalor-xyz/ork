@@ -506,6 +506,26 @@ func emptyRound(paths []string) bool {
 	return true
 }
 
+// trackingOnlyFlag is the slice flag that declares tracking-only output. The
+// owner decided on 2026-12-11 that it is set explicitly, not inferred from
+// Files (S1786).
+const trackingOnlyFlag = "tracking-only"
+
+// trackingOnly reports whether the slice has the tracking-only flag. A failed
+// read reports false, so the round keeps the empty-round path (S1786).
+func (e *Engine) trackingOnly(ctx context.Context, rec runrec.Record) bool {
+	current, err := e.d.Slicer.Show(ctx, rec.Worktree, rec.Item)
+	if err != nil {
+		return false
+	}
+	for _, f := range current.Fields.Flags {
+		if f == trackingOnlyFlag {
+			return true
+		}
+	}
+	return false
+}
+
 // emptyRoundBack returns an empty implementer round to the implementer with
 // emptyRoundLine as its feedback. No check, reviewer, UI pass, architect or gate
 // runs. The check record and the log let bumpRound see two such rounds in a
@@ -533,9 +553,27 @@ func (e *Engine) emptyRoundBack(ctx context.Context, rec runrec.Record) error {
 
 func (e *Engine) checks(ctx context.Context) error {
 	rec := e.run.Snapshot()
+	_, reportText := e.roundReport(rec, RoleImplementer)
+	report, err := CheckReport(RoleImplementer, false, reportText)
+	claim := ""
+	if err == nil {
+		claim = report.Refuted
+	}
 	// S1452: a round whose branch changed no file outside the tracking paths gets
-	// no check, review or gate. A failed git read keeps the round check.
-	if paths, err := e.branchPaths(ctx, rec); err == nil && emptyRound(paths) {
+	// no check, review or gate. A failed git read keeps the round check. A slice
+	// flagged tracking-only passes with tracking changes only, checked by its Check
+	// lines and review (S1786).
+	paths, pathsErr := e.branchPaths(ctx, rec)
+	if claim != "" {
+		if pathsErr != nil {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateChecks, Reason: "refuted claim: " + pathsErr.Error()})
+		}
+		if !emptyRound(paths) {
+			return e.pause(runrec.Pending{Kind: runrec.PendingShape, State: runrec.StateImplement, Role: RoleImplementer, Round: rec.Round, Reason: "Refuted: requires an empty round"})
+		}
+		return e.run.Update(func(r *runrec.Record) { r.RefutedClaim = claim; r.State = runrec.StateReview })
+	}
+	if pathsErr == nil && emptyRound(paths) && !e.trackingOnly(ctx, rec) {
 		return e.emptyRoundBack(ctx, rec)
 	}
 	run, paused, err := e.runChecks(ctx, rec, runrec.StateChecks, "checks", e.roundCommand())
@@ -733,7 +771,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	defer e.beginWork(prefix, nil)()
 	check := e.d.Check
 	if check == nil {
-		check = RunCheck
+		check = checkFuncFor(e.proj.Path) // S1829: ROOT/.tools/node/bin first on PATH when it exists
 	}
 	timeout := time.Duration(e.proj.CheckMinutes) * time.Minute
 	if timeout <= 0 {
@@ -1048,6 +1086,15 @@ func (e *Engine) review(ctx context.Context) error {
 	rec := e.run.Snapshot()
 	rounds := []round{{role: RoleReviewer, n: rec.Round, state: runrec.StateReview, task: rec.Item + " reviewer",
 		sections: []BriefSection{{Title: "Review", Body: "Review the slice's diff in the worktree. Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. You may not change the tree. The implementer's report is under Earlier reports."}}}}
+	// S1745: a re-run reviewer works from the owner's answer, not the claim.
+	if rec.RefutedClaim != "" && !roundAnswered(rec) {
+		rounds[0].sections = append(rounds[0].sections, BriefSection{Title: "Refuted claim", Body: rec.RefutedClaim + "\n\nVerify this claim against the code. Only if it holds, write `Refuted: WHY` in your report; otherwise report findings as usual."})
+	}
+	// S1824, adj 1104: the reviewer checks each deviation the implementer stated.
+	_, implementerText := e.latestReport(rec, RoleImplementer)
+	if section := deviationsSection(implementerText); section != nil {
+		rounds[0].sections = append(rounds[0].sections, *section)
+	}
 	if section := deferredSection(rec.Checks, false); section != nil {
 		rounds[0].sections = append(rounds[0].sections, *section)
 	}
@@ -1156,6 +1203,21 @@ func (e *Engine) review(ctx context.Context) error {
 	// findings were kept, or asked, when each report was read.
 	rec = e.run.Snapshot()
 	revFile, revText := e.roundReport(rec, RoleReviewer)
+	if rec.RefutedClaim != "" {
+		rep, err := CheckReport(RoleReviewer, false, revText)
+		// S1745: an owner answer on the round, or a fix finding in the report,
+		// keeps the slice open. The claim is then cleared below and the report
+		// is triaged as any other.
+		if err == nil && rep.Refuted != "" && !roundAnswered(rec) && triaged(triage(revText, true)).Fix == "" {
+			if err := e.d.Slicer.Retire(ctx, e.wr, e.proj.Path, rec.Item, "refuted (ork run "+rec.ID+"): "+rep.Refuted); err != nil {
+				return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateReview, Reason: "slicer retire: " + err.Error()})
+			}
+			return e.stop(ctx, "retired: "+rep.Refuted)
+		}
+		if err := e.run.Update(func(r *runrec.Record) { r.RefutedClaim = "" }); err != nil {
+			return err
+		}
+	}
 	// Every report here was accepted by its round: its own shape, or the owner's
 	// choice to keep owner findings that have no options (S298, *proposed*).
 	rev := triaged(triage(revText, true))
@@ -1171,6 +1233,9 @@ func (e *Engine) review(ctx context.Context) error {
 	}
 	switch {
 	case rev.Fix == "" && ui.Fix == "":
+		if rec.RefutedClaim != "" {
+			return e.bumpRound(ctx, runrec.Feedback{Kind: "findings", File: revFile})
+		}
 		return e.run.Update(func(rr *runrec.Record) { rr.State = e.beforeGate(rec) })
 	case total > 1 && oneFindingVendor(vendor):
 		// The first tagged finding goes ahead of untagged prose, such as an
@@ -1247,6 +1312,17 @@ func fixBody(t *Triaged, text string) string {
 		return t.Fix
 	}
 	return text
+}
+
+// roundAnswered reports whether an owner question of the current round has an
+// answer (S1745).
+func roundAnswered(rec runrec.Record) bool {
+	for _, q := range rec.Questions {
+		if q.Round == rec.Round && q.Answer != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // answeredQuestion restores each parallel role's answer after queued questions
@@ -1639,6 +1715,9 @@ func (e *Engine) gate(ctx context.Context) error {
 	if name, text := e.latestReport(rec, RoleUI); text != "" {
 		r.sections = append(r.sections, BriefSection{Title: "UI pass report (" + name + ")", Body: text})
 	}
+	if missing := e.unrenderedFor(ctx, rec); len(missing) > 0 {
+		r.sections = append(r.sections, unrenderedSection(missing))
+	}
 	// An owner fix goes to every gate until one passes the change: a red check
 	// or a gate FAIL sends the slice to a later round (S141).
 	for _, fix := range rec.Fixes {
@@ -1721,18 +1800,29 @@ func (e *Engine) gatePassed(ctx context.Context, rep *Report, inCode bool) error
 	// no approve call. Its human checks never block: each open one is marked
 	// later, and the landing adds them to the todo file.
 	auto := chainMid(e.run.Snapshot()) || e.autoLandReady(e.run.Snapshot(), card) // a mid sliver of a chain is accepted here whatever the auto-land setting (S62)
-	if auto {
-		for i := range card.HumanChecks {
-			if !card.HumanChecks[i].Resolved() {
-				card.HumanChecks[i].State = runrec.CheckLater
+	// A change answer that no fix round took starts one here, whatever auto
+	// says (S1881, adj 1169). It is read with the card's write: an answer given
+	// before this write is taken here, a later one by AnswerFinding.
+	change := false
+	err := e.run.Update(func(rr *runrec.Record) {
+		change = slices.ContainsFunc(rr.Findings, unappliedChange)
+		if auto && !change {
+			for i := range card.HumanChecks {
+				if !card.HumanChecks[i].Resolved() {
+					card.HumanChecks[i].State = runrec.CheckLater
+				}
 			}
 		}
-	}
-	err := e.run.Update(func(rr *runrec.Record) { rr.Card = card; rr.State = runrec.StateAwaitingApproval; rr.Reason = "" })
+		rr.Card, rr.State, rr.Reason = card, runrec.StateAwaitingApproval, ""
+	})
 	if err != nil {
 		return err
 	}
-	if auto {
+	if change {
+		if started, err := e.applyChangeAnswers(); err != nil || started {
+			return err
+		}
+	} else if auto {
 		if err := e.accept(ctx); err != nil {
 			// The run waits for the owner's approve, with the reason on it.
 			e.orchestratorPhase(ctx, "wait", "approval")
@@ -1810,16 +1900,17 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 	if !json.Valid(raw) {
 		return pause(errors.New("invalid slicer show JSON"))
 	}
-	rows := sliceChecks(string(raw), rec.Worktree)
-	if len(rows) == 0 {
-		return checkRun{ok: true}, false, nil
-	}
 	// S1642 (*proposed*): the rows run in the project folder inside the worktree,
 	// as the project check does. DIR stays the worktree root (adj 724), and so
-	// does the folder a row's paths must stay inside.
+	// does the folder a row's paths must stay inside. A relative path is read
+	// from the project folder (S1685).
 	dir, err := e.CheckDir(ctx, e.proj.Path, rec.Worktree)
 	if err != nil {
 		return pause(err)
+	}
+	rows := sliceChecks(string(raw), rec.Worktree, dir)
+	if len(rows) == 0 {
+		return checkRun{ok: true}, false, nil
 	}
 	fingerprint, err := e.productContent(ctx, rec.Worktree)
 	if err != nil {
@@ -1916,7 +2007,7 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 					runErr = &clirun.TimeoutError{Call: clirun.Call{Timeout: timeout}, Result: res}
 					break
 				}
-				res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: append(os.Environ(), row.env...), Dir: dir, Stdin: stdin, Timeout: left})
+				res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: checkRowEnv(e.proj.Path, row.env), Dir: dir, Stdin: stdin, Timeout: left})
 				stderr = append(stderr, res.Stderr...)
 				var stageExit *clirun.ExitError
 				if errors.Is(runErr, exec.ErrNotFound) {

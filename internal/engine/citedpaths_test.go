@@ -5,6 +5,7 @@ package engine
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -77,7 +78,6 @@ func TestCitedPathsFinds(t *testing.T) {
 	inW := citedFile(t, filepath.Join(c.W, "internal", "in.go"))
 	scratch := citedFile(t, filepath.Join(c.P, ".scratch", "note", "n.md"))
 	after := citedFile(t, filepath.Join(c.sib, "after", "after.md"))
-	prose := citedFile(t, filepath.Join(c.sib, "prose", "prose.md"))
 
 	for _, tc := range []struct {
 		name     string
@@ -95,8 +95,7 @@ func TestCitedPathsFinds(t *testing.T) {
 		// Only the Check row, with DIR as the worktree, names this path.
 		{"check line DIR placeholder", [][2]string{{"Check", spans("ls DIR/../../../sib/assets")}}, []string{dir}},
 		{"not cited", [][2]string{
-			{"Why", spans(inW, c.W, scratch, c.sib+"/*.md", c.sib+"/?.md", c.sib+"/{a}.md", "$HOME/x", c.sib+"/$X", "~/x", "/", "go test ./...", "run // "+after) +
-				"- prose names " + prose + " with no backticks\n"},
+			{"Why", spans(inW, c.W, scratch, c.sib+"/*.md", c.sib+"/?.md", c.sib+"/{a}.md", "$HOME/x", c.sib+"/$X", "~/x", "/", "go test ./...", "run // "+after)},
 		}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -110,14 +109,94 @@ func TestCitedPathsFinds(t *testing.T) {
 	}
 }
 
+// TestCitedPathsMissing: a missing path is reported, and a word with only an
+// opening quote is not a Go literal, so it is still reported (adj 1148).
+//
+// ork:passes-on-base
 func TestCitedPathsMissing(t *testing.T) {
 	c := newCitedTree(t)
 	abs := filepath.Join(c.root, "gone", "dir")
-	granted, missing := c.cited(t, [2]string{"Why", spans("../sib/nope.md", abs, abs+":4", c.sib)})
-	want := []string{filepath.Join(c.sib, "nope.md"), abs}
+	unclosed := filepath.Join(c.root, "gone", "unclosed")
+	granted, missing := c.cited(t, [2]string{"Why", spans("../sib/nope.md", abs, abs+":4", c.sib, `"`+unclosed)})
+	want := []string{filepath.Join(c.sib, "nope.md"), abs, unclosed}
 	slices.Sort(want)
 	if !slices.Equal(missing, want) || !slices.Equal(granted, []string{c.sib}) {
 		t.Fatalf("granted %q missing %q, want granted %q missing %q", granted, missing, c.sib, want)
+	}
+}
+
+// TestCitedPathsSkipsMissingGoLiteral: a missing path in a double-quoted Go
+// string literal is skipped, so a test-case fixture does not refuse the slice
+// (adj 1148). An existing quoted path is still granted, and the same missing
+// path written unquoted elsewhere in the slice is still reported.
+func TestCitedPathsSkipsMissingGoLiteral(t *testing.T) {
+	c := newCitedTree(t)
+	abs := filepath.Join(c.root, "gone", "fixture")
+	rel := filepath.Join("..", "gone", "fixture")
+	granted, missing := c.cited(t,
+		[2]string{"Implement", spans(fmt.Sprintf("call %q %q %q", abs, rel, c.sib))},
+		[2]string{"Why", spans(abs)})
+	if !slices.Equal(missing, []string{abs}) || !slices.Equal(granted, []string{c.sib}) {
+		t.Fatalf("granted %q missing %q, want granted %q and missing %q", granted, missing, c.sib, abs)
+	}
+}
+
+// TestCitedPathsSkipsRootAnchoredPattern: a backticked word that starts with a
+// slash and whose first path element is absent at the filesystem root is a
+// root-anchored pattern or a repository-relative path, not a host path, so it is
+// neither granted nor reported missing (S1904).
+func TestCitedPathsSkipsRootAnchoredPattern(t *testing.T) {
+	c := newCitedTree(t)
+	granted, missing := c.cited(t, [2]string{"Implement", spans("/.tools/", "/nosuchtop/x.go")})
+	if len(granted) != 0 || len(missing) != 0 {
+		t.Fatalf("granted %q missing %q, want neither", granted, missing)
+	}
+}
+
+// TestCitedPathsKeepsRelativeMissing: a ../ word is not a rooted pattern, so its
+// missing path stays an error even when its first element is absent at the root
+// (S1904 guard against over-skipping).
+//
+// ork:passes-on-base
+func TestCitedPathsKeepsRelativeMissing(t *testing.T) {
+	c := newCitedTree(t)
+	sections := [][2]string{{"Why", spans("../sib/nope.md")}}
+	_, missing := citedPaths([]byte(sectionsSliceJSON(t, "S04", sections...)), "/nosuchtop/ork", c.W, c.home, c.store)
+	if want := []string{"/nosuchtop/sib/nope.md"}; !slices.Equal(missing, want) {
+		t.Fatalf("missing %q, want %q", missing, want)
+	}
+}
+
+// TestCitedPathsSkipsNewFilesEntry: a path that a Files line marks (new) does not
+// exist yet, so it is neither granted nor reported missing. The same path named
+// by a Files line without (new) is still reported (S1904).
+func TestCitedPathsSkipsNewFilesEntry(t *testing.T) {
+	c := newCitedTree(t)
+	path := filepath.Join(c.projects, "sib", "new.go")
+	granted, missing := c.cited(t, [2]string{"Files", "- `../sib/new.go` (new)\n"})
+	if len(granted) != 0 || len(missing) != 0 {
+		t.Fatalf("granted %q missing %q, want neither", granted, missing)
+	}
+	granted, missing = c.cited(t, [2]string{"Files", "- `../sib/new.go`\n"})
+	if len(granted) != 0 || !slices.Equal(missing, []string{path}) {
+		t.Fatalf("granted %q missing %q, want missing %q", granted, missing, path)
+	}
+}
+
+// TestCitedPathsGrantsProseWhyPath: a path that the Why names in plain prose is
+// granted when it exists, but not when the worktree or a home dot entry holds it.
+// A prose path that does not exist is in neither list, so it cannot refuse a
+// launch, and a backticked path that does not exist is still reported (S1637).
+func TestCitedPathsGrantsProseWhyPath(t *testing.T) {
+	c := newCitedTree(t)
+	ref := citedFile(t, filepath.Join(c.sib, "install.sh"))
+	inW := citedFile(t, filepath.Join(c.W, "internal", "in.go"))
+	secret := citedFile(t, filepath.Join(c.home, ".ssh", "id_ed25519"))
+	tagged := filepath.Join(c.sib, "tagged.md")
+	why := "The slice compares ../sib/install.sh, and ../sib/gone.sh is not there. It also names " + inW + " and " + secret + ", and `../sib/tagged.md` is missing.\n"
+	granted, missing := c.cited(t, [2]string{"Why", why})
+	if !slices.Equal(granted, []string{ref}) || !slices.Equal(missing, []string{tagged}) {
+		t.Fatalf("granted %q missing %q, want granted %q and missing %q", granted, missing, ref, tagged)
 	}
 }
 
@@ -199,19 +278,27 @@ func TestCitedPathsNeverGrantsSystemDirs(t *testing.T) {
 	for _, dir := range []string{"/etc", "/dev", "/proc", "/sys", "/usr", "/bin", "/sbin", "/run", "/boot", "/root", "/System", "/Library", "/var", "/private"} {
 		denied = append(denied, dir+"/ork-none")
 	}
-	// A name that only starts like a system dir is not one.
+	// A name that only starts like a system dir is not one. Its first element is
+	// absent at the root, so the S1904 skip applies: it is neither granted nor
+	// reported, and systemPath alone shows it is not refused as a system dir.
 	like := "/etcetera/ork-none"
 	granted, missing := c.cited(t, [2]string{"Why", spans(denied...) + spans(like, ok)})
-	if !slices.Equal(granted, []string{ok}) || !slices.Equal(missing, []string{like}) {
-		t.Fatalf("granted %q missing %q, want granted %q missing %q", granted, missing, ok, like)
+	if !slices.Equal(granted, []string{ok}) || len(missing) != 0 {
+		t.Fatalf("granted %q missing %q, want granted %q and no missing", granted, missing, ok)
 	}
-	// The temp dir is the one exception, and only under /var and /private.
+	if systemPath(like, os.TempDir()) {
+		t.Fatalf("systemPath(%q) = true, want false", like)
+	}
+	// The temp dir is the one exception, and only under /var and /private. /private
+	// exists only on macOS: S1904 skips a missing path whose first element is absent
+	// at the root, so that case is reported only where /private exists.
+	_, privateErr := os.Stat("/private")
 	for _, tc := range []struct {
 		temp     string
 		reported bool
 	}{
 		{"/var/folders/x", true},
-		{"/private/tmp/x", true},
+		{"/private/tmp/x", privateErr == nil},
 		{"/etc/x", false},
 	} {
 		t.Setenv("TMPDIR", tc.temp)
@@ -313,7 +400,7 @@ func TestCitedPathsAdmitsCheckLines(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			rows := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(tc.line)}), c.W)
+			rows := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(tc.line)}), c.W, c.W)
 			if len(rows) != 1 || rows[0].command != tc.line {
 				t.Fatalf("rows %+v, want one row %q", rows, tc.line)
 			}
@@ -326,7 +413,7 @@ func TestCitedPathsAdmitsCheckLines(t *testing.T) {
 			}
 		})
 	}
-	twice := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(good, good)}), c.W)
+	twice := sliceChecks(sectionsSliceJSON(t, "S04", [2]string{"Check", spans(good, good)}), c.W, c.W)
 	if got := admittedCheckLines(twice, []string{abs}, c.W, allow); len(twice) != 2 || !slices.Equal(got, []string{"Bash(" + good + ")"}) {
 		t.Fatalf("%d rows of one line admitted %q, want one entry", len(twice), got)
 	}

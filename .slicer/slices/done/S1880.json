@@ -1,0 +1,39 @@
+{
+  "id": "S1880",
+  "title": "Deviations parser: also match a line starting 'N. Deviations' or '**Deviations', stopping at the next numbered item or heading (owner finding answer on S1824, not applied before landing)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`deviationsSection` (`internal/engine/deviations.go`, S1824) finds the Deviations part only under a Markdown heading. Implementer reports also write it as a numbered item (`3. Deviations: ...`) or a bold label (`**Deviations**`), and then the reviewer brief gets no section. On run ork-20261212-230201-6ab856f6 finding 1 the owner took option 2, widen now; S1824 landed without it."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/deviations.go`\n- `internal/engine/deviations_test.go`\n- `landed-changed/S1880.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestDeviationsSection` (extended, `internal/engine/deviations_test.go`): new rows fail before the change."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `deviationsSection`: a start line is also one that, trimmed, matches a numbered item (`^\\d+[.)]\\s+`) or a bold label (`^\\*\\*`) whose remaining text, with `*` and a trailing `:` removed and lower-cased, starts with \"deviations\". Text after the label on the same line (after a `:` and optional `**`) is the body's first line when not empty.\n2. For a numbered start, the part ends at the next line that starts a numbered item at the same indent, or at a Markdown heading; for a bold start, at the next line starting with `**` or a heading. A heading start keeps today's end rule.\n3. The \"none\" rule and the section text are unchanged. Update the doc comment.\n4. New rows in `TestDeviationsSection`: `2. Deviations:` with two bullets before `3. Owner needed` gives the two bullets; `2. Deviations: none.` gives nil; `**Deviations**` then one bullet, then `**Owner needed**`, gives the bullet; `**Deviations:** used X instead of Y` gives that text.\n5. Changelog: `slicer changelog add S1880 --text 'The reviewer brief also finds the implementer Deviations when the report writes them as a numbered item or a bold label.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: a Deviations part written as a heading, a numbered item or a bold label reaches the reviewer brief, and \"none\" in any of those forms gives no section.\n\n- `go test ./internal/engine -run TestDeviationsSection` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice branch."
+    }
+  ],
+  "notes": []
+}

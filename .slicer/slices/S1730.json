@@ -1,0 +1,39 @@
+{
+  "id": "S1730",
+  "title": "the brief's cp rule could show one example command so a reviewer does not name a destination file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-200124-0fd21d47, project ork, item S1654:\n\nthe brief's cp rule could show one example command so a reviewer does not name a destination file\n\nEvidence: cp to TMPDIR/m.go was denied, while cp to the plain TMPDIR worked"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1940",
+  "title": "ork roles matrix copy --with-rules: copy the source's rules too, remapping row and rule ids",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ork roles matrix copy ork ainal` refused on 2026-12-14 with no_spec_check_row: the target had no rule naming a Spec check row, and the copy keeps each project's own rules. The copy had to be done by hand twice (adjudicate and ainal): strip ids, dry-run `slicer relay-roles apply` to learn the new row and rule ids, rewrite every rNN/uNN reference in notes and rule text, apply. Owner (Jon, 2026-12-14) asked for a slice: add `--with-rules` to `ork roles matrix copy` that copies the source's rules too and remaps row and rule ids in row notes and rule text."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

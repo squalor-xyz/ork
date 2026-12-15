@@ -25,7 +25,7 @@ import (
 const unreachedPackageLimit = 3
 
 // unreachedIntro opens the Unreached changes section (S965).
-const unreachedIntro = "ork ran the tests this slice added or changed in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new or changed test that returns early, before the branch it is named for, leaves that branch here. Older unchanged tests and tests in other packages are not counted, so a listed range may be covered elsewhere: check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run."
+const unreachedIntro = "ork ran the tests this slice added or changed in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new or changed test that returns early, before the branch it is named for, leaves that branch here. Older unchanged tests and tests in other packages are not counted, but a line names an older test of the package that calls the function holding the range, so a listed range may be covered elsewhere: check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run."
 
 // coverBlock is one block of a Go coverage profile, by line (S965).
 type coverBlock struct {
@@ -220,6 +220,7 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 	type entry struct {
 		file, pkg string
 		r         lineRange
+		changed   []int
 	}
 	var entries []entry
 	var incomplete []string
@@ -260,7 +261,13 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 				added = allLineNumbers(string(b))
 			}
 			for _, r := range unreachedRanges(blocks[file], added) {
-				entries = append(entries, entry{file, pkg, r})
+				var changed []int
+				for _, n := range added {
+					if r.from <= n && n <= r.to {
+						changed = append(changed, n)
+					}
+				}
+				entries = append(entries, entry{file, pkg, r, changed})
 			}
 		}
 	}
@@ -282,11 +289,22 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		if en.r.to != en.r.from {
 			label += fmt.Sprintf("-%d", en.r.to)
 		}
-		first := ""
+		var parts []string
 		if text := worktreeLine(rec.Worktree, en.file, en.r.from); text != "" {
-			first = " (first line `" + text + "`)"
+			parts = append(parts, "first line `"+text+"`")
 		}
-		fmt.Fprintf(&body, "\n- `%s`%s: no test this slice added or changed in %s reaches it.", label, first, en.pkg)
+		if note := changedNote(rec.Worktree, en.file, en.r, en.changed); note != "" {
+			parts = append(parts, note)
+		}
+		first := ""
+		if len(parts) > 0 {
+			first = " (" + strings.Join(parts, "; ") + ")"
+		}
+		ending := "."
+		if test, fn := olderCaller(rec.Worktree, en.file, en.r.from, added[path.Dir(en.file)]); test != "" {
+			ending = fmt.Sprintf("; older test `%s` calls `%s`, so it may reach it.", test, fn)
+		}
+		fmt.Fprintf(&body, "\n- `%s`%s: no test this slice added or changed in %s reaches it%s", label, first, en.pkg, ending)
 	}
 	if leftOut > 0 {
 		fmt.Fprintf(&body, "\n\n%d more ranges were left out (ork lists at most %d).", leftOut, baseOverlayLimit)
@@ -295,6 +313,79 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		body.WriteString("\n\n" + line)
 	}
 	return &BriefSection{Title: title, Body: body.String()}
+}
+
+// olderCaller finds the top-level function of the worktree product file whose
+// span holds line, then the first run test of the same directory's _test.go
+// files, in file then source order, that is not among sliceTests and whose body
+// calls or selects that name (S1741). It returns the test and the function name,
+// or "" for both when the file does not parse, no function holds the line, or no
+// such test exists. A method counts by its name.
+func olderCaller(worktree, file string, line int, sliceTests []string) (test, fn string) {
+	if !filepath.IsLocal(file) {
+		return "", ""
+	}
+	source, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(file)))
+	if err != nil {
+		return "", ""
+	}
+	fset := token.NewFileSet()
+	parsed, err := parser.ParseFile(fset, file, source, 0)
+	if err != nil {
+		return "", ""
+	}
+	for _, decl := range parsed.Decls {
+		if d, ok := decl.(*ast.FuncDecl); ok && fset.Position(d.Pos()).Line <= line && line <= fset.Position(d.End()).Line {
+			fn = d.Name.Name
+			break
+		}
+	}
+	if fn == "" {
+		return "", ""
+	}
+	entries, err := os.ReadDir(filepath.Join(worktree, filepath.FromSlash(path.Dir(file))))
+	if err != nil {
+		return "", ""
+	}
+	for _, entry := range entries {
+		name := entry.Name()
+		if entry.IsDir() || !strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		testSource, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(path.Dir(file)), name))
+		if err != nil {
+			continue
+		}
+		testFset := token.NewFileSet()
+		testParsed, err := parser.ParseFile(testFset, name, testSource, 0)
+		if err != nil {
+			continue
+		}
+		for _, decl := range testParsed.Decls {
+			d, ok := decl.(*ast.FuncDecl)
+			if !ok || !isRunTest(d) || d.Body == nil || slices.Contains(sliceTests, d.Name.Name) {
+				continue
+			}
+			found := false
+			ast.Inspect(d.Body, func(n ast.Node) bool {
+				call, ok := n.(*ast.CallExpr)
+				if !ok {
+					return !found
+				}
+				switch f := call.Fun.(type) {
+				case *ast.Ident:
+					found = found || f.Name == fn
+				case *ast.SelectorExpr:
+					found = found || f.Sel.Name == fn
+				}
+				return !found
+			})
+			if found {
+				return d.Name.Name, fn
+			}
+		}
+	}
+	return "", ""
 }
 
 // sliceTestNames lists, in source order, the run tests of the worktree file
@@ -373,4 +464,31 @@ func worktreeLine(worktree, file string, n int) string {
 		text = string(runes[:80])
 	}
 	return strings.ReplaceAll(text, "`", "'")
+}
+
+// changedNote names the changed lines inside a range wider than them (S1828).
+// It returns "" when every line of the range changed. One changed line is named
+// with its text when the worktree file has it; more are listed, five at most,
+// then a count of the rest.
+func changedNote(worktree, file string, r lineRange, changed []int) string {
+	if len(changed) == r.to-r.from+1 {
+		return ""
+	}
+	if len(changed) == 1 {
+		note := fmt.Sprintf("changed line %d", changed[0])
+		if text := worktreeLine(worktree, file, changed[0]); text != "" {
+			note += " `" + text + "`"
+		}
+		return note
+	}
+	const listed = 5
+	nums := make([]string, 0, listed)
+	for _, n := range changed[:min(len(changed), listed)] {
+		nums = append(nums, strconv.Itoa(n))
+	}
+	note := "changed lines " + strings.Join(nums, ", ")
+	if more := len(changed) - listed; more > 0 {
+		note += fmt.Sprintf(" and %d more", more)
+	}
+	return note
 }

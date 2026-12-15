@@ -1,0 +1,39 @@
+{
+  "id": "S1804",
+  "title": "Make the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261209-215506-36cc6ebb, project prism, item S79:\n\nMake the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root\n\nEvidence: the glob !{.slicer,decisions,docs/reviews}/** with path libraries/data/prism still matched libraries/data/prism/prism/.slicer/render/slices/S79.md"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:263-267`\n- `internal/engine/brief_test.go`\n- `docs/design.md:2938-2946`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestReadOnlyBriefsNameTheirShellRules` and `TestClaudeAndCodexReadOnlyDoneWhen` (existing, each holds a copy of the line) fail until they name the new glob."
+    },
+    {
+      "heading": "Implement",
+      "body": "- `grepScopeLine`: change the glob `!{.slicer,decisions}/**` to `!**/{.slicer,decisions}/**`, which also leaves out a nested project's `.slicer/` (for example `libraries/data/prism/prism/.slicer/`), and say so (\"at any depth\").\n- `internal/engine/brief_test.go`: update the two copies of the line.\n- `docs/design.md`: update the glob in the Grep scope item."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: the brief's Grep scope item gives a glob that leaves out .slicer and decisions folders at any depth, and design.md names the same glob.\n\n- `go test ./internal/engine -run 'TestReadOnlyBriefsNameTheirShellRules|TestClaudeAndCodexReadOnlyDoneWhen'` passes.\n- `grep -nF '!**/{.slicer,decisions}/**' docs/design.md` prints the updated line.\n- `go test ./...` passes."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S1804: Grep scope glob leaves out nested .slicer folders`."
+    }
+  ],
+  "notes": []
+}

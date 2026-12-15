@@ -1874,7 +1874,7 @@ func TestProjectsSetTwiceIsTheSame(t *testing.T) {
 
 func TestProjectsSetSetsAndClearsEveryField(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
-	all := `{"name":"p","push":true,"ui_doc":"docs/ui.md","worktree_pattern":".wt/{id_lower}","branch_pattern":"b/{id}","check_command":"make test","check_minutes":9,"cap":2,"budget_minutes":30,"budget_tokens":5000}`
+	all := `{"name":"p","push":true,"ui_doc":"docs/ui.md","worktree_pattern":".wt/{id_lower}","branch_pattern":"b/{id}","check_command":"make test","check_minutes":9,"cap":2,"budget_minutes":30,"budget_tokens":5000,"spec_ahead_buffer":3}`
 	if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, all)); err != nil {
 		t.Fatal(err)
 	}
@@ -1882,7 +1882,7 @@ func TestProjectsSetSetsAndClearsEveryField(t *testing.T) {
 	// runDaemon registers the project with auto_land off; this call leaves it.
 	noAutoLand := false
 	want := registry.Project{Name: "p", Path: f.Projects[0].Path, Push: true, UIDoc: "docs/ui.md", WorktreePattern: ".wt/{id_lower}", BranchPattern: "b/{id}",
-		CheckCommand: "make test", CheckMinutes: 9, Cap: 2, Budgets: registry.Budgets{Minutes: 30, Tokens: 5000}, AutoLand: &noAutoLand}
+		CheckCommand: "make test", CheckMinutes: 9, Cap: 2, Budgets: registry.Budgets{Minutes: 30, Tokens: 5000}, AutoLand: &noAutoLand, SpecAheadBuffer: 3}
 	if !reflect.DeepEqual(f.Projects[0], want) {
 		t.Fatalf("set all:\n got %+v\nwant %+v", f.Projects[0], want)
 	}
@@ -1896,7 +1896,7 @@ func TestProjectsSetSetsAndClearsEveryField(t *testing.T) {
 		t.Fatalf("clear one budget:\n got %+v\nwant %+v", f.Projects[0], want)
 	}
 	// An empty string and zero clear the rest.
-	clear := `{"name":"p","push":false,"ui_doc":"","worktree_pattern":"","branch_pattern":"","check_command":"","check_minutes":0,"cap":0,"budget_minutes":0}`
+	clear := `{"name":"p","push":false,"ui_doc":"","worktree_pattern":"","branch_pattern":"","check_command":"","check_minutes":0,"cap":0,"budget_minutes":0,"spec_ahead_buffer":0}`
 	if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, clear)); err != nil {
 		t.Fatal(err)
 	}
@@ -2006,7 +2006,8 @@ func TestProjectsSetFieldValidation(t *testing.T) {
 			{`{"name":"p","cap":-1}`, "cap"},
 			{`{"name":"p","check_minutes":-2}`, "check_minutes"},
 			{`{"name":"p","budget_minutes":-3}`, "budget_minutes"},
-			{`{"name":"p","budget_tokens":-4}`, "budget_tokens"}}},
+			{`{"name":"p","budget_tokens":-4}`, "budget_tokens"},
+			{`{"name":"p","spec_ahead_buffer":-1}`, "spec_ahead_buffer must not be negative"}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			d, _, _ := runDaemon(t, nil)
@@ -2729,6 +2730,34 @@ func TestProjectsSetBellAndAutoLand(t *testing.T) {
 			t.Fatalf("a refusal changed the registry:\n%s", after)
 		}
 	})
+}
+
+// S1204: a mute is saved while a run is unfinished, since no run reads it,
+// and the status of a muted project keeps its asks.
+func TestProjectsSetMute(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []bool{true, false} {
+		if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, fmt.Sprintf(`{"name":"p","muted":%v}`, want))); err != nil {
+			t.Fatalf("muted %v: %v", want, err)
+		}
+		f, err := registry.Load(d.registryPath())
+		if err != nil || f.Projects[0].Muted != want {
+			t.Fatalf("saved after muted %v: %+v, %v", want, f, err)
+		}
+		if got := statusOf(t, d).Muted; got != want {
+			t.Fatalf("status muted = %v, want %v", got, want)
+		}
+	}
+
+	ps := projectStatus(registry.Project{Name: "p", Adj: true, Muted: true}, source.Snapshot{
+		Open: source.Result[[]adjcli.Record]{Value: []adjcli.Record{{ID: 11, Key: "ui.x"}}},
+	}, time.Now())
+	if !ps.Muted || len(ps.Open) != 1 || ps.NeedsYou != 1 {
+		t.Fatalf("status of a muted project: %+v", ps)
+	}
 }
 
 func TestSetsNothingCountsAutoLand(t *testing.T) {

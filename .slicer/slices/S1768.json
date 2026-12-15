@@ -1,0 +1,39 @@
+{
+  "id": "S1768",
+  "title": "flag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-125104-55d691c6, project ork, item S1761:\n\nflag a new test assertion on usage text when testdata/golden/usage.txt changes in the same diff\n\nEvidence: wavetick_test.go:337-340 repeats TestUsageTextGolden"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

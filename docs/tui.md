@@ -30,8 +30,10 @@ owner approves that section.
   message. ork does not guess.
 - **Bell.** A terminal bell when an open or held count rises or a run ends
   (`ui.notify`, S100). A project with `bell: false` rings nothing; its
-  counts and sidebar badge still update, and its sidebar row ends with a dim
-  `m` (`ui.muted-bell-cue`, adj 702, S234). The TUI reads the setting at start.
+  counts and sidebar badge still update. Its sidebar row ends with a dim
+  `m` (`ui.muted-bell-cue`, adj 702, S234). A project muted with `--mute` ends
+  its row with an `x` instead (`ui.muted-project-sidebar-cue`, adj 1164,
+  S1860). The TUI reads the setting at start.
 
 ## Welcome
 
@@ -503,7 +505,11 @@ Waves still ask to select a project.
 
 "Needs you" shows the aggregate Needs you row count, including error and
 pending rows, matching the main heading (`ui.overview-layout`, adj 149).
-Per-project counts keep their existing meaning and hide zero counts.
+Per-project counts keep their existing meaning and hide zero counts. A project
+muted with `--mute` (S1204, adj 1162) adds no row to that list or its count,
+shows no needs-you number and is not ranked first; selecting it still lists its
+rows, and the Running entry keeps its waiting runs. The TUI reads the mute at
+start, so restart ork to apply it.
 Badge numbers align in a digit column; the next column reserves `*` for a
 running project or `~` for a refresh. During refresh, `~` takes precedence.
 Each project row shows its nonzero needs-you count (open adj records, slicer
@@ -631,7 +637,7 @@ or `true`. With `"bell": false`, every bell for that project is silent;
 counts and sidebar badges still update. The project's sidebar row ends with a
 dim `m` in its last column, and its label is clipped one column shorter on that
 row only (`ui.muted-bell-cue`, adj 702, S234); the `Needs you` and `Running`
-rows and projects with the bell on do not change. The TUI reads the setting at
+rows and projects with the bell on and no `--mute` do not change. The TUI reads the setting at
 start, so restart ork after editing it. The setter command lands in S224.
 The status line shows project count, last refresh,
 and the pending count only when it is nonzero. Daemon uptime and token
@@ -996,7 +1002,9 @@ for the same slice, ordered by `created_at`; ledger runs do not clear it
 `ork dismiss RUN` (`ui.dismiss-run`, adj #117). The snapshot keeps the run
 marked `dismissed: true`, hidden from lists, Needs you and `ork status` text.
 Its findings are excluded from counts. `ork status --json` includes the
-dismissed run. Dismissal keeps its run record and files.
+dismissed run. Dismissal keeps its run record and run files. It removes the
+worktree and a merged branch unless another run owns the worktree; an unmerged
+branch is kept unless `--force`.
 A dismissed run still hides older stopped runs of the same slice.
 Needs-you counts include open questions, held items and these engine waits
 in both the sidebar and `ork status`. `ork status` text lists each open
@@ -1277,7 +1285,7 @@ The actions follow the state (`ui.answer-pane-scope`):
   queue time, falling back to the pause time for older snapshots. At 80x24 the
   pane keeps `x stop` ahead of its scroll hints.
 - Stopped: show the full reason with no key actions. Stop is final; relaunch,
-  or clear the row with `ork dismiss RUN`.
+  or dismiss it with `ork dismiss RUN`, which removes its worktree.
 
 For `stop_after: commit` (*proposed*, S177), Overview approval asks
 `Commit ID on its branch? [y/N] (Enter is No)`. After approval, the status
@@ -1317,7 +1325,7 @@ the action area under the run tree, in this order:
   blocks: the summary, the findings, the human checks and the line below them
   (S141). At 24 rows, or when the pane is short, they are the first lines to
   go, and they never take room the scrolling body needs: when the body would
-  keep fewer than 8 lines (or all of its lines, if fewer), they are left out.
+  keep fewer than 8 lines (or all of its lines, if fewer), they are left out. When the card leaves no room for the step lines, a dim `+N step lines hidden` line stands in for them (S1876, adj 1178): in the blank row above the card or, with no blank row, at the end of the title's last line, where a title too long for the count is cut with `...` first.
 - `Human checks (K of N open)` and one line per `[HUMAN CHECK]` item of the
   slice: `1 [ ] TEXT` open, `2 [x] TEXT` ticked, `3 [~] TEXT (later)` marked
   for later. With no items the line reads `Human checks: none`; if the daemon
@@ -1370,7 +1378,12 @@ the action area under the run tree, in this order:
   (round R) could not be read: WHY` instead, and when some were listed and
   another could not be read, the count is followed by `, some could not be
   read: WHY`. For a single file WHY reads `NAME (WHY)`, for example
-  `b-80x24.txt (permission denied)`. Without a UI pass the card has no such line.
+  `b-80x24.txt (permission denied)`. Without a UI pass the card has no such line. *Proposed (S1831):*
+  when the diff adds output strings to `internal/cli` source that no render
+  shows, the lines below read `No render shows: "TEXT", "TEXT"`, wrapped, in
+  the warning style, at most two lines. When the strings need more, a third
+  line reads `+N more; see the gate brief`, N the strings left out. It is
+  advisory: it pauses nothing.
 
 A digit marks the human check of that number and moves it on: ticked, then
 later, then open again. The mark is saved in the run record at once (`run.check`).

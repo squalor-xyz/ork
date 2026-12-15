@@ -1,0 +1,39 @@
+{
+  "id": "S1734",
+  "title": "retry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-201123-c2f2bee5, project ork, item S1668:\n\nretry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure\n\nEvidence: TestCheckLandingSortsAndDeduplicates failed once with fork/exec fakes/gitw: text file busy and passed alone and in the repeat package run with no code change"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1860",
+  "title": "decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/tui",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A project muted with `--mute` shows a bare sidebar row (`2 slicer` in `needs-you-muted-80x24.txt`), and the cue column's `m` already means bell off (adj 702). adj 1163 deferred the cue; Jon decided 2026-12-12 (adj 1164): show a short distinct glyph, `x`, in the cue column for a muted project, separate from the bell `m`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/view.go`\n- `internal/tui/view_test.go`\n- `internal/tui/render_views_test.go`\n- `internal/tui/testdata/golden/`\n- `docs/tui.md`\n- `landed-changed/S1860.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSidebarMutedProjectCue` (new, `internal/tui/view_test.go`): a project with `reg.Muted` ends its sidebar row with `x` in the cue column (dim unless it is the active row), its label gives up one column as for `m`; a project with its bell off and not muted still ends with `m`; a project both muted and bell-off shows `x` only, in one column; at 24 columns the marker and the cue keep their columns."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `view.go`, the sidebar row block after the adj 702 comment: the cue is `x` when the project is muted (`reg.Muted`), else `m` when its bell is off; one column either way, styled as `m` is today. Update the comment to cite adj 1164.\n2. `render_views_test.go`: the `needs-you-muted` fixture already has a muted project; rewrite goldens with `go test ./internal/tui -update` and review that the diff only adds the `x` cue.\n3. `docs/tui.md`: change the lines on the `m` cue (`ui.muted-bell-cue`, adj 702) to say a project muted with `--mute` shows `x` there instead (`ui.muted-project-sidebar-cue`, adj 1164, S1860). Change lines; do not insert a bare line.\n4. Changelog: `slicer changelog add S1860 --text 'The TUI sidebar marks a project muted with --mute with an x in the cue column, apart from the bell-off m.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: a muted project's sidebar row ends with `x` in the cue column, distinct from the bell-off `m`; at most one cue column is used; other rows are unchanged.\n\n- `go test ./internal/tui -run TestSidebarMutedProjectCue` passes.\n- [HUMAN CHECK] the UI pass's needs-you-muted-80x24.txt shows the muted project row ending in x.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

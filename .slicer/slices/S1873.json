@@ -1,0 +1,39 @@
+{
+  "id": "S1873",
+  "title": "name the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261212-235143-47276fdc, project ork, item S1825:\n\nname the `-v` form for checking that a filtered codemap test really ran, since a 0.007s quoted `-run` pattern with an alternation looks like it may have run nothing\n\nEvidence: go test -count=1 -run \"TestRefsGuardsListsEnclosingConditions|TestRefs\" ./internal/codemap printed ok in 0.007s; a separate -v run was needed to confirm both new tests ran"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1867",
+  "title": "let `ork api outline` and `ork api sym` read C# files (classes, methods, records)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1157 was decided to file it:\n\nProposal: let `ork api outline` and `ork api sym` read C# files (classes, methods, records)\nRole: architect\nRun: ork-20261211-150635-211a4ff4\nProject: prism\nItem: S97\nEvidence: `ork api outline .../ColumnMapRule.cs` returned \"outline reads a .go, .js, .py or .md file\" and `ork api sym DiffractResult` returned \"no definition of DiffractResult\" in a C# project\nRefiled 2026-12-12 from local adj 1112 (asked 2026-12-11) after an ID clash with origin."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

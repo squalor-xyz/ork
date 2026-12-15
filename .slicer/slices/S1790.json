@@ -1,0 +1,39 @@
+{
+  "id": "S1790",
+  "title": "the Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261212-013018-4aa6dffd, project ork, item S1243:\n\nthe Bash glob grants section could probe each new pinned glob with a `..` operand and say whether it matches\n\nEvidence: `cmp /t/run/refs/../../../home/u/.ssh/id_rsa /w/x` matched the new grant in a probe, and the comment did not name it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

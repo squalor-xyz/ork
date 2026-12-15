@@ -1,0 +1,39 @@
+{
+  "id": "S1771",
+  "title": "add a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-191935-9d20973b, project ork, item S1759:\n\nadd a CLI render fixture for ork ai tick and the ork ai skill --install output so a UI pass can render ai.go output\n\nEvidence: brief says \"internal/cli/ai.go: none. No fixture prints this file's output\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

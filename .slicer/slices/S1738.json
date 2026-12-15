@@ -1,0 +1,39 @@
+{
+  "id": "S1738",
+  "title": "warn when a slice changes a CLI view's output but no render fixture uses the new field",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261210-201806-007ffd7a, project ork, item S1731:\n\nwarn when a slice changes a CLI view's output but no render fixture uses the new field\n\nEvidence: show.go adds DeniedReasons output; the show fixture (render_test.go:62) sets none, so show.txt has no reason line"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

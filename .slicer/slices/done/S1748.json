@@ -1,0 +1,39 @@
+{
+  "id": "S1748",
+  "title": "The TUI stopped-run hint still says \"clear with: ork dismiss RUN\".",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "tui",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 4 of ork run ork-20261211-003711-a7a377d3 for S1744 (discovered from S1744):\n\nThe TUI stopped-run hint still says \"clear with: ork dismiss RUN\".\n`internal/tui/pane.go:699` (\"Stopped; relaunch, or clear with: ork dismiss RUN\") and `internal/tui/model.go:1951` still describe dismiss as only clearing the row. With this slice, dismiss also runs `git worktree remove --force`, which throws away uncommitted worktree changes. The hint should say that it removes the worktree. The TUI is not in this slice's Files.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/pane.go`\n- `internal/tui/model.go`\n- `internal/tui/testdata/golden/`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/tui/pane.go` (stopped-run footer, \"Stopped; relaunch, or clear with: ork dismiss RUN\"): change the text to \"Stopped; relaunch, or dismiss (removes its worktree): ork dismiss RUN\".\n2. `internal/tui/model.go` (\"run is already stopped; clear with: ork dismiss RUN\"): change to \"run is already stopped; dismiss removes its worktree: ork dismiss RUN\".\n3. Update any test or golden that holds the old words (`rg -n 'clear with: ork dismiss' internal`), then `go test ./internal/tui -update` and review the golden diff.\n4. Changelog: `slicer changelog add S1748 --text 'The TUI stopped-run hint says that ork dismiss removes the worktree.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- No TUI text says dismiss only clears a run; both hints say it removes the worktree (S1744 behavior).\n\nCommands:\n- `rg -n 'clear with: ork dismiss' internal` prints nothing.\n- `rg -n 'removes its worktree' internal/tui/pane.go internal/tui/model.go` prints two lines.\n- `go test ./internal/tui` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1776",
+  "title": "in Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261211-213000-c06e10ff, project slicer-go, item S103:\n\nin Unreached changes, label lines that are only error-return branches of I/O calls, so reviewers do not need to read them to dismiss them\n\nEvidence: lines.go:655-657 and 666-668 are `if err != nil` returns for Slices.Get and queries.TopLevel"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

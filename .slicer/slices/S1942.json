@@ -1,0 +1,39 @@
+{
+  "id": "S1942",
+  "title": "add an api-refs-guards CLI render fixture so a refs output change can be rendered without hand-writing it from test strings",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1165 was decided to file it:\n\nProposal: add an api-refs-guards CLI render fixture so a refs output change can be rendered without hand-writing it from test strings\nRole: ui\nRun: ork-20261212-235143-47276fdc\nProject: ork\nItem: S1825\nEvidence: none of the 4 fixtures named for internal/cli/api.go prints refs output, so refs-guards-80x24.txt was hand-copied from refsguards_test.go:29"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

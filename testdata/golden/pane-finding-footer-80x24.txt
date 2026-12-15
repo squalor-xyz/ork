@@ -9,4 +9,5 @@
   Owner question, not blocking: Owner 1? Recommended: per-project.
   Owner question, not blocking: Owner 2? Recommended: per-project.
   +5 more owner findings
-  Stopped; relaunch, or clear with: ork dismiss engine
+  Stopped; relaunch, or dismiss (removes its worktree):
+  ork dismiss engine

@@ -1,0 +1,39 @@
+{
+  "id": "S1886",
+  "title": "Drop the hard-coded fixture-name lists in two brief tests",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`TestUIPassBriefNamesRenderFixtures` and `TestUIPassBriefFallsBackToBuiltInFixtureNames` in `internal/engine/brief_test.go` each spell out every CLI render fixture name as one literal, so every slice that adds a fixture must edit both (seen in S1857, gate round 2 of ork-20261213-051408-982e713b). `TestUIPassBriefListsEveryRenderFixture` (`internal/cli/render_test.go`) already checks that the brief lists every fixture (adj 1116)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `TestUIPassBriefNamesRenderFixtures`: drop the want entry that lists every fixture name; keep the other entries.\n2. `TestUIPassBriefFallsBackToBuiltInFixtureNames`: build the expected sentence from `defaultRenderFixtureNames` (the names joined with \", \" and \" and \" before the last, as the brief writes them) instead of the literal list, so the test still proves the fallback uses the built-in list.\n3. No change outside the test file; no new test."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: adding a name to `defaultRenderFixtureNames` no longer needs an edit to `internal/engine/brief_test.go`, and both tests still pass.\n\n- `go test ./internal/engine -run 'TestUIPassBrief'` passes.\n- `go test ./internal/cli -run TestUIPassBriefListsEveryRenderFixture` passes.\n- `rg -c retry-local-chain internal/engine/brief_test.go` prints nothing (exit 1).\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice branch."
+    }
+  ],
+  "notes": []
+}

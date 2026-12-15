@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -99,7 +100,7 @@ func TestPaneStates(t *testing.T) {
 		{"paused", "interrupted", "t retry"},
 		{"paused", "error", "t retry"},
 		{"paused", "", "t retry"},
-		{"stopped", "question", "Stopped; relaunch, or clear with: ork dismiss engine"},
+		{"stopped", "question", "Stopped; relaunch, or dismiss (removes its worktree):"},
 		{"awaiting-approval", "", "a approve"},
 		{"implement", "", "x stop"},
 	} {
@@ -283,8 +284,29 @@ func TestPaneStoppedReadOnly(t *testing.T) {
 	for _, k := range []string{"a", "x", "t", "enter"} {
 		h.deliver(press(k))
 	}
-	if v := h.view(); !strings.Contains(v, "Stopped; relaunch, or clear with: ork dismiss engine") || strings.Contains(v, "ork stop") || strings.Contains(v, "ork retry") || strings.Contains(v, "ork answer") || strings.Contains(v, "ork approve") {
+	if v := h.view(); !strings.Contains(v, "Stopped; relaunch, or dismiss (removes its worktree):") || strings.Contains(v, "ork stop") || strings.Contains(v, "ork retry") || strings.Contains(v, "ork answer") || strings.Contains(v, "ork approve") {
 		t.Fatalf("stopped pane offered an action:\n%s", v)
+	}
+}
+
+// The stopped footer's dismiss command must stay on one line, so the owner can
+// copy it with the run id (S1748). A real run id is 28 columns long.
+func TestPaneStoppedDismissCommandStaysOnOneLine(t *testing.T) {
+	const id = "ork-20261211-013009-601e66c3"
+	h := newHarness(t, proj("ork", false))
+	s := engineSnapshot(t, "stopped", "ledger")
+	raw := fmt.Sprintf(`{"id":%q,"item":"S22","state":"stopped","pending":"question","relay_run":"ledger","wait":"owner action"}`, id)
+	var r source.EngineRun
+	if err := json.Unmarshal([]byte(raw), &r); err != nil {
+		t.Fatal(err)
+	}
+	s.EngineRuns = []source.EngineRun{r}
+	h.src.set(s)
+	h.start()
+	h.m.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
+	h.deliver(press("enter"))
+	if v := h.view(); !strings.Contains(v, "ork dismiss "+id) {
+		t.Fatalf("the dismiss command is split from its run id:\n%s", v)
 	}
 }
 func TestPaneKeepsRunAfterReorder(t *testing.T) {
@@ -1881,5 +1903,125 @@ func TestInlinePaneOverflowKeepsFourOverviewLinesAtHeight24(t *testing.T) {
 		if strings.Contains(line, "lines above") {
 			t.Fatalf("extra scroll marker: %q", line)
 		}
+	}
+}
+
+// S1876: when the approval card leaves the run's step lines no room, one dim
+// line says how many are hidden. A pane with a spare row puts the line in that
+// row; a pane without one puts it on the Run header line, and no card line goes
+// (adj 1178).
+func TestPaneNoRoomMarksHiddenSteps(t *testing.T) {
+	c := rendersCard()
+	c.Unrendered = []string{
+		"spec-ahead: global cap is full; skipped this tick", "cut: N more lines",
+		"launch: the title runs past the pane", "approval: checks wait for a human",
+		"diff: twelve files changed in internal/cli",
+	}
+	m := cardHarness(t, c).m
+	m.height = 24 // a 24-row terminal: its blank gap lines leave the footer the same at every height
+	dim := m.cfg.Theme.Dim
+	plain := func(s string) string { return sgr.ReplaceAllString(s, "") }
+	// The roomy pane shows every line; at 13 rows the body has no room but a
+	// blank row is spare; at 12 rows there is no spare row.
+	roomy := m.paneLines(80, 40, "")
+	spare := m.paneLines(80, 13, "")
+	none := m.paneLines(80, 12, "")
+	hidden := len(roomy) - len(spare)
+	if hidden < 1 {
+		t.Fatalf("the roomy pane has no step lines to hide:\n%s", strings.Join(roomy, "\n"))
+	}
+	want := fmt.Sprintf("+%d step lines hidden", hidden)
+	for i, line := range roomy {
+		if strings.Contains(plain(line), "step lines hidden") {
+			t.Errorf("a roomy pane shows the marker on line %d: %q", i, plain(line))
+		}
+	}
+	var rows []int
+	for i, line := range spare {
+		if strings.Contains(plain(line), "step lines hidden") {
+			rows = append(rows, i)
+		}
+	}
+	if len(rows) != 1 || plain(spare[rows[0]]) != indent+want || !strings.Contains(spare[rows[0]], dim.Render(want)) {
+		t.Errorf("the spare row lacks the dim marker %q:\n%s", want, strings.Join(spare, "\n"))
+	}
+	if !strings.HasSuffix(plain(none[0]), "  "+want) || !strings.Contains(none[0], dim.Render(want)) {
+		t.Errorf("the Run line lacks the dim marker %q:\n%s", want, strings.Join(none, "\n"))
+	}
+	for i := 1; i < len(none); i++ {
+		if strings.Contains(plain(none[i]), "step lines hidden") {
+			t.Errorf("the marker is on line %d, not the Run line: %q", i, plain(none[i]))
+		}
+	}
+	if len(none) != len(spare)-1 {
+		t.Errorf("the pane without a spare row has %d lines, want %d: only the blank row may go:\n%s", len(none), len(spare)-1, strings.Join(none, "\n"))
+	}
+}
+
+// S1876 (UI pass): at every width the marker stays whole on the Run line. A
+// title too long to leave it room is cut with "..." first, so no cut marker
+// shows.
+func TestPaneNoRoomMarkerStaysWholeAtNarrowWidths(t *testing.T) {
+	c := rendersCard()
+	c.Unrendered = []string{
+		"spec-ahead: global cap is full; skipped this tick", "cut: N more lines",
+		"launch: the title runs past the pane", "approval: checks wait for a human",
+		"diff: twelve files changed in internal/cli",
+	}
+	m := cardHarness(t, c).m
+	m.height = 24
+	marker := regexp.MustCompile(`\+\d+ step lines hidden$`)
+	for _, w := range []int{30, 40, 50, 80} {
+		dropped := 0
+		for h := 4; h <= 24; h++ {
+			raw := m.paneLines(w, h, "")
+			if m.pane.room != 0 {
+				continue
+			}
+			dropped++
+			plain := make([]string, len(raw))
+			for i, line := range raw {
+				plain[i] = sgr.ReplaceAllString(line, "")
+			}
+			found := false
+			for i, text := range plain {
+				if marker.MatchString(text) {
+					found = true
+					if i+1 < len(plain) && strings.TrimSpace(plain[i+1]) == "approval" {
+						t.Errorf("a %d-column pane at %d rows puts the marker above the title's last line: %q", w, h, text)
+					}
+				}
+				if strings.Contains(text, "Run engine") && strings.Contains(text, "step lines hidden") && !strings.Contains(text, "awaiting approval") && !strings.Contains(text, "...") {
+					t.Errorf("a %d-column pane at %d rows cuts the title without a cue: %q", w, h, text)
+				}
+			}
+			if !found {
+				t.Fatalf("a %d-column pane at %d rows lacks the whole marker:\n%s", w, h, sgr.ReplaceAllString(strings.Join(raw, "\n"), ""))
+			}
+		}
+		if dropped == 0 {
+			t.Fatalf("no height leaves the pane at %d columns no room", w)
+		}
+	}
+}
+
+// S1876 (owner answer 2026-12-14: run pane only): a render at zero room drops
+// its lines without the step-line count, since a render has no step lines.
+func TestRenderAtNoRoomHasNoStepMarker(t *testing.T) {
+	h := rendersHarness(t)
+	h.deliver(press("v"))
+	dropped := 0
+	for height := 4; height <= 24; height++ {
+		for _, line := range h.m.paneLines(80, height, "") {
+			if strings.Contains(sgr.ReplaceAllString(line, ""), "step lines hidden") {
+				t.Fatalf("a render at %d rows shows the step-line marker: %q", height, line)
+			}
+		}
+		if h.m.pane.room == 0 {
+			dropped++
+		}
+	}
+	if dropped == 0 {
+		t.Fatal("no height leaves the render no room, so the check proves nothing")
 	}
 }

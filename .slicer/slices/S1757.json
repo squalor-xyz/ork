@@ -1,0 +1,39 @@
+{
+  "id": "S1757",
+  "title": "refuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-123237-d3e0ee6f, project slicer-go, item S81:\n\nrefuse a handoff when the Check acceptance requires child items under the slice and slicer list shows none with that parent\n\nEvidence: implementer-1 handed off with \"Implement 3: incomplete; no child slices were filed\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,41 @@
+{
+  "id": "S1792",
+  "title": "ork run refuses a child filed with --parent on a done parent ('S111 is a sliver with no parent'; S111, S112, S113 in slicer-go had to be re-filed as discovered-from); run it as a standalone slice or say how to fix",
+  "lead": [
+    "ork run on an item slicer calls a sliver, whose parent slicer does not name or whose parent is done, runs it as a standalone slice in its own worktree with a plan warning, instead of refusing \"ID is a sliver with no parent\"."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/daemon",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "slicer-go S111, S112 and S113 were filed with --parent on a done parent; ork run refused each with \"S111 is a sliver with no parent\", and they had to be re-filed as discovered-from. Owner call (spec-ahead brief, 2026-12-11): run such a child standalone."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs.go` (`planRun`)\n- `internal/daemon/sliver_test.go` (new `TestSliverWithNoParentRunsStandalone`, new `TestSliverOfADoneParentRunsStandalone`)\n- `docs/guide.md`\n- `landed-changed/S1792.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSliverWithNoParentRunsStandalone` fails before the change: the plan is refused with \"is a sliver with no parent\".\n- `TestSliverOfADoneParentRunsStandalone` fails before the change: the plan names the done parent and its worktree."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/daemon/runs.go`, `planRun`, the `if rec.Sliver` block: when `detail.Parent` is empty, do not return an error; append to `plan.Warnings` \"ID is a sliver with no parent in slicer; it runs as a standalone slice (S1792)\" (ID is `p.Item`) and leave `plan.Parent` empty. When `detail.Parent` is set, call `d.runs.deps.Slicer.Show` for the parent; when that fails, return the error as today's show error; when its `Status` is \"done\", append the warning \"ID is a sliver of PARENT, which is done; it runs as a standalone slice (S1792)\" and leave `plan.Parent` empty; otherwise set `plan.Parent` as today. A standalone sliver then takes its own worktree and branch through `filledTree(proj, p.Item)`, as a plain slice does.\n2. `internal/daemon/sliver_test.go`: new `TestSliverWithNoParentRunsStandalone`: routes as `sliverRoutes` but the `show` reply for the sliver has an empty parent; `MethodRunPlan` for it succeeds, the plan JSON has no parent and its warnings hold \"runs as a standalone slice\". New `TestSliverOfADoneParentRunsStandalone`: `sliverRoutes(\"S1\", \"S1a\")` plus a `show S1` route replying status done (put it before the prefix routes if order matters, and check how `clitest.Route` prefix matching picks a route); the plan has no parent, holds the warning, and a `MethodRunStart` in `newWaveRigRoutes` records worktree `.worktrees/S1a` under the project and branch S1a. `TestSliverPlansWithItsParentLink` stays green: give its parent an open status if the new show call needs a route.\n3. `docs/guide.md`: in the paragraph that describes running a sliver in its parent's worktree, extend a line with: \"A sliver whose parent slicer does not name, or whose parent is done, runs as a standalone slice in its own worktree, with a plan warning (S1792).\" Find the paragraph with `rg -n \"sliver\" docs/guide.md`; extend a line, do not insert a bare one.\n4. Changelog: `slicer changelog add S1792 --text 'ork run runs a sliver whose parent is missing or done as a standalone slice, with a plan warning, instead of refusing it.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- ork run on a sliver whose parent slicer does not name plans and starts it as a standalone slice, with a warning.\n- ork run on a sliver whose parent is done does the same, in the sliver's own worktree and branch.\n- A sliver of an open parent still runs in the parent's worktree, as before.\n\nCommands:\n- `go test -count=1 -run \"TestSliver\" ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

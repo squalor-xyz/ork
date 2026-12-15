@@ -214,6 +214,12 @@ func writeShow(o *output, r daemon.ShowReply) {
 		}
 		if denied != "" {
 			fmt.Fprintln(w, denied)
+			// S1731: the reason of each shown denial that has one, in order.
+			for i, reason := range role.DeniedReasons {
+				if text := runrec.PlainText(reason); text != "" {
+					fmt.Fprintf(w, "      reason %d: %s\n", i+1, text)
+				}
+			}
 		}
 	}
 	if len(r.Checks) > 0 {

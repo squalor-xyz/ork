@@ -1,0 +1,39 @@
+{
+  "id": "S1327",
+  "title": "Implementer sandbox denied a read-only grep -rn inside the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/agent/claude",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Moved from slicer-go S48 (2026-12-05). In ork run ork-20261204-171013-bbeb481e (slicer-go S10) the implementer's read-only `grep -rn ... internal/` inside its worktree was denied with \"owner denied this call\". A recursive read-only grep inside the worktree should match the role allowlist like rg does, or the brief should say to use rg or Grep instead."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/agent/claude/pretool.go` (`Evaluate`, new `unboundedPipeReason`)\n- `internal/agent/claude/pretool_test.go` (`TestEvaluateReadOnlyPipeKeepsReadCap`, new `TestEvaluateUnboundedReadIsDenied`)\n- `docs/design.md` (the S1354 paragraph on read-only pipes)\n- `landed-changed/S1327.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestEvaluateUnboundedReadIsDenied` fails before the change: `grep -rn x internal` gets ask, not deny."
+    },
+    {
+      "heading": "Implement",
+      "body": "Owner call (Jon 2026-12-12): keep the read cap; only the denial text changes, so it tells the role to pipe the command through `head -n N`. Today a claude-local Bash call such as `grep -rn x internal` (one stage, or a read-only pipe whose last stage is not a bounded head, tail or wc) falls through to \"ask\", and the owner denied it with \"owner denied this call\".\n\n1. `internal/agent/claude/pretool.go`: add `func (p ApprovalPolicy) unboundedPipeReason(command string) string`. It returns \"\" unless `p.readOnlyPipe(command + \" | head -n 1\")` is true. Then it returns `fmt.Sprintf(\"bound the output: pipe the command through head -n N with N at most %d, for example %s | head -n %d\", p.readCap(), command, p.readCap())`. Add one comment sentence naming S1327.\n2. In `Evaluate`, inside the `!p.PathsOnly && call.ToolName == \"Bash\"` block after the `homeWord` check, deny with that reason when it is not \"\". The read-only pipe allow above it is unchanged, so a pipe already bounded within the cap is still allowed; the cap values are unchanged. The cloud policy (`PathsOnly`) is unchanged.\n3. `internal/agent/claude/pretool_test.go`: new `TestEvaluateUnboundedReadIsDenied` on `pipePolicy`: `\"grep -rn x internal\"`, `\"cat a.go\"` and `\"git diff | sort\"` each give Decision \"deny\" with a Reason holding \"head -n\" and \"150\"; with Role \"reviewer\", `grep -rn x internal` gives a Reason holding \"500\". `grep -rn x internal | head -n 20` still gives allow with \"read-only pipe\".\n4. `TestEvaluateReadOnlyPipeKeepsReadCap`: the implementer cases that this change now denies (each one that becomes a read-only pipe with a bounded head appended, such as `\"cat a.go | head -151\"`, `\"cat a.go | grep x\"` and `\"git diff | sort\"`) expect deny with a Reason holding \"head -n\"; any case that still asks keeps ask. Reviewer `\"cat a.go | head -501\"` expects deny with \"500\". Run the test to see which cases move; do not change other tests' expectations except where this rule now denies.\n5. `docs/design.md`: extend the S1354 paragraph's last sentence by changing its line: a read-only pipe or command that only lacks the bound is denied with a reason that says to pipe it through `head -n N` within the Read cap (S1327); any other pipe still asks the owner (adj 330).\n6. Changelog: `slicer changelog add S1327 --text 'On claude-local, a read-only command or pipe without a bounded head is denied with a reason that says to pipe it through head -n N within the Read cap, instead of asking the owner.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- On claude-local, a read-only Bash command or pipe inside the worktree that lacks a bounded last stage is denied with a reason telling the role to pipe it through `head -n N`, N at most the role's Read cap.\n- The Read caps (150 implementer, 500 other roles) and the allowed bounded pipes are unchanged.\n- The cloud policy and every non-read-only command behave as before.\n\nCommands:\n- `go test -count=1 -run \"TestEvaluateUnboundedReadIsDenied|TestEvaluateReadOnlyPipe|TestEvaluatePipeNotReadOnlyStillAsks\" ./internal/agent/claude` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

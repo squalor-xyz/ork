@@ -16,12 +16,14 @@ import (
 	"io"
 	"net"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/roles"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // Exit codes.
@@ -90,6 +92,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               key). Input that is not a terminal is never read
                               for answers: the questions print and it exits 3
   ork wave suggest P          show slicer's suggested waves
+  ork wave tick [P] [--buffer N] [--json]
+                              print read-only tick facts and next actions
   ork wave spec-ahead P [--buffer N] [--batch K]
                               draft, apply and spec-check the next K unspecced
                               slices when fewer than N are ready (S863, adj 972)
@@ -194,10 +198,15 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork answer RUN TEXT [--wait]
                               answer and resume a paused role; returns once
                               it runs, --wait waits until it rests
-  ork dismiss RUN             clear a stopped run from Needs you
+  ork dismiss RUN [--force]   clear a stopped run from Needs you; removes its
+                              worktree and a merged branch; --force also deletes
+                              an unmerged branch after printing its head SHA
+  ork prune --older-than DURATION [--dry-run]
+                              remove old final runs' temporary files
   ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
                               [--allow PATTERN ...] [--restart-chain]
                               [--merge-main]
+                              [--implementer VENDOR:MODEL:EFFORT ...]
                               retry a paused role or step, with an optional
                               note for the rerun; returns like answer;
                               a stopped run resumes from its worktree with
@@ -210,7 +219,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               rounds pause, where the checks run before the
                               next implementer round; git or the run's state
                               refusing it refuses the retry and changes
-                              nothing; --allow grants a tool pattern to
+                              nothing;
+                              --implementer replaces the implementer chain
+                              from its first row and repeats for alternatives;
+                              --allow grants a tool pattern to
                               this run's implementer only, also while
                               other runs of the project run, and writes
                               no registry; after two shape pauses in a
@@ -321,8 +333,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork projects set NAME [--push on|off] [--ui-doc PATH] [--ui-pass-skills A,B]
                               [--help-command CMD]
                               [--report-artifact SLUG]
+                              [--feedback-for TOOL[,TOOL]]
                               [--file-later on|off] [--wake-commit on|off]
-                              [--bell on|off]
+                              [--bell on|off] [--mute on|off]
                               [--auto-land on|off] [--notify CMD]
                               [--spec-check-rows rNN,rNN]
                               [--ui-pass-rows rNN,rNN]
@@ -332,6 +345,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               [--build CMD] [--auto-rebuild on|off] [--dry-run]
                               [--check-minutes N]
                               [--cap N] [--budget-minutes N] [--budget-tokens N]
+                              [--spec-ahead-buffer N]
                               [--env-line LINE]... [--ref-bundle PATH]...
                               [--preset go|python]
                               [--permission ROLE=read-only|ROLE=]...
@@ -369,6 +383,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               logged for the reviewer, never the gate;
                               --bell sets the terminal bell
                               for the project, and the TUI reads it at start;
+                              --mute on hides the project's asks from status,
+                              the web dashboard and the TUI's Needs you list;
+                              they stay open;
                               --auto-land is on unless set off: ork then
                               approves and lands a run whose gate passes, with
                               no open owner finding and green checks, and its
@@ -379,15 +396,27 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               it behind main, lets running roles end, builds,
                               and restarts itself; a failed build keeps the old
                               daemon;
+                              --spec-ahead-buffer N drafts specs ahead while
+                              fewer than N slices are ready (default 8; S1898,
+                              adj 1175), and 0 clears it;
                               while runs are unfinished only --cap, --bell,
-                              --notify, --file-later, --ref-bundle,
+                              --mute, --notify, --file-later, --ref-bundle,
+                              --feedback-for, --spec-ahead-buffer,
                               --report-artifact, the budgets and the worktree
                               and branch patterns may change;
                               --dry-run runs every check and shows the change
                               without saving
-  ork settings show           show global_cap and daemon_idle_minutes, stored
+  ork settings show [KEY]     show global_cap and daemon_idle_minutes, stored
                               and effective, dashboard_artifact and
-                              vendor_out_minutes
+                              vendor_out_minutes; a KEY (a set flag name,
+                              such as global-cap) prints its bare effective
+                              value
+  ork settings increase (--global-cap N | --daemon-idle-minutes N)
+                              add N (negative allowed) to the effective value
+                              and print the new one; a result below 1 is
+                              refused
+  ork settings decrease (--global-cap N | --daemon-idle-minutes N)
+                              subtract N the same way
   ork settings set [--global-cap N] [--daemon-idle-minutes N]
                               [--dashboard-artifact SLUG]
                               [--vendor-out-minutes VENDOR=N]...
@@ -421,7 +450,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork daemon run              serve the daemon in the foreground
   ork daemon status           show daemon build, state and running roles
   ork daemon stop [--force]   stop the daemon
-  ork daemon restart [--force] [--rebuild]
+  ork daemon restart [--force] [--rebuild | --drain]
                               stop and start the daemon
   ork doctor [--upgrade]      check the slicer and adj versions, the vendor
                               CLIs, and the slicer contract here and for
@@ -432,14 +461,22 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               none of them
   ork ai instructions         print the guide for an agent that drives ork
                               (proposed, S233); needs no daemon
+  ork ai tick                 print the orchestrator tick guide
+                              (proposed, S1759); needs no daemon
+  ork ai hook --install [--force] [--json]
+                              add a Claude Code SessionStart hook that runs
+                              ork wave tick; keep other settings; replace a
+                              different ork hook only with --force; needs
+                              no daemon
   ork ai feedback             print the shared tool feedback entry (proposed,
                               S722); needs no daemon
   ork ai skill [--output PATH | --install] [--force]
                               print the ork SKILL.md built from that guide;
                               --output writes one file; --install writes
-                              .claude, .agents and .grok skills/ork/SKILL.md
-                              under the current directory; a file with other
-                              text is kept unless --force; needs no daemon
+                              ork and ork-tick skills under .claude, .agents
+                              and .grok under the current directory; a file
+                              with other text is kept unless --force; needs
+                              no daemon
   ork api outline PATH [--match TEXT]... [--json]
                               print a Go, JavaScript, Python or Markdown
                               outline; repeat --match to keep items that
@@ -449,7 +486,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               print one definition, or the places a name
                               is defined; at most 150 lines; needs no
                               daemon
-  ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]
+  ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--guards] [--json]
                               print each use of a Go identifier as
                               path:line with the enclosing function,
                               at most 150 lines; needs no daemon
@@ -475,6 +512,15 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               names; at most 150 lines; needs no
                               daemon; --ci-path runs it with only Go,
                               git and system basics on PATH
+  ork api pyinspect NAME [--source] [--json]
+                              print the signature and doc, or with
+                              --source the source, of one Python
+                              standard library name; at most 150
+                              lines; needs no daemon
+  ork api color HEX... [--against HEX] [--json]
+                              print the HSL hue of each hex color and,
+                              with --against, its WCAG contrast ratio;
+                              needs no daemon
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.
@@ -656,6 +702,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.status(ctx, o, rest)
 	case "stats":
 		return a.stats(ctx, o, rest)
+	case "prune":
+		return a.prune(ctx, o, rest)
 	case "handoff":
 		return a.handoff(ctx, o, rest)
 	case "auto":
@@ -680,6 +728,47 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.daemonCommand(ctx, o, rest)
 	}
 	return o.usage("unknown command %q", cmd)
+}
+
+func (a *App) prune(ctx context.Context, o *output, args []string) int {
+	fs := flag.NewFlagSet("prune", flag.ContinueOnError)
+	age := fs.String("older-than", "", "age of final runs")
+	dry := fs.Bool("dry-run", false, "list without removing")
+	fs.BoolVar(&o.json, "json", o.json, "print JSON")
+	pos, err := parse(fs, args)
+	if err != nil {
+		return o.usage("prune: %v", err)
+	}
+	if len(pos) != 0 {
+		return o.usage("prune takes no positional arguments")
+	}
+	var duration time.Duration
+	if strings.HasSuffix(*age, "d") {
+		n, parseErr := strconv.ParseInt(strings.TrimSuffix(*age, "d"), 10, 64)
+		if parseErr != nil || n <= 0 || n > int64((time.Duration(1<<63-1))/(24*time.Hour)) {
+			return o.usage("prune: --older-than must be a positive duration")
+		}
+		duration = time.Duration(n) * 24 * time.Hour
+	} else {
+		duration, err = time.ParseDuration(*age)
+		if err != nil || duration <= 0 {
+			return o.usage("prune: --older-than must be a positive duration")
+		}
+	}
+	var result []runrec.PrunedTmp
+	if code := a.call(ctx, o, "run.prune", daemon.PruneParams{Before: time.Now().Add(-duration), DryRun: *dry}, &result); code != ExitOK {
+		return code
+	}
+	if o.json {
+		return o.printJSON(result)
+	}
+	var total int64
+	for _, row := range result {
+		fmt.Fprintf(o.stdout, "%s %d\n", row.ID, row.Bytes)
+		total += row.Bytes
+	}
+	fmt.Fprintf(o.stdout, "total %d\n", total)
+	return ExitOK
 }
 
 // dialCause cuts a failed dial to its cause (S742, *proposed*): Go's

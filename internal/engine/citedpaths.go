@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -70,23 +71,47 @@ func implementedBy(rec runrec.Record) string {
 	return ""
 }
 
+// goStringPath is a word that holds a double-quoted path, with both quotes in
+// the word (adj 1148).
+var goStringPath = regexp.MustCompile(`"(?:/|\.\./)[^"\s]*"`)
+
+// citedText is a text a slice cites from. prose marks the Why's words outside
+// backticks (S1637).
+type citedText struct {
+	text  string
+	prose bool
+}
+
 // citedPaths returns the paths outside the worktree that a slice cites (adj
-// 1029). It reads every backticked span of every section and every Check row
-// command. A word is cited when it, or the value of a NAME=VALUE word, starts
-// with / or ../, which is resolved against projectRoot. A path in the worktree
-// or under the project's .scratch has its own grant (S1054). A refused path (see
-// refusedPath) is neither granted nor reported. A path that does not exist goes
-// to missing. Both lists are sorted and hold each path once.
+// 1029). It reads every backticked span of every section, every Check row
+// command and the words of the Why outside backticks (S1637). A word is cited
+// when it, or the value of a NAME=VALUE word, starts with / or ../, which is
+// resolved against projectRoot. A path in the worktree or under the project's
+// .scratch has its own grant (S1054). A refused path (see refusedPath) is neither
+// granted nor reported. A path that does not exist goes to missing. A missing
+// path inside a Go string literal (a double-quoted word) is skipped, so a
+// test-case fixture path does not refuse the slice (adj 1148). A missing rooted
+// word whose first element is absent at the filesystem root, or a path that a
+// Files line marks (new), is skipped too (S1904). A missing path named in the
+// Why's prose is skipped as well, so prose cannot refuse the slice (S1637). Both
+// lists are sorted and hold each path once.
 func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (granted, missing []string) {
-	var texts []string
-	for _, body := range sliceChecklistSections(string(raw)) {
+	sections := sliceChecklistSections(string(raw))
+	var texts []citedText
+	for _, body := range sections {
 		for _, span := range backticked.FindAllStringSubmatch(body, -1) {
-			texts = append(texts, span[1])
+			texts = append(texts, citedText{text: span[1]})
 		}
 	}
-	for _, row := range sliceChecks(string(raw), worktree) {
-		texts = append(texts, row.command)
+	for _, row := range sliceChecks(string(raw), worktree, worktree) {
+		texts = append(texts, citedText{text: row.command})
 	}
+	// Each line of the Why, with its backticked spans cut out, so a `//` ends
+	// only its own line.
+	for _, line := range strings.Split(backticked.ReplaceAllString(sections["Why"], " "), "\n") {
+		texts = append(texts, citedText{text: line, prose: true})
+	}
+	newFiles := newFileWords(sections["Files"], projectRoot)
 	// A symlink's target is judged against the resolved roots.
 	real := func(path string) string {
 		if resolved, err := filepath.EvalSymlinks(path); err == nil {
@@ -97,20 +122,26 @@ func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (gran
 	tempDir := os.TempDir()
 	realHome, realProject, realStore, realTemp := real(home), real(projectRoot), real(storeRoot), real(tempDir)
 	seen := map[string]bool{}
-	for _, text := range texts {
-		for _, word := range strings.Fields(text) {
+	for _, cited := range texts {
+		for _, word := range strings.Fields(cited.text) {
 			if strings.HasPrefix(word, "//") {
 				break // a comment: the rest of the line is prose
 			}
-			path, ok := citedWord(word, projectRoot)
+			path, rooted, ok := citedWord(word, projectRoot)
 			if !ok || seen[path] {
 				continue
 			}
-			seen[path] = true
 			if pathUnder(worktree, path) || pathUnder(filepath.Join(projectRoot, ".scratch"), path) {
 				continue
 			}
 			info, err := os.Stat(path)
+			if err != nil && goStringPath.MatchString(word) {
+				continue // adj 1148: not marked seen, so an unquoted use is still checked
+			}
+			if err != nil && (rooted && absentAtRoot(path) || newFiles[path] || cited.prose) {
+				continue // S1904, S1637: neither granted nor missing; not marked seen either
+			}
+			seen[path] = true
 			file := err == nil && !info.IsDir()
 			if refusedPath(path, file, home, projectRoot, storeRoot, tempDir) {
 				continue
@@ -131,24 +162,54 @@ func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (gran
 }
 
 // citedWord is the clean absolute path a word of a slice names, without a :N or
-// :N-M anchor. A word with a pattern or variable character names none.
-func citedWord(word, projectRoot string) (string, bool) {
+// :N-M anchor. A word with a pattern or variable character names none. rooted
+// reports that the word itself starts with a slash, not ../ (S1904).
+func citedWord(word, projectRoot string) (path string, rooted, ok bool) {
 	word = strings.TrimRight(strings.TrimLeft(word, `"'`), `"'.,;:)`)
 	if envAssignment.MatchString(word) {
 		_, value, _ := strings.Cut(word, "=")
 		word = strings.TrimLeft(value, `"'`)
 	}
 	if strings.ContainsAny(word, "*?{$") {
-		return "", false
+		return "", false, false
 	}
 	word = lineAnchor.ReplaceAllString(word, "")
 	switch {
 	case strings.HasPrefix(word, "../"):
-		return filepath.Join(projectRoot, word), true
+		return filepath.Join(projectRoot, word), false, true
 	case strings.HasPrefix(word, "/"):
-		return filepath.Clean(word), true
+		return filepath.Clean(word), true, true
 	}
-	return "", false
+	return "", false, false
+}
+
+// absentAtRoot reports that the first element of an absolute path is missing at
+// the filesystem root. Such a word is a root-anchored pattern such as /.tools/,
+// or a repository-relative path, not a host path (S1904).
+func absentAtRoot(path string) bool {
+	first, _, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")
+	_, err := os.Stat(filepath.Join("/", first))
+	return err != nil
+}
+
+// newFileWords returns the paths that a Files section names in backticks on a
+// line that says (new). The slice creates them, so they may not exist yet
+// (S1904).
+func newFileWords(files, projectRoot string) map[string]bool {
+	paths := map[string]bool{}
+	for _, line := range strings.Split(files, "\n") {
+		if !strings.Contains(line, "(new)") {
+			continue
+		}
+		for _, span := range backticked.FindAllStringSubmatch(line, -1) {
+			for _, word := range strings.Fields(span[1]) {
+				if path, _, ok := citedWord(word, projectRoot); ok {
+					paths[path] = true
+				}
+			}
+		}
+	}
+	return paths
 }
 
 // refusedPath reports whether a cited path is never granted: the home dir, an
@@ -190,7 +251,7 @@ func admittedCheckLines(rows []sliceCheck, granted []string, worktree string, al
 			continue
 		}
 		rest, ok := afterCitedEnv(row.command, granted)
-		if !ok || checkStage(rest, worktree).notRun != "" || !checkCommandRunnable(rest, worktree, allow) {
+		if !ok || checkStage(rest, worktree, worktree).notRun != "" || !checkCommandRunnable(rest, worktree, allow) {
 			continue
 		}
 		if entry := "Bash(" + row.command + ")"; !slices.Contains(out, entry) {

@@ -1,0 +1,39 @@
+{
+  "id": "S1264",
+  "title": "Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-031633-2ef6c2b4, project ork, item S1218:\n\nLet the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass\n\nEvidence: S1218 step 5 asks runReport to serve implementer-N-exit.txt, but engine.ReadReport only accepts .md and .log, which was not in Files"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/report.go` (`readRunFile`; new `reportSuffixes`)\n- `internal/engine/reportsuffix.go` (new: `reportSuffixFindings`, `reportSuffixSection`)\n- `internal/engine/reportsuffix_test.go` (new: `TestReportSuffixFindings`)\n- `internal/engine/speccheck.go` (the spec-check brief advisories)\n- `landed-changed/S1264.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestReportSuffixFindings` fails before the change: `reportSuffixFindings` does not exist."
+    },
+    {
+      "heading": "Implement",
+      "body": "Jon 2026-12-12: spec this cheap text-search brief advisory. S1218 asked `runReport` to serve a run-dir file whose suffix `ReadReport` refused, and Files did not hold `internal/engine/report.go`.\n\n1. `internal/engine/report.go`: add a package var `reportSuffixes = []string{\".md\", \".log\", \"-exit.txt\"}` and make `readRunFile` accept a name only when it ends in one of them (same behavior as today).\n2. New `internal/engine/reportsuffix.go`: `func reportSuffixFindings(raw string) []string`. It returns nil when Files (read as `cliFixtureFindings` reads it) lists `internal/engine/report.go`, or when `ImplementBody(raw)` holds neither \"runReport\" nor \"ReadReport\". Otherwise, for each distinct backticked span of Implement (`backtickToken`) that is a plain file name (regexp `^[A-Za-z0-9][A-Za-z0-9._-]*\\.[a-z]+$`), does not end in \".go\", and ends in none of `reportSuffixes`, add \"- `NAME` is served through runReport or ReadReport, which read only names ending in .md, .log or -exit.txt (`internal/engine/report.go`, `readRunFile`); Files does not list that file.\" Build the suffix list in the text from `reportSuffixes`.\n3. Same file, `func reportSuffixSection(findings map[string][]string) *BriefSection`, shaped like `cliFixtureSection`: title \"Run files ReadReport refuses\", then \"For each line above, write a Finding: line after the slice's Ready: add `internal/engine/report.go` to Files with a step that admits the suffix, or name the reader that serves the file. This list is advisory.\" Nil when no slice has a finding.\n4. `internal/engine/speccheck.go`: add `suffixLines[id] = reportSuffixFindings(string(raw))` next to `fixtureLines`, and append `reportSuffixSection(suffixLines)` after the `cliFixtureSection` append when it is not nil.\n5. New `TestReportSuffixFindings` in `internal/engine/reportsuffix_test.go`, table-driven with `sectionsSliceJSON`: Implement \"serve `implementer-N-exit.txt` and `round.json` through runReport\" gives one finding for `round.json`; Files with `internal/engine/report.go` gives none; Implement without runReport or ReadReport gives none; `a.go` and `x/y.json` give none. One case checks `reportSuffixSection` returns nil for no findings.\n6. Changelog: `slicer changelog add S1264 --text 'The spec-check brief flags a run file a slice serves through runReport or ReadReport whose suffix ReadReport refuses.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A slice whose Implement serves a run-dir file name with a suffix ReadReport refuses, without `internal/engine/report.go` in Files, gets a brief line naming the file.\n- ReadReport accepts exactly the names it accepted before.\n- With no finding the brief has no such section.\n\nCommands:\n- `go test -count=1 -run \"TestReportSuffixFindings|TestReadReport\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

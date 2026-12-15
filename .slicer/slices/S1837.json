@@ -1,0 +1,39 @@
+{
+  "id": "S1837",
+  "title": "when an implementer refutes only one step of a multi-step slice, have the brief say which steps the refutation does not cover",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1135 was decided to file it:\n\nProposal: when an implementer refutes only one step of a multi-step slice, have the brief say which steps the refutation does not cover\nRole: reviewer\nRun: ork-20261210-233149-e46940ad\nProject: ork\nItem: S1666\nEvidence: implementer-1 stopped all of S1666 after step 1 was refuted, although steps 2-7 carry out decided adj 1128, 1130 and 1132"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

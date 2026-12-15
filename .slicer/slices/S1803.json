@@ -1,0 +1,39 @@
+{
+  "id": "S1803",
+  "title": "add a built-in move-only checker that compares base and new line multisets and order for refactor slices",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-214223-5e9906dd, project prism-ui, item U51:\n\nadd a built-in move-only checker that compares base and new line multisets and order for refactor slices\n\nEvidence: I had to write cmp.py in my temp directory to prove the move was verbatim"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

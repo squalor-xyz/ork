@@ -122,7 +122,8 @@ func ReviewerTempSlicerWrites(tmpDir string) []string {
 // `-t DIR` flag after the first source (`cp /w/a -t /w/d TMPDIR` would copy
 // into /w/d; the long form is --target-directory), a second source (`cp /w/a
 // /etc/passwd TMPDIR` copies a file from outside the worktree into the temp
-// dir), or a `..` in the source.
+// dir), or a `..` in the source (a cloud Claude role refuses a `..` through
+// `--disallowedTools`, S1791; a claude-local hook does not yet).
 // The first can write under the tree. It cannot refuse -l (--link) or -s
 // (--symbolic-link) after the first source either: `cp /w/a -l TMPDIR` or `cp
 // /w/a -s TMPDIR` puts a hard link or a symbolic link to the worktree file
@@ -137,6 +138,35 @@ func ReviewerTempCopies(worktree, tmpDir string) []string {
 		}
 	}
 	return []string{"Bash(cp " + worktree + "/* " + tmpDir + ")"}
+}
+
+// ReviewerRefsCompare lets a reviewer run cmp or diff from a run reference copy
+// to a worktree file, to check an embedded copy byte for byte (S1243, owner
+// decision of 2026-12-11). It is two entries, `Bash(cmp REFS/* WORKTREE/*)` and
+// `Bash(diff REFS/* WORKTREE/*)`, with REFS the run's refs dir and WORKTREE the
+// worktree: the first operand starts in the refs dir and the second in the
+// worktree. cmp and diff write nothing. Unsafe paths grant nothing. Each call
+// returns its own slice.
+//
+// Residual risk: the `*` of each entry admits a second operand outside both
+// dirs, and a `..` in either operand, so `cmp REFS/../../x WORKTREE/y` reads a
+// file outside both dirs. The glob does not refuse a `..`, as ReviewerTempCopies
+// notes for its source. The `*` also admits the diff flags listed in
+// globFlagRisks in globflags.go, which read a file outside the grant. Those are
+// `--from-file` and `--to-file`, which compare against a named file in place of
+// an operand, and `-X` and `--exclude-from`, which read a named file of exclude
+// patterns. A cloud Claude role refuses a `..` and these diff flags through
+// `--disallowedTools` (S1791); a claude-local hook does not yet.
+func ReviewerRefsCompare(refsDir, worktree string) []string {
+	for _, p := range []string{refsDir, worktree} {
+		if !filepath.IsAbs(p) || filepath.Clean(p) != p || ShellWord(p) != p {
+			return nil
+		}
+	}
+	return []string{
+		"Bash(cmp " + refsDir + "/* " + worktree + "/*)",
+		"Bash(diff " + refsDir + "/* " + worktree + "/*)",
+	}
 }
 
 // ImplementerGoRun lets an implementer or a part of a go-preset project run its
@@ -301,6 +331,26 @@ func ImplementerPreset(name, checkCommand string) ([]string, error) {
 // adj 1096).
 func quotedCommand(cmd string) bool {
 	return strings.ContainsAny(cmd, "'\"`") || strings.Contains(cmd, "$(")
+}
+
+// ExactBash is the exact-argument allowlist entry for argv (S1781): it matches
+// that full argv, flags included, and nothing else, so a read-only form of a
+// write-capable command can be allowed without its write flags (Jon
+// 2026-12-12). It returns "" and false when argv is empty or an arg would make
+// the entry a pattern (`*`), split the --allowedTools list (`,`, `(`, `)`) or
+// add a command (a newline or a carriage return).
+func ExactBash(argv ...string) (string, bool) {
+	if len(argv) == 0 {
+		return "", false
+	}
+	words := make([]string, 0, len(argv))
+	for _, arg := range argv {
+		if arg == "" || strings.ContainsAny(arg, "*,()\n\r") {
+			return "", false
+		}
+		words = append(words, ShellWord(arg))
+	}
+	return "Bash(" + strings.Join(words, " ") + ")", true
 }
 
 // DefaultImplementerAllowlist is the built-in allowlist of an implementer

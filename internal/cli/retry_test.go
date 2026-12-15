@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"github.com/squalor-xyz/ork/internal/daemon"
 )
 
 func TestRetryCallsDaemon(t *testing.T) {
@@ -276,6 +278,33 @@ func TestRetryTakesAnOptionalNote(t *testing.T) {
 	calls, code, _, stderr = ownerCalls(t, "retry", "r1", "  ")
 	if code != ExitUsage || len(calls) != 0 || !strings.Contains(stderr, "retry TEXT is empty") {
 		t.Errorf("retry with a blank note: code %d, stderr %q, calls %q", code, stderr, calls)
+	}
+}
+
+// TestAnswerPrintsItsReplyMessage: an answer prints the message of its reply, so
+// an answer queued while another role runs says so, in text and in JSON (S1861).
+// A message that already carries the slot-wait note prints that note once.
+func TestAnswerPrintsItsReplyMessage(t *testing.T) {
+	queued := "answer queued; ork applies it when reviewer ends"
+	slotWait := "no owner set; run ork settings set --owner NAME (answer not filed in adj); " + daemon.ResumeWaitNote
+	for _, tc := range []struct{ name, reply, message, want string }{
+		{"queued", `{"id":"r1","state":"paused","message":"` + queued + `"}`, queued, "r1 paused\n" + queued + "\n"},
+		{"slot wait", `{"id":"r1","state":"paused","resume":{"method":"answer","at":"2026-11-07T10:00:00Z"},"message":"` + slotWait + `"}`, slotWait, "r1 paused\n" + slotWait + "\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app := &App{Call: func(_ context.Context, _ string, _, result any) error {
+				return json.Unmarshal([]byte(tc.reply), result)
+			}}
+			code, stdout, stderr := run(t, app, "answer", "r1", "text")
+			if code != ExitOK || stdout != tc.want {
+				t.Errorf("text: code %d, stdout %q, stderr %q, want %q", code, stdout, stderr, tc.want)
+			}
+			code, stdout, stderr = run(t, app, "answer", "r1", "text", "--json")
+			var reply daemon.RunReply
+			if err := json.Unmarshal([]byte(stdout), &reply); code != ExitOK || err != nil || reply.Message != tc.message {
+				t.Errorf("json: code %d, message %q (%v), stderr %q, want message %q", code, reply.Message, err, stderr, tc.message)
+			}
+		})
 	}
 }
 

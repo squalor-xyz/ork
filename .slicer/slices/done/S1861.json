@@ -1,0 +1,41 @@
+{
+  "id": "S1861",
+  "title": "ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet",
+  "lead": [
+    "Jon decided on 2026-12-12: queue the answer and apply it when the running role ends. This replaces the refusal S1739 added (Jon 2026-12-11, \"no queuing\")."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/daemon",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** no stop or cancel of the running role; no change to permission answers, to `ork retry`, or to when the engine records the question.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "2026-12-12, run ork-20261212-222524-c2eb1040: `ork status` showed the run paused with a question, but `ork answer` refused with \"waits for an answer to ui round 1, but reviewer still runs\" (S1739's refusal in `internal/daemon/runs.go`), and the orchestrator retried in a loop for several minutes."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs.go` (`managedRun`; the S1739 `questionWait` branch of `ownerRunReply`; the job-end block of `launchRun` that sets `r.busy = false` and calls `startQueuedLocked`; the paused `wait` build of status that calls `answerOnceEnds`; the `run.show` Next; `answerOnceEnds`)\n- `internal/daemon/retry_test.go` (`TestAnswerWhileAnotherRoleRunsIsQueued`, `TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered`)\n- `internal/cli/run.go` (`ownerCommand`, the `answer` reply; `printAnswerReply`)\n- `internal/cli/retry_test.go` (`TestAnswerPrintsItsReplyMessage`)\n- `docs/guide.md` (the `ork answer` paragraph that ends \"so (S1739, Jon 2026-12-11).\")\n- `landed-changed/S1861.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAnswerWhileAnotherRoleRunsIsQueued` (`internal/daemon/retry_test.go`; it replaces the S1739 test that asserted the refusal): with the busy question run of `busyQuestionDaemon`, `ownerRunReply(MethodRunAnswer, \"1\")` returns no error and the message \"answer queued; ork applies it when reviewer ends\"; a second answer returns the error \"run r1 already has a queued answer; use ork stop r1\"; after `g.open()` the run leaves its question pause and the engine got the text \"1\" exactly once.\n- `TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered` (changed): before an answer, status and show still say \"ork answer r1 TEXT once reviewer ends\"; after a queued answer they say \"answer queued; applies when reviewer ends\"."
+    },
+    {
+      "heading": "Implement",
+      "body": "The engine holds its lock for the whole running job (`Engine` doc: the moving methods run one at a time), so `SetResume` cannot be called while the role runs. Keep the queued answer on the daemon side and hand it to the existing waiting-resume path when the job ends.\n\n1. `internal/daemon/runs.go`, `managedRun`: add `queuedAnswer *RunAction`, the owner's answer taken while another role of the run still ran (S1861).\n2. The S1739 branch: when `questionWait` would be set (method `MethodRunAnswer`, run busy, `questionWaitRolesLocked` non-empty), do not refuse. If `r.queuedAnswer != nil`, return the error \"run RUN already has a queued answer; use ork stop RUN\". If `p.Text` is blank, return the existing \"run needs a pending question and a non-empty answer\" error. Otherwise compute `p.Adj, p.By, notFiled` with `runAnswerFilingLocked` and keep the existing ADJ_DECIDED_BY refusal, store a copy of `p` in `r.queuedAnswer`, and return `RunReply{Record: rec, Message: M}` where M is \"answer queued; ork applies it when ROLES ends\", prefixed by `notFiled` and \"; \" when that is non-empty. A queued answer ignores `--wait`, as a slot wait does for a caller that did not ask to join.\n3. Job end in `launchRun`, after `r.busy = false` and before `startQueuedLocked`: when `r.queuedAnswer != nil`, take it and clear the field. If the record is still `StatePaused` with a `PendingQuestion` and no `Resume`, call `r.engine.SetResume(runrec.ResumeRequest{Method: runrec.ResumeAnswer, Text, Adj, By, At: time.Now()})`, so `startResumesLocked` (called by `startQueuedLocked`) starts it when a slot fits, as any waiting answer. Otherwise (the run moved on, stopped or failed), drop it and print to stderr \"queued answer of RUN dropped: the run no longer waits for an answer\". A `SetResume` error is printed to stderr the same way.\n4. A stop of the run clears `r.queuedAnswer`.\n5. Status and `run.show`: where `answerOnceEnds` is used, when `r.queuedAnswer != nil` use \"answer queued; applies when ROLES ends\" instead.\n6. `docs/guide.md`: rewrap the paragraph that ends \"so (S1739, Jon 2026-12-11).\" so its last sentence says: a question that a role raises while another role of the run still runs can be answered at once; ork queues the answer and applies it when that role ends, and ork status says the answer is queued (S1861, Jon 2026-12-12). Change the lines; do not insert a bare line.\n7. Changelog: `slicer changelog add S1861 --text 'ork answer to a question raised while another role of the run still runs is now queued and applied when that role ends, instead of refused.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- An answer to a question pause while another role runs returns at once with \"answer queued; ork applies it when ROLE ends\" and no error.\n- When the role ends, the run resumes with that answer once, through the waiting-resume path.\n- A second answer while one is queued is refused and names ork stop.\n- Status and show say the answer is queued; before an answer they keep S1739's \"once ROLE ends\" text.\n- docs/guide.md describes queuing, not the refusal.\n\nCommands:\n- `go test -count=1 -run \"TestAnswerWhileAnotherRoleRunsIsQueued|TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered\" ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

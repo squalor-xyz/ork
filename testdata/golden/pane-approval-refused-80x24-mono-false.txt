@@ -3,7 +3,7 @@
 [1;7;97;44m0>Needs you      2 [m│[1;36mNeeds you 2[m
 [90m1[m ork            2 │  [1mApprove 1[m
                    │[1;7;97;44m  +  ork  S22  awaiting approval  2m  owner action  2 of ...[m
-                   │    [1mRun engine[m
+                   │    [1mRun engine[m  [90m+7 step lines hidden[m
                    │    [1;36mGate PASS (round 1)  Tests: 12 passed, 0 failed[m
                    │    Diff: 2 files, +48 -4, 1 new file
                    │    Owner question, not blocking: Should the cache be

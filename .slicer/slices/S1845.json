@@ -1,0 +1,39 @@
+{
+  "id": "S1845",
+  "title": "when the branch point has commits from another slice that has since landed on main, have ork api changed and Base overlays leave those files out or flag them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261212-160528-9388d595, project ork, item S1121:\n\nwhen the branch point has commits from another slice that has since landed on main, have ork api changed and Base overlays leave those files out or flag them\n\nEvidence: ork api changed listed internal/cli/wave.go and the S1307 files for S1121, because the base 04110fd61 is older than the S1307 landing d97630e75"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

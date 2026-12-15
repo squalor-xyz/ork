@@ -1,0 +1,39 @@
+{
+  "id": "S1762",
+  "title": "the report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261211-121324-cba6d6d6, project ork, item S1733:\n\nthe report-shape refusal text should name only the lines the role's report must have, since it said no Tests line and no Owner needed section were missing for an implementer report that needs both\n\nEvidence: the refusal quoted for this attempt listed \"no Tests line\" and \"no Owner needed section\", which the prompt's report shape requires an implementer to write"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

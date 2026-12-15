@@ -1,0 +1,39 @@
+{
+  "id": "S1947",
+  "title": "add a TUI render fixture for the no-spare-row card with a full-length engine ID, so the UI pass can render the width edge case",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1182 was decided to file it:\n\nProposal: add a TUI render fixture for the no-spare-row card with a full-length engine ID, so the UI pass can render the width edge case\nRole: ui\nRun: ork-20261214-050842-058a2d5f\nProject: ork\nItem: S1876\nEvidence: approval-card-unrendered uses run ID \"engine\", so the Run-line marker's width at 80 columns with a real 28-character ID cannot be rendered"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

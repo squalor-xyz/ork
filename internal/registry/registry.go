@@ -370,6 +370,11 @@ type Project struct {
 	// UIPassSkills names skills a Claude UI pass is advised to load (S209, *proposed*).
 	UIPassSkills []string `json:"ui_pass_skills,omitempty"`
 
+	// FeedbackFor names the tools whose tool feedback this project receives,
+	// as slugs (S1763, *proposed*). A tool listed here resolves to this
+	// project before the project registered under the tool's name.
+	FeedbackFor []string `json:"feedback_for,omitempty"`
+
 	// SpecCheckRows names the matrix rows the spec check runs on, in order
 	// (S258, *proposed*): the first row with an adapter runs and the next is
 	// its fallback. Every row listed stays out of the reviewer and gate
@@ -382,6 +387,9 @@ type Project struct {
 
 	// Bell controls every terminal bell for this project (S100, *proposed*).
 	Bell *bool `json:"bell,omitempty"`
+	// Muted leaves the project's asks out of ork status, the web dashboard and
+	// the TUI's Needs you list; they stay open (S1204).
+	Muted bool `json:"muted,omitempty"`
 	// NotifyCommand stores the owner's notification command (S311, proposed).
 	NotifyCommand string `json:"notify_command,omitempty"`
 
@@ -393,6 +401,19 @@ type Project struct {
 	// Auto says the project is on the autopilot allowlist (S1594; adj 1069,
 	// adj 1070). Off by default.
 	Auto bool `json:"auto,omitempty"`
+
+	// SpecAheadBuffer is the number of ready slices the autopilot keeps specced
+	// ahead (S1898; adj 1175). Zero means unset: SpecAheadBufferOr gives 8.
+	SpecAheadBuffer int `json:"spec_ahead_buffer,omitempty"`
+}
+
+// SpecAheadBufferOr is the spec-ahead buffer of the project: SpecAheadBuffer,
+// or 8 when it is unset (S1898; adj 1175; the default of adj 1138).
+func (p Project) SpecAheadBufferOr() int {
+	if p.SpecAheadBuffer == 0 {
+		return 8
+	}
+	return p.SpecAheadBuffer
 }
 
 // MaskedValue replaces every vendor_env value in a result that leaves the

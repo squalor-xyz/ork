@@ -59,11 +59,14 @@ when adj filing does not fit). Do not run `adj ask`; ork shows the question to t
 ```text
 Question: ONE LINE TITLE
 Options:
-1. LABEL: summary
-2. LABEL: summary
+1. [change] LABEL: summary
+2. [keep] LABEL: summary
 Recommend: 1 - one-line reasoning
 Decision key: area.topic
 ```
+
+Tag each option `[change]` when picking it asks for a code or doc change in this slice,
+`[keep]` when it leaves the slice as it is.
 
 At most one `Question:` block and one `Decision key:` line (lowercase, dotted).
 With no open question, write "none".
@@ -88,7 +91,7 @@ concise, as Markdown, with these parts in order:
 6. Deviations (or "none"), doubts, checks your sandbox blocked, and Spec edits (or "none").
 7. `## Owner needed`: your question, or "none".
 
-A program reads these two lines; write each exactly, alone on its line, with integers:
+The numbers above are for you. They are not part of the report: never number a heading, so write the Owner needed heading exactly `## Owner needed`, with no number. A program reads these two lines; write each exactly, alone on its line, with integers:
 
 ```text
 Tests: N passed, M failed

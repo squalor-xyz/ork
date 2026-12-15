@@ -1,0 +1,39 @@
+{
+  "id": "S1854",
+  "title": "the UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261212-204148-6566f0b4, project ork, item S1830:\n\nthe UI brief should tell the UI pass when an implementer report says a fixture could not render in its sandbox, and say whether the pass's own render may differ\n\nEvidence: implementer-2-attempt-2 reported that the settings render failed on connect: operation not permitted, but the same fixture rendered in this pass with exit 0"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

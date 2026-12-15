@@ -13,6 +13,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
@@ -171,6 +172,86 @@ func TestSpecAheadSkipsAtBuffer(t *testing.T) {
 	}
 }
 
+// cloudUsed is the cloud slots the daemon counts now.
+func cloudUsed(t *testing.T, d *Daemon) int {
+	t.Helper()
+	f, err := d.loadRegistry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	return d.slotUseLocked(f).CloudUsed
+}
+
+// A running spec-ahead draft holds one global slot and gives it back (S1780).
+func TestSpecAheadHoldsAGlobalSlot(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	var during []int
+	rig.onDraft = func() { during = append(during, cloudUsed(t, rig.d)) }
+	if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(during, []int{1}) {
+		t.Errorf("slots held while the draft ran: %v, want [1]", during)
+	}
+	if got := cloudUsed(t, rig.d); got != 0 {
+		t.Errorf("slots held after specAhead: %d, want 0", got)
+	}
+}
+
+// A spec-ahead spec check holds one global slot while its role runs (S1780).
+func TestSpecAheadCheckHoldsAGlobalSlot(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	var during []int
+	rig.onCheck = func() { during = append(during, cloudUsed(t, rig.d)) }
+	if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(during, []int{1}) {
+		t.Errorf("slots held while the check ran: %v, want [1]", during)
+	}
+	if got := cloudUsed(t, rig.d); got != 0 {
+		t.Errorf("slots held after specAhead: %d, want 0", got)
+	}
+}
+
+// Releasing a spec-ahead slot starts the run that waited for it (S1780).
+func TestSpecAheadReleaseStartsAQueuedRun(t *testing.T) {
+	w := newWaveRig(t, 0, 0)
+	w.start(t, "S1")
+	w.expectStart(t, "S1")
+	release, err := w.d.takeSpecAheadSlot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if second := w.start(t, "S2"); second.State != runrec.StateQueued {
+		t.Fatalf("second run state %q, want queued", second.State)
+	}
+	w.expectNoStart(t)
+	release()
+	w.expectStart(t, "S2")
+}
+
+// With the global cap full, spec-ahead skips the tick and runs no role (S1780).
+func TestSpecAheadSkipsWhenTheCapIsFull(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	autoEdit(t, rig.d, func(f *registry.File) { f.GlobalCap = 1 })
+	rig.d.runs.mu.Lock()
+	rig.d.runs.specAheadSlots = 1
+	rig.d.runs.mu.Unlock()
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil || len(drafted) != 0 || len(skipped) != 0 {
+		t.Fatalf("drafted %v, skipped %v, err %v; want nothing", drafted, skipped, err)
+	}
+	if len(rig.drafts) != 0 || len(rig.requests()) != 0 {
+		t.Errorf("a full cap spent roles: %d drafts, %d checks", len(rig.drafts), len(rig.requests()))
+	}
+	if got := cloudUsed(t, rig.d); got != 1 {
+		t.Errorf("the preset slot changed: %d", got)
+	}
+}
+
 // askRig is an aheadRig whose project uses adj and whose draft asks the owner.
 // Each `adj check` of the draft key answers the next of checks, and the last for
 // every call after.
@@ -251,6 +332,32 @@ func TestSpecAheadFilesAnOwnerQuestion(t *testing.T) {
 	}
 	if len(rig.drafts) != rounds {
 		t.Errorf("the second pass ran the draft role %d more times", len(rig.drafts)-rounds)
+	}
+}
+
+// S1898 (adj 1175): the spec-ahead step of a pass uses the project's
+// spec_ahead_buffer, and 8 when it is unset.
+func TestAutoPassUsesProjectSpecAheadBuffer(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		buffer int // 0 leaves the field unset
+		placed []string
+		drafts int
+	}{
+		{"a buffer of 3 with 3 ready drafts nothing", 3, []string{"R1", "R2", "R3"}, 0},
+		{"a buffer of 3 with 2 ready drafts", 3, []string{"R1", "R2"}, 1},
+		{"unset with 7 ready drafts", 0, ready8[:7], 1},
+		{"unset with 8 ready drafts nothing", 0, ready8, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rig, proj := aheadRig(t, aheadPlan(tc.placed, "S1"), aheadList("S1"))
+			rig.d.cfg.Clock = &fakeClock{}
+			autoEdit(t, rig.d, func(f *registry.File) { f.Projects[0].SpecAheadBuffer = tc.buffer })
+			rig.d.autoPassFor(context.Background(), proj.Name)
+			if len(rig.drafts) != tc.drafts {
+				t.Errorf("the draft role ran %d times, want %d", len(rig.drafts), tc.drafts)
+			}
+		})
 	}
 }
 

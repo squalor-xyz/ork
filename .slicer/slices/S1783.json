@@ -1,0 +1,39 @@
+{
+  "id": "S1783",
+  "title": "flag a new func inserted between an existing doc comment and the func it documents",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-214743-f4fc2d34, project ork, item S1764:\n\nflag a new func inserted between an existing doc comment and the func it documents\n\nEvidence: internal/daemon/build.go:412-418 checkRebuild's comment now sits on startDrain; vet and gofmt pass"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

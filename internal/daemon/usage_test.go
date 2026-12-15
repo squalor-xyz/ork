@@ -506,6 +506,61 @@ func TestStatsUsageCountsExits(t *testing.T) {
 	}
 }
 
+func TestStatsUsageExitReasons(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putUsageRun(t, store, runrec.Record{ID: "reasons", Project: p.Name, Roles: []runrec.RoleRecord{
+		{Role: "implementer", Vendor: "codex-local", Exit: "error", Reason: "  same  \nignored"},
+		{Role: "implementer", Vendor: "codex-local", Exit: "error", Reason: "same"},
+		{Role: "implementer", Vendor: "codex-local", Exit: "error", Reason: "other"},
+		{Role: "implementer", Vendor: "codex-local", Exit: "lost"},
+		{Role: "implementer", Vendor: "codex-local", Exit: "ok", Reason: "ignored"},
+	}}, "")
+	v, err := d.handle(context.Background(), "stats.usage", json.RawMessage(`{"project":"p","exit_reasons":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		ExitReasons []struct {
+			Role, Vendor, Class, Reason string
+			Count                       int
+		} `json:"exit_reasons"`
+	}
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	want := `[{"Role":"implementer","Vendor":"codex-local","Class":"error","Reason":"same","Count":2},{"Role":"implementer","Vendor":"codex-local","Class":"lost","Reason":"(none)","Count":1},{"Role":"implementer","Vendor":"codex-local","Class":"error","Reason":"other","Count":1}]`
+	actual, _ := json.Marshal(got.ExitReasons)
+	if string(actual) != want {
+		t.Fatalf("exit reasons %s, want %s", actual, want)
+	}
+}
+
+func TestStatsUsageExitReasonsTruncate(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putUsageRun(t, store, runrec.Record{ID: "long", Project: p.Name, Roles: []runrec.RoleRecord{{Role: "implementer", Vendor: "codex-local", Exit: "error", Reason: strings.Repeat("x", 91) + "\nignored"}}}, "")
+	v, err := d.handle(context.Background(), "stats.usage", json.RawMessage(`{"project":"p","exit_reasons":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		ExitReasons []struct{ Reason string } `json:"exit_reasons"`
+	}
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got.ExitReasons) != 1 || got.ExitReasons[0].Reason != strings.Repeat("x", 90) {
+		t.Fatalf("exit reasons: %+v", got.ExitReasons)
+	}
+}
+
 func TestStatsUsageCountsEmptyFixRounds(t *testing.T) {
 	d, store, p := runDaemon(t, nil)
 	nothing := usageReview("nothing", "nothing", "nothing", "nothing")
@@ -643,6 +698,38 @@ func TestStatsUsageUnknownCostIsADash(t *testing.T) {
 	grok := usageRowOf(got.Rows, "reviewer", "grok", "grok-2")
 	if grok.CostUSD == nil || *grok.CostUSD != 1.25 {
 		t.Fatalf("grok cost %+v, want the step cost 1.25", grok.CostUSD)
+	}
+}
+
+func TestStatsUsageLocalVendorCostsZero(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putUsageRun(t, store, runrec.Record{
+		ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateCommitted, Round: 1,
+		Roles: []runrec.RoleRecord{
+			usageRole("implementer", "claude-local", "qwen", 1, 10, 12.5, 12.5, 0, "ok", "2026-11-20T10:00:00Z", "2026-11-20T10:01:00Z", ""),
+			usageRole("implementer", "codex-local", "qwen", 1, 10, 0, 0, 0, "ok", "2026-11-20T11:00:00Z", "2026-11-20T11:01:00Z", ""),
+			usageRole("implementer", "claude", "sonnet", 1, 10, 1.5, 1.5, 0, "ok", "2026-11-20T12:00:00Z", "2026-11-20T12:01:00Z", ""),
+		},
+	}, "2026-11-20T09:00:00Z")
+	got := usageRead(t, d, `{"project":"p"}`)
+	for _, vendor := range []string{"claude-local", "codex-local"} {
+		row := usageRowOf(got.Rows, "implementer", vendor, "qwen")
+		if row.CostUSD == nil || *row.CostUSD != 0 {
+			t.Errorf("%s cost %+v, want a known cost of 0", vendor, row.CostUSD)
+		}
+	}
+	claude := usageRowOf(got.Rows, "implementer", "claude", "sonnet")
+	if claude.CostUSD == nil || *claude.CostUSD != 1.5 {
+		t.Errorf("claude cost %+v, want the recorded 1.5", claude.CostUSD)
+	}
+}
+
+func TestStatsUsageLocalMidSliverCostIsZero(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	putSliver(t, store, p.Name, "a1", "c1", 1, 2, usageStep("reviewer", "claude-local", 7, 12.5))
+	got := usageRead(t, d, `{"project":"p"}`).Chains
+	if got.MidSteps != 1 || got.MidCostUSD == nil || *got.MidCostUSD != 0 || !got.MidCostKnown {
+		t.Fatalf("chains %+v, want 1 mid step with a known mid cost of 0", got)
 	}
 }
 

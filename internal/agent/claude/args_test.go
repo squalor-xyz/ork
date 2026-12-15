@@ -29,6 +29,38 @@ func TestArgsCloudRemovalDenyRules(t *testing.T) {
 	}
 }
 
+func TestArgsCloudCompareGrantDenyRules(t *testing.T) {
+	rules := []string{
+		"Bash(cmp *..*)", "Bash(diff *..*)", "Bash(cp *..*)",
+		"Bash(diff *-X*)", "Bash(diff *--exclude-from*)", "Bash(diff *--from-file*)", "Bash(diff *--to-file*)",
+	}
+	for _, tc := range []struct {
+		name  string
+		allow []string
+		want  bool
+	}{
+		{"granted", []string{"Bash(cmp /r/* /w/*)", "Bash(diff /r/* /w/*)", "Bash(cp /w/* /r/*)"}, true},
+		{"not granted", []string{"Read"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := (Spec{Bin: "claude", Prompt: "review", ReadOnly: true, Allowlist: tc.allow}).Args()
+			if err != nil {
+				t.Fatal(err)
+			}
+			i := slices.Index(got, "--disallowedTools")
+			if i < 0 || i+1 >= len(got) {
+				t.Fatalf("cloud argv lacks --disallowedTools: %q", got)
+			}
+			denied := strings.Split(got[i+1], ",")
+			for _, rule := range rules {
+				if slices.Contains(denied, rule) != tc.want {
+					t.Errorf("deny rule %s present = %t, want %t: %q", rule, !tc.want, tc.want, got[i+1])
+				}
+			}
+		})
+	}
+}
+
 func TestArgsCloudWriteRoleUsesApprovalHook(t *testing.T) {
 	const hook = "'/bin/ork' hook pretool --socket '/s' --session 'tok'"
 	for _, resume := range []string{"", "prior"} {

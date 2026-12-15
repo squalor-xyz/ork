@@ -49,6 +49,11 @@ func (a *App) callRewriting(ctx context.Context, o *output, prefix string, rewri
 		if rewrite != nil {
 			err = rewrite(err)
 		}
+		// A spec-ahead call that found global_cap full is a skipped tick, not
+		// an error: the caller says so (S1780).
+		if e := ipc.ErrorOf(err); e.Code == daemon.CodeCapFull {
+			return ExitFailure
+		}
 		return o.failErrWith(prefix, err)
 	}
 	finish := func() int {
@@ -262,6 +267,25 @@ func printRunReply(o *output, r daemon.RunReply) int {
 	return code
 }
 
+// printAnswerReply prints the reply of an owner answer: the run's line, then the
+// reply's message, such as an answer queued while another role runs (S1861).
+// printRun adds the slot-wait note when the run waits for a slot; a message that
+// already carries that note prints it, so the note is not printed twice.
+func printAnswerReply(o *output, r daemon.RunReply) int {
+	if o.json {
+		return o.printJSON(r)
+	}
+	rec := r.Record
+	if strings.Contains(r.Message, daemon.ResumeWaitNote) {
+		rec.Resume = nil
+	}
+	code := printRun(o, rec)
+	if r.Message != "" {
+		fmt.Fprintln(o.stdout, r.Message)
+	}
+	return code
+}
+
 // lineupAnswers is the planning inputs for well specified and split: the flag
 // values, or the defaults (yes and no) for a flag left out (adj 189). ok is
 // false when a flag holds anything but y, yes, n or no.
@@ -409,18 +433,25 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 	var wait, acceptShape, again, laterChecks, restartChain, mergeMain bool
 	var rounds int
 	var allows stringList
+	var force bool
+	var retryLineup lineupFlags
+	retryLineup.fs = fs
 	// approve --later-checks marks every open human check later, then approves
 	// (S316, *proposed*; adj 233). The owner chooses it; it is never the default.
 	if command == "approve" {
 		fs.BoolVar(&laterChecks, "later-checks", false, "mark every open human check later, then approve")
 	}
 	if command == "retry" {
+		fs.Var(&retryLineup.implementer, "implementer", "VENDOR:MODEL:EFFORT; repeat for alternatives")
 		fs.IntVar(&rounds, "rounds", 0, "grant additional implementer rounds (default 2 at a rounds pause or a resume)")
 		fs.BoolVar(&acceptShape, "accept-shape", false, "keep a refused report's owner findings that have no options (S298, proposed)")
 		fs.BoolVar(&again, "again", false, "run the role once more after a repeated shape pause (S298, proposed)")
 		fs.BoolVar(&restartChain, "restart-chain", false, "restart the role's vendor chain at its first row (adj 706)")
 		fs.BoolVar(&mergeMain, "merge-main", false, "merge main into the run's branch before the checks run again (adj 738)")
 		fs.Var(&allows, "allow", "PATTERN grants a tool pattern to this run's implementer; repeat to grant several (S346, proposed)")
+	}
+	if command == "dismiss" {
+		fs.BoolVar(&force, "force", false, "delete an unmerged branch")
 	}
 	if command == "answer" || command == "retry" {
 		fs.BoolVar(&wait, "wait", false, "wait until the run rests")
@@ -442,6 +473,10 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 		return o.usage("retry: --accept-shape and --again cannot be used together")
 	}
 	if err := registry.ValidatePatterns("retry --allow", allows); err != nil {
+		return o.usage("%v", err)
+	}
+	var lineup daemon.RunParams
+	if err := retryLineup.apply(&lineup); err != nil {
 		return o.usage("%v", err)
 	}
 	want := 1
@@ -482,6 +517,7 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 		return printWaveApprove(o, result)
 	}
 	p := daemon.RunAction{Run: pos[0], Rounds: rounds, AcceptShape: acceptShape, Again: again, Allow: allows, NoWait: (command == "answer" || command == "retry") && !wait, WaitQueued: (command == "answer" || command == "retry") && wait, RestartChain: restartChain, MergeMain: mergeMain}
+	p.Implementer, p.Force = lineup.Lineup["implementer"], force
 	if command == "file" {
 		n, err := strconv.Atoi(pos[1])
 		if err != nil || n < 1 {
@@ -512,9 +548,35 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 		}
 		return printDeferred(o, reply)
 	}
+	if command == "dismiss" {
+		var reply daemon.RunReply
+		if code := a.callRunAction(ctx, o, p.Run, "run.dismiss", p, &reply); code != ExitOK {
+			return code
+		}
+		return printRunReply(o, reply)
+	}
+	if command == "answer" {
+		var reply daemon.RunReply
+		if code := a.callRunAction(ctx, o, p.Run, "run."+command, p, &reply); code != 0 {
+			return code
+		}
+		return printAnswerReply(o, reply)
+	}
 	var rec runrec.Record
 	if code := a.callRunAction(ctx, o, p.Run, "run."+command, p, &rec); code != 0 {
 		return code
+	}
+	if command == "retry" && len(p.Implementer) > 0 && !o.json {
+		local := true
+		for _, entry := range p.Implementer {
+			if !engine.IsLocalVendor(entry.Vendor) {
+				local = false
+				break
+			}
+		}
+		if local {
+			fmt.Fprintln(o.stdout, "implementer chain has only local rows; a local failure has no cloud row to fall back to")
+		}
 	}
 	return printRun(o, rec)
 }

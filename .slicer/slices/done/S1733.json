@@ -1,0 +1,39 @@
+{
+  "id": "S1733",
+  "title": "A local role's report-shape retry brief gives a fill-in report skeleton",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Split from S1667 (adj 1125, local.stream-cap-split: one slice per fix; the 64 KB cap of adj 962 stays). Evidence: run ork-20261209-155114-51e8db1b (slicer-go S76, claude-local default low), round 2 attempt 1: the report was refused for shape (no Outcome line, no Tests line, no Owner needed section), and the retry brief (`shapeRetryBrief` in `internal/engine/round.go`) only says \"Write the report again so that it has the shape the prompt asks for\", which a small local model does not act on.\n\nGoal: when the role that gets a shape retry runs on a local vendor, its retry brief also holds a fill-in report skeleton naming each required line, so the model can copy and fill it."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/round.go` (`shapeRetryBrief`, `pendingKindSection` and its caller near `sections := pendingKindSection(p, othersAnswered)`)\n- `internal/engine/report.go` (`CheckReport`, read only: the lines a report needs per role)\n- `internal/engine/vendors.go` (`IsLocalVendor`, read only)\n- `internal/engine/round_test.go` (the existing `shapeRetryBrief` tests)\n- `landed-changed/S1733.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestShapeRetryBriefLocalSkeleton` (`internal/engine/round_test.go`): for a local vendor, the implementer shape retry brief ends with a section titled \"Report skeleton\" holding a fenced block with an `Outcome:` line, a `Tests:` line and an `## Owner needed` heading (when the run needs an Outcome line), and each line in it passes the part of `CheckReport` it stands for once filled; for a cloud vendor the brief is unchanged (the existing `shapeRetryBrief` tests still pass)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Read `CheckReport` in `internal/engine/report.go` and list the lines a report of each role must hold (implementer with and without `needsOutcome`, reviewer, gate). Write `reportSkeleton(role string, needsOutcome bool) string`, a fenced fill-in template with one placeholder per required line, in `internal/engine/round.go`.\n2. Thread the retried role's vendor into `pendingKindSection` from its caller (the role record of the pending round holds it). For `runrec.PendingShape` and `IsLocalVendor(vendor)`, append a second `BriefSection{Title: \"Report skeleton\"}` with one sentence (\"Copy this block, fill each line, and write it as your whole report.\") and `reportSkeleton`.\n3. A cloud vendor gets exactly the brief it gets today.\n4. Changelog: `slicer changelog add S1733 --text 'A local role that is asked to rewrite its report for shape gets a fill-in report skeleton.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A shape retry brief for a local vendor holds a \"Report skeleton\" section with every line the role's report must have.\n- A filled skeleton passes the shape check for that role.\n- A cloud vendor's shape retry brief does not change.\n\nCommands:\n- `go test -count=1 -run 'TestShapeRetryBriefLocalSkeleton' ./internal/engine` exits 0.\n- `go test -count=1 -run 'TestShapeRetryBrief' ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

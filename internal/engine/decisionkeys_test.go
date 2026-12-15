@@ -359,6 +359,24 @@ func TestUnfoundDecisionKeysUntrackedFile(t *testing.T) {
 	}
 }
 
+func TestBranchDecisionLinesSkipsDeletedPath(t *testing.T) {
+	// git mv a.cs b.cs under --no-renames: a.cs appears only as a deletion, and
+	// b.cs carries the added line. Neither may give a "could not be read" notice
+	// for a.cs, and b.cs's added citation must still be listed.
+	diff := "diff --git a/a.cs b/a.cs\n--- a/a.cs\n+++ /dev/null\n@@ -1 +0,0 @@\n-adj test.gone\n" + decisionDiff("b.cs", "+adj test.missing\n")
+	h := decisionKeysHarness(t, diff, "", "a.cs\x00b.cs\x00", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		body := decisionSection(t, h, role, "Decision keys not found")
+		if strings.Contains(body, "a.cs could not be read") {
+			t.Errorf("%s reports the renamed-from path: %s", role, body)
+		}
+		if !strings.Contains(body, "- `test.missing`") {
+			t.Errorf("%s lacks the added citation in b.cs: %s", role, body)
+		}
+	}
+}
+
 func TestUnfoundDecisionKeysSkipsTestFiles(t *testing.T) {
 	// One tracked and one untracked _test.go file cite a missing key; a non-test
 	// file cites another. Only the non-test citation may be listed.
@@ -375,14 +393,18 @@ func TestUnfoundDecisionKeysSkipsTestFiles(t *testing.T) {
 	}
 }
 
+// ork:passes-on-base
+// The file case guards against skipping every read error: its path is ENOTDIR, not ENOENT (S1813).
 func TestUnfoundDecisionKeysAdvisory(t *testing.T) {
 	for _, failure := range []string{"adj", "diff", "branch", "file", "disabled"} {
 		t.Run(failure, func(t *testing.T) {
 			path := ""
 			if failure == "file" {
-				path = "docs/missing.md\x00"
+				// docs/x.md is a file, so Lstat fails with ENOTDIR, not ENOENT. A missing
+				// file is not an error here: it may be deleted or renamed (S1813).
+				path = "docs/x.md/missing.md\x00"
 			}
-			h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+adj test.error\n"), "", path, failure, failure != "disabled", nil)
+			h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+adj test.error\n"), "", path, failure, failure != "disabled", map[string]string{"docs/x.md": "plain\n"})
 			requireState(t, h.start(), runrec.StateAwaitingApproval)
 			for _, role := range []string{RoleReviewer, RoleGate} {
 				if failure == "disabled" {
@@ -397,7 +419,7 @@ func TestUnfoundDecisionKeysAdvisory(t *testing.T) {
 					want = "Check incomplete: adj check test.error could not be read"
 				}
 				if failure == "file" {
-					want = "docs/missing.md"
+					want = "docs/x.md/missing.md could not be read"
 				}
 				if !strings.Contains(body, want) {
 					t.Fatalf("missing %q: %s", want, body)

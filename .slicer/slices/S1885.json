@@ -1,0 +1,39 @@
+{
+  "id": "S1885",
+  "title": "let a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-052330-c314b389, project slicer-go, item S92:\n\nlet a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends\n\nEvidence: a fix round was spent on TestVcs_NotARepo_Cached, which the bullet quoted as the stale name the warning is about, while go test, go vet, gofmt and slicer check all passed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

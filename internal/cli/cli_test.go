@@ -2117,6 +2117,24 @@ func TestProjectsSetRoundCheck(t *testing.T) {
 	}
 }
 
+// --spec-ahead-buffer sets the autopilot's spec-ahead buffer; 0 clears it
+// (S1898, adj 1175).
+func TestProjectsSetSpecAheadBuffer(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "full", Path: "/p/full"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "full", "--spec-ahead-buffer", "3")
+	if code != 0 || stdout != "updated full: spec_ahead_buffer=3\n" {
+		t.Fatalf("exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	saved, _ := registry.Load(w.regPath)
+	if got := saved.Projects[0].SpecAheadBuffer; got != 3 {
+		t.Fatalf("saved %d, want 3", got)
+	}
+	code, stdout, _ = run(t, w.app, "projects", "set", "full", "--spec-ahead-buffer", "0")
+	if code != 0 || stdout != "updated full: spec_ahead_buffer=unset\n" {
+		t.Fatalf("clear: exit %d: %q", code, stdout)
+	}
+}
+
 // --check is verified in the project's folder; --no-verify stores it anyway
 // (S295, *proposed*).
 func TestProjectsSetCheckVerifiesAndNoVerifyStoresIt(t *testing.T) {
@@ -2228,6 +2246,7 @@ func TestProjectsSetOnOffFlags(t *testing.T) {
 		{"TestProjectsSetBellRefusesABadValue", "--bell"},
 		{"TestProjectsSetAutoLandRefusesABadValue", "--auto-land"},
 		{"TestProjectsSetAutoRebuildRefusesABadValue", "--auto-rebuild"},
+		{"TestProjectsSetMuteRefusesABadValue", "--mute"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
@@ -2253,13 +2272,30 @@ func TestProjectsSetOnOffFlags(t *testing.T) {
 		}
 	})
 
+	// --mute (S1204, *proposed*) saves a plain boolean.
+	t.Run("TestProjectsSetMuteOnOff", func(t *testing.T) {
+		w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+		for _, value := range []string{"on", "off"} {
+			code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--mute", value)
+			if code != 0 || stdout != "updated p: muted="+value+"\n" {
+				t.Fatalf("%s: exit %d\nstdout: %q\nstderr: %q", value, code, stdout, stderr)
+			}
+			if saved, _ := registry.Load(w.regPath); saved.Projects[0].Muted != (value == "on") {
+				t.Fatalf("saved after %s: %+v", value, saved.Projects[0])
+			}
+		}
+	})
+
 	for _, tc := range []struct{ name, flag string }{
+		{"TestProjectsSetNeedsAtLeastOneFlagNamesMute", "--mute"},
 		{"TestProjectsSetNeedsAtLeastOneFlagNamesBell", "--bell"},
 		{"TestProjectsSetNeedsAtLeastOneFlagNamesAutoLand", "--auto-land"},
+		{"TestProjectsSetNeedsAtLeastOneFlagNamesFeedbackFor", "--feedback-for"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p")
-			if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, tc.flag) {
+			// ",--" is a flag list that lost a space (S1204).
+			if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, tc.flag) || strings.Contains(stderr, ",--") {
 				t.Fatalf("exit %d: %q", code, stderr)
 			}
 		})
@@ -3308,6 +3344,60 @@ func TestProjectsSetUIPassRows(t *testing.T) {
 	}
 }
 
+// --feedback-for stores the slugs of the tools, in order and without
+// duplicates, clears with ”, refuses a bad name and a slug another project
+// already claims, and projects show prints the row (S1763, *proposed*).
+func TestProjectsSetFeedbackFor(t *testing.T) {
+	w := newWorld(t, stubSource{},
+		registry.Project{Name: "slicer", Path: "/p/slicer"},
+		registry.Project{Name: "slicer-go", Path: "/p/slicer-go"},
+		registry.Project{Name: "other", Path: "/p/other"})
+	saved := func(i int) []string {
+		t.Helper()
+		f, err := registry.Load(w.regPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.Projects[i].FeedbackFor
+	}
+	code, stdout, stderr := run(t, w.app, "projects", "set", "slicer-go", "--feedback-for", " Slicer , some_cli,slicer")
+	if code != 0 || stdout != "updated slicer-go: feedback_for=\"slicer,some-cli\"\n" {
+		t.Fatalf("set: exit %d stdout %q stderr %s", code, stdout, stderr)
+	}
+	if want := []string{"slicer", "some-cli"}; !reflect.DeepEqual(saved(1), want) {
+		t.Fatalf("saved %v, want %v", saved(1), want)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "show", "slicer-go")
+	if code != 0 || !strings.Contains(strings.Join(strings.Fields(stdout), " "), "spec_check_rows unset feedback_for slicer,some-cli ui_pass_rows") {
+		t.Fatalf("show: exit %d stdout %q stderr %s", code, stdout, stderr)
+	}
+	// Another project may not claim a slug that slicer-go holds.
+	code, _, stderr = run(t, w.app, "projects", "set", "other", "--feedback-for", "some-cli")
+	if code != 1 || !strings.Contains(stderr, "slicer-go") {
+		t.Errorf("a claimed slug: exit %d: %s", code, stderr)
+	}
+	if got := saved(2); got != nil {
+		t.Errorf("a refused claim saved %v", got)
+	}
+	// The owner may set its own list again.
+	if code, _, stderr = run(t, w.app, "projects", "set", "slicer-go", "--feedback-for", "slicer"); code != 0 {
+		t.Errorf("reset: exit %d: %s", code, stderr)
+	}
+	for _, bad := range []string{"a b", "a|b", "a,,b", "a\x01b"} {
+		code, _, stderr := run(t, w.app, "projects", "set", "slicer-go", "--feedback-for", bad)
+		if code != 1 || !strings.Contains(stderr, "feedback_for") {
+			t.Errorf("%q: exit %d: %s", bad, code, stderr)
+		}
+	}
+	if want := []string{"slicer"}; !reflect.DeepEqual(saved(1), want) {
+		t.Fatalf("a refused name changed the list: %v", saved(1))
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "slicer-go", "--feedback-for", "")
+	if code != 0 || stdout != "updated slicer-go: feedback_for=unset\n" || saved(1) != nil {
+		t.Fatalf("clear: exit %d stdout %q stderr %s saved %v", code, stdout, stderr, saved(1))
+	}
+}
+
 func TestProjectsSetSpecCheckRows(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep", UIDoc: "keep.md"})
 	for _, tc := range []struct {
@@ -3494,6 +3584,34 @@ func TestRetryAllowSendsEachPattern(t *testing.T) {
 	// Only retry takes it.
 	if calls, code, _, _ := ownerCalls(t, "answer", "r1", "text", "--allow", "Bash(git mv*)"); code != ExitUsage || len(calls) != 0 {
 		t.Errorf("answer --allow: code %d, calls %q, want a usage error", code, calls)
+	}
+}
+
+func TestRetryImplementerFlag(t *testing.T) {
+	calls, code, _, stderr := ownerCalls(t, "retry", "r1", "--implementer", "claude:sonnet:high")
+	want := `run.retry {"run":"r1","no_wait":true,"implementer":[{"vendor":"claude","model":"sonnet","effort":"high"}]}`
+	if code != ExitOK || len(calls) != 1 || calls[0] != want {
+		t.Fatalf("retry --implementer: code %d, stderr %q, calls %q, want %q", code, stderr, calls, want)
+	}
+	calls, code, _, stderr = ownerCalls(t, "retry", "r1", "--implementer", "bad")
+	if code != ExitUsage || len(calls) != 0 || !strings.Contains(stderr, "--implementer requires VENDOR:MODEL:EFFORT") {
+		t.Fatalf("bad implementer: code %d, calls %q, stderr %q", code, calls, stderr)
+	}
+}
+
+func TestDismissAndRetryUsageExplainActions(t *testing.T) {
+	if !strings.Contains(usageText, "clear a stopped run from Needs you") {
+		t.Error("dismiss purpose missing from usage")
+	}
+	if !strings.Contains(usageText, "--implementer replaces the implementer chain") {
+		t.Error("retry implementer explanation missing from usage")
+	}
+}
+
+func TestRetryImplementerLocalWarning(t *testing.T) {
+	_, code, stdout, stderr := ownerCalls(t, "retry", "r1", "--implementer", "claude-local:sonnet:high")
+	if code != ExitOK || !strings.Contains(stdout+stderr, "implementer chain has only local rows") {
+		t.Fatalf("local retry: code %d, stdout %q, stderr %q", code, stdout, stderr)
 	}
 }
 

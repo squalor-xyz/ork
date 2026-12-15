@@ -4,7 +4,6 @@ package engine
 
 import (
 	"context"
-	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -44,9 +43,9 @@ func writeReplySequenceFixture(t *testing.T, root string) {
 func TestReplySequenceFindings(t *testing.T) {
 	root := t.TempDir()
 	writeReplySequenceFixture(t, root)
-	want := []string{}
-	for i, name := range []string{"seqRoute", "prefixRoute"} {
-		want = append(want, fmt.Sprintf("- `p/a_test.go:%d` (`%s`) gives `git status --porcelain` a fixed sequence of replies (Seq), so one more call to that command shifts the reply each later call gets.", 3+i*3, name))
+	want := []string{
+		"- `p/a_test.go:3` (`seqRoute`) routes `git -C W status --porcelain` with a fixed sequence of replies (Seq); it answers `git status --porcelain` that Implement names, so one more call to that command shifts the reply each later call gets.",
+		"- `p/a_test.go:6` (`prefixRoute`) routes `git -C W status` (Prefix, so it matches any call that starts with those words) with a fixed sequence of replies (Seq); it answers `git status --porcelain` that Implement names, so one more call to that command shifts the reply each later call gets.",
 	}
 	cases := []struct {
 		name, files, implement string
@@ -75,6 +74,101 @@ func TestReplySequenceFindings(t *testing.T) {
 	raw := sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/a.go`"}, [2]string{"Implement", "Call `git status --porcelain`."})
 	if got := replySequenceFindings(root, raw); got != nil {
 		t.Fatalf("unparsable file: %q", got)
+	}
+}
+
+func TestReplySequenceCommandsSkipsGoldenUpdate(t *testing.T) {
+	raw := sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go test ./internal/cli -update`, then `go -C W test ./internal/cli -run TestX`."})
+	if got := replySequenceCommands(raw); got != nil {
+		t.Fatalf("go test spans: got %+v", got)
+	}
+	raw = sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go test ./internal/cli -update=true`."})
+	if got := replySequenceCommands(raw); got != nil {
+		t.Fatalf("-update=true: got %+v", got)
+	}
+	raw = sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go vet ./...` and `go -C W test ./x`."})
+	if got := replySequenceCommands(raw); got != nil {
+		t.Fatalf("go vet and go test: got %+v", got)
+	}
+	raw = sectionsSliceJSON(t, "S1", [2]string{"Implement", "Run `go build ./cmd/ork`."})
+	want := []replySequenceCommand{{"go", []string{"build", "./cmd/ork"}}}
+	if got := replySequenceCommands(raw); !reflect.DeepEqual(got, want) {
+		t.Fatalf("go build: got %+v\nwant %+v", got, want)
+	}
+}
+
+func TestReplySequenceFindingsListsHelperUsers(t *testing.T) {
+	root := t.TempDir()
+	files := map[string]string{
+		"p/a.go": "package p\n",
+		"p/h_test.go": `package p
+func withStat() clitest.Route {
+ _ = clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Seq: []clitest.Reply{{}}}
+ return clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Seq: []clitest.Reply{{}}}
+}
+func TestStatRoute(t *testing.T) {
+ _ = clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Seq: []clitest.Reply{{}}}
+}
+`,
+		"p/u_test.go": "package p\nfunc TestUse(t *testing.T) {\n withStat()\n}\n",
+		"p/v_test.go": "package p\nfunc TestOther(t *testing.T) {\n withStatAll()\n TestStatRoute(t)\n}\n",
+		"q/b.go":      "package q\n",
+		"q/w_test.go": "package q\nfunc TestW(t *testing.T) {\n withStat()\n}\n",
+	}
+	for path, body := range files {
+		full := filepath.Join(root, path)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const implement = "Run `git diff --stat HEAD`."
+	want := []string{"- `p/u_test.go` calls `withStat` (`p/h_test.go:3`), which routes `git -C W diff --stat HEAD` with a fixed sequence of replies (Seq); it answers `git diff --stat` that Implement names, so one more call to that command shifts the reply each later call gets."}
+	raw := sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/a.go`\n- `p/h_test.go`\n- `q/b.go`"}, [2]string{"Implement", implement})
+	if got := replySequenceFindings(root, raw); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q\nwant %q", got, want)
+	}
+	raw = sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/a.go`\n- `p/h_test.go`\n- `p/u_test.go`\n- `q/b.go`"}, [2]string{"Implement", implement})
+	if got := replySequenceFindings(root, raw); got != nil {
+		t.Fatalf("user listed in Files: %q", got)
+	}
+}
+
+func TestReplySequenceFindingsSortsHelperUses(t *testing.T) {
+	root := t.TempDir()
+	files := map[string]string{
+		"p/a.go": "package p\n",
+		"p/h_test.go": `package p
+func withStat() clitest.Route {
+ return clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Seq: []clitest.Reply{{}}}
+}
+func withStatB() clitest.Route {
+ return clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Seq: []clitest.Reply{{}}}
+}
+`,
+		"p/u_test.go":  "package p\nfunc TestUse(t *testing.T) {\n withStat()\n}\n",
+		"p/a2_test.go": "package p\nfunc TestA(t *testing.T) {\n withStatB()\n}\n",
+		"p/b_test.go":  "package p\nfunc TestB(t *testing.T) {\n _ = clitest.Route{Tool: \"git\", Args: []string{\"-C\", W, \"diff\", \"--stat\", \"HEAD\"}, Seq: []clitest.Reply{{}}}\n}\n",
+	}
+	for path, body := range files {
+		full := filepath.Join(root, path)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	raw := sectionsSliceJSON(t, "S1", [2]string{"Files", "- `p/a.go`\n- `p/h_test.go`"}, [2]string{"Implement", "Run `git diff --stat HEAD`."})
+	want := []string{
+		"- `p/b_test.go:3` (`TestB`) routes `git -C W diff --stat HEAD` with a fixed sequence of replies (Seq); it answers `git diff --stat` that Implement names, so one more call to that command shifts the reply each later call gets.",
+		"- `p/a2_test.go` calls `withStatB` (`p/h_test.go:6`), which routes `git -C W diff --stat HEAD` with a fixed sequence of replies (Seq); it answers `git diff --stat` that Implement names, so one more call to that command shifts the reply each later call gets.",
+		"- `p/u_test.go` calls `withStat` (`p/h_test.go:3`), which routes `git -C W diff --stat HEAD` with a fixed sequence of replies (Seq); it answers `git diff --stat` that Implement names, so one more call to that command shifts the reply each later call gets.",
+	}
+	if got := replySequenceFindings(root, raw); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q\nwant %q", got, want)
 	}
 }
 
@@ -119,7 +213,7 @@ func TestSpecCheckBriefListsCommandReplySequences(t *testing.T) {
 	}
 	_, body, _ := strings.Cut(brief, "\n## Command reply sequences\n")
 	body, _, _ = strings.Cut(body, "\n## ")
-	if !strings.Contains(body, "- S10: `p/a_test.go:3` (`seqRoute`) gives `git status --porcelain`") {
+	if !strings.Contains(body, "- S10: `p/a_test.go:3` (`seqRoute`) routes `git -C W status --porcelain` with") {
 		t.Fatalf("missing finding: %s", body)
 	}
 }

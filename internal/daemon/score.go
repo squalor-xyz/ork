@@ -90,8 +90,9 @@ func (d *Daemon) statsScore(ctx context.Context, p ScoreParams) (ScoreResult, er
 				a.ShapeRetries++
 			}
 			seconds += usageSeconds(role)
-			cost += role.CostUSD
-			known = known || role.CostUSD != 0 || role.SessionCostUSD != 0
+			stepCost, stepKnown := roleCost(role)
+			cost += stepCost
+			known = known || stepKnown
 		}
 		if !found {
 			continue
@@ -115,7 +116,8 @@ func (d *Daemon) statsScore(ctx context.Context, p ScoreParams) (ScoreResult, er
 			bySize[a.Size] = m
 		}
 		m.minutes = append(m.minutes, a.Minutes)
-		if a.CostUSD != nil {
+		// A local attempt's $0 stays out of the median (owner decision, S1894).
+		if a.CostUSD != nil && !localVendor(a.Vendor) {
 			m.costs = append(m.costs, *a.CostUSD)
 		}
 	}
@@ -140,7 +142,8 @@ func (d *Daemon) statsScore(ctx context.Context, p ScoreParams) (ScoreResult, er
 			timeValue = m.minutes / a.Minutes
 		}
 		timeCost := timeValue
-		if a.CostUSD != nil && len(bySize[a.Size].costs) > 0 {
+		// Any known cost gets cost marks, so a local attempt's $0 gives full marks even with no cloud cost in its size (S1894).
+		if a.CostUSD != nil {
 			costValue := 1.0
 			if m.cost != 0 && *a.CostUSD > m.cost {
 				costValue = m.cost / *a.CostUSD

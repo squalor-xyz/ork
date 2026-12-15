@@ -1,0 +1,39 @@
+{
+  "id": "S1913",
+  "title": "allow reviewers to run the branch build of slicer check (go run ./cmd/slicer check --root WORKTREE) so new lints can be dogfooded on the repo's own slices",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261213-153703-d0f189f8, project slicer-go, item S128:\n\nallow reviewers to run the branch build of slicer check (go run ./cmd/slicer check --root WORKTREE) so new lints can be dogfooded on the repo's own slices\n\nEvidence: go -C .../S128 run ./cmd/slicer check --root .../S128 was denied as requiring approval"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -5,8 +5,10 @@ package engine
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -275,6 +277,10 @@ func (e *Engine) branchDecisionLines(ctx context.Context, rec runrec.Record, cha
 			continue
 		}
 		src, err := readDecisionKeyFile(filepath.Join(rec.Worktree, filepath.FromSlash(path)))
+		if errors.Is(err, fs.ErrNotExist) {
+			// Deleted or renamed away: its added lines, if any, are already in the diff.
+			continue
+		}
 		if err != nil {
 			unavailable = append(unavailable, path+" could not be read")
 			continue

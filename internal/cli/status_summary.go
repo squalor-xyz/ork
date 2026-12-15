@@ -118,6 +118,13 @@ func (a *App) statusSummary(ctx context.Context, o *output, res daemon.StatusRes
 
 func buildStatusSummary(p daemon.ProjectStatus, status slicercli.Status, next []slicercli.Item, now time.Time) statusSummary {
 	s := statusSummary{Project: p.Name, Running: summarySection{Rows: []string{}}, NeedsYou: summarySection{Rows: []string{}}, Blocked: summarySection{Rows: []string{}}, Next: summarySection{Rows: []string{}}}
+	// A muted project's asks are left out (S1204). Its held items stay out of
+	// Next as before, so heldItems keeps them.
+	heldItems := p.Held
+	if p.Muted {
+		s.Project += " (muted)"
+		p.Open, p.Held, p.SpecQuestions = nil, nil, nil
+	}
 	if len(p.Open) > 0 {
 		s.NeedsYou.add(fmt.Sprintf("adj: %d open %s (adj inbox --root %s)", len(p.Open), plural(len(p.Open), "question"), p.Path))
 	}
@@ -182,7 +189,7 @@ func buildStatusSummary(p daemon.ProjectStatus, status slicercli.Status, next []
 		s.Blocked.add(h.ID + " " + h.Title + " (needs-owner)")
 	}
 	seen := map[string]bool{}
-	for _, h := range p.Held {
+	for _, h := range heldItems {
 		seen[h.ID] = true
 	}
 	addNext := func(it slicercli.Item) {

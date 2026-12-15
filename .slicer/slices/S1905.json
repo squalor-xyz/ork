@@ -1,0 +1,39 @@
+{
+  "id": "S1905",
+  "title": "flag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261213-065003-c55c0de5, project ork, item S1829:\n\nflag a new test whose every red mutation in the implementer's table also reddens another new test in the same slice, as a candidate adj 1116 duplicate\n\nEvidence: TestRoundCheckRunsWithToolsNodeFirst and TestRunChecksWiresToolsNodeFirst both exercise checkFuncFor->runCheckEnv with the same PATH assertion"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

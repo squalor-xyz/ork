@@ -286,6 +286,9 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		if homeWord(in.Command) {
 			return deny(homeReason)
 		}
+		if reason := p.unboundedPipeReason(in.Command); reason != "" {
+			return deny(reason)
+		}
 	}
 	return Approval{"ask", "call is not covered by the role allowlist"}
 }
@@ -1035,6 +1038,16 @@ func (p ApprovalPolicy) readOnlyPipe(command string) bool {
 	}
 	n, err := strconv.Atoi(count)
 	return err == nil && n <= p.readCap()
+}
+
+// unboundedPipeReason is the S1327 denial of a claude-local read-only command or
+// pipe that has no bounded last stage: it tells the role to pipe it through
+// head -n N within the Read cap. It is "" unless head -n 1 bounds the command.
+func (p ApprovalPolicy) unboundedPipeReason(command string) string {
+	if !p.readOnlyPipe(command + " | head -n 1") {
+		return ""
+	}
+	return fmt.Sprintf("bound the output: pipe the command through head -n N with N at most %d, for example %s | head -n %d", p.readCap(), command, p.readCap())
 }
 
 // pipeBare is a later pipe stage of one capitalized word not found on PATH

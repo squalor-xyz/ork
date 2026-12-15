@@ -1,0 +1,39 @@
+{
+  "id": "S1864",
+  "title": "let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1154 was decided to file it:\n\nProposal: let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply\nRole: gate\nRun: ork-20261209-165527-3302605c\nProject: prism-ui\nItem: U49\nEvidence: U49 Base overlays list only git show commands for the five .cs test files and say they cover non-test Go files only, so the gate has no revert check it can run.\nRefiled 2026-12-12 from local adj 1105 (asked 2026-12-09) after an ID clash with origin."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

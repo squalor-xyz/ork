@@ -19,8 +19,10 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
@@ -96,7 +98,9 @@ type RunAction struct {
 	RestartChain bool `json:"restart_chain,omitempty"`
 	// run.retry --merge-main (adj 738, retry.merge-main): fast-forward the run's
 	// branch to the base branch before the checks run again.
-	MergeMain bool `json:"merge_main,omitempty"`
+	MergeMain   bool                 `json:"merge_main,omitempty"`
+	Implementer []runrec.LineupEntry `json:"implementer,omitempty"`
+	Force       bool                 `json:"force,omitempty"`
 	// S316 (*proposed*; adj 233, 234): run.check with All marks every open check
 	// later (State must be "later"); run.approve with LaterChecks does the same
 	// and then approves.
@@ -168,6 +172,9 @@ type managedRun struct {
 	stopping       bool
 	stop           *stopCall // the owner stop in flight, which later stops join
 	queuedResume   *stopCall // a CLI waiter joins the next resume or stop job
+	// queuedAnswer is the owner's answer taken while another role of the run
+	// still ran; the job's end hands it to the waiting resume (S1861).
+	queuedAnswer *RunAction
 	// lastPermission is how the run's last permission call stopped waiting,
 	// guarded by d.runs.mu; approveTool replaces it and never changes it (S1362).
 	lastPermission *permissionEnd
@@ -213,6 +220,7 @@ type runManager struct {
 	waveStops       map[string]int             // suppress queued members while a wave stop is in progress
 	specs           map[string]specEntry       // the spec checks the daemon remembers, by project and item; guarded by mu
 	drafts          map[string]specDraftEntry  // the spec drafts the owner has not approved yet, by project and item; guarded by mu (S179)
+	specAheadSlots  int                        // spec-ahead drafts and checks holding a global slot; guarded by mu (S1780)
 	specJobs        int                        // spec checks in flight; guarded by mu
 	specSeq         int                        // numbers the spec check jobs; guarded by mu
 	specCancels     map[int]context.CancelFunc // cancels each spec check job; guarded by mu
@@ -406,11 +414,17 @@ func (d *Daemon) watchLocalSlots() {
 // slug names (S387, *proposed*; adj 412). The registry is read when an entry is
 // filed; a project is matched by its name's slug, so case does not matter. An
 // unreadable registry resolves nothing, and the entry is filed in the run's own
-// project.
+// project. A project whose FeedbackFor lists the slug wins over the project
+// registered under that name (S1763, *proposed*).
 func (d *Daemon) toolProject(slug string) (registry.Project, bool) {
 	f, err := d.loadRegistry()
 	if err != nil {
 		return registry.Project{}, false
+	}
+	for _, p := range f.Projects {
+		if slices.Contains(p.FeedbackFor, slug) {
+			return p, true
+		}
 	}
 	for _, p := range f.Projects {
 		if engine.ToolFeedbackSlug(p.Name) == slug {
@@ -434,6 +448,9 @@ func (d *Daemon) proposedFindingsFor(ctx context.Context, proj registry.Project,
 
 func (d *Daemon) runDeps(p registry.Project) engine.Deps {
 	deps := d.runs.deps
+	if deps.ProcessAlive == nil {
+		deps.ProcessAlive = func(pgid int) bool { return !errors.Is(syscall.Kill(-pgid, 0), syscall.ESRCH) }
+	}
 	if deps.HungAfter == 0 {
 		deps.HungAfter = engine.DefaultHungAfter // a role silent for 30 minutes is killed (S182); not a setting
 	}
@@ -452,12 +469,12 @@ func (d *Daemon) runDeps(p registry.Project) engine.Deps {
 			return env
 		}
 		deps.Runner = vendorRunner{
-			claude:      claudeRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "claude"), env: envFor("claude"), approval: d.prepareApproval},
-			codex:       codexRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "codex"), env: envFor("codex")},
-			grok:        grokRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "grok"), env: envFor("grok")},
-			claudeLocal: claudeRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "claude-local"), approval: d.prepareApproval},
-			codexLocal:  codexRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "codex-local")},
-			grokLocal:   grokRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "grok-local")},
+			claude:      claudeRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "claude"), env: envFor("claude"), root: p.Path, approval: d.prepareApproval},
+			codex:       codexRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "codex"), env: envFor("codex"), root: p.Path},
+			grok:        grokRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "grok"), env: envFor("grok"), root: p.Path},
+			claudeLocal: claudeRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "claude-local"), root: p.Path, approval: d.prepareApproval},
+			codexLocal:  codexRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "codex-local"), root: p.Path},
+			grokLocal:   grokRunner{fixtureDir: filepath.Join(d.cfg.Paths.Dir, "fixtures", "grok-local"), root: p.Path},
 		}
 	}
 	return deps
@@ -645,13 +662,61 @@ func (d *Daemon) activeRunsLocked() bool {
 	return false
 }
 
+func (d *Daemon) busyRuns() bool {
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	return d.busyRunsLocked()
+}
+
+func (d *Daemon) busyRunsLocked() bool {
+	if d.runs.specJobs > 0 {
+		return true
+	}
+	skipped := map[string]bool{}
+	for id, r := range d.runs.runs {
+		if r.engine != nil && r.engine.HeldForRebuild() {
+			skipped[id] = true
+			continue
+		}
+		if r.busy {
+			return true
+		}
+	}
+	stored, err := d.runs.deps.Store.List()
+	if err != nil {
+		return true
+	}
+	for _, r := range stored {
+		rec := r.Snapshot()
+		if skipped[rec.ID] {
+			continue
+		}
+		if m := d.runs.runs[rec.ID]; m != nil && m.recoveryFailed {
+			continue
+		}
+		switch rec.State {
+		case runrec.StateCommitted, runrec.StateStopped, runrec.StatePaused, runrec.StateAwaitingApproval:
+		default:
+			return true
+		}
+	}
+	return false
+}
+
 // stopDaemon closes admission under the same lock used to start work. It
 // waits for cancelled jobs before replying; the server then ends its context.
 func (d *Daemon) stopDaemon(p StopParams) (*StopResult, error) {
 	d.runs.mu.Lock()
-	if !p.Force && (d.cfg.WaveRunning() || d.activeRunsLocked()) {
+	if !p.Force && (d.cfg.WaveRunning() || d.busyRunsLocked()) {
 		d.runs.mu.Unlock()
 		return nil, &ipc.Error{Code: "daemon_busy", Message: "a role or engine job is running; use --force to stop the daemon"}
+	}
+	for id, m := range d.runs.runs {
+		if m.engine != nil && m.engine.HeldForRebuild() {
+			if err := m.engine.MarkRebuildResume(); err != nil {
+				fmt.Fprintf(os.Stderr, "mark rebuild resume %s: %v\n", id, err)
+			}
+		}
 	}
 	d.runs.closed = true
 	d.runs.mu.Unlock()
@@ -903,17 +968,9 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			return nil, badParams(fmt.Errorf("lineup for %s needs at least one entry", role))
 		}
 		// The wire may send a vendor in any case; it is lowercase from here on.
-		entries = slices.Clone(entries)
-		for i := range entries {
-			typed := entries[i].Vendor
-			entries[i].Vendor = strings.ToLower(strings.TrimSpace(typed))
-			entry := entries[i]
-			if !supportsVendor(entry.Vendor) {
-				return nil, badParams(fmt.Errorf("unsupported vendor %q for %s; use %s", typed, role, vendorList()))
-			}
-			if strings.TrimSpace(entry.Model) == "" || strings.TrimSpace(entry.Effort) == "" {
-				return nil, badParams(fmt.Errorf("lineup for %s needs a model and effort", role))
-			}
+		entries, err = normalizeLineupEntries(role, entries)
+		if err != nil {
+			return nil, err
 		}
 		// An override replaces the role's chain, and with it every local mark.
 		// A reviewer override replaces the gate chain too, including when the
@@ -1029,9 +1086,24 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			return nil, showErr
 		}
 		if detail.Parent == "" {
-			return nil, fmt.Errorf("%s is a sliver with no parent", p.Item)
+			// S1792: a sliver with no parent runs as a standalone slice.
+			plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s is a sliver with no parent in slicer; it runs as a standalone slice (S1792)", p.Item))
+		} else {
+			parent, parentErr := d.runs.deps.Slicer.Show(ctx, proj.Path, detail.Parent)
+			if parentErr != nil {
+				return nil, parentErr
+			}
+			// S1792: a sliver of a done parent runs as a standalone slice too. A
+			// chain of a done parent keeps the parent's worktree with no warning
+			// (adj 1150): planSliverChain sets the parent, so the plan stays empty.
+			if parent.Status == "done" {
+				if !p.chained {
+					plan.Warnings = append(plan.Warnings, fmt.Sprintf("%s is a sliver of %s, which is done; it runs as a standalone slice (S1792)", p.Item, detail.Parent))
+				}
+			} else {
+				plan.Parent = detail.Parent
+			}
 		}
-		plan.Parent = detail.Parent
 	}
 	// A local implementer takes a slice above size S as slivers (S359, *proposed*).
 	if !rec.Sliver && !p.Split && !p.chained && engine.IsLocalRun(plan.Lineup) {
@@ -1382,6 +1454,9 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 		rec := r.Snapshot()
 		if m := d.runs.runs[rec.ID]; m != nil && m.engine != nil {
 			rec = m.engine.Snapshot()
+		}
+		if rec.Worktree == plan.Worktree && d.runs.cleaning[rec.ID] {
+			return runrec.Record{}, "", nil, fmt.Errorf("run %s cleanup is in progress", rec.ID)
 		}
 		if runrec.IsFinal(rec.State) || rec.Worktree != plan.Worktree {
 			continue
@@ -2187,7 +2262,8 @@ func (d *Daemon) recordBlockedByLocked(f *registry.File, rec runrec.Record, held
 // slot stays taken from the first sliver that leaves the queue until the chain
 // has no queued sliver left, so another run cannot take it in the gap. A chain
 // that has not started, or that a sliver stopped, holds none. The caller holds
-// the manager lock.
+// the manager lock. A running spec-ahead draft or check holds one global slot
+// (S1780).
 func (d *Daemon) frontierSlotsLocked(project string) (total, inProject int) {
 	seen := map[string]bool{}
 	add := func(key, proj string) {
@@ -2223,7 +2299,7 @@ func (d *Daemon) frontierSlotsLocked(project string) (total, inProject int) {
 			add(id, members[0].Project)
 		}
 	}
-	return total, inProject
+	return total + d.runs.specAheadSlots, inProject
 }
 
 // slotUseLocked is the slots held now and their caps, counted as admission
@@ -2443,7 +2519,7 @@ func (d *Daemon) startResumesLocked(f *registry.File) {
 			continue
 		}
 		req := w.rec.Resume
-		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, MergeMain: req.MergeMain, Adj: req.Adj, By: req.By}, nil))
+		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, MergeMain: req.MergeMain, Implementer: req.Implementer, Adj: req.Adj, By: req.By}, nil))
 	}
 }
 
@@ -2516,6 +2592,55 @@ func (d *Daemon) runAnswerFilingLocked(rec runrec.Record, p RunAction) (adj bool
 	return true, by, ""
 }
 
+// queueAnswerLocked keeps the owner's answer to a question that a role raised
+// while roles of the run still run, and returns at once (S1861). The job's end
+// applies it (applyQueuedAnswerLocked). The adj checks are those of a waiting
+// answer (S355). The caller holds the manager lock and gives it up.
+func (d *Daemon) queueAnswerLocked(r *managedRun, p RunAction, roles string) (RunReply, error) {
+	if r.queuedAnswer != nil {
+		return RunReply{}, fmt.Errorf("run %s already has a queued answer; use ork stop %s", p.Run, p.Run)
+	}
+	if strings.TrimSpace(p.Text) == "" {
+		return RunReply{}, errors.New("run needs a pending question and a non-empty answer")
+	}
+	rec := r.engine.Snapshot()
+	var notFiled string
+	p.Adj, p.By, notFiled = d.runAnswerFilingLocked(rec, p)
+	if p.Adj && rec.Pending.Key != "" && strings.TrimSpace(p.By) == "" {
+		return RunReply{}, errors.New("ADJ_DECIDED_BY is unset and no owner is set; set it in the caller or run ork settings set --owner NAME before filing an answer in adj")
+	}
+	queued := p
+	r.queuedAnswer = &queued
+	message := "answer queued; ork applies it when " + roles + " ends"
+	if notFiled != "" {
+		message = notFiled + "; " + message
+	}
+	return RunReply{Record: rec, Message: message}, nil
+}
+
+// applyQueuedAnswerLocked hands an answer queued while a role of the run ran to
+// the waiting-resume path, which starts it when a slot fits, as any waiting
+// answer (S1861). A run that no longer waits for an answer drops it. The caller
+// holds the manager lock.
+func (d *Daemon) applyQueuedAnswerLocked(r *managedRun, q RunAction) {
+	rec := r.engine.Snapshot()
+	if rec.State != runrec.StatePaused || rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Resume != nil {
+		fmt.Fprintf(os.Stderr, "queued answer of %s dropped: the run no longer waits for an answer\n", q.Run)
+		return
+	}
+	req := runrec.ResumeRequest{Method: runrec.ResumeAnswer, Text: q.Text, Adj: q.Adj, By: q.By, At: time.Now()}
+	if err := r.engine.SetResume(req); err != nil {
+		fmt.Fprintf(os.Stderr, "queued answer of %s dropped: %v\n", q.Run, err)
+	}
+}
+
+// queuedAnswerLocked says whether the owner's answer to the run's question is
+// queued (S1861). The caller holds d.runs.mu.
+func (d *Daemon) queuedAnswerLocked(id string) bool {
+	m := d.runs.runs[id]
+	return m != nil && m.queuedAnswer != nil
+}
+
 // resumeJob is the job of an answer or a retry of a paused run. Both the owner
 // action and a waiting resume that starts later run it. A filed adj notice
 // goes to message when it is not nil.
@@ -2535,7 +2660,7 @@ func (d *Daemon) resumeJob(r *managedRun, method string, p RunAction, message *s
 		}
 	}
 	return func(ctx context.Context) error {
-		return r.engine.RetryWith(ctx, engine.RetryOptions{Note: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain})
+		return r.engine.RetryWith(ctx, engine.RetryOptions{Note: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain, Implementer: p.Implementer})
 	}
 }
 
@@ -2579,6 +2704,10 @@ func (d *Daemon) launchRun(r *managedRun, fn func(context.Context) error) {
 			d.removeSpecDirLocked(result.record.Project, result.record.Item)
 		}
 		r.busy = false
+		if q := r.queuedAnswer; q != nil {
+			r.queuedAnswer = nil
+			d.applyQueuedAnswerLocked(r, *q)
+		}
 		close(r.done)
 		f, err := d.loadRunRegistryLocked()
 		if err != nil {
@@ -2681,6 +2810,16 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 	}
 	if (r.busy || r.filing) && method != MethodRunStop {
 		busy, last := r.busy, r.lastPermission
+		// S1739, S1861: a question that a role raised while another role still
+		// runs is answered once that role ends. ork queues the answer here and
+		// applies it when the job ends (launchRun).
+		if method == MethodRunAnswer && busy {
+			if roles := d.questionWaitRolesLocked(p.Run, r.engine.Snapshot()); roles != "" {
+				reply, err := d.queueAnswerLocked(r, p, roles)
+				d.runs.mu.Unlock()
+				return reply, err
+			}
+		}
 		d.runs.mu.Unlock()
 		if method == MethodRunRetry {
 			return RunReply{}, fmt.Errorf("run %s is busy; use ork stop %s to stop it", p.Run, p.Run)
@@ -2699,6 +2838,7 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 	var call *stopCall
 	if method == MethodRunStop {
 		call = &stopCall{started: make(chan struct{})}
+		r.queuedAnswer = nil // a stop drops the answer queued for the running role (S1861)
 	}
 	r.stop = call
 	if r.busy {
@@ -2764,7 +2904,7 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 			return RunReply{}, fmt.Errorf("run %s waits for an answer; use ork answer %s TEXT or ork stop %s", p.Run, p.Run, p.Run)
 		}
 		fn = d.resumeJob(r, method, p, nil)
-		resume = &runrec.ResumeRequest{Method: runrec.ResumeRetry, Text: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain}
+		resume = &runrec.ResumeRequest{Method: runrec.ResumeRetry, Text: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain, MergeMain: p.MergeMain, Implementer: p.Implementer}
 	case MethodRunApprove:
 		fn = r.engine.Approve
 		if p.LaterChecks {
@@ -2967,7 +3107,11 @@ func (d *Daemon) findingAction(ctx context.Context, p RunAction, answer bool) (R
 	var id string
 	var err error
 	if answer {
-		id, err = eng.AnswerFinding(ctx, p.Finding, p.Text, p.By)
+		fix := false
+		id, err = eng.AnswerFinding(engine.WithFixStarted(ctx, func() { fix = true }), p.Finding, p.Text, p.By)
+		if fix {
+			d.runFixRound(p.Run)
+		}
 		if err != nil {
 			return RunReply{}, err
 		}
@@ -2978,6 +3122,24 @@ func (d *Daemon) findingAction(ctx context.Context, p RunAction, answer bool) (R
 		return RunReply{}, err
 	}
 	return RunReply{Record: eng.Snapshot(), Message: "filed as " + id}, nil
+}
+
+// runFixRound runs the fix round a finding's answer started (S1881). Like
+// run.fix it takes no slot. A job still marked busy has given up the engine and
+// is ending, so it is waited for.
+func (d *Daemon) runFixRound(id string) {
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	r := d.runs.runs[id]
+	for r != nil && r.busy && !d.runs.closed {
+		done := r.done
+		d.runs.mu.Unlock()
+		<-done
+		d.runs.mu.Lock()
+	}
+	if r != nil && !d.runs.closed {
+		d.launchRun(r, r.engine.Run)
+	}
 }
 
 // runRecordLock returns the mutex shared by finding actions, dismissal and
@@ -3044,7 +3206,29 @@ func (d *Daemon) handleRun(ctx context.Context, method string, params json.RawMe
 		return nil, err
 	}
 	if method == MethodRunDismiss {
-		return d.dismissRun(p)
+		lock := d.runRecordLock(p.Run)
+		lock.Lock()
+		defer lock.Unlock()
+		rec, err := d.dismissRun(p)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { d.runs.mu.Lock(); delete(d.runs.cleaning, rec.ID); d.runs.mu.Unlock() }()
+		owner, err := d.dismissWorktreeOwner(rec)
+		if err != nil {
+			return nil, err
+		}
+		if owner != "" {
+			return RunReply{Record: rec, Message: fmt.Sprintf("worktree and branch kept: run %s uses the worktree", owner)}, nil
+		}
+		message, err := d.dismissCleanup(ctx, rec, p.Force)
+		if err != nil {
+			return nil, err
+		}
+		if message != "" {
+			return RunReply{Record: rec, Message: message}, nil
+		}
+		return rec, nil
 	}
 	if method == MethodRunAnswer && p.Finding != 0 {
 		if strings.TrimSpace(p.Text) == "" {
@@ -3053,6 +3237,13 @@ func (d *Daemon) handleRun(ctx context.Context, method string, params json.RawMe
 		return d.findingAction(ctx, p, true)
 	}
 	if method == MethodRunRetry {
+		if p.Implementer != nil {
+			var err error
+			p.Implementer, err = normalizeLineupEntries(engine.RoleImplementer, p.Implementer)
+			if err != nil {
+				return nil, err
+			}
+		}
 		// A bad pattern is refused before anything changes (S346).
 		if err := registry.ValidatePatterns("--allow", p.Allow); err != nil {
 			return nil, &ipc.Error{Code: CodeRefused, Message: err.Error()}
@@ -3108,9 +3299,6 @@ func (d *Daemon) runLandCheck(ctx context.Context, p RunAction) (engine.LandChec
 
 // dismissRun holds the manager lock so dismissal cannot race an owner action.
 func (d *Daemon) dismissRun(p RunAction) (runrec.Record, error) {
-	lock := d.runRecordLock(p.Run)
-	lock.Lock()
-	defer lock.Unlock()
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
 	if d.runs.closed {
@@ -3124,6 +3312,7 @@ func (d *Daemon) dismissRun(p RunAction) (runrec.Record, error) {
 			if err := r.engine.Dismiss(); err != nil {
 				return runrec.Record{}, err
 			}
+			d.runs.cleaning[p.Run] = true
 			return r.engine.Snapshot(), nil
 		}
 	}
@@ -3137,7 +3326,112 @@ func (d *Daemon) dismissRun(p RunAction) (runrec.Record, error) {
 	if err := r.Dismiss(); err != nil {
 		return runrec.Record{}, err
 	}
+	d.runs.cleaning[p.Run] = true
 	return r.Snapshot(), nil
+}
+
+func normalizeLineupEntries(role string, entries []runrec.LineupEntry) ([]runrec.LineupEntry, error) {
+	if len(entries) == 0 {
+		return nil, badParams(fmt.Errorf("lineup for %s needs at least one entry", role))
+	}
+	entries = slices.Clone(entries)
+	for i := range entries {
+		typed := entries[i].Vendor
+		entries[i].Vendor = strings.ToLower(strings.TrimSpace(typed))
+		if !supportsVendor(entries[i].Vendor) {
+			return nil, badParams(fmt.Errorf("unsupported vendor %q for %s; use %s", typed, role, vendorList()))
+		}
+		if strings.TrimSpace(entries[i].Model) == "" || strings.TrimSpace(entries[i].Effort) == "" {
+			return nil, badParams(fmt.Errorf("lineup for %s needs a model and effort", role))
+		}
+	}
+	return entries, nil
+}
+
+func (d *Daemon) dismissWorktreeOwner(rec runrec.Record) (string, error) {
+	if rec.Worktree == "" {
+		return "", nil
+	}
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	runs, err := d.runs.deps.Store.List()
+	if err != nil {
+		return "", err
+	}
+	for _, run := range runs {
+		other := run.Snapshot()
+		if managed := d.runs.runs[other.ID]; managed != nil && managed.engine != nil {
+			other = managed.engine.Snapshot()
+		}
+		if other.ID == rec.ID || other.Worktree != rec.Worktree || !other.DismissedAt.IsZero() {
+			continue
+		}
+		if !runrec.IsFinal(other.State) || other.CreatedAt.After(rec.CreatedAt) || other.CreatedAt.Equal(rec.CreatedAt) && other.ID > rec.ID {
+			return other.ID, nil
+		}
+	}
+	return "", nil
+}
+
+func (d *Daemon) dismissCleanup(ctx context.Context, rec runrec.Record, force bool) (string, error) {
+	if rec.Worktree == "" && rec.Branch == "" {
+		return "", nil
+	}
+	if strings.HasPrefix(rec.Branch, "-") || strings.HasPrefix(rec.Worktree, "-") {
+		return "", errors.New("invalid worktree or branch")
+	}
+	project, err := d.registered(rec.Project)
+	if err != nil {
+		return "", err
+	}
+	call := func(args ...string) (clirun.Result, error) {
+		result, err := d.git(ctx, project, args...)
+		return result, err
+	}
+	if rec.Worktree != "" && !worktreeGone(rec) {
+		result, err := call("worktree", "remove", "--force", rec.Worktree)
+		if err != nil {
+			if len(result.Stderr) != 0 {
+				return "", errors.New(string(result.Stderr))
+			}
+			return "", err
+		}
+	}
+	if rec.Branch == "" {
+		return "", nil
+	}
+	result, err := call("show-ref", "--verify", "--quiet", "refs/heads/"+rec.Branch)
+	if err != nil {
+		if result.ExitCode == 1 {
+			return "", nil
+		}
+		return "", err
+	}
+	result, err = call("merge-base", "--is-ancestor", rec.Branch, "HEAD")
+	if err != nil && result.ExitCode != 1 {
+		return "", err
+	}
+	if err != nil && !force {
+		return fmt.Sprintf("branch %s has unmerged commits; ork dismiss %s --force deletes it", rec.Branch, rec.ID), nil
+	}
+	message := ""
+	flag := "-d"
+	if err != nil && force {
+		head, headErr := call("rev-parse", "refs/heads/"+rec.Branch)
+		if headErr != nil {
+			return "", headErr
+		}
+		message = fmt.Sprintf("deleted branch %s at %s", rec.Branch, strings.TrimSpace(string(head.Stdout)))
+		flag = "-D"
+	}
+	result, err = call("branch", flag, rec.Branch)
+	if err != nil {
+		if len(result.Stderr) != 0 {
+			return "", errors.New(string(result.Stderr))
+		}
+		return "", err
+	}
+	return message, nil
 }
 
 // unfinishedRunsLocked returns sorted unfinished run IDs for the project.
@@ -3190,6 +3484,7 @@ func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 	}
 	runs := []EngineRun{}
 	var heldAll []runrec.Record // read once, and only when a queued run is held
+	restartPending := d.rebuildHoldsStarts()
 	for _, r := range stored {
 		rec := r.Snapshot()
 		var byRole map[string]engine.Live
@@ -3222,7 +3517,14 @@ func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 		}
 		switch rec.State {
 		case runrec.StatePaused:
-			wait += "; next: " + pausedNext(rec)
+			next := pausedNext(rec)
+			if roles := d.questionWaitRolesLocked(rec.ID, rec); roles != "" {
+				next = answerOnceEnds(rec.ID, roles) // S1739
+				if d.queuedAnswerLocked(rec.ID) {
+					next = queuedAnswerNext(roles) // S1861
+				}
+			}
+			wait += "; next: " + next
 		case runrec.StateAwaitingApproval:
 			wait = "owner approval"
 		case runrec.StateStopped:
@@ -3254,6 +3556,10 @@ func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 			if on := waitingOn(rec, heldAll); len(on) > 0 {
 				wait = "waits on " + strings.Join(on, ", ")
 			}
+		}
+		if rec.State == runrec.StateQueued && wait == "" && restartPending {
+			// No start goes on while a restart is pending (S1655, S1638).
+			wait = engine.HoldReason
 		}
 		if permission := d.firstPermissionLocked(rec.ID); permission != nil {
 			question = permission.question
@@ -3367,6 +3673,36 @@ func pausedNext(rec runrec.Record) string {
 	return next
 }
 
+// questionWaitRolesLocked names the roles that a run paused on a question waits
+// for: the roles still running while the run is busy (S1739). It returns "" when
+// the run is not busy, its record is not paused on a question, or no role runs.
+// The caller holds d.runs.mu.
+func (d *Daemon) questionWaitRolesLocked(id string, rec runrec.Record) string {
+	m := d.runs.runs[id]
+	if m == nil || m.engine == nil || !m.busy || rec.State != runrec.StatePaused || rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion {
+		return ""
+	}
+	live := m.engine.LiveByRole()
+	roles := make([]string, 0, len(live))
+	for role := range live {
+		roles = append(roles, role)
+	}
+	slices.Sort(roles)
+	return strings.Join(roles, ", ")
+}
+
+// answerOnceEnds is the next command of a run paused on a question while roles
+// still run: the answer is taken once they end (S1739).
+func answerOnceEnds(id, roles string) string {
+	return "ork answer " + id + " TEXT once " + roles + " ends"
+}
+
+// queuedAnswerNext is the next command of a run paused on a question while roles
+// still run, once the owner's answer is queued (S1861).
+func queuedAnswerNext(roles string) string {
+	return "answer queued; applies when " + roles + " ends"
+}
+
 // roleDenials returns the text of each denial a role had (DeniedCommand.Text).
 // A record from before S45 has no denied_commands, so its tool names stand.
 func roleDenials(role runrec.RoleRecord) []string {
@@ -3465,6 +3801,9 @@ type ShowRole struct {
 	ExitLog     string    `json:"exit_log,omitempty"` // the role's exit log (S1218, *proposed*)
 	Denied      int       `json:"denied,omitempty"`
 	DeniedFirst []string  `json:"denied_first,omitempty"`
+	// DeniedReasons is parallel to DeniedFirst: the deny reason of each shown
+	// denial, "" when it has none (S1731).
+	DeniedReasons []string `json:"denied_reasons,omitempty"`
 }
 
 // ShowFinding is an owner or later finding with its full text.
@@ -3575,6 +3914,8 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	// tool input, as ork status does (S370).
 	d.runs.mu.Lock()
 	permission := d.firstPermissionLocked(rec.ID)
+	questionRoles := d.questionWaitRolesLocked(rec.ID, rec)
+	queued := d.queuedAnswerLocked(rec.ID)
 	d.runs.mu.Unlock()
 	if permission != nil {
 		ask := *permission.question
@@ -3583,6 +3924,12 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	}
 	if rec.State == runrec.StatePaused && permission == nil {
 		reply.Next = pausedNext(rec) // as ork status, also for a record with no pending
+		if questionRoles != "" {
+			reply.Next = answerOnceEnds(rec.ID, questionRoles) // S1739, as ork status
+			if queued {
+				reply.Next = queuedAnswerNext(questionRoles) // S1861
+			}
+		}
 	}
 	if rec.State == runrec.StateStopped {
 		stored, _ := d.runs.deps.Store.List()
@@ -3596,6 +3943,10 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 		denials := roleDenials(role)
 		row.Denied = len(denials)
 		row.DeniedFirst = denials[:min(len(denials), maxShownDenials)]
+		// S1731: the same shown calls, with the reason each one has ("" for none).
+		for _, dc := range role.DeniedCommands[:min(len(role.DeniedCommands), maxShownDenials)] {
+			row.DeniedReasons = append(row.DeniedReasons, dc.Reason)
+		}
 		reply.Roles = append(reply.Roles, row)
 		if role.Report != "" {
 			reply.LatestReport = role.Report
@@ -3811,10 +4162,30 @@ func usageCostValue(known bool, cost float64) *float64 {
 	return &v
 }
 
+// localVendor reports whether a vendor runs on this machine: its name ends in
+// -local (for example claude-local, codex-local).
+func localVendor(vendor string) bool {
+	return strings.HasSuffix(vendor, "-local")
+}
+
+// roleCost returns a step's cost in USD and whether that cost is known. A local
+// vendor costs nothing, so its step is $0 and known whatever the record holds;
+// the claude CLI prices a local model's run as if a cloud model ran (S1894).
+// Any other vendor is known when its own or session cost is non-zero.
+func roleCost(role runrec.RoleRecord) (float64, bool) {
+	if localVendor(role.Vendor) {
+		return 0, true
+	}
+	if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+		return role.CostUSD, true
+	}
+	return 0, false
+}
+
 // statsUsage folds the project's stored run records into usage totals (S386,
 // *proposed*). ork keeps only the latest finished runs, so the read covers the
 // runs still on disk. Tokens and cost are each round's own, not the vendor
-// session total. The reply carries no report or record text. It also counts
+// session total. The reply carries no report text. It also counts
 // sliver chains and reads the spec checks from slicer's ledger (S1587).
 func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, error) {
 	var since time.Time
@@ -3831,6 +4202,7 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 	}
 	rows := map[usageKey]*usageAcc{}
 	exits := map[exitKey]int{}
+	reasons := map[UsageExitReason]int{}
 	rounds := map[int]int{}
 	findings := map[string]*findingAcc{}
 	var runCount, empty int
@@ -3869,9 +4241,9 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 			if mid && usageFindingRole(role.Role) && role.Vendor != "ork" {
 				chains.MidSteps++
 				chains.MidTokens += role.Tokens
-				if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+				if cost, known := roleCost(role); known {
 					midKnown = true
-					midCost += role.CostUSD
+					midCost += cost
 				} else {
 					midUnknown = true
 				}
@@ -3885,12 +4257,24 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 			acc.steps++
 			acc.tokens += role.Tokens
 			acc.seconds += usageSeconds(role)
-			if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+			if cost, known := roleCost(role); known {
 				acc.known = true
-				acc.cost += role.CostUSD
+				acc.cost += cost
 			}
 			if role.Exit != "" && role.Exit != string(engine.ExitOK) {
 				exits[exitKey{role.Role, role.Vendor, role.Exit}]++
+				if p.ExitReasons {
+					reason, _, _ := strings.Cut(role.Reason, "\n")
+					reason = strings.TrimSpace(reason)
+					runes := []rune(reason)
+					if len(runes) > 90 {
+						reason = string(runes[:90])
+					}
+					if reason == "" {
+						reason = "(none)"
+					}
+					reasons[UsageExitReason{Role: role.Role, Vendor: role.Vendor, Class: role.Exit, Reason: reason}]++
+				}
 			}
 			fix, owner, later := countUsageFindings(role.Role, findingReportText(dir, role))
 			if fix+owner+later == 0 {
@@ -3993,6 +4377,29 @@ func (d *Daemon) statsUsage(ctx context.Context, p UsageParams) (UsageResult, er
 	})
 	for _, key := range exitKeys {
 		res.Exits = append(res.Exits, UsageExit{Role: key.role, Vendor: key.vendor, Class: key.class, Count: exits[key]})
+	}
+	if p.ExitReasons {
+		list := make([]UsageExitReason, 0, len(reasons))
+		for key, count := range reasons {
+			key.Count = count
+			list = append(list, key)
+		}
+		slices.SortFunc(list, func(a, b UsageExitReason) int {
+			if a.Count != b.Count {
+				return b.Count - a.Count
+			}
+			if c := strings.Compare(a.Reason, b.Reason); c != 0 {
+				return c
+			}
+			if c := strings.Compare(a.Role, b.Role); c != 0 {
+				return c
+			}
+			if c := strings.Compare(a.Vendor, b.Vendor); c != 0 {
+				return c
+			}
+			return strings.Compare(a.Class, b.Class)
+		})
+		res.ExitReasons = &list
 	}
 	roundKeys := make([]int, 0, len(rounds))
 	for n := range rounds {

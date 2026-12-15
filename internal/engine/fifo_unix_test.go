@@ -58,7 +58,7 @@ func fifoRead(t *testing.T, render bool) {
 			text, err := readRender(dir, ent)
 			done <- result{text, errors.Is(err, errNotThatFile)}
 		} else {
-			text, ok := readReport(dir, ent)
+			text, ok := readReport(dir, ent, maxReportBytes, "64 KiB")
 			done <- result{text, !ok}
 		}
 	}()
@@ -102,7 +102,7 @@ func TestReadRenderAndReadReportRefuseASymlinkAtOpen(t *testing.T) {
 					t.Fatalf("render followed link: %q, %v", text, err)
 				}
 			} else {
-				if text, ok := readReport(dir, ent); ok || text != "" {
+				if text, ok := readReport(dir, ent, maxReportBytes, "64 KiB"); ok || text != "" {
 					t.Fatalf("report followed link: %q, %v", text, ok)
 				}
 			}

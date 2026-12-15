@@ -4,12 +4,16 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/roles"
@@ -72,6 +76,249 @@ func TestAISkillPrintsSkillMD(t *testing.T) {
 	}
 	if strings.TrimPrefix(body, "\n") != aiGuide {
 		t.Errorf("the skill body is not the guide")
+	}
+}
+
+func TestAITickPrintsGuide(t *testing.T) {
+	want := ""
+	for _, json := range []bool{false, true} {
+		t.Run(fmt.Sprint(json), func(t *testing.T) {
+			args := []string{"ai", "tick"}
+			if json {
+				args = append(args, "--json")
+			}
+			code, stdout, stderr := run(t, aiApp(t, t.TempDir()), args...)
+			if code != ExitOK || stderr != "" {
+				t.Fatalf("tick: exit %d, stderr %q", code, stderr)
+			}
+			if json {
+				var text struct{ Text string }
+				mustJSON(t, stdout, &text)
+				stdout = text.Text
+			}
+			if want == "" {
+				want = readFile(t, "ai_tick.md")
+			}
+			if stdout == "" || stdout != want {
+				t.Errorf("tick output differs from ai_tick.md: %q", stdout)
+			}
+		})
+	}
+}
+
+func TestAIHookInstallMerges(t *testing.T) {
+	for _, initial := range []string{"", `{"permissions":{"allow":["Bash(go test*)"]},"enabledPlugins":{"local":true},"hooks":{"Stop":[],"SessionStart":[{"matcher":"startup","hooks":[{"type":"command","command":"echo hello"}]}]}}`} {
+		t.Run(fmt.Sprint(initial == ""), func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, ".claude", "settings.json")
+			if initial != "" {
+				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte(initial), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			app := aiApp(t, dir)
+			code, stdout, stderr := run(t, app, "ai", "hook", "--install", "--json")
+			if code != ExitOK || stderr != "" {
+				t.Fatalf("install: exit %d, stderr %q", code, stderr)
+			}
+			var result map[string][]string
+			mustJSON(t, stdout, &result)
+			if !reflect.DeepEqual(result, map[string][]string{"written": {path}}) {
+				t.Errorf("written result: %v", result)
+			}
+			want := map[string]any{}
+			if initial != "" {
+				mustJSON(t, initial, &want)
+			}
+			hooks, _ := want["hooks"].(map[string]any)
+			if hooks == nil {
+				hooks = map[string]any{}
+				want["hooks"] = hooks
+			}
+			starts, _ := hooks["SessionStart"].([]any)
+			var entry any
+			mustJSON(t, `{"hooks":[{"type":"command","command":"ork wave tick"}]}`, &entry)
+			hooks["SessionStart"] = append(starts, entry)
+			raw := readFile(t, path)
+			var got map[string]any
+			mustJSON(t, raw, &got)
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("settings: got %v, want %v", got, want)
+			}
+			formatted, err := json.MarshalIndent(want, "", "  ")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if raw != string(formatted)+"\n" {
+				t.Errorf("settings lack two-space indent and trailing newline: %q", raw)
+			}
+			past := time.Unix(1000000000, 0)
+			if err := os.Chtimes(path, past, past); err != nil {
+				t.Fatal(err)
+			}
+			code, stdout, stderr = run(t, app, "ai", "hook", "--install", "--json")
+			if code != ExitOK || stderr != "" {
+				t.Fatalf("repeat: exit %d, stderr %q", code, stderr)
+			}
+			// Decode into a fresh map; JSON decoding retains absent map keys.
+			result = nil
+			mustJSON(t, stdout, &result)
+			if !reflect.DeepEqual(result, map[string][]string{"unchanged": {path}}) {
+				t.Errorf("unchanged result: %v", result)
+			}
+			info, err := os.Stat(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !info.ModTime().Equal(past) || readFile(t, path) != raw {
+				t.Error("matching hook was rewritten")
+			}
+		})
+	}
+}
+
+func TestAIHookRefusesOtherOrkHook(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, ".claude", "settings.json")
+	initial := `{"permissions":{"allow":[]},"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo keep"}]},{"hooks":[{"type":"command","command":"ork old tick"}]}]}}`
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(initial), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	app := aiApp(t, dir)
+	code, stdout, _ := run(t, app, "ai", "hook", "--install", "--json")
+	if code != ExitFailure {
+		t.Fatalf("refusal exit %d, want 1: %s", code, stdout)
+	}
+	var failure struct {
+		Error struct{ Code, Message string }
+	}
+	mustJSON(t, stdout, &failure)
+	if failure.Error.Code != "file_exists" || !strings.Contains(failure.Error.Message, "ork old tick") {
+		t.Errorf("refusal: %+v", failure)
+	}
+	if readFile(t, path) != initial {
+		t.Error("refusal wrote settings")
+	}
+	code, stdout, stderr := run(t, app, "ai", "hook", "--install", "--force")
+	if code != ExitOK || stderr != "" || stdout != path+"\n" {
+		t.Fatalf("force: exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	var got, want any
+	mustJSON(t, readFile(t, path), &got)
+	mustJSON(t, strings.Replace(initial, "ork old tick", "ork wave tick", 1), &want)
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("force changed other settings: got %v, want %v", got, want)
+	}
+}
+
+func TestAIHookInvalidJSON(t *testing.T) {
+	for _, initial := range []string{"{", "null", "[]", `{"hooks":[]}`, `{"hooks":{"SessionStart":{}}}`} {
+		t.Run(initial, func(t *testing.T) {
+			dir := t.TempDir()
+			path := filepath.Join(dir, ".claude", "settings.json")
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(path, []byte(initial), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			code, _, _ := run(t, aiApp(t, dir), "ai", "hook", "--install", "--force")
+			if code != ExitFailure {
+				t.Errorf("invalid settings: exit %d, want 1", code)
+			}
+			if readFile(t, path) != initial {
+				t.Error("invalid settings rewritten")
+			}
+		})
+	}
+}
+
+// ork:passes-on-base
+func TestAIHookUsage(t *testing.T) {
+	for _, args := range [][]string{{"ai", "hook"}, {"ai", "hook", "--force"}, {"ai", "hook", "--install", "project"}} {
+		code, _, _ := run(t, aiApp(t, t.TempDir()), args...)
+		if code != ExitUsage {
+			t.Errorf("%v: exit %d, want usage", args, code)
+		}
+	}
+}
+
+func TestAIHookListedInUsage(t *testing.T) {
+	t.Run("error", func(t *testing.T) {
+		_, _, stderr := run(t, aiApp(t, t.TempDir()), "ai", "hook")
+		if !strings.Contains(stderr, "ork ai hook --install [--force] [--json]") {
+			t.Error("usage error omits hook command")
+		}
+	})
+}
+
+func TestAISkillInstallWritesTickSkill(t *testing.T) {
+	for _, mode := range []string{"install", "unchanged", "keep", "force"} {
+		t.Run(mode, func(t *testing.T) {
+			dir := t.TempDir()
+			app := aiApp(t, dir)
+			if mode != "install" {
+				if code, _, stderr := run(t, app, "ai", "skill", "--install"); code != 0 {
+					t.Fatalf("setup: exit %d: %s", code, stderr)
+				}
+			}
+			changed := filepath.Join(dir, ".agents", "skills", "ork-tick", "SKILL.md")
+			if mode == "keep" || mode == "force" {
+				if err := os.MkdirAll(filepath.Dir(changed), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(changed, []byte("custom tick\n"), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			args := []string{"ai", "skill", "--install"}
+			if mode == "force" {
+				args = append(args, "--force")
+			}
+			code, stdout, stderr := run(t, app, args...)
+			if mode == "keep" {
+				if code != ExitFailure || !strings.Contains(stderr, changed) {
+					t.Errorf("keep: exit %d, stderr %q", code, stderr)
+				}
+				if got := readFile(t, changed); got != "custom tick\n" {
+					t.Errorf("custom tick replaced: %q", got)
+				}
+				return
+			}
+			if code != ExitOK || stderr != "" {
+				t.Errorf("%s: exit %d, stderr %q", mode, code, stderr)
+			}
+			var wantLines []string
+			for _, d := range skillDirs {
+				for _, name := range []string{"ork", "ork-tick"} {
+					path := filepath.Join(dir, d, "skills", name, "SKILL.md")
+					line := path
+					if mode == "unchanged" || mode == "force" && path != changed {
+						line += " (unchanged)"
+					}
+					wantLines = append(wantLines, line)
+					got := readFile(t, path)
+					if name == "ork-tick" {
+						front, body, ok := strings.Cut(strings.TrimPrefix(got, "---\n"), "\n---\n\n")
+						if !strings.HasPrefix(got, "---\n") || !ok || !regexp.MustCompile(`^name: ork-tick\ndescription: [^\n]+$`).MatchString(front) {
+							t.Errorf("invalid tick front matter: %q", front)
+						}
+						if body != readFile(t, "ai_tick.md") {
+							t.Errorf("tick skill body differs from guide: %q", body)
+						}
+					}
+				}
+			}
+			if stdout != strings.Join(wantLines, "\n")+"\n" {
+				t.Errorf("%s output = %q, want six skill paths %v", mode, stdout, wantLines)
+			}
+		})
 	}
 }
 
@@ -242,9 +489,9 @@ func TestAIHelpPrintsItsBlocks(t *testing.T) {
 
 // guideCommandLines are the guide lines that start with "ork ", after a leading
 // dash and indent.
-func guideCommandLines() []string {
+func guideCommandLines(texts ...string) []string {
 	var lines []string
-	for _, line := range strings.Split(aiGuide, "\n") {
+	for _, line := range strings.Split(aiGuide+strings.Join(texts, "\n"), "\n") {
 		line = strings.TrimLeft(line, " \t-")
 		if strings.HasPrefix(line, "ork ") {
 			lines = append(lines, line)
@@ -272,7 +519,7 @@ func TestAIGuideNamesTheWakeFlag(t *testing.T) {
 
 func TestAIGuideCommandsAreInUsage(t *testing.T) {
 	table := commandWords(t)
-	lines := guideCommandLines()
+	lines := guideCommandLines(readFile(t, "ai_tick.md"))
 	if len(lines) < 10 {
 		t.Fatalf("the guide has only %d command lines", len(lines))
 	}
@@ -332,7 +579,7 @@ func TestAIGuideNamesOwnerOnlySteps(t *testing.T) {
 }
 
 func TestUsageListsAI(t *testing.T) {
-	for _, want := range []string{"  ork ai instructions", "  ork ai feedback", "  ork ai skill "} {
+	for _, want := range []string{"  ork ai instructions", "  ork ai tick", "  ork ai feedback", "  ork ai skill "} {
 		if !strings.Contains(usageText, want) {
 			t.Errorf("the usage text lacks %q", want)
 		}

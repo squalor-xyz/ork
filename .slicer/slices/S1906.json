@@ -1,0 +1,39 @@
+{
+  "id": "S1906",
+  "title": "bash: allow `-v` on the allowed `SLICER_PY_SRC=... go test -count=1 ... ./parity/` form, or have the hook match the env prefix the same way for both",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on Bash in ork run ork-20261213-072242-489720d8, project slicer-go, item S127:\n\nallow `-v` on the allowed `SLICER_PY_SRC=... go test -count=1 ... ./parity/` form, or have the hook match the env prefix the same way for both\n\nEvidence: same prefix passed without -v and was denied with -v by the PreToolUse hook"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

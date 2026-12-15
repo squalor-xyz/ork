@@ -55,7 +55,10 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    confirm the test goes red for the right reason, revert, and confirm the file is
    back to its state before the mutation. Never ship a mutation that stayed green.
 5. If your part's premise turns out to be false, stop and report a refutation. Do not
-   invent a fix to make the part look complete.
+   invent a fix to make the part look complete. A refutation covers the whole part:
+   report one only when the premise of the whole part is false. When one step's
+   premise is false and the other steps still hold, skip that step, do the others, and
+   name the skipped step and your evidence under Deviations.
 6. Before you report, check that you changed only the files your part lists, or say in
    the report which other file you needed and why.
 
@@ -98,11 +101,14 @@ ork refuses a report with a second `Question:` block or a second `Decision key:`
 ```text
 Question: ONE LINE TITLE
 Options:
-1. LABEL: summary
-2. LABEL: summary
+1. [change] LABEL: summary
+2. [keep] LABEL: summary
 Recommend: 1 - one-line reasoning
 Decision key: area.topic
 ```
+
+Tag each option `[change]` when picking it asks for a code or doc change in this slice,
+`[keep]` when it leaves the slice as it is.
 
 Do not guess a spec detail, a design choice or a decision that is the owner's. Stop
 the work that depends on it and ask in your report, under `## Owner needed`: the

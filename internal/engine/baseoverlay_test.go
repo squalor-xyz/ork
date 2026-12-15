@@ -74,12 +74,15 @@ func TestBaseOverlayAPIKeptLine(t *testing.T) {
 	req, body, _ := overlayVetResult(t, h)
 	file := filepath.Join(req.TMPDir, "overlay-1-api.json")
 	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(file) + " -count=1 ./internal/x"
-	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `" + command + "`"
+	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `" + command + "`. New functions keep their branch body here (`label`), so a test that calls only them still passes; run the plain revert command above for such a test."
 	if !strings.Contains(body, wantOverlayTestLine(h, req, "TestOne", 1)+"\n"+want+"\n") {
 		t.Errorf("missing consecutive API sub-line: %s", body)
 	}
 	if strings.Count(body, apiIntro900) != 1 {
 		t.Error("API intro not listed once")
+	}
+	if strings.Contains(body, baseOverlayAPIKeptFailHint) {
+		t.Error("API line that builds carries the failure hint")
 	}
 	merged := filepath.Join(req.TMPDir, "api", "internal/x/a.go")
 	if got, want := baseOverlayReplace(t, file), map[string]string{wantOverlayKey(h.W, "internal/x/a.go"): merged}; !reflect.DeepEqual(got, want) {
@@ -120,6 +123,19 @@ func TestBaseOverlayAPIKeptLineWhenTheEntryDoesNotBuild(t *testing.T) {
 	}
 }
 
+func TestBaseOverlayAPIKeptIntroNamesUnwiredSeams(t *testing.T) {
+	h := apiHarness900(t, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if got := strings.Count(body, baseOverlayAPIKeptIntro); got != 1 {
+		t.Errorf("API intro count = %d, want 1: %s", got, body)
+	}
+	for _, words := range []string{"seam", "call count above zero"} {
+		if !strings.Contains(baseOverlayAPIKeptIntro, words) {
+			t.Errorf("API intro does not name %q", words)
+		}
+	}
+}
+
 func TestBaseOverlayAPIKeptLineThatDoesNotBuild(t *testing.T) {
 	plain := apiHarness900(t, clitest.Reply{})
 	overlayVetResult(t, plain)
@@ -130,6 +146,9 @@ func TestBaseOverlayAPIKeptLineThatDoesNotBuild(t *testing.T) {
 	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch): does not build: internal/x/a.go:3:2: undefined: gone."
 	if !strings.Contains(body, want) {
 		t.Errorf("missing API failure: %s", body)
+	}
+	if strings.Count(body, want+baseOverlayAPIKeptFailHint) != 1 {
+		t.Errorf("API failure lacks the hint once, right after it: %s", body)
 	}
 	if strings.Contains(body, "overlay-1-api.json") || strings.Contains(body, apiIntro900) {
 		t.Error("failed API overlay offered command or intro")
@@ -903,6 +922,58 @@ func TestBaseOverlayMarksPackagePassWithFileReverted(t *testing.T) {
 	}
 }
 
+// TestCheckTestCount: the -count a slice's Check runs a package with, for the
+// automatic base-overlay pass run (S1693, Implement 1).
+func TestCheckTestCount(t *testing.T) {
+	for _, tc := range []struct {
+		name, check, pkg string
+		want             int
+	}{
+		{"no go test line", "- `go vet ./...` exits 0.", "./internal/cli", 1},
+		{"empty body", "", "./internal/cli", 1},
+		{"named package", "- `go test -count=20 -run TestX ./internal/cli` exits 0.", "./internal/cli", 20},
+		{"other package", "- `go test -count=20 -run TestX ./internal/cli` exits 0.", "./internal/engine", 1},
+		{"all packages", "- `go test -count=5 ./...` exits 0.", "./internal/engine", 5},
+		{"largest of two", "- `go test -count=3 ./internal/x` exits 0.\n- `go test -count=7 ./internal/x` exits 0.", "./internal/x", 7},
+		{"with -C", "- `go -C /w test -count=4 ./internal/x` exits 0.", "./internal/x", 4},
+		{"capped", "- `go test -count=500 ./internal/x` exits 0.", "./internal/x", 20},
+		{"zero", "- `go test -count=0 ./internal/x` exits 0.", "./internal/x", 1},
+		{"not a number", "- `go test -count=x ./internal/x` exits 0.", "./internal/x", 1},
+		{"one", "- `go test -count=1 ./internal/x` exits 0.", "./internal/x", 1},
+		{"not go test", "- `go vet -count=9 ./internal/x` exits 0.", "./internal/x", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := checkTestCount(tc.check, tc.pkg); got != tc.want {
+				t.Errorf("checkTestCount(%q, %q) = %d, want %d", tc.check, tc.pkg, got, tc.want)
+			}
+		})
+	}
+}
+
+// TestBaseOverlayPassRunUsesTheCheckCount: the automatic pass run carries the
+// -count the Check runs the package with, and the pass note names it (S1693,
+// Implement 2-4).
+func TestBaseOverlayPassRunUsesTheCheckCount(t *testing.T) {
+	const check = "- `go test -count=20 -run TestA ./internal/x` exits 0."
+	h := overlayPassHarness(t, "internal/x/a.go\x00", false, clitest.Reply{}, clitest.Reply{})
+	e := &Engine{d: h.deps, proj: h.proj}
+	tmp := t.TempDir()
+	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, check)
+	if section == nil {
+		t.Fatal("no Base overlays section")
+	}
+	want := "- `internal/x/a.go`: `" + baseOverlayCommand(h.W, tmp, 1, "internal/x") + "`. " +
+		"Passes in full with this file reverted (run 20 times, as the Check runs it): " + strings.TrimPrefix(overlayPassWant, "Passes in full with this file reverted: ")
+	if got := baseOverlayEntries(section.Body); !reflect.DeepEqual(got, []string{want}) {
+		t.Errorf("entries = %q, want %q", got, []string{want})
+	}
+	tests := baseOverlayReviewerCalls(h, "-C", h.W, "test")
+	wantTests := [][]string{{"-C", h.W, "test", "-overlay", filepath.Join(tmp, "overlay-1.json"), "-count=20", "./internal/x"}}
+	if !reflect.DeepEqual(tests, wantTests) {
+		t.Errorf("test calls = %v, want %v", tests, wantTests)
+	}
+}
+
 // TestBaseOverlayFlagsASlowPackageRun: an entry whose automatic package run took
 // a minute or more says so and points to -run NAME (S1684, Implement 1-3).
 func TestBaseOverlayFlagsASlowPackageRun(t *testing.T) {
@@ -1003,6 +1074,52 @@ func TestBaseOverlayPassNoteOnNewFile(t *testing.T) {
 	want := "- `internal/x/new.go` (new in this slice; the overlay hides it): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant
 	if !reflect.DeepEqual(entries, []string{want}) {
 		t.Errorf("entries = %q, want %q", entries, want)
+	}
+}
+
+// TestBaseOverlayNewFileFirst: a Go file new in the slice is listed and numbered
+// before the changed files the base holds, and each base copy is read once.
+func TestBaseOverlayNewFileFirst(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/a.go\x00internal/x/z.go\x00", "",
+				clitest.Route{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: []clitest.Reply{{}}},
+				clitest.Route{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true, Seq: []clitest.Reply{{}}},
+				baseOverlayShow(W, "internal/x/a.go", "package x\n"), baseOverlayNotInBase(W, "internal/x/z.go"))
+		}
+	})
+	req, _, entries := overlayVetResult(t, h)
+	want := []string{
+		"- `internal/x/z.go` (new in this slice; the overlay hides it): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`",
+		"- `internal/x/a.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 2, "internal/x") + "`",
+	}
+	// An entry may carry a pass note after its command, so compare prefixes.
+	if len(entries) != len(want) {
+		t.Fatalf("entries = %q, want %q", entries, want)
+	}
+	for i := range want {
+		if !strings.HasPrefix(entries[i], want[i]) {
+			t.Errorf("entry %d = %q, want prefix %q", i+1, entries[i], want[i])
+		}
+	}
+	for i, file := range []string{"internal/x/z.go", "internal/x/a.go"} {
+		replace := baseOverlayReplace(t, filepath.Join(req.TMPDir, fmt.Sprintf("overlay-%d.json", i+1)))
+		if got, ok := replace[overlayKey(h.W, file)]; !ok || len(replace) != 1 || (file == "internal/x/z.go") != (got == "") {
+			t.Errorf("overlay-%d.json = %v, want one entry for %s", i+1, replace, file)
+		}
+	}
+	// Each build of the section vets overlay-1.json once and reads each base copy
+	// once; the untested call sites section reads each file once more.
+	sections := 0
+	for _, call := range h.fake.CallsTo("go") {
+		if len(call.Args) > 4 && call.Args[2] == "vet" && call.Args[3] == "-overlay" && filepath.Base(call.Args[4]) == "overlay-1.json" {
+			sections++
+		}
+	}
+	for _, file := range []string{"internal/x/a.go", "internal/x/z.go"} {
+		if shows := h.calls("git", "-C", h.W, "show", "base:"+file); sections == 0 || len(shows) != sections+1 {
+			t.Errorf("git show base:%s ran %d times for %d sections, want one per section and one for call sites", file, len(shows), sections)
+		}
 	}
 }
 
@@ -2729,6 +2846,93 @@ func TestBaseOverlayMarkedTestInRevertedFileGetsNoLine(t *testing.T) {
 			t.Fatalf("intro holds the guard sentence %d times, want 1", n)
 		}
 	})
+}
+
+// TestTestsBuildThemselves: a package whose test files run go build, go run or
+// go install reports true (S1636); other packages, and an unreadable directory,
+// report false.
+func TestTestsBuildThemselves(t *testing.T) {
+	for _, tc := range []struct {
+		name, file, source string
+		want               bool
+	}{
+		// The sources are interpreted strings, so the quotes around go and the
+		// verb are escaped in this file; the test writes the real text to disk.
+		{"build", "a_test.go", "exec.Command(\"go\", \"build\", \"./cmd/x\")", true},
+		{"run", "a_test.go", "exec.Command(\"go\", \"run\", \"./cmd/x\")", true},
+		{"install", "a_test.go", "exec.Command(\"go\", \"install\", \"./cmd/x\")", true},
+		{"command context", "a_test.go", "exec.CommandContext(ctx, \"go\", \"install\", \"./cmd/x\")", true},
+		{"no space after comma", "a_test.go", "exec.Command(\"go\",\"build\")", true},
+		{"vet only", "a_test.go", "exec.Command(\"go\", \"vet\", \"./...\")", false},
+		{"no subprocess", "a_test.go", "func TestX(t *testing.T) {}", false},
+		{"non-test file", "a.go", "exec.Command(\"go\", \"build\")", false},
+		{"subdirectory", "sub/a_test.go", "exec.Command(\"go\", \"build\")", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			full := filepath.Join(dir, filepath.FromSlash(tc.file))
+			if err := os.MkdirAll(filepath.Dir(full), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(full, []byte(tc.source+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if got := testsBuildThemselves(dir); got != tc.want {
+				t.Errorf("testsBuildThemselves = %v, want %v", got, tc.want)
+			}
+		})
+	}
+	if testsBuildThemselves(filepath.Join(t.TempDir(), "missing")) {
+		t.Error("testsBuildThemselves of a missing directory = true, want false")
+	}
+	// The engine package has no test that runs go build, so its base overlay
+	// entries must not carry the Inconclusive line; a fixture written as a literal
+	// in a test file here would make every internal/engine entry wrong.
+	if testsBuildThemselves(".") {
+		t.Error("testsBuildThemselves(\".\") = true for internal/engine: a test file here holds the go build pattern, so its base overlay entries would wrongly carry the Inconclusive line")
+	}
+}
+
+// overlayInnerBuildWant is the Inconclusive line a changed non-test Go file gets
+// when its package's tests run go build themselves (S1636).
+const overlayInnerBuildWant = "  - Inconclusive here: this package's tests run go build themselves, and that inner build ignores -overlay, so a pass under this overlay does not show the test misses the change."
+
+// TestBaseOverlayMarksInnerGoBuildInconclusive: the changed non-test file of a
+// package whose tests run go build gets the Inconclusive line after its overlay
+// lines, and a file of a package without such tests gets none (S1636).
+func TestBaseOverlayMarksInnerGoBuildInconclusive(t *testing.T) {
+	files := map[string]string{
+		"internal/x/a_test.go": "package x\nimport \"os/exec\"\nfunc TestBuild(t *T) { exec.Command(\"go\", \"build\", \"./cmd/x\") }\n",
+		"internal/y/b_test.go": "package y\nfunc TestPlain(t *T) {}\n",
+	}
+	changed := "internal/x/a.go\x00internal/y/b.go\x00internal/x/a_test.go\x00internal/y/b_test.go\x00"
+	h := overlaySourceHarness(t, files, changed, false, clitest.Reply{}, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if n := strings.Count(body, overlayInnerBuildWant); n != 1 {
+		t.Fatalf("Inconclusive lines = %d, want 1: %s", n, body)
+	}
+	x := strings.Index(body, "- `internal/x/a.go`")
+	y := strings.Index(body, "- `internal/y/b.go`")
+	at := strings.Index(body, overlayInnerBuildWant)
+	if x < 0 || y < 0 || at <= x || at >= y {
+		t.Fatalf("Inconclusive line is not in the internal/x/a.go entry (entries at %d and %d, line at %d): %s", x, y, at, body)
+	}
+}
+
+// TestBaseOverlayInnerBuildLineEndsTheEntry: the Inconclusive line comes after
+// the API-kept line of its entry, and no sub-line of that entry follows it (S1636).
+func TestBaseOverlayInnerBuildLineEndsTheEntry(t *testing.T) {
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a.go": apiBranch900, "internal/x/a_test.go": "package x\nimport \"os/exec\"\nfunc TestOne(t *T) { exec.Command(\"go\", \"build\", \"./cmd/x\") }\n"}, map[string]string{"internal/x/a.go": apiBase900}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	api := strings.Index(body, "  - Base bodies, this slice's API kept (")
+	at := strings.Index(body, overlayInnerBuildWant)
+	if api < 0 || at < 0 || at < api {
+		t.Fatalf("API-kept line at %d and Inconclusive line at %d, want the API-kept line first: %s", api, at, body)
+	}
+	next, _, _ := strings.Cut(strings.TrimPrefix(body[at+len(overlayInnerBuildWant):], "\n"), "\n")
+	if strings.HasPrefix(next, "  ") {
+		t.Fatalf("a sub-line of the entry follows the Inconclusive line: %q", next)
+	}
 }
 
 // overlayHelperLines returns the section's helper lines (S675).

@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -106,15 +107,34 @@ func writeFile(t *testing.T, path, text string) {
 }
 
 // replaceFake gives a test its own script in place of a link to a shared one.
-// It removes the link first, because writing through it would change the
-// shared script for every later test.
+// It writes the script to a temp file beside path and renames that over path,
+// which replaces the link without writing through it; writing through the link
+// would change the shared script for every later test. The lock is held for
+// reading while the temp file is open, so no parallel test can fork and hand a
+// child the open descriptor, which would make an exec of the script fail with
+// text file busy.
 func replaceFake(t *testing.T, path, text string) {
 	t.Helper()
-	if err := os.Remove(path); err != nil {
+	syscall.ForkLock.RLock()
+	f, err := os.CreateTemp(filepath.Dir(path), ".fake-*")
+	if err != nil {
+		syscall.ForkLock.RUnlock()
 		t.Fatal(err)
 	}
-	writeFile(t, path, text)
-	if err := os.Chmod(path, 0o755); err != nil {
+	tmp := f.Name()
+	_, err = f.WriteString(text)
+	if err == nil {
+		err = f.Chmod(0o755)
+	}
+	if closeErr := f.Close(); err == nil {
+		err = closeErr
+	}
+	syscall.ForkLock.RUnlock()
+	if err == nil {
+		err = os.Rename(tmp, path)
+	}
+	if err != nil {
+		_ = os.Remove(tmp)
 		t.Fatal(err)
 	}
 }
@@ -232,6 +252,7 @@ func TestLandFakesStayPerTest(t *testing.T) {
 
 // A test that needs its own script replaces its link and leaves the shared
 // script, and so every other test's fake, as it was.
+// ork:passes-on-base
 func TestLandReplacedFakeLeavesTheSharedScript(t *testing.T) {
 	one := newLandEnv(t)
 	replaceFake(t, filepath.Join(one.fakes, "gitw"), "#!/bin/sh\nexit 42\n")

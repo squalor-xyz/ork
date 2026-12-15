@@ -1,0 +1,39 @@
+{
+  "id": "S1822",
+  "title": "Tool feedback: before filing, match the proposal against open tool-feedback slices for the same tool and add a note to the match instead of filing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner decision adj 1159 (feedback.dedupe-similar: both), 2026-12-12, extending adj 414 (stable key). On 2026-12-11, 48 tool-feedback slices held about 18 issues because each rewording got a new key. Match deterministically (title word overlap, no model call); on a match, note the run, role, project, item and evidence on the existing slice."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1923",
+  "title": "ork dismiss deletes the run's worktree with no warning; say so, or keep uncommitted diffs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/daemon",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** no change to the unmerged-branch rule (adj 1132), to a worktree another run owns, to `ork prune`, or to which runs may be dismissed; no stash or backup of the changes.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Evidence 2026-12-13: `ork dismiss ork-20261213-173032-0e2a2b9f` removed `.worktrees/S132` with a 107-line uncommitted diff (`parity/harness.go`, `harness_test.go`) before diagnosis. `dismissCleanup` (`internal/daemon/runs.go`) runs `git worktree remove --force` whatever the worktree holds. adj 1128 says dismiss frees the worktree; adj 1132 keeps an unmerged branch unless `--force`.\n\nOwner decision (Jon, 2026-12-15, AskUserQuestion): keep a dirty worktree unless `--force`, as adj 1132 does for unmerged branches."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs.go` (`dismissCleanup`)\n- `internal/daemon/dismiss_test.go` (`TestDismissKeepsDirtyWorktree`)\n- `internal/cli/cli.go` (the `ork dismiss RUN [--force]` help line)\n- `docs/guide.md` (the `ork dismiss RUN [--force]` help block, and the \"A run is stopped\" row that says \"it keeps an unmerged branch unless `--force`\")\n- `landed-changed/S1923.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestDismissKeepsDirtyWorktree` (new, `internal/daemon/dismiss_test.go`), with `dismissFixture(t, runrec.StateStopped, false)`:\n  - write `new.txt` in the worktree (an untracked file); `dismissCall(t, d, false)` returns no error; the worktree and `new.txt` still exist; `git branch --list slice` still lists the branch; the reply contains `uncommitted`, the worktree path and `ork dismiss dismiss --force`; the reply's record has `dismissed_at`.\n  - then `dismissCall(t, d, true)`: the worktree is gone and the branch is deleted, as `TestDismissFreesWorktreeAndBranch` expects for a clean one.\n- `TestDismissFreesWorktreeAndBranch` and `TestDismissKeepsUnmergedBranch` still pass unchanged (a clean worktree is removed without `--force`)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/daemon/runs.go`, `dismissCleanup`: before the `worktree remove --force` call (inside `if rec.Worktree != \"\" && !worktreeGone(rec)`), when `force` is false, run `call(\"-C\", rec.Worktree, \"status\", \"--porcelain\")` (the helper already passes `-C PROJECT`; the second `-C` with the absolute worktree path wins). A git error is returned as the other git errors there. When the output is not empty, return without removing the worktree or touching the branch, with the message `worktree W has uncommitted changes (N paths); kept it and branch B; ork dismiss RUN --force removes them`, N the number of non-empty status lines (drop \"and branch B\" when `rec.Branch` is empty). The record stays dismissed, as with an unmerged branch.\n2. With `force`, nothing changes: the worktree is removed with `--force` and the branch rule runs as today.\n3. `internal/cli/cli.go`: change the `ork dismiss RUN [--force]` help line to say: clear a stopped run from Needs you; removes its clean worktree and a merged branch; --force also removes a worktree with uncommitted changes and deletes an unmerged branch after printing its head SHA. Rewrap the following lines to the same indent.\n4. `docs/guide.md`: change the help block entry the same way (keep it equal to the `cli.go` text), and in the \"A run is stopped\" row change \"Otherwise dismiss removes its worktree and merged branch; it keeps an unmerged branch unless `--force`, which prints the head SHA and deletes it (adj 1128, adj 1132).\" so it also says that it keeps a worktree with uncommitted changes, and its branch, unless `--force`, and names the number of changed paths (S1923, Jon 2026-12-15). Change the lines; do not insert a bare line.\n5. Changelog: `slicer changelog add S1923 --text 'ork dismiss now keeps a worktree with uncommitted changes, and its branch, unless --force, and says so.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: ork dismiss on a stopped run whose worktree has uncommitted changes dismisses the run but keeps the worktree and branch, and its reply names the uncommitted changes and --force; with --force it removes them as today; a clean worktree is removed without --force; the help and docs/guide.md say so.\n\n- `go test -count=1 -run \"TestDismiss\" ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `rg -n \"S1923\" docs/guide.md` prints one line.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

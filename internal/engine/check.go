@@ -22,7 +22,13 @@ import (
 // that exits non-zero or runs out of time is a result with OK false; only a
 // failure to run it at all is an error.
 func RunCheck(ctx context.Context, dir, command string, timeout time.Duration) (CheckOutput, error) {
-	res, err := clirun.Run(ctx, clirun.Call{Bin: "sh", Args: []string{"-c", command}, Dir: dir, Timeout: timeout})
+	return runCheckEnv(ctx, dir, command, timeout, nil)
+}
+
+// runCheckEnv is RunCheck with env as the command's full environment; nil
+// inherits the caller's (S1829).
+func runCheckEnv(ctx context.Context, dir, command string, timeout time.Duration, env []string) (CheckOutput, error) {
+	res, err := clirun.Run(ctx, clirun.Call{Bin: "sh", Args: []string{"-c", command}, Dir: dir, Env: env, Timeout: timeout})
 	out := string(res.Stdout) + string(res.Stderr)
 	var exitErr *clirun.ExitError
 	var timeoutErr *clirun.TimeoutError

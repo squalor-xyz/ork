@@ -17,6 +17,7 @@ import (
 	"strings"
 	"text/tabwriter"
 	"time"
+	"unicode"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/engine"
@@ -70,13 +71,21 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 		if p.Unavailable {
 			name += " (removed)"
 		}
+		if p.Muted {
+			name += " (muted)"
+		}
+		needsYou := p.ShownNeedsYou()
+		if p.Muted {
+			// The asks stay open in the daemon; only this text leaves them out.
+			p.Open, p.Held, p.SpecQuestions = nil, nil, nil
+		}
 		inProgress := 0
 		for _, r := range p.EngineRuns {
 			if r.Section(p.EngineRuns) == source.SectionRunning {
 				inProgress++
 			}
 		}
-		fmt.Fprintf(o.stdout, "%s: needs you %d, in progress %d, active relays %d\n", name, p.NeedsYou, inProgress, len(p.ActiveRelays))
+		fmt.Fprintf(o.stdout, "%s: needs you %d, in progress %d, active relays %d\n", name, needsYou, inProgress, len(p.ActiveRelays))
 		// The daemon's own rebuild: the drain that holds role starts, or the failure (S431).
 		if p.Rebuild != nil {
 			fmt.Fprintf(o.stdout, "  %s\n", p.Rebuild.Message)
@@ -478,6 +487,7 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"help_command", text(p.HelpCommand)},
 		{"report_artifact", text(p.ReportArtifact)},
 		{"ui_pass_skills", list(p.UIPassSkills)}, {"spec_check_rows", list(p.SpecCheckRows)},
+		{"feedback_for", list(p.FeedbackFor)}, // S1763, *proposed*
 		{"ui_pass_rows", list(p.UIPassRows)}, {"notify_command", text(p.NotifyCommand)},
 	}
 	if len(p.EnvironmentLines) == 0 {
@@ -607,6 +617,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	wakeCommit := fs.String("wake-commit", "", "on or off: commit tracking files on a relay wake")
 	fileLater := fs.String("file-later", "", "on or off: file open later findings on a relay wake")
 	bell := fs.String("bell", "", "on or off: ring the terminal bell for this project")
+	mute := fs.String("mute", "", "on or off: hide the project's asks from ork status, the web dashboard and the TUI's Needs you list")
 	notify := fs.String("notify", "", "the notification command; empty clears it")
 	autoLand := fs.String("auto-land", "", "on or off: approve and land a passing run with no approve call (on unless set off)")
 	uiDoc := fs.String("ui-doc", "", "the UI design doc, a path inside the project")
@@ -614,6 +625,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	reportArtifact := fs.String("report-artifact", "", "the artifact slug of the published relay report; empty clears it")
 	uiPassSkills := fs.String("ui-pass-skills", "", "comma-separated skills for a Claude UI pass; empty clears the list")
 	specCheckRows := fs.String("spec-check-rows", "", "comma-separated matrix rows the spec check runs on, in order (r16,r24); empty clears the list")
+	feedbackFor := fs.String("feedback-for", "", "comma-separated tool names whose tool feedback this project receives (slicer,some-cli); empty clears the list")
 	uiPassRows := fs.String("ui-pass-rows", "", "comma-separated matrix rows the UI pass runs on, in order (r36,r14); empty clears the list")
 	worktree := fs.String("worktree-pattern", "", "the worktree path, with {id} or {id_lower}")
 	branch := fs.String("branch-pattern", "", "the branch name, with {id} or {id_lower}")
@@ -629,6 +641,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	capN := fs.Int("cap", 0, "the project's concurrent run cap")
 	budgetMinutes := fs.Int("budget-minutes", 0, "the run time budget in minutes")
 	budgetTokens := fs.Int("budget-tokens", 0, "the run token budget")
+	specAheadBuffer := fs.Int("spec-ahead-buffer", 0, "draft specs ahead while fewer than N slices are ready (default 8); 0 clears it")
 	preset := fs.String("preset", "", "go or python: set the implementer's allowlist to the language's list")
 	replaceAllow := fs.Bool("replace-allow", false, "make the --allow patterns replace the role's list instead of adding to it")
 	var envLines, permissions, allows, vendorEnvs, unsetVendorEnvs stringList
@@ -688,6 +701,15 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 			return o.usage("projects set: --bell takes on or off, got %q", *bell)
 		}
 	}
+	if given["mute"] {
+		switch *mute {
+		case "on", "off":
+			on := *mute == "on"
+			p.Muted = &on
+		default:
+			return o.usage("projects set: --mute takes on or off, got %q", *mute)
+		}
+	}
 	if given["auto-land"] {
 		switch *autoLand {
 		case "on", "off":
@@ -718,6 +740,19 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 			}
 		}
 		p.UIPassSkills = &skills
+	}
+	if given["feedback-for"] {
+		tools := []string{}
+		if *feedbackFor != "" {
+			tools = strings.Split(*feedbackFor, ",")
+			for i := range tools {
+				// Preserve forbidden control characters for the shared validator.
+				if !strings.ContainsFunc(tools[i], unicode.IsControl) {
+					tools[i] = strings.TrimSpace(tools[i])
+				}
+			}
+		}
+		p.FeedbackFor = &tools
 	}
 	if given["spec-check-rows"] {
 		rows := []string{}
@@ -784,6 +819,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	if given["budget-tokens"] {
 		p.BudgetTokens = budgetTokens
 	}
+	if given["spec-ahead-buffer"] {
+		p.SpecAheadBuffer = specAheadBuffer
+	}
 	if given["env-line"] {
 		lines := []string(slices.Clone(envLines))
 		if len(lines) == 1 && lines[0] == "" {
@@ -815,7 +853,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --mute, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -857,6 +895,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	if p.Bell != nil {
 		changed = append(changed, map[bool]string{true: "bell=on", false: "bell=off"}[proj.BellOn()])
 	}
+	if p.Muted != nil {
+		changed = append(changed, map[bool]string{true: "muted=on", false: "muted=off"}[proj.Muted])
+	}
 	if p.AutoLand != nil {
 		changed = append(changed, map[bool]string{true: "auto_land=on", false: "auto_land=off"}[proj.AutoLandOn()])
 	}
@@ -877,6 +918,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.SpecCheckRows != nil {
 		changed = append(changed, text("spec_check_rows", strings.Join(proj.SpecCheckRows, ",")))
+	}
+	if p.FeedbackFor != nil {
+		changed = append(changed, text("feedback_for", strings.Join(proj.FeedbackFor, ",")))
 	}
 	if p.UIPassRows != nil {
 		changed = append(changed, text("ui_pass_rows", strings.Join(proj.UIPassRows, ",")))
@@ -913,6 +957,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.BudgetTokens != nil {
 		changed = append(changed, number("budget_tokens", proj.Budgets.Tokens))
+	}
+	if p.SpecAheadBuffer != nil {
+		changed = append(changed, number("spec_ahead_buffer", proj.SpecAheadBuffer))
 	}
 	if p.EnvironmentLines != nil {
 		if len(proj.EnvironmentLines) == 0 {

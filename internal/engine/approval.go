@@ -13,8 +13,10 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
@@ -94,23 +96,86 @@ func appendHumanChecksTodo(path, item, run, date string, lines []string) (err er
 // autoLandReady says ork approves the run itself (S331, *proposed*; adj 281):
 // the project has not opted out, the run is not set to stop after its commit,
 // the card read the slice's human checks, the latest check is green, and no
-// owner finding is still open. It is read when the gate has passed, so the
-// verdict is PASS.
+// owner finding is still open or has a change answer that no fix round took
+// (S1881). It is read when the gate has passed, so the verdict is PASS.
 func (e *Engine) autoLandReady(rec runrec.Record, card *runrec.ApprovalCard) bool {
+	return AutoLandReady(e.proj, rec, card)
+}
+
+// AutoLandReady applies the gate eligibility rules to a run and its card.
+func AutoLandReady(proj registry.Project, rec runrec.Record, card *runrec.ApprovalCard) bool {
 	// A mid sliver of a chain is accepted at its gate and does not land (S62);
 	// the gate code handles it before this is asked.
-	if !e.proj.AutoLandOn() || rec.StopAfter == runrec.StopAfterCommit || card.ChecksError != "" || chainMid(rec) {
+	if card == nil || !proj.AutoLandOn() || rec.StopAfter == runrec.StopAfterCommit || card.ChecksError != "" || chainMid(rec) {
 		return false
 	}
 	if n := len(rec.Checks); n == 0 || !rec.Checks[n-1].OK {
 		return false
 	}
 	for _, f := range rec.Findings {
-		if f.Kind == runrec.FindingOwner && f.Answer == "" {
+		if f.Kind == runrec.FindingOwner && f.Answer == "" || unappliedChange(f) {
 			return false
 		}
 	}
 	return true
+}
+
+// answerNumber matches an answer that starts with an option number: "2",
+// "2 - cap", "2: ..." and "2 widen-now", not "2.5" or "20".
+var answerNumber = regexp.MustCompile(`^([1-4])(?:$|\s|[-–—:.)](?:\s|$))`)
+
+// changeAnswer says answer picks an option tagged [change] (S1881, adj 1169).
+// It is read as clients write answers: a leading option number, the option's
+// "label: summary" text, or its label alone, which is what a relay ledger
+// answer holds. Free text that names no option is not a change answer.
+func changeAnswer(ask *OwnerQuestion, answer string) bool {
+	answer = strings.Join(strings.Fields(answer), " ")
+	if m := answerNumber.FindStringSubmatch(answer); m != nil {
+		n, _ := strconv.Atoi(m[1])
+		return n <= len(ask.Options) && ask.Options[n-1].Change
+	}
+	for _, o := range ask.Options {
+		if strings.EqualFold(answer, o.Label) || strings.EqualFold(answer, strings.Join(strings.Fields(o.Label+": "+o.Summary), " ")) {
+			return o.Change
+		}
+	}
+	return false
+}
+
+// unappliedChange says f is an owner finding answered with a change option that
+// no fix round has taken yet.
+func unappliedChange(f runrec.Finding) bool {
+	return f.Kind == runrec.FindingOwner && f.Ask != nil && f.Answer != "" && f.FixRound == 0 && changeAnswer(f.Ask, f.Answer)
+}
+
+// changeNotApplied is the reason of a run that awaits approval with a change
+// answer it could not start a fix round for.
+const changeNotApplied = "owner change answer not applied: round limit reached"
+
+// applyChangeAnswers starts one fix round for every change answer that has none
+// yet, with their notes joined, and reports whether it did. At the round limit
+// the run stays awaiting approval and its reason says so. The caller holds e.mu
+// and the run is awaiting approval.
+func (e *Engine) applyChangeAnswers() (bool, error) {
+	rec := e.run.Snapshot()
+	var notes []string
+	var taken []int
+	for i, f := range rec.Findings {
+		if unappliedChange(f) {
+			notes = append(notes, fmt.Sprintf("Owner answer to finding %d (%s): %s", i+1, f.Title, f.Answer))
+			taken = append(taken, i)
+		}
+	}
+	if len(taken) == 0 {
+		return false, nil
+	}
+	if rec.Round+1 > e.roundLimit(rec) {
+		return false, e.run.Update(func(r *runrec.Record) { r.Reason = changeNotApplied })
+	}
+	if err := e.startOwnerFix(strings.Join(notes, "\n"), taken); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // humanCheckLine matches a [HUMAN CHECK] item: a bullet or numbered line of
@@ -178,6 +243,7 @@ func (e *Engine) buildCard(ctx context.Context, rec runrec.Record, rep *Report) 
 		}
 	}
 	card.UIRound, card.Renders, card.RendersDropped, card.RendersError = e.uiRenders(rec)
+	card.Unrendered = e.unrenderedFor(ctx, rec)
 	marks := map[string]string{}
 	if rec.Card != nil {
 		for _, c := range rec.Card.HumanChecks {
@@ -380,23 +446,33 @@ func (e *Engine) Fix(ctx context.Context, note string) error {
 	if rec.Round+1 > e.roundLimit(rec) {
 		return refusef("the round limit of %d implementer rounds was reached; approve or stop the slice", e.roundLimit(rec))
 	}
-	name := fmt.Sprintf("owner-fix-%d.md", rec.Round+1)
+	if err := e.startOwnerFix(note, nil); err != nil {
+		return err
+	}
+	e.orchestratorPhase(ctx, "start", "")
+	return e.advance(ctx)
+}
+
+// startOwnerFix moves a run that awaits approval to the fix round of an owner
+// note, and marks the findings (indexes) whose answers the note holds. The
+// caller holds e.mu and has checked the round limit.
+func (e *Engine) startOwnerFix(note string, findings []int) error {
+	round := e.run.Snapshot().Round + 1
+	name := fmt.Sprintf("owner-fix-%d.md", round)
 	path := filepath.Join(e.run.Dir(), name)
 	if err := os.WriteFile(path, []byte(note+"\n"), 0o600); err != nil {
 		return fmt.Errorf("fix note file: %w", err)
 	}
-	err := e.run.Update(func(r *runrec.Record) {
+	return e.run.Update(func(r *runrec.Record) {
 		r.Round++
 		r.Fixes = append(r.Fixes, runrec.OwnerFix{Round: r.Round, Note: note, At: e.d.now()})
 		r.Feedback = &runrec.Feedback{Kind: "owner", File: name}
 		r.State = runrec.StateImplement
 		r.Reason = ""
+		for _, i := range findings {
+			r.Findings[i].FixRound = r.Round
+		}
 	})
-	if err != nil {
-		return err
-	}
-	e.orchestratorPhase(ctx, "start", "")
-	return e.advance(ctx)
 }
 
 // What the card keeps of the UI pass's renders (S121, *proposed*).
@@ -480,6 +556,36 @@ func (e *Engine) uiRenders(rec runrec.Record) (round int, renders []runrec.Rende
 		renders = append(renders, runrec.Render{Name: ent.Name(), Size: len(text)})
 	}
 	return round, renders, dropped, readErr
+}
+
+// uiRenderTexts reads the text of each render the card keeps, from the UI pass
+// uiRenders finds (S1831, *proposed*). A file that cannot be read is skipped. It
+// returns nil when no UI pass ran.
+func (e *Engine) uiRenderTexts(rec runrec.Record) []string {
+	round, renders, _, _ := e.uiRenders(rec)
+	var texts []string
+	for _, r := range renders {
+		if text, err := ReadRender(e.run.Dir(), round, r.Name); err == nil {
+			texts = append(texts, text)
+		}
+	}
+	return texts
+}
+
+// unrenderedFor returns the output strings the diff adds to the slice's
+// internal/cli source that no UI-pass render shows (S1831, *proposed*). It is
+// nil when there is no render to search, or the slice or the diff cannot be
+// read. It is advisory: it never pauses the run.
+func (e *Engine) unrenderedFor(ctx context.Context, rec runrec.Record) []string {
+	texts := e.uiRenderTexts(rec)
+	if len(texts) == 0 {
+		return nil
+	}
+	_, cliPaths, err := e.touchesUI(ctx, rec)
+	if err != nil || len(cliPaths) == 0 {
+		return nil
+	}
+	return unrenderedFragments(e.cliChangeFor(ctx, rec, cliPaths).Added, texts)
 }
 
 // ErrNoRender is the error of ReadRender for a render that is not there.

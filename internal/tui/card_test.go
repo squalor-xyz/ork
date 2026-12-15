@@ -329,6 +329,72 @@ func TestApprovalCardShowsVerdictTestsDiffstat(t *testing.T) {
 	}
 }
 
+// The card names the output strings no render shows, in the warning style
+// (S1831).
+func TestCardRendersLineNamesUnrendered(t *testing.T) {
+	const want = `No render shows: "alpha line", "beta line"`
+	card := rendersCard()
+	card.Unrendered = []string{"alpha line", "beta line"}
+	h := cardHarness(t, card)
+	if v := h.at(120, 40); !strings.Contains(v, want) {
+		t.Errorf("the card lacks %q:\n%s", want, v)
+	}
+	th := h.m.cfg.Theme
+	if th.Warn.Render(want) == th.Dim.Render(want) {
+		t.Fatal("the harness theme cannot tell Warn from Dim")
+	}
+	if lines := h.m.rendersLine(card, 80); len(lines) != 2 || lines[1] != th.Warn.Render(want) {
+		t.Errorf("renders lines = %q, want the warning in the Warn style second", lines)
+	}
+	if v := cardHarness(t, rendersCard()).at(120, 40); strings.Contains(v, "No render shows") {
+		t.Errorf("a card with nothing unrendered shows the line:\n%s", v)
+	}
+}
+
+// S1879: the warning takes at most two wrapped lines, then a count of the
+// output strings it leaves out.
+func TestCardUnrenderedCapped(t *testing.T) {
+	var long []string
+	for i := range 10 {
+		long = append(long, fmt.Sprintf("output string %d that no render shows in the card", i))
+	}
+	card := rendersCard()
+	card.Unrendered = long
+	h := cardHarness(t, card)
+	lines := h.m.rendersLine(card, 60)
+	if len(lines) != 4 {
+		t.Fatalf("renders lines = %d, want the renders line and three warning lines:\n%q", len(lines), lines)
+	}
+	warn := lines[1:]
+	plain := make([]string, len(warn))
+	for i, l := range warn {
+		plain[i] = stripANSI(l)
+		if want := h.m.cfg.Theme.Warn.Render(plain[i]); l != want {
+			t.Errorf("warning line %d is not in the Warn style: %q", i, l)
+		}
+	}
+	if !strings.HasPrefix(plain[0], "No render shows: ") || strings.Contains(plain[1], "No render shows") {
+		t.Fatalf("the warning does not open with the two wrapped lines:\n%q", plain)
+	}
+	body := plain[0] + " " + plain[1]
+	shown := 0
+	for shown < len(long) && strings.Contains(body, fmt.Sprintf("%q", long[shown])) {
+		shown++
+	}
+	if shown == 0 || shown == len(long) {
+		t.Fatalf("the two lines show %d of %d strings, want some and not all:\n%q", shown, len(long), plain)
+	}
+	if want := fmt.Sprintf("+%d more; see the gate brief", len(long)-shown); plain[2] != want {
+		t.Errorf("marker line = %q, want %q", plain[2], want)
+	}
+	// Two short strings fit in one line, with no marker.
+	short := rendersCard()
+	short.Unrendered = []string{"alpha line", "beta line"}
+	if lines := cardHarness(t, short).m.rendersLine(short, 60); len(lines) != 2 || stripANSI(lines[1]) != `No render shows: "alpha line", "beta line"` {
+		t.Errorf("two short strings render as %q, want one warning line and no marker", lines)
+	}
+}
+
 func TestApprovalCardPrintsRelianceLine(t *testing.T) {
 	c := approvalCard(openChecksThree()...)
 	c.Passed = 0

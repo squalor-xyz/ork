@@ -2346,6 +2346,22 @@ func TestSpecCheckRecordsTheRefusedRoundAsAFailedStep(t *testing.T) {
 	}
 }
 
+// S1121: the spec-check brief names the one slicer refs form a sitting may run.
+func TestSpecCheckBriefNamesTheSlicerRefsForm(t *testing.T) {
+	h := specHarness(t)
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 1 {
+		t.Fatalf("got %d requests", len(reqs))
+	}
+	const want = "To find drifted anchors, run `slicer refs ID --root ROOT` for a slice you check, in exactly that form, with ROOT the project checkout; no other flag is allowed."
+	if !strings.Contains(reqs[0].Brief, want) {
+		t.Error("spec-check brief does not name the slicer refs form")
+	}
+}
+
 func TestSpecCheckBriefLeavesOutCodeNames(t *testing.T) {
 	s10 := citedSliceJSON(t, "S10", "Stay inside.", "Call `watch.touch`. Missing `storage.missing-key`.")
 	s11 := citedSliceJSON(t, "S11", "Stay inside.", "Nothing cited.")

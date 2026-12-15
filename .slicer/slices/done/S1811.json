@@ -1,0 +1,39 @@
+{
+  "id": "S1811",
+  "title": "name untracked new files in the diff command ork suggests, or suggest git diff with intent-to-add, so a reviewer does not miss them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261211-121431-f8cde10a, project prism, item S92:\n\nname untracked new files in the diff command ork suggests, or suggest git diff with intent-to-add, so a reviewer does not miss them\n\nEvidence: git diff a8988b0 showed only 4 of the 7 changed files; the 3 new files are untracked and appeared only in ork api changed"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/round.go:27-36`\n- `internal/engine/diffbase_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestDiffBaseSection` (extended): the body also names `git status --short` and says `git diff` leaves out untracked files."
+    },
+    {
+      "heading": "Implement",
+      "body": "- `diffBaseSection`: add one sentence to the body: `git diff BASE` leaves out files the branch adds but has not committed (untracked); list them with `git status --short` (lines starting `??`) or read them in `ork api changed`, which names them.\n- `TestDiffBaseSection`: add `git status --short` and `untracked` to the wanted strings."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: the reviewer and gate Diff base section says that git diff against the base omits untracked new files and names git status --short and ork api changed to find them.\n\n- `go test ./internal/engine -run 'TestDiffBaseSection|TestReviewerAndGateBriefsNameTheMergeBase'` passes.\n- `go test ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S1811: the Diff base section names untracked new files`."
+    }
+  ],
+  "notes": []
+}

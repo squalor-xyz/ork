@@ -319,7 +319,7 @@ func TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun(t *test
 func TestReadOnlyBriefsNameTheirShellRules(t *testing.T) {
 	const deniedForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. " + runPipeRule
 	const grepTool = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
-	const grepScope = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching."
+	const grepScope = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!**/{.slicer,decisions}/**` (at any depth), or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead."
 	anchoredExample := regexp.MustCompile("`[^`\n]*-run[ \\t]+[^`\n]*\\$`")
 	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
 		wantCount := 0
@@ -732,17 +732,21 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S949 asks for one Mutation line per mutation in report part 5.
 			// S1222 states the allowed Decision key characters.
 			// S1071 scopes the -run pipe rule to an unquoted pipe.
+			// S1694 adds the refuted-report line to the implementer prompt.
+			// S1232 adds the backslash-u escape bullet to the implementer Rules.
+			// S1827 adds the whole-slice refutation sentence to the implementer prompt.
+			// S1881 adds the [change] and [keep] option tags to the Question block.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
-				want = "b989ea03a9ea967394dfe0c79144ab2e225393797599e14da66674364ce141fd"
+				want = "418da1ccb056661507917006af29bc588088ab97602b7db5f1e3e517f2a14f05"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "52a6b628b81d406593f12d66d6555e5bdd9c2366f42d47ce03a5afb832eb625a"
+				want = "608394e7b3985bdff4304f9f1572ded8afece74c16f840b8fdcce0ec8ee12d76"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "9921bb6b750013c4df5c98080a245f4347c5cec197308c6753b52365cf244206"
+				want = "b3d5981ea7f5695f765c20bc315bb4b823440a40362e32f2b8c5c9e14e133b5d"
 			default:
 				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}
@@ -1143,10 +1147,31 @@ func TestCheckRunByOrk(t *testing.T) {
 		{"go vet ./... && --yes", false},
 		{"slicer check --root /old/checkout", false},
 		{"--yes", false},
+		{`test -z "$(gofmt -l .)"`, true},
+		{`test -z "$(gofmt -l internal cmd)"`, true},
+		{`test -z "$(gofmt -l ../x)"`, false},
+		{`test -z "$(gofmt -l $(ls))"`, false},
+		{`test -z "$(gofmt -l  )"`, false},
+		{`test -z "$(gofmt -l . && rm x)"`, false},
 	} {
-		if got := checkRunByOrk(tc.command, worktree); got != tc.want {
+		if got := checkRunByOrk(tc.command, worktree, worktree); got != tc.want {
 			t.Errorf("checkRunByOrk(%q) = %v, want %v", tc.command, got, tc.want)
 		}
+	}
+}
+
+// S1775: a test -z "$(gofmt -l DIRS)" line runs as gofmt -l DIRS that must print
+// nothing.
+func TestCheckRowsMapsGofmtTestZ(t *testing.T) {
+	const worktree = "/p/.worktrees/S04"
+	rows := checkRows(sliceCheckCommand{command: `test -z "$(gofmt -l ./internal)"`}, worktree, worktree, 1)
+	if len(rows) != 1 {
+		t.Fatalf("checkRows returned %d rows, want 1", len(rows))
+	}
+	row := rows[0]
+	if row.command != "gofmt -l ./internal" || !row.empty || row.notRun != "" {
+		t.Errorf("row = command %q, empty %v, notRun %q; want command %q, empty true, notRun \"\"",
+			row.command, row.empty, row.notRun, "gofmt -l ./internal")
 	}
 }
 
@@ -1157,7 +1182,7 @@ func TestCheckRunByOrkRunsAReadOnlyPipeline(t *testing.T) {
 		"rg -n A docs | rg B", "ls . | rg 'a|b'", "ls . | rg x && ls docs | rg y",
 	} {
 		t.Run(command, func(t *testing.T) {
-			if !checkRunByOrk(command, "/p/worktree") {
+			if !checkRunByOrk(command, "/p/worktree", "/p/worktree") {
 				t.Errorf("read-only pipeline is not ork-run: %s", command)
 			}
 		})
@@ -1170,7 +1195,7 @@ func TestCheckRunByOrkRunsAReadOnlyPipeline(t *testing.T) {
 		"ls . | rg --pre=./x y", "ls . | rg --hostname-bin=x y", "ls . | rg --hostname-bin x y",
 	} {
 		t.Run(command, func(t *testing.T) {
-			if checkRunByOrk(command, "/p/worktree") {
+			if checkRunByOrk(command, "/p/worktree", "/p/worktree") {
 				t.Errorf("unsupported pipeline is ork-run: %s", command)
 			}
 		})
@@ -1194,6 +1219,57 @@ func TestCheckSectionsListAPipelineAmongTheCommandsOrkRuns(t *testing.T) {
 		if !strings.Contains(got, want) {
 			t.Errorf("brief lacks pipeline classification %q", want)
 		}
+	}
+}
+
+// S1750: a subfolder project judges a Check row's relative paths from the
+// project folder, as runSliceChecks runs it. A ../ path that stays inside the
+// worktree is a command ork runs; one that leaves the worktree is not.
+func TestCheckSectionsJudgePathsFromTheCheckDir(t *testing.T) {
+	worktree := t.TempDir()
+	sub := filepath.Join(worktree, "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(worktree, "tool.sh"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.Role = RoleSpecCheck
+	in.Worktree = worktree
+	in.CheckDir = sub
+	in.Allow = []string{"Bash(go vet *)"}
+	raw, _ := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `../tool.sh arg`\n- `../../tool.sh arg`"}}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"## Check commands ork runs\n\n- ../tool.sh arg\n",
+		"## Orchestrator-run Check commands\n\n- ../../tool.sh arg\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("brief lacks classification %q", want)
+		}
+	}
+}
+
+// S1750: the Check lint reads a relative command word from the check folder too.
+func TestCheckWordRunnableJoinsRelativeWordsToTheCheckDir(t *testing.T) {
+	worktree := t.TempDir()
+	sub := filepath.Join(worktree, "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(worktree, "tool.sh"), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if !checkWordRunnable("../tool.sh", worktree, sub, nil) {
+		t.Error("a ../ word that stays inside the worktree is not runnable from the check folder")
+	}
+	if checkWordRunnable("../../tool.sh", worktree, sub, nil) {
+		t.Error("a word that leaves the worktree is runnable")
 	}
 }
 
@@ -1656,6 +1732,35 @@ func TestImplementerBriefKeepsRunOrReportBlockedLines(t *testing.T) {
 				t.Error(tc.relabeled)
 			}
 		})
+	}
+}
+
+// S1750: the implementer's Done-when judges a ../ path from the check folder, so
+// a row that stays inside the worktree is labeled as run by ork and one that
+// leaves it is not.
+func TestImplementerBriefJudgesCheckPathsFromTheCheckDir(t *testing.T) {
+	worktree := t.TempDir()
+	sub := filepath.Join(worktree, "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.Worktree = worktree
+	in.CheckDir = sub
+	in.Allow = PinGitC(DefaultImplementerAllowlist(""), worktree)
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `../tool.sh arg` exits 0.\n- `../../tool.sh arg` exits 0."}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"Ork runs this line after the round; do not run it: `../tool.sh arg` exits 0.",
+		"Run or report blocked: `../../tool.sh arg` exits 0.",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("Done-when lacks %q", want)
+		}
 	}
 }
 
@@ -2256,7 +2361,6 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
 		"`-render-fixture NAME[,NAME...]`",
 		"writes only NAME.txt for each name",
-		"projects-set, projects-set-refusals, projects-show, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, status-rebuild-released, api, api-tests, feedback, stats-usage, stats-score, report-html, report-live, report-text-400, dashboard-html, dashboard-live, dashboard-text, dashboard-text-400, dashboard-static, dashboard-help, auto-status, auto-pass, handoff-resume, handoff-note, status-daemon-path, projects-show-check-tools, projects-show-no-daemon-path and handoff-save",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("UI brief lacks %q", want)
@@ -2333,7 +2437,9 @@ func TestUIPassBriefNamesWorktreeRenderFixtures(t *testing.T) {
 // With no readable renderFixtureNames in the worktree, the UI brief keeps the
 // list built into ork (S936).
 func TestUIPassBriefFallsBackToBuiltInFixtureNames(t *testing.T) {
-	const builtIn = "The names are the five above (without .txt) and projects-set, projects-set-refusals, projects-show, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, status-rebuild-released, api, api-tests, feedback, stats-usage, stats-score, report-html, report-live, report-text-400, dashboard-html, dashboard-live, dashboard-text, dashboard-text-400, dashboard-static, dashboard-help, auto-status, auto-pass, handoff-resume, handoff-note, status-daemon-path, projects-show-check-tools, projects-show-no-daemon-path and handoff-save."
+	names := defaultRenderFixtureNames
+	namesText := strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
+	builtIn := "The names are the five above (without .txt) and " + namesText + "."
 	for name, wt := range map[string]string{
 		"no file": t.TempDir(),
 		"no line": writeCLIRenderTest(t, "package cli\n\nvar otherNames = []string{\"only-here\"}\n"),
@@ -2957,7 +3063,7 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 				// S650: the Grep tool item follows the denied-forms item directly.
 				deniedForms += "- [ ] Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell.\n"
 				// S692: the Grep scope item follows the Grep tool item directly.
-				deniedForms += "- [ ] A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching.\n"
+				deniedForms += "- [ ] A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!**/{.slicer,decisions}/**` (at any depth), or give Grep a `path` inside the code you are searching. Grep takes one glob, so a glob such as `*.md` replaces that exclusion: give such a Grep a `path` instead.\n"
 			}
 			want = strings.Replace(want, "\n", "\n"+deniedForms, 1)
 			if got != want {
@@ -4377,6 +4483,32 @@ func TestBriefNamesReferenceCopies(t *testing.T) {
 			t.Fatalf("no overflow line:\n%s", refs)
 		}
 	})
+}
+
+// Only the reviewer's Reference copies section says it may cmp or diff a
+// reference copy with a worktree file, after the Read sentence (S1243).
+func TestBriefLetsReviewerCompareReferenceCopies(t *testing.T) {
+	const sentence = "You may compare a reference copy with a worktree file byte for byte with cmp or diff, the reference copy first and the worktree file second, both as absolute paths."
+	for name, in := range refsBriefInputs() {
+		t.Run(name, func(t *testing.T) {
+			in.RefsDir = testRefsDir
+			in.RefFiles = []string{"python-ref/ids.py"}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			refs, ok := briefSection(got, "Reference copies")
+			if !ok {
+				t.Fatal("no Reference copies section")
+			}
+			if has := strings.Contains(refs, sentence); has != (in.Role == RoleReviewer) {
+				t.Fatalf("Reference copies has the cmp or diff sentence = %v, want %v:\n%s", has, in.Role == RoleReviewer, refs)
+			}
+			if in.Role == RoleReviewer && strings.Index(refs, sentence) < strings.Index(refs, "(adj 1023).") {
+				t.Fatalf("the cmp or diff sentence sits before the Read sentence:\n%s", refs)
+			}
+		})
+	}
 }
 
 // With no refs dir, and on every other role's brief, nothing names the

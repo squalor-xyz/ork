@@ -1,0 +1,39 @@
+{
+  "id": "S1882",
+  "title": "run the parity tests with SLICER_PY_SRC set as one of the gate checks",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261213-052330-c314b389, project slicer-go, item S92:\n\nrun the parity tests with SLICER_PY_SRC set as one of the gate checks\n\nEvidence: in the S92 worktree TestParity skips, so a change to the unknown-key listing passes go test ./... locally"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

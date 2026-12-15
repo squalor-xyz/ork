@@ -1,0 +1,39 @@
+{
+  "id": "S1820",
+  "title": "Match the slice Files list, which is relative to the project, against diff paths relative to the repository before warning about out-of-scope files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261211-164902-a9c4b26d, project prism-ui, item U56:\n\nMatch the slice Files list, which is relative to the project, against diff paths relative to the repository before warning about out-of-scope files\n\nEvidence: ork's Out of scope files lists all 9 changed files, and each is in the slice's Files list (for example src/Prism.Ui/CombineRows.cs is shown as libraries/data/prism/prism-ui/src/Prism.Ui/CombineRows.cs)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

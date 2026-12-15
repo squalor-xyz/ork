@@ -202,42 +202,71 @@ func (e *Engine) scoreAndMarkFiled(ctx context.Context, n int, id string, scores
 }
 
 // AnswerFinding records a non-blocking finding's answer without advancing or
-// pausing the run. Filing and answering share the record's action mutex.
+// pausing the run. A change answer to a run that awaits approval also moves it
+// to a fix round (S1881, adj 1169); Run runs that round.
 func (e *Engine) AnswerFinding(ctx context.Context, n int, text, by string) (string, error) {
+	message, awaiting, err := e.recordFindingAnswer(ctx, n, text, by)
+	if err != nil || !awaiting {
+		return message, err
+	}
+	// The engine lock is taken after fileMu is released: work under the engine
+	// lock takes fileMu.
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.run.Snapshot().State != runrec.StateAwaitingApproval {
+		return message, nil
+	}
+	started, err := e.applyChangeAnswers()
+	if err != nil || !started {
+		return message, err
+	}
+	fixStarted(ctx)
+	e.orchestratorPhase(ctx, "start", "")
+	return message, nil
+}
+
+// recordFindingAnswer records the answer and reports whether it is a change
+// answer given while the run awaits approval. Filing and answering share the
+// record's action mutex.
+func (e *Engine) recordFindingAnswer(ctx context.Context, n int, text, by string) (string, bool, error) {
 	e.fileMu.Lock()
 	defer e.fileMu.Unlock()
 	rec := e.Snapshot()
 	if n < 1 || n > len(rec.Findings) {
-		return "", fmt.Errorf("run %s has no finding %d", rec.ID, n)
+		return "", false, fmt.Errorf("run %s has no finding %d", rec.ID, n)
 	}
 	f := rec.Findings[n-1]
 	if f.Kind != runrec.FindingOwner || f.Ask == nil {
-		return "", fmt.Errorf("finding %d is not an owner question", n)
+		return "", false, fmt.Errorf("finding %d is not an owner question", n)
 	}
 	if f.Answer != "" {
-		return "", fmt.Errorf("finding %d is already answered", n)
+		return "", false, fmt.Errorf("finding %d is already answered", n)
 	}
 	text = strings.TrimSpace(text)
 	if text == "" {
-		return "", fmt.Errorf("the answer is empty")
+		return "", false, fmt.Errorf("the answer is empty")
 	}
 	message := "answer recorded"
 	if f.Key != "" && e.proj.Adj {
 		if strings.TrimSpace(by) == "" {
-			return "", fmt.Errorf("ADJ_DECIDED_BY is unset; set it in the caller before filing an answer in adj")
+			return "", false, fmt.Errorf("ADJ_DECIDED_BY is unset; set it in the caller before filing an answer in adj")
 		}
 		var err error
 		message, _, err = fileDecision(ctx, e.d, e.wr, e.AdjRoot(), f.Key, f.Title, rec.Item, questionText(f.Ask), text, by)
 		if err != nil {
-			return "", err
+			return "", false, err
 		}
 	}
+	// The state is read with the answer's write: gatePassed takes an answer
+	// written before the run awaits approval.
+	awaiting := false
 	err := e.run.Update(func(r *runrec.Record) {
 		r.Findings[n-1].Answer = text
 		r.Findings[n-1].AnsweredAt = e.d.now()
+		awaiting = r.State == runrec.StateAwaitingApproval && unappliedChange(r.Findings[n-1])
 	})
 	if err != nil {
-		return message, err
+		return message, false, err
 	}
 	// The answer goes to the ledger question too, unless the run has committed
 	// and no ledger step is recorded any more. The write is advisory. The id is
@@ -246,5 +275,5 @@ func (e *Engine) AnswerFinding(ctx context.Context, n int, text, by string) (str
 	if now := e.run.Snapshot(); now.RelayRun != "" && now.Commit == nil && now.Findings[n-1].LedgerQuestion != "" {
 		e.d.Slicer.RelayAnswer(ctx, e.wr, now.Worktree, now.RelayRun, now.Findings[n-1].LedgerQuestion, slicercli.RelayAnswerSpec{Text: text, By: by})
 	}
-	return message, nil
+	return message, awaiting, nil
 }

@@ -1,0 +1,39 @@
+{
+  "id": "S1786",
+  "title": "A slice whose Implement only files tracking (audit-and-file, e.g. slicer-go S106/S107) can run in ork: today round 3 stops red with 'the implementer round changed no file outside .slicer/'; let such a slice declare tracking-only output and be checked by slicer check plus review",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** inferring tracking-only output from a slice's Files; a check that a tracking-only slice changed no code; a separate check command for such slices.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A slice whose Implement only files tracking (an audit-and-file slice, such as slicer-go S106 and S107) cannot pass in ork today: each implementer round changes only `.slicer/` and landed-changed files, so `emptyRound` sends it back with `emptyRoundLine` and the run stops red at round 3. Jon decided on 2026-12-11 that an explicit slice flag, tracking-only, declares tracking-only output, not inferred from Files, and that such a run passes with no code change, checked by slicer check plus review. slicer already stores flags (`slicer set ID --add-flag FLAG`), and ork already reads them as `Fields.Flags` in `internal/slicercli/types.go`, so this slice adds no new mechanism. tracking-only is not one of the project's hold flags, so `slicer next` still offers the slice."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/states.go` (`checks`, new `trackingOnlyFlag` and `trackingOnly`)\n- `internal/engine/emptyround_test.go` (new `TestTrackingOnlySliceRunsChecksAndReview`)\n- `docs/design.md` (the S1452 paragraph on empty rounds)\n- `landed-changed/S1786.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestTrackingOnlySliceRunsChecksAndReview` fails before the change: the round check never runs and no reviewer starts for a flagged slice with a tracking-only diff."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/engine/states.go`: add `const trackingOnlyFlag = \"tracking-only\"` with a comment citing S1786 and the owner decision of 2026-12-11. Add `func (e *Engine) trackingOnly(ctx context.Context, rec runrec.Record) bool` that reads the item with `e.d.Slicer.Show(ctx, rec.Worktree, rec.Item)`, as `brief.go` does, and reports whether `Fields.Flags` holds `trackingOnlyFlag`. A failed read returns false, so the round keeps today's empty-round path.\n2. In `checks`, change the empty-round test to `if pathsErr == nil && emptyRound(paths) && !e.trackingOnly(ctx, rec)`, so a flagged slice with a tracking-only diff goes on to the round check (`runChecks` with `e.roundCommand()`, which runs the slice's Check lines, among them `slicer check`) and then to review and the gate as any other round. Leave the refuted-claim path above it as it is. Add one comment sentence: \"A slice flagged tracking-only passes with tracking changes only, checked by its Check lines and review (S1786).\"\n3. `TestTrackingOnlySliceRunsChecksAndReview` in `internal/engine/emptyround_test.go`: use `emptyRoundHarness` with only tracking paths changed, plus a route for the slice's slicer show that returns the item with the flag tracking-only (copy the show route form an existing engine harness test uses). Assert that the round check ran at least once, that a reviewer round started, and that no check log holds `emptyRoundLineText`. Leave `TestEmptyRoundSkipsChecksAndReview` as it is: it covers an unflagged slice.\n4. `docs/design.md`: in the S1452 paragraph, extend the sentence that ends \"the implementer gets the round back with a one-line log.\" with: \"unless the slice has the tracking-only flag (`slicer set ID --add-flag tracking-only`), whose round goes on to its checks and review (*proposed*, S1786)\". Change that line; do not insert a bare line.\n5. Changelog: `slicer changelog add S1786 --text 'A slice flagged tracking-only (slicer set ID --add-flag tracking-only) runs its checks and review when its round changed only tracking files, instead of being sent back as an empty round.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A slice with the tracking-only flag whose round changed only tracking files runs its round check and review, and can pass.\n- A slice without the flag whose round changed only tracking files is still sent back as an empty round.\n- A failed slicer show read keeps the empty-round path.\n\nCommands:\n- `go test -count=1 -run \"TestEmptyRound|TestTrackingOnly\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1786: Let a tracking-only slice pass with tracking changes only\"."
+    }
+  ],
+  "notes": []
+}

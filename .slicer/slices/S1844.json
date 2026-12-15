@@ -1,0 +1,39 @@
+{
+  "id": "S1844",
+  "title": "when a diff adds an output string that no render fixture prints, show that on the approval card as a missing-fixture warning",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1151 was decided to file it:\n\nProposal: when a diff adds an output string that no render fixture prints, show that on the approval card as a missing-fixture warning\nRole: ui\nRun: ork-20261212-045804-a53a4f81\nProject: ork\nItem: S1780\nEvidence: brief section \"CLI render fixtures for the changed output\" says no fixture prints \"spec-ahead: global cap is full; skipped this tick\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

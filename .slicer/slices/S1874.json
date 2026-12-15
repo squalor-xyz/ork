@@ -1,0 +1,39 @@
+{
+  "id": "S1874",
+  "title": "set GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-045433-7228a459, project slicer-go, item S86:\n\nset GOMODCACHE in the allowed redirected-HOME `go run` form so it reuses the existing module cache\n\nEvidence: the run printed \"go: downloading charm.land/bubbles/v2 v2.2.2\" and 17 more modules"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

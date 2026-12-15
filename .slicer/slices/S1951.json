@@ -1,0 +1,39 @@
+{
+  "id": "S1951",
+  "title": "make the owner's allow-list decision take effect for the implementer's sandbox before resuming, or record that the measurement must run outside the sandbox",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261215-050252-438dd323, project slicer-go, item S133:\n\nmake the owner's allow-list decision take effect for the implementer's sandbox before resuming, or record that the measurement must run outside the sandbox\n\nEvidence: after the owner answered option 2, `SLICER_BENCH_ROOT=/home/jon/code/squalor-xyz/ork go test ./cmd/slicer -run '^$' -bench BenchmarkCommands -count 10 -pgo off` was still denied by the PreToolUse hook"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1773",
+  "title": "when a new test fails under the same revert overlay as an existing golden test, flag it as a likely adj 1116 duplicate in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-195415-2751416a, project ork, item S1760:\n\nwhen a new test fails under the same revert overlay as an existing golden test, flag it as a likely adj 1116 duplicate in the brief\n\nEvidence: TestAIHookListedInUsage/help and TestUsageTextGolden both went red only with overlay-2 (cli.go reverted)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

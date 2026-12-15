@@ -1,0 +1,41 @@
+{
+  "id": "S1858",
+  "title": "when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline",
+  "lead": [
+    "Jon decided on 2026-12-12: carry the latest reported Tests counts from earlier rounds, stored in a new record field, labelled as earlier-round counts."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** no change to how a role's Tests line is parsed or checked, to the approval card's counts, or to the Earlier reports section; ork does not run any baseline itself.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 1155 (run ork-20261210-172833-b040635c, project prism, item S90, reviewer): an owner answer widened a fix round whose step 10 needs the baseline test count, and the implementer's sandbox had blocked VSTest in round 1. A resumed implementer gets no Earlier reports (`in.Earlier` is set only when `session == \"\"` in `internal/engine/round.go`), so the counts a role reported in an earlier round are not in its brief."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/runrec/record.go` (`Record`, new `EarlierTests` field and `ReportedTests` type)\n- `internal/engine/round.go` (`judgeReport` caller or `routeReport`: store the counts; the BriefInput build near `e.earlierReports(rec)`: add the section)\n- `internal/engine/round_test.go`\n- `docs/state.md` (the run record fields)\n- `landed-changed/S1858.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestEarlierRoundTestCountsAreStored` (`internal/engine/round_test.go`): a round whose report has `Tests: 12 passed, 1 failed` leaves `Record.EarlierTests` as round, role, 12 and 1; a later report with no Tests line (or the reliance line) leaves it unchanged.\n- `TestImplementerBriefShowsEarlierRoundTestCounts` (`internal/engine/round_test.go`): an implementer fix round, resumed or not, whose record has `EarlierTests` from round 1 gets a brief section titled \"Earlier-round test counts\" naming round 1, the role and both counts; a round-1 implementer brief has no such section."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/runrec/record.go`: add `type ReportedTests struct { Role string; Round int; Passed int; Failed int }` with json tags `role`, `round`, `passed`, `failed`, and the field `EarlierTests *ReportedTests` with tag `json:\"earlier_tests,omitempty\"` on `Record`, with a comment: the latest Tests counts a role reported, kept for later rounds' briefs (S1858, Jon 2026-12-12).\n2. `internal/engine/round.go`: once a role's report passes `judgeReport` with `rep.HasTests` true (a counted `Tests: N passed, M failed` line, not the reliance line), set `rec.EarlierTests` to that role, round and counts through `e.run.Update`. The latest report wins; a report without counts leaves the field as it is.\n3. `internal/engine/round.go`, where the implementer's `BriefInput` is built: when `r.role == RoleImplementer`, `r.n > 1` and `rec.EarlierTests != nil`, append a `BriefSection` titled \"Earlier-round test counts\" with the body: \"Round N ROLE reported Tests: P passed, F failed. These are earlier-round counts, not this round's; use them as the baseline when your sandbox cannot run the tests, and say so in your report.\"\n4. `docs/state.md`: extend the line of the run record paragraph that lists record fields with: `earlier_tests` holds the latest counted Tests line a role reported (role, round, passed, failed), shown to later implementer rounds as earlier-round counts (S1858). Change the line; do not insert a bare line.\n5. Changelog: `slicer changelog add S1858 --text 'A later implementer round now gets the latest Tests counts an earlier round reported, labelled as earlier-round counts, so it need not rerun the baseline.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A counted Tests line in any role's report is stored in the run record as earlier_tests with role and round; a report without counts does not clear it.\n- An implementer round after that round, resumed or fresh, has an \"Earlier-round test counts\" section that labels the counts as earlier-round counts.\n- A first-round implementer brief has no such section.\n\nCommands:\n- `go test -count=1 -run \"TestEarlierRoundTestCountsAreStored|TestImplementerBriefShowsEarlierRoundTestCounts\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

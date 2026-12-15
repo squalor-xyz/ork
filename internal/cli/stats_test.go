@@ -20,6 +20,34 @@ import (
 	"github.com/squalor-xyz/ork/internal/registry"
 )
 
+func TestPruneCommand(t *testing.T) {
+	app := &App{Call: func(_ context.Context, method string, params, result any) error {
+		if method != "run.prune" {
+			t.Fatalf("method = %s", method)
+		}
+		b, _ := json.Marshal(params)
+		if !strings.Contains(string(b), `"dry_run":true`) {
+			t.Errorf("params = %s", b)
+		}
+		return json.Unmarshal([]byte(`[{"id":"old","bytes":5}]`), result)
+	}}
+	code, out, stderr := run(t, app, "prune", "--older-than", "14d", "--dry-run")
+	if code != 0 || out != "old 5\ntotal 5\n" || stderr != "" {
+		t.Fatalf("exit %d out %q stderr %q", code, out, stderr)
+	}
+}
+
+// TestPruneCommandRejectsInvalidAge guards against accepting invalid input.
+// ork:passes-on-base
+func TestPruneCommandRejectsInvalidAge(t *testing.T) {
+	for _, args := range [][]string{{"prune"}, {"prune", "--older-than", "0d"}, {"prune", "--older-than", "-1h"}, {"prune", "--older-than", "1.5d"}} {
+		code, _, _ := run(t, &App{}, args...)
+		if code != ExitUsage {
+			t.Errorf("%v: exit %d, want usage", args, code)
+		}
+	}
+}
+
 func frictionEvent(kind, run, item, at string, seconds int) engine.FrictionEvent {
 	t, err := time.Parse(time.RFC3339, at)
 	if err != nil {
@@ -758,6 +786,30 @@ func TestStatsUsageCountsExits(t *testing.T) {
 		t.Fatalf("exit %d stderr %q\n%s", code, stderr, out)
 	}
 	assertUsageWidth(t, out)
+}
+
+func TestStatsUsageExitReasonsText(t *testing.T) {
+	var res daemon.UsageResult
+	if err := json.Unmarshal([]byte(`{"project":"p","runs":1,"exit_reasons":[{"role":"implementer","vendor":"codex-local","class":"error","count":2,"reason":"`+strings.Repeat("x", 90)+`"}]}`), &res); err != nil {
+		t.Fatal(err)
+	}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage", "--exit-reasons")
+	params, _ := json.Marshal(got)
+	want := usageAligned([][]string{{"role", "vendor", "class", "count", "reason"}, {"implementer", "codex-local", "error", "2", strings.Repeat("x", 90)}}, 3)
+	if code != 0 || stderr != "" || !strings.Contains(string(params), `"exit_reasons":true`) || !strings.Contains(out, "\nexit reasons\n"+want+"\nrounds per run\n") {
+		t.Fatalf("exit %d stderr %q params %s output %s", code, stderr, params, out)
+	}
+}
+
+func TestStatsUsageExitReasonsEmpty(t *testing.T) {
+	reasons := []daemon.UsageExitReason{}
+	res := daemon.UsageResult{Project: "p", Runs: 1, ExitReasons: &reasons}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage", "--exit-reasons")
+	if code != 0 || stderr != "" || !strings.Contains(out, "\nexits: none\n\nexit reasons: none\n\nrounds per run\n") {
+		t.Fatalf("exit %d stderr %q output %s", code, stderr, out)
+	}
 }
 
 func TestStatsUsageCountsEmptyFixRounds(t *testing.T) {

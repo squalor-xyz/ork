@@ -1,0 +1,39 @@
+{
+  "id": "S1862",
+  "title": "add a CLI render fixture for the run.dismiss reply and the retry local-chain warning so the UI pass can see them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1136 was decided to file it:\n\nProposal: add a CLI render fixture for the run.dismiss reply and the retry local-chain warning so the UI pass can see them\nRole: ui\nRun: ork-20261211-003711-a7a377d3\nProject: ork\nItem: S1744\nEvidence: no fixture in the brief prints \"has unmerged commits\", \"deleted branch\" or \"implementer chain has only local rows\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

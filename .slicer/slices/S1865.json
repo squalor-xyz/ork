@@ -1,0 +1,39 @@
+{
+  "id": "S1865",
+  "title": "when an owner answer widens a fix round, carry the base test count into the brief so the implementer need not rerun the baseline",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1155 was decided to file it:\n\nProposal: when an owner answer widens a fix round, carry the base test count into the brief so the implementer need not rerun the baseline\nRole: reviewer\nRun: ork-20261210-172833-b040635c\nProject: prism\nItem: S90\nEvidence: the baseline is needed for step 10, and the implementer's sandbox blocked VSTest in round 1\nRefiled 2026-12-12 from local adj 1107 (asked 2026-12-10) after an ID clash with origin."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

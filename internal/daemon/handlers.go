@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
@@ -60,8 +61,25 @@ func decode(params json.RawMessage, v any) error {
 	return nil
 }
 
+// PruneParams selects final runs last updated before Before.
+type PruneParams struct {
+	Before time.Time `json:"before"`
+	DryRun bool      `json:"dry_run"`
+}
+
 func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessage) (any, error) {
 	switch method {
+	case "run.prune":
+		var p PruneParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		if p.Before.IsZero() {
+			return nil, badParams(fmt.Errorf("before is required"))
+		}
+		d.runs.mu.Lock()
+		defer d.runs.mu.Unlock()
+		return d.runs.deps.Store.PruneTmp(p.Before, p.DryRun)
 	case MethodSpecPermission:
 		var p SpecPermissionParams
 		if err := decode(params, &p); err != nil {
@@ -202,6 +220,8 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 		return d.specDraftApply(ctx, p)
 	case MethodDaemonInfo:
 		return DaemonInfoResult{BuildID: d.cfg.BuildID}, nil
+	case MethodDaemonDrain:
+		return d.startDrain(ctx)
 	case MethodDaemonStop:
 		var p StopParams
 		if err := decode(params, &p); err != nil {
@@ -435,7 +455,7 @@ func (d *Daemon) snapshot(ctx context.Context, p SnapshotParams) (*SnapshotResul
 		SelfHost:        selfHost,
 		BehindMain:      behindMain,
 		Rebuild:         d.rebuildStatus(proj),
-		RolesRunning:    d.cfg.WaveRunning() || d.activeRuns(),
+		RolesRunning:    d.cfg.WaveRunning() || d.busyRuns(),
 		VendorsOut:      d.vendorsOut(),
 		Project:         s.Project.WithMaskedVendorEnv(), // the registry keeps the values (S679, adj 701)
 		EngineRuns:      s.EngineRuns,
@@ -489,7 +509,7 @@ func (d *Daemon) status(ctx context.Context, p StatusParams) (*StatusResult, err
 	wg.Wait()
 
 	now := d.cfg.Clock.Now()
-	out := &StatusResult{BuildID: d.cfg.BuildID, RolesRunning: d.cfg.WaveRunning() || d.activeRuns(), VendorsOut: d.vendorsOut(), Projects: make([]ProjectStatus, 0, len(projects)), DaemonPath: os.Getenv("PATH")}
+	out := &StatusResult{BuildID: d.cfg.BuildID, RolesRunning: d.cfg.WaveRunning() || d.busyRuns(), VendorsOut: d.vendorsOut(), Projects: make([]ProjectStatus, 0, len(projects)), DaemonPath: os.Getenv("PATH")}
 	d.runs.mu.Lock()
 	slots := d.slotUseLocked(f)
 	d.runs.mu.Unlock()
@@ -595,6 +615,7 @@ func projectStatus(p registry.Project, s source.Snapshot, now time.Time) Project
 		Name:         p.Name,
 		Path:         p.Path,
 		Adj:          p.Adj,
+		Muted:        p.Muted,
 		NeedsYou:     len(s.Open.Value),
 		ActiveRelays: []Relay{},
 		EngineRuns:   s.EngineRuns,
@@ -762,11 +783,32 @@ func (d *Daemon) removeProject(name string) error {
 	return wavesErr
 }
 
+// feedbackForSlugs checks the tool names of a feedback_for setting and returns
+// their slugs, deduplicated, in order; nil for an empty list (S1763, *proposed*).
+// A name is trimmed, must not be empty, and must hold no comma, bar, space or
+// control character.
+func feedbackForSlugs(names []string) ([]string, error) {
+	var slugs []string
+	for _, name := range names {
+		name = strings.TrimSpace(name)
+		if name == "" {
+			return nil, fmt.Errorf("feedback_for: a tool name must not be blank")
+		}
+		if strings.ContainsFunc(name, func(r rune) bool { return r == ',' || r == '|' || r == ' ' || unicode.IsControl(r) }) {
+			return nil, fmt.Errorf("feedback_for: tool name %q must not hold a comma, bar, space or control character", name)
+		}
+		if slug := engine.ToolFeedbackSlug(name); !slices.Contains(slugs, slug) {
+			slugs = append(slugs, slug)
+		}
+	}
+	return slugs, nil
+}
+
 // setProject changes the optional registry fields p sets (S161, *proposed*).
 // It validates every value before it takes regMu, and saves the registry once.
 // While the project has unfinished runs it refuses a call that sets a field a
-// running slice reads, and allows the cap, the budgets, the patterns and the
-// bell (S265, S224, *proposed*).
+// running slice reads, and allows the cap, the budgets, the patterns, the
+// bell (S265, S224, *proposed*) and feedback_for (S1763; adj 1146, decided).
 func (d *Daemon) setProject(ctx context.Context, p SetProjectParams) (SetProjectResult, error) {
 	var result SetProjectResult
 	proj, err := d.updateProject(ctx, p, &result)
@@ -786,6 +828,13 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	}
 	if p.UIPassSkills != nil {
 		if err := registry.ValidateUIPassSkills(*p.UIPassSkills); err != nil {
+			return registry.Project{}, bad("%v", err)
+		}
+	}
+	var feedbackFor []string
+	if p.FeedbackFor != nil {
+		var err error
+		if feedbackFor, err = feedbackForSlugs(*p.FeedbackFor); err != nil {
 			return registry.Project{}, bad("%v", err)
 		}
 	}
@@ -830,7 +879,7 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	for _, n := range []struct {
 		name string
 		v    *int
-	}{{"check_minutes", p.CheckMinutes}, {"cap", p.Cap}, {"budget_minutes", p.BudgetMinutes}, {"budget_tokens", p.BudgetTokens}} {
+	}{{"check_minutes", p.CheckMinutes}, {"cap", p.Cap}, {"budget_minutes", p.BudgetMinutes}, {"budget_tokens", p.BudgetTokens}, {"spec_ahead_buffer", p.SpecAheadBuffer}} {
 		if n.v != nil && *n.v < 0 {
 			return registry.Project{}, bad("%s must not be negative, got %d", n.name, *n.v)
 		}
@@ -877,6 +926,15 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	}
 	if refused := p.fieldsReadByARun(); len(ids) != 0 && len(refused) != 0 {
 		return registry.Project{}, &ipc.Error{Code: CodeProjectBusy, Message: busyMessage(p.Name, ids, refused)}
+	}
+	// S1763 (*proposed*): a tool's feedback goes to one project, so a slug that
+	// another registered project already claims is refused.
+	for _, slug := range feedbackFor {
+		for j, other := range f.Projects {
+			if j != i && slices.Contains(other.FeedbackFor, slug) {
+				return registry.Project{}, bad("feedback_for: the tool %q is already claimed by project %s", slug, other.Name)
+			}
+		}
 	}
 	proj := &f.Projects[i]
 	// S248 (*proposed*): a dry run works on a copy and never saves, so the
@@ -973,12 +1031,18 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 		bell := *p.Bell
 		proj.Bell = &bell
 	}
+	if p.Muted != nil {
+		proj.Muted = *p.Muted
+	}
 	if p.AutoLand != nil {
 		autoLand := *p.AutoLand
 		proj.AutoLand = &autoLand
 	}
 	if p.UIPassSkills != nil {
 		proj.UIPassSkills = append([]string(nil), (*p.UIPassSkills)...)
+	}
+	if p.FeedbackFor != nil {
+		proj.FeedbackFor = feedbackFor // nil when empty, so the file holds no `[]`
 	}
 	if p.SpecCheckRows != nil {
 		proj.SpecCheckRows = append([]string(nil), (*p.SpecCheckRows)...)
@@ -1033,6 +1097,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	}
 	if p.BudgetTokens != nil {
 		proj.Budgets.Tokens = *p.BudgetTokens
+	}
+	if p.SpecAheadBuffer != nil {
+		proj.SpecAheadBuffer = *p.SpecAheadBuffer
 	}
 	if !p.DryRun {
 		if err := registry.Save(d.registryPath(), f); err != nil {

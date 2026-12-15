@@ -9,7 +9,8 @@
                            │    [90m[......][m
                            │    [90mimplementer[m > [90mreviewer[m > [90mgate[m
                            │
-                           │    Stopped; relaunch, or clear with: ork dismiss engine
+                           │    Stopped; relaunch, or dismiss (removes its worktree):
+                           │    ork dismiss engine
                            │
                            │[1;36mRunning 0[m
                            │  [90mnothing running[m
@@ -19,7 +20,6 @@
                            │
                            │[1;36mReady to land[m
                            │  [90mnone[m
-                           │
                            │
                            │
                            │

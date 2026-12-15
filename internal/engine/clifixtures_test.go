@@ -9,6 +9,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 func TestCLIFixturesFor(t *testing.T) {
@@ -110,7 +113,7 @@ func TestCLIFixturesForFeedback(t *testing.T) {
 // UI pass at the report fixtures as well as its own.
 func TestCLIFixturesForDashboard(t *testing.T) {
 	path := "internal/cli/dashboard.go"
-	want := []string{"report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help"}
+	want := []string{"report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-partial-text", "dashboard-empty-text", "dashboard-static", "dashboard-help"}
 	if got := cliFixturesFor(cliRenderFixtureFiles, path); !reflect.DeepEqual(got, want) {
 		t.Errorf("cliFixturesFor(%s) = %v, want %v", path, got, want)
 	}
@@ -120,12 +123,12 @@ func TestCLIFixturesForDashboard(t *testing.T) {
 // it instead of none (S832, adj 823, adj 824).
 func TestCLIFixturesForAPI(t *testing.T) {
 	path := "internal/cli/api.go"
-	want := []string{"api"}
+	want := []string{"api", "api-pyinspect", "api-spec-no-decision-log", "api-color"}
 	if got := cliFixturesFor(cliRenderFixtureFiles, path); !reflect.DeepEqual(got, want) {
 		t.Fatalf("cliFixturesFor(%s) = %v, want %v", path, got, want)
 	}
 	body := cliFixturesSection([]string{path}, cliChange{}, cliRenderFixtureFiles).Body
-	if !slices.Contains(strings.Split(body, "\n"), "- `"+path+"`: api") {
+	if !slices.Contains(strings.Split(body, "\n"), "- `"+path+"`: api,api-pyinspect,api-spec-no-decision-log,api-color") {
 		t.Errorf("the section has no line naming api for %s:\n%s", path, body)
 	}
 	if strings.Contains(body, "No fixture prints this file's output") {
@@ -175,6 +178,76 @@ func TestAddedOutputFragments(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			if got := addedOutputFragments(tc.diff); !reflect.DeepEqual(got, tc.want) {
 				t.Errorf("addedOutputFragments = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestUnrenderedFragmentsNamesStringsNoRenderShows(t *testing.T) {
+	added := map[string][]string{
+		"internal/cli/b.go": {"alpha from b", "zulu from a"},
+		"internal/cli/a.go": {"zulu from a", "shown in a render"},
+	}
+	renders := []string{"one view", "a line: shown in a render, then more"}
+	want := []string{"zulu from a", "alpha from b"}
+	if got := unrenderedFragments(added, renders); !reflect.DeepEqual(got, want) {
+		t.Errorf("unrenderedFragments = %q, want %q", got, want)
+	}
+	if got := unrenderedFragments(added, nil); got != nil {
+		t.Errorf("unrenderedFragments with no renders = %q, want nil", got)
+	}
+}
+
+// A gate brief names the output strings the diff adds that no UI-pass render
+// shows, and the card keeps them; renders that show every string add neither
+// (S1831).
+func TestGateBriefNamesOutputNoRenderShows(t *testing.T) {
+	const title = "CLI output no render shows"
+	const shown, missing = "ork: waiting for the daemon to restart", "the daemon did not answer at"
+	for name, tc := range map[string]struct {
+		render string
+		want   []string
+	}{
+		"one string not shown": {"$ ork x\n" + shown + "\n", []string{missing}},
+		"every string shown":   {shown + "\n" + missing + " /sock\n", nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := cliDiffHarness(t, "- `internal/cli/cli.go`", []string{"internal/cli/cli.go"}, nil, func(W string) []clitest.Route {
+				return []clitest.Route{diffU0Route(W, "internal/cli/cli.go", s734Diff)}
+			})
+			implement := h.runner.script
+			h.runner.script = func(req Request, n int) (Result, error) {
+				if req.Role == RoleUI {
+					writeRenders(t, req, map[string]string{"x-80x24.txt": tc.render})
+				}
+				return implement(req, n)
+			}
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			var gate string
+			for _, req := range h.runner.requests() {
+				if req.Role == RoleGate {
+					gate = req.Brief
+				}
+			}
+			if gate == "" {
+				t.Fatal("no gate role ran")
+			}
+			if !reflect.DeepEqual(rec.Card.Unrendered, tc.want) {
+				t.Errorf("card.Unrendered = %q, want %q", rec.Card.Unrendered, tc.want)
+			}
+			_, section, ok := strings.Cut(gate, "\n## "+title+"\n")
+			if ok != (tc.want != nil) {
+				t.Fatalf("gate section present = %t, want %t:\n%s", ok, tc.want != nil, gate)
+			}
+			if !ok {
+				return
+			}
+			section, _, _ = strings.Cut(section, "\n## ")
+			if !strings.Contains(section, `"`+missing+`"`) || strings.Contains(section, shown) {
+				t.Errorf("section must quote only %q:\n%s", missing, section)
+			}
+			if !strings.Contains(section, "advisory") {
+				t.Errorf("section does not say it is advisory:\n%s", section)
 			}
 		})
 	}

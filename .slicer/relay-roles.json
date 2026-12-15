@@ -2,6 +2,24 @@
   "version": 3,
   "rows": [
     {
+      "id": "r8",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": true
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "haiku",
+      "reasoning": "high",
+      "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
+    },
+    {
       "id": "r27",
       "role": "implementer",
       "when": {
@@ -16,8 +34,8 @@
       "agent": "Codex",
       "vendor": "OpenAI",
       "model": "gpt-6.1-terra",
-      "reasoning": "medium",
-      "note": "first choice per sliver; after 2 gate fails: haiku high (u8) (owner 2026-12-07)"
+      "reasoning": "high",
+      "note": "2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r41",
@@ -35,25 +53,7 @@
       "vendor": "Local",
       "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "when terra is out; after 2 gate fails: haiku high (u8). Proposed: first for slivers of a well-specified S/1, S/2 or M/1 parent (owner 2026-12-07)"
-    },
-    {
-      "id": "r8",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": null,
-        "sliver": true
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "haiku",
-      "reasoning": "high",
-      "note": "after 2 gate fails: sonnet high (u8) (owner 2026-12-07)"
+      "note": "local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r42",
@@ -71,43 +71,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "escalation only, after a piece fails its gate twice (u8) (owner 2026-12-07)"
-    },
-    {
-      "id": "r29",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "Codex",
-      "vendor": "OpenAI",
-      "model": "gpt-6.1-terra",
-      "reasoning": "medium",
-      "note": "first choice per split part; after 2 gate fails: haiku high (u8) (owner 2026-12-07)"
-    },
-    {
-      "id": "r43",
-      "role": "implementer",
-      "when": {
-        "size": [],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": null,
-        "split": true,
-        "sliver": null
-      },
-      "agent": "codex-local",
-      "vendor": "Local",
-      "model": "qwen3.6-35b-a3b",
-      "reasoning": "low",
-      "note": "when terra is out; after 2 gate fails: haiku high (u8). Proposed: first for slivers of a well-specified S/1, S/2 or M/1 parent (owner 2026-12-07)"
+      "note": "escalation only: after 2 gate fails (owner 2026-12-14)"
     },
     {
       "id": "r4",
@@ -125,7 +89,43 @@
       "vendor": "Claude",
       "model": "haiku",
       "reasoning": "high",
-      "note": "after 2 gate fails: sonnet high (u8) (owner 2026-12-07)"
+      "note": "1st choice; 2 gate fails: sonnet high (owner 2026-12-14)"
+    },
+    {
+      "id": "r29",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": true,
+        "sliver": null
+      },
+      "agent": "Codex",
+      "vendor": "OpenAI",
+      "model": "gpt-6.1-terra",
+      "reasoning": "high",
+      "note": "2nd, when haiku is out; 2 gate fails: sonnet high (owner 2026-12-14)"
+    },
+    {
+      "id": "r43",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": true,
+        "sliver": null
+      },
+      "agent": "codex-local",
+      "vendor": "Local",
+      "model": "qwen3.6-35b-a3b",
+      "reasoning": "low",
+      "note": "local trial, last before sonnet until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r44",
@@ -143,7 +143,25 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "escalation only, after a piece fails its gate twice (u8) (owner 2026-12-07)"
+      "note": "escalation only: after 2 gate fails (owner 2026-12-14)"
+    },
+    {
+      "id": "r51",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": true,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "haiku",
+      "reasoning": "high",
+      "note": "1st choice for a well-specified slice; 2 gate fails: next cloud row (owner 2026-12-14)"
     },
     {
       "id": "r40",
@@ -166,51 +184,7 @@
       "vendor": "Local",
       "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "first choice for a well-specified S/1 or S/2 whole slice, when slivering is impossible (u6) (owner 2026-12-07)"
-    },
-    {
-      "id": "r45",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "M"
-        ],
-        "effort": [
-          1
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": true,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "codex-local",
-      "vendor": "Local",
-      "model": "qwen3.6-35b-a3b",
-      "reasoning": "low",
-      "note": "first choice for a well-specified M/1 whole slice, when slivering is impossible (u6) (owner 2026-12-07)"
-    },
-    {
-      "id": "r46",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "S"
-        ],
-        "effort": [
-          1
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": true,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "Claude Code",
-      "vendor": "Claude",
-      "model": "haiku",
-      "reasoning": "high",
-      "note": "S/1 after local (owner 2026-12-07)"
+      "note": "local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
       "id": "r26",
@@ -234,7 +208,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-terra",
       "reasoning": "high",
-      "note": "S or M at effort 1-2, ahead of sol (owner 2026-12-07)"
+      "note": "S or M, effort 1-2; ahead of sol (owner 2026-12-14)"
     },
     {
       "id": "r9",
@@ -258,7 +232,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "S or M at effort 1-2 (owner 2026-12-07); Codex sandbox cannot bind Unix sockets, so rerun socket-test packages outside it"
+      "note": "S/M, effort 1-2; after terra; Codex sandbox cannot bind Unix sockets, rerun socket tests outside it (owner 2026-12-14)"
     },
     {
       "id": "r12",
@@ -280,7 +254,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "S/3 (owner 2026-12-07)"
+      "note": "S, effort 3 (owner 2026-12-14)"
     },
     {
       "id": "r47",
@@ -302,7 +276,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "high",
-      "note": "M/3 (owner 2026-12-07)"
+      "note": "M, effort 3 (owner 2026-12-14)"
     },
     {
       "id": "r48",
@@ -325,7 +299,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "L at effort 1-2 (owner 2026-12-07)"
+      "note": "L, effort 1-2 (owner 2026-12-14)"
     },
     {
       "id": "r15",
@@ -347,7 +321,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "high",
-      "note": "L/3 (owner 2026-12-07)"
+      "note": "L, effort 3 (owner 2026-12-14)"
     },
     {
       "id": "r3",
@@ -365,7 +339,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "high",
-      "note": "fallback for every whole slice (owner 2026-12-07)"
+      "note": "fallback for every whole slice (owner 2026-12-14)"
     },
     {
       "id": "r49",
@@ -385,7 +359,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "medium",
-      "note": "effort 3 last resort, after sonnet high (owner 2026-12-07)"
+      "note": "effort 3 last resort, after sonnet high (owner 2026-12-14)"
     },
     {
       "id": "r5",
@@ -403,7 +377,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "medium",
-      "note": "every slice; no high rows (owner 2026-12-07)"
+      "note": "every slice (owner 2026-12-14)"
     },
     {
       "id": "r14",
@@ -421,7 +395,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "medium",
-      "note": "UI pass, only for a slice that touches the UI (rule u10); no escalation row (owner 2026-12-07)"
+      "note": "UI pass, only for a slice that touches the UI (u10) (owner 2026-12-14)"
     },
     {
       "id": "r16",
@@ -439,7 +413,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "medium",
-      "note": "Spec check row (rule u11) (owner 2026-12-07)"
+      "note": "spec check (u11); not a reviewer fallback (owner 2026-12-14)"
     },
     {
       "id": "r38",
@@ -457,7 +431,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "low",
-      "note": ""
+      "note": "1st choice (owner 2026-12-14)"
     },
     {
       "id": "r50",
@@ -475,7 +449,7 @@
       "vendor": "OpenAI",
       "model": "gpt-6.1-sol",
       "reasoning": "medium",
-      "note": "fallback (owner 2026-12-07)"
+      "note": "fallback (owner 2026-12-14)"
     },
     {
       "id": "r7",
@@ -495,7 +469,7 @@
       "vendor": "Claude",
       "model": "opus",
       "reasoning": "high",
-      "note": "size L only"
+      "note": "size L only (owner 2026-12-14)"
     },
     {
       "id": "r10",
@@ -513,7 +487,7 @@
       "vendor": "Claude",
       "model": "sonnet",
       "reasoning": "medium",
-      "note": "the outer session the owner talks to orchestrates; ork's engine spawns roles itself; the owner may change its model (owner 2026-12-07)"
+      "note": "the outer session; ork spawns roles itself (owner 2026-12-14)"
     }
   ],
   "rules": [
@@ -535,7 +509,7 @@
     },
     {
       "id": "u6",
-      "text": "Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Propose slivers for every eligible slice; a well-specified size S effort 1 slice is always slivered, so the local model gets less at once (owner 2026-12-07). Whole-slice rows apply when slivering is impossible."
+      "text": "Sliver a slice only at effort 1, or at effort 2 when every sliver is effort 1; never at effort 3 (slicer relay contract). Sliver when eligible; a whole-slice row (haiku first) may take a well-specified slice whole (owner 2026-12-14). Whole-slice rows apply when slivering is impossible or not chosen."
     },
     {
       "id": "u7",
@@ -543,7 +517,15 @@
     },
     {
       "id": "u8",
-      "text": "Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down: codex-local to haiku high to terra medium to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-07; ork support proposed)."
+      "text": "Rows are tried in order when a vendor is out, out of credits, or the role exits with an infrastructure error. A sliver, split part or whole slice that fails its gate twice moves up, never down, and never to a local row: haiku high to terra medium to sonnet high for pieces; a whole slice moves to the next cloud row, then sonnet high, then (effort 3) opus medium (owner 2026-12-14; ork support proposed)."
+    },
+    {
+      "id": "u10",
+      "text": "A slice that touches the UI (internal/tui and its golden views, docs/tui.md, docs/dashboard.md, internal/cli output, or a ui.* adj key) also runs the UI pass row (r14) as its own role, in parallel with the reviewer, not instead of it, on every size. A slice whose diff changes only brief or prompt text in internal/engine (with docs other than docs/tui.md, docs/dashboard.md) does not touch the UI and runs no UI pass (adj 921). The UI pass runs as a general-purpose subagent (it needs the Skill tool), loads the tui-design:tui-design and frontend-design:frontend-design skills (plugins enabled in .claude/settings.json), edits nothing, and sends suggested design edits to the orchestrator for the implementer; the gate still decides. Folding it into the relay-reviewer on size S was tried and dropped on 2026-10-26 (owner): relay-reviewer has no Skill tool. A vendor that cannot load these skills gets ork's vendor-neutral UI prompt instead. This holds for each slice in a wave."
+    },
+    {
+      "id": "u11",
+      "text": "The spec check before a wave runs the Spec check row (r16): one read-only pass over every ticked slice, answered in one sitting. The matrix has no spec-check or ui role (slicer's ledger records them as roles spec-check and ui, but a row is a reviewer row), so r14 and r16 are reviewer rows with notes; they are never a fallback of the reviewer or the gate, and the reviewer's rule u1 does not apply to the spec check because it reads specs and writes no code."
     },
     {
       "id": "u13",
@@ -560,16 +542,8 @@
     {
       "id": "u16",
       "text": "Proposed: a spec writer (opus medium) fleshes out a slice the spec check finds not well specified (u4), writes specs ahead and carves slivers; it edits specs only, never code, and is not a spec-check fallback (owner 2026-12-07; needs an ork slice before it gets a row)."
-    },
-    {
-      "id": "u10",
-      "text": "A slice that touches the UI (internal/tui and its golden views, docs/tui.md, docs/dashboard.md, internal/cli output, or a ui.* adj key) also runs the UI pass row (r14) as its own role, in parallel with the reviewer, not instead of it, on every size. A slice whose diff changes only brief or prompt text in internal/engine (with docs other than docs/tui.md, docs/dashboard.md) does not touch the UI and runs no UI pass (adj 921). The UI pass runs as a general-purpose subagent (it needs the Skill tool), loads the tui-design:tui-design and frontend-design:frontend-design skills (plugins enabled in .claude/settings.json), edits nothing, and sends suggested design edits to the orchestrator for the implementer; the gate still decides. Folding it into the relay-reviewer on size S was tried and dropped on 2026-10-26 (owner): relay-reviewer has no Skill tool. A vendor that cannot load these skills gets ork's vendor-neutral UI prompt instead. This holds for each slice in a wave."
-    },
-    {
-      "id": "u11",
-      "text": "The spec check before a wave runs the Spec check row (r16): one read-only pass over every ticked slice, answered in one sitting. The matrix has no spec-check or ui role (slicer's ledger records them as roles spec-check and ui, but a row is a reviewer row), so r14 and r16 are reviewer rows with notes; they are never a fallback of the reviewer or the gate, and the reviewer's rule u1 does not apply to the spec check because it reads specs and writes no code."
     }
   ],
-  "next_row": 51,
+  "next_row": 52,
   "next_rule": 17
 }

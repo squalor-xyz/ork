@@ -1,0 +1,39 @@
+{
+  "id": "S1813",
+  "title": "Resolve a renamed file to its new path before reporting that decision keys could not be read",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261211-140516-a9cca79a, project prism, item S96:\n\nResolve a renamed file to its new path before reporting that decision keys could not be read\n\nEvidence: The brief's \"Decision keys not found\" section listed every `git mv`'d `Split/*.cs` file as \"could not be read\", although each was renamed to `Diffract/*.cs`"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/decisionkeys.go:258-287`\n- `internal/engine/decisionkeys_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBranchDecisionLinesSkipsDeletedPath`: a branch that `git mv`s `a.cs` to `b.cs` (so `change.Paths` holds both) returns no `a.cs could not be read` notice, and the added lines of `b.cs` are still scanned."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Cause: `branchDecisionLines` diffs with `--no-renames`, so a renamed file's old path has only a `+++ /dev/null` header; `decisionDiffLines` (`internal/engine/decisionkeys.go:68-93`) never marks it, and the fallback read of the old path in the worktree fails, giving \"PATH could not be read\".\n- `branchDecisionLines`: when `readDecisionKeyFile` fails with `errors.Is(err, fs.ErrNotExist)`, skip the path (it was deleted or renamed; its added lines are already in the diff). Other read errors keep the notice."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: a renamed or deleted file no longer appears as could not be read in the Decision keys not found section; any other unreadable path still does.\n\n- `go test ./internal/engine -run 'TestBranchDecisionLines|TestUnfoundDecisionKeys'` passes.\n- `go test ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S1813: decision-key scan skips deleted and renamed-from paths`."
+    }
+  ],
+  "notes": []
+}

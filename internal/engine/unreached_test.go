@@ -78,10 +78,17 @@ func unreachedHarness(t *testing.T, tmp string, goExit, diffExit int) *harness {
 // -run names (joined as the section joins them) given (S1416).
 func unreachedHarnessFor(t *testing.T, tmp string, goExit, diffExit int, testSource, run string) *harness {
 	t.Helper()
+	return unreachedHarnessBase(t, tmp, goExit, diffExit, unreachedBaseTest, testSource, run)
+}
+
+// unreachedHarnessBase is unreachedHarnessFor with the base's test file given
+// (S1741).
+func unreachedHarnessBase(t *testing.T, tmp string, goExit, diffExit int, baseTest, testSource, run string) *harness {
+	t.Helper()
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{
-				baseOverlayShow(W, "internal/x/x_test.go", unreachedBaseTest),
+				baseOverlayShow(W, "internal/x/x_test.go", baseTest),
 				{Tool: "git", Args: []string{"-C", W, "show", "base:internal/y/y_test.go"}, Exit: 128,
 					Stderr: "fatal: path 'internal/y/y_test.go' does not exist in 'base'\n"},
 				{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "--no-renames", "base", "--", "internal/x/x.go"},
@@ -140,6 +147,34 @@ func TestUnreachedChangesSectionCountsAChangedTest(t *testing.T) {
 	want := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
 	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
 		t.Errorf("lines = %q, want %q", lines, want)
+	}
+}
+
+// TestUnreachedChangesSectionNamesAnOlderCaller: an older test the slice did
+// not change, that calls the function holding a listed range, is named on the
+// range's line; a range in a function no older test names keeps its text (S1741).
+func TestUnreachedChangesSectionNamesAnOlderCaller(t *testing.T) {
+	plain := "- `internal/x/x.go:6-8` (first line `if guard := b; guard {`): no test this slice added or changed in ./internal/x reaches it."
+	for _, tc := range []struct {
+		name, oldBody, want string
+	}{
+		{"calls the function", "A(true)", strings.TrimSuffix(plain, ".") + "; older test `TestOld` calls `A`, so it may reach it."},
+		{"calls it through a selector", "o.A(true)", strings.TrimSuffix(plain, ".") + "; older test `TestOld` calls `A`, so it may reach it."},
+		{"calls another function", "B(true)", plain},
+		{"calls nothing", "", plain},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tmp := t.TempDir()
+			base := "package x\n\nimport \"testing\"\n\nfunc TestOld(t *testing.T) { " + tc.oldBody + " }\n"
+			h := unreachedHarnessBase(t, tmp, 0, 0, base, base+"\nfunc TestNew(t *testing.T) { A(false) }\n", "TestNew")
+			section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+			if section == nil {
+				t.Fatal("no Unreached changes section")
+			}
+			if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{tc.want}) {
+				t.Errorf("lines = %q, want %q", lines, tc.want)
+			}
+		})
 	}
 }
 
@@ -359,6 +394,76 @@ func TestUnreachedChangesSectionCapsRangesAndNamesSingleLines(t *testing.T) {
 	}
 	if want := "2 more ranges were left out (ork lists at most 20)."; lines[baseOverlayLimit] != want {
 		t.Errorf("cut line = %q, want %q", lines[baseOverlayLimit], want)
+	}
+}
+
+// TestChangedNote covers the note for a range wider than its changed lines: a
+// range whose lines all changed has none, one changed line is quoted when its
+// text reads, and more than five are listed then cut with a count (S1828).
+func TestChangedNote(t *testing.T) {
+	dir := t.TempDir()
+	var product strings.Builder
+	for n := 1; n <= 12; n++ {
+		fmt.Fprintf(&product, "var v%d = %d\n", n, n)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "x.go"), []byte(product.String()), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name    string
+		file    string
+		r       lineRange
+		changed []int
+		want    string
+	}{
+		{"every line changed", "x.go", lineRange{2, 4}, []int{2, 3, 4}, ""},
+		{"one line quoted", "x.go", lineRange{2, 6}, []int{4}, "changed line 4 `var v4 = 4`"},
+		{"one line without text", "missing.go", lineRange{2, 6}, []int{4}, "changed line 4"},
+		{"two lines", "x.go", lineRange{1, 12}, []int{2, 3}, "changed lines 2, 3"},
+		{"five lines listed whole", "x.go", lineRange{1, 12}, []int{1, 2, 3, 4, 5}, "changed lines 1, 2, 3, 4, 5"},
+		{"more than five cut", "x.go", lineRange{1, 12}, []int{1, 2, 3, 4, 5, 6, 7}, "changed lines 1, 2, 3, 4, 5 and 2 more"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := changedNote(dir, tc.file, tc.r, tc.changed); got != tc.want {
+				t.Errorf("changedNote = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestUnreachedChangesSectionNamesTheChangedLine: a listed range wider than the
+// lines the slice changed names the changed line and quotes its text (S1828).
+func TestUnreachedChangesSectionNamesTheChangedLine(t *testing.T) {
+	tmp := t.TempDir()
+	var product strings.Builder
+	product.WriteString("package x\n")
+	for n := 2; n <= 6; n++ {
+		fmt.Fprintf(&product, "var v%d = %d\n", n, n)
+	}
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				baseOverlayShow(W, "internal/x/x_test.go", unreachedBaseTest),
+				{Tool: "git", Args: []string{"-C", W, "diff", "-U0"}, Prefix: true, Stdout: "@@ -4 +4 @@\n"},
+				{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true},
+			}
+		}
+	})
+	ucsWrite(t, h, map[string]string{
+		"go.mod":               "module example.com/m\n",
+		"internal/x/x.go":      product.String(),
+		"internal/x/x_test.go": unreachedTest,
+	})
+	if err := os.WriteFile(filepath.Join(tmp, "unreached-1.out"), []byte("mode: set\nexample.com/m/internal/x/x.go:2.1,6.9 1 0\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	section := unreachedSection(t, h, tmp, "internal/x/x.go", "internal/x/x_test.go")
+	if section == nil {
+		t.Fatal("no Unreached changes section")
+	}
+	want := "- `internal/x/x.go:2-6` (first line `var v2 = 2`; changed line 4 `var v4 = 4`): no test this slice added or changed in ./internal/x reaches it."
+	if lines := unreachedLines(section.Body); !reflect.DeepEqual(lines, []string{want}) {
+		t.Errorf("lines = %q, want %q", lines, want)
 	}
 }
 

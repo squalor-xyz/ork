@@ -577,3 +577,31 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1620 (run ork-20261209-190423-f3d7563f, 2026-12-09)
 
 - [ ] the handoff-resume render shows one Project section per project with content, an idle line, a Notes list of 10 lines plus 2 more, and the held slice's options under it.
+
+## S1203 (run ork-20261211-135537-4b1b1217, 2026-12-11)
+
+- [ ] Open the live dashboard in a browser set to US Eastern: the Runs times, a run detail and the hour chart titles read in Eastern, and the detail says "Times in EST".
+
+## S1763 (run ork-20261211-214726-4311d1ee, 2026-12-11)
+
+- [ ] [AFTER LAND] ork projects set slicer-go --feedback-for slicer exits 0 and ork projects show slicer-go prints feedback_for with slicer.
+
+## S1235 (run ork-20261211-232037-805e3fd7, 2026-12-12)
+
+- [ ] Open the dashboard (`ork dashboard`); unsorted headers show a dim up-down arrow; click one and it shows ▲ in teal with no extra arrow.
+
+## S1860 (run ork-20261213-063906-cf469bae, 2026-12-13)
+
+- [ ] the UI pass's needs-you-muted-80x24.txt shows the muted project row ending in x.
+
+## S1829 (run ork-20261213-065003-c55c0de5, 2026-12-13)
+
+- [ ] run `sh scripts/install-node.sh` once on the host; `.tools/node/bin/node --version` prints v26.15.0, and the next round check log shows `TestDashboardTimesUseBrowserZone` run, not SKIP.
+
+## S1879 (run ork-20261213-204336-4de732e5, 2026-12-13)
+
+- [ ] the UI pass's approval-card-unrendered-80x24.txt shows two warning lines then +N more; see the gate brief.
+
+## S1876 (run ork-20261214-050842-058a2d5f, 2026-12-14)
+
+- [ ] the UI pass's approval-card-unrendered-80x24.txt shows +N step lines hidden on the Run header line, and no card line is lost.

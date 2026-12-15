@@ -44,6 +44,9 @@ type SpecDraftParams struct {
 	Item    string   `json:"item"`
 	Answers []string `json:"answers,omitempty"`
 	By      string   `json:"by,omitempty"`
+	// SpecAhead marks a spec-ahead call: it holds one global_cap slot while it
+	// runs and fails with CodeCapFull when the cap is full (S1780).
+	SpecAhead bool `json:"spec_ahead,omitempty"`
 }
 
 // SpecDraftSectionView is one section of the draft as the owner sees it: the
@@ -188,6 +191,13 @@ func matchDraftAnswers(item, ownerNeeded string, raw []string) ([]engine.SpecQue
 func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftResult, error) {
 	if p.Project == "" || p.Item == "" {
 		return nil, badParams(errors.New("spec draft needs a project and an item"))
+	}
+	if p.SpecAhead {
+		release, err := d.takeSpecAheadSlot()
+		if err != nil {
+			return nil, err
+		}
+		defer release()
 	}
 	d.runs.specMu.Lock()
 	defer d.runs.specMu.Unlock()

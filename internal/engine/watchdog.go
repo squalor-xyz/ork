@@ -23,6 +23,16 @@ import (
 // (docs/tui.md). The owner fixed it on 2026-10-29: it is not a setting.
 const DefaultHungAfter = 30 * time.Minute
 
+// DefaultNoPGIDAfter is the deadline to report a process group (adj 1137).
+const DefaultNoPGIDAfter = 2 * time.Minute
+
+func (d Deps) noPGIDLimit() time.Duration {
+	if d.NoPGIDAfter <= 0 {
+		return DefaultNoPGIDAfter
+	}
+	return d.NoPGIDAfter
+}
+
 // LocalRoleAfter is the absolute runtime limit for a local launcher (adj 315).
 // Output does not extend it. A timeout falls back through the role's lineup.
 const LocalRoleAfter = 90 * time.Minute
@@ -52,6 +62,8 @@ type roleWatch struct {
 	sleptAtLast time.Duration // wake.Slept() when last was stored
 	over        bool          // the round ended or the watchdog fired; nothing more is recorded
 	hung        bool
+	died        bool
+	noPGID      bool
 	absolute    bool // local roles use elapsed time instead of silence
 }
 
@@ -103,39 +115,77 @@ func (w *roleWatch) lastOutput() time.Time {
 // and no-op functions when it is off. kill ends the round's context. Call it
 // just before Runner.Run, so that no wait for a slot counts as silence. stop
 // ends the check and waits for it; after stop, hung is final.
-func (e *Engine) watchRole(ctx context.Context, kill func(), vendor string) (w *roleWatch, stop func(), hung func() bool) {
+func (e *Engine) watchRole(ctx context.Context, kill func(), vendor string, pgids ...func() int) (w *roleWatch, stop func(), hung func() bool) {
 	limit, on := e.d.hungLimit()
 	every := maxHungCheck
 	if on {
 		every = max(min(limit/4, maxHungCheck), time.Millisecond)
 	}
+	noPGIDLimit := e.d.noPGIDLimit()
+	if len(pgids) > 0 {
+		every = min(every, max(noPGIDLimit/4, time.Millisecond))
+	}
 	local := IsLocalVendor(vendor)
 	if local {
 		limit, on = LocalRoleAfter, true
 	}
-	if !on {
+	if !on && len(pgids) == 0 {
 		return nil, func() {}, func() bool { return false }
 	}
 	w = &roleWatch{now: e.d.now, wake: e.d.Wake, absolute: local}
 	w.sleptAtLast = w.wake.Slept()
 	w.last = w.now()
+	started, sleptAtStart := w.last, w.sleptAtLast
 	ctx, cancel := context.WithCancel(ctx)
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
 		ticker := time.NewTicker(every)
 		defer ticker.Stop()
+		missing := 0
+		lastPGID := 0
+		reported := false
 		for {
 			select {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
+				pgid := 0
+				if len(pgids) > 0 {
+					pgid = pgids[0]()
+					if pgid > 0 {
+						reported = true
+					}
+				}
+				if len(pgids) > 0 && e.d.ProcessAlive != nil {
+					if pgid > 0 && !e.d.ProcessAlive(pgid) {
+						if pgid != lastPGID {
+							missing = 0
+						}
+						missing++
+						lastPGID = pgid
+					} else {
+						missing, lastPGID = 0, 0
+					}
+				}
 				w.mu.Lock()
 				if w.over {
 					w.mu.Unlock()
 					return
 				}
-				if w.silence() <= limit {
+				if missing >= 2 {
+					w.over, w.died = true, true
+					w.mu.Unlock()
+					kill()
+					return
+				}
+				if len(pgids) > 0 && !reported && w.now().Sub(started)-(w.wake.Slept()-sleptAtStart) > noPGIDLimit {
+					w.over, w.died, w.noPGID = true, true, true
+					w.mu.Unlock()
+					kill()
+					return
+				}
+				if !on || w.silence() <= limit {
 					w.mu.Unlock()
 					continue
 				}

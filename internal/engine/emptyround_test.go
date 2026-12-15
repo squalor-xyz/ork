@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"context"
 	"fmt"
 	"reflect"
 	"strings"
@@ -219,5 +220,58 @@ func TestEmptyRoundGitErrorKeepsTheChecks(t *testing.T) {
 	}
 	if !reviewer {
 		t.Fatal("the reviewer did not start after a failed git read")
+	}
+}
+
+// A slice flagged tracking-only runs its round check and review when its round
+// changed only tracking files, so it can pass with no product change (S1786).
+func TestTrackingOnlySliceRunsChecksAndReview(t *testing.T) {
+	flagged := strings.Replace(sliceJSON(), `"status":"started"`, `"status":"started","fields":{"flags":["tracking-only"]}`, 1)
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+				diffRouteExact(W, "base", ".slicer/index.json", "landed-changed/S04.md"),
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: flagged},
+			}
+		}
+	})
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if n := len(h.checks.calls); n == 0 {
+		t.Fatal("the round check did not run for a tracking-only slice")
+	}
+	reviewer := false
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleReviewer {
+			reviewer = true
+		}
+	}
+	if !reviewer {
+		t.Fatal("the reviewer did not start for a tracking-only slice")
+	}
+	for _, c := range rec.Checks {
+		if log := h.readReport(rec, c.Log); strings.Contains(log, emptyRoundLineText) {
+			t.Errorf("check log %s holds the empty round line; want the round check to run", c.Log)
+		}
+	}
+}
+
+// A failed slicer show read cannot show the tracking-only flag, so the slice
+// counts as unflagged and its round keeps the empty-round path (S1786).
+func TestTrackingOnlyFailedShowIsNotFlagged(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Exit: 1},
+			}
+		}
+	})
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	if e.trackingOnly(context.Background(), runrec.Record{Worktree: h.W, Item: item}) {
+		t.Fatal("trackingOnly = true after a failed show; want false")
 	}
 }

@@ -1,0 +1,39 @@
+{
+  "id": "S1856",
+  "title": "keep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261212-222524-c2eb1040, project ork, item S1204:\n\nkeep or restore the renders directory between resumed UI-pass rounds, or say in the brief that it was cleared\n\nEvidence: the renders directory held 14 files after round 1 and was empty at the start of round 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

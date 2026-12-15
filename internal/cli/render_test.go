@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -63,6 +64,7 @@ func renderViews() []renderView {
 			reply := pausedShow()
 			reply.Roles[0].Attempt = 2
 			reply.Roles[0].Report = "implementer-1-attempt-2.md"
+			reply.Roles[0].DeniedReasons = []string{"path \"/etc/x\" is outside worktree", "", "Edit outside worktree"}
 			// The failed attempt names its exit log (S1218).
 			reply.Roles = append([]daemon.ShowRole{{Role: "implementer", Round: 1, Attempt: 1, Exit: "error", Reason: "local role exceeded 90m: context canceled", ExitLog: "implementer-1-exit.txt"}}, reply.Roles...)
 			show := showDouble(reply, map[string]string{"reviewer-3-attempt-3.md": "PENDING REPORT BODY\nline two"})
@@ -106,6 +108,9 @@ func renderViews() []renderView {
 		{name: "status-rebuild-building", text: func(t *testing.T) string {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
 		}},
+		{name: "status-rebuild-queued", text: func(t *testing.T) string {
+			return renderOK(t, renderStatusApp(t, renderStatusRebuildQueuedReply), "status")
+		}},
 		{name: "status-rebuild-released", text: func(t *testing.T) string {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildReleasedReply), "status")
 		}},
@@ -122,11 +127,14 @@ func renderViews() []renderView {
 		{name: "report-html", text: renderReportHTML},
 		{name: "report-live", text: renderReportLive},
 		{name: "report-text-400", text: func(t *testing.T) string { return pageTextAt(renderReportHTML(t), 400) }},
-		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPage(t, false) }},
-		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPage(t, true) }},
+		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPageNamed(t, false) }},
+		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPageNamed(t, true) }},
 		{name: "dashboard-text", text: func(t *testing.T) string { return pageText(renderDashboardPage(t, false)) }},
+		{name: "dashboard-partial-text", text: func(t *testing.T) string { return pageText(renderDashboardPartialPage(t)) }},
+		{name: "dashboard-empty-text", text: func(t *testing.T) string { return pageText(renderDashboardEmptyPage(t)) }},
 		{name: "dashboard-text-400", text: func(t *testing.T) string { return pageTextAt(renderDashboardPage(t, false, "--static"), 400) }},
 		{name: "dashboard-static", text: func(t *testing.T) string { return renderDashboardPage(t, false, "--static") }},
+		{name: "dashboard-run-detail", text: func(t *testing.T) string { return renderDashboardRunDetail() }},
 		{name: "dashboard-help", text: func(t *testing.T) string { return renderOK(t, &App{}, "dashboard", "--help") }},
 		// ork auto status (S1594): one project on with a pass, one off; a drafted
 		// slice and a pages-built line (S1619).
@@ -151,9 +159,68 @@ func renderViews() []renderView {
 		// ork handoff resume on a saved snapshot, and ork handoff note (S1620).
 		{name: "handoff-resume", text: renderHandoffResume},
 		{name: "handoff-note", text: renderHandoffNote},
+		{name: "settings", text: renderSettings},
+		{name: "daemon-status", text: renderDaemonStatus},
+		{name: "api-pyinspect", text: renderAPIPyInspect},
+		{name: "api-spec-no-decision-log", text: renderAPISpecNoDecisionLog},
+		{name: "dismiss", text: renderDismiss},
+		{name: "retry-local-chain", text: renderRetryLocalChain},
+		{name: "api-color", text: renderAPIColor},
 		// ork handoff save (S1585): the three paths one save prints (adj 1061).
 		{name: "handoff-save", text: renderHandoffSave},
 	}
+}
+
+func renderSettings(t *testing.T) string {
+	w := newWorld(t, stubSource{})
+	answers := true
+	settings := &registry.File{Version: registry.Version, Projects: []registry.Project{}, GlobalCap: 2, DaemonIdleMinutes: 30, Owner: "Jon Robbins", FileAnswers: &answers, DashboardArtifact: "demo", VendorOutMinutes: map[string]int{"codex": 120}}
+	if err := registry.Save(w.regPath, settings); err != nil {
+		t.Fatal(err)
+	}
+	app := w.app
+	if code, _, stderr := renderRun(app, "settings", "show"); code != ExitOK {
+		t.Fatalf("settings fixture daemon: exit %d: %s", code, stderr)
+	}
+	return renderSteps(t,
+		renderStep{app, []string{"settings", "show"}},
+		renderStep{app, []string{"settings", "show", "global-cap"}},
+		renderStep{app, []string{"settings", "show", "vendor-out-minutes"}},
+		renderStep{app, []string{"settings", "decrease", "--global-cap", "5"}},
+	)
+}
+
+func renderDaemonStatus(t *testing.T) string {
+	idle := statusApp(t, statusBuild, daemon.StatusResult{}, nil)
+	running := statusApp(t, statusBuild, daemon.StatusResult{RolesRunning: true, Projects: []daemon.ProjectStatus{{SelfHost: true, BehindMain: true}}}, nil)
+	idle.Socket, running.Socket = "ork.sock", "ork.sock"
+	return renderSteps(t, renderStep{idle, []string{"daemon", "status"}}, renderStep{running, []string{"daemon", "status"}})
+}
+
+func renderAPIPyInspect(t *testing.T) string {
+	dir := t.TempDir()
+	big, err := json.Marshal(pyInspectResult{Name: "big.name", Kind: "function", Signature: "()", Doc: strings.Repeat("A line of documentation.\n", 160)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	script := "#!/bin/sh\ncase \"$4\" in\n" +
+		"json.dumps) printf '%s\\n' '{\"name\":\"json.dumps\",\"kind\":\"function\",\"signature\":\"(obj)\",\"doc\":\"Encode an object.\\nReturn JSON.\"}' ;;\n" +
+		"big.name) printf '%s\\n' '" + string(big) + "' ;;\n" +
+		"broken.name) printf '%s\\n' 'Traceback: boom' >&2; exit 1 ;;\nesac\n"
+	if err := os.WriteFile(filepath.Join(dir, "python3"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+	app := apiFixture(t)
+	return renderSteps(t, renderStep{app, []string{"api", "pyinspect", "json.dumps"}}, renderStep{app, []string{"api", "pyinspect", "big.name"}}, renderStep{app, []string{"api", "pyinspect", "broken.name"}}, renderStep{app, []string{"api", "pyinspect", "bad name!"}})
+}
+
+func renderAPISpecNoDecisionLog(t *testing.T) string {
+	root := t.TempDir()
+	spec := `{"id":"S10","title":"Spec view","has_slice":true,"slice":{"id":"S10","title":"Spec view","sections":[{"heading":"Why","body":"See ` + "`storage.engine`" + ` and adj 7."},{"heading":"Files","body":"The files live here."}]}}`
+	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: spec})
+	app := &App{Getwd: func() (string, error) { return root, nil }, Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")}}
+	return renderSteps(t, renderStep{app, []string{"api", "spec", "S10"}})
 }
 
 // renderStep is one command of a fixture that shows several: the app that
@@ -550,6 +617,30 @@ func renderFeedback(t *testing.T) string {
 	return renderSteps(t, steps...)
 }
 
+// renderDismiss shows ork dismiss on a stopped run whose branch has unmerged
+// commits, which the daemon keeps, and with --force, which deletes it (S1857).
+// The daemon replies are canned, so no render depends on git or the clock.
+func renderDismiss(t *testing.T) string {
+	const run = `{"id":"r1","project":"demo","item":"S1","state":"stopped","branch":"ork-r1"`
+	kept := run + `,"message":"branch ork-r1 has unmerged commits; ork dismiss r1 --force deletes it"}`
+	deleted := run + `,"message":"deleted branch ork-r1 at 3f2a9c81d0b4e7a65c1f0d2b8e9a7c6d5f4e3b21"}`
+	return renderSteps(t,
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodRunDismiss: kept}, nil), []string{"dismiss", "r1"}},
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodRunDismiss: deleted}, nil), []string{"dismiss", "r1", "--force"}},
+	)
+}
+
+// renderRetryLocalChain shows ork retry --implementer with a chain of only local
+// rows, which warns that a local failure has no cloud row to fall back to, and
+// with a cloud row, which does not warn (S1857).
+func renderRetryLocalChain(t *testing.T) string {
+	const queued = `{"id":"r1","project":"demo","item":"S1","state":"queued","branch":"S1"}`
+	return renderSteps(t,
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodRunRetry: queued}, nil), []string{"retry", "r1", "--implementer", "claude-local:sonnet:high"}},
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodRunRetry: queued}, nil), []string{"retry", "r1", "--implementer", "claude:sonnet:high"}},
+	)
+}
+
 // renderStatsFriction is ork stats --friction (S768, adj 781): the report of the
 // fixed friction result of stats_test.go, then the empty report. Each app has its
 // own params record, as frictionApp needs one.
@@ -613,6 +704,42 @@ func renderReportLive(t *testing.T) string {
 		t.Fatal(err)
 	}
 	return string(page)
+}
+
+// dashboardScriptNote is the line that stands for the inlined dashboard.js in
+// the dashboard-html and dashboard-live fixtures (S1766).
+const dashboardScriptNote = "is inlined here; read internal/relayreport/dashboard.js"
+
+// requireDashboardScriptNamed fails when a dashboard fixture text still holds the
+// script or is not under the 64 KiB render cap (S1766).
+func requireDashboardScriptNamed(t *testing.T, name, text string) {
+	t.Helper()
+	if !strings.Contains(text, dashboardScriptNote) {
+		t.Errorf("%s does not hold the %q line", name, dashboardScriptNote)
+	}
+	if len(text) >= 64<<10 {
+		t.Errorf("%s is %d bytes, want under 65,536", name, len(text))
+	}
+}
+
+// renderDashboardPageNamed renders the dashboard page like renderDashboardPage,
+// with the text of internal/relayreport/dashboard.js replaced by one line that
+// names the file, so the fixture fits the 64 KiB render cap (S1766).
+func renderDashboardPageNamed(t *testing.T, live bool) string {
+	t.Helper()
+	page := renderDashboardPage(t, live)
+	// Render subprocesses run outside the package directory, so the path comes
+	// from this file, not the working directory.
+	_, file, _, _ := runtime.Caller(0)
+	script, err := os.ReadFile(filepath.Join(filepath.Dir(file), "..", "relayreport", "dashboard.js"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(page, string(script)) {
+		t.Fatal("the dashboard page does not hold the text of internal/relayreport/dashboard.js")
+	}
+	line := fmt.Sprintf("// dashboard.js (%d bytes) %s", len(script), dashboardScriptNote)
+	return strings.Replace(page, string(script), line, 1)
 }
 
 // renderDashboardPage renders the all-projects dashboard page (S1100) through
@@ -681,6 +808,12 @@ func renderDashboardPage(t *testing.T, live bool, flags ...string) string {
 		}
 		return string(page)
 	}
+	return writeDashboardPage(t, app, flags...)
+}
+
+// writeDashboardPage returns the page ork dashboard --html --out writes for app.
+func writeDashboardPage(t *testing.T, app *App, flags ...string) string {
+	t.Helper()
 	dir := t.TempDir()
 	renderOK(t, app, append([]string{"dashboard", "--html", "--out", dir}, flags...)...)
 	page, err := os.ReadFile(filepath.Join(dir, "dashboard.html"))
@@ -688,6 +821,59 @@ func renderDashboardPage(t *testing.T, live bool, flags ...string) string {
 		t.Fatal(err)
 	}
 	return string(page)
+}
+
+// renderDashboardPartialPage is the page ork dashboard --html writes with no
+// daemon (S1188, adj 944), set up as TestDashboardWithoutDaemonIsPartial does.
+func renderDashboardPartialPage(t *testing.T) string {
+	t.Helper()
+	app, state := dashboardApp(t, dashboardTestStatus(), 0)
+	app.Call = nil
+	app.Start = nil
+	// The page names the socket that does not answer, so the path is fixed.
+	app.Socket = "/projects/none.sock"
+	renderOK(t, app, "dashboard", "--html")
+	page, err := os.ReadFile(filepath.Join(state, "ork", "reports", "all", "dashboard.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(page)
+}
+
+// renderDashboardEmptyPage is the dashboard page of the projects alpha and beta
+// with no runs, open records, held items or spec questions (S1188, adj 967).
+// Both have a cap: the page only counts an idle project that has none.
+func renderDashboardEmptyPage(t *testing.T) string {
+	t.Helper()
+	app, _ := dashboardApp(t, daemon.StatusResult{BuildID: "dev", Projects: []daemon.ProjectStatus{
+		{Name: "alpha", Path: "/projects/alpha"},
+		{Name: "beta", Path: "/projects/beta"},
+	}}, 0,
+		registry.Project{Name: "alpha", Path: "/projects/alpha", Cap: 2},
+		registry.Project{Name: "beta", Path: "/projects/beta", Cap: 1})
+	return writeDashboardPage(t, app)
+}
+
+// renderDashboardRunDetail is the run detail panel of the dashboard page as
+// text (S1352): the Steps table and the Timeline of one landed run r5, built
+// from the dashboard rows at reportClock. It has four steps (an implementer, a
+// reviewer, an implementer of round 2 after a gap, and a gate) and a short wait
+// before the run's update.
+func renderDashboardRunDetail() string {
+	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
+	step := func(role string, round int, vendor, model string, from, to, tokens int, cost float64) runrec.RoleRecord {
+		return runrec.RoleRecord{Role: role, Round: round, Vendor: vendor, Model: model, Exit: "ok", StartedAt: ago(from), EndedAt: ago(to), Tokens: tokens, CostUSD: cost}
+	}
+	report := relayreport.BuildDashboard(relayreport.DashboardInput{
+		Projects: []relayreport.DashboardProject{{Name: "alpha"}},
+		Records: []runrec.Record{{ID: "r5", Project: "alpha", Item: "S5", State: runrec.StateCommitted, CreatedAt: ago(120), UpdatedAt: ago(20), Roles: []runrec.RoleRecord{
+			step("implementer", 1, "claude", "sonnet", 110, 70, 41200, 1.18),
+			step("reviewer", 1, "claude", "opus", 70, 60, 9800, 0.62),
+			step("implementer", 2, "claude", "sonnet", 45, 30, 18300, 0.52),
+			step("gate", 1, "grok", "grok-4", 30, 26, 0, 0),
+		}}},
+	}, reportClock)
+	return relayreport.RunDetailText(report, "r5")
 }
 
 // reportLiveSnapshot supplies every live row kind (S1033, adj 913).
@@ -776,6 +962,7 @@ func TestRenderReportFixtures(t *testing.T) {
 			`<td class="num opt" data-sort="3">3</td><td class="num" data-sort="0">0</td><td class="num opt" data-sort="1">1</td><td class="num opt" data-sort="1100">1,100</td><td class="num opt" data-sort="0.40">$0.40</td></tr>`,
 			`<td class="opt"><button type="button" class="run" data-run="r1">r1</button></td></tr>`)
 		requireRender(t, "dashboard-html", text, true, "EventSource")
+		requireDashboardScriptNamed(t, "dashboard-html", text)
 	})
 	t.Run("dashboard-live", func(t *testing.T) {
 		text := renderViewText(t, "dashboard-live")
@@ -788,6 +975,7 @@ func TestRenderReportFixtures(t *testing.T) {
 			`<section class="wide" id="trends"><h2>Trends</h2>`, `id="trend-landed"`, `id="trend-steps"`, `id="trend-failed"`, `id="trend-tokens"`, `id="trend-cost"`,
 			`<section class="wide" id="runs"><h2>Runs</h2>`, `id="run-detail"`, `data-run="r5"`, `data-run="b1"`)
 		requireRender(t, "dashboard-live", text, true, `http-equiv="refresh"`, "30000")
+		requireDashboardScriptNamed(t, "dashboard-live", text)
 	})
 	// The static page as text for the UI pass (S1284, adj 977): no markup or
 	// script, and under the 64 KiB card limit.
@@ -799,6 +987,26 @@ func TestRenderReportFixtures(t *testing.T) {
 		requireRender(t, "dashboard-text", text, true, "<", "dashboard-data", "location.reload", "setTimeout")
 		if len(text) >= 65536 {
 			t.Errorf("dashboard-text is %d bytes, want under 65,536", len(text))
+		}
+	})
+	// The page written with no daemon and the page of two projects with no runs,
+	// as text (S1188, adj 944, adj 967): the Not known and empty variants.
+	t.Run("dashboard-partial-text", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-partial-text")
+		// The socket path is fixed, so the text is the same on every run.
+		requireRender(t, "dashboard-partial-text", text, false, "Live data incomplete: daemon:", "Not known",
+			"no daemon answers at /projects/none.sock ")
+		requireRender(t, "dashboard-partial-text", text, true, "<", "dashboard-data")
+		if len(text) >= 65536 {
+			t.Errorf("dashboard-partial-text is %d bytes, want under 65,536", len(text))
+		}
+	})
+	t.Run("dashboard-empty-text", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-empty-text")
+		requireRender(t, "dashboard-empty-text", text, false, "Relay runs across projects", "alpha", "beta")
+		requireRender(t, "dashboard-empty-text", text, true, "<", "dashboard-data", "Live data incomplete", "Not known")
+		if len(text) >= 65536 {
+			t.Errorf("dashboard-empty-text is %d bytes, want under 65,536", len(text))
 		}
 	})
 	// The static dashboard page and the relay report page as text at 400 px
@@ -834,6 +1042,14 @@ func TestRenderReportFixtures(t *testing.T) {
 		if len(text) >= 65536 {
 			t.Errorf("dashboard-static is %d bytes, want under 65,536", len(text))
 		}
+	})
+	// The run detail panel as text (S1352): the Steps table, the fix round, the
+	// gap between two steps as a wait, and no page markup.
+	t.Run("dashboard-run-detail", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-run-detail")
+		requireRender(t, "dashboard-run-detail", text, false, "Run r5\n", "alpha, S5, committed; created 2026-12-03 10:00, updated 2026-12-03 11:40.",
+			"2 (fix round 1)", "Timeline\n", "wait 2026-12-03 11:00 to 2026-12-03 11:15, 15m\n", "wait 2026-12-03 11:34 to 2026-12-03 11:40, 6m\n")
+		requireRender(t, "dashboard-run-detail", text, true, "<", "No role steps")
 	})
 	t.Run("dashboard-help", func(t *testing.T) {
 		text := renderViewText(t, "dashboard-help")
@@ -1051,6 +1267,18 @@ func renderAPITests(t *testing.T) string {
 	)
 }
 
+// renderAPIColor is ork api color (S1228; S1859): a hue and a gray color, the
+// --against lines, and a bad HEX that exits with the usage. The command reads no
+// files and needs no daemon, so one fixture app serves every step.
+func renderAPIColor(t *testing.T) string {
+	app := apiFixture(t)
+	return renderSteps(t,
+		renderStep{app, []string{"api", "color", "#1e66f5", "#808080"}},
+		renderStep{app, []string{"api", "color", "--against", "#ffffff", "#1e66f5", "#808080"}},
+		renderStep{app, []string{"api", "color", "nothex"}},
+	)
+}
+
 // renderProjectsSetRefusals shows the texts a projects set refusal and a run
 // error print on stderr: the command's own usage errors, the daemon's refusals,
 // the role refusal that starts with its permissions key, and the no-check
@@ -1213,6 +1441,13 @@ const renderStatusReleaseTargetReply = `{"build_id":"dev","projects":[{"name":"o
 // it holds role starts (S785).
 const renderStatusRebuildBuildingReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
 "rebuild":{"state":"building","message":"rebuild pending: building"}}]}`
+
+// renderStatusRebuildQueuedReply is renderStatusRebuildBuildingReply with one
+// queued run that waits for the rebuild (S1655).
+const renderStatusRebuildQueuedReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
+"rebuild":{"state":"building","message":"rebuild pending: building"},
+"engine_runs":[
+{"id":"ork-20261125-131040-71aa","item":"S510","state":"queued","wave":"wave-20261125-ab","wait":"waiting for daemon rebuild"}]}]}`
 
 // renderStatusRebuildReleasedReply is a status whose daemon passed the drain hold
 // limit and released role starts while two roles still run (S1400, S1365).
@@ -1393,6 +1628,19 @@ func TestRenderStatusRebuildFixtures(t *testing.T) {
 	}
 }
 
+// The status-rebuild-queued fixture (S1655) prints the wait of a queued run
+// while the restart is pending, on the run's own rows.
+func TestRenderStatusRebuildQueuedFixture(t *testing.T) {
+	text := renderViewText(t, "status-rebuild-queued")
+	lines := strings.Split(text, "\n")
+	if !slices.Contains(lines, "  rebuild pending: building") {
+		t.Errorf("no rebuild line:\n%s", text)
+	}
+	if !slices.Contains(lines, "  ork-20261125-131040-71aa S510 queued (wait: waiting for daemon rebuild)") {
+		t.Errorf("the queued run's row does not say it waits for the daemon rebuild:\n%s", text)
+	}
+}
+
 // summaryRealFixture is summaryFixture with the ids, titles and paths of a
 // real project, so a width problem shows (adj 517).
 func summaryRealFixture() daemon.ProjectStatus {
@@ -1564,7 +1812,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "handoff-save"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

@@ -89,10 +89,17 @@ func (l *actionLive) Retry(_ context.Context, run string) error { return l.actio
 
 func actionHarness(t *testing.T, state, pending string) *harness {
 	t.Helper()
+	return actionHarnessID(t, "engine", state, pending)
+}
+
+// actionHarnessID is actionHarness with the given engine run id, so a test can
+// use an id of the real length (S1754).
+func actionHarnessID(t *testing.T, id, state, pending string) *harness {
+	t.Helper()
 	h := newHarness(t, proj("ork", false))
 	s := engineSnapshot(t, state, "ledger")
 	// Use JSON so the pre-implementation test compiles before pending exists.
-	raw := fmt.Sprintf(`{"id":"engine","item":"S22","state":%q,"pending":%q,"relay_run":"ledger","wait":"owner action"}`, state, pending)
+	raw := fmt.Sprintf(`{"id":%q,"item":"S22","state":%q,"pending":%q,"relay_run":"ledger","wait":"owner action"}`, id, state, pending)
 	var r source.EngineRun
 	if err := json.Unmarshal([]byte(raw), &r); err != nil {
 		t.Fatal(err)
@@ -234,7 +241,7 @@ func TestActionRefusalsAskForNoConfirmation(t *testing.T) {
 		name, state, pending, key, want, msg string
 	}{
 		{"TestActionRetryQuestion", "paused", "question", "t", "answer with: ork answer engine TEXT", "question must direct the owner to answer without retry"},
-		{"TestActionStopStopped", "stopped", "", "x", "run is already stopped; clear with: ork dismiss engine", "stopped run must refuse stop with a reason"},
+		{"TestActionStopStopped", "stopped", "", "x", "run is already stopped; dismiss removes its worktree:", "stopped run must refuse stop with a reason"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := actionHarness(t, tc.state, tc.pending)
@@ -244,6 +251,21 @@ func TestActionRefusalsAskForNoConfirmation(t *testing.T) {
 			}
 		})
 	}
+}
+
+// The stop refusal of a stopped run puts the dismiss command on its own line, so
+// a run id of the real length stays whole next to "ork dismiss" at 80 columns
+// (S1754).
+func TestActionStopStoppedKeepsDismissCommandWhole(t *testing.T) {
+	h := stopRefusalStoppedHarness(t)
+	h.m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+	const want = "ork dismiss " + stopRefusalRunID
+	for _, line := range strings.Split(plainView(h.m), "\n") {
+		if strings.Contains(line, want) {
+			return
+		}
+	}
+	t.Fatalf("no view line holds %q whole at 80 columns:\n%s", want, plainView(h.m))
 }
 
 func TestActionRetryOtherPendingKinds(t *testing.T) {
@@ -474,7 +496,7 @@ func TestActionResultsKeepConcurrentStopPending(t *testing.T) {
 		t.Fatalf("stop result must refresh its row and name its command:\n%s", v)
 	}
 	h.deliver(press("x"))
-	if v := h.view(); !strings.Contains(v, "run is already stopped; clear with: ork dismiss engine") {
+	if v := h.view(); !strings.Contains(v, "run is already stopped; dismiss removes its worktree:") {
 		t.Fatalf("completed stop must clear only its pending call:\n%s", v)
 	}
 }

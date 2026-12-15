@@ -1,0 +1,39 @@
+{
+  "id": "S1724",
+  "title": "include the implementer report under Earlier reports or drop the sentence that points to it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261210-155729-0be08928, project ork, item S1712:\n\ninclude the implementer report under Earlier reports or drop the sentence that points to it\n\nEvidence: brief Review section says \"The implementer's report is under Earlier reports.\" but the brief has no Earlier reports section, so acceptance criterion 1 (deletions listed in the report) could not be checked"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1952",
+  "title": "give the implementer a way to fetch and hash pinned release files before the round, or allow fetch-tools.sh, since the sandbox slice cannot be written without real hashes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261215-123025-e51c8ff2, project ainal, item S13:\n\ngive the implementer a way to fetch and hash pinned release files before the round, or allow fetch-tools.sh, since the sandbox slice cannot be written without real hashes\n\nEvidence: fetch-tools.sh is not an allowed form, no curl or wget is allowed, and eval/.tools/ is missing"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

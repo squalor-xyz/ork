@@ -8,6 +8,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
 	"strings"
@@ -29,12 +30,24 @@ const localStreamCapBytes = 64 << 10
 // localStreamCapReason is the error reason of a session the stream cap ended.
 const localStreamCapReason = "local message streamed over 64 KB"
 
+// localStreamStallText is in Claude Code's stream idle error.
+const localStreamStallText = "No data arrived for more than"
+
+// localStreamStall is Claude Code's stream idle error on a claude-local round
+// (S1464): the engine retries it once as a connection exit.
+func localStreamStall(round claude.Round) bool {
+	return strings.Contains(round.Reason, localStreamStallText) ||
+		strings.Contains(string(round.Stderr), localStreamStallText) ||
+		strings.Contains(round.Tail, localStreamStallText)
+}
+
 // claudeRunner connects the engine's vendor-neutral request to S16.
 type claudeRunner struct {
 	approval   func(context.Context, engine.Request, []string, string) (string, func() []runrec.DeniedCommand, error)
 	round      func(context.Context, claude.Spec) (claude.Round, error)
 	fixtureDir string
 	env        []string
+	root       string // the project root, for ROOT/.tools/node/bin (S1829)
 }
 
 func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Result, error) {
@@ -54,6 +67,21 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		}
 		if req.Role == engine.RoleSpecCheck {
 			allowlist = append(allowlist, engine.SpecCheckHelpAllowlist(req.HelpCommand)...)
+			// A spec check may confirm git is there with git --version, exactly (S1133, S1781).
+			if entry, ok := engine.ExactBash("git", "--version"); ok {
+				allowlist = append(allowlist, entry)
+			}
+			// A spec check may run slicer refs on each slice it checks, in exactly these forms; --fix writes and is not covered (S1121, S1781).
+			for _, id := range req.SpecItems {
+				if entry, ok := engine.ExactBash("slicer", "refs", id); ok {
+					allowlist = append(allowlist, entry)
+				}
+				if req.ProjectRoot != "" {
+					if entry, ok := engine.ExactBash("slicer", "refs", id, "--root", req.ProjectRoot); ok {
+						allowlist = append(allowlist, entry)
+					}
+				}
+			}
 		}
 	}
 	// A UI pass on claude or claude-local may write its renders under its run
@@ -81,6 +109,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	// revert or mutation probe.
 	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate || req.Role == engine.RoleArchitect) {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempCopies(req.Worktree, req.TMPDir)...)
+	}
+	// The compare grant (S1243, owner decision of 2026-12-11) lets a read-only
+	// reviewer with a run refs dir run cmp or diff from a reference copy to a
+	// worktree file. The claude-local hook gets the same entries here.
+	if req.ReadOnly && req.Role == engine.RoleReviewer && req.RefsDir != "" {
+		allowlist = append(slices.Clone(allowlist), engine.ReviewerRefsCompare(req.RefsDir, req.Worktree)...)
 	}
 	addDir := ""
 	if req.Vendor == "claude-local" && req.ProgressFile != "" {
@@ -145,7 +179,7 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	callCtx, endStream := context.WithCancel(ctx)
 	defer endStream()
 	streamed, capped := 0, false
-	env := claudeEnv(r.env, processTemp, req.Vendor)
+	env := claudeEnv(engine.ToolsPathEnv(r.root, r.env), processTemp, req.Vendor)
 	if req.RefsDir != "" {
 		env = roleEnv(env, map[string]string{refsDirEnv: req.RefsDir})
 	}
@@ -216,10 +250,14 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	hookDenials := finishApproval()
 	result.ApprovalDenials = len(hookDenials)
 	matched := 0
-	for _, denial := range result.Denials {
-		for i, hook := range hookDenials {
-			if hook == denial {
-				hookDenials = append(hookDenials[:i], hookDenials[i+1:]...)
+	for i := range result.Denials {
+		denial := &result.Denials[i]
+		for j, hook := range hookDenials {
+			// The vendor's copy has no reason, so match on the call alone and
+			// give the copy the hook's reason (S1731).
+			if hook.Tool == denial.Tool && hook.Command == denial.Command {
+				denial.Reason = hook.Reason
+				hookDenials = append(hookDenials[:j], hookDenials[j+1:]...)
 				matched++
 				break
 			}
@@ -238,6 +276,14 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		c, reason := claude.ClassifyRound(round.ExitCode, &alone, round.Stderr)
 		class = exitClassOf(c)
 		result.Exit, result.Reason = class, reason
+		round.Reason = reason
+	}
+	// A stalled local stream is a connection exit (S1464). This comes after the
+	// reclassification above, so a stall with hook denials is one too (adj
+	// 1152). A stream-capped round is an error exit by now and stays one.
+	if req.Vendor == "claude-local" && class == engine.ExitUnclassified && localStreamStall(round) {
+		class = engine.ExitConnection
+		result.Exit, result.Reason = class, engine.LocalStreamStallReason+round.Reason
 	}
 	// A round that did not exit ok keeps the end of its stderr and stream tail,
 	// redacted, so a quick error exit with no report still says why (S1218,
@@ -344,6 +390,7 @@ func (r vendorRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 type codexRunner struct {
 	fixtureDir string
 	env        []string
+	root       string // the project root, for ROOT/.tools/node/bin (S1829)
 	round      func(context.Context, codex.Spec) (codex.Round, error)
 }
 
@@ -365,13 +412,16 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 		call = codex.Run
 	}
 	live := newLiveRedactor(r.env, req.OnLive)
-	env := codexEnv(r.env, req.TempDir)
+	// streamed holds the agent messages of the round, for the exit tail (S1732).
+	var streamed strings.Builder
+	env := codexEnv(engine.ToolsPathEnv(r.root, r.env), req.TempDir)
 	if req.TMPDir != "" {
 		env = roleEnv(env, map[string]string{"TMPDIR": req.TMPDir})
 	}
 	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: dir, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: readOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
 		if ev.Type == "item.completed" && ev.Item != nil && ev.Item.Type == "agent_message" {
 			live.send(ev.Item.Text+"\n", 0, false)
+			streamed.WriteString(ev.Item.Text + "\n")
 		}
 		if ev.Type == "turn.completed" {
 			live.usage(ev.Usage.InputTokens + ev.Usage.OutputTokens)
@@ -397,7 +447,22 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 	case codex.ExitRateLimited:
 		class = engine.ExitRateLimited
 	}
-	return engine.Result{Exit: class, Reason: round.Reason, Session: round.Session, Report: round.Report, Tokens: round.Tokens}, err
+	result := engine.Result{Exit: class, Reason: round.Reason, Session: round.Session, Report: round.Report, Tokens: round.Tokens}
+	// A round that did not exit ok keeps the end of its stderr and of the agent
+	// messages it streamed, redacted (S1732, like S1218 for claude). The text is
+	// redacted before it is cut, so the bound cannot split a secret.
+	if err != nil || class != engine.ExitOK {
+		secrets := secretValues(r.env)
+		tail := streamed.String()
+		for _, secret := range secrets {
+			tail = strings.ReplaceAll(tail, secret, "[redacted]")
+		}
+		if len(tail) > exitTailStderrBytes {
+			tail = tail[len(tail)-exitTailStderrBytes:]
+		}
+		result.ExitTail = exitTail(round.Stderr, tail, secrets)
+	}
+	return result, err
 }
 
 // grokRunner connects the engine's vendor-neutral request to the grok adapter
@@ -407,6 +472,7 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 type grokRunner struct {
 	fixtureDir string
 	env        []string
+	root       string // the project root, for ROOT/.tools/node/bin (S1829)
 	round      func(context.Context, grok.Spec) (grok.Round, error)
 }
 
@@ -416,7 +482,7 @@ func (r grokRunner) Run(ctx context.Context, req engine.Request) (engine.Result,
 		call = grok.Run
 	}
 	live := newLiveRedactor(r.env, req.OnLive)
-	round, err := call(ctx, grok.Spec{Bin: req.Vendor, Dir: req.Worktree, Env: r.env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, Allowlist: req.Allowlist, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev grok.Event) {
+	round, err := call(ctx, grok.Spec{Bin: req.Vendor, Dir: req.Worktree, Env: engine.ToolsPathEnv(r.root, r.env), Prompt: req.Brief, Model: req.Model, Effort: req.Effort, Allowlist: req.Allowlist, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev grok.Event) {
 		if text, ok := ev.TextDelta(); ok {
 			live.send(text, 0, false)
 		}
@@ -493,13 +559,69 @@ const localAPITimeout = "1800000"
 // maximum in its "No data arrived" error.
 const localStreamIdleTimeout = "1800000"
 
+// lastEnvValue returns the value of the last entry named name in env, which is
+// the one os/exec keeps when a name repeats, or "" when there is none.
+func lastEnvValue(env []string, name string) string {
+	value := ""
+	for _, entry := range env {
+		if k, v, ok := strings.Cut(entry, "="); ok && k == name {
+			value = v
+		}
+	}
+	return value
+}
+
+// goCacheEnv returns the Go module and build cache paths for a Claude role
+// (S1635), read from base (the process environment when nil). The allowed
+// `HOME=T ... go -C W run` form moves HOME, and Go derives its default
+// GOMODCACHE and GOCACHE from HOME, so the run would download modules and
+// rebuild again. A value already set in base is kept. The defaults are Go's:
+// GOMODCACHE is the first GOPATH entry plus pkg/mod, else HOME/go/pkg/mod;
+// GOCACHE is HOME/Library/Caches/go-build on darwin, else XDG_CACHE_HOME or
+// HOME/.cache, plus go-build. A `go env -w` file is not read (residual risk).
+// With no HOME it returns nothing.
+func goCacheEnv(base []string) map[string]string {
+	if base == nil {
+		base = os.Environ()
+	}
+	home := lastEnvValue(base, "HOME")
+	if home == "" {
+		return nil
+	}
+	set := map[string]string{}
+	if mod := lastEnvValue(base, "GOMODCACHE"); mod != "" {
+		set["GOMODCACHE"] = mod
+	} else {
+		root := filepath.Join(home, "go")
+		for _, dir := range filepath.SplitList(lastEnvValue(base, "GOPATH")) {
+			if dir != "" {
+				root = dir
+				break
+			}
+		}
+		set["GOMODCACHE"] = filepath.Join(root, "pkg", "mod")
+	}
+	if cache := lastEnvValue(base, "GOCACHE"); cache != "" {
+		set["GOCACHE"] = cache
+	} else if runtime.GOOS == "darwin" {
+		set["GOCACHE"] = filepath.Join(home, "Library", "Caches", "go-build")
+	} else if xdg := lastEnvValue(base, "XDG_CACHE_HOME"); xdg != "" {
+		set["GOCACHE"] = filepath.Join(xdg, "go-build")
+	} else {
+		set["GOCACHE"] = filepath.Join(home, ".cache", "go-build")
+	}
+	return set
+}
+
 // claudeEnv points the role's TMPDIR at its own temp directory (S271,
 // *proposed*), so it needs no "env TMPDIR=DIR" prefix or mkdir. The role's
 // directory wins over a vendor_env TMPDIR. A claude-local role also gets the
 // Bash output cap (S360), the API timeout (S1405) and the stream idle timeout
-// (S1463).
+// (S1463). A Claude role also gets the Go cache paths (S1635), so a HOME prefix
+// does not move them.
 func claudeEnv(base []string, tempDir, vendor string) []string {
 	set := map[string]string{}
+	maps.Copy(set, goCacheEnv(base))
 	if tempDir != "" {
 		set["TMPDIR"] = tempDir
 	}

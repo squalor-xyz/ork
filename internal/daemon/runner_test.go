@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -205,6 +206,28 @@ func TestClaudeRunnerCountsApprovalDenials(t *testing.T) {
 				t.Fatalf("approval count=%d denials=%+v err=%v; want count=%d denials=%+v", got.ApprovalDenials, got.Denials, err, tc.count, tc.want)
 			}
 		})
+	}
+}
+
+// S1731: a hook denial keeps its reason whether or not the vendor also reported
+// it. The vendor's copy takes the hook's reason and is counted once, and a hook
+// denial the vendor did not report keeps its reason as it is.
+func TestClaudeRunnerKeepsTheHookReasonOfEachDenial(t *testing.T) {
+	duplicated := runrec.DeniedCommand{Tool: "Read", Command: "long.go", Reason: "outside worktree"}
+	hookOnly := runrec.DeniedCommand{Tool: "Write", Command: "/x.txt", Reason: "permitted directories only"}
+	duplicate := claude.Denial{ToolName: "Read", ToolInput: json.RawMessage(`{"file_path":"long.go"}`)}
+	r := claudeRunner{
+		approval: func(context.Context, engine.Request, []string, string) (string, func() []runrec.DeniedCommand, error) {
+			return "hook", func() []runrec.DeniedCommand { return []runrec.DeniedCommand{duplicated, hookOnly} }, nil
+		},
+		round: func(context.Context, claude.Spec) (claude.Round, error) {
+			return claude.Round{Denials: []claude.Denial{duplicate}}, context.DeadlineExceeded
+		},
+	}
+	want := []runrec.DeniedCommand{duplicated, hookOnly}
+	got, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local"})
+	if !errors.Is(err, context.DeadlineExceeded) || got.ApprovalDenials != 2 || !reflect.DeepEqual(got.Denials, want) {
+		t.Fatalf("approval count=%d denials=%+v err=%v; want count 2 and denials=%+v", got.ApprovalDenials, got.Denials, err, want)
 	}
 }
 
@@ -408,6 +431,10 @@ func TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList(t *testing.T) {
 				// The reviewer and the gate also get git check-ignore (S1041, adj 919)
 				// and python3 -m unittest (S1098, adj 917).
 				want += ",Bash(git check-ignore*),Bash(git -C /work/tree check-ignore*),Bash(python3 -m unittest*)"
+			}
+			if role == engine.RoleSpecCheck {
+				// A spec check may run git --version (S1133).
+				want += ",Bash(git --version)"
 			}
 			r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
 				if strings.Join(s.Allowlist, ",") != want || s.WriteDir != "" {
@@ -790,6 +817,58 @@ func TestClaudeRunnerGivesTheReviewerGateAndArchitectTheTempCopies(t *testing.T)
 					},
 				}
 				if _, err := r.Run(context.Background(), engine.Request{Vendor: vendor, Role: tc.role, ReadOnly: tc.readOnly, Worktree: worktree, TempDir: t.TempDir(), TMPDir: tc.tmp, Brief: "brief"}); err != nil {
+					t.Fatal(err)
+				}
+				for _, entry := range entries {
+					if got := slices.Contains(spec.Allowlist, entry); got != tc.want {
+						t.Errorf("Spec contains %s = %v, want %v", entry, got, tc.want)
+					}
+					if got, want := slices.Contains(hook, entry), tc.want && vendor == "claude-local"; got != want {
+						t.Errorf("hook contains %s = %v, want %v", entry, got, want)
+					}
+				}
+			})
+		}
+	}
+}
+
+// The compare grant (S1243, owner decision of 2026-12-11) goes to a read-only
+// reviewer with a run refs dir, on claude or claude-local. The hook allowlist
+// holds it on claude-local. No other role, and no reviewer without a refs dir,
+// gets it.
+func TestClaudeRunnerGivesTheReviewerTheRefsCompare(t *testing.T) {
+	const refs = "/state/t/run/refs"
+	const worktree = "/work/tree"
+	entries := []string{"Bash(cmp " + refs + "/* " + worktree + "/*)", "Bash(diff " + refs + "/* " + worktree + "/*)"}
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, tc := range []struct {
+			name, role string
+			refsDir    string
+			readOnly   bool
+			want       bool
+		}{
+			{"reviewer", engine.RoleReviewer, refs, true, true},
+			{"without RefsDir", engine.RoleReviewer, "", true, false},
+			{"write reviewer", engine.RoleReviewer, refs, false, false},
+			{"gate", engine.RoleGate, refs, true, false},
+			{"architect", engine.RoleArchitect, refs, true, false},
+			{"implementer", engine.RoleImplementer, refs, false, false},
+		} {
+			t.Run(vendor+"/"+tc.name, func(t *testing.T) {
+				var spec claude.Spec
+				var hook []string
+				r := claudeRunner{
+					approval: func(_ context.Context, _ engine.Request, allow []string, _ string) (string, func() []runrec.DeniedCommand, error) {
+						hook = slices.Clone(allow)
+						return "hook", func() []runrec.DeniedCommand { return nil }, nil
+					},
+					round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+						spec = s
+						return claude.Round{Class: claude.ClassOK}, nil
+					},
+				}
+				req := engine.Request{Vendor: vendor, Role: tc.role, ReadOnly: tc.readOnly, Worktree: worktree, TempDir: t.TempDir(), RefsDir: tc.refsDir, Brief: "brief"}
+				if _, err := r.Run(context.Background(), req); err != nil {
 					t.Fatal(err)
 				}
 				for _, entry := range entries {
@@ -1309,6 +1388,10 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 						// python3 -m unittest takes no pin (S1098).
 						readOnly += ",Bash(git check-ignore*),Bash(python3 -m unittest*)"
 					}
+					if role == engine.RoleSpecCheck {
+						// A spec check may run git --version (S1133).
+						readOnly += ",Bash(git --version)"
+					}
 					if vendor == "claude-local" {
 						tools, slash := "Read,Grep,Glob,Bash", []string{"--disable-slash-commands"}
 						allow, addDir := readOnly, []string(nil)
@@ -1766,6 +1849,50 @@ func TestCodexUIRendersDirectoryError(t *testing.T) {
 	}
 }
 
+// S1732: a codex round that does not exit ok keeps an exit tail (stderr, then
+// the agent messages it streamed), redacted; an ok round keeps none.
+func TestCodexRunnerKeepsExitTail(t *testing.T) {
+	const secret = "s3cr3t-token-value"
+	env := []string{"ORK_TEST_TOKEN=" + secret}
+	run := func(exit codex.Exit) engine.Result {
+		r := codexRunner{env: env, round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+			s.OnEvent(codex.Event{Type: "item.completed", Item: &codex.Command{Type: "agent_message", Text: "streamed words " + secret}})
+			return codex.Round{Exit: exit, Stderr: []byte("boom on stderr " + secret + "\n")}, nil
+		}}
+		got, err := r.Run(context.Background(), engine.Request{Vendor: "codex", Worktree: t.TempDir(), Brief: "brief"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	got := run(codex.ExitError)
+	if !strings.HasPrefix(got.ExitTail, "stderr:\n") || !strings.Contains(got.ExitTail, "stream tail:\n") {
+		t.Fatalf("exit tail %q, want the stderr: and stream tail: labels", got.ExitTail)
+	}
+	if strings.Contains(got.ExitTail, secret) || !strings.Contains(got.ExitTail, "boom on stderr [redacted]") || !strings.Contains(got.ExitTail, "streamed words [redacted]") {
+		t.Fatalf("exit tail %q, want both parts with the secret redacted", got.ExitTail)
+	}
+	if ok := run(codex.ExitOK); ok.ExitTail != "" {
+		t.Fatalf("ok round exit tail %q, want none", ok.ExitTail)
+	}
+
+	// Only the last 4,096 bytes of the streamed text are kept, and a secret cut
+	// by the bound leaves no fragment.
+	long := strings.Repeat("a", 5000) + secret + strings.Repeat("b", 4095-len(secret)/2)
+	r := codexRunner{env: env, round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+		s.OnEvent(codex.Event{Type: "item.completed", Item: &codex.Command{Type: "agent_message", Text: long}})
+		return codex.Round{Exit: codex.ExitError}, nil
+	}}
+	cut, err := r.Run(context.Background(), engine.Request{Vendor: "codex", Worktree: t.TempDir(), Brief: "brief"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, tail, _ := strings.Cut(cut.ExitTail, "stream tail:\n")
+	if len(tail) > exitTailStderrBytes+1 || strings.Contains(tail, "aaaa") || strings.Contains(cut.ExitTail, secret[len(secret)/2:]) {
+		t.Fatalf("stream tail of %d bytes %q, want the last 4,096 bytes with the secret redacted", len(tail), cut.ExitTail[:min(len(cut.ExitTail), 60)])
+	}
+}
+
 func TestCodexRunnerForwardsRequestAndClasses(t *testing.T) {
 	for _, class := range []codex.Exit{codex.ExitOK, codex.ExitRateLimited, codex.ExitError} {
 		started := 0
@@ -1783,6 +1910,7 @@ func TestCodexRunnerForwardsRequestAndClasses(t *testing.T) {
 		}}
 		got, err := r.Run(context.Background(), req)
 		want := engine.Result{Exit: engine.ExitClass(class), Session: "session", Report: "report", Tokens: 12}
+		want.ExitTail = exitTail(nil, "", []string{}) // an error return keeps a tail (S1732)
 		if !errors.Is(err, sentinel) || !reflect.DeepEqual(got, want) || started != 123 {
 			t.Fatalf("%+v %v started %d", got, err, started)
 		}
@@ -1829,6 +1957,60 @@ func TestRunDepsWiresBothVendorEnvironments(t *testing.T) {
 	x, ok := r.codex.(codexRunner)
 	if !ok || x.fixtureDir != filepath.Join(d.cfg.Paths.Dir, "fixtures", "codex") || !slices.Contains(x.env, "ORK_VENDOR=codex") || slices.Contains(x.env, "ORK_VENDOR=claude") {
 		t.Fatalf("codex %+v", r.codex)
+	}
+}
+
+// S1464: Claude Code's stream idle error on an unclassified claude-local round
+// is a connection exit, so the engine retries the round once. A cloud claude
+// round with the same text keeps its class.
+func TestClaudeLocalStreamStallIsAConnectionExit(t *testing.T) {
+	const stall = "API Error: Request timed out. No data arrived for more than 5 minutes"
+	plain := claude.Round{Class: claude.ClassUnclassified, Reason: stall, SessionID: "s"}
+	for _, tc := range []struct {
+		name, vendor string
+		round        claude.Round
+		exit         engine.ExitClass
+		reason       string
+	}{
+		{"local", "claude-local", plain, engine.ExitConnection, "local stream stall: " + stall},
+		{"cloud", "claude", plain, engine.ExitUnclassified, stall},
+		{"stderr", "claude-local", claude.Round{Class: claude.ClassUnclassified, Stderr: []byte(stall), SessionID: "s"}, engine.ExitConnection, "local stream stall: "},
+		{"tail", "claude-local", claude.Round{Class: claude.ClassUnclassified, Tail: stall, SessionID: "s"}, engine.ExitConnection, "local stream stall: "},
+		{"other-text", "claude-local", claude.Round{Class: claude.ClassUnclassified, Reason: "API Error: 500", SessionID: "s"}, engine.ExitUnclassified, "API Error: 500"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := claudeRunner{round: func(context.Context, claude.Spec) (claude.Round, error) { return tc.round, nil }}
+			got, err := r.Run(context.Background(), engine.Request{Vendor: tc.vendor, TempDir: t.TempDir()})
+			if err != nil || got.Exit != tc.exit || got.Reason != tc.reason || got.Session != "s" {
+				t.Fatalf("exit %q reason %q session %q, want %q and %q; err = %v", got.Exit, got.Reason, got.Session, tc.exit, tc.reason, err)
+			}
+		})
+	}
+	// A stall that also had ork's own hook denials arrives as a denied round
+	// (S1410) and is still a stall (adj 1152).
+	t.Run("hook-only-denials", func(t *testing.T) {
+		hook := runrec.DeniedCommand{Tool: "Read", Command: "long.go"}
+		duplicate := claude.Denial{ToolName: "Read", ToolInput: json.RawMessage(`{"file_path":"long.go"}`)}
+		r := deniedRoundRunner([]runrec.DeniedCommand{hook}, []claude.Denial{duplicate}, stall, "")
+		got, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local"})
+		if err != nil || got.Exit != engine.ExitConnection || got.Reason != "local stream stall: "+stall || got.ApprovalDenials != 1 {
+			t.Fatalf("exit %q reason %q approval count %d, want a connection exit for the stall; err = %v", got.Exit, got.Reason, got.ApprovalDenials, err)
+		}
+	})
+}
+
+// S1464: a stream-capped round keeps its error exit even when the stall text is
+// in it, so the engine falls back instead of running the same row again.
+// ork:passes-on-base
+func TestClaudeLocalCappedStreamStallStaysAnError(t *testing.T) {
+	r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+		s.OnEvent(claude.Event{Kind: claude.EventUsage, UsageStart: true})
+		s.OnEvent(claude.Event{Kind: claude.EventTextDelta, Text: strings.Repeat("x", 65537)})
+		return claude.Round{Class: claude.ClassUnclassified, Reason: "No data arrived for more than 5 minutes", SessionID: "s"}, nil
+	}}
+	got, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local", TempDir: t.TempDir()})
+	if err != nil || got.Exit != engine.ExitError || got.Reason != "local message streamed over 64 KB" {
+		t.Fatalf("exit %q reason %q err %v; want an error exit with the stream cap reason", got.Exit, got.Reason, err)
 	}
 }
 
@@ -2017,6 +2199,37 @@ func TestClaudeCloudEnvHasNoBashCap(t *testing.T) {
 	}
 }
 
+// S1635: a Claude role's environment names GOMODCACHE and GOCACHE, so the
+// allowed `HOME=T ... go -C W run` form, which moves HOME, still reuses the
+// real module and build caches. A value already in the base is kept, and a
+// base without HOME gets neither entry. The cache directory follows Go's
+// defaults: HOME/Library/Caches/go-build on darwin, otherwise XDG_CACHE_HOME
+// (when set) or HOME/.cache, plus go-build.
+func TestClaudeEnvPinsGoCaches(t *testing.T) {
+	linuxCache, xdgCache := "/h/.cache/go-build", "/x/go-build"
+	if runtime.GOOS == "darwin" {
+		linuxCache, xdgCache = "/h/Library/Caches/go-build", "/h/Library/Caches/go-build"
+	}
+	for _, tc := range []struct {
+		name string
+		base []string
+		want []string
+	}{
+		{"home", []string{"HOME=/h"}, []string{"HOME=/h", "GOCACHE=" + linuxCache, "GOMODCACHE=/h/go/pkg/mod"}},
+		{"xdg cache", []string{"HOME=/h", "XDG_CACHE_HOME=/x"}, []string{"HOME=/h", "XDG_CACHE_HOME=/x", "GOCACHE=" + xdgCache, "GOMODCACHE=/h/go/pkg/mod"}},
+		{"gopath", []string{"HOME=/h", "GOPATH=/g:/g2"}, []string{"HOME=/h", "GOPATH=/g:/g2", "GOCACHE=" + linuxCache, "GOMODCACHE=/g/pkg/mod"}},
+		{"kept", []string{"HOME=/h", "GOMODCACHE=/m", "GOCACHE=/c"}, []string{"HOME=/h", "GOCACHE=/c", "GOMODCACHE=/m"}},
+		{"no home", []string{"GOPATH=/g", "KEY=value"}, []string{"GOPATH=/g", "KEY=value"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := claudeEnv(tc.base, "", "claude")
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("environment %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 // The round's cited paths reach the claude Spec and the approval policy (adj
 // 1029), on claude-local and on a cloud write role's path hook; a request
 // without them passes none.
@@ -2093,8 +2306,11 @@ func TestClaudeRoundEnvNamesRefsDir(t *testing.T) {
 // S271: a Claude role's process sees TMPDIR as its own temp directory, so it
 // needs no "env TMPDIR=DIR" prefix (which no allowlist pattern matches) and no
 // mkdir. The owner's vendor_env TMPDIR does not win over the role's directory.
+// HOME is empty here, so the S1635 Go cache paths add nothing and the exact
+// environments compared below differ only in TMPDIR.
 func TestClaudeRoundEnvSetsTMPDIR(t *testing.T) {
 	t.Setenv("ORK_S271_ENV", "inherited")
+	t.Setenv("HOME", "")
 	for _, tc := range []struct {
 		name string
 		env  []string

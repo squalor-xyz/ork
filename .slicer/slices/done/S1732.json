@@ -1,0 +1,39 @@
+{
+  "id": "S1732",
+  "title": "codex-local and codex rounds that exit non-ok keep an exit log and name the exit code",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Split from S1667 (adj 1125, local.stream-cap-split: one slice per fix; the 64 KB cap of adj 962 stays). Evidence: run ork-20261209-124241-9d7b4427 (slicer-go S72, codex-local qwen3.6-35b-a3b low): implementer rounds 1 and 3 exited error with cause \"error\" and no exit log, round 2 was empty. `codexRunner.Run` in `internal/daemon/runner.go` never sets `Result.ExitTail`, so the exit log that S1218 writes for claude rounds is never written for codex or codex-local; and the codex adapter leaves `Round.Reason` empty for a failed turn that is neither a rate limit nor out of credits.\n\nGoal: a codex or codex-local implementer or part round that does not exit ok keeps an exit log, and its reason names the failed turn's message or the process exit code."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runner.go` (`codexRunner.Run`; reuse `exitTail` and `secretValues`)\n- `internal/agent/codex/codex.go` (`stream.line`, the `turn.failed`/`error` case; `Run`, where `round.Exit = ExitError` is set)\n- `internal/daemon/runner_test.go`\n- `internal/agent/codex/codex_test.go`\n- `internal/engine/round.go` (the exit log write for implementer and part; read only)\n- `landed-changed/S1732.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCodexRunnerKeepsExitTail` (`internal/daemon/runner_test.go`): a fake codex round with `Exit: codex.ExitError`, some stderr holding a secret value from the env, and stdout lines gives a `Result.ExitTail` that starts with `stderr:`, holds `[redacted]` in place of the secret, and has a `stream tail:` part; an ok round gives an empty `ExitTail`.\n- `TestCodexFailedTurnReason` (`internal/agent/codex/codex_test.go`): a `turn.failed` event with message \"model crashed\" and no rate-limit or credit text sets `Round.Reason` to that message; a run whose process exits nonzero with no failed event has a reason that names the exit code."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/agent/codex/codex.go`: in the `turn.failed`/`error` case, when `r.round.Reason` is still empty after the limit and credit checks, set it to the message (first one wins). In `Run`, where the round becomes `ExitError` with an empty reason and a nonzero exit code, set the reason to `codex exited N`.\n2. `internal/daemon/runner.go`, `codexRunner.Run`: when `err != nil` or the class is not `engine.ExitOK`, set `ExitTail` to `exitTail(round.Stderr, TAIL, secretValues(r.env))`, where TAIL is the agent messages the round streamed (the text already sent to `live`), cut to the last 4096 bytes. Keep the text in a local buffer inside the `OnEvent` callback.\n3. No change to `internal/engine/round.go`: it already writes `implementer-N-exit.log` (or the part's) from a non-empty `ExitTail`.\n4. Changelog: `slicer changelog add S1732 --text 'A codex or codex-local round that does not exit ok keeps an exit log, and its reason names the failed turn message or the exit code.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A codex or codex-local round that does not exit ok has a non-empty, redacted exit tail, so ork writes its exit log.\n- A failed turn's own message, or the exit code, is the round's reason instead of a bare \"error\".\n- An ok round keeps no exit tail; the rate-limit and out-of-credits reasons do not change.\n\nCommands:\n- `go test -count=1 -run 'TestCodexRunnerKeepsExitTail' ./internal/daemon` exits 0.\n- `go test -count=1 -run 'TestCodexFailedTurnReason' ./internal/agent/codex` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

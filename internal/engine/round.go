@@ -31,7 +31,7 @@ func diffBaseSection(mergeBase string) *BriefSection {
 	}
 	return &BriefSection{
 		Title: "Diff base",
-		Body:  fmt.Sprintf("This branch left the base branch at %s. Diff against it: `git diff %s` and `git diff --stat %s`, or run `ork api changed`, which uses the same base. Do not diff against the base branch by name (`git diff main`): that also shows the commits the base branch gained after this branch point, which are not this slice's changes.", mergeBase, mergeBase, mergeBase),
+		Body:  fmt.Sprintf("This branch left the base branch at %s. Diff against it: `git diff %s` and `git diff --stat %s`, or run `ork api changed`, which uses the same base. `git diff %s` leaves out files the branch adds but has not committed (untracked); list them with `git status --short` (lines starting `??`) or read them in `ork api changed`, which names them. Do not diff against the base branch by name (`git diff main`): that also shows the commits the base branch gained after this branch point, which are not this slice's changes.", mergeBase, mergeBase, mergeBase, mergeBase),
 	}
 }
 
@@ -130,6 +130,10 @@ func groupedTokens(n int) string {
 // implementer reports are 3-5 KB; the S17 junk report
 // (ork-20261205-002140-f5762635) was 380,362 bytes.
 const localJunkReportBytes = 64 << 10
+
+// LocalStreamStallReason starts the reason a runner gives the connection exit
+// of a stalled claude-local stream (S1464).
+const LocalStreamStallReason = "local stream stall: "
 
 // sliceStatus reads the top-level tracking status, or an empty string on error.
 func sliceStatus(raw []byte) string {
@@ -385,11 +389,11 @@ func shapeFindingText(findings []string) string {
 
 // pendingSection is what a resumed round tells its role about why it runs
 // again. The owner's note, when a retry carried one, follows (S256, *proposed*).
-func pendingSection(p *runrec.Pending, othersAnswered bool) []BriefSection {
+func pendingSection(p *runrec.Pending, othersAnswered bool, r round, vendor string) []BriefSection {
 	if p == nil {
 		return nil
 	}
-	sections := pendingKindSection(p, othersAnswered)
+	sections := pendingKindSection(p, othersAnswered, r, vendor)
 	if note := strings.TrimSpace(p.Note); note != "" {
 		sections = append(sections, BriefSection{Title: "Owner note", Body: note})
 	}
@@ -442,7 +446,28 @@ func ownerAnswerTitle(p *runrec.Pending) string {
 	return "Owner answer (" + p.Key + ")"
 }
 
-func pendingKindSection(p *runrec.Pending, othersAnswered bool) []BriefSection {
+// reportSkeleton is the fill-in report of a shape retry (S1733): a fenced block
+// with one line for each line CheckReport requires of the role's report, under
+// the same conditions. The VERDICT and Tests placeholders match no line that
+// CheckReport accepts, so a line left unfilled is refused.
+func reportSkeleton(role string, finish, needsOutcome bool) string {
+	var lines []string
+	if role == RoleGate {
+		lines = append(lines, "VERDICT: <PASS or FAIL>")
+	}
+	if role == RoleImplementer && !finish && needsOutcome {
+		lines = append(lines, "Outcome: <the verified outcome, in one line>")
+	}
+	if ((role == RoleImplementer || role == RolePart) && !finish) || role == RoleGate {
+		lines = append(lines, "Tests: N passed, M failed")
+	}
+	lines = append(lines, ownerHeading, "none")
+	body := strings.Join(lines, "\n")
+	fence := fenceFor(body)
+	return fence + "\n" + body + "\n" + fence
+}
+
+func pendingKindSection(p *runrec.Pending, othersAnswered bool, r round, vendor string) []BriefSection {
 	if p.Answer != "" {
 		return []BriefSection{{Title: ownerAnswerTitle(p), Body: fmt.Sprintf("Your report asked the owner:\n\n%s\n\nThe owner answered:\n\n%s", p.Question, p.Answer)}}
 	}
@@ -461,7 +486,13 @@ func pendingKindSection(p *runrec.Pending, othersAnswered bool) []BriefSection {
 			fence := fenceFor(p.ShapeFinding)
 			body += "\n\nThe lines that failed the check, as your report wrote them:\n\n" + fence + "\n" + p.ShapeFinding + "\n" + fence
 		}
-		return []BriefSection{{Title: "Report shape", Body: body}}
+		sections := []BriefSection{{Title: "Report shape", Body: body}}
+		if IsLocalVendor(vendor) {
+			// S1733: a small local model copies a fill-in skeleton where it does
+			// not act on the shape sentence alone.
+			sections = append(sections, BriefSection{Title: "Report skeleton", Body: "Copy this block, fill each line, and write it as your whole report.\n\n" + reportSkeleton(r.role, r.finish, r.needsOutcome)})
+		}
+		return sections
 	case runrec.PendingLost:
 		return []BriefSection{lostBrief(p.Reason)}
 	}
@@ -796,7 +827,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if err != nil {
 		return fail("cited copies", err)
 	}
-	citedChecks := sliceChecks(string(rootJSON), rec.Worktree)
+	citedChecks := sliceChecks(string(rootJSON), rec.Worktree, rec.Worktree)
 	var cited []string
 	if claudeVendor(entry.Vendor) {
 		cited = granted
@@ -849,6 +880,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		Role: r.role, SliceID: rec.Item, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
 		SliceJSON: string(sliceJSON), SliceDone: sliceStatusDone(sliceJSON), EnvLines: e.proj.EnvironmentLines,
 		CheckCommand: e.proj.CheckCommand,
+		CheckDir:     SliceCheckDir(ctx, e.d.gitBin(), e.proj.Path, rec.Worktree),
 		Allow:        perm.Allow,
 		CitedPaths:   cited,
 		CitedCopies:  citedCopies,
@@ -857,7 +889,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		UIPassSkills: e.proj.UIPassSkills,
 		Finish:       r.finish,
 		Lead:         r.lead,
-		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend, othersAnswered)...), sections...),
+		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend, othersAnswered, r, entry.Vendor)...), sections...),
 	}
 	if refsDir != "" {
 		in.RefsDir, in.RefFiles = refsDir, refFiles
@@ -911,6 +943,13 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.Sections = append(in.Sections, *section)
 		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+		lines, unavailable := e.branchDecisionLines(ctx, rec, change)
+		if section := formatCharsSection(lines, unavailable); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.branchWhitespaceDriftSection(ctx, rec, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -934,6 +973,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if section := e.staleDocsSection(ctx, rec, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
+		if section := e.sharedTreeSection(ctx, rec, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		if section := e.bashGlobGrantsSection(ctx, rec, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -948,6 +990,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return fail("reviewer check evidence", err)
 		}
 		in.Sections = append(in.Sections, section)
+		addSlicerCheckForItem(&in, e.run.Dir(), rec)
 		// S865 (adj 878): tests the merge base already failed.
 		if s := baseRedSection(rec.Checks); s != nil {
 			in.Sections = append(in.Sections, *s)
@@ -1024,6 +1067,13 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.Sections = append(in.Sections, *section)
 		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+		lines, unavailable := e.branchDecisionLines(ctx, rec, change)
+		if section := formatCharsSection(lines, unavailable); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.branchWhitespaceDriftSection(ctx, rec, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -1038,6 +1088,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return fail("gate check evidence", err)
 		}
 		in.Sections = append(in.Sections, section)
+		addSlicerCheckForItem(&in, e.run.Dir(), rec)
 		if s := baseRedSection(rec.Checks); s != nil {
 			in.Sections = append(in.Sections, *s)
 		}
@@ -1054,6 +1105,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	if section := otherAnswersSection(rec.Questions, r.role); section != nil {
 		in.Sections = append(in.Sections, *section)
+	}
+	// S1858 (adj 1155): a resumed implementer gets no Earlier reports, and its
+	// sandbox may not run the baseline.
+	if t := rec.EarlierTests; r.role == RoleImplementer && r.n > 1 && t != nil {
+		in.Sections = append(in.Sections, BriefSection{Title: "Earlier-round test counts", Body: fmt.Sprintf("Round %d %s reported Tests: %d passed, %d failed. These are earlier-round counts, not this round's; use them as the baseline when your sandbox cannot run the tests, and say so in your report.", t.Round, t.Role, t.Passed, t.Failed)})
 	}
 	var reports []string
 	for _, report := range e.earlierReports(rec) {
@@ -1191,7 +1247,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	// long; the adapters kill the role's process group when their context ends.
 	runCtx, kill := context.WithCancel(ctx)
 	defer kill()
-	watch, stopWatch, hung := e.watchRole(runCtx, kill, entry.Vendor)
+	watch, stopWatch, hung := e.watchRole(runCtx, kill, entry.Vendor, func() int { return e.run.Snapshot().Roles[idx].PGID })
 	defer stopWatch()
 	what := fmt.Sprintf("%s round %d", r.role, r.n)
 	if r.part != "" {
@@ -1354,6 +1410,40 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	// A runner without an error finished by itself; its result is real even
 	// when it returned in the tick the watchdog fired.
+	if watch != nil && watch.died && runErr != nil {
+		release()
+		pgid := e.run.Snapshot().Roles[idx].PGID
+		reason := fmt.Sprintf("%s round %d died: process group %d is gone", r.role, r.n, pgid)
+		if watch.noPGID {
+			reason = fmt.Sprintf("%s round %d died: no process group within %s", r.role, r.n, formatLimit(e.d.noPGIDLimit()))
+		}
+		previous := false
+		for _, old := range rec.Roles {
+			if r.is(old) && old.Exit == "died" {
+				previous = true
+			}
+		}
+		if err := e.run.Update(func(rr *runrec.Record) {
+			role := &rr.Roles[idx]
+			role.EndedAt, role.Exit, role.Reason = e.d.now(), "died", reason
+			role.Session, role.Tokens, role.CostUSD = res.Session, res.Tokens, res.CostUSD
+			role.SessionTokens, role.SessionCostUSD = res.SessionTokens, res.SessionCostUSD
+		}); err != nil {
+			return outcome{}, err
+		}
+		stop()
+		endWork()
+		endActivity()
+		e.stepFail(ctx, rec, stepID, "died", reason, nil)
+		if previous {
+			reason = fmt.Sprintf("%s round %d died twice: process group %d is gone", r.role, r.n, pgid)
+			if watch.noPGID {
+				reason = fmt.Sprintf("%s round %d died twice: no process group within %s", r.role, r.n, formatLimit(e.d.noPGIDLimit()))
+			}
+			return outcome{}, e.pause(runrec.Pending{Kind: runrec.PendingLost, State: r.state, Role: r.role, Round: r.n, Reason: reason})
+		}
+		return e.runRound(ctx, r, pend)
+	}
 	if hung() && runErr != nil && !IsLocalVendor(entry.Vendor) {
 		release()
 		limit, _ := e.d.hungLimit()
@@ -1402,7 +1492,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if connectionFailure && (connectionRetried || res.Session == "") && nextEntry(entries, entryIndex, ExitError) < len(entries) {
 		class = ExitError
 	}
-	resumeConnection := connectionFailure && !connectionRetried && res.Session != "" && len(res.Denials) == 0 && !changed && statusErr == nil
+	// A denial stops the retry, except that a stalled claude-local round is
+	// still retried when its only denials are ork's own approval-hook denials
+	// (S1464, adj 1152).
+	stallWithHookDenials := strings.HasPrefix(res.Reason, LocalStreamStallReason) && len(res.Denials) == res.ApprovalDenials
+	resumeConnection := connectionFailure && !connectionRetried && res.Session != "" && (len(res.Denials) == 0 || stallWithHookDenials) && !changed && statusErr == nil
 
 	text, file := "", ""
 	if class == ExitOK {
@@ -1648,6 +1742,14 @@ func (e *Engine) routeReport(r round, rep *Report, tri *Triaged, findings, text,
 		}
 		// Filing is advisory and its failure never reaches the round.
 		e.fileToolFeedback(added)
+	}
+	// Keep a counted Tests line for later implementer briefs (S1858). A gate's
+	// reliance line sets HasTests too, but holds no counts.
+	if rep.HasTests && testsLine.MatchString(text) {
+		counts := runrec.ReportedTests{Role: r.role, Round: r.n, Passed: rep.Passed, Failed: rep.Failed}
+		if err := e.run.Update(func(rr *runrec.Record) { rr.EarlierTests = &counts }); err != nil {
+			return outcome{}, err
+		}
 	}
 	if rep.Question != "" {
 		err := e.run.Update(func(rr *runrec.Record) {

@@ -29,11 +29,26 @@ func (c Client) call(args ...string) clirun.Call {
 	return clirun.Call{Bin: bin, Args: args, Timeout: c.Timeout}
 }
 
-// PlanParallel runs `slicer plan-parallel --json --lean --root ROOT`.
+// PlanParallel runs `slicer plan-parallel --json --lean --root ROOT`. Exit 2
+// with a plan on stdout is slicer's empty plan, not an error (S1941): nothing
+// is placeable, so the waves are empty and the lists say why.
 func (c Client) PlanParallel(ctx context.Context, root string) (*ParallelPlan, error) {
+	call := c.call("plan-parallel", "--json", "--lean", "--root", root)
+	res, err := clirun.Run(ctx, call)
+	if err != nil {
+		var exit *clirun.ExitError
+		if !errors.As(err, &exit) || exit.Tool != nil || exit.Result.ExitCode != 2 {
+			return nil, err
+		}
+		var plan ParallelPlan
+		if json.Unmarshal(exit.Result.Stdout, &plan) != nil {
+			return nil, err
+		}
+		return &plan, nil
+	}
 	var plan ParallelPlan
-	if err := clirun.RunJSON(ctx, c.call("plan-parallel", "--json", "--lean", "--root", root), &plan); err != nil {
-		return nil, err
+	if err := json.Unmarshal(res.Stdout, &plan); err != nil {
+		return nil, fmt.Errorf("%s: decode output: %w", call, err)
 	}
 	return &plan, nil
 }

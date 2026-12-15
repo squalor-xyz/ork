@@ -19,7 +19,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -79,6 +81,17 @@ func renderViews() []renderView {
 			c.Passed = 0
 			return cardHarness(t, c).m
 		}},
+		// S1831: the card that names output strings no render shows. S1879: enough
+		// strings to overflow the two lines the warning takes at 80 columns.
+		{name: "approval-card-unrendered", general: false, build: func(t *testing.T) *Model {
+			c := rendersCard()
+			c.Unrendered = []string{
+				"spec-ahead: global cap is full; skipped this tick", "cut: N more lines",
+				"launch: the title runs past the pane", "approval: checks wait for a human",
+				"diff: twelve files changed in internal/cli",
+			}
+			return cardHarness(t, c).m
+		}},
 		{name: "decisions-no-adj", general: false, build: func(t *testing.T) *Model {
 			h := decisionsHarness(t)
 			h.send(press("3"))
@@ -108,6 +121,9 @@ func renderViews() []renderView {
 			bellRead(h, snap(four[1], nil, nil))
 			return h.m
 		}},
+		// S1204 (adj 1162): a muted project's asks stay off the aggregate Needs
+		// you, and its sidebar row shows no count.
+		{name: "needs-you-muted", general: false, build: mutedNeedsModel},
 		// S688 (adj 702, adj 733): two muted projects with long names, one with no
 		// slicer and one removed, so a narrow sidebar shows the cue where it is tight.
 		{name: "bell-muted-no-slicer", general: false, build: func(t *testing.T) *Model {
@@ -138,7 +154,36 @@ func renderViews() []renderView {
 		// S843: the settings pane, at its top and at its end (G), from the settingsHarness the goldens use.
 		{name: "settings", general: false, build: func(t *testing.T) *Model { h, _ := settingsHarness(t); return h.m }},
 		{name: "settings-end", general: false, build: func(t *testing.T) *Model { h, _ := settingsHarness(t); h.m.Update(press("G")); return h.m }},
+		// S1754: the stop refusal of a stopped run, with a run id of the real length.
+		{name: "stop-refusal-stopped", general: false, build: func(t *testing.T) *Model { return stopRefusalStoppedHarness(t).m }},
 	}
+}
+
+// mutedNeedsModel is the needs-you-muted fixture (S1204): the aggregate Needs you
+// with one held item of its own and a muted project that holds two asks.
+func mutedNeedsModel(t *testing.T) *Model {
+	muted := proj("slicer", true)
+	muted.Muted = true
+	h := newHarness(t, four[1], muted)
+	h.src.set(snap(four[1], nil, []slicercli.Item{item("S7", "Held elsewhere", "needs-owner")}))
+	h.src.set(snap(muted,
+		[]adjcli.Record{openRec(11, "ui.slicer-tui", "Reuse slicer tui?")},
+		[]slicercli.Item{item("S12", "Roadmap screen", "needs-owner")}))
+	h.start()
+	h.m.active = needsEntry
+	return h.m
+}
+
+// stopRefusalRunID is an engine run id of the real length (28 characters).
+const stopRefusalRunID = "ork-20261211-013009-601e66c3"
+
+// stopRefusalStoppedHarness is the stop-refusal-stopped fixture (S1754): the
+// overview with a stopped run of a real-length id, after pressing x.
+func stopRefusalStoppedHarness(t *testing.T) *harness {
+	t.Helper()
+	h := actionHarnessID(t, stopRefusalRunID, "stopped", "")
+	h.deliver(press("x"))
+	return h
 }
 
 // rebuildStatusModel is the overview of a self-host project that is behind main

@@ -1,0 +1,41 @@
+{
+  "id": "S1224",
+  "title": "For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102)",
+  "lead": [
+    "When a \"Base bodies, this slice's API kept\" line does not build, the Base overlays section adds one advisory sentence on how to check the new behavior without it; no new detection (owner default of 2026-12-11)."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 950 (tool feedback from the S1102 reviewer, run ork-20261204-231636-5ff9e3b2): both \"Base bodies, this slice's API kept\" entries said \"does not build\", so the wiring-only reverts had to rest on the implementer's mutation table. The owner default of 2026-12-11 is an advisory sentence in the brief only."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go` (new const `baseOverlayAPIKeptFailHint`, `baseOverlaySection`)\n- `internal/engine/baseoverlay_test.go` (`TestBaseOverlayAPIKeptLineThatDoesNotBuild`)\n- `landed-changed/S1224.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBaseOverlayAPIKeptLineThatDoesNotBuild` fails before the change: the body lacks `baseOverlayAPIKeptFailHint` after the failure line."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/engine/baseoverlay.go`: next to `baseOverlayAPIKeptFailFormat`, add `const baseOverlayAPIKeptFailHint = \" To check the new behavior without it, copy the file into your temp directory, revert only the bodies the slice changed there while keeping its new signatures, and overlay that copy with go test -overlay; otherwise rest on the implementer's mutation table.\"` with the comment \"S1224, adj 950: an advisory hint when the API-kept overlay does not build.\"\n2. In `baseOverlaySection`, where `baseOverlayAPIKeptFailFormat` is appended to the entry, append `baseOverlayAPIKeptFailHint` right after it, before the \"Use this file's plain revert command above instead.\" sentence.\n3. `internal/engine/baseoverlay_test.go`, `TestBaseOverlayAPIKeptLineThatDoesNotBuild`: also require that the body contains `want` immediately followed by `baseOverlayAPIKeptFailHint`, once.\n4. Changelog: `slicer changelog add S1224 --text 'When an API-kept base overlay does not build, the reviewer brief says how to check the new behavior by hand.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A Base overlays entry whose API-kept line does not build carries the hint sentence once, right after the failure.\n- An API-kept line that builds carries no hint.\n\nCommands:\n- `go test -count=1 -run \"TestBaseOverlayAPIKept\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

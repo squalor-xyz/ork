@@ -254,7 +254,7 @@ func (e *Engine) probeContract(ctx context.Context, worktree string) string {
 	defer e.beginWork("contract-probe", nil)()
 	check := e.d.Check
 	if check == nil {
-		check = RunCheck
+		check = checkFuncFor(e.proj.Path) // S1829: ROOT/.tools/node/bin first on PATH when it exists
 	}
 	timeout := time.Duration(e.proj.CheckMinutes) * time.Minute
 	if timeout <= 0 {

@@ -1,0 +1,39 @@
+{
+  "id": "S1893",
+  "title": "Clear a run's tmp/ when it reaches a final state, and add ork prune --older-than for old run directories: ~/.local/state/ork is 26G, 22G in runs/*/tmp (369 runs, up to 2.8G each; nothing prunes)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Measured 2026-12-13: `~/.local/state/ork/runs` is 22G over 371 run directories, and `~/.local/state/ork/t` (role temp roots) is 2.8G. The bulk is each run's `tmp/` (round temp dirs, base checks, renders): one run's `tmp/implementer-1` alone is 929M. Retention exists (`pruneRunsLocked` in `internal/daemon/landed.go`, `Store.Prune` in `internal/runrec/store.go`): it removes the role temp root of each finished run that has landed, and the whole run directory only past 100 finished runs and 8 days (adj 1050, adj 1056). It never removes `runs/ID/tmp`, and a stopped or unlanded run keeps everything."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/runrec/store.go`\n- `internal/runrec/store_test.go`\n- `internal/daemon/landed.go`\n- `internal/daemon/handlers.go`\n- `internal/cli/cli.go`\n- `internal/cli/help.go`\n- `docs/state.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestPruneRemovesRunTmpOfLandedRun`: `Store.Prune` on a finished run that landed accepts removes its `tmp/` and role temp root, and keeps `run.json` and the round reports.\n- `TestPruneKeepsRunTmpOfUnlandedRun`: a stopped run and an unlanded committed run keep their `tmp/`.\n- `TestPruneTmpOlderThan`: the explicit prune removes `tmp/` and the role temp root of every final run last updated before the cutoff, keeps newer and active runs, and keeps every `run.json`.\n- `TestPruneDryRun`: with the dry-run flag nothing is removed and each run that would be pruned is listed with its byte size."
+    },
+    {
+      "heading": "Implement",
+      "body": "- `Store.Prune`: where it removes the role temp root of a landed finished run, also remove `RUNDIR/tmp` (same rule as adj 1056; the run directory and record stay until retention removes them).\n- `runrec`: a `PruneTmp(before time.Time, dryRun bool)` that, for each final run (committed or stopped) with UpdatedAt before the cutoff, removes `tmp/` and the role temp root and returns each run id with the bytes freed. Active runs are never touched. `run.json`, reports and logs stay, so `ork stats` history is unchanged.\n- Daemon: a request that calls it under the manager lock, as the other run actions do.\n- CLI: `ork prune --older-than DURATION [--dry-run]` (DURATION is a whole number of days with a `d` suffix, for example `14d`, or a Go duration such as `36h`). It prints one line per run, `ID SIZE`, then a total. Refuse a missing or non-positive duration as a usage error.\n- `docs/state.md`: say that a landed run's `tmp/` goes with its role temp root, and describe `ork prune`.\n- Not in this slice: removing whole run directories by age (retention already does that for landed runs); clearing `tmp/` of a stopped run automatically (owner call: a stopped run can be resumed)."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: the automatic prune removes the tmp directory of a landed finished run along with its role temp root and keeps its record and reports; ork prune with an age removes tmp and role temp roots of final runs older than that age, keeps active and newer runs and every run record, prints each run with bytes freed and a total, and with dry-run removes nothing.\n\n- `go test ./internal/runrec -run 'TestPrune'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S1893: prune run tmp directories on landing and with ork prune --older-than`."
+    }
+  ],
+  "notes": []
+}

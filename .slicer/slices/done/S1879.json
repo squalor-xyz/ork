@@ -1,0 +1,39 @@
+{
+  "id": "S1879",
+  "title": "Cap the approval card's unrendered-output warning at 2 wrapped lines, then '+N more; see the gate brief' in the Warn style (owner finding answer on S1831, not applied before landing)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/tui",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S1831 added the approval card line `No render shows: \"TEXT\", ...` (`internal/tui/card.go`), wrapped with no limit, so a diff with many strings pushes the card's checks out of the pane. On run ork-20261213-045358-ce0256f8 finding 1 the owner's option 2 (cap) was taken: at most 2 wrapped lines, then '+N more; see the gate brief' in the Warn style. S1831 landed without it."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/card.go`\n- `internal/tui/card_test.go`\n- `internal/tui/render_views_test.go`\n- `internal/tui/testdata/golden/`\n- `docs/tui.md`\n- `landed-changed/S1879.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCardUnrenderedCapped` (new, `internal/tui/card_test.go`): with ten long strings at width 60 the card shows two `No render shows:` lines and a third line `+N more; see the gate brief`, where N is the number of strings not shown in full in the two lines; with two short strings it shows one line and no marker."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `card.go`, the S1831 block: wrap the quoted strings as today; when the wrap gives more than 2 lines, keep the strings that fit whole in the first 2 lines, then add one line `+N more; see the gate brief` (N the strings left out). All lines use `Theme.Warn`.\n2. `render_views_test.go`: the `approval-card-unrendered` fixture gets enough strings to overflow 2 lines at 80 columns; rewrite goldens with `go test ./internal/tui -update` and review the diff.\n3. `docs/tui.md`: change the *Proposed (S1831)* lines on `No render shows:` to say it is capped at 2 lines, then `+N more; see the gate brief`. Change lines; do not insert a bare line.\n4. Changelog: `slicer changelog add S1879 --text 'The approval card shows at most two lines of output strings no render shows, then +N more; see the gate brief.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: the card's unrendered-output warning never takes more than 3 lines (2 lines of strings and the marker), counts the strings left out correctly, and is unchanged when it fits in 2 lines.\n\n- `go test ./internal/tui -run 'TestCardUnrendered|TestCardRendersLineNamesUnrendered'` passes.\n- [HUMAN CHECK] the UI pass's approval-card-unrendered-80x24.txt shows two warning lines then +N more; see the gate brief.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "Commit on the slice branch."
+    }
+  ],
+  "notes": []
+}

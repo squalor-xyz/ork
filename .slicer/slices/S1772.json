@@ -1,0 +1,39 @@
+{
+  "id": "S1772",
+  "title": "when a diff adds output strings that no CLI fixture prints, have ork's render table suggest a fixture name for the implementer to add",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261211-195415-2751416a, project ork, item S1760:\n\nwhen a diff adds output strings that no CLI fixture prints, have ork's render table suggest a fixture name for the implementer to add\n\nEvidence: brief listed \"holds a different ork hook\", \"(unchanged)\" with \"no fixture is known to print them\"; the UI pass cannot add one read-only"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

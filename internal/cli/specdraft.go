@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/ipc"
 )
 
 // spec is the ork spec command group (S179, cli.spec-draft, adj 393). It has one
@@ -233,7 +234,7 @@ func (a *App) specDraftApplyCheck(ctx context.Context, o *output, project string
 			// One blank line between each id's block (S847, adj 866).
 			fmt.Fprintln(w)
 		}
-		if _, _, _, code := a.draftApplyCheckOne(ctx, o, project, item, answers); code != ExitOK {
+		if _, _, _, _, code := a.draftApplyCheckOne(ctx, o, project, item, answers, false); code != ExitOK {
 			return code
 		}
 	}
@@ -246,31 +247,45 @@ func (a *App) specDraftApplyCheck(ctx context.Context, o *output, project string
 // applies, spec-checks and prints ID: ready or ID: held (ready says which).
 // applied is true when at least one section was written: a draft whose
 // sections are all unchanged or all have a problem is checked but applied
-// nothing. A nonzero code is a daemon error that is already printed.
-func (a *App) draftApplyCheckOne(ctx context.Context, o *output, project, item string, answers []string) (drafted, applied, ready bool, code int) {
+// nothing. A nonzero code is a daemon error that is already printed. With
+// specAhead set, both calls hold a global_cap slot; when the daemon says the cap
+// is full, capFull is true, nothing is printed and code is ExitOK (S1780).
+func (a *App) draftApplyCheckOne(ctx context.Context, o *output, project, item string, answers []string, specAhead bool) (drafted, applied, ready, capFull bool, code int) {
 	w := o.stdout
-	params := daemon.SpecDraftParams{Project: project, Item: item}
+	params := daemon.SpecDraftParams{Project: project, Item: item, SpecAhead: specAhead}
 	if len(answers) > 0 {
 		params.Answers, params.By = answers, os.Getenv("ADJ_DECIDED_BY")
 	}
+	noteFull := func(err error) error {
+		if ipc.ErrorOf(err).Code == daemon.CodeCapFull {
+			capFull = true
+		}
+		return err
+	}
 	var draft daemon.SpecDraftResult
-	if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecDraft, params, &draft); code != ExitOK {
-		return false, false, false, code
+	if code := a.callRewriting(ctx, o, "spec draft failed: ", noteFull, daemon.MethodSpecDraft, params, &draft); code != ExitOK {
+		if capFull {
+			return false, false, false, true, ExitOK
+		}
+		return false, false, false, false, code
 	}
 	if text := strings.TrimSpace(draft.OwnerNeeded); text != "" {
 		fmt.Fprintf(w, "%s QUESTION:\n%s\n", plainLine(item), indent(text, "  "))
-		return false, false, false, ExitOK
+		return false, false, false, false, ExitOK
 	}
 	count, code := a.applyDraft(ctx, o, project, item, draft)
 	if code != ExitOK {
-		return true, false, false, code
+		return true, false, false, false, code
 	}
 	var check daemon.SpecCheckResult
-	if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecCheck, daemon.SpecCheckParams{Project: project, Items: []string{item}}, &check); code != ExitOK {
+	if code := a.callRewriting(ctx, o, "spec draft failed: ", noteFull, daemon.MethodSpecCheck, daemon.SpecCheckParams{Project: project, Items: []string{item}, SpecAhead: specAhead}, &check); code != ExitOK {
 		// The draft is applied; the caller decides what that means for the id.
-		return true, count > 0, false, code
+		if capFull {
+			return true, count > 0, false, true, ExitOK
+		}
+		return true, count > 0, false, false, code
 	}
-	return true, count > 0, printSpecDraftCheck(w, item, check), ExitOK
+	return true, count > 0, printSpecDraftCheck(w, item, check), false, ExitOK
 }
 
 // printSpecDraftCheck prints one spec.check result in the wording specCheck

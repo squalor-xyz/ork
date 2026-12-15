@@ -1,0 +1,39 @@
+{
+  "id": "S1740",
+  "title": "document in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-215437-63222faa, project ork, item S1692:\n\ndocument in the brief or the engine test helpers that a Check row of `slicer check` runs as a real command in the worktree, so a test needs a stub `slicer` on PATH and the git routes of the reused-worktree setup\n\nEvidence: the reviewer brief test failed at setup and then with \"fork/exec .../slicer: no such file or directory\" until a stub and the routes were added"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/approval_test.go` (`sliceWith`): doc comment only\n- `internal/engine/slicercheckbrief_test.go` (read only: `TestReviewerBriefListsSlicerCheckForItem`, the example the comment cites)\n- `internal/engine/slicechecks_test.go` (`writeCheckTool`, read only)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": "Document, at the engine test helper, that a slice's Check rows run as real commands in the worktree (`runSliceChecks`), so a harness test whose slice holds a runnable Check row such as `slicer check` must provide both a stub tool on PATH and the git routes the slice-check step reads.\n1. `internal/engine/approval_test.go`: extend the doc comment of `sliceWith` with two or three sentences: a runnable Check row (for example `slicer check`) is run by ork as a slice check in the worktree, not answered by the harness `slicer` routes; put a stub on PATH (`writeCheckTool` plus `t.Setenv(\"PATH\", ...)`) and add the routes `git -C W ls-files --cached --others --exclude-standard -z`, `rev-parse --show-toplevel`, `symbolic-ref --short HEAD` and `rev-parse --git-common-dir` (for W and P); `TestReviewerBriefListsSlicerCheckForItem` in `internal/engine/slicercheckbrief_test.go` is the example.\n2. No production code, docs or tests change. No changelog entry (test comment only)."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- The `sliceWith` doc comment says a runnable Check row runs as a real command in the worktree, names the PATH stub and the git routes it needs, and points at `TestReviewerBriefListsSlicerCheckForItem`.\n- Only `internal/engine/approval_test.go` changes, and only in comments.\n\nCommands:\n- `go vet ./internal/engine` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

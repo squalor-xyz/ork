@@ -20,13 +20,15 @@ which the status carries as committed runs, for landings. The builder calls
 neither slicer nor adj, so adj-off projects show too. Counts follow
 `ork status`: a run is in progress when `EngineRun.Section` is
 `SectionRunning`, a run in `SectionNeeds` waits on the owner, and hidden runs
-(committed, dismissed, superseded) are not listed.
+(committed, dismissed, superseded) are not listed. A muted project (S1204,
+adj 1161) adds no decision, held slice or spec question to the Needs you table,
+and its needs-you count leaves them out; its runs stay listed.
 
 ### Row kinds
 
 | Kind | Key | Fields | Source |
 |---|---|---|---|
-| `dash_totals` | `totals` | running, needs_you, landed_24h, active_projects, projects, global_cap, live_error, now, zone, cloud_used, cloud_cap, local_used, local_cap | sums of the rows below; global cap from the registry; now and its zone abbreviation from the builder's clock; the last four from the daemon status's slots, absent when it sends none or cannot be read (proposed, S1503; adj 1034) |
+| `dash_totals` | `totals` | running, needs_you, landed_24h, active_projects, projects, global_cap, live_error, now, zone, cloud_used, cloud_cap, local_used, local_cap | sums of the rows below; global cap from the registry; now and its zone abbreviation from the builder's clock (the page script names the browser's zone and uses this one as the fallback, S1203); the last four from the daemon status's slots, absent when it sends none or cannot be read (proposed, S1503; adj 1034) |
 | `dash_project` | `project:NAME` | project, running, cap, over_cap, needs_you, landed_24h, unavailable | running from the status runs; cap from the registry (0 is unset); needs_you is the daemon's own count |
 | `dash_run` | `run:ID` | project, item, run, state, section, updated, minutes, doing, wait | each status run that is not hidden; doing is the role, vendor and model of the last role that has not ended; wait is cut to 140 runes |
 | `dash_need` | `need:PROJECT:KIND:ID` | project, type, id, title | the status needs (decision, held slice, spec question), then one `run` need per run that waits on the owner |
@@ -252,9 +254,10 @@ panels list) so later views join the same render pass. A Go test (`TestDashboard
   every "Not known" stays.
 - Sorting: each table's headers are buttons, so the mouse and the keyboard
   sort by any column, ascending then descending, and the script sets
-  `aria-sort` on the sorted header. A cell sorts by its `data-sort` attribute
-  when set, else by its text; a value that starts with a number sorts as that
-  number.
+  `aria-sort` on the sorted header; every other header shows a muted up-down
+  arrow, so a header reads as sortable before the first sort (*proposed*,
+  S1235). A cell sorts by its `data-sort` attribute when set, else by its
+  text; a value that starts with a number sorts as that number.
 - View state: the URL hash holds `key=value` pairs joined by `&`, each
   encoded with `encodeURIComponent`: `project`, the keys `run`, `runs`, `range`,
   `from` and `to` that later views use, and `sort=TABLEID:COL:asc|desc`, one
@@ -264,9 +267,15 @@ panels list) so later views join the same render pass. A Go test (`TestDashboard
   and the live page on a report event, so the hash, and with it the filter
   and the sort, stays. Without JavaScript the page shows every row as before
   and refreshes by `<noscript><meta http-equiv="refresh" content="30"></noscript>`.
-- Times: the script shows a time as the wall clock of its RFC3339 string, the
-  builder's zone, through one helper, `fmtTime`, and a day as its first ten
-  characters (`fmtDay`).
+- Times: the script shows each time and day it draws or rewrites in the
+  viewing browser's zone through Intl (S1203, Jon 2026-12-11), with no
+  setting, a time through one helper, `fmtTime`, and a day through `fmtDay`.
+  That covers the Runs table, the run detail, and the Landings by hour axis
+  labels, bar titles and "before" line, which keep the builder's hour buckets.
+  The captions under the Landings by hour chart, the Runs table and the run
+  detail name the browser zone, with the builder's `zone` as the fallback. The
+  static page, the day rows, the week grid, the vendor availability times and
+  the other captions keep the builder's zone.
 
 ### Roles and models
 
@@ -293,7 +302,8 @@ counts them, and the page only adds them up (`internal/relayreport/dashboard.go`
   project filter sets the project select too, and a click on it or on "Show
   all projects" drops `mproject`; choosing a project in the select does not
   change the page-wide filter. With no row for the filters the section says
-  "No role steps match these filters."
+  "No role steps match these filters." and hides the table, header row
+  included, until a row matches again.
 - Sorting: the table (`model-rows`) sorts by every column like the other
   tables; its number cells sort by `data-sort` (a cost not reported and a
   "-" sort as -1), and the sort stays across a redraw.
@@ -432,6 +442,8 @@ panel closes.
   gaps on a lane under the roles, labelled "wait 12m" when wide enough and
   titled with their times. Pointing at or focusing a step or a wait writes
   its line to the readout under the timeline (`run-readout`).
+
+*Proposed (S1352):* `relayreport.RunDetailText` writes the same panel as plain text, the Steps table and the Timeline as one line per step and wait, from the same rows. The CLI render fixture `dashboard-run-detail` writes it (`go test ./internal/cli -run TestRenderCLIViews -renders DIR -render-fixture dashboard-run-detail`), so the UI pass can read the panel without a browser.
 
 ## Command
 

@@ -7,6 +7,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"maps"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -62,6 +63,7 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"spec-draft-apply", []string{"internal/cli/specdraft.go", "internal/cli/prompt.go", "internal/cli/show.go", "internal/cli/run.go", "internal/cli/cli.go"}},
 	{"stats-friction", []string{"internal/cli/stats.go", "internal/cli/wave.go"}},
 	{"status-rebuild-building", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
+	{"status-rebuild-queued", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
 	{"status-rebuild-released", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
 	{"api", []string{"internal/cli/api.go"}},
 	{"api-tests", []string{"internal/cli/apitests.go"}},
@@ -75,7 +77,10 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"dashboard-live", []string{"internal/cli/dashboard.go", "internal/cli/statsserve.go", "internal/relayreport/dashboard.go"}},
 	{"dashboard-text", []string{"internal/cli/dashboard.go", "internal/relayreport/dashboard.go"}},
 	{"dashboard-text-400", []string{"internal/cli/dashboard.go", "internal/relayreport/dashboard.go"}},
+	{"dashboard-partial-text", []string{"internal/cli/dashboard.go", "internal/relayreport/dashboard.go"}},
+	{"dashboard-empty-text", []string{"internal/cli/dashboard.go", "internal/relayreport/dashboard.go"}},
 	{"dashboard-static", []string{"internal/cli/dashboard.go", "internal/relayreport/dashboard.go"}},
+	{"dashboard-run-detail", []string{"internal/relayreport/rundetail.go"}},
 	{"dashboard-help", []string{"internal/cli/help.go", "internal/cli/cli.go", "internal/cli/dashboard.go"}},
 	{"auto-status", []string{"internal/cli/auto.go"}},
 	{"auto-pass", []string{"internal/cli/auto.go"}},
@@ -85,6 +90,13 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"status-daemon-path", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
 	{"projects-show-check-tools", []string{"internal/cli/daemoncmds.go"}},
 	{"projects-show-no-daemon-path", []string{"internal/cli/daemoncmds.go"}},
+	{"settings", []string{"internal/cli/settings.go"}},
+	{"daemon-status", []string{"internal/cli/daemonstatus.go"}},
+	{"api-pyinspect", []string{"internal/cli/api.go", "internal/cli/apipy.go"}},
+	{"api-spec-no-decision-log", []string{"internal/cli/api.go"}},
+	{"dismiss", []string{"internal/cli/run.go"}},
+	{"retry-local-chain", []string{"internal/cli/run.go"}},
+	{"api-color", []string{"internal/cli/apicolor.go", "internal/cli/api.go"}},
 }
 
 // CLIRenderFixtureFiles returns a copy of the table, so a caller cannot change
@@ -102,7 +114,7 @@ const cliRenderTestPath = "internal/cli/render_test.go"
 
 // defaultRenderFixtureNames is the UI brief's list of -render-fixture names
 // when the worktree's renderFixtureNames cannot be read (S936, *proposed*).
-var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "handoff-save"}
+var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save"}
 
 // renderFixtureNamesLine starts the line in cliRenderTestPath that lists the
 // fixtures -render-fixture accepts beside the five default files.
@@ -312,6 +324,25 @@ func allLinesAdded(text string) string {
 	return strings.Join(lines, "\n")
 }
 
+// unrenderedFragments returns each fragment of added that no render text holds,
+// by path in sorted order and then in fragment order, each once (S1831,
+// *proposed*). With no render text it returns nil: there is nothing to search.
+func unrenderedFragments(added map[string][]string, renders []string) []string {
+	if len(renders) == 0 {
+		return nil
+	}
+	var out []string
+	for _, path := range slices.Sorted(maps.Keys(added)) {
+		for _, f := range added[path] {
+			shown := slices.ContainsFunc(renders, func(text string) bool { return strings.Contains(text, f) })
+			if !shown && !slices.Contains(out, f) {
+				out = append(out, f)
+			}
+		}
+	}
+	return out
+}
+
 // cliChangeFor reads what the slice's diff adds to the changed CLI source paths
 // and to render_test.go (S737, *proposed*). A diff that cannot be read gives the
 // zero cliChange, and no pause: the section is then built as it was before S737.
@@ -407,6 +438,18 @@ func cliFixturesSection(paths []string, change cliChange, table []CLIFixtureSour
 		b.WriteString("none. No fixture prints this file's output, so the pass names the changed output lines that no render shows in its report, and writes no render for them.")
 	}
 	return BriefSection{Title: uiCLIFixturesTitle, Body: b.String()}
+}
+
+// unrenderedSection is the gate brief's warning that names the output strings
+// no UI-pass render shows (S1831, *proposed*). It changes no gate criterion.
+func unrenderedSection(missing []string) BriefSection {
+	var b strings.Builder
+	b.WriteString("The diff adds these output strings to `internal/cli` source, and no render of the UI pass shows them:\n")
+	for _, f := range missing {
+		b.WriteString("\n- " + strconv.Quote(f))
+	}
+	b.WriteString("\n\nCheck them through the tests, and name any that is not verified in your report. This warning is advisory: the gate's criteria do not change.")
+	return BriefSection{Title: "CLI output no render shows", Body: b.String()}
 }
 
 // tableListsAll reports whether every name is a fixture of table.

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -217,10 +218,10 @@ func (s *Store) List() ([]*Run, error) {
 // is never removed, and an active run is never removed. It returns the removed
 // ids.
 //
-// On every pass Prune also removes the role temp root (with the refs dir) of
-// each finished run that landed accepts, whatever keep and age say (adj 1056).
-// Such a run's directory and record stay until retention removes them. It
-// calls landed once per finished run.
+// On every pass Prune also removes the role temp root (with the refs dir) and
+// the run's tmp/ directory of each finished run that landed accepts, whatever
+// keep and age say (adj 1056). Such a run's directory and record stay until
+// retention removes them. It calls landed once per finished run.
 func (s *Store) Prune(keep int, age time.Duration, landed func(Record) bool) ([]string, error) {
 	runs, err := s.List()
 	var finished []*Run
@@ -242,7 +243,7 @@ func (s *Store) Prune(keep int, age time.Duration, landed func(Record) bool) ([]
 		}
 		// Remove TMPDIRs first, so a failure leaves the run available for a
 		// later retention attempt. Older runs need not have this directory.
-		if rmErr := os.RemoveAll(roleTempRoot(filepath.Dir(s.Dir), rec.ID)); rmErr != nil {
+		if rmErr := errors.Join(os.RemoveAll(roleTempRoot(filepath.Dir(s.Dir), rec.ID)), os.RemoveAll(filepath.Join(run.dir, "tmp"))); rmErr != nil {
 			errs = append(errs, rmErr)
 			continue
 		}
@@ -256,6 +257,69 @@ func (s *Store) Prune(keep int, age time.Duration, landed func(Record) bool) ([]
 		removed = append(removed, rec.ID)
 	}
 	return removed, errors.Join(append(errs, err)...)
+}
+
+// PrunedTmp describes the bytes in a run's temporary directories.
+type PrunedTmp struct {
+	ID    string `json:"id"`
+	Bytes int64  `json:"bytes"`
+}
+
+// PruneTmp removes temporary data from final runs updated before before.
+// The caller must serialize this with run state changes.
+func (s *Store) PruneTmp(before time.Time, dryRun bool) ([]PrunedTmp, error) {
+	runs, listErr := s.List()
+	var result []PrunedTmp
+	var errs []error
+	for _, run := range runs {
+		rec := run.Snapshot()
+		if !IsFinal(rec.State) || !rec.UpdatedAt.Before(before) {
+			continue
+		}
+		paths := []string{filepath.Join(run.dir, "tmp"), roleTempRoot(filepath.Dir(s.Dir), rec.ID)}
+		var size int64
+		var present bool
+		var scanErr error
+		for _, path := range paths {
+			err := filepath.WalkDir(path, func(_ string, entry fs.DirEntry, err error) error {
+				if errors.Is(err, os.ErrNotExist) {
+					return nil
+				}
+				if err != nil {
+					return err
+				}
+				present = true
+				if !entry.IsDir() {
+					info, err := entry.Info()
+					if err != nil {
+						return err
+					}
+					size += info.Size()
+				}
+				return nil
+			})
+			scanErr = errors.Join(scanErr, err)
+		}
+		if scanErr != nil {
+			errs = append(errs, scanErr)
+			continue
+		}
+		if !present {
+			continue
+		}
+		if !dryRun {
+			var removeErr error
+			for _, path := range paths {
+				removeErr = errors.Join(removeErr, os.RemoveAll(path))
+			}
+			if removeErr != nil {
+				errs = append(errs, removeErr)
+				continue
+			}
+		}
+		result = append(result, PrunedTmp{ID: rec.ID, Bytes: size})
+	}
+	return result, errors.Join(append(errs, listErr)...)
 }
 
 // Dir returns the run's directory.

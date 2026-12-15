@@ -1,0 +1,39 @@
+{
+  "id": "S1753",
+  "title": "S1749 should also cover `docs/tui.md:995-996` (\"The owner can also clear a stopped run with `ork dismiss RUN`\")",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261211-013009-601e66c3 for S1748 (discovered from S1748):\n\nS1749 should also cover `docs/tui.md:995-996` (\"The owner can also clear a stopped run with `ork dismiss RUN`\")\nThis sentence is in the same paragraph as line 999, which S1749 already edits. Note text for S1749: \"Also docs/tui.md:995 'clear a stopped run with ork dismiss RUN': say that dismiss removes the worktree.\"\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

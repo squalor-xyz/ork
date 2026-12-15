@@ -1,0 +1,39 @@
+{
+  "id": "S1853",
+  "title": "when an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261212-184014-72e7dc42, project slicer-go, item S101:\n\nwhen an implementer reports the same sandbox block twice, send the step to the orchestrator instead of starting another fix round\n\nEvidence: implementer-3 and implementer-4 both failed the template reset with proxyconnect socket: operation not permitted, and neither could set SLICER_PY_SRC"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

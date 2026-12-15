@@ -1,0 +1,39 @@
+{
+  "id": "S1871",
+  "title": "give the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-004455-5bd01930, project slicer-go, item S83:\n\ngive the allowed HOME-override go run form a shared GOMODCACHE, or clean the temp module cache\n\nEvidence: go run with HOME set to the role temp directory downloaded 18 modules into a read-only cache under it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

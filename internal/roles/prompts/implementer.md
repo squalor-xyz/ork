@@ -35,6 +35,7 @@ brief and this prompt disagree, the brief wins; say so in your report.
   passwords.
 - Rename a tracked file with `git mv`; ork's commit picks up the move.
 - Remove a file the slice moves code out of, or created by mistake, with `git rm` or `rm`; do not leave a stub.
+- An edit tool may turn a backslash-u escape (such as backslash-u003c) in the new text into the character it names. When code or a mutation needs the literal escape text, build it by string concatenation, then grep the file to confirm the escape is there.
 
 ## Work
 
@@ -79,7 +80,12 @@ brief and this prompt disagree, the brief wins; say so in your report.
 8. One variable per differential test. Assert on real output, not on bookkeeping
    counters, when the artifact exists.
 9. If the slice's premise turns out to be false, stop and report a refutation. Do not
-   invent a fix to make the slice look complete.
+   invent a fix to make the slice look complete. A refutation covers the whole slice:
+   report one only when the premise of the whole slice is false. When one step's
+   premise is false and the other steps still hold, skip that step, do the others, and
+   name the skipped step and your evidence under Deviations. If the branch changes no
+   file outside `.slicer/`, `decisions/` and `landed-changed/`, write `Refuted: REASON`
+   on its own line in your report.
 10. Put the docs that describe the behaviour change in the same change.
     When `slicer config changelog_path` is set, write this slice's one changelog
     entry with `slicer changelog add {{slice_id}} --text '...'` (Markdown, no leading
@@ -145,11 +151,14 @@ ork refuses a report with a second `Question:` block or a second `Decision key:`
 ```text
 Question: ONE LINE TITLE
 Options:
-1. LABEL: summary
-2. LABEL: summary
+1. [change] LABEL: summary
+2. [keep] LABEL: summary
 Recommend: 1 - one-line reasoning
 Decision key: area.topic
 ```
+
+Tag each option `[change]` when picking it asks for a code or doc change in this slice,
+`[keep]` when it leaves the slice as it is.
 
 Do not guess a spec detail, a design choice or a decision that is the owner's. Stop
 the work that depends on it and ask in your report, under `## Owner needed`: the

@@ -141,6 +141,98 @@ func TestSettingsSetOwnerAndFileAnswers(t *testing.T) {
 	}
 }
 
+// settings show KEY prints one bare effective value (S1777).
+func TestSettingsShowKey(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	run(t, w.app, "settings", "set", "--owner", "Jon")
+	for _, tc := range []struct{ key, want string }{
+		{"global-cap", "2\n"},
+		{"daemon-idle-minutes", "10\n"},
+		{"owner", "Jon\n"},
+		{"file-answers", "on\n"},
+		{"dashboard-artifact", "unset\n"},
+		{"vendor-out-minutes", "claude=60 claude-local=60 codex=120 codex-local=60 grok=60 grok-local=60\n"},
+	} {
+		code, stdout, stderr := run(t, w.app, "settings", "show", tc.key)
+		if code != 0 || stdout != tc.want {
+			t.Errorf("show %s: exit %d stdout %q stderr %q, want %q", tc.key, code, stdout, stderr, tc.want)
+		}
+	}
+	code, stdout, _ := run(t, w.app, "settings", "show", "global-cap", "--json")
+	var one struct {
+		Key   string
+		Value int
+	}
+	mustJSON(t, stdout, &one)
+	if code != 0 || one.Key != "global-cap" || one.Value != 2 || strings.Contains(stdout, `"2"`) {
+		t.Errorf("show --json: exit %d: %s", code, stdout)
+	}
+	code, _, stderr := run(t, w.app, "settings", "show", "nope")
+	if code != 2 {
+		t.Errorf("unknown key: exit %d", code)
+	}
+	for _, k := range []string{"global-cap", "daemon-idle-minutes", "owner", "file-answers", "dashboard-artifact", "vendor-out-minutes"} {
+		if !strings.Contains(stderr, k) {
+			t.Errorf("unknown key message lacks %s: %q", k, stderr)
+		}
+	}
+	if code, _, _ := run(t, w.app, "settings", "show", "owner", "extra"); code != 2 {
+		t.Errorf("two arguments: exit %d", code)
+	}
+}
+
+func TestSettingsIncreaseDecrease(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	step := func(args ...string) (int, string, string) {
+		return run(t, w.app, append([]string{"settings"}, args...)...)
+	}
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"increase", "--global-cap", "1"}, "3\n"},
+		{[]string{"increase", "--global-cap", "-1"}, "2\n"},
+		{[]string{"decrease", "--global-cap", "1"}, "1\n"},
+		{[]string{"increase", "--daemon-idle-minutes", "5"}, "15\n"},
+	} {
+		code, stdout, stderr := step(tc.args...)
+		if code != 0 || stdout != tc.want {
+			t.Errorf("%v: exit %d stdout %q stderr %q, want %q", tc.args, code, stdout, stderr, tc.want)
+		}
+	}
+	if saved, _ := registry.Load(w.regPath); saved.GlobalCap != 1 || saved.DaemonIdleMinutes != 15 {
+		t.Fatalf("saved: %+v", saved)
+	}
+	code, stdout, _ := step("increase", "--global-cap", "2", "--json")
+	var one struct {
+		Key   string
+		Value int
+	}
+	mustJSON(t, stdout, &one)
+	if code != 0 || one.Key != "global-cap" || one.Value != 3 {
+		t.Errorf("--json: exit %d: %s", code, stdout)
+	}
+	step("decrease", "--global-cap", "2")
+	for _, args := range [][]string{
+		{"decrease", "--global-cap", "1"},
+		{"increase", "--global-cap", "-5"},
+		{"increase", "--owner", "x"},
+		{"increase"},
+		{"increase", "--global-cap", "1", "--daemon-idle-minutes", "1"},
+		{"decrease", "extra", "--global-cap", "1"},
+	} {
+		if code, _, stderr := step(args...); code == 0 {
+			t.Errorf("%v: exit 0, stderr %q", args, stderr)
+		}
+	}
+	if _, _, stderr := step("increase"); !strings.Contains(stderr, "--global-cap") || !strings.Contains(stderr, "--daemon-idle-minutes") {
+		t.Errorf("no flag message: %q", stderr)
+	}
+	if saved, _ := registry.Load(w.regPath); saved.GlobalCap != 1 {
+		t.Fatalf("a refused step changed global_cap: %+v", saved)
+	}
+}
+
 func TestSettingsUsage(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
 	starts := w.starts.Load()
@@ -148,7 +240,7 @@ func TestSettingsUsage(t *testing.T) {
 		args []string
 		want string
 	}{
-		{[]string{"settings"}, "settings needs show or set"},
+		{[]string{"settings"}, "settings needs show, set, increase or decrease"},
 		{[]string{"settings", "nope"}, `unknown settings command "nope"`},
 		{[]string{"settings", "set"}, "needs at least one flag (--global-cap, --daemon-idle-minutes, --owner, --file-answers, --dashboard-artifact, --vendor-out-minutes)"},
 		{[]string{"settings", "set", "--vendor-out-minutes", "codex"}, "want VENDOR=N"},
@@ -161,7 +253,7 @@ func TestSettingsUsage(t *testing.T) {
 		{[]string{"settings", "set", "--global-cap", "many"}, `invalid value "many" for flag -global-cap`},
 		{[]string{"settings", "set", "--nope", "1"}, "flag provided but not defined: -nope"},
 		{[]string{"settings", "set", "extra", "--global-cap", "1"}, "settings set takes no arguments"},
-		{[]string{"settings", "show", "extra"}, "settings show takes no arguments"},
+		{[]string{"settings", "show", "extra"}, `unknown setting "extra"`},
 	} {
 		code, _, stderr := run(t, w.app, tc.args...)
 		if code != 2 || !strings.Contains(stderr, "settings") || !strings.Contains(stderr, tc.want) {

@@ -450,6 +450,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	vendorLines := map[string][]string{}
 	anchorLines := map[string][]string{}
 	absLines := map[string][]string{}
+	renderLines := map[string][]string{}
 	changedLines := map[string][]string{}
 	ignoredLines := map[string][]string{}
 	driftLines := map[string][]string{}
@@ -461,7 +462,11 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	diffLines := map[string][]string{}
 	fieldLines := map[string][]string{}
 	wireLines := map[string][]string{}
+	stateLines := map[string][]string{}
+	bareLines := map[string][]string{}
 	fixtureLines := map[string][]string{}
+	suffixLines := map[string][]string{}
+	templateLines := map[string][]string{}
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
 		if err != nil {
@@ -487,6 +492,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		vendorLines[id] = vendorCommandLines(ImplementBody(string(raw)))
 		anchorLines[id] = anchorQuoteFindings(root, ImplementBody(string(raw)), sliceChecklistSections(string(raw))["Files"])
 		absLines[id] = absPathCommandFindings(root, string(raw))
+		renderLines[id] = renderTestFlagFindings(string(raw))
 		changedLines[id] = filesChangedAfterSpec(ctx, d, root, id, raw)
 		c := specPathCandidates(string(raw))
 		ignoredLines[id] = ignoredPathFindings(root, c, gitIgnoredPaths(ctx, d, root, c))
@@ -499,7 +505,11 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		diffLines[id] = twoDotDiffFindings(string(raw))
 		fieldLines[id] = structFieldFindings(root, string(raw))
 		wireLines[id] = wireMethodFindings(root, string(raw))
+		stateLines[id] = stateDocFindings(root, string(raw))
+		bareLines[id] = bareRefPathFindings(root, string(raw))
 		fixtureLines[id] = cliFixtureFindings(root, string(raw))
+		suffixLines[id] = reportSuffixFindings(string(raw))
+		templateLines[id] = templateTestFindings(root, string(raw))
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
 	if err := os.MkdirAll(tempDir, 0o700); err != nil {
@@ -524,7 +534,7 @@ entries:
 		if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return nil, fmt.Errorf("old report: %w", err)
 		}
-		sections := []BriefSection{{Title: "Spec check", Body: "Check these slices in one pass: " + strings.Join(cfg.Items, ", ") + ". Report one `## Slice ID` section for each, in this order. The project checkout is your working directory; you may not change it." + orientationRequest(cfg.LocalItems)}}
+		sections := []BriefSection{{Title: "Spec check", Body: "Check these slices in one pass: " + strings.Join(cfg.Items, ", ") + ". Report one `## Slice ID` section for each, in this order. The project checkout is your working directory; you may not change it. To find drifted anchors, run `slicer refs ID --root ROOT` for a slice you check, in exactly that form, with ROOT the project checkout; no other flag is allowed." + orientationRequest(cfg.LocalItems)}}
 		if noteBody.Len() > 0 {
 			sections = append(sections, BriefSection{Title: "Notes recorded after the spec", Body: noteBody.String()})
 		}
@@ -535,6 +545,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := absPathCommandsSection(absLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := renderTestFlagsSection(renderLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := filesChangedSection(changedLines); s != nil {
@@ -570,7 +583,19 @@ entries:
 		if s := wireMethodSection(wireLines); s != nil {
 			sections = append(sections, *s)
 		}
+		if s := stateDocSection(stateLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := bareRefPathSection(bareLines); s != nil {
+			sections = append(sections, *s)
+		}
 		if s := cliFixtureSection(fixtureLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := reportSuffixSection(suffixLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := templateTestSection(templateLines); s != nil {
 			sections = append(sections, *s)
 		}
 		sliceJSON := "[" + strings.Join(raws, ",") + "]"

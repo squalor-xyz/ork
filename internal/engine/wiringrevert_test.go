@@ -350,7 +350,8 @@ func TestBaseOverlayWiringRevertForAMovedFunction(t *testing.T) {
 		"internal/x/a.go\x00internal/x/b.go\x00internal/x/c.go\x00", false, clitest.Reply{})
 	tmp := t.TempDir()
 	body := wiringSection(t, h, tmp, "internal/x/a.go", "internal/x/b.go", "internal/x/c.go")
-	if !strings.Contains(body, wiringLineWant(h, tmp, "overlay-2-wiring.json")) {
+	// c.go is new, so it is overlay-1 and b.go is overlay-3.
+	if !strings.Contains(body, wiringLineWant(h, tmp, "overlay-3-wiring.json")) {
 		t.Errorf("missing wiring line for a moved function, wiring lines = %q", wiringSubLines(body))
 	}
 }

@@ -20,7 +20,7 @@ import (
 // file_answers (S314, *proposed*).
 func (a *App) settings(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 {
-		return o.usage("settings needs show or set")
+		return o.usage("settings needs show, set, increase or decrease")
 	}
 	sub, rest := args[0], args[1:]
 	fs := flag.NewFlagSet("settings "+sub, flag.ContinueOnError)
@@ -31,13 +31,38 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 		if err != nil {
 			return o.usage("settings show: %v", err)
 		}
-		if len(pos) > 0 {
-			return o.usage("settings show takes no arguments, got %q", pos[0])
+		if len(pos) > 1 {
+			return o.usage("settings show takes at most one key, got %d arguments (keys: %s)", len(pos), strings.Join(settingKeys, ", "))
+		}
+		if len(pos) == 1 && !slices.Contains(settingKeys, pos[0]) {
+			return o.usage("settings show: unknown setting %q (keys: %s)", pos[0], strings.Join(settingKeys, ", "))
 		}
 		return a.withDaemon(ctx, o, func(c *daemon.Client) int {
 			res, err := c.Settings(ctx)
 			if err != nil {
 				return o.failErr(err)
+			}
+			if len(pos) == 1 {
+				var value any
+				switch pos[0] {
+				case "global-cap":
+					value = res.EffectiveGlobalCap
+				case "daemon-idle-minutes":
+					value = res.EffectiveDaemonIdleMinutes
+				case "owner":
+					value = ownerOr(res.Owner)
+				case "file-answers":
+					value = onOff(res.FileAnswers)
+				case "dashboard-artifact":
+					value = slugOr(res.DashboardArtifact)
+				case "vendor-out-minutes":
+					value = outMinutesList(res.EffectiveVendorOutMinutes, " ")
+				}
+				if o.json {
+					return o.printJSON(map[string]any{"key": pos[0], "value": value})
+				}
+				fmt.Fprintln(o.stdout, value)
+				return ExitOK
 			}
 			if o.json {
 				return o.printJSON(map[string]any{"settings": res})
@@ -48,6 +73,53 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 			fmt.Fprintf(o.stdout, "file_answers=%s\n", onOff(res.FileAnswers))
 			fmt.Fprintf(o.stdout, "dashboard_artifact=%s\n", slugOr(res.DashboardArtifact))
 			fmt.Fprintf(o.stdout, "vendor_out_minutes=%s (effective %s)\n", outMinutesOr(res.VendorOutMinutes, ","), outMinutesList(res.EffectiveVendorOutMinutes, " "))
+			return ExitOK
+		})
+	case "increase", "decrease":
+		globalCap := fs.Int("global-cap", 0, "the most runs that work at once, over all projects")
+		idle := fs.Int("daemon-idle-minutes", 0, "minutes an idle daemon waits before it exits")
+		pos, err := parse(fs, rest)
+		if err != nil {
+			return o.usage("settings %s: %v", sub, err)
+		}
+		given := map[string]bool{}
+		fs.Visit(func(f *flag.Flag) { given[f.Name] = true })
+		if len(pos) > 0 || given["global-cap"] == given["daemon-idle-minutes"] {
+			return o.usage("settings %s takes exactly one of --global-cap N or --daemon-idle-minutes N", sub)
+		}
+		key, n := "global-cap", *globalCap
+		if given["daemon-idle-minutes"] {
+			key, n = "daemon-idle-minutes", *idle
+		}
+		if sub == "decrease" {
+			n = -n
+		}
+		return a.withDaemon(ctx, o, func(c *daemon.Client) int {
+			cur, err := c.Settings(ctx)
+			if err != nil {
+				return o.failErr(err)
+			}
+			base := cur.EffectiveGlobalCap
+			if key == "daemon-idle-minutes" {
+				base = cur.EffectiveDaemonIdleMinutes
+			}
+			next := base + n
+			if next < 1 {
+				return o.usage("settings %s: --%s would be %d (from %d); the result must be 1 or more", sub, key, next, base)
+			}
+			var p daemon.SetSettingsParams
+			if key == "global-cap" {
+				p.GlobalCap = &next
+			} else {
+				p.DaemonIdleMinutes = &next
+			}
+			if _, err := c.SetSettings(ctx, p); err != nil {
+				return o.failErr(err)
+			}
+			if o.json {
+				return o.printJSON(map[string]any{"key": key, "value": next})
+			}
+			fmt.Fprintln(o.stdout, next)
 			return ExitOK
 		})
 	case "set":
@@ -148,6 +220,9 @@ func (a *App) settings(ctx context.Context, o *output, args []string) int {
 	}
 	return o.usage("unknown settings command %q", sub)
 }
+
+// settingKeys are the keys of `ork settings show KEY`: the set flag names.
+var settingKeys = []string{"global-cap", "daemon-idle-minutes", "owner", "file-answers", "dashboard-artifact", "vendor-out-minutes"}
 
 // parseVendorOutMinutes reads one VENDOR=N value of --vendor-out-minutes: N is
 // a whole number of 0 or more (S1533; adj 1043). The daemon checks the vendor.

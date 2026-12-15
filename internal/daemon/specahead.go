@@ -7,9 +7,11 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -77,7 +79,9 @@ func specAheadKey(item string) string {
 // slice is skipped; a slice whose question has any record in adj, open, decided
 // or closed, is skipped without a new draft, so a pass does not spend the role
 // again, until the owner runs ork spec draft ID --answer (adj 1108). A daemon
-// error stops the step and is returned with what was done before it.
+// error stops the step and is returned with what was done before it. A draft or
+// check holds one global_cap slot while it runs; when the cap is full the step
+// stops without an error and the tick is skipped (S1780).
 func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, batch int) (drafted []string, skipped []AutoSkip, err error) {
 	deps := d.runDeps(proj)
 	plan, err := deps.Slicer.PlanParallel(ctx, proj.Path)
@@ -110,7 +114,10 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 				continue
 			}
 		}
-		draft, err := d.specDraft(ctx, SpecDraftParams{Project: proj.Name, Item: id})
+		draft, err := d.specDraft(ctx, SpecDraftParams{Project: proj.Name, Item: id, SpecAhead: true})
+		if capFull(err) {
+			return drafted, skipped, nil
+		}
 		if err != nil {
 			return drafted, skipped, err
 		}
@@ -137,11 +144,55 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 				}
 			}
 		}
-		if _, err := d.specCheck(ctx, SpecCheckParams{Project: proj.Name, Items: []string{id}}); err != nil {
+		if _, err := d.specCheck(ctx, SpecCheckParams{Project: proj.Name, Items: []string{id}, SpecAhead: true}); err != nil {
+			if capFull(err) {
+				return drafted, skipped, nil
+			}
 			return drafted, skipped, err
 		}
 	}
 	return drafted, skipped, nil
+}
+
+// takeSpecAheadSlot holds one global slot for a spec-ahead draft or check
+// (S1780). It fails with CodeCapFull when the global cap is full. The caller
+// calls release once, when the call ends.
+func (d *Daemon) takeSpecAheadSlot() (release func(), err error) {
+	f, err := d.loadRegistry()
+	if err != nil {
+		return nil, err
+	}
+	global := f.GlobalCap
+	if global == 0 {
+		global = defaultGlobalCap
+	}
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	if total, _ := d.frontierSlotsLocked(""); total >= global {
+		return nil, &ipc.Error{Code: CodeCapFull, Message: fmt.Sprintf("spec-ahead: global cap %d is full", global)}
+	}
+	d.runs.specAheadSlots++
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			d.runs.mu.Lock()
+			d.runs.specAheadSlots--
+			// The freed slot starts a queued run or a waiting resume, as the end
+			// of a run's job does.
+			if !d.runs.closed && len(d.runs.runs) > 0 {
+				if f, err := d.loadRunRegistryLocked(); err == nil {
+					d.startQueuedLocked(f)
+				}
+			}
+			d.runs.mu.Unlock()
+		})
+	}, nil
+}
+
+// capFull reports whether err is a spec-ahead call that found the cap full.
+func capFull(err error) bool {
+	e := ipc.ErrorOf(err)
+	return e != nil && e.Code == CodeCapFull
 }
 
 // specAheadAsk files the Owner needed text of a draft as one adj question and

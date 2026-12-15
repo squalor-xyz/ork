@@ -1,0 +1,39 @@
+{
+  "id": "S1918",
+  "title": "let the implementer run TestParity/check with SLICER_PY_SRC set to an allowed read-only Python checkout, or state in the brief that the Python-present check runs only in ork's round check",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261213-173032-0e2a2b9f, project slicer-go, item S132:\n\nlet the implementer run TestParity/check with SLICER_PY_SRC set to an allowed read-only Python checkout, or state in the brief that the Python-present check runs only in ork's round check\n\nEvidence: TestParity/check skips in the sandbox with \"Python slicer source not found: .../.worktrees/slicer/src\"; the reviewer's Python-present run was not possible from the implementer's sandbox"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

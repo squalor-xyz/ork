@@ -1,0 +1,39 @@
+{
+  "id": "S1832",
+  "title": "add a settings-show CLI render fixture so the settings views render from code instead of by hand",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1101 was decided to file it:\n\nProposal: add a settings-show CLI render fixture so the settings views render from code instead of by hand\nRole: ui\nRun: ork-20261209-040202-7c7164e3\nProject: ork\nItem: S1533\nEvidence: brief lists no fixture for internal/cli/settings.go; four added strings had no render"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

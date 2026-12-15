@@ -1,0 +1,39 @@
+{
+  "id": "S1133",
+  "title": "let read-only `git --version` through for spec-check roles so git availability for test fixtures can be confirmed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/daemon",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S10, project slicer-go, item S10:\n\nlet read-only `git --version` through for spec-check roles so git availability for test fixtures can be confirmed\n\nEvidence: `git --version` -> \"Permission for this tool use was denied. It requires approval, and this session has no approval surface\""
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runner.go` (`claudeRunner.Run`, the spec-check allowlist)\n- `internal/daemon/helpcommand_test.go` (new `TestClaudeRunnerGivesTheSpecCheckGitVersion`)\n- `landed-changed/S1133.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestClaudeRunnerGivesTheSpecCheckGitVersion` fails before the change: the spec-check allowlist has no `git --version` entry."
+    },
+    {
+      "heading": "Implement",
+      "body": "Built on the exact-argument entry of S1781 (Jon 2026-12-12: the entry matches the full argv, flags included). `git --version` prints the version and writes nothing.\n\n1. `internal/daemon/runner.go`, `claudeRunner.Run`: where a read-only `RoleSpecCheck` gets `SpecCheckHelpAllowlist`, also append the entry of `engine.ExactBash(\"git\", \"--version\")` (it is always ok). The claude-local approval hook gets the same list. Comment: \"A spec check may confirm git is there with git --version, exactly (S1133, S1781).\"\n2. `internal/daemon/helpcommand_test.go`, new `TestClaudeRunnerGivesTheSpecCheckGitVersion`, shaped like `TestClaudeRunnerGivesTheSpecCheckTheHelpCommand`: for vendors claude and claude-local, a read-only spec check gets `Bash(git --version)` in both the round and approval allowlists; a read-only reviewer does not.\n3. Changelog: `slicer changelog add S1133 --text 'A spec check may run git --version.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A claude or claude-local spec check may run exactly `git --version`.\n- Other roles get no new entry.\n\nCommands:\n- `go test -count=1 -run TestClaudeRunnerGivesTheSpecCheck ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

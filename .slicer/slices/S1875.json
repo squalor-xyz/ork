@@ -1,0 +1,39 @@
+{
+  "id": "S1875",
+  "title": "edit: keep trailing spaces in new_string",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on Edit in ork run ork-20261213-050039-9766cbd4, project slicer-go, item S88:\n\nkeep trailing spaces in new_string\n\nEvidence: edits ending in a space dropped it, which broke a mutation revert in paths.go and forced the affected mutation runs to be redone"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

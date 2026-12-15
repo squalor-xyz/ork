@@ -1,0 +1,39 @@
+{
+  "id": "S1889",
+  "title": "allow reviewers to run the slice's own Check command go run ./parity/drift --py-src against the brief's read-only reference path",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261213-054418-fbdcf10d, project slicer-go, item S116:\n\nallow reviewers to run the slice's own Check command go run ./parity/drift --py-src against the brief's read-only reference path\n\nEvidence: the brief lists /home/jon/code/squalor-xyz/slicer/src as readable and the slice's Check runs the drift tool against it, yet go -C ... run ./parity/drift --py-src ... was denied for both implementer and reviewer, so the main acceptance criterion went unverified by any role"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

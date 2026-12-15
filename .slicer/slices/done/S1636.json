@@ -1,0 +1,39 @@
+{
+  "id": "S1636",
+  "title": "flag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261209-123102-19bdc2e6, project slicer-go, item S40:\n\nflag base-overlay results as inconclusive when the package's tests run go build themselves, since the inner build ignores -overlay\n\nEvidence: the overlay-1 run for ./cmd/slicer passed with common.go reverted, but a probe passing -overlay to the inner go build printed slicer 0.0.0-dev"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go`\n- `internal/engine/baseoverlay_test.go`\n- `docs/design.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestTestsBuildThemselves`: a package dir whose _test.go file calls `exec.Command(\"go\", \"build\", ...)` (or `\"go\", \"run\"`, `\"go\", \"install\"`, or `exec.CommandContext(ctx, \"go\", ...)` with one of those verbs) reports true; a package whose tests run no go subprocess, or only `go vet`, reports false; an unreadable dir reports false.\n- `TestBaseOverlayMarksInnerGoBuildInconclusive`: in the Base overlays section, a changed non-test file in such a package gets one note after its overlay lines saying a pass there is inconclusive because the package's tests run go build themselves and that inner build ignores -overlay; a package without such tests gets no note."
+    },
+    {
+      "heading": "Implement",
+      "body": "- Cause: a `go test -overlay` command overlays only the outer test build; a test that shells out to `go build` (slicer-go's ./cmd/slicer tests) builds the unreverted tree, so the revert passes and looks like missing coverage (S40 evidence).\n- Add `testsBuildThemselves(dir string) bool` in `internal/engine/baseoverlay.go`: read the _test.go files directly in dir (no recursion) and report a match of a regexp for `\"go\"` followed by `,` and optional space and a quoted `build`, `run` or `install`.\n- `baseOverlaySection`: for each listed Go file, check its package dir in the worktree once (cache by dir); when true, append a note line to that file's entry: `  - Inconclusive here: this package's tests run go build themselves, and that inner build ignores -overlay, so a pass under this overlay does not show the test misses the change.` (a const next to the other line formats).\n- `docs/design.md`: extend the paragraph that describes the `## Base overlays` section (near the S554 text) with one sentence naming the note."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria: a Base overlays entry for a file whose package tests run go build, go run or go install themselves carries an inconclusive note; other entries are unchanged.\n\n- `go test ./internal/engine -run 'TestTestsBuildThemselves|TestBaseOverlay'` passes.\n- `go test ./...` passes.\n- `go vet ./...` passes.\n- `gofmt -l .` prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit: `S1636: mark base overlays inconclusive where tests run go build themselves`."
+    }
+  ],
+  "notes": []
+}

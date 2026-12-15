@@ -1,0 +1,39 @@
+{
+  "id": "S1883",
+  "title": "bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on Bash in ork run ork-20261213-051408-982e713b, project ork, item S1857:\n\nstate why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths\n\nEvidence: `rg -n \"defaultRenderFixtureNames|...\" <four absolute worktree paths>` returned \"requires approval\" and was denied; the Grep tool ran the same search"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

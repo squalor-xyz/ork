@@ -233,6 +233,23 @@ func TestGlobFlagRisksListGofmtFlags(t *testing.T) {
 	}
 }
 
+// diffFlags are the diff flags that read a named file, which the S1243 compare
+// grant's `*` admits (S1243, adj 744, decision roles.glob-grant-diff-flags).
+var diffFlags = []string{"--from-file", "--to-file", "-X", "--exclude-from"}
+
+func TestGlobFlagRisksListDiffFlags(t *testing.T) {
+	var got []string
+	for _, risk := range globFlagsFor("diff") {
+		got = append(got, risk.Flags...)
+		if strings.TrimSpace(risk.Effect) == "" {
+			t.Errorf("the entry for %q has no effect text", risk.Flags)
+		}
+	}
+	if !reflect.DeepEqual(got, diffFlags) {
+		t.Errorf("the diff table lists %q, want exactly %q", got, diffFlags)
+	}
+}
+
 func TestGlobGrantLiterals(t *testing.T) {
 	for _, tc := range []struct {
 		name string

@@ -26,6 +26,7 @@ help_command          unset
 report_artifact       unset
 ui_pass_skills        unset
 spec_check_rows       unset
+feedback_for          unset
 ui_pass_rows          unset
 notify_command        unset
 environment_line      unset

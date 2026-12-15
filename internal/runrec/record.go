@@ -156,10 +156,13 @@ func (r RoleRecord) Running() bool { return r.EndedAt.IsZero() }
 
 // DeniedCommand is one tool call the vendor refused. Command is the Bash
 // command, or the file path of a file tool, capped at 200 characters
-// (claude.Denial.Detail). It can hold secrets (docs/state.md).
+// (claude.Denial.Detail). It can hold secrets (docs/state.md). Reason is the
+// approval hook's deny reason for the call, empty when the vendor refused it
+// alone (S1731).
 type DeniedCommand struct {
 	Tool    string `json:"tool"`
 	Command string `json:"command,omitempty"`
+	Reason  string `json:"reason,omitempty"`
 }
 
 // Text is the line status and the TUI show for a denial: "Tool: command", or
@@ -234,10 +237,13 @@ type OwnerQuestion struct {
 	Reason    string   `json:"reason"`
 }
 
-// Option is one answer the owner can pick.
+// Option is one answer the owner can pick. Change says picking it asks for a
+// change in the slice, so an owner finding answered with it starts a fix round
+// (S1881, adj 1169).
 type Option struct {
 	Label   string `json:"label"`
 	Summary string `json:"summary"`
+	Change  bool   `json:"change,omitempty"`
 }
 
 // Question is an owner question taken from a role report, and its answer.
@@ -338,9 +344,10 @@ const (
 // run stays paused and holds no slot. A freed slot starts it ahead of queued
 // runs, oldest At first. It lives in the record so a daemon restart keeps it.
 type ResumeRequest struct {
-	Method string `json:"method"` // ResumeAnswer or ResumeRetry
-	Text   string `json:"text,omitempty"`
-	Rounds int    `json:"rounds,omitempty"`
+	Implementer []LineupEntry `json:"implementer,omitempty"`
+	Method      string        `json:"method"` // ResumeAnswer or ResumeRetry
+	Text        string        `json:"text,omitempty"`
+	Rounds      int           `json:"rounds,omitempty"`
 	// AcceptShape and Again are the flags of ork retry at a capped shape pause
 	// (S298, *proposed*).
 	AcceptShape bool `json:"accept_shape,omitempty"`
@@ -412,6 +419,10 @@ type ApprovalCard struct {
 	Renders        []Render `json:"renders,omitempty"`
 	RendersDropped int      `json:"renders_dropped,omitempty"`
 	RendersError   string   `json:"renders_error,omitempty"`
+
+	// Unrendered lists the output strings the diff adds to internal/cli source
+	// that no UI-pass render shows (S1831, *proposed*). It is advisory.
+	Unrendered []string `json:"unrendered,omitempty"`
 }
 
 // Render is one view the UI pass wrote as a text file, for example
@@ -541,8 +552,18 @@ func (r *Record) CloseFriction(kind string, now time.Time) int {
 	return n
 }
 
+// ReportedTests is one counted "Tests: N passed, M failed" line of a role's
+// report, with the role and round that reported it (S1858).
+type ReportedTests struct {
+	Role   string `json:"role"`
+	Round  int    `json:"round"`
+	Passed int    `json:"passed"`
+	Failed int    `json:"failed"`
+}
+
 // Record is the content of run.json.
 type Record struct {
+	RefutedClaim     string                   `json:"refuted_claim,omitempty"`
 	Friction         []FrictionEvent          `json:"friction,omitempty"`       // relay friction events (S727, *proposed*; adj 772)
 	RebuildResume    bool                     `json:"rebuild_resume,omitempty"` // held role start to retry once after an auto-rebuild (adj 467)
 	RoundLimit       int                      `json:"round_limit,omitempty"`    // proposed: durable owner grant
@@ -596,6 +617,7 @@ type Record struct {
 	Findings         []Finding                `json:"findings,omitempty"`
 	ToolFeedback     []ToolFeedback           `json:"tool_feedback,omitempty"`  // advisory, at most MaxToolFeedback, in report order (relay v12, adj 325)
 	FilingWarning    string                   `json:"filing_warning,omitempty"` // the last pre-filing pull warning of the run (S1644, adj 1110)
+	EarlierTests     *ReportedTests           `json:"earlier_tests,omitempty"`  // the latest Tests counts a role reported, kept for later rounds' briefs (S1858, Jon 2026-12-12)
 	Card             *ApprovalCard            `json:"card,omitempty"`
 	Fixes            []OwnerFix               `json:"fixes,omitempty"`
 	Writes           []Write                  `json:"writes"`
@@ -651,6 +673,8 @@ type FindingScores struct {
 // as a slice, and Filed holds the new slice's id once ork has. LedgerQuestion
 // is the id of the finding's question in the relay ledger, asked without
 // --blocker (S223, proposed); it is empty when the ask was not made or failed.
+// FixRound is the round an owner finding's change answer started (S1881); it is
+// 0 while no fix round has taken the answer.
 type Finding struct {
 	Scores         *FindingScores `json:"scores,omitempty"`
 	Answer         string         `json:"answer,omitempty"`
@@ -663,6 +687,7 @@ type Finding struct {
 	Ask            *OwnerQuestion `json:"ask,omitempty"`
 	Key            string         `json:"key,omitempty"`
 	LedgerQuestion string         `json:"ledger_question,omitempty"`
+	FixRound       int            `json:"fix_round,omitempty"`
 	At             time.Time      `json:"at"`
 	Filed          string         `json:"filed,omitempty"`
 	FiledAt        time.Time      `json:"filed_at,omitzero"`

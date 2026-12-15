@@ -441,6 +441,23 @@ func TestSliceChecksRunFromTheProjectFolder(t *testing.T) {
 	}
 }
 
+// S1685: a relative path in a row is read from the project folder, so a
+// parent-relative path that stays inside the worktree runs. The row starts the
+// path with ./ because the cited-path check (adj 1029) resolves a word that starts
+// with the parent folder against the project root and reports a file missing
+// there, where the row means the one in the worktree.
+func TestSliceChecksRunParentPathsInsideTheWorktree(t *testing.T) {
+	r := newReuseRun(t, reuseProject, "- `cat ./../shared/x.txt`", reuseSetup{subfolder: true})
+	writeFile(t, filepath.Join(r.h.W, "shared", "x.txt"), "shared content\n")
+	rows := r.sliceRows(t)
+	if len(rows) != 1 || !rows[0].OK || rows[0].NotRun != "" {
+		t.Fatalf("rows = %+v, want one green row that ran", rows)
+	}
+	if got := r.h.readReport(r.e.Snapshot(), rows[0].Log); !strings.Contains(got, "shared content") {
+		t.Errorf("log = %q, want the file's content", got)
+	}
+}
+
 // A row keyed on a clean tree at the base's old HEAD stands for a round check
 // from before the merge: only HEAD separates it from the merged worktree.
 func TestLandSliceRowReusesTheLandingCheck(t *testing.T) {

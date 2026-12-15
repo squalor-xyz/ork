@@ -1,0 +1,39 @@
+{
+  "id": "S1868",
+  "title": "add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1160 was decided to file it:\n\nProposal: add an api-color CLI render fixture (text, gray, and --against cases) so the approval card shows the new subcommand's output lines\nRole: ui\nRun: ork-20261212-213956-1a8fe0dc\nProject: ork\nItem: S1228\nEvidence: the brief lists no fixture for apicolor.go and Grep of the 4 renders finds no \":1 against\" or \"bad HEX\" line"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

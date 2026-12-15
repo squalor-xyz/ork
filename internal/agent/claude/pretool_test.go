@@ -4,6 +4,7 @@ package claude
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -53,6 +54,30 @@ func TestApprovalAllowsTheGoRunForm(t *testing.T) {
 			got := p.Evaluate(ToolCall{ToolName: "Bash", CWD: root, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
 			if got != tc.want {
 				t.Errorf("%q: %+v, want %+v", tc.command, got, tc.want)
+			}
+		})
+	}
+}
+
+// TestEvaluateExactEntryMatchesFullArgv (S1781): a literal Bash entry with no
+// `*` matches the full argv, flags included, and no other argv.
+// ork:passes-on-base
+func TestEvaluateExactEntryMatchesFullArgv(t *testing.T) {
+	w := t.TempDir()
+	p := ApprovalPolicy{Worktree: w, Allowlist: []string{fmt.Sprintf("Bash(slicer refs S1 --root %s)", w)}}
+	for _, tc := range []struct {
+		command string
+		allowed bool
+	}{
+		{fmt.Sprintf("slicer refs S1 --root %s", w), true},
+		{fmt.Sprintf("slicer refs S1 --root %s --fix", w), false},
+		{fmt.Sprintf("slicer refs S2 --root %s", w), false},
+		{fmt.Sprintf("slicer refs --root %s S1", w), false},
+	} {
+		t.Run(tc.command, func(t *testing.T) {
+			got := p.Evaluate(ToolCall{ToolName: "Bash", CWD: w, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if (got.Decision == "allow") != tc.allowed {
+				t.Errorf("%q: %+v, want allowed %v", tc.command, got, tc.allowed)
 			}
 		})
 	}
@@ -640,7 +665,8 @@ func TestEvaluateReadOnlyPipeBareWord(t *testing.T) {
 	}
 }
 
-// S1354, adj 382: the last stage bounds the output to the role's Read cap.
+// S1354, adj 382: the last stage bounds the output to the role's Read cap. S1327:
+// a pipe that lacks that bound is denied with the head -n N fix, not asked.
 func TestEvaluateReadOnlyPipeKeepsReadCap(t *testing.T) {
 	p, _ := pipePolicy(t)
 	for _, command := range []string{
@@ -652,16 +678,39 @@ func TestEvaluateReadOnlyPipeKeepsReadCap(t *testing.T) {
 		"cat a.go | tail --lines=151",
 		"cat a.go | head -0",
 	} {
-		if got := p.Evaluate(bashCall(command)); got.Decision != "ask" {
-			t.Errorf("implementer %q = %+v, want ask", command, got)
+		if got := p.Evaluate(bashCall(command)); got.Decision != "deny" || !strings.Contains(got.Reason, "through head -n N") {
+			t.Errorf("implementer %q = %+v, want deny through head -n N", command, got)
 		}
 	}
 	p.Role = "reviewer"
 	if got := p.Evaluate(bashCall("cat a.go | head -500")); got != (Approval{"allow", "read-only pipe"}) {
 		t.Errorf("reviewer head -500 = %+v, want allow with read-only pipe", got)
 	}
-	if got := p.Evaluate(bashCall("cat a.go | head -501")); got.Decision != "ask" {
-		t.Errorf("reviewer head -501 = %+v, want ask", got)
+	if got := p.Evaluate(bashCall("cat a.go | head -501")); got.Decision != "deny" || !strings.Contains(got.Reason, "at most 500") {
+		t.Errorf("reviewer head -501 = %+v, want deny at most 500", got)
+	}
+}
+
+// S1327: a claude-local read-only command or pipe with no bounded last stage is
+// denied with a reason to pipe it through head -n N within the Read cap, instead
+// of asking the owner. A pipe already bounded within the cap is still allowed.
+func TestEvaluateUnboundedReadIsDenied(t *testing.T) {
+	p, _ := pipePolicy(t)
+	for _, command := range []string{"grep -rn x internal", "cat a.go", "git diff | sort"} {
+		if got := p.Evaluate(bashCall(command)); got.Decision != "deny" || !strings.Contains(got.Reason, "through head -n N") || !strings.Contains(got.Reason, "at most 150") {
+			t.Errorf("%q = %+v, want deny through head -n N at most 150", command, got)
+		}
+	}
+	if got := p.Evaluate(bashCall("grep -rn x internal | head -n 20")); got != (Approval{"allow", "read-only pipe"}) {
+		t.Errorf("bounded grep = %+v, want allow with read-only pipe", got)
+	}
+	p.Role = "reviewer"
+	if got := p.Evaluate(bashCall("grep -rn x internal")); got.Decision != "deny" || !strings.Contains(got.Reason, "at most 500") {
+		t.Errorf("reviewer grep = %+v, want deny at most 500", got)
+	}
+	p.PathsOnly = true
+	if got := p.Evaluate(bashCall("grep -rn x internal")); got.Decision != DecisionDefer {
+		t.Errorf("cloud grep = %+v, want %s", got, DecisionDefer)
 	}
 }
 
@@ -1354,11 +1403,15 @@ func TestEvaluateShellWriteGuards(t *testing.T) {
 			t.Errorf("%q = %+v, want the decision of before", command, got)
 		}
 	}
+	// A quoted > or tee is not a shell write; the S1327 unbounded-read deny applies.
+	for _, command := range []string{"grep -n '>' a.go", "grep -n 'tee' a.go"} {
+		if got := p.Evaluate(bashCall(command)); got.Decision != "deny" || !strings.Contains(got.Reason, "through head -n N") {
+			t.Errorf("%q = %+v, want deny through head -n N", command, got)
+		}
+	}
 	for _, command := range []string{
 		"go build ./... 2>&1",
 		"sed -n 1,5p a.go",
-		"grep -n '>' a.go",
-		"grep -n 'tee' a.go",
 		"grep '$HOME' a.go",
 		"echo hi",
 		"cat {a,b}.go",

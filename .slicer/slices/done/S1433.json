@@ -1,0 +1,41 @@
+{
+  "id": "S1433",
+  "title": "Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018)",
+  "lead": [
+    "The \"Base bodies, this slice's API kept\" intro adds one advisory sentence: a test that replaces a seam the slice's new call reads fails there only because the base bodies never call it; no new detection (owner default of 2026-12-11)."
+  ],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "internal/engine",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 1018 (tool feedback, reviewer of slicer-go S68, run ork-20261206-063231-8442d098): under overlay-1-api, CompareFails_Warns, WriteFails_Warns and SecondMergeCheckUnderLock failed only because the seam was not wired on the base (the merge probe ran 0 times). `baseOverlayHookNote` names a nil hook but not a seam the API-kept bodies stop calling. The owner default of 2026-12-11 is an advisory sentence in the brief only."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go` (`baseOverlayAPIKeptIntro`)\n- `internal/engine/baseoverlay_test.go` (new `TestBaseOverlayAPIKeptIntroNamesUnwiredSeams`)\n- `landed-changed/S1433.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBaseOverlayAPIKeptIntroNamesUnwiredSeams` fails before the change: the intro does not name a seam."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. `internal/engine/baseoverlay.go`: append to `baseOverlayAPIKeptIntro` the sentence \" A test that replaces a seam, such as a function variable or field the slice's new call reads, fails under it only because the base bodies never call the seam; check that the fake ran, for example a call count above zero, before counting that red as coverage of the behavior (S1433).\" Keep the const one line.\n2. New `TestBaseOverlayAPIKeptIntroNamesUnwiredSeams` in `internal/engine/baseoverlay_test.go`: with `apiHarness900(t, clitest.Reply{})` and `overlayVetResult`, the body holds `baseOverlayAPIKeptIntro` once, and that const contains \"seam\" and \"call count above zero\".\n3. Changelog: `slicer changelog add S1433 --text 'The API-kept base overlay intro warns that a test replacing a seam can fail there only because the base never calls it.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A Base overlays section with an API-kept line carries the seam sentence once, in its intro.\n- A section without an API-kept line does not carry it.\n\nCommands:\n- `go test -count=1 -run \"TestBaseOverlayAPIKept\" ./internal/engine` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

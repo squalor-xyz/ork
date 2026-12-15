@@ -1,0 +1,39 @@
+{
+  "id": "S1751",
+  "title": "design.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261211-013024-6b72e062 for S1749 (discovered from S1749):\n\ndesign.md run.dismiss: say that dismissing a run with an unmerged branch and no `force` also sends a `message`\nAt `docs/design.md:5918-5919`, only the `force` path is said to reply with a `message`. But `dismissCleanup` also returns a message when the branch is unmerged and `force` is not set: \"branch %s has unmerged commits; ork dismiss %s --force deletes it\" (`internal/daemon/runs.go:3254-3255`). `handleRun` passes that message on to the reply (`internal/daemon/runs.go:3068-3069`). CONFIRMED. This is a small gap in the docs, not a wrong statement.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

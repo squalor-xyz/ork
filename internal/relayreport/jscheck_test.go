@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // inlineScripts walks page for each <script open tag, reads the tag up to its
@@ -71,6 +73,73 @@ func TestInlineScripts(t *testing.T) {
 			t.Fatalf("script[0]: %q, want %q", got[0], expected[0])
 		}
 	})
+}
+
+// TestDashboardTimesUseBrowserZone runs the script's time helpers block alone
+// in node with TZ=America/New_York and checks that each time and day reads in
+// the browser zone (S1203, Jon 2026-12-11).
+func TestDashboardTimesUseBrowserZone(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("node not on PATH (adj 976)")
+	}
+	const begin, end = "// time helpers begin", "// time helpers end"
+	i, j := strings.Index(dashboardScript, begin), strings.Index(dashboardScript, end)
+	if i < 0 || j < i {
+		t.Fatalf("dashboard.js lacks the %q and %q comment lines", begin, end)
+	}
+	block := dashboardScript[i+len(begin) : j]
+	program := block + `
+console.log(JSON.stringify([
+  fmtTime("2026-12-04T15:30:00Z"),
+  fmtDay("2026-12-04T15:30:00Z"),
+  fmtDay("2026-12-05T03:00:00Z"),
+  fmtWhen("2026-12-05T03:00:00Z"),
+  fmtTime(""), fmtDay(""), fmtWhen(""), fmtTime("nope"), fmtDay("nope"), fmtWhen("nope"),
+  fmtTime("2026-12-04T00:05:00+00:00")
+]));
+`
+	path := filepath.Join(t.TempDir(), "times.js")
+	if err := os.WriteFile(path, []byte(program), 0644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("node", path)
+	cmd.Env = append(os.Environ(), "TZ=America/New_York")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("node: %v\n%s", err, out)
+	}
+	const want = `["10:30","2026-12-04","2026-12-04","2026-12-04 22:00","","","-","","","-","19:05"]`
+	if got := strings.TrimSpace(string(out)); got != want {
+		t.Fatalf("got %s\nwant %s", got, want)
+	}
+}
+
+// TestDashboardZoneCaptionsAreHooked checks that the script page marks the
+// landings and runs captions with data-zone, which the script rewrites to the
+// browser zone, and that the static page, which has no script, does not (S1203).
+func TestDashboardZoneCaptionsAreHooked(t *testing.T) {
+	in, now := dashboardFixture()
+	in.Records = []runrec.Record{{ID: "r30", Project: "alpha", Item: "S30", State: runrec.StateCommitted, CreatedAt: now.Add(-time.Hour), UpdatedAt: now.Add(-10 * time.Minute)}}
+	report := BuildDashboard(in, now)
+	page, err := DashboardPage(report, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tail := range []string{"One bar per hour", "Newest update first"} {
+		if !strings.Contains(string(page), "<small data-zone>Times in EST. "+tail) {
+			t.Errorf("script page lacks the data-zone caption of %q", tail)
+		}
+	}
+	if !strings.Contains(dashboardScript, `small[data-zone]`) {
+		t.Error("dashboard.js does not read small[data-zone]")
+	}
+	static, err := DashboardStaticPage(report)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(static), "data-zone") {
+		t.Error("static page has a data-zone caption")
+	}
 }
 
 func TestDashboardScriptsParseWithNode(t *testing.T) {
