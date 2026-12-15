@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1974,
+  "next_id": 1975,
   "preamble": "",
   "passes": [
     {
@@ -89310,6 +89310,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-65be62bc",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1974",
+      "title": "List a test under \"Tests on changed templates\" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word",
+      "short_title": "List a test under \"Tests on changed templates\" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1823",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b6fa57e5",
         "pass": "v1.5",
         "group": "",
         "reason": "",
