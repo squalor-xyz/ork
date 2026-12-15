@@ -77,7 +77,11 @@ the brief and this prompt disagree, the brief wins; say so in your report.
 5. **Implement**: the steps in order, naming the symbols and files. Leave no design
    choice that is the owner's open in the text: interfaces, data models, new
    components and tradeoffs. Ask the owner about them in `## Owner needed` instead and
-   keep that part of the text neutral.
+   keep that part of the text neutral. When the slice only edits `.md` files and
+   removes a concept, write one line in **Implement** that starts with `Removed phrases:`.
+   Put no list marker, step number or backticks around that line. For example:
+   Removed phrases: "open question", "design.md section 10". The line names the phrases
+   the removed concept used, so ork lists the guidance lines that still contain them.
 6. Do not suggest extra scope. Do not draft **Not in this slice**: it is not one of the
    sections you write.
 

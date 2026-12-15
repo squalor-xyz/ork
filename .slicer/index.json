@@ -82408,7 +82408,7 @@
       "id": "S1799",
       "title": "for doc-only slices that remove a concept, grep the guidance files for the removed concept's phrases (e.g. \"open question\") and list the hits in the brief",
       "short_title": "for doc-only slices that remove a concept, grep the guidance files for the removed concept's phrases (e.g. \"open question\") and list the hits in the brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82418,6 +82418,20 @@
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1652 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:13Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9feefdfc-91ed-400a-a36b-7a0a65cf7c06",
+          "kind": "",
+          "text": "**2026-12-15** — Doc-only slices with a `Removed phrases:` line get a `## Removed phrases` brief section for the implementer and reviewer, listing AGENTS.md, CLAUDE.md and docs/ lines that still hold a named phrase; the reviewer's two findings are applied; full module suite green (7043 passed, 0 failed).",
+          "created_at": "2026-12-15T15:03:42Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -82444,7 +82458,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

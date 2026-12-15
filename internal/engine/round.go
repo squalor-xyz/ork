@@ -1132,6 +1132,15 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if section := supersededCitationsSection(rec.Worktree, rec.Item, superseded); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
+		// S1799, adj 1189-1192: guidance lines that still hold a phrase a
+		// doc-only slice removes.
+		if docOnlySlice(string(sliceJSON)) {
+			if phrases := removedPhrases(string(sliceJSON)); phrases != nil {
+				if section := removedPhrasesSection(rec.Worktree, phrases); section != nil {
+					in.Sections = append(in.Sections, *section)
+				}
+			}
+		}
 	}
 	if r.role == RoleReviewer || r.role == RoleGate || r.role == RoleArchitect || r.role == RoleUI {
 		if r.role == RoleArchitect || r.role == RoleUI {
