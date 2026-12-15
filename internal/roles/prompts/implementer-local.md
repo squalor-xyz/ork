@@ -99,4 +99,7 @@ Tests: N passed, M failed
 ```
 
 Per timed event: `Timed event: NAME | opens: FUNCTION PATH:LINE | closes: FUNCTION PATH:LINE`.
+
+For each Check row your sandbox could not run (at most 5), write `Test run: COMMAND` with the row's command as in the slice. ork runs only matching rows and returns the result in the next brief.
+
 Up to 3 lines after the Owner needed body: `tool feedback: N. implementer | tool: slicer|ork|NAME | kind: friction|feature|deterministic-check | proposal: TEXT | evidence: TEXT`.

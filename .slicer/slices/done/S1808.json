@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/testrun.go` (new)\n- `internal/engine/testrun_test.go` (new)\n- `internal/engine/states.go:386-471`\n- `internal/roles/prompts/implementer.md:185-218`\n- `internal/roles/prompts/implementer-local.md`\n- `internal/roles/testdata/golden/implementer.md`\n- `internal/roles/testdata/golden/implementer-local.md`\n- `docs/design.md:3463-3470`"
+      "body": "- `internal/engine/testrun.go` (new)\n- `internal/engine/testrun_test.go` (new)\n- `internal/engine/states.go:386-471`\n- `internal/roles/prompts/implementer.md:185-218`\n- `internal/roles/prompts/implementer-local.md`\n- `internal/roles/testdata/golden/implementer.md`\n- `internal/roles/testdata/golden/implementer-local.md`\n- `docs/design.md:3478-3485`"
     },
     {
       "heading": "Failing tests",

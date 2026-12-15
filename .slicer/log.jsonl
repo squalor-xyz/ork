@@ -17974,3 +17974,7 @@
 {"when": "2026-12-15T17:29:40Z", "item": "S1818", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S317, S1642 and S1685 (adj 1217, retire now)."}
 {"when": "2026-12-15T17:36:07Z", "item": "S1966", "action": "add", "from": "", "to": "open", "note": "in \"Tests on changed templates\", match only the template text the slice changes, and skip common words such as `command`"}
 {"when": "2026-12-15T17:36:08Z", "item": "S1966", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T17:50:49Z", "item": "S1808", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-15T18:01:59Z", "item": "S1808", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-15T18:20:17Z", "item": "S1808", "action": "note", "from": "", "to": "", "note": "A Test run request now also names a whole Check line that or", "by": "Jon Robbins"}
+{"when": "2026-12-15T18:20:17Z", "item": "S1808", "action": "status", "from": "started", "to": "done", "note": "A Test run request now also names a whole Check line that ork runs as written, and a request may copy its command in backticks; ork runs such a request outside the sandbox and returns the result in the next fix round's brief, and any other request is named as not a Check row and is not run.", "by": "Jon Robbins"}

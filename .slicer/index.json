@@ -83017,7 +83017,7 @@
       "id": "S1808",
       "title": "give the implementer the same test-capable environment that ork's round check uses, or let it ask ork to run filtered tests",
       "short_title": "give the implementer the same test-capable environment that ork's round check uses, or let it ask ork to run filtered tests",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83048,6 +83048,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "76d75a71-6ffc-477a-a9ba-a4dce736b499",
+          "kind": "",
+          "text": "**2026-12-15** — A Test run request now also names a whole Check line that ork runs as written, and a request may copy its command in backticks; ork runs such a request outside the sandbox and returns the result in the next fix round's brief, and any other request is named as not a Check row and is not run.",
+          "created_at": "2026-12-15T18:20:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83067,7 +83081,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
