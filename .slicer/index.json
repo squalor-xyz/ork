@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1959,
+  "next_id": 1960,
   "preamble": "",
   "passes": [
     {
@@ -88633,6 +88633,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-8122e647",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1959",
+      "title": "have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests",
+      "short_title": "have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1800",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-89acc3fc",
         "pass": "v1.5",
         "group": "",
         "reason": "",
