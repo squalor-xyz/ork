@@ -961,14 +961,23 @@ slice.
   green (the round is still red when `slicer check` is red) and `checks[]`
   records `attempts` 2 and `flaky` true, so `flaky` true with `ok` false is
   possible. A timeout is not run
-  again, `slicer check` never is, and a rerun that cannot run pauses like the
-  first run. If the rerun is red too, the brief for the fix round starts with
+  again. The rerun is of the project command only, and a rerun that cannot run
+  pauses like the first run. If the rerun is red too, the brief for the fix round starts with
   the failing test names and their assertion lines (at most 8000 bytes, from
   `go test` text output: `--- FAIL:` lines with the lines under them (with
   `go test -v`, the lines before them since the test's `=== RUN` line), package
   `FAIL` lines, a panic, a data race report and build errors), then the end
   of the log (30 KB) as before. Output that is not Go test output shows only
   the end of the log, as before. The landing re-check follows the same rule.
+
+  *Proposed (S1812):* when the only red of a round check is stale renders (the
+  project command passed and `slicer check` reports only `stale_render`), ork
+  runs `slicer render` in the worktree once and checks once more before it
+  spends a fix round (`internal/engine/states.go`, `renderPrefix`). The check
+  after the render is saved as `checks-render-<round>.log`, and the red
+  `checks-<round>.log` is kept. A green check goes on to review as any green
+  round check does. A red check goes to the replay and fix-round rules as
+  before. A render that fails pauses the run at checks, and no fix round starts.
 
   *Proposed (S701):* when both full runs failed, ork may run the failing tests
   alone once before it spends a fix round, because a test can fail the same way
@@ -1036,8 +1045,8 @@ slice.
   owner as a round with no progress does. A refuted claim in an empty round skips
   checks and goes to the reviewer; if the reviewer agrees, ork retires the slice
   with the reviewer reason and stops the run (S1694, adj 1126). An owner answer on the round, or a `[fix]` finding in the reviewer report, keeps the slice open: the claim is dropped and the report is triaged as usual (*proposed*, S1745). *Proposed (S1561):* in a project with
-  `go.mod`, the round check (and its replay) is also red when a `TestX` name in
-  the slice's Failing tests has no `func TestX(` in any `_test.go` file of the
+  `go.mod`, the round check (and its replay, and the check after a render,
+  S1812) is also red when a `TestX` name in the slice's Failing tests has no `func TestX(` in any `_test.go` file of the
   worktree. The log ends with one `Failing tests names TestX, which no _test.go
   file in the worktree declares.` line per name, and the brief shows it.
 

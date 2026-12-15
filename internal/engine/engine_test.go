@@ -858,7 +858,7 @@ func TestSlicerCheckCommandOutputDoesNotHideAFailureFromTheFixBrief(t *testing.T
 		t.Fatalf("the advisory output is %d bytes, want over 30000", len(big.Output))
 	}
 	t.Run("installed slicer check red", func(t *testing.T) {
-		redJSON := `{"ok":false,"stale_render":["ROADMAP.md"],"stale_sync":[],"problems":[],"warnings":[]}`
+		redJSON := `{"ok":false,"stale_render":[],"orphan_render":["S99.md"],"stale_sync":[],"problems":[],"warnings":[]}`
 		green := `{"ok":true,"stale_render":[],"stale_sync":[],"problems":[],"warnings":[]}`
 		route := clitest.Route{Tool: "slicer", Args: []string{"check", "--json"}, Prefix: true,
 			Seq: []clitest.Reply{{Stdout: redJSON, Exit: 1}, {Stdout: green}}}
@@ -869,7 +869,7 @@ func TestSlicerCheckCommandOutputDoesNotHideAFailureFromTheFixBrief(t *testing.T
 		h.checks.outputs = []CheckOutput{{OK: true, Output: "ok\n"}, big, {OK: true, Output: "ok\n"}}
 		requireState(t, h.start(), runrec.StateAwaitingApproval)
 		brief := h.runner.requests()[1].Brief
-		if !strings.Contains(brief, "ROADMAP.md") {
+		if !strings.Contains(brief, "S99.md") {
 			t.Errorf("the red installed slicer check is not in the fix brief:\n%.2000s", brief)
 		}
 		if strings.Contains(brief, "worktree slicer noise line") {
@@ -1007,7 +1007,7 @@ func TestRoundCommandWithoutAFullCommandRunsNoFullCheck(t *testing.T) {
 
 func TestRedSlicerCheckAlsoSendsTheImplementerBack(t *testing.T) {
 	red := clitest.Route{Tool: "slicer", Args: []string{"check", "--json"}, Prefix: true,
-		Stdout: `{"ok":false,"stale_render":["ROADMAP.md"],"stale_sync":[],"problems":[],"warnings":[]}`, Exit: 1}
+		Stdout: `{"ok":false,"stale_render":[],"orphan_render":["S99.md"],"stale_sync":[],"problems":[],"warnings":[]}`, Exit: 1}
 	green := clitest.Reply{Stdout: `{"ok":true,"stale_render":[],"stale_sync":[],"problems":[],"warnings":[]}`}
 	red.Seq = []clitest.Reply{{Stdout: red.Stdout, Exit: 1}, green}
 	red.Stdout = ""
@@ -1017,7 +1017,7 @@ func TestRedSlicerCheckAlsoSendsTheImplementerBack(t *testing.T) {
 	if got := h.runner.roles(); !reflect.DeepEqual(got, []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}) {
 		t.Fatalf("roles %v", got)
 	}
-	if brief := h.runner.requests()[1].Brief; !strings.Contains(brief, "ROADMAP.md") || !strings.Contains(brief, "slicer check") {
+	if brief := h.runner.requests()[1].Brief; !strings.Contains(brief, "S99.md") || !strings.Contains(brief, "slicer check") {
 		t.Errorf("the slicer check output is not in the brief:\n%s", brief)
 	}
 	if rec := e.Snapshot(); rec.Checks[0].OK {
@@ -2525,7 +2525,7 @@ func TestGreenCheckRunsOnce(t *testing.T) {
 func TestRedSlicerCheckIsNotRunAgain(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
-			return []clitest.Route{redThenGreenSlicerCheck(W, `{"ok":false,"stale_render":["ROADMAP.md"],"stale_sync":[],"problems":[],"warnings":[]}`)}
+			return []clitest.Route{redThenGreenSlicerCheck(W, `{"ok":false,"stale_render":[],"orphan_render":["S99.md"],"stale_sync":[],"problems":[],"warnings":[]}`)}
 		}
 	})
 	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
@@ -2536,6 +2536,182 @@ func TestRedSlicerCheckIsNotRunAgain(t *testing.T) {
 	}
 	if c := rec.Checks[0]; c.OK || c.Attempts != 0 || c.Flaky {
 		t.Errorf("checks[0]: %+v", c)
+	}
+}
+
+// staleRenderJSON is `slicer check --json` red on a stale render of ROADMAP.md
+// and nothing else (S1812).
+const staleRenderJSON = `{"ok":false,"stale_render":["ROADMAP.md"],"stale_sync":[],"problems":[],"warnings":[]}`
+
+// renderRoute answers `slicer render --json --root W` with exit (S1812).
+func renderRoute(W string, exit int) clitest.Route {
+	return clitest.Route{Tool: "slicer", Args: []string{"render", "--json", "--root", W}, Exit: exit}
+}
+
+// S1812: a round red only on stale renders is rendered by ork and checked again,
+// and goes on to review without a fix round.
+func TestStaleRenderOnlyRoundRendersAndRechecksWithoutAFixRound(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{redThenGreenSlicerCheck(W, staleRenderJSON), renderRoute(W, 0)}
+		}
+	})
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "reviewer-1", "gate-1"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("roles %v, want %v: no fix round", got, want)
+	}
+	if n := len(h.calls("slicer", "render")); n != 1 {
+		t.Errorf("slicer render ran %d times, want 1", n)
+	}
+	if len(rec.Checks) != 2 || rec.Checks[0].OK || rec.Checks[0].Log != "checks-1.log" || !rec.Checks[1].OK || rec.Checks[1].Log != "checks-render-1.log" {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	if log := h.readReport(rec, "checks-1.log"); !strings.Contains(log, "ROADMAP.md") {
+		t.Errorf("the red check's log lost its stale render:\n%s", log)
+	}
+}
+
+// S1812: a stale render that the render does not clear is checked once more, and
+// then goes to a fix round as before.
+func TestStaleRenderOnlyRoundThatStaysStaleGoesToAFixRound(t *testing.T) {
+	green := `{"ok":true,"stale_render":[],"stale_sync":[],"problems":[],"warnings":[]}`
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "slicer", Args: []string{"check", "--json", "--root", W}, Seq: []clitest.Reply{
+					{Stdout: staleRenderJSON, Exit: 1}, {Stdout: staleRenderJSON, Exit: 1}, {Stdout: green}}},
+				renderRoute(W, 0),
+			}
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if n := len(h.calls("slicer", "render")); n != 1 {
+		t.Errorf("slicer render ran %d times, want 1", n)
+	}
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("roles %v, want %v", got, want)
+	}
+	if brief := h.runner.requests()[1].Brief; !strings.Contains(brief, "ROADMAP.md") {
+		t.Errorf("the stale render is not in the fix brief:\n%s", brief)
+	}
+}
+
+// S1812: a red round that is stale renders and also has another failure keeps
+// its fix round, and runs no render.
+//
+// ork:passes-on-base
+func TestStaleRenderWithAnotherFailureDoesNotRender(t *testing.T) {
+	red := CheckOutput{Output: "red\n"}
+	ok := CheckOutput{OK: true, Output: "ok\n"}
+	cases := map[string]struct {
+		check string
+		cmd   []CheckOutput
+	}{
+		"project command red": {staleRenderJSON, []CheckOutput{red, red, ok}},
+		"stale sync":          {slicerCheckJSON(t, []any{}, []string{"ROADMAP.md"}, []string{"AGENTS.md: out of date"}, nil), nil},
+		"orphan render":       {slicerCheckJSON(t, []any{}, []string{"ROADMAP.md"}, nil, []string{"S99.md"}), nil},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route {
+					return []clitest.Route{redThenGreenSlicerCheck(W, tc.check), renderRoute(W, 0)}
+				}
+			})
+			h.checks.outputs = tc.cmd
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+				t.Errorf("role rounds %v, want %v", got, want)
+			}
+			if n := len(h.calls("slicer", "render")); n != 0 {
+				t.Errorf("slicer render ran %d times, want 0", n)
+			}
+		})
+	}
+}
+
+// S1812: a render that fails pauses the run at checks, and no fix round starts.
+func TestStaleRenderFailureOfRenderPausesTheRound(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{redThenGreenSlicerCheck(W, staleRenderJSON), renderRoute(W, 1)}
+		}
+	})
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateChecks || !strings.HasPrefix(rec.Pending.Reason, "slicer render: ") {
+		t.Fatalf("pending: %+v", rec.Pending)
+	}
+	if got := h.runner.roles(); !reflect.DeepEqual(got, []string{"implementer-1"}) {
+		t.Errorf("roles %v: a failed render starts no fix round", got)
+	}
+}
+
+// S1812: a round red on stale renders and also on a missing named test is not
+// rendered, because the missing test is a failure the implementer must fix (S1561).
+//
+// ork:passes-on-base
+func TestStaleRenderOnlyRoundWithAMissingNamedTestGoesToAFixRound(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			routes := []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W},
+					Stdout: sectionsSliceJSON(t, item, [2]string{"Failing tests", "- `TestNotWritten` (`x_test.go`, new): fails."})},
+				redThenGreenSlicerCheck(W, staleRenderJSON),
+				renderRoute(W, 0),
+			}
+			return append(routes, presentWorktreeRoutes(P, W)...)
+		}
+	})
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && req.Round == 2 {
+			writeFile(t, filepath.Join(h.W, "x_test.go"), "package y\n\nfunc TestNotWritten(t *testing.T) {}\n")
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if n := len(h.calls("slicer", "render")); n != 0 {
+		t.Errorf("slicer render ran %d times, want 0: the round is red on a missing test too", n)
+	}
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("role rounds %v, want %v", got, want)
+	}
+}
+
+// S1812: the check after a render is judged for missing named tests like the
+// round check, so a render cannot pass what the round check failed.
+func TestStaleRenderCheckIsAlsoJudgedForMissingNamedTests(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			routes := []clitest.Route{
+				// Reply 0 answers the slice read before the round check, reply 1 the
+				// round check (no missing test), reply 2 the check after the render
+				// (the missing test), reply 3 the round 2 check.
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Seq: []clitest.Reply{
+					{Stdout: sliceJSON()},
+					{Stdout: sliceJSON()},
+					{Stdout: sectionsSliceJSON(t, item, [2]string{"Failing tests", "- `TestNotWritten` (`x_test.go`, new): fails."})},
+					{Stdout: sliceJSON()},
+				}},
+				redThenGreenSlicerCheck(W, staleRenderJSON),
+				renderRoute(W, 0),
+			}
+			return append(routes, presentWorktreeRoutes(P, W)...)
+		}
+	})
+	writeFile(t, filepath.Join(h.W, "go.mod"), "module github.com/x/y\n\ngo 1.27\n")
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if n := len(h.calls("slicer", "render")); n != 1 {
+		t.Errorf("slicer render ran %d times, want 1", n)
+	}
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v: the render check is red on the missing test", got, want)
+	}
+	if len(rec.Checks) != 3 || rec.Checks[1].Log != "checks-render-1.log" || rec.Checks[1].OK {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	if log := h.readReport(rec, "checks-render-1.log"); !strings.Contains(log, "Failing tests names TestNotWritten, which no _test.go file in the worktree declares.") {
+		t.Errorf("the render check's log lacks the missing test:\n%s", log)
 	}
 }
 

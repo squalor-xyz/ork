@@ -325,6 +325,10 @@ func sameCheckLog(rec runrec.Record) bool {
 // replayPrefix names the log of the replay rerun: checks-replay-ROUND.log.
 const replayPrefix = "checks-replay"
 
+// renderPrefix names the log of the check after a render (S1812):
+// checks-render-ROUND.log. The red round check's log is kept beside it.
+const renderPrefix = "checks-render"
+
 // repeatedReplay says the replay rerun that wrote log (checks-replay-N.log)
 // is byte-identical to round N-1's check log (S655, adj 718). The rows say so;
 // the feedback record carries no flag of its own.
@@ -580,6 +584,18 @@ func (e *Engine) checks(ctx context.Context) error {
 	if paused || err != nil {
 		return err
 	}
+	if !run.ok && run.staleOnly {
+		// S1812 (*proposed*): the only red is stale renders, which the implementer
+		// cannot clear from its sandbox. ork renders once and checks again; a
+		// red result still goes on to the replay branch and a fix round.
+		if err := e.d.Slicer.Render(ctx, e.wr, rec.Worktree); err != nil {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateChecks, Reason: "slicer render: " + err.Error()})
+		}
+		run, paused, err = e.runChecks(ctx, rec, runrec.StateChecks, renderPrefix, e.roundCommand())
+		if paused || err != nil {
+			return err
+		}
+	}
 	if !run.ok {
 		// S655: the tree changed but the whole log is byte-identical to the
 		// previous round's, which a real run would almost never print again. The
@@ -641,12 +657,13 @@ func gateFailedSinceReview(rec runrec.Record) bool {
 
 // checkRun is the outcome of one run of the project's checks.
 type checkRun struct {
-	ok       bool
-	cmdOK    bool     // the project command passed or did not run
-	problems []string // slicer check problems as strings, set only when they are the whole slicer red (S910)
-	attempts int      // 2 when the project command was run again (S239)
-	log      string   // the log's file name in the run directory
-	failure  string   // last meaningful output line from the first failed check
+	ok        bool
+	cmdOK     bool     // the project command passed or did not run
+	staleOnly bool     // the whole red is stale renders: the command passed and slicer check reports only stale_render (S1812)
+	problems  []string // slicer check problems as strings, set only when they are the whole slicer red (S910)
+	attempts  int      // 2 when the project command was run again (S239)
+	log       string   // the log's file name in the run directory
+	failure   string   // last meaningful output line from the first failed check
 }
 
 // checkAttempts is how many times the project command ran for the check log
@@ -818,7 +835,9 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		fmt.Fprintf(&log, "$ %s\n%s%s\n", cmd, where, checkLogOutput(res.Output))
 		// S239: an exit failure is run once more before a round is spent on
 		// it, because load or a flaky test can fail a run that is fine. A
-		// timeout is not run again, and `slicer check` never is.
+		// timeout is not run again. The rerun is of the project command only,
+		// never of `slicer check`; the check after a render (S1812) is a
+		// separate run.
 		if !res.OK && !res.TimedOut && ctx.Err() == nil {
 			again, err := check(ctx, dir, cmd, timeout)
 			if err != nil {
@@ -884,6 +903,8 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			ok = false
 		}
 	}
+	// S1812: the whole red is stale renders, so checks() renders and checks again.
+	staleOnly := state == runrec.StateChecks && cmdOK && !sres.OK && len(sres.StaleRender) > 0 && len(sres.Problems) == 0 && len(sres.StaleSync) == 0 && len(sres.OrphanRender) == 0
 	fmt.Fprintf(&log, "\n$ slicer check --json\n%s\n", tail(sres.Output, 30000))
 	for _, p := range deferred {
 		fmt.Fprintf(&log, "deferred to land (branch behind %s): %s\n", base, p)
@@ -909,16 +930,17 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 
 	// S1561 (*proposed*): a round check is also red when a Go test the slice's
 	// Failing tests names is declared in no _test.go file of the worktree. The
-	// replay of the round check is asked too, so it cannot pass what the round
-	// check failed. The full check, the landing re-check, a worktree without a
-	// go.mod (the slice is not even read) and a slice that cannot be read are not
-	// asked.
-	if state == runrec.StateChecks && (prefix == "checks" || prefix == replayPrefix) && isGoWorktree(rec.Worktree) {
+	// replay of the round check and the check after a render are asked too, so
+	// neither can pass what the round check failed. The full check, the landing
+	// re-check, a worktree without a go.mod (the slice is not even read) and a
+	// slice that cannot be read are not asked.
+	if state == runrec.StateChecks && (prefix == "checks" || prefix == replayPrefix || prefix == renderPrefix) && isGoWorktree(rec.Worktree) {
 		if raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item); err == nil {
 			for _, name := range missingNamedTests(rec.Worktree, failingTestNames(string(raw))) {
 				line := fmt.Sprintf("Failing tests names %s, which no _test.go file in the worktree declares.", name)
 				fmt.Fprintf(&log, "\n%s\n", line)
 				ok = false
+				staleOnly = false
 				if failure == "" {
 					failure = line
 				}
@@ -948,7 +970,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			r.AddFriction(FrictionFlakyRetry, e.d.now(), seconds)
 		}
 	})
-	return checkRun{ok: ok, cmdOK: cmdOK, problems: problems, attempts: attempts, log: logName, failure: failure}, false, err
+	return checkRun{ok: ok, cmdOK: cmdOK, staleOnly: staleOnly, problems: problems, attempts: attempts, log: logName, failure: failure}, false, err
 }
 
 // rerunAlone is the focused rerun of S701 and S746. output is the second full
