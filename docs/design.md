@@ -2250,6 +2250,19 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   on that record's decision also names the filer. A slice filed from a slicer
   feedback log decision names the log; entries from roles keep their wording.
 
+  A repeat of an open tool feedback slice, in other words, is caught before a
+  filing or a question (adj 1159, `feedback.dedupe-similar`). Before it files
+  or asks, ork lists the target project's slices with `slicer list --all`. An
+  open slice of the entry's tool, whose key is that tool's filing key, with a
+  title similar by word-set Jaccard 0.5 or more (adj 1224, `feedback.match-bar`),
+  takes the entry: ork adds one note on that slice with the kind, role, source,
+  project, item, proposal and evidence, and files and asks nothing. The first
+  such slice in list order gets the note. A `feature` entry is noted the same
+  way and gets no adj question (adj 1225, `feedback.match-feature`). An item
+  holding the entry's exact key is no match, so the key of adj 414 still
+  decides a repeat in the same words. If the list fails, the entry goes on as
+  before (`internal/engine/toolfeedback.go`, `FileToolFeedback`).
+
   *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
   `feedback.dedupe`): ork files the entries of a report as it routes the

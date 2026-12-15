@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1974 items · — 446 · done 1072 · retired 456
+1974 items · — 445 · done 1073 · retired 456
 
 ## v1.5
 
@@ -972,7 +972,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 911 | [S1819](slices/S1819.md) | For a .NET slice, leave out or adapt the Go-only probe and overlay recipe and the "Base overlays" note |  | - |  |  | done |
 | 912 | [S1820](slices/S1820.md) | Match the slice Files list, which is relative to the project, against diff paths relative to the repository before warning about out-of-scope files |  | - |  |  | — |
 | 913 | [S1821](slices/S1821.md) | ork refile: re-file local-only slices and adj asks under fresh IDs after an ID clash with origin |  | - |  |  | — |
-| 914 | [S1822](slices/S1822.md) | Tool feedback: before filing, match the proposal against open tool-feedback slices for the same tool and add a note to the match instead of filing |  | - |  |  | — |
+| 914 | [S1822](slices/S1822.md) | Tool feedback: before filing, match the proposal against open tool-feedback slices for the same tool and add a note to the match instead of filing |  | - |  |  | done |
 | 915 | [S1823](slices/S1823.md) | Tool feedback: a consolidate command that groups likely duplicate open tool-feedback slices and proposes one keeper per group for the owner to confirm |  | - |  |  | done |
 
 ---
