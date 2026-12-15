@@ -1,0 +1,39 @@
+{
+  "id": "S1971",
+  "title": "Re-anchor the Files section from the worktree's own line numbers (the symbol's current range), not from git diff since the Files section was written",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261215-205242-965af76b, project ork, item S1819:\n\nRe-anchor the Files section from the worktree's own line numbers (the symbol's current range), not from git diff since the Files section was written\n\nEvidence: brief's \"Files anchors moved\" gave baseoverlay.go:1008-1017 and design.md:3593-3596; the worktree has the closing block at 961-970 and the paragraph at 3519-3522"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
