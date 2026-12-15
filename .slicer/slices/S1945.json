@@ -1,0 +1,39 @@
+{
+  "id": "S1945",
+  "title": "let the reviewer run `go run ./cmd/slicer` read-only commands in the worktree to see real CLI output",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1168 was decided to file it:\n\nProposal: let the reviewer run `go run ./cmd/slicer` read-only commands in the worktree to see real CLI output\nRole: reviewer\nRun: ork-20261213-052330-c314b389\nProject: slicer-go\nItem: S92\nEvidence: `go -C … run ./cmd/slicer config nope --json` was denied, so the real Go text for the parity regex could not be seen"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

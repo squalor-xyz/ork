@@ -1,0 +1,39 @@
+{
+  "id": "S1943",
+  "title": "add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1166 was decided to file it:\n\nProposal: add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size\nRole: ui\nRun: ork-20261213-045358-ce0256f8\nProject: ork\nItem: S1831\nEvidence: approval-card uses a different card than approval-card-unrendered (no Renders line, different step body), so the 80x24 loss of the step lines had to be worked out from pane.go:852-893 instead of compared directly"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

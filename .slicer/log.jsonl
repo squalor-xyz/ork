@@ -17743,3 +17743,27 @@
 {"when": "2026-12-15T05:00:47Z", "item": "S1861", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-15T05:05:17Z", "item": "S1861", "action": "note", "from": "", "to": "", "note": "an ork answer to a question raised while another role of the", "by": "Jon Robbins"}
 {"when": "2026-12-15T05:05:18Z", "item": "S1861", "action": "status", "from": "started", "to": "done", "note": "an ork answer to a question raised while another role of the run still runs is queued and applied when that role ends; ork answer now prints the queued message in text and JSON; a second answer is refused naming ork stop; status and run.show say the answer is queued; go vet, gofmt and the full suite (7031 passed) are green.", "by": "Jon Robbins"}
+{"when": "2026-12-15T04:41:24Z", "item": "S1886", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T04:41:54Z", "item": "S1886", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-15T04:48:35Z", "item": "S1886", "action": "note", "from": "", "to": "", "note": "S1886 done. Both brief tests no longer hard-code the CLI ren", "by": "Jon Robbins"}
+{"when": "2026-12-15T04:48:35Z", "item": "S1886", "action": "status", "from": "started", "to": "done", "note": "S1886 done. Both brief tests no longer hard-code the CLI render fixture list; a temporary extra name in defaultRenderFixtureNames left the UI brief tests green; full go test ./... green.", "by": "Jon Robbins"}
+{"when": "2026-12-15T04:49:14Z", "item": "S1940", "action": "add", "from": "", "to": "open", "note": "ork roles matrix copy --with-rules: copy the source's rules too, remapping row and rule ids"}
+{"when": "2026-12-15T04:49:14Z", "item": "S1940", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:49:14Z", "item": "S1940", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T04:51:39Z", "item": "S1941", "action": "add", "from": "", "to": "open", "note": "Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error"}
+{"when": "2026-12-15T04:51:39Z", "item": "S1941", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:51:39Z", "item": "S1941", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T04:51:58Z", "item": "S1942", "action": "add", "from": "", "to": "open", "note": "add an api-refs-guards CLI render fixture so a refs output change can be rendered without hand-writing it from test strings"}
+{"when": "2026-12-15T04:51:59Z", "item": "S1942", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:51:59Z", "item": "S1943", "action": "add", "from": "", "to": "open", "note": "add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size"}
+{"when": "2026-12-15T04:52:00Z", "item": "S1943", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:52:01Z", "item": "S1944", "action": "add", "from": "", "to": "open", "note": "let a reviewer run a probe test with -v without a separate overlay.json write when the brief already lists overlay paths"}
+{"when": "2026-12-15T04:52:01Z", "item": "S1944", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:52:02Z", "item": "S1945", "action": "add", "from": "", "to": "open", "note": "let the reviewer run `go run ./cmd/slicer` read-only commands in the worktree to see real CLI output"}
+{"when": "2026-12-15T04:52:02Z", "item": "S1945", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:52:03Z", "item": "S1946", "action": "add", "from": "", "to": "open", "note": "offer an allowed form that runs the parity harness with SLICER_PY_SRC set, so a reviewer can verify a change to a parity scenario"}
+{"when": "2026-12-15T04:52:03Z", "item": "S1946", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:52:04Z", "item": "S1947", "action": "add", "from": "", "to": "open", "note": "add a TUI render fixture for the no-spare-row card with a full-length engine ID, so the UI pass can render the width edge case"}
+{"when": "2026-12-15T04:52:05Z", "item": "S1947", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:52:05Z", "item": "S1948", "action": "add", "from": "", "to": "open", "note": "add a projects-set CLI render fixture that runs the new field flags so the result line of each new flag is on the approval card"}
+{"when": "2026-12-15T04:52:06Z", "item": "S1948", "action": "promote", "from": "", "to": "", "note": ""}

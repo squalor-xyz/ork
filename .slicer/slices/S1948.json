@@ -1,0 +1,39 @@
+{
+  "id": "S1948",
+  "title": "add a projects-set CLI render fixture that runs the new field flags so the result line of each new flag is on the approval card",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1183 was decided to file it:\n\nProposal: add a projects-set CLI render fixture that runs the new field flags so the result line of each new flag is on the approval card\nRole: ui\nRun: ork-20261214-050448-4afdecee\nProject: ork\nItem: S1898\nEvidence: projects-set.txt runs only --push/--bell/--cap/--ui-doc/--preset/--allow/--env-line/--ref-bundle/--unset-vendor-env; the spec_ahead_buffer= result line is only checked in cli_test.go:2125"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1946",
+  "title": "offer an allowed form that runs the parity harness with SLICER_PY_SRC set, so a reviewer can verify a change to a parity scenario",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1170 was decided to file it:\n\nProposal: offer an allowed form that runs the parity harness with SLICER_PY_SRC set, so a reviewer can verify a change to a parity scenario\nRole: reviewer\nRun: ork-20261213-055433-1087490c\nProject: slicer-go\nItem: S74\nEvidence: S74 changed parity/scenarios/check.json, and TestParity skips without SLICER_PY_SRC; env prefixes are denied"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
