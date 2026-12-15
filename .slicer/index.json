@@ -82692,7 +82692,7 @@
       "id": "S1803",
       "title": "add a built-in move-only checker that compares base and new line multisets and order for refactor slices",
       "short_title": "add a built-in move-only checker that compares base and new line multisets and order for refactor slices",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82702,6 +82702,20 @@
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1661 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:17Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "34bc40c4-24a8-4833-9802-1578aac47b35",
+          "kind": "",
+          "text": "**2026-12-15** — `ork api moved` now reports the full unmatched counts in --json, lists a tracked binary change as not read instead of printing no changes, and never prints the bytes of an untracked binary file; the full suite passes (7066 tests), and go vet, gofmt and slicer check are clean.",
+          "created_at": "2026-12-15T17:18:36Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -82728,7 +82742,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

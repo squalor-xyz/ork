@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1959 items · — 444 · done 1060 · retired 455
+1959 items · — 443 · done 1061 · retired 455
 
 ## v1.5
 
@@ -938,7 +938,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 877 | [S1800](slices/S1800.md) | Run the slice Check commands from the project root (the directory holding .slicer/), not the repo root, so project-relative paths resolve |  | - |  |  | done |
 | 878 | [S1801](slices/S1801.md) | make `ork api sym` find C# record positional parameters such as `BatchItem.RelativePath` |  | - |  |  | done |
 | 879 | [S1802](slices/S1802.md) | resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root |  | - |  |  | — |
-| 880 | [S1803](slices/S1803.md) | add a built-in move-only checker that compares base and new line multisets and order for refactor slices |  | - |  |  | — |
+| 880 | [S1803](slices/S1803.md) | add a built-in move-only checker that compares base and new line multisets and order for refactor slices |  | - |  |  | done |
 | 881 | [S1804](slices/S1804.md) | Make the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root | S | 1 |  |  | done |
 | 882 | [S1805](slices/S1805.md) | Validate execution tool availability before scheduling another fix round |  | - |  |  | — |
 | 883 | [S1806](slices/S1806.md) | flag non-ASCII bidi or format control characters (Unicode Cf category) added in source lines of a diff | M | 2 |  |  | done |

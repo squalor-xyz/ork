@@ -3939,7 +3939,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   and the changed functions and tests by name and line range, at most 150
   lines. The base is the main checkout's branch, then the merge base with
   HEAD. The reviewer, gate and architect prompts and briefs name it. The other
-  roles do not. An allowed call is one read-log line, `changed`.
+  roles do not. An allowed call is one read-log line, `changed`. `ork api moved`
+  (S1803, adj 1195) is its read-only sibling for the same diff: it compares
+  removed and added lines as exact multisets (adj 1196;
+  `internal/cli/apimoved.go`, `apiMoved`).
 
   *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
   section that names the merge base hash and says to diff against it, not

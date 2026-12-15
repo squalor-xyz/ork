@@ -27,7 +27,7 @@ import (
 // apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
 // briefs read this variable from the branch and its base to spot a new
 // subcommand, which the installed ork lacks until the slice lands (S852).
-var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests", "config", "pyinspect", "color"}
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "moved", "tests", "config", "pyinspect", "color"}
 
 // apiConfigKey matches a valid slicer config key: a letter or underscore
 // followed by any number of letters, digits, underscores, or dots.
@@ -67,8 +67,10 @@ func (m *matchFlags) Set(s string) error {
 
 // api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
 // *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
-// *proposed*), `ork api changed` (S812, *proposed*), `ork api tests` (S851,
-// adj 867) and `ork api config`. `ork api config` (S983, adj 983) prints one
+// *proposed*), `ork api changed` (S812, *proposed*), `ork api moved` (S1803,
+// adj 1195), `ork api tests` (S851, adj 867) and `ork api config`. Moved
+// compares the removed and added lines of the branch's diff exactly and
+// reports whether moved lines keep their order (adj 1196). `ork api config` (S983, adj 983) prints one
 // slicer config value of the current directory's project and is read-only.
 // `ork api pyinspect` (S1187) prints the signature and doc, or the source, of
 // one Python standard library name through `python3 -I -c` with a fixed
@@ -76,7 +78,7 @@ func (m *matchFlags) Set(s string) error {
 // prints the HSL hue of hex colors and, with --against, each color's WCAG
 // contrast ratio; it is pure Go and read-only. None dials the daemon.
 // All but tests are read-only; tests runs `go test` and is the one subcommand
-// that is not read-only. Outline, sym, refs, files, changed and tests print at
+// that is not read-only. Outline, sym, refs, files, changed, moved and tests print at
 // most 150 lines. Spec prints the whole slice. Outline and refs accept --match
 // to filter item names and enclosing names, respectively (S1076). Outline takes
 // --match more than once and keeps the items whose name contains any of the
@@ -143,6 +145,9 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if sub == "changed" && len(pos) != 0 {
 		return apiUsage(o, "api changed takes no arguments")
 	}
+	if sub == "moved" && len(pos) != 0 {
+		return apiUsage(o, "api moved takes no arguments")
+	}
 	if sub == "config" {
 		if len(pos) != 1 {
 			return apiUsage(o, "api config takes one KEY")
@@ -190,6 +195,9 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	if sub == "changed" {
 		return a.apiChanged(ctx, o, root)
+	}
+	if sub == "moved" {
+		return a.apiMoved(ctx, o, root)
 	}
 	if sub == "config" {
 		return a.apiConfig(ctx, o, root, pos[0])
@@ -377,10 +385,42 @@ func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
 // apiChanged is `ork api changed`. It reads the working tree with git and does
 // not dial the daemon (S812, adj 838, *proposed*).
 func (a *App) apiChanged(ctx context.Context, o *output, root string) int {
-	git := a.Tools.Git
-	if git == "" {
-		git = "git"
+	g, code := a.readChangedGit(ctx, o, root)
+	if code != ExitOK {
+		return code
 	}
+	doc, text, code := codemap.Changed(ctx, codemap.ChangedInput{
+		Root: root, Git: a.gitBin(), Timeout: versionTimeout,
+		Base: g.base, MergeBase: g.mergeBase, Diff: g.diff, Untracked: g.untracked,
+	})
+	if o.json && code == ExitOK {
+		return o.printJSON(doc)
+	}
+	fmt.Fprint(o.stdout, text)
+	return code
+}
+
+// changedGit is what `ork api changed` and `ork api moved` read from git: the
+// main checkout's branch, its merge-base with HEAD, the diff of the working
+// tree against that merge-base and the untracked files (S1803).
+type changedGit struct {
+	base, mergeBase, diff string
+	untracked             []string
+}
+
+// gitBin is the git binary, "git" unless a test sets Tools.Git.
+func (a *App) gitBin() string {
+	if a.Tools.Git == "" {
+		return "git"
+	}
+	return a.Tools.Git
+}
+
+// readChangedGit runs the git steps of `ork api changed` and `ork api moved`.
+// A failed git call prints its message to o and returns ExitFailure, and so
+// does a main checkout that is not on a branch.
+func (a *App) readChangedGit(ctx context.Context, o *output, root string) (changedGit, int) {
+	git := a.gitBin()
 	run := func(label string, args ...string) (string, int) {
 		res, err := clirun.Run(ctx, clirun.Call{Bin: git, Args: args, Dir: root, Timeout: versionTimeout})
 		if err != nil {
@@ -391,35 +431,27 @@ func (a *App) apiChanged(ctx context.Context, o *output, root string) int {
 	}
 	wt, code := run("worktree list", "worktree", "list", "--porcelain")
 	if code != ExitOK {
-		return ExitFailure
+		return changedGit{}, ExitFailure
 	}
 	base, ok := mainCheckoutBranch(wt)
 	if !ok {
 		fmt.Fprint(o.stdout, "the main checkout is not on a branch\n")
-		return ExitFailure
+		return changedGit{}, ExitFailure
 	}
 	mb, code := run("merge-base", "merge-base", base, "HEAD")
 	if code != ExitOK {
-		return ExitFailure
+		return changedGit{}, ExitFailure
 	}
 	sha := strings.TrimSpace(mb)
 	diff, code := run("diff", "diff", "-U0", "--no-renames", "--no-relative", sha)
 	if code != ExitOK {
-		return ExitFailure
+		return changedGit{}, ExitFailure
 	}
 	ls, code := run("ls-files", "ls-files", "--others", "--exclude-standard", "-z", "--full-name")
 	if code != ExitOK {
-		return ExitFailure
+		return changedGit{}, ExitFailure
 	}
-	doc, text, code := codemap.Changed(ctx, codemap.ChangedInput{
-		Root: root, Git: git, Timeout: versionTimeout,
-		Base: base, MergeBase: sha, Diff: diff, Untracked: splitNUL(ls),
-	})
-	if o.json && code == ExitOK {
-		return o.printJSON(doc)
-	}
-	fmt.Fprint(o.stdout, text)
-	return code
+	return changedGit{base: base, mergeBase: sha, diff: diff, untracked: splitNUL(ls)}, ExitOK
 }
 
 // mainCheckoutBranch is the branch of the first `git worktree list --porcelain`
