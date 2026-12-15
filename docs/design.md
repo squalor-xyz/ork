@@ -2055,7 +2055,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   default grant, in the wave of this start (a run started alone gets a wave
   of one), and the reply's `message` says so. The resumed run keeps the
   stopped run's lineup, budgets and stop-after; the confirmed plan's are not
-  applied, and the message says so. Different, a role still running, a
+  applied, and the message says so; a start that passes a lineup flag (`--implementer`, `--reviewer`, `--architect`) is refused instead, naming `ork retry RUN --implementer` (for an implementer override alone) and `ork dismiss RUN` (S1922, owner decision 2026-12-15). Different, a role still running, a
   worktree that is not the run's, or no fingerprint to compare (no
   implementer round, or an old record): the start creates a new run at round
   1 in the same worktree, and the `message` says why. A dismissed run is

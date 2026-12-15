@@ -388,6 +388,69 @@ func TestRunStartResumesTheStoppedRunWhenTheTreeIsUnchanged(t *testing.T) {
 	}
 }
 
+// S1922: a start with a lineup flag would resume the stopped run with its own
+// lineup and drop the flag, so it is refused. It names the way out and changes
+// nothing.
+func TestRunStartWithALineupRefusesToResumeTheStoppedRun(t *testing.T) {
+	for name, tc := range map[string]struct {
+		lineup string
+		want   []string
+		not    string
+	}{
+		"implementer": {
+			lineup: `{"implementer":[{"vendor":"claude","model":"haiku","effort":"high"}]}`,
+			want:   []string{"stopped run r1", "--implementer", "ork retry r1 --implementer VENDOR:MODEL:EFFORT", "ork dismiss r1"},
+		},
+		"reviewer": {
+			lineup: `{"reviewer":[{"vendor":"claude","model":"haiku","effort":"high"}]}`,
+			want:   []string{"stopped run r1", "--reviewer", "ork dismiss r1"},
+			not:    "ork retry r1 --implementer",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			rig := stoppedDaemon(t, retryRunner, true, stoppedDiff, nil)
+			_, err := rig.d.handle(context.Background(), "run.start", json.RawMessage(`{"project":"p","item":"S1","lineup":`+tc.lineup+`}`))
+			var wire *ipc.Error
+			if err == nil || !errorsAs(err, &wire) || wire.Code != CodeRefused {
+				t.Fatalf("run.start: %v", err)
+			}
+			for _, want := range tc.want {
+				if !strings.Contains(err.Error(), want) {
+					t.Errorf("message %q lacks %q", err.Error(), want)
+				}
+			}
+			if tc.not != "" && strings.Contains(err.Error(), tc.not) {
+				t.Errorf("message %q names %q", err.Error(), tc.not)
+			}
+			if rec, _ := rig.store.Open("r1"); rec.Snapshot().State != runrec.StateStopped {
+				t.Errorf("a refused start changed the run: %s", rec.Snapshot().State)
+			}
+			if all, _ := rig.store.List(); len(all) != 1 {
+				t.Errorf("%d runs in the store, want only r1", len(all))
+			}
+			if checks := rig.ranChecks(); len(checks) != 0 {
+				t.Errorf("checks ran: %v", checks)
+			}
+		})
+	}
+}
+
+// S1922: a lineup does not refuse a start whose stopped run cannot resume; that
+// start is fresh, as before.
+// ork:passes-on-base
+func TestRunStartWithALineupStartsFreshWhenTheTreeChanged(t *testing.T) {
+	rig := stoppedDaemon(t, retryRunner, false, stoppedDiff+"+more\n", nil)
+	b := request(t, rig.d, "run.start", `{"project":"p","item":"S1","lineup":{"implementer":[{"vendor":"claude","model":"haiku","effort":"high"}]}}`)
+	var reply RunReply
+	if err := json.Unmarshal(b, &reply); err != nil {
+		t.Fatal(err)
+	}
+	if reply.ID == "r1" || reply.ID == "" || !strings.Contains(reply.Message, "stopped run r1 not resumed") {
+		t.Fatalf("run.start answered %q with message %q, want a new run", reply.ID, reply.Message)
+	}
+	waitIdle(t, rig.d, reply.ID)
+}
+
 // S349: the message names what the resume enters. A stopped run that holds the
 // gate's findings starts an implementer fix round, not the checks.
 func TestRunStartResumeMessageNamesTheFixRound(t *testing.T) {
@@ -775,7 +838,7 @@ func TestAutoResumeRefusesWhenTheRunChangedSinceTheProbe(t *testing.T) {
 		rig.d.runs.mu.Lock()
 		defer rig.d.runs.mu.Unlock()
 		stored, _ := rig.d.runs.deps.Store.List()
-		return rig.d.autoResumeLocked(ctx, f, rig.p, "S1", rig.W, "wave-x", "", stored, probe)
+		return rig.d.autoResumeLocked(ctx, f, rig.p, "S1", rig.W, "wave-x", "", stored, probe, nil)
 	}
 	run, _ := rig.store.Open("r1")
 	if err := run.Update(func(r *runrec.Record) { r.Reason = "changed by another action" }); err != nil {

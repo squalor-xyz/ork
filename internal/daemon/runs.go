@@ -1502,7 +1502,11 @@ func (d *Daemon) admitRun(ctx context.Context, plan *RunPlan, p RunParams, probe
 	message := ""
 	if len(p.after) == 0 {
 		var resumed *resumeLaunch
-		message, resumed, err = d.autoResumeLocked(ctx, f, plan.effective, p.Item, plan.Worktree, wave, p.waveName, stored, probe)
+		var overrides []string
+		if len(p.Lineup) > 0 {
+			overrides = slices.Sorted(maps.Keys(p.Lineup))
+		}
+		message, resumed, err = d.autoResumeLocked(ctx, f, plan.effective, p.Item, plan.Worktree, wave, p.waveName, stored, probe, overrides)
 		if err != nil {
 			return runrec.Record{}, "", nil, err
 		}
@@ -1742,9 +1746,10 @@ func freshStart(id, why string) string {
 // start is refused, so the work is not restarted at round 1 behind the
 // owner's back; so it is while another action holds the run's record, or when
 // the run changed since the probe. The resume uses the stopped run's lineup,
-// budgets and stop-after, not the confirmed plan's. The caller holds the
-// manager lock.
-func (d *Daemon) autoResumeLocked(ctx context.Context, f *registry.File, proj registry.Project, item, worktree, wave, waveName string, stored []*runrec.Run, probe *resumeProbe) (string, *resumeLaunch, error) {
+// budgets and stop-after, not the confirmed plan's, so a start with lineup
+// roles (overrides, sorted) that would resume is refused instead (S1922). The
+// caller holds the manager lock.
+func (d *Daemon) autoResumeLocked(ctx context.Context, f *registry.File, proj registry.Project, item, worktree, wave, waveName string, stored []*runrec.Run, probe *resumeProbe, overrides []string) (string, *resumeLaunch, error) {
 	cand := d.resumeCandidateLocked(proj, item, worktree, stored)
 	if cand == nil && probe == nil {
 		return "", nil, nil
@@ -1775,6 +1780,9 @@ func (d *Daemon) autoResumeLocked(ctx context.Context, f *registry.File, proj re
 	if !probe.match {
 		return freshStart(id, fmt.Sprintf("its worktree changed since implementer round %d", probe.round)), nil, nil
 	}
+	if len(overrides) > 0 {
+		return "", nil, &ipc.Error{Code: CodeRefused, Message: lineupRefusal(id, overrides)}
+	}
 	run, err := d.runs.deps.Store.Open(id)
 	if err != nil {
 		return "", nil, err
@@ -1793,6 +1801,22 @@ func (d *Daemon) autoResumeLocked(ctx context.Context, f *registry.File, proj re
 	})
 	launch.done, launch.result = m.done, m.result
 	return fmt.Sprintf("resumed stopped run %s: its worktree is unchanged since implementer round %d; %s; granted 2 more implementer rounds; uses the stopped run's lineup, budgets and stop-after", id, probe.round, engine.ResumeEntry(*cand)), launch, nil
+}
+
+// lineupRefusal is the refusal of a start that passed lineup roles (overrides,
+// sorted) to an item whose stopped run id would resume (S1922). Only an
+// implementer override has ork retry for it, since ork retry takes only
+// --implementer.
+func lineupRefusal(id string, overrides []string) string {
+	flags := make([]string, 0, len(overrides))
+	for _, role := range overrides {
+		flags = append(flags, "--"+role)
+	}
+	msg := fmt.Sprintf("stopped run %s would resume with its own lineup, so %s is not applied; ", id, strings.Join(flags, ", "))
+	if len(overrides) == 1 && overrides[0] == engine.RoleImplementer {
+		return msg + fmt.Sprintf("resume it with that implementer with ork retry %s --implementer VENDOR:MODEL:EFFORT, or ork dismiss %s to start a new run", id, id)
+	}
+	return msg + fmt.Sprintf("ork dismiss %s to start a new run with it", id)
 }
 
 // unfinishedOfItemLocked names another unfinished run of the item. The caller

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1952 items · — 443 · done 1054 · retired 455
+1952 items · — 442 · done 1055 · retired 455
 
 ## v1.5
 
@@ -621,7 +621,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 567 | [S1919](slices/S1919.md) | ork api sym and refs print a stale-build note on every call; print it once per run or only when the queried symbol is in a changed file |  | - |  | discovered from S1806 | — |
 | 568 | S1920 | Local implementer: turn a crashed or unparseable round into a question with its partial output, instead of an error that schedules another round |  | - |  |  | — |
 | 569 | S1921 | Local implementer help step: it can stop with a question for a cloud model (haiku), and ork feeds the answer back into the same round |  | - |  |  | — |
-| 570 | [S1922](slices/S1922.md) | ork run on a stopped run silently reuses it and ignores --implementer; refuse or apply the flag | S | 1 | internal/daemon |  | — |
+| 570 | [S1922](slices/S1922.md) | ork run on a stopped run silently reuses it and ignores --implementer; refuse or apply the flag | S | 1 | internal/daemon |  | done |
 | 571 | [S1923](slices/S1923.md) | ork dismiss deletes the run's worktree with no warning; say so, or keep uncommitted diffs | S | 1 | internal/daemon |  | — |
 | 572 | [S1924](slices/S1924.md) | the report-shape refusal text says no Tests line and no Owner needed section, which conflicts with the prompt's required shape; the refusal should name the real problem |  | - |  | discovered from S1635 | — |
 | 573 | [S1925](slices/S1925.md) | Local carve for size S slices too: carve every eligible slice for a local run, not only above size S (adj 1172) | S | - |  | discovered from S1544 | — |
