@@ -1089,9 +1089,9 @@ appear in the **Questions** view and under **Needs you** on the Overview.
   `--wait` to wait until the run rests again. `ork retry RUN` works the same
   way, also for a stopped run (S296). RUN is the ork run id; a slicer relay
   run id gets an error that names the ork run. A question that a role raises
-  while another role of the run still runs is answered once that role ends;
-  until then ork answer refuses and names the running role, and ork status says
-  so (S1739, Jon 2026-12-11).
+  while another role of the run still runs can be answered at once; ork queues
+  the answer and applies it when that role ends, and ork answer and ork status
+  say the answer is queued (S1861, Jon 2026-12-12).
 - Findings tagged owner but not blocking do not pause the run. Answer one
   with `o` in the run pane (`internal/tui/keys.go`, `newKeyMap`).
 - A finding tagged later can become a new slice: `f` in the run pane, or

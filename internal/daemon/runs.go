@@ -172,6 +172,9 @@ type managedRun struct {
 	stopping       bool
 	stop           *stopCall // the owner stop in flight, which later stops join
 	queuedResume   *stopCall // a CLI waiter joins the next resume or stop job
+	// queuedAnswer is the owner's answer taken while another role of the run
+	// still ran; the job's end hands it to the waiting resume (S1861).
+	queuedAnswer *RunAction
 	// lastPermission is how the run's last permission call stopped waiting,
 	// guarded by d.runs.mu; approveTool replaces it and never changes it (S1362).
 	lastPermission *permissionEnd
@@ -2589,6 +2592,55 @@ func (d *Daemon) runAnswerFilingLocked(rec runrec.Record, p RunAction) (adj bool
 	return true, by, ""
 }
 
+// queueAnswerLocked keeps the owner's answer to a question that a role raised
+// while roles of the run still run, and returns at once (S1861). The job's end
+// applies it (applyQueuedAnswerLocked). The adj checks are those of a waiting
+// answer (S355). The caller holds the manager lock and gives it up.
+func (d *Daemon) queueAnswerLocked(r *managedRun, p RunAction, roles string) (RunReply, error) {
+	if r.queuedAnswer != nil {
+		return RunReply{}, fmt.Errorf("run %s already has a queued answer; use ork stop %s", p.Run, p.Run)
+	}
+	if strings.TrimSpace(p.Text) == "" {
+		return RunReply{}, errors.New("run needs a pending question and a non-empty answer")
+	}
+	rec := r.engine.Snapshot()
+	var notFiled string
+	p.Adj, p.By, notFiled = d.runAnswerFilingLocked(rec, p)
+	if p.Adj && rec.Pending.Key != "" && strings.TrimSpace(p.By) == "" {
+		return RunReply{}, errors.New("ADJ_DECIDED_BY is unset and no owner is set; set it in the caller or run ork settings set --owner NAME before filing an answer in adj")
+	}
+	queued := p
+	r.queuedAnswer = &queued
+	message := "answer queued; ork applies it when " + roles + " ends"
+	if notFiled != "" {
+		message = notFiled + "; " + message
+	}
+	return RunReply{Record: rec, Message: message}, nil
+}
+
+// applyQueuedAnswerLocked hands an answer queued while a role of the run ran to
+// the waiting-resume path, which starts it when a slot fits, as any waiting
+// answer (S1861). A run that no longer waits for an answer drops it. The caller
+// holds the manager lock.
+func (d *Daemon) applyQueuedAnswerLocked(r *managedRun, q RunAction) {
+	rec := r.engine.Snapshot()
+	if rec.State != runrec.StatePaused || rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Resume != nil {
+		fmt.Fprintf(os.Stderr, "queued answer of %s dropped: the run no longer waits for an answer\n", q.Run)
+		return
+	}
+	req := runrec.ResumeRequest{Method: runrec.ResumeAnswer, Text: q.Text, Adj: q.Adj, By: q.By, At: time.Now()}
+	if err := r.engine.SetResume(req); err != nil {
+		fmt.Fprintf(os.Stderr, "queued answer of %s dropped: %v\n", q.Run, err)
+	}
+}
+
+// queuedAnswerLocked says whether the owner's answer to the run's question is
+// queued (S1861). The caller holds d.runs.mu.
+func (d *Daemon) queuedAnswerLocked(id string) bool {
+	m := d.runs.runs[id]
+	return m != nil && m.queuedAnswer != nil
+}
+
 // resumeJob is the job of an answer or a retry of a paused run. Both the owner
 // action and a waiting resume that starts later run it. A filed adj notice
 // goes to message when it is not nil.
@@ -2652,6 +2704,10 @@ func (d *Daemon) launchRun(r *managedRun, fn func(context.Context) error) {
 			d.removeSpecDirLocked(result.record.Project, result.record.Item)
 		}
 		r.busy = false
+		if q := r.queuedAnswer; q != nil {
+			r.queuedAnswer = nil
+			d.applyQueuedAnswerLocked(r, *q)
+		}
 		close(r.done)
 		f, err := d.loadRunRegistryLocked()
 		if err != nil {
@@ -2754,21 +2810,19 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 	}
 	if (r.busy || r.filing) && method != MethodRunStop {
 		busy, last := r.busy, r.lastPermission
-		// S1739: a question that a role raised while another role still runs is
-		// answered once that role ends. The answer is not stored here.
-		questionWait := ""
+		// S1739, S1861: a question that a role raised while another role still
+		// runs is answered once that role ends. ork queues the answer here and
+		// applies it when the job ends (launchRun).
 		if method == MethodRunAnswer && busy {
-			rec := r.engine.Snapshot()
-			if roles := d.questionWaitRolesLocked(p.Run, rec); roles != "" {
-				questionWait = fmt.Sprintf("run %s waits for an answer to %s round %d, but %s still runs; ork answer takes the answer once it ends", p.Run, rec.Pending.Role, rec.Pending.Round, roles)
+			if roles := d.questionWaitRolesLocked(p.Run, r.engine.Snapshot()); roles != "" {
+				reply, err := d.queueAnswerLocked(r, p, roles)
+				d.runs.mu.Unlock()
+				return reply, err
 			}
 		}
 		d.runs.mu.Unlock()
 		if method == MethodRunRetry {
 			return RunReply{}, fmt.Errorf("run %s is busy; use ork stop %s to stop it", p.Run, p.Run)
-		}
-		if questionWait != "" {
-			return RunReply{}, errors.New(questionWait)
 		}
 		// S1362: an answer that finds no waiting call says so and names the
 		// run's last permission call, how it ended and how long ago.
@@ -2784,6 +2838,7 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 	var call *stopCall
 	if method == MethodRunStop {
 		call = &stopCall{started: make(chan struct{})}
+		r.queuedAnswer = nil // a stop drops the answer queued for the running role (S1861)
 	}
 	r.stop = call
 	if r.busy {
@@ -3465,6 +3520,9 @@ func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 			next := pausedNext(rec)
 			if roles := d.questionWaitRolesLocked(rec.ID, rec); roles != "" {
 				next = answerOnceEnds(rec.ID, roles) // S1739
+				if d.queuedAnswerLocked(rec.ID) {
+					next = queuedAnswerNext(roles) // S1861
+				}
 			}
 			wait += "; next: " + next
 		case runrec.StateAwaitingApproval:
@@ -3637,6 +3695,12 @@ func (d *Daemon) questionWaitRolesLocked(id string, rec runrec.Record) string {
 // still run: the answer is taken once they end (S1739).
 func answerOnceEnds(id, roles string) string {
 	return "ork answer " + id + " TEXT once " + roles + " ends"
+}
+
+// queuedAnswerNext is the next command of a run paused on a question while roles
+// still run, once the owner's answer is queued (S1861).
+func queuedAnswerNext(roles string) string {
+	return "answer queued; applies when " + roles + " ends"
 }
 
 // roleDenials returns the text of each denial a role had (DeniedCommand.Text).
@@ -3851,6 +3915,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	d.runs.mu.Lock()
 	permission := d.firstPermissionLocked(rec.ID)
 	questionRoles := d.questionWaitRolesLocked(rec.ID, rec)
+	queued := d.queuedAnswerLocked(rec.ID)
 	d.runs.mu.Unlock()
 	if permission != nil {
 		ask := *permission.question
@@ -3861,6 +3926,9 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 		reply.Next = pausedNext(rec) // as ork status, also for a record with no pending
 		if questionRoles != "" {
 			reply.Next = answerOnceEnds(rec.ID, questionRoles) // S1739, as ork status
+			if queued {
+				reply.Next = queuedAnswerNext(questionRoles) // S1861
+			}
 		}
 	}
 	if rec.State == runrec.StateStopped {

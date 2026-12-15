@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
@@ -816,22 +817,45 @@ var uiPassRoute = clitest.Route{Tool: "slicer", Args: []string{"show"}, Prefix: 
 
 // busyQuestionDaemon is a run in its review state with a reviewer and a UI pass.
 // The reviewer runs until the test opens the gate; the UI pass pauses the run on
-// a question while the reviewer still runs, so the run is busy on its question.
+// a keyed question (ui.screen) while the reviewer still runs, so the run is busy
+// on its question. The UI pass asks that question once: its later rounds report
+// no question, so an answer ends the pause.
 func busyQuestionDaemon(t *testing.T) (*Daemon, *runrec.Store, *roleGate) {
 	t.Helper()
 	g := &roleGate{started: make(chan struct{}, 8), release: make(chan struct{})}
+	var asked atomic.Bool
 	runner := func(ctx context.Context, r engine.Request) (engine.Result, error) {
 		if r.Role == engine.RoleUI {
-			return engine.Result{Exit: engine.ExitOK, Report: "(A): nothing\n(B): nothing\n(D): nothing\n\n## Owner needed\nQuestion: Which screen?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - test pause\n"}, nil
+			report := "(A): nothing\n(B): nothing\n(D): nothing\n\n## Owner needed\nnone\n"
+			if !asked.Swap(true) {
+				report = "(A): nothing\n(B): nothing\n(D): nothing\n\n## Owner needed\nQuestion: Which screen?\nOptions:\n1. YES: continue\n2. NO: stop\nRecommend: 1 - test pause\nDecision key: ui.screen\n"
+			}
+			return engine.Result{Exit: engine.ExitOK, Report: report}, nil
 		}
 		return g.run(ctx, r)
 	}
 	pending := &runrec.Pending{Kind: runrec.PendingLost, State: runrec.StateReview, Role: engine.RoleReviewer, Round: 1, Reason: "lost"}
-	d, store, _ := retryDaemonWith(t, runrec.StatePaused, pending, runner, func(rec *runrec.Record) {
+	d, store, p := retryDaemonWith(t, runrec.StatePaused, pending, runner, func(rec *runrec.Record) {
 		rec.Lineup[engine.RoleUI] = []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet"}}
-	}, uiPassRoute)
+	}, append([]clitest.Route{uiPassRoute}, busyAdjRoutes...)...)
+	// An engine copies its dependencies when it loads, so the fake adj is set
+	// and the run's engine loaded again.
+	d.runs.deps.Adj = adjcli.Client{Bin: lastFake.Bin("adj")}
+	r, err := store.Open("r1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.runs.runs["r1"].engine = engine.Load(d.runDeps(p), p, r)
 	t.Cleanup(g.open)
 	return d, store, g
+}
+
+// busyAdjRoutes answer the adj calls of a filed answer: the key has no open or
+// decided record, and the ask and the decide get id 42 (S355).
+var busyAdjRoutes = []clitest.Route{
+	{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: "{}"},
+	{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "42\n"},
+	{Tool: "adj", Args: []string{"decide"}, Prefix: true, Stdout: "42\n"},
 }
 
 // startBusyQuestion retries the busy question run without waiting, then waits
@@ -848,29 +872,23 @@ func startBusyQuestion(t *testing.T, d *Daemon, store *runrec.Store, g *roleGate
 	}
 }
 
-// TestAnswerWhileAnotherRoleRunsNamesIt: an answer to a question that the UI
-// pass raised is refused while the reviewer runs, and the refusal names the
-// question's role and round, the running role, and when the answer is taken.
-func TestAnswerWhileAnotherRoleRunsNamesIt(t *testing.T) {
-	d, store, g := busyQuestionDaemon(t)
-	startBusyQuestion(t, d, store, g)
-	_, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: "r1", Text: "1"})
-	want := "run r1 waits for an answer to ui round 1, but reviewer still runs; ork answer takes the answer once it ends"
-	if err == nil || err.Error() != want {
-		t.Fatalf("error %v, want %q", err, want)
+// answersGiven counts the questions of rec that got the answer text.
+func answersGiven(rec runrec.Record, text string) int {
+	n := 0
+	for _, q := range rec.Questions {
+		if q.Answer == text {
+			n++
+		}
 	}
-	g.open()
-	waitIdle(t, d, "r1")
+	return n
 }
 
-// TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered: status and show of the
-// busy question run say the answer is taken once the running role ends.
-func TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered(t *testing.T) {
-	d, store, g := busyQuestionDaemon(t)
-	startBusyQuestion(t, d, store, g)
-	const next = "ork answer r1 TEXT once reviewer ends"
+// checkQuestionNext checks the next command that status and run.show give the
+// busy question run.
+func checkQuestionNext(t *testing.T, d *Daemon, next string) {
+	t.Helper()
 	if b := request(t, d, "status", `{"project":"p"}`); !strings.Contains(string(b), `; next: `+next+`"`) {
-		t.Fatalf("status lacks the answer-once-ends next command %q: %s", next, b)
+		t.Fatalf("status lacks the next command %q: %s", next, b)
 	}
 	var reply ShowReply
 	if err := json.Unmarshal(request(t, d, MethodRunShow, `{"run":"r1"}`), &reply); err != nil {
@@ -879,6 +897,127 @@ func TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered(t *testing.T) {
 	if reply.Next != next {
 		t.Errorf("run.show next %q, want %q", reply.Next, next)
 	}
+}
+
+// TestAnswerWhileAnotherRoleRunsIsQueued: an answer to a question that the UI
+// pass raised while the reviewer runs is queued and returns at once; a second
+// answer is refused; when the reviewer ends, the run takes the answer once.
+func TestAnswerWhileAnotherRoleRunsIsQueued(t *testing.T) {
+	d, store, g := busyQuestionDaemon(t)
+	startBusyQuestion(t, d, store, g)
+	ctx := context.Background()
+	if _, err := d.ownerRunReply(ctx, MethodRunAnswer, RunAction{Run: "r1", Text: " "}); err == nil || err.Error() != "run needs a pending question and a non-empty answer" {
+		t.Fatalf("blank answer: %v", err)
+	}
+	rep, err := d.ownerRunReply(ctx, MethodRunAnswer, RunAction{Run: "r1", Text: "1"})
+	if want := "answer queued; ork applies it when reviewer ends"; err != nil || rep.Message != want {
+		t.Fatalf("answer: message %q, error %v, want %q and no error", rep.Message, err, want)
+	}
+	if _, err := d.ownerRunReply(ctx, MethodRunAnswer, RunAction{Run: "r1", Text: "2"}); err == nil || err.Error() != "run r1 already has a queued answer; use ork stop r1" {
+		t.Fatalf("second answer: %v", err)
+	}
+	g.open()
+	rec := waitState(t, store, "r1", runrec.StateAwaitingApproval)
+	waitIdle(t, d, "r1")
+	if n := answersGiven(rec, "1"); n != 1 {
+		t.Errorf("the engine got the answer %d times, want once: %+v", n, rec.Questions)
+	}
+}
+
+// TestQueuedAnswerChecksTheAdjFilingLikeAWaitingAnswer: a queued answer gets the
+// adj checks of a waiting answer (S355). An adj filing without a decider is
+// refused and queues nothing; a plain answer says why it is not filed.
+func TestQueuedAnswerChecksTheAdjFilingLikeAWaitingAnswer(t *testing.T) {
+	d, store, g := busyQuestionDaemon(t)
+	startBusyQuestion(t, d, store, g)
+	setAnswerRegistry(t, d, true, "", nil)
+	ctx := context.Background()
+	if _, err := d.ownerRunReply(ctx, MethodRunAnswer, RunAction{Run: "r1", Text: "1", Adj: true}); err == nil || !strings.Contains(err.Error(), "ADJ_DECIDED_BY") {
+		t.Fatalf("adj answer without a decider: %v", err)
+	}
+	want := "no owner set; run ork settings set --owner NAME (answer not filed in adj); answer queued; ork applies it when reviewer ends"
+	if rep, err := d.ownerRunReply(ctx, MethodRunAnswer, RunAction{Run: "r1", Text: "1"}); err != nil || rep.Message != want {
+		t.Fatalf("plain answer: message %q, error %v, want %q", rep.Message, err, want)
+	}
+	g.open()
+	rec := waitState(t, store, "r1", runrec.StateAwaitingApproval)
+	waitIdle(t, d, "r1")
+	if n := answersGiven(rec, "1"); n != 1 {
+		t.Errorf("the engine got the answer %d times, want once", n)
+	}
+}
+
+// TestStopDropsAQueuedAnswer: a stop of the run drops the answer queued for the
+// running role, so the job's end does not resume the stopped run with it.
+func TestStopDropsAQueuedAnswer(t *testing.T) {
+	d, store, g := busyQuestionDaemon(t)
+	startBusyQuestion(t, d, store, g)
+	if _, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: "r1", Text: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := callWithin(t, d, MethodRunStop, `{"run":"r1"}`, 5*time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.State != runrec.StateStopped {
+		t.Fatalf("stop left state %q", rep.State)
+	}
+	waitIdle(t, d, "r1")
+	rec := waitState(t, store, "r1", runrec.StateStopped)
+	if rec.Resume != nil || answersGiven(rec, "1") != 0 {
+		t.Errorf("the stopped run took the queued answer: resume %+v, questions %+v", rec.Resume, rec.Questions)
+	}
+}
+
+// TestQueuedAnswerIsDroppedWhenTheRunNoLongerWaits: a queued answer that reaches
+// the job's end of a run that no longer waits for an answer is dropped, and the
+// run takes no resume from it (S1861).
+func TestQueuedAnswerIsDroppedWhenTheRunNoLongerWaits(t *testing.T) {
+	d, _, _ := retryDaemonWith(t, runrec.StateImplement, askedQuestion, retryRunner, nil)
+	msg := captureRunErrors(t, func() {
+		d.runs.mu.Lock()
+		d.applyQueuedAnswerLocked(d.runs.runs["r1"], RunAction{Run: "r1", Text: "1"})
+		d.runs.mu.Unlock()
+	})
+	if want := "queued answer of r1 dropped: the run no longer waits for an answer"; !strings.Contains(msg, want) {
+		t.Errorf("stderr %q, want %q", msg, want)
+	}
+	if rec := d.runs.runs["r1"].engine.Snapshot(); rec.Resume != nil {
+		t.Errorf("a resume was set from the dropped answer: %+v", rec.Resume)
+	}
+}
+
+// TestQueuedAnswerFilesInAdjWhenItIsApplied: an answer queued with an adj filing
+// is filed when the run applies it, not when it is queued (S355).
+func TestQueuedAnswerFilesInAdjWhenItIsApplied(t *testing.T) {
+	d, store, g := busyQuestionDaemon(t)
+	startBusyQuestion(t, d, store, g)
+	setAnswerRegistry(t, d, true, "", nil)
+	if _, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: "r1", Text: "1", Adj: true, By: "owner"}); err != nil {
+		t.Fatal(err)
+	}
+	if calls := lastFake.CallsTo("adj"); len(calls) != 0 {
+		t.Fatalf("adj calls while the answer is queued: %+v", calls)
+	}
+	g.open()
+	waitState(t, store, "r1", runrec.StateAwaitingApproval)
+	waitIdle(t, d, "r1")
+	if calls := lastFake.CallsTo("adj"); len(calls) == 0 || calls[len(calls)-1].Args[0] != "decide" || !slices.Contains(calls[len(calls)-1].Args, "owner") {
+		t.Fatalf("adj calls: %+v, want the decide of the answer by owner last", calls)
+	}
+}
+
+// TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered: status and show of the
+// busy question run say the answer is taken once the running role ends, and say
+// the answer is queued once one is queued.
+func TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered(t *testing.T) {
+	d, store, g := busyQuestionDaemon(t)
+	startBusyQuestion(t, d, store, g)
+	checkQuestionNext(t, d, "ork answer r1 TEXT once reviewer ends")
+	if _, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: "r1", Text: "1"}); err != nil {
+		t.Fatal(err)
+	}
+	checkQuestionNext(t, d, "answer queued; applies when reviewer ends")
 	g.open()
 	waitIdle(t, d, "r1")
 }

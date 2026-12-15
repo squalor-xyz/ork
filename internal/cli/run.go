@@ -267,6 +267,25 @@ func printRunReply(o *output, r daemon.RunReply) int {
 	return code
 }
 
+// printAnswerReply prints the reply of an owner answer: the run's line, then the
+// reply's message, such as an answer queued while another role runs (S1861).
+// printRun adds the slot-wait note when the run waits for a slot; a message that
+// already carries that note prints it, so the note is not printed twice.
+func printAnswerReply(o *output, r daemon.RunReply) int {
+	if o.json {
+		return o.printJSON(r)
+	}
+	rec := r.Record
+	if strings.Contains(r.Message, daemon.ResumeWaitNote) {
+		rec.Resume = nil
+	}
+	code := printRun(o, rec)
+	if r.Message != "" {
+		fmt.Fprintln(o.stdout, r.Message)
+	}
+	return code
+}
+
 // lineupAnswers is the planning inputs for well specified and split: the flag
 // values, or the defaults (yes and no) for a flag left out (adj 189). ok is
 // false when a flag holds anything but y, yes, n or no.
@@ -535,6 +554,13 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 			return code
 		}
 		return printRunReply(o, reply)
+	}
+	if command == "answer" {
+		var reply daemon.RunReply
+		if code := a.callRunAction(ctx, o, p.Run, "run."+command, p, &reply); code != 0 {
+			return code
+		}
+		return printAnswerReply(o, reply)
 	}
 	var rec runrec.Record
 	if code := a.callRunAction(ctx, o, p.Run, "run."+command, p, &rec); code != 0 {

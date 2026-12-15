@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1939 items · — 434 · done 1050 · retired 455
+1939 items · — 433 · done 1051 · retired 455
 
 ## v1.5
 
@@ -562,7 +562,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 508 | [S1858](slices/S1858.md) | when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline | S | - | internal/engine |  | done |
 | 509 | [S1859](slices/S1859.md) | add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output | S | 1 | internal/cli | discovered from S1228 | done |
 | 510 | [S1860](slices/S1860.md) | decide and add (or not) a TUI sidebar cue for a project muted with --mute, distinct from the bell m (adj 1163 follow-up) | S | - | internal/tui | discovered from S1204 | done |
-| 511 | [S1861](slices/S1861.md) | ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet | S | - | internal/daemon | discovered from S1739 | — |
+| 511 | [S1861](slices/S1861.md) | ork answer to a run paused on a question while another role still runs: queue the answer and apply it when the role ends, or have ork status say the answer is not accepted yet | S | - | internal/daemon | discovered from S1739 | done |
 | 512 | [S1862](slices/S1862.md) | add a CLI render fixture for the run.dismiss reply and the retry local-chain warning so the UI pass can see them |  | - |  | duplicate of S1857 (landed) · discovered from S1744 | retired |
 | 513 | [S1863](slices/S1863.md) | name a shared venv python for verify.py in the brief or the allowlist so roles can run the Check without an owner answer |  | - |  |  | — |
 | 514 | [S1864](slices/S1864.md) | let the Base overlays section build revert overlays for C# test and product files in dotnet slices, or say plainly that none apply |  | - |  |  | — |
