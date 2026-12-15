@@ -17880,3 +17880,8 @@
 {"when": "2026-12-15T15:19:02Z", "item": "S1800", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-15T15:36:06Z", "item": "S1800", "action": "note", "from": "", "to": "", "note": "A role brief now has a \"## Check folder\" section when the sl", "by": "Jon Robbins"}
 {"when": "2026-12-15T15:36:07Z", "item": "S1800", "action": "status", "from": "started", "to": "done", "note": "A role brief now has a \"## Check folder\" section when the slice Check folder is inside the worktree (adj 1193); a brief for a repo-root project is unchanged; full suite green (7051 passed, 0 failed).", "by": "Jon Robbins"}
+{"when": "2026-12-15T15:18:57Z", "item": "S1801", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-15T15:34:46Z", "item": "S1801", "action": "note", "from": "", "to": "", "note": "ork api sym finds C# record positional parameters by bare na", "by": "Jon Robbins"}
+{"when": "2026-12-15T15:34:46Z", "item": "S1801", "action": "status", "from": "started", "to": "done", "note": "ork api sym finds C# record positional parameters by bare name and as Record.Param, including defaults that hold < or <<, and generic records; C# type, method and property lookups, Go lookups and ork api refs are unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-15T15:30:40Z", "item": "S1959", "action": "add", "from": "", "to": "open", "note": "have the engine test harness create the worktree directory when its fake `git worktree add` route runs, so SliceCheckDir does not fall back to the main checkout in tests"}
+{"when": "2026-12-15T15:30:41Z", "item": "S1959", "action": "promote", "from": "", "to": "", "note": ""}
