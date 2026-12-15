@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1952 items · — 443 · done 1054 · retired 455
+1952 items · — 442 · done 1055 · retired 455
 
 ## v1.5
 
@@ -524,7 +524,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 470 | S1794 | After S1787 (adj 1148), a missing path in a Go string literal is still flagged when it is the last word inside a Bash(...) entry: S1791's "Bash(cp /w/* /t)" was refused for /t on 2026-12-12; extend the literal skip to that form |  | - |  |  | — |
 | 471 | [S1795](slices/S1795.md) | when the brief lists a "Likely duplicates" item that shares the slice's adj key, say so outright so the orchestrator can close it when the slice lands |  | - |  | discovered from S1433 | — |
 | 472 | [S1796](slices/S1796.md) | flag a slice lead or step text that says "resume"/"same session" when the lineup vendor is claude-local, since adj 960 makes local retries fresh |  | - |  | discovered from S1464 | — |
-| 473 | [S1797](slices/S1797.md) | Flag a local implementer round that exits ok with no report and no worktree diff as a stall with evidence (vendor, model, duration, session id) instead of a report-shape pause; S1791 on 2026-12-12 ran qwen3.6-35b-a3b 4 times this way with an empty tmp dir and no daemon log lines | S | 2 | internal/engine |  | — |
+| 473 | [S1797](slices/S1797.md) | Flag a local implementer round that exits ok with no report and no worktree diff as a stall with evidence (vendor, model, duration, session id) instead of a report-shape pause; S1791 on 2026-12-12 ran qwen3.6-35b-a3b 4 times this way with an empty tmp dir and no daemon log lines | S | 2 | internal/engine |  | done |
 | 474 | [S1824](slices/S1824.md) | list the slice's stated Deviations next to the spec steps they depart from in the reviewer brief, so reviewers check each one | S | 1 | internal/engine |  | done |
 | 475 | [S1825](slices/S1825.md) | in ork api sym output for frontierSlotsLocked callers, show whether each queued run holds a cap slot, or add an ork api refs mode that shows the guards around a call | S | 2 | internal/codemap |  | done |
 | 476 | S1826 | find and fix the flaky test that fails a check once and passes on the retry (flaky-retry events in runs ork-20261210-185819-6393e8c6, ork-20261210-195610-b5d06c45) |  | - |  | run-2 flake fixed by S1755 (3e701f540); run-1 flake unidentifiable (default taken 2026-12-12) | retired |

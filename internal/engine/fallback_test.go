@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -1603,6 +1604,187 @@ func TestLocalJunkReportFallsBackToTheNextRow(t *testing.T) {
 		if req.Vendor == "claude-local" {
 			t.Fatalf("claude-local ran again after its junk report: %+v", impl)
 		}
+	}
+}
+
+// stallHarness is a fallback harness whose first implementer round, on any
+// vendor, exits ok with an empty report (S1797). diffs, when set, answers the
+// `git diff HEAD` reads in call order: the round's start, then its end.
+func stallHarness(t *testing.T, diffs []clitest.Reply, rows ...runrec.LineupEntry) *harness {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		if diffs == nil {
+			return
+		}
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "diff", "HEAD", "--binary", "--no-ext-diff"}, Seq: diffs}}
+		}
+	})
+	h.cfg.Lineup[RoleImplementer] = rows
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && n == 0 {
+			return Result{Exit: ExitOK, Session: "stall-" + req.Vendor, Report: ""}, nil
+		}
+		return Result{}, nil
+	}
+	return h
+}
+
+// TestLocalRoundWithNoReportAndNoChangeFallsBack: a local implementer round that
+// exits ok with no report and no worktree change is a stall (S1797). Its reason
+// names vendor, model, duration and session, and it falls back or stops with no
+// shape retry.
+func TestLocalRoundWithNoReportAndNoChangeFallsBack(t *testing.T) {
+	stallReason := regexp.MustCompile(`\(vendor claude-local, model qwen, \d+s, session stall-claude-local\)$`)
+	t.Run("local row falls back to the cloud row", func(t *testing.T) {
+		h := stallHarness(t, nil, localRow, cloudRow)
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		role := rec.Roles[0]
+		if role.Exit != string(ExitError) || !strings.Contains(role.Reason, LocalNoOutputReason) || !stallReason.MatchString(role.Reason) {
+			t.Fatalf("local role %+v, want exit error with the stall reason and vendor, model, duration and session", role)
+		}
+		if role.ShapeRetry != nil {
+			t.Fatalf("local stall got a shape retry: %+v", role.ShapeRetry)
+		}
+		impl := implementerRequests(h)
+		if len(impl) < 2 || impl[1].Vendor != "claude" || impl[1].Round != 1 {
+			t.Fatalf("implementer requests %+v, want claude-local then claude in round 1", impl)
+		}
+		for _, req := range impl[1:] {
+			if req.Vendor == "claude-local" {
+				t.Fatalf("claude-local ran again after its stall: %+v", impl)
+			}
+		}
+	})
+	t.Run("local row alone stops", func(t *testing.T) {
+		h := stallHarness(t, nil, localRow)
+		rec := requireState(t, h.start(), runrec.StateStopped)
+		if !strings.Contains(rec.Reason, LocalNoOutputReason) {
+			t.Fatalf("stop reason %q, want %q", rec.Reason, LocalNoOutputReason)
+		}
+		if impl := implementerRequests(h); len(impl) != 1 {
+			t.Fatalf("%d implementer sessions, want 1 and no shape retry", len(impl))
+		}
+		if rec.Pending != nil {
+			t.Fatalf("pending %+v, want none", rec.Pending)
+		}
+	})
+	t.Run("a stall with no session names none", func(t *testing.T) {
+		h := stallHarness(t, nil, localRow)
+		h.runner.script = func(req Request, n int) (Result, error) {
+			if req.Role == RoleImplementer && n == 0 {
+				return Result{Exit: ExitOK}, nil
+			}
+			return Result{}, nil
+		}
+		rec := requireState(t, h.start(), runrec.StateStopped)
+		if !strings.Contains(rec.Reason, "session none)") {
+			t.Fatalf("stop reason %q, want the session named none", rec.Reason)
+		}
+	})
+}
+
+// TestLocalPartStallFallsBackToTheNextRow: a split part on claude-local that
+// exits ok with no report and no tree change is a stall, and the part chain's
+// next row runs (S1797).
+func TestLocalPartStallFallsBackToTheNextRow(t *testing.T) {
+	h, run := splitHarness(t, "M", []string{partOne})
+	run.hold = 0
+	h.cfg.Lineup[RolePart] = []runrec.LineupEntry{localRow, cloudRow}
+	split := h.runner.script
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RolePart && req.Vendor == "claude-local" {
+			return Result{Exit: ExitOK, Session: "stall-part"}, nil
+		}
+		return split(req, n)
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	parts := requestsOf(h, RolePart)
+	if len(parts) != 2 || parts[0].Vendor != "claude-local" || parts[1].Vendor != "claude" {
+		t.Fatalf("part requests %+v, want claude-local then claude", parts)
+	}
+	var local *runrec.RoleRecord
+	for i := range rec.Roles {
+		if rec.Roles[i].Role == RolePart && rec.Roles[i].Vendor == "claude-local" {
+			local = &rec.Roles[i]
+		}
+	}
+	if local == nil || local.Exit != string(ExitError) || !strings.Contains(local.Reason, LocalNoOutputReason) || local.ShapeRetry != nil {
+		t.Fatalf("local part role %+v, want exit error with %q and no shape retry", local, LocalNoOutputReason)
+	}
+}
+
+// ork:passes-on-base
+// TestLocalRoundWithNoReportKeepsTheShapeRetry guards the S1797 stall rule
+// against over-reach: a cloud round with no report, a local round that changed
+// the tree, and a local round whose start read failed keep the automatic shape
+// retry.
+func TestLocalRoundWithNoReportKeepsTheShapeRetry(t *testing.T) {
+	t.Run("cloud row", func(t *testing.T) {
+		h := stallHarness(t, nil, cloudRow)
+		requireState(t, h.start(), runrec.StateAwaitingApproval)
+		impl := implementerRequests(h)
+		if len(impl) < 2 || impl[1].Vendor != "claude" || impl[1].Round != 1 {
+			t.Fatalf("implementer requests %+v, want the shape retry on claude in round 1", impl)
+		}
+	})
+	t.Run("local row that changed the tree", func(t *testing.T) {
+		h := stallHarness(t, []clitest.Reply{{}, {Stdout: "changed\n"}}, localRow, cloudRow)
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		impl := implementerRequests(h)
+		if len(impl) < 2 || impl[1].Vendor != "claude-local" || impl[1].Round != 1 {
+			t.Fatalf("implementer requests %+v, want the shape retry on claude-local in round 1", impl)
+		}
+		if len(rec.Roles) < 2 || rec.Roles[0].Exit != string(ExitOK) || rec.Roles[1].ShapeRetry == nil {
+			t.Fatalf("roles %+v, want an ok first role then its automatic shape retry on claude-local", rec.Roles)
+		}
+	})
+	t.Run("local round that edits only an untracked file", func(t *testing.T) {
+		h := newHarness(t, func(o *harnessOpts) {
+			o.routesFor = func(P, W string) []clitest.Route {
+				return append(ucsWorktree(P, W), clitest.Route{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z"}, Stdout: "new.go\x00"})
+			}
+		})
+		h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{localRow, cloudRow}
+		if err := os.MkdirAll(h.W, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		file := filepath.Join(h.W, "new.go")
+		if err := os.WriteFile(file, []byte("v1\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		h.runner.script = func(req Request, n int) (Result, error) {
+			if req.Role == RoleImplementer && n == 0 {
+				if err := os.WriteFile(file, []byte("v2\n"), 0o644); err != nil {
+					t.Errorf("edit untracked file: %v", err)
+				}
+				return Result{Exit: ExitOK, Session: "edit-" + req.Vendor, Report: ""}, nil
+			}
+			return Result{}, nil
+		}
+		rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+		impl := implementerRequests(h)
+		if len(impl) < 2 || impl[1].Vendor != "claude-local" || impl[1].Round != 1 {
+			t.Fatalf("implementer requests %+v, want the shape retry on claude-local in round 1", impl)
+		}
+		if len(rec.Roles) < 2 || rec.Roles[0].Exit != string(ExitOK) || rec.Roles[1].ShapeRetry == nil {
+			t.Fatalf("roles %+v, want an ok first role then its automatic shape retry on claude-local", rec.Roles)
+		}
+	})
+}
+
+// TestLocalStallStartReadFailureKeepsTheShapeRetry: when the round-start tree
+// read fails, the stall check is off, and the empty report keeps its shape retry
+// (S1797). The failing read is the first git diff of the run.
+func TestLocalStallStartReadFailureKeepsTheShapeRetry(t *testing.T) {
+	h := stallHarness(t, []clitest.Reply{{Exit: 1, Stderr: "fatal: read failed\n"}, {}}, localRow, cloudRow)
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	impl := implementerRequests(h)
+	if len(impl) < 2 || impl[1].Vendor != "claude-local" || impl[1].Round != 1 {
+		t.Fatalf("implementer requests %+v, want the shape retry on claude-local in round 1", impl)
+	}
+	if len(rec.Roles) < 2 || rec.Roles[0].Exit != string(ExitOK) || rec.Roles[1].ShapeRetry == nil {
+		t.Fatalf("roles %+v, want an ok first role then its automatic shape retry on claude-local", rec.Roles)
 	}
 }
 

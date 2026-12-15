@@ -131,6 +131,11 @@ func groupedTokens(n int) string {
 // (ork-20261205-002140-f5762635) was 380,362 bytes.
 const localJunkReportBytes = 64 << 10
 
+// LocalNoOutputReason starts the reason of a local implementer or part round
+// that exited ok with no report and no worktree change: a stall, an error exit
+// that falls back like a junk report (S1797; owner decision, Jon, 2026-12-15).
+const LocalNoOutputReason = "local stall: exited ok with no report and no worktree change"
+
 // LocalStreamStallReason starts the reason a runner gives the connection exit
 // of a stalled claude-local stream (S1464).
 const LocalStreamStallReason = "local stream stall: "
@@ -1161,6 +1166,15 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 		in.Tree = before
 	}
+	// S1797: a local implementer or part round that exits ok with no report
+	// and no tree change is a stall. The tree content at the round's start,
+	// with the contents of untracked files, is read here; a failed read only
+	// turns that check off.
+	var startContent string
+	var startContentErr error
+	if IsLocalVendor(entry.Vendor) && (r.role == RoleImplementer || r.role == RolePart) {
+		startContent, startContentErr = e.treeFullContent(ctx, rec.Worktree)
+	}
 	var startTree string
 	if r.role == RoleReviewer || r.role == RoleGate || r.role == RoleArchitect {
 		startTree, err = e.treeFullContent(ctx, rec.Worktree)
@@ -1508,6 +1522,21 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if IsLocalVendor(entry.Vendor) && (r.role == RoleImplementer || r.role == RolePart) && len(text) > localJunkReportBytes {
 			class = ExitError
 			runErr = fmt.Errorf("local report is %d bytes, over the 64 KB cap", len(text))
+		}
+		// S1797 (owner decision, Jon, 2026-12-15): a local implementer or part
+		// round with no report and no tree change is a stall. It is an error exit
+		// like the junk report, so it falls back or stops with no shape retry, and
+		// the reason names the evidence.
+		if IsLocalVendor(entry.Vendor) && (r.role == RoleImplementer || r.role == RolePart) && startContentErr == nil && strings.TrimSpace(text) == "" {
+			if fresh, err := e.treeFullContent(ctx, rec.Worktree); err == nil && fresh == startContent {
+				session := res.Session
+				if session == "" {
+					session = "none"
+				}
+				secs := int(e.d.now().Sub(e.run.Snapshot().Roles[idx].StartedAt).Seconds())
+				class = ExitError
+				runErr = fmt.Errorf("%s (vendor %s, model %s, %ds, session %s)", LocalNoOutputReason, entry.Vendor, entry.Model, secs, session)
+			}
 		}
 	}
 	// An implementer or part round that did not exit ok keeps its runner's exit

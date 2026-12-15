@@ -4357,7 +4357,12 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   row, or stops with `local report is N bytes, over the 64 KB cap` on the last
   row, with no automatic shape retry on the local row, and the report file
   stays on the role record (S1238, adj 964, `roles.local-junk-report`;
-  (`internal/engine/round.go`, `localJunkReportBytes`)).
+  (`internal/engine/round.go`, `localJunkReportBytes`)). A local implementer or
+  part round that exits ok with no report and no worktree change is also an
+  error exit, not a shape refusal: it falls back to the next row, or stops on
+  the last row, with the reason `local stall: exited ok with no report and no
+  worktree change (vendor V, model M, Ns, session S)` and no shape retry (S1797,
+  Jon 2026-12-15; (`internal/engine/round.go`, `LocalNoOutputReason`)).
 
   *Proposed (S695; adj 738 `retry.merge-main`, adj 739
   `retry.merge-main-failure`, adj 740 `retry.merge-main-checks-first`):* `ork
