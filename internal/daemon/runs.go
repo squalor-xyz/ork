@@ -273,6 +273,10 @@ func (d *Daemon) initRunManager() {
 		// build takes too (S777).
 		deps.Landings = &engine.Landings{}
 	}
+	if deps.LookPath == nil {
+		// A vendor's helper binary is looked up on the daemon's PATH before its round starts (adj 1202).
+		deps.LookPath = exec.LookPath
+	}
 	if deps.Behind == nil {
 		// The same signal as behind_main in status (S598, adj 591).
 		deps.Behind = func(ctx context.Context, p registry.Project) bool {

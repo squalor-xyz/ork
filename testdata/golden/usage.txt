@@ -442,6 +442,9 @@ usage: ork COMMAND [ARGS] [--json]
                               the functions and tests each diff hunk
                               overlaps, by name and line range, at
                               most 150 lines, and needs no daemon
+  ork api moved [--json]      compares the removed and added lines of
+                              the branch's diff and prints at most 150
+                              lines, and needs no daemon
   ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
                               run go test -json and print the Tests:
                               N passed, M failed line, the skipped

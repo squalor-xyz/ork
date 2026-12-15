@@ -1,0 +1,39 @@
+{
+  "id": "S1963",
+  "title": "ork api moved: no false 'order differs' on repeated lines, and order printed before the cut",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S1803 gate findings (run ork-20261215-154830-d146bb47), answered 2026-12-15: (1) the earliest-unused pairing makes a verbatim split of two functions into two files report `order differs` on repeated lines such as `}` (internal/cli/apimoved.go:211, :232); pair repeated lines so an unchanged move reports order kept. (2) the order result prints after both unmatched lists, so a cut at 150 lines hides it, and in --json `order_kept` can be false with `out_of_order` empty (apimoved.go:151-165, :186-188); print order first."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

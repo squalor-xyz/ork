@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1961,
+  "next_id": 1965,
   "preamble": "",
   "passes": [
     {
@@ -82692,7 +82692,7 @@
       "id": "S1803",
       "title": "add a built-in move-only checker that compares base and new line multisets and order for refactor slices",
       "short_title": "add a built-in move-only checker that compares base and new line multisets and order for refactor slices",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82702,6 +82702,20 @@
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1661 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:17Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "34bc40c4-24a8-4833-9802-1578aac47b35",
+          "kind": "",
+          "text": "**2026-12-15** — `ork api moved` now reports the full unmatched counts in --json, lists a tracked binary change as not read instead of printing no changes, and never prints the bytes of an untracked binary file; the full suite passes (7066 tests), and go vet, gofmt and slicer check are clean.",
+          "created_at": "2026-12-15T17:18:36Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -82728,7 +82742,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -82798,7 +82812,7 @@
       "id": "S1805",
       "title": "Validate execution tool availability before scheduling another fix round",
       "short_title": "Validate execution tool availability before scheduling another fix round",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82843,6 +82857,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "86d2efff-4ba3-466d-9f18-66462ba974a9",
+          "kind": "",
+          "text": "**2026-12-15** — A round whose vendor helper binary is missing pauses the slice (kind error) before its process starts, names the vendor and the binary, and Retry runs the check again; codex needs codex-code-mode-host.",
+          "created_at": "2026-12-15T17:20:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -82862,7 +82890,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -83046,7 +83074,7 @@
       "id": "S1809",
       "title": "for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect",
       "short_title": "for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83056,6 +83084,20 @@
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1673 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:22Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b510606d-739a-4ed0-9dbd-7391790c2007",
+          "kind": "",
+          "text": "**2026-12-15** — a reviewer or gate brief for a round after the first lists the check log lines that its round shares with the base round log, with timestamps, clock times and durations (including spaced and bracketed forms such as `[12 ms]`) removed, and has no such section when there is no base round or no shared line; the full suite passes (7060 tests).",
+          "created_at": "2026-12-15T17:08:23Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -83082,7 +83124,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -88765,6 +88807,118 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1961",
+      "title": "Run the vendor helper preflight for spec checks and for codex-local",
+      "short_title": "Run the vendor helper preflight for spec checks and for codex-local",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1805",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261215-161316-5d190d82-later-2",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1962",
+      "title": "Mark superseded decisions from answers the owner gives during a run",
+      "short_title": "Mark superseded decisions from answers the owner gives during a run",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1810",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261215-170001-24986ed8-later-1",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1963",
+      "title": "ork api moved: no false 'order differs' on repeated lines, and order printed before the cut",
+      "short_title": "ork api moved: no false 'order differs' on repeated lines, and order printed before the cut",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1964",
+      "title": "Vendor helper preflight: also look beside the resolved vendor binary, not only PATH",
+      "short_title": "Vendor helper preflight: also look beside the resolved vendor binary, not only PATH",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": null,
         "attempts": 0
       }

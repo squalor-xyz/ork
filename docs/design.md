@@ -2457,7 +2457,9 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   denials stops with the denied tools and commands in its reason. A failed commit stops the
   slice (adj #81). Other tool failures the engine
   cannot go on from (a check run, `git status`) pause it (kind `error`); `Retry` runs the
-  state again.
+  state again. A vendor whose helper binary is not on PATH pauses the same way
+  before its process starts (`internal/engine/helpers.go`, `vendorHelperBins`;
+  adj 1202), and `Retry` runs that check again (adj 1203).
 - **Restart.** `Recover` loads every unfinished run. A role with no end
   whose process group is alive is killed; only after a successful kill
   (or when the group is gone) is that role marked `lost`,
@@ -2810,6 +2812,8 @@ problems and warnings that name the item, and a count of the others left out.
 A `slicer check` Check line is then listed under "Check commands ork runs" with
 a note that ork ran it, so the role does not run it again
 (`internal/engine/brief.go`, `addSlicerCheckForItem`). That section reads the check log up to 8 MiB (`internal/engine/report.go`, `readCheckLog`), not the 64 KiB cap of the report reader, because the `slicer check --json` block is at the end of the log (S1742).
+
+*Decided (S1809, adj 1205, adj 1206):* a reviewer or gate brief for a round with a base round also gets a `Check log lines also in round N` section after the round check result (`internal/engine/checklogcompare.go`, `checkLogCompareSection`). The base is the newest earlier non-slice check of the same command. The section lists, at most 40 lines, the lines that both check logs share once ISO timestamps, clock times and durations are removed. It does not decide whether a shared line matters; the reviewer judges that.
 
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round
@@ -3951,7 +3955,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   and the changed functions and tests by name and line range, at most 150
   lines. The base is the main checkout's branch, then the merge base with
   HEAD. The reviewer, gate and architect prompts and briefs name it. The other
-  roles do not. An allowed call is one read-log line, `changed`.
+  roles do not. An allowed call is one read-log line, `changed`. `ork api moved`
+  (S1803, adj 1195) is its read-only sibling for the same diff: it compares
+  removed and added lines as exact multisets (adj 1196;
+  `internal/cli/apimoved.go`, `apiMoved`).
 
   *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
   section that names the merge base hash and says to diff against it, not

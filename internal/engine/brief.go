@@ -506,6 +506,12 @@ func BuildBrief(in BriefInput) (string, error) {
 	if in.Role == RoleReviewer || in.Role == RoleGate || in.Role == RoleArchitect {
 		helpers += " Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. It prints at most 150 lines and needs no daemon."
 	}
+	// S1803 (adj 1195): reviewer and gate only. It lists new package, import and
+	// license lines of a split file for the reviewer to judge. Grok plan mode
+	// replaces the whole helpers text, so this sentence is stripped there too.
+	if in.Role == RoleReviewer || in.Role == RoleGate {
+		helpers += " For a refactor or move slice, run `ork api moved` to see whether every removed line came back as an added line in the same order. It lists new package, import and license lines for the reviewer to judge. It prints at most 150 lines and needs no daemon."
+	}
 	// The roles that give a Tests line also name ork api tests (S851, adj 867).
 	if in.Role == RoleImplementer || in.Role == RolePart || in.Role == RoleGate {
 		helpers += " Run `ork api tests [PKG...]` to count a go test run instead of reading its output: it prints the Tests: N passed, M failed line and the failed names, at most 150 lines."

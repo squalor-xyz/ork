@@ -1856,6 +1856,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api spec ID [--json]
     ork api config KEY [--json]
     ork api changed [--json]
+    ork api moved [--json]
     ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
     ork api pyinspect NAME [--source] [--json]
     ork api color HEX... [--against HEX] [--json]
@@ -1977,6 +1978,17 @@ branch's changed files and the functions and tests each diff hunk overlaps,
 by name and line range. It prints at most 150 lines and needs no daemon. The
 reviewer, gate and architect briefs name it. The base is the main checkout's
 branch.
+
+*Decided (S1803, adj 1195, adj 1196):* `ork api moved` is a read-only check
+that the removed and added lines of the branch's diff match exactly. It
+compares the lines of the diff and of the untracked files as multisets, with
+no line ignored, so new package, import and license lines of a split file are
+listed for the reviewer to judge. It lists the unmatched lines as path:line
+with their text and reports whether moved lines keep their order in each new
+file. It prints at most 150 lines, exits 0 whether or not lines differ, and
+needs no daemon. *Proposed (S1803):* an untracked symlink or binary file, and
+a tracked binary change, is listed as not read, so its target or bytes are not
+printed.
 
 *Proposed (S851):* `ork api tests [PKG...]` runs `go test -json` in the
 current directory (adj 867, decided) and prints `Tests: N passed, M failed`

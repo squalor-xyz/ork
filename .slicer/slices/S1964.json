@@ -1,0 +1,39 @@
+{
+  "id": "S1964",
+  "title": "Vendor helper preflight: also look beside the resolved vendor binary, not only PATH",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S1805 (landed 2026-12-15) added a preflight that pauses a vendor round when the vendor's helper binary is missing, and looks for it on PATH. On this host `codex-code-mode-host` is not on PATH: it sits in the directory of the resolved codex binary (`readlink -f $(command -v codex)`), beside `codex-exec-server`. The S1805 gate flagged this as an owner finding (CONFIRMED for the lookup). So every cloud codex round can pause after S1805 lands.\n\nFix: look for the helper in the resolved vendor binary's directory as well as on PATH. Urgent: codex rows (terra, sol) are in the role matrix."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
