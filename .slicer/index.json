@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1966,
+  "next_id": 1967,
   "preamble": "",
   "passes": [
     {
@@ -88942,6 +88942,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-fbd6a603",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1966",
+      "title": "in \"Tests on changed templates\", match only the template text the slice changes, and skip common words such as `command`",
+      "short_title": "in \"Tests on changed templates\", match only the template text the slice changes, and skip common words such as `command`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1808",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5a678604",
         "pass": "v1.5",
         "group": "",
         "reason": "",
