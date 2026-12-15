@@ -167,8 +167,8 @@ first. Do not run `adj ask` yourself; ork shows the question to the owner (and m
 it) and may resume you with the answer.
 
 ork runs the project check command and `slicer check` after the round, outside your
-sandbox. A check you could not run because of your sandbox belongs under deviations
-(item 6), not `## Owner needed`.
+sandbox. A check you could not run because of your sandbox first gets a `Test run: COMMAND`
+line (see Report), then belongs under deviations (item 6), not `## Owner needed`.
 
 A Check line marked `[AFTER LAND]` needs something main does not have yet. Do not run
 it; ork lists it for the owner.
@@ -195,6 +195,8 @@ hold or timeout), write one line for each event, anywhere in the report:
 FUNCTION is the function whose body starts the event (opens) or stops it (closes),
 not a caller further up. Write no line when the slice records no timed event. Use no
 `|` inside a value. ork lists these lines for the reviewer.
+
+When a Check row cannot run in your sandbox (for example a socket error), write one line `Test run: COMMAND` for each such row, anywhere in the report. COMMAND is the Check row's command, written as in the slice. ork runs it after the round, outside your sandbox, only when it equals a Check row, and gives the result in the next round's brief. Write at most 5 such lines.
 
 When you finish, write your final report to {{report_path}} and exit. If you cannot
 write that file, put the whole report in your final message instead. Keep it

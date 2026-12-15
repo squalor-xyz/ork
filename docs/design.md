@@ -3491,7 +3491,11 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     an Implementer mutation line for each deletion with a ready
     `go test -overlay ... -run TEST PKG` command, built and vetted as the
     Check's Mutation entries are. A mutation line that is not a line deletion
-    of a product file is listed as written, with no command.
+    of a product file is listed as written, with no command. (S1808, adj 1212,
+    adj 1213, adj 1214) ork reads the `Test run: COMMAND` lines of each
+    implementer report, runs each one that equals a Check row, or a whole Check
+    line ork runs, of the slice outside the sandbox, and returns the result in
+    the next round's brief as a `Test runs` section (`internal/engine/testrun.go`, `parseTestRuns`).
 
     (S900, adj 876): for each changed test file in a package with no product
     entry, ork writes `TMPDIR/overlay-fixture-K.json`, a copy of the test file

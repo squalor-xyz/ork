@@ -426,6 +426,16 @@ func (e *Engine) implement(ctx context.Context) error {
 		if rec.Split && len(rec.Parts) > 0 {
 			r.sections = append(r.sections, handBackSection(rec.Parts))
 		}
+		// S1808: the results of the Test run lines the previous round asked for. A split run's rounds are not read.
+		if !rec.Split {
+			s, err := e.testRunsSection(rec)
+			if err != nil {
+				return e.pauseError(r, "test runs: "+err.Error())
+			}
+			if s != nil {
+				r.sections = append(r.sections, *s)
+			}
+		}
 	}
 	// S1553: name a missing changelog entry before the gate's check (S332) fails it.
 	if s := e.changelogSection(ctx, rec); s != nil {
@@ -434,6 +444,12 @@ func (e *Engine) implement(ctx context.Context) error {
 	out, err := e.runRound(ctx, r, pend)
 	if err != nil || !out.ok {
 		return err
+	}
+	// S1808: run the Check rows this round's report asks for, outside the sandbox. A split run's lead is not read.
+	if !rec.Split {
+		if err := e.runTestRequests(ctx, rec, out.text); err != nil {
+			return err
+		}
 	}
 	if rec.Split && rec.Feedback != nil && len(rec.Parts) > 0 {
 		back, err := parseHandBack(out.text, rec.Parts)
