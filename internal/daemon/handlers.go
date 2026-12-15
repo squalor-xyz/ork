@@ -254,6 +254,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.feedbackFile(ctx, p)
+	case MethodFeedbackConsolidate:
+		var p FeedbackConsolidateParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.feedbackConsolidate(ctx, p)
 	case MethodItemPark, MethodItemUnpark:
 		var p ItemParkParams
 		if err := decode(params, &p); err != nil {

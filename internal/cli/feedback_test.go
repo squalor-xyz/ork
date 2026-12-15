@@ -206,13 +206,8 @@ func TestAITextsPointToOrkFeedback(t *testing.T) {
 }
 
 func TestFeedbackHelpPrintsItsBlock(t *testing.T) {
-	var want string
-	for _, b := range usageBlocks(t) {
-		if reflect.DeepEqual(b.words, []string{"feedback"}) {
-			want += b.text
-		}
-	}
-	if !strings.HasPrefix(want, "  ork feedback P --tool T --kind K") || !strings.Contains(want, "--by NAME") {
+	want := wantBlocks(t, "feedback")
+	if !strings.HasPrefix(want, "  ork feedback P --tool T --kind K") || !strings.Contains(want, "--by NAME") || !strings.Contains(want, "  ork feedback consolidate P") {
 		t.Fatalf("the usage text has no ork feedback block: %q", want)
 	}
 	for _, args := range [][]string{{"feedback", "-h"}, {"help", "feedback"}} {
@@ -221,5 +216,73 @@ func TestFeedbackHelpPrintsItsBlock(t *testing.T) {
 		if code := a.Run(context.Background(), args, &out, &errout); code != 0 || out.String() != want {
 			t.Errorf("%v: code=%d out=%q want=%q err=%q", args, code, out.String(), want, errout.String())
 		}
+	}
+}
+
+// S1823 (adj 1226-1230): ork feedback consolidate lists the groups of likely
+// duplicate open tool-feedback slices, and --apply KEEPER confirms one group.
+func TestFeedbackConsolidateCommandPrintsGroupsAndApplied(t *testing.T) {
+	group := `{"keeper":{"id":"S41","title":"Print the id"},"duplicates":[{"id":"S42","title":"Print the id twice"},{"id":"S43","title":"Print it again"}]}`
+	for _, tc := range []struct {
+		name   string
+		args   []string
+		result string
+		params map[string]any
+		want   string
+		json   bool
+	}{
+		{"groups", []string{"feedback", "consolidate", "P"}, `{"project":"P","groups":[` + group + `],"applied":false}`, map[string]any{"project": "P"},
+			"keep S41: Print the id\n  retire S42: Print the id twice\n  retire S43: Print it again\nconfirm with: ork feedback consolidate P --apply S41\n", false},
+		{"no duplicates", []string{"feedback", "consolidate", "P"}, `{"project":"P","groups":[],"applied":false}`, map[string]any{"project": "P"}, "no likely duplicates in P\n", false},
+		{"applied", []string{"feedback", "consolidate", "P", "--apply", "S41"}, `{"project":"P","groups":[` + group + `],"applied":true}`,
+			map[string]any{"project": "P", "apply": "S41"}, "retired S42, S43 into S41 in P\n", false},
+		{"json", []string{"feedback", "consolidate", "P", "--json"}, `{"project":"P","groups":[],"applied":false}`, map[string]any{"project": "P"}, "", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			calls := 0
+			a := App{Call: func(_ context.Context, method string, params, result any) error {
+				calls++
+				raw, _ := json.Marshal(params)
+				var got map[string]any
+				json.Unmarshal(raw, &got)
+				if method != "feedback.consolidate" || !reflect.DeepEqual(got, tc.params) {
+					t.Fatalf("call %s %s, want feedback.consolidate with %v", method, raw, tc.params)
+				}
+				return json.Unmarshal([]byte(tc.result), result)
+			}}
+			var out, errout bytes.Buffer
+			if code := a.Run(context.Background(), tc.args, &out, &errout); code != 0 || calls != 1 {
+				t.Fatalf("code=%d calls=%d err=%s", code, calls, &errout)
+			}
+			if tc.json {
+				var p map[string]any
+				if err := json.Unmarshal(out.Bytes(), &p); err != nil || p["project"] != "P" {
+					t.Fatalf("json %s", &out)
+				}
+				return
+			}
+			if out.String() != tc.want {
+				t.Fatalf("output %q, want %q", out.String(), tc.want)
+			}
+		})
+	}
+}
+
+func TestFeedbackConsolidateCommandUsage(t *testing.T) {
+	calls := 0
+	a := App{Call: func(context.Context, string, any, any) error { calls++; return nil }}
+	for name, args := range map[string][]string{
+		"no project":   {"feedback", "consolidate"},
+		"two projects": {"feedback", "consolidate", "P", "Q"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var out, errout bytes.Buffer
+			if code := a.Run(context.Background(), args, &out, &errout); code != 2 || !strings.Contains(errout.String(), "feedback consolidate:") {
+				t.Errorf("args=%v code=%d err=%q", args, code, errout.String())
+			}
+		})
+	}
+	if calls != 0 {
+		t.Fatalf("usage dialed the daemon %d times", calls)
 	}
 }

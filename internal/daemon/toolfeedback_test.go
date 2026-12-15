@@ -577,3 +577,134 @@ func TestDecidedToolFeedbackByDelegateIsFiled(t *testing.T) {
 		t.Fatalf("slicer add %q, promote %q", adds, promotes)
 	}
 }
+
+// consolidateRows is slicer's list for the consolidate tests: two groups of
+// open tool-feedback slices of tool some-cli. S10 has two notes, so it keeps
+// S11, S12 and S13. S20 keeps S21, the lower number on equal notes. S31 is done
+// with the title of S10, so it is in no group.
+func consolidateRows(t *testing.T) string {
+	t.Helper()
+	const keyA, keyB = "tool-feedback-some-cli-1a2b3c4d", "tool-feedback-some-cli-5e6f7a8b"
+	items := []slicercli.Item{
+		{ID: "S10", Title: "Print the run id", Status: "open", Fields: slicercli.Fields{Key: keyA}, Notes: []string{"n1", "n2"}},
+		{ID: "S11", Title: "Print the run id twice", Status: "open", Fields: slicercli.Fields{Key: keyA}},
+		{ID: "S12", Title: "Print the run id again", Status: "open", Fields: slicercli.Fields{Key: keyA}},
+		{ID: "S13", Title: "Print the run id once more", Status: "open", Fields: slicercli.Fields{Key: keyA}},
+		{ID: "S20", Title: "Check the flag order", Status: "open", Fields: slicercli.Fields{Key: keyB}},
+		{ID: "S21", Title: "Check the flag order twice", Status: "open", Fields: slicercli.Fields{Key: keyB}},
+		{ID: "S31", Title: "Print the run id", Status: "done", Fields: slicercli.Fields{Key: keyA}},
+	}
+	rows, err := json.Marshal(items)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(rows)
+}
+
+// consolidateRig is a feedback rig whose slicer lists consolidateRows and
+// retires any slice. routes come first, so a test may answer one call.
+func consolidateRig(t *testing.T, routes ...clitest.Route) *feedbackRig {
+	t.Helper()
+	routes = append(routes,
+		clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: consolidateRows(t)},
+		clitest.Route{Tool: "slicer", Args: []string{"retire"}, Prefix: true, Stdout: `{}`},
+	)
+	return newFeedbackRig(t, routes...)
+}
+
+func (r *feedbackRig) consolidate(t *testing.T, p FeedbackConsolidateParams) (*FeedbackConsolidateResult, error) {
+	t.Helper()
+	raw, err := json.Marshal(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := r.d.handle(context.Background(), MethodFeedbackConsolidate, raw)
+	if err != nil {
+		return nil, err
+	}
+	return v.(*FeedbackConsolidateResult), nil
+}
+
+func TestFeedbackConsolidateListsWithoutWriting(t *testing.T) {
+	r := consolidateRig(t)
+	res, err := r.consolidate(t, FeedbackConsolidateParams{Project: "p"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []FeedbackSliceGroup{
+		{Keeper: FeedbackSlice{ID: "S10", Title: "Print the run id"}, Duplicates: []FeedbackSlice{
+			{ID: "S11", Title: "Print the run id twice"}, {ID: "S12", Title: "Print the run id again"}, {ID: "S13", Title: "Print the run id once more"}}},
+		{Keeper: FeedbackSlice{ID: "S20", Title: "Check the flag order"}, Duplicates: []FeedbackSlice{{ID: "S21", Title: "Check the flag order twice"}}},
+	}
+	if !reflect.DeepEqual(res.Groups, want) || res.Applied {
+		t.Fatalf("result %+v, want groups %+v, not applied", res, want)
+	}
+	if n := len(r.slicerCalls("retire")) + len(r.slicerCalls("note")); n != 0 {
+		t.Fatalf("listing ran %d slicer retire or note calls: %q", n, r.f.CallsTo("slicer"))
+	}
+}
+
+func TestFeedbackConsolidateApplyRetiresAndNotesTheKeeper(t *testing.T) {
+	r := consolidateRig(t)
+	res, err := r.consolidate(t, FeedbackConsolidateParams{Project: "p", Apply: "S10"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !res.Applied || len(res.Groups) != 1 || res.Groups[0].Keeper.ID != "S10" || len(res.Groups[0].Duplicates) != 3 {
+		t.Fatalf("result %+v, want the S10 group applied", res)
+	}
+	retires := r.slicerCalls("retire")
+	if len(retires) != 3 {
+		t.Fatalf("retire calls %q, want S11, S12 and S13", retires)
+	}
+	for i, id := range []string{"S11", "S12", "S13"} {
+		if retires[i][1] != id || !strings.Contains(strings.Join(retires[i], " "), "--reason duplicate of S10 (ork feedback consolidate)") {
+			t.Errorf("retire call %q, want %s with a reason that names S10", retires[i], id)
+		}
+	}
+	notes := r.slicerCalls("note")
+	wantNote := []string{"note", "S10", "--text=absorbed duplicate tool feedback: S11 (Print the run id twice); S12 (Print the run id again); S13 (Print the run id once more)"}
+	if len(notes) != 1 || !reflect.DeepEqual(notes[0][:3], wantNote) {
+		t.Fatalf("note calls %q, want one note on S10 %q", notes, wantNote)
+	}
+	if r.src.count("items p") != 1 || r.src.count("deps p") != 1 {
+		t.Errorf("project not refreshed after the apply: %v", r.src.calls)
+	}
+}
+
+func TestFeedbackConsolidateApplyUnknownKeeperWritesNothing(t *testing.T) {
+	for _, tc := range []struct{ apply, names string }{
+		{"S11", "S11"}, // a duplicate keeps no group
+		{"S99", "S99"}, // an unknown ID
+		{"-S10", "apply"},
+	} {
+		t.Run(tc.apply, func(t *testing.T) {
+			r := consolidateRig(t)
+			if _, err := r.consolidate(t, FeedbackConsolidateParams{Project: "p", Apply: tc.apply}); err == nil || !strings.Contains(err.Error(), tc.names) {
+				t.Fatalf("error %v, want one that names %s", err, tc.names)
+			}
+			if n := len(r.slicerCalls("retire")) + len(r.slicerCalls("note")); n != 0 {
+				t.Fatalf("a refused apply ran %d slicer retire or note calls", n)
+			}
+		})
+	}
+}
+
+func TestFeedbackConsolidateApplyRetireFailureNotesOnlyTheRetired(t *testing.T) {
+	r := consolidateRig(t, clitest.Route{Tool: "slicer", Args: []string{"retire", "S12"}, Prefix: true, Exit: 1, Stdout: `{}`})
+	_, err := r.consolidate(t, FeedbackConsolidateParams{Project: "p", Apply: "S10"})
+	if err == nil || !strings.Contains(err.Error(), "slicer retire S12: ") || !strings.Contains(err.Error(), "retired S11 into S10") {
+		t.Fatalf("error %v, want one that names the failed S12 and the retired S11", err)
+	}
+	retires := r.slicerCalls("retire")
+	if len(retires) != 2 || retires[0][1] != "S11" || retires[1][1] != "S12" {
+		t.Fatalf("retire calls %q, want S11 then S12 and no later one", retires)
+	}
+	notes := r.slicerCalls("note")
+	if len(notes) != 1 || notes[0][2] != "--text=absorbed duplicate tool feedback: S11 (Print the run id twice)" {
+		t.Fatalf("note calls %q, want one note that lists only S11", notes)
+	}
+	if r.src.count("items p") != 1 || r.src.count("deps p") != 1 {
+		t.Errorf("project not refreshed after the partial apply: %v", r.src.calls)
+	}
+}

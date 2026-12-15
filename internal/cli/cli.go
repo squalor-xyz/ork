@@ -169,6 +169,11 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               friction, feature or deterministic-check; a
                               feature entry is asked in adj; prints the item
                               id or the adj number; see ork ai feedback
+  ork feedback consolidate P [--apply KEEPER] [--json]
+                              group likely duplicate open tool feedback slices
+                              and propose a keeper for each group (proposed,
+                              S1823; adj 1226); nothing changes until --apply
+                              KEEPER retires that group's duplicates into it
   ork file RUN N              file a later finding as a slice
   ork finding RUN N (accept | TEXT)
                               answer an owner finding; accept takes the

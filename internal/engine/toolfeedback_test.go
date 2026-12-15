@@ -1611,3 +1611,79 @@ func TestChecksFailedBriefKeepsTheLogsToolFeedbackLine(t *testing.T) {
 		t.Fatal("no fix round ran")
 	}
 }
+
+// S1823 (adj 1226-1230): ConsolidateGroups groups likely duplicate open
+// tool-feedback slices of one tool, with one keeper per group.
+func TestConsolidateGroupsOnlyOpenSameToolSlices(t *testing.T) {
+	const (
+		title = "alpha beta gamma"
+		key   = "tool-feedback-p-1a2b3c4d"
+	)
+	item := func(id, status, key string) slicercli.Item {
+		return slicercli.Item{ID: id, Title: title, Status: status, Fields: slicercli.Fields{Key: key}}
+	}
+	if got := ConsolidateGroups([]slicercli.Item{item("S1", "open", key), item("S2", "open", key)}); len(got) != 1 {
+		t.Fatalf("two open slices of one tool make %d groups, want 1", len(got))
+	}
+	for name, pair := range map[string][2]slicercli.Item{
+		"no key":                    {item("S1", "open", ""), item("S2", "open", "")},
+		"key without tool-feedback": {item("S1", "open", key), item("S2", "open", "design.x-1a2b3c4d")},
+		"hash of seven digits":      {item("S1", "open", key), item("S2", "open", "tool-feedback-p-1a2b3c4")},
+		"another tool":              {item("S1", "open", key), item("S2", "open", "tool-feedback-q-1a2b3c4d")},
+		"slicer against slicer-go":  {item("S1", "open", "tool-feedback-slicer-go-1a2b3c4d"), item("S2", "open", "tool-feedback-slicer-1a2b3c4d")},
+		"started":                   {item("S1", "open", key), item("S2", "started", key)},
+		"review":                    {item("S1", "open", key), item("S2", "review", key)},
+		"done":                      {item("S1", "open", key), item("S2", "done", key)},
+		"retired":                   {item("S1", "open", key), item("S2", "retired", key)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := ConsolidateGroups(pair[:]); len(got) != 0 {
+				t.Errorf("groups %+v, want none", got)
+			}
+		})
+	}
+}
+
+func TestConsolidateGroupsMatchesByEitherTitleRule(t *testing.T) {
+	const key = "tool-feedback-p-1a2b3c4d"
+	for _, tc := range []struct {
+		name, a, b string
+		groups     int
+	}{
+		{"Jaccard rule only", "alpha beta", "alpha beta gamma", 1},
+		{"near-title rule only", "alpha beta gamma", "alpha beta gamma delta epsilon zeta eta", 1},
+		{"neither rule", "alpha beta gamma", "alpha delta epsilon", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			items := []slicercli.Item{
+				{ID: "S1", Title: tc.a, Status: "open", Fields: slicercli.Fields{Key: key}},
+				{ID: "S2", Title: tc.b, Status: "open", Fields: slicercli.Fields{Key: key}},
+			}
+			if got := ConsolidateGroups(items); len(got) != tc.groups {
+				t.Errorf("%q and %q make %d groups, want %d", tc.a, tc.b, len(got), tc.groups)
+			}
+		})
+	}
+}
+
+func TestConsolidateGroupsKeeperOrderWithoutChaining(t *testing.T) {
+	const key = "tool-feedback-p-1a2b3c4d"
+	item := func(id, title string, notes int) slicercli.Item {
+		return slicercli.Item{ID: id, Title: title, Status: "open", Fields: slicercli.Fields{Key: key}, Notes: make([]string, notes)}
+	}
+	if got := ConsolidateGroups([]slicercli.Item{item("S1", "alpha beta gamma", 0), item("S2", "alpha beta gamma", 2)}); len(got) != 1 || got[0].Keeper.ID != "S2" {
+		t.Fatalf("the slice with the most notes: groups %+v, want keeper S2", got)
+	}
+	if got := ConsolidateGroups([]slicercli.Item{item("S100", "alpha beta gamma", 1), item("S99", "alpha beta gamma", 1)}); len(got) != 1 || got[0].Keeper.ID != "S99" {
+		t.Fatalf("equal notes: groups %+v, want keeper S99 before S100", got)
+	}
+	// A matches B and B matches C, but A does not match C: the group is A with
+	// B, and C is in none.
+	a := item("S1", "alpha beta gamma", 3)
+	b := item("S2", "alpha beta gamma delta", 0)
+	c := item("S3", "beta gamma delta epsilon", 0)
+	got := ConsolidateGroups([]slicercli.Item{b, c, a})
+	if len(got) != 1 || got[0].Keeper.ID != "S1" || len(got[0].Duplicates) != 1 || got[0].Duplicates[0].ID != "S2" {
+		t.Fatalf("groups %+v, want S1 with S2 only", got)
+	}
+}

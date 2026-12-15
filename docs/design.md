@@ -1171,7 +1171,8 @@ slice.
     count, with a failed test and a failed package, exiting with no failure
     with and without a stderr tail, and the JSON form), `feedback`
     (`ork feedback`: a filed entry with possible-duplicate and possibly-covered
-    lines, an entry already filed, and an asked adj record) and `stats-usage`
+    lines, an entry already filed, and an asked adj record; `ork feedback
+    consolidate`: the list and the apply, S1823), and `stats-usage`
     (`ork stats --usage`: the per-role
     and model table with a known and an unknown cost, exits, rounds per run,
     fix rounds with no fix finding and findings, and the empty report)
@@ -2371,6 +2372,26 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     check. The key is the run's key, so a repeated or retried check files
     nothing new (`internal/engine/speccheck.go`, `runSpecCheckOnce`;
     `TestSpecCheckFilesItsToolFeedback`).
+
+  - **Consolidate** (*proposed*, S1823; owner decisions of 2026-12-12 and
+    2026-12-15: adj 1159 `feedback.dedupe-similar`, 1226
+    `feedback.consolidate-confirm`, 1227 `feedback.consolidate-match`, 1228
+    `feedback.consolidate-keeper`, 1230 `feedback.consolidate-group`).
+    `feedback.consolidate` lists the likely duplicate open tool-feedback slices
+    of a project, one group per proposed keeper, and writes nothing. Two open
+    slices of one tool are likely duplicates when their keys are tool-feedback
+    keys of that tool and their titles pass the word-set Jaccard index of 0.5
+    or more, or the near-title rule of adj 920. The keeper is the slice with the
+    most notes, then the lowest number. Slices are taken in keeper order, and
+    each one still ungrouped takes the ungrouped slices that match it directly,
+    with no chaining (`internal/engine/toolfeedback.go`, `ConsolidateGroups`).
+    With `apply` set to a keeper, the daemon retires that group's duplicates
+    through slicer, one at a time, each with the reason `duplicate of KEEPER
+    (ork feedback consolidate)`, then writes one note on the keeper that lists
+    each retired ID and title. It stops at the first failed retire and notes the
+    keeper for the duplicates already retired
+    (`internal/engine/toolfeedback.go`, `ApplyFeedbackGroup`).
+
 - **Structured questions** (`ui.structured-questions`, adj #168). Roles write
   this block under `## Owner needed`, with 2 to 4 options, distinct labels,
   consecutive numbers starting at 1, and a recommendation naming an option:
@@ -6133,6 +6154,8 @@ the key already names, or `asked adj #N in PROJECT` for a `feature` entry, then
 `possible duplicate of ID, ...` when near items were found. *Proposed (S765):* when `covered` is non-empty, `possibly covered by done ID, ID` is printed after the filed line and after any possible-duplicate line. PROJECT in that text
 is where the entry went: the tool's registered project, ork for a role harness tool (adj 1016), else the one named.
 `--json` prints the result object.
+
+*Proposed (S1823):* `ork feedback consolidate PROJECT [--apply KEEPER] [--json]` calls `feedback.consolidate` and lists the groups of likely duplicate open tool-feedback slices of PROJECT, each with its proposed keeper, and changes nothing. Its text is, for each group, `keep ID: TITLE`, one indented `retire ID: TITLE` line for each duplicate, and `confirm with: ork feedback consolidate PROJECT --apply ID`. With no group it prints `no likely duplicates in PROJECT`. `--apply KEEPER` confirms that group, and its text is `retired ID, ID into KEEPER in PROJECT`. It exits 2 before dialing the daemon when PROJECT is not exactly one argument. `--json` prints the result object.
 
 `ork note PROJECT ITEM [--] TEXT [--json]` calls `item.note` (S171).
 Quote TEXT as one argument. Text after ITEM is literal even when it starts

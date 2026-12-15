@@ -68,6 +68,11 @@ const (
 // SnapshotChanged.
 const MethodSnapshotChanged = "snapshot.changed"
 
+// MethodFeedbackConsolidate lists the groups of likely duplicate open tool
+// feedback slices of a project, or confirms one with apply (S1823, *proposed*;
+// adj 1226). Params FeedbackConsolidateParams, result FeedbackConsolidateResult.
+const MethodFeedbackConsolidate = "feedback.consolidate"
+
 // Error codes the handlers add to the protocol's own (ipc.CodeBadRequest,
 // ipc.CodeInternal).
 const (
@@ -842,6 +847,34 @@ type FeedbackFileResult struct {
 	Asked    int      `json:"asked,omitempty"`
 	Near     []string `json:"near,omitempty"`
 	Covered  []string `json:"covered,omitempty"` // done items with a similar title (S765, *proposed*)
+}
+
+// FeedbackConsolidateParams names the project to consolidate. Apply, when set,
+// is the keeper of the one group to confirm: its duplicates are retired into it
+// (S1823, *proposed*; adj 1226). Proposed wire fields.
+type FeedbackConsolidateParams struct {
+	Project string `json:"project"`
+	Apply   string `json:"apply,omitempty"`
+}
+
+// FeedbackSlice is a slice that a consolidate group names: its ID and title.
+type FeedbackSlice struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+}
+
+// FeedbackSliceGroup is one keeper and the likely duplicates it absorbs.
+type FeedbackSliceGroup struct {
+	Keeper     FeedbackSlice   `json:"keeper"`
+	Duplicates []FeedbackSlice `json:"duplicates"`
+}
+
+// FeedbackConsolidateResult lists the groups of a project, or with apply, the
+// one group that was confirmed (Applied). Proposed wire fields (S1823).
+type FeedbackConsolidateResult struct {
+	Project string               `json:"project"`
+	Groups  []FeedbackSliceGroup `json:"groups"`
+	Applied bool                 `json:"applied"`
 }
 
 // AdjAnswerParams records the answer explicitly confirmed by the owner.

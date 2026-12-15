@@ -614,6 +614,14 @@ func renderFeedback(t *testing.T) string {
 	for _, reply := range replies {
 		steps = append(steps, renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackFile: reply}, nil), args})
 	}
+	// S1823: ork feedback consolidate lists the groups, and --apply confirms one.
+	const group = `{"keeper":{"id":"S41","title":"Print the id"},"duplicates":[{"id":"S42","title":"Print the id twice"},{"id":"S43","title":"Print it once more"}]}`
+	listed := `{"project":"ork","groups":[` + group + `],"applied":false}`
+	applied := `{"project":"ork","groups":[` + group + `],"applied":true}`
+	steps = append(steps,
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackConsolidate: listed}, nil), []string{"feedback", "consolidate", "ork"}},
+		renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackConsolidate: applied}, nil), []string{"feedback", "consolidate", "ork", "--apply", "S41"}},
+	)
 	return renderSteps(t, steps...)
 }
 
@@ -2377,16 +2385,20 @@ func TestRenderSpecDraftApplyFixture(t *testing.T) {
 }
 
 func TestRenderFeedbackFixture(t *testing.T) {
-	steps := renderStepTexts(t, "feedback", 3)
+	steps := renderStepTexts(t, "feedback", 5)
+	headers := []string{"feedback ork --tool slicer --kind friction", "feedback ork --tool slicer --kind friction", "feedback ork --tool slicer --kind friction",
+		"feedback consolidate ork", "feedback consolidate ork --apply S41"}
 	want := []string{
 		"filed S190 in slicer\npossible duplicate of S41, S42\npossibly covered by done S12, S13\n",
 		"S190 in slicer is already filed\n",
 		"asked adj #12 in slicer\n",
+		"keep S41: Print the id\n  retire S42: Print the id twice\n  retire S43: Print it once more\nconfirm with: ork feedback consolidate ork --apply S41\n",
+		"retired S42, S43 into S41 in ork\n",
 	}
 	for i, step := range steps {
 		header, body, _ := strings.Cut(step, "\n")
-		if !strings.HasPrefix(header, "feedback ork --tool slicer --kind friction") {
-			t.Errorf("step %d header %q lacks feedback command", i+1, header)
+		if !strings.HasPrefix(header, headers[i]) {
+			t.Errorf("step %d header %q, want %q", i+1, header, headers[i])
 		}
 		if strings.Contains(header, "(exit") {
 			t.Errorf("step %d header carries an exit: %s", i+1, header)

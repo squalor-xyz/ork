@@ -85,8 +85,8 @@ One entry format is shared by ork, slicer and adj.
 
 - ork ai feedback: print it (fields, kinds, key rule, report line).
 - ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME
-  [--item ID] [--run RUN]: file an entry from outside a run. Same key, dedupe,
-  routing and near-duplicate notes as a role's; prints the item id.
+  [--item ID] [--run RUN]: file an entry from outside a run. Same key, dedupe, routing and near-duplicate notes as a role's; prints the item id.
+- ork feedback consolidate P [--apply KEEPER]: group likely duplicates; --apply retires one group into its keeper.
 
 ## Watch without polling
 

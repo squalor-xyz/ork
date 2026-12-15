@@ -88,9 +88,13 @@ Two things keep them in line
    through slicer, without a confirmation (adj 410 `feedback.auto-file`, 411
    `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
    `feedback.dedupe`). The slice record stays slicer's; a `feature` entry is
-   only kept. *Proposed* (S722; adj 767, 768): ork also prints the shared
-   entry definition, with `ork ai feedback`. That text defines the entry for
-   ork, slicer and adj and does not change the contract. slicer's and adj's
+   only kept. ork retires likely duplicate tool-feedback slices into a keeper,
+   and notes on the keeper what it absorbed, only when the owner confirms a
+   group with `ork feedback consolidate P --apply KEEPER` (S1823; adj 1226
+   `feedback.consolidate-confirm`). *Proposed* (S722; adj 767, 768): ork also
+   prints the shared entry definition, with `ork ai feedback`. That text defines
+   the entry for ork, slicer and adj and does not change the contract. slicer's
+   and adj's
    adoption of it are their own slices (slicer s493, adjudicate S57), not
    ork's. *Proposed* (S723; adj 771): ork also files an owner's or an
    orchestrator's entry from `ork feedback` through the same pipeline as a

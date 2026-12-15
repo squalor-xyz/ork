@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -521,6 +522,138 @@ func FileToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, 
 		}
 	}
 	return out
+}
+
+// FeedbackGroup is one keeper and the likely duplicates it absorbs (S1823,
+// *proposed*; adj 1226-1230).
+type FeedbackGroup struct {
+	Keeper     slicercli.Item
+	Duplicates []slicercli.Item
+}
+
+// toolFeedbackKeyPattern matches a filing key, `tool-feedback-SLUG-HASH`, with
+// an 8 hex digit HASH (adj 414). Its first group is the slug of the tool.
+var toolFeedbackKeyPattern = regexp.MustCompile(`^tool-feedback-([a-z0-9-]+)-[0-9a-f]{8}$`)
+
+// consolidateCandidate is an open tool-feedback slice with its tool's slug.
+type consolidateCandidate struct {
+	item slicercli.Item
+	slug string
+}
+
+// ConsolidateGroups groups the likely duplicate open tool-feedback slices of
+// each tool (S1823, *proposed*; adj 1226-1230). Candidates are the open items
+// whose key is a tool-feedback key. They are taken in keeper order: the most
+// notes first, then the lowest number (adj 1228). Each still ungrouped
+// candidate takes every ungrouped candidate of its tool that matches it directly
+// (adj 1230, no chaining). Two titles match by the word-set Jaccard index of
+// nearDuplicateMin, or by the near-title rule (adj 1227). A candidate that
+// takes none makes no group. Groups come in keeper order.
+func ConsolidateGroups(items []slicercli.Item) []FeedbackGroup {
+	var cands []consolidateCandidate
+	for _, it := range items {
+		m := toolFeedbackKeyPattern.FindStringSubmatch(it.Fields.Key)
+		if m != nil && it.Status == "open" {
+			cands = append(cands, consolidateCandidate{item: it, slug: m[1]})
+		}
+	}
+	slices.SortFunc(cands, func(a, b consolidateCandidate) int {
+		if d := len(b.item.Notes) - len(a.item.Notes); d != 0 {
+			return d
+		}
+		switch {
+		case idBefore(a.item.ID, b.item.ID):
+			return -1
+		case idBefore(b.item.ID, a.item.ID):
+			return 1
+		}
+		return 0
+	})
+	taken := make([]bool, len(cands))
+	var groups []FeedbackGroup
+	for i, keeper := range cands {
+		if taken[i] {
+			continue
+		}
+		var g FeedbackGroup
+		for j := i + 1; j < len(cands); j++ {
+			other := cands[j]
+			if taken[j] || other.slug != keeper.slug || !titlesMatch(keeper.item.Title, other.item.Title) {
+				continue
+			}
+			taken[j] = true
+			g.Duplicates = append(g.Duplicates, other.item)
+		}
+		if len(g.Duplicates) == 0 {
+			continue
+		}
+		taken[i] = true
+		g.Keeper = keeper.item
+		groups = append(groups, g)
+	}
+	return groups
+}
+
+// titlesMatch says whether two slice titles are likely duplicates (adj 1227):
+// the Jaccard rule of nearDuplicateMin, or the near-title rule of adj 920.
+func titlesMatch(a, b string) bool {
+	return similarTitles(a, b, nearDuplicateMin) || titleNearlyMatches(a, b)
+}
+
+// idBefore orders slice IDs by number, so that S99 comes before S100. IDs
+// without a number compare as text.
+func idBefore(a, b string) bool {
+	x, y := splitNumbered(a), splitNumbered(b)
+	if x.ok && y.ok && x.prefix == y.prefix {
+		return x.n < y.n
+	}
+	return a < b
+}
+
+// ApplyFeedbackGroup confirms one group of ConsolidateGroups (S1823, *proposed*;
+// adj 1226, 1228). It retires each duplicate in order with slicer, reason
+// `duplicate of KEEPER (ork feedback consolidate)`, and passes no force, so
+// slicer's own guards stand. Then, when at least one was retired, it writes one
+// note on the keeper that lists them. It stops at the first failed retire and
+// still notes the keeper for the ones retired before it. Errors name the failed
+// slice and the retired ones.
+func ApplyFeedbackGroup(ctx context.Context, d Deps, w runrec.Writer, root string, g FeedbackGroup) error {
+	keeper := g.Keeper.ID
+	var retired []slicercli.Item
+	var retireErr error
+	failed := ""
+	for _, dup := range g.Duplicates {
+		if err := d.Slicer.Retire(ctx, w, root, dup.ID, "duplicate of "+keeper+" (ork feedback consolidate)"); err != nil {
+			retireErr, failed = err, dup.ID
+			break
+		}
+		retired = append(retired, dup)
+	}
+	var noteErr error
+	if len(retired) > 0 {
+		parts := make([]string, len(retired))
+		for i, dup := range retired {
+			parts[i] = dup.ID + " (" + dup.Title + ")"
+		}
+		noteErr = d.Slicer.Note(ctx, w, root, keeper, "absorbed duplicate tool feedback: "+strings.Join(parts, "; "))
+	}
+	ids := make([]string, len(retired))
+	for i, dup := range retired {
+		ids[i] = dup.ID
+	}
+	list := strings.Join(ids, ", ")
+	switch {
+	case retireErr == nil && noteErr == nil:
+		return nil
+	case retireErr == nil:
+		return fmt.Errorf("retired %s into %s, but its note failed: slicer note: %w", list, keeper, noteErr)
+	case len(retired) == 0:
+		return fmt.Errorf("slicer retire %s: %w", failed, retireErr)
+	case noteErr == nil:
+		return fmt.Errorf("slicer retire %s: %w; retired %s into %s", failed, retireErr, list, keeper)
+	default:
+		return fmt.Errorf("slicer retire %s: %w; retired %s into %s, but its note failed: slicer note: %v", failed, retireErr, list, keeper, noteErr)
+	}
 }
 
 // fileToolFeedback files the entries that a report newly added to the run and

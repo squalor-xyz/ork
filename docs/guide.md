@@ -1218,7 +1218,8 @@ and a refused key), `api-tests` (S1011, *proposed*; `ork api tests` passing
 with a skipped count, with a failed test and a failed package, exiting with no
 failure with and without a stderr tail, and the JSON form), `feedback`
 (`ork feedback`: a filed entry with possible-duplicate and possibly-covered
-lines, an entry already filed, and an asked adj record) and `stats-usage`
+lines, an entry already filed, and an asked adj record; `ork feedback
+consolidate`: the list and the apply, S1823), and `stats-usage`
 (`ork stats --usage`: the per-role and model table with a known and an unknown cost, exits, rounds per
 run, fix rounds with no fix finding and findings, and the empty report)
 (adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
@@ -1846,6 +1847,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork doctor
     ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME
               [--item ID] [--run RUN]
+    ork feedback consolidate P [--apply KEEPER] [--json]
     ork ai instructions          print the guide for an agent that drives ork
     ork ai feedback              print the shared tool feedback entry
     ork ai skill [--output PATH | --install] [--force]
@@ -2071,6 +2073,8 @@ prints `filed ID in PROJECT`, or `asked adj #N in PROJECT` for a `feature`
 entry; a key that is already filed prints `ID in PROJECT is already filed`.
 
 *Proposed (S765):* a similar done item also prints `possibly covered by done ID, ID`.
+
+*Proposed (S1823):* `ork feedback consolidate P` lists the groups of likely duplicate open tool-feedback slices of P, with a proposed keeper for each group, and changes nothing. `ork feedback consolidate P --apply KEEPER` confirms the group of KEEPER: its duplicates are retired into KEEPER, and KEEPER gets one note that lists them. Two open slices of one tool are likely duplicates when their titles share most of their words or nearly match (adj 1227 `feedback.consolidate-match`). The keeper is the slice with the most notes, then the lowest number (adj 1228 `feedback.consolidate-keeper`). `--json` prints the result object.
 
 *Proposed (S405; adj 462 for the ranges):* `ork tracking commit P` commits the tracking files that
 filing slices, spec answers and owner decisions leave uncommitted on the base
