@@ -2799,6 +2799,8 @@ A `slicer check` Check line is then listed under "Check commands ork runs" with
 a note that ork ran it, so the role does not run it again
 (`internal/engine/brief.go`, `addSlicerCheckForItem`). That section reads the check log up to 8 MiB (`internal/engine/report.go`, `readCheckLog`), not the 64 KiB cap of the report reader, because the `slicer check --json` block is at the end of the log (S1742).
 
+*Decided (S1809, adj 1205, adj 1206):* a reviewer or gate brief for a round with a base round also gets a `Check log lines also in round N` section after the round check result (`internal/engine/checklogcompare.go`, `checkLogCompareSection`). The base is the newest earlier non-slice check of the same command. The section lists, at most 40 lines, the lines that both check logs share once ISO timestamps, clock times and durations are removed. It does not decide whether a shared line matters; the reviewer judges that.
+
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round
 check passed and an earlier check row of the run recorded `base_red`. It lists

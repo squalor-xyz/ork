@@ -83046,7 +83046,7 @@
       "id": "S1809",
       "title": "for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect",
       "short_title": "for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83056,6 +83056,20 @@
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1673 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:22Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b510606d-739a-4ed0-9dbd-7391790c2007",
+          "kind": "",
+          "text": "**2026-12-15** — a reviewer or gate brief for a round after the first lists the check log lines that its round shares with the base round log, with timestamps, clock times and durations (including spaced and bracketed forms such as `[12 ms]`) removed, and has no such section when there is no base round or no shared line; the full suite passes (7060 tests).",
+          "created_at": "2026-12-15T17:08:23Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -83082,7 +83096,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
