@@ -1874,7 +1874,7 @@ path only.
 *Proposed (S1538):* `ork api outline` also reads a JavaScript file: every named
 function, as `function NAME(` or a `var`, `let` or `const` set to a function or
 a braced arrow, at any depth. It is a line scanner in `internal/codemap`
-(`jsItems`); `ork api sym` and `ork api refs` do not read `.js`. *Proposed (S1798):* `ork api outline` and `ork api sym` also read `.cs` files: types, constructors, methods and properties, and `ork api changed` lists those members. A changed `.xaml` file is listed by path only, and `ork api refs` stays Go only (`internal/codemap/codemap.go`, `csItems`).
+(`jsItems`); `ork api sym` and `ork api refs` do not read `.js`. *Proposed (S1798):* `ork api outline` and `ork api sym` also read `.cs` files: types, constructors, methods and properties, and `ork api changed` lists those members. A changed `.xaml` file is listed by path only, and `ork api refs` stays Go only (`internal/codemap/codemap.go`, `csItems`). `ork api sym` also finds the positional parameters of a C# record as `Record.Param`, such as `BatchItem.RelativePath` (S1801, adj 1194; `internal/codemap/codemap.go`, `csParamItems`).
 
 *Proposed (S813):* `ork api refs NAME` prints where a Go identifier is used,
 as path:line with the enclosing function. It prints at most 150 lines and

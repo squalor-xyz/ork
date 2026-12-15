@@ -731,7 +731,8 @@ func trimFile(fd fileDoc, shown int) fileDoc {
 // root, skipping hidden and vendor trees. paths, when set, are the only files
 // or directories read. A bare name matches a type, function or method, or a
 // package-level var or const (S896). T.Name matches a method whose receiver
-// type's last identifier is T. It also reads .cs files (S1798), and .py files,
+// type's last identifier is T. It also reads .cs files (S1798), where Record.Param
+// matches a positional parameter of a C# record (S1801, adj 1194), and .py files,
 // where Class.name matches a method of a top-level class (S969).
 func Sym(root, name string, paths []string) (string, int) {
 	_, text, code := SymValue(root, name, paths)
@@ -1026,7 +1027,7 @@ func SymValueShown(root, shown, name string, paths []string) (any, string, int) 
 		case ".py":
 			items = pyItems(string(src))
 		case ".cs":
-			items = csItems(string(src))
+			items = append(csItems(string(src)), csParamItems(string(src))...)
 		default:
 			items, _ = goDecls(f.abs, src)
 			items = append(items, goValues(f.abs, src)...)
@@ -1081,7 +1082,7 @@ func (q query) matches(it item) bool {
 	if q.recv == "" {
 		return true
 	}
-	return (it.Kind == "method" || it.Kind == "property") && it.Recv == q.recv
+	return (it.Kind == "method" || it.Kind == "property" || it.Kind == "param") && it.Recv == q.recv
 }
 
 type outlineDoc struct {
@@ -1638,6 +1639,160 @@ func csItems(src string) []item {
 		}
 	}
 	return items
+}
+
+// csRecordHead matches the keyword of a C# record, an optional class or struct
+// after it, and the record's name (S1801).
+var csRecordHead = regexp.MustCompile(`\brecord\s+(?:(?:class|struct)\s+)?([A-Za-z_]\w*)`)
+
+// csParamItems lists the positional parameters of each C# record as Record.Param,
+// with the line of the parameter's name (S1801, adj 1194). It is a line scanner,
+// as csItems is. csCode blanks comments, strings and preprocessor lines, so text
+// in them is not read as a record. A parameter's name is the last identifier of
+// its span before any default value, so an attribute before the type is skipped.
+// A record whose list has no closing ) lists no parameters.
+func csParamItems(src string) []item {
+	code := csCode(src)
+	lineOf := csLineOf(code)
+	var items []item
+	for _, m := range csRecordHead.FindAllStringSubmatchIndex(code, -1) {
+		record := code[m[2]:m[3]]
+		open := csSkipSpace(code, m[1])
+		if open < len(code) && code[open] == '<' {
+			open = csSkipSpace(code, csSkipAngle(code, open))
+		}
+		if open >= len(code) || code[open] != '(' {
+			continue
+		}
+		spans, ok := csParamSpans(code, open+1)
+		if !ok {
+			continue
+		}
+		for _, span := range spans {
+			name, at, ok := csParamName(code, span[0], span[1])
+			if !ok {
+				continue
+			}
+			line := lineOf(at)
+			items = append(items, item{Kind: "param", Name: record + "." + name, Bare: name, Recv: record, Start: line, End: line})
+		}
+	}
+	return items
+}
+
+// csSkipSpace returns the offset of the first byte at or after i that is not a
+// space, tab, carriage return or newline.
+func csSkipSpace(code string, i int) int {
+	for i < len(code) && strings.IndexByte(" \t\r\n", code[i]) >= 0 {
+		i++
+	}
+	return i
+}
+
+// csSkipAngle returns the offset just past the > that closes the < at i, or
+// len(code) when a ;, { or } comes before it.
+func csSkipAngle(code string, i int) int {
+	depth := 0
+	for ; i < len(code); i++ {
+		switch code[i] {
+		case '<':
+			depth++
+		case '>':
+			depth--
+			if depth == 0 {
+				return i + 1
+			}
+		case ';', '{', '}':
+			return len(code)
+		}
+	}
+	return len(code)
+}
+
+// csParamSpans returns the spans of the parameters of a list that starts at from,
+// just after its (, split at top-level commas. ok is false when no ) closes the
+// list before a ;. A ] } or > with no open bracket is ignored, so a > in a default
+// value does not end a parameter. After a top-level =, < and > are operators, not
+// brackets, until the next top-level comma: a default such as 1 << 4 or 1 < 2 does
+// not open a bracket that never closes.
+func csParamSpans(code string, from int) (spans [][2]int, ok bool) {
+	depth := 0
+	start := from
+	inDefault := false
+	for i := from; i < len(code); i++ {
+		switch code[i] {
+		case '(', '[', '{':
+			depth++
+		case '<':
+			if !inDefault {
+				depth++
+			}
+		case ']', '}':
+			if depth > 0 {
+				depth--
+			}
+		case '>':
+			if !inDefault && depth > 0 {
+				depth--
+			}
+		case ')':
+			if depth == 0 {
+				return append(spans, [2]int{start, i}), true
+			}
+			depth--
+		case '=':
+			if depth == 0 {
+				inDefault = true
+			}
+		case ',':
+			if depth == 0 {
+				spans = append(spans, [2]int{start, i})
+				start = i + 1
+				inDefault = false
+			}
+		case ';':
+			return nil, false
+		}
+	}
+	return nil, false
+}
+
+// csParamName returns the name of the parameter in code[s:e], the offset where
+// the name starts, and ok. The name is the last identifier before a top-level =
+// (a default value). ok is false when no type precedes the name, or when the
+// name starts with a digit.
+func csParamName(code string, s, e int) (string, int, bool) {
+	text := code[s:e]
+	if eq := csTopLevelByte(text, '='); eq >= 0 {
+		text = text[:eq]
+	}
+	text = strings.TrimRight(text, " \t\r\n")
+	name, prefix := csTrailingIdent(text)
+	if name == "" || strings.TrimSpace(prefix) == "" || name[0] >= '0' && name[0] <= '9' {
+		return "", 0, false
+	}
+	return name, s + len(prefix), true
+}
+
+// csTopLevelByte returns the offset of the first c in s outside any brackets, or
+// -1 when there is none.
+func csTopLevelByte(s string, c byte) int {
+	depth := 0
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '(', '[', '{', '<':
+			depth++
+		case ')', ']', '}', '>':
+			if depth > 0 {
+				depth--
+			}
+		default:
+			if s[i] == c && depth == 0 {
+				return i
+			}
+		}
+	}
+	return -1
 }
 
 // The kinds of scope csItems is in: the file or a namespace, a type body, and

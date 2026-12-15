@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1958 items · — 445 · done 1058 · retired 455
+1958 items · — 444 · done 1059 · retired 455
 
 ## v1.5
 
@@ -935,7 +935,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 874 | [S1798](slices/S1798.md) | give ork api outline and sym C# support, or leave them out of the brief for .NET projects |  | - |  |  | done |
 | 875 | [S1799](slices/S1799.md) | for doc-only slices that remove a concept, grep the guidance files for the removed concept's phrases (e.g. "open question") and list the hits in the brief |  | - |  |  | done |
 | 876 | [S1800](slices/S1800.md) | Run the slice Check commands from the project root (the directory holding .slicer/), not the repo root, so project-relative paths resolve |  | - |  |  | — |
-| 877 | [S1801](slices/S1801.md) | make `ork api sym` find C# record positional parameters such as `BatchItem.RelativePath` |  | - |  |  | — |
+| 877 | [S1801](slices/S1801.md) | make `ork api sym` find C# record positional parameters such as `BatchItem.RelativePath` |  | - |  |  | done |
 | 878 | [S1802](slices/S1802.md) | resolve slice Files and Implement anchors against the project subdirectory when the worktree root is the monorepo root |  | - |  |  | — |
 | 879 | [S1803](slices/S1803.md) | add a built-in move-only checker that compares base and new line multisets and order for refactor slices |  | - |  |  | — |
 | 880 | [S1804](slices/S1804.md) | Make the Grep exclusion guidance cover nested project .slicer folders (for example **/.slicer/**), not only the worktree root | S | 1 |  |  | done |
