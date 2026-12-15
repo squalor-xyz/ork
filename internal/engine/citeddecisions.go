@@ -119,6 +119,7 @@ func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions
 		ids = append(ids, id)
 	}
 	slices.Sort(ids)
+	current := currentOwnerAnswers(ownerAnswers(decisions))
 	hits := []string{"These records are cited in the slice, the owner decisions or an earlier role report. ork read them in the project's main checkout; the worktree's own copy may not hold them, so adj check in the worktree can say not found for them.\n"}
 	for _, id := range ids {
 		en := entries[id]
@@ -127,6 +128,16 @@ func (e *Engine) citedDecisions(ctx context.Context, sliceJSON []byte, decisions
 			label = "key " + en.key + ", " + en.status
 		}
 		hit := fmt.Sprintf("- adj %d (%s): %s", id, label, en.title)
+		// A later owner answer for the key supersedes the record unless it cites
+		// the record's id or repeats its decision (a record filed from the answer).
+		// When the owner line's own record is superseded too, the record that
+		// replaced it is the current answer, so it is not marked (S1810 review).
+		a, named := current[en.key]
+		lineID, _ := strconv.Atoi(a.adjID)
+		lineSuperseded := entries[lineID].status == "superseded"
+		if named && !lineSuperseded && a.adjID != strconv.Itoa(id) && strings.Join(strings.Fields(en.decision), " ") != a.answer {
+			hit += " (superseded by the owner answer below: " + a.answer + " (current))"
+		}
 		if en.status == "decided" {
 			hit += "\n  Decision: " + indentContinuation(en.decision) + "\n  Rationale: " + indentContinuation(en.rationale)
 		}

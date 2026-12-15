@@ -229,6 +229,65 @@ func TestCitedDecisionsBriefOwnerDecisions(t *testing.T) {
 	}
 }
 
+// S1810, adj 1207: a later owner answer for the record's key marks the record
+// superseded and shows the new answer as current. An answer that cites the
+// record's own id, or that repeats its decision (a new record filed from the
+// answer), is not marked.
+func TestCitedDecisionsMarksRecordSupersededByOwnerAnswer(t *testing.T) {
+	const (
+		show197  = `{"id":197,"title":"Local timeout","status":"decided","key":"testing.single-test","decision":"S301: add a step","rationale":"Keep the timer"}`
+		check197 = `{"decided":[{"id":197,"key":"testing.single-test","title":"Local timeout","status":"decided","decision":"S301: add a step","rationale":"Keep the timer"}]}`
+		marked   = "superseded by the owner answer below: documented-command (current)"
+	)
+	routes := func(P string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"show", "197", "--json", "--root", P}, Stdout: show197},
+			{Tool: "adj", Args: []string{"check", "testing.single-test", "--json", "--root", P}, Stdout: check197},
+		}
+	}
+	// Adj 197 was superseded by adj 300, which is decided with another answer.
+	// The owner line still names 197, so 300 is the current answer and is not marked.
+	replaced := func(P string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"show", "197", "--json", "--root", P}, Stdout: `{"id":197,"title":"Local timeout","status":"superseded","key":"testing.single-test","decision":"S301: add a step","rationale":"Keep the timer"}`},
+			{Tool: "adj", Args: []string{"check", "testing.single-test", "--json", "--root", P}, Stdout: `{"decided":[{"id":300,"key":"testing.single-test","title":"Newer runner","status":"decided","decision":"documented-command","rationale":"Owner picked it"}]}`},
+		}
+	}
+	const cites197 = "Owner decisions (2026-12-15):\nWhich runner? -> runsettings [testing.single-test, adj 197]."
+	for _, tc := range []struct {
+		name, decisions, want string
+		routes                func(P string) []clitest.Route
+		lines                 []string
+	}{
+		{"later answer", "Owner decisions (2026-12-15):\nWhich runner? -> documented-command [testing.single-test].", marked, routes, []string{"- adj 197 ", "Decision: S301: add a step"}},
+		{"answer cites the record", cites197, "", routes, []string{"- adj 197 ", "Decision: S301: add a step"}},
+		{"answer is the record decision", "Owner decisions (2026-12-15):\nWhich runner? -> S301: add a step [testing.single-test].", "", routes, []string{"- adj 197 ", "Decision: S301: add a step"}},
+		{"newer record replaces the one cited", cites197, "", replaced, []string{"- adj 300 (key testing.single-test, decided)", "Decision: documented-command"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h, _ := citedHarness(t, "Because (adj 197).", true, tc.routes)
+			h.cfg.Decisions = tc.decisions
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			for role, bodies := range citedBodies(t, h, RoleImplementer, RoleReviewer, RoleGate) {
+				for _, body := range bodies {
+					for _, want := range tc.lines {
+						if !strings.Contains(body, want) {
+							t.Errorf("%s brief section lacks %q:\n%s", role, want, body)
+						}
+					}
+					if tc.want == "" {
+						if strings.Contains(body, "superseded by the owner answer below") {
+							t.Errorf("%s brief marks a cited record superseded:\n%s", role, body)
+						}
+					} else if !strings.Contains(body, tc.want) {
+						t.Errorf("%s brief lacks %q:\n%s", role, tc.want, body)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestCitedDecisionsBriefDedupes(t *testing.T) {
 	h, raw := citedHarness(t, "Because (adj 12) [changelog.correct-entry].", true, citedRoutes)
 	h.cfg.Decisions = citedOwner

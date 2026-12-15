@@ -45,19 +45,92 @@ func ownerDecisionParagraphs(text string) []string {
 	return out
 }
 
-// ownerDecisionBody checks only markers in RecordSpecAnswers' paragraphs.
+// ownerKeyMarker is the "[key]" or "[key, adj N]" marker of an owner answer.
+var ownerKeyMarker = regexp.MustCompile(`\[([a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)+)(, adj [0-9]+)?\]`)
+
+// ownerAnswerLine is an answer line, "title -> answer [key]." (RecordSpecAnswers).
+// Its groups are the title, the answer, the key and the ", adj N" part.
+var ownerAnswerLine = regexp.MustCompile(`^(.*?) -> (.*) ` + ownerKeyMarker.String() + `\.?$`)
+
+// ownerAnswer is one answer line of an owner decisions paragraph: its line
+// number in the text, its key, its answer, and the adj id it names ("" if none).
+type ownerAnswer struct {
+	line        int
+	key, answer string
+	adjID       string
+}
+
+// ownerAnswers returns the answer lines of the owner decisions paragraphs of
+// text, in order. Paragraphs are split as ownerDecisionParagraphs splits them.
+func ownerAnswers(text string) []ownerAnswer {
+	var out []ownerAnswer
+	inOwner, start := false, true
+	for i, line := range strings.Split(text, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" {
+			inOwner, start = false, true
+			continue
+		}
+		if start {
+			inOwner = strings.HasPrefix(trimmed, "Owner decisions (")
+		}
+		start = false
+		if !inOwner {
+			continue
+		}
+		if m := ownerAnswerLine.FindStringSubmatch(trimmed); m != nil {
+			out = append(out, ownerAnswer{line: i, key: m[3], answer: m[2], adjID: strings.TrimPrefix(m[4], ", adj ")})
+		}
+	}
+	return out
+}
+
+// currentOwnerAnswers returns the last answer line for each key.
+func currentOwnerAnswers(answers []ownerAnswer) map[string]ownerAnswer {
+	current := map[string]ownerAnswer{}
+	for _, a := range answers {
+		current[a.key] = a
+	}
+	return current
+}
+
+// markSupersededOwnerAnswers keeps every owner answer line of text. An earlier
+// line for a key that a later line answers differently is marked as superseded
+// by the owner answer below, and the last line for that key is marked current.
+// A key answered once, or with the same answer each time, gets no mark (S1810,
+// adj 1207).
+func markSupersededOwnerAnswers(text string) string {
+	answers := ownerAnswers(text)
+	current := currentOwnerAnswers(answers)
+	lines := strings.Split(text, "\n")
+	marked := map[string]bool{}
+	for _, a := range answers {
+		cur := current[a.key]
+		if a.line == cur.line || a.answer == cur.answer {
+			continue
+		}
+		marked[a.key] = true
+		lines[a.line] += " (superseded by the owner answer below: " + cur.answer + ")"
+	}
+	for key := range marked {
+		lines[current[key].line] += " (current)"
+	}
+	return strings.Join(lines, "\n")
+}
+
+// ownerDecisionBody marks superseded owner answers (see markSupersededOwnerAnswers)
+// and checks only markers in RecordSpecAnswers' paragraphs.
 // An adj id already identifies a record; other keys may never have been filed.
 // A project without adj is not checked, and a failed check adds a soft line:
 // it never fails the round.
 func (e *Engine) ownerDecisionBody(ctx context.Context, text string) string {
-	body := text
+	body := markSupersededOwnerAnswers(text)
 	if !e.proj.Adj {
 		return body
 	}
-	marker := regexp.MustCompile(`\[([a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)+)(, adj [0-9]+)?\]`)
 	seen := map[string]bool{}
 	for _, paragraph := range ownerDecisionParagraphs(text) {
-		for _, match := range marker.FindAllStringSubmatch(paragraph, -1) {
+		for _, match := range ownerKeyMarker.FindAllStringSubmatch(paragraph, -1) {
 			key := match[1]
 			if match[2] != "" || seen[key] {
 				continue

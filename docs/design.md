@@ -497,6 +497,18 @@ ork (TUI)  ork status --json (CLI)
    not found` to its Owner decisions section; found keys add no line. A check
    that fails to run adds `adj check KEY: could not be read` and the round
    goes on. Markers with an adj id (`[key, adj N]`) are not checked.
+
+   Decided (adj 1207, `brief.owner-answer-supersedes`): when a later line of
+   the owner decisions gives a different answer for a key that an earlier line
+   answers, the earlier line keeps its text and gets the mark `(superseded by
+   the owner answer below: ANSWER)`, and the last line for the key gets
+   `(current)`. A cited adj record for that key gets the same mark, with the
+   new answer, unless the later line cites the record's id, repeats the
+   record's decision, or cites an adj record that adj has superseded (the
+   record that replaced it is then the current answer and gets no mark)
+   (`internal/engine/brief.go`, `markSupersededOwnerAnswers`;
+   `internal/engine/citeddecisions.go`, `citedDecisions`).
+
    *Proposed (S368):* the implementer's
    brief also has an "Apply the owner's spec answers first" section after
    it: as its first step the implementer edits the slice's own text (a Check

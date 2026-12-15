@@ -83089,7 +83089,7 @@
       "id": "S1810",
       "title": "after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract",
       "short_title": "after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83120,6 +83120,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a13fcc18-9304-4c9c-a2e8-c38ca7666858",
+          "kind": "",
+          "text": "**2026-12-15** — A cited adj record is no longer marked superseded by an owner answer when the owner line's own record is superseded in adj, so a newer decided record is not shown as replaced by the stale answer; the target tests, the Check tests, go vet, gofmt and the full go test suite pass.",
+          "created_at": "2026-12-15T17:22:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83139,7 +83153,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

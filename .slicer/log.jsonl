@@ -17918,3 +17918,6 @@
 {"when": "2026-12-15T16:46:42Z", "item": "S1812", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-15T16:46:42Z", "item": "S1812", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-15T16:46:43Z", "item": "S1812", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-15T17:00:06Z", "item": "S1810", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-15T17:22:24Z", "item": "S1810", "action": "note", "from": "", "to": "", "note": "A cited adj record is no longer marked superseded by an owne", "by": "Jon Robbins"}
+{"when": "2026-12-15T17:22:24Z", "item": "S1810", "action": "status", "from": "started", "to": "done", "note": "A cited adj record is no longer marked superseded by an owner answer when the owner line's own record is superseded in adj, so a newer decided record is not shown as replaced by the stale answer; the target tests, the Check tests, go vet, gofmt and the full go test suite pass.", "by": "Jon Robbins"}

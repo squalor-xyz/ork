@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1960 items · — 444 · done 1061 · retired 455
+1960 items · — 443 · done 1062 · retired 455
 
 ## v1.5
 
@@ -946,7 +946,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 885 | [S1807](slices/S1807.md) | give the reviewer one supported way to run a single dotnet test by name, so a revert probe works on .NET slices |  | - |  |  | done |
 | 886 | [S1808](slices/S1808.md) | give the implementer the same test-capable environment that ork's round check uses, or let it ask ork to run filtered tests |  | - |  |  | — |
 | 887 | [S1809](slices/S1809.md) | for a slice that changes test output settings, compare the round check log against the base round's log to flag a setting that has no effect |  | - |  |  | — |
-| 888 | [S1810](slices/S1810.md) | after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract |  | - |  |  | — |
+| 888 | [S1810](slices/S1810.md) | after an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract |  | - |  |  | done |
 | 889 | [S1811](slices/S1811.md) | name untracked new files in the diff command ork suggests, or suggest git diff with intent-to-add, so a reviewer does not miss them | S | 1 |  |  | done |
 | 890 | [S1812](slices/S1812.md) | Refresh shared slicer renders outside the implementer sandbox before retrying a round whose only failure is stale renders |  | - |  |  | — |
 | 891 | [S1813](slices/S1813.md) | Resolve a renamed file to its new path before reporting that decision keys could not be read | S | 1 |  |  | done |
