@@ -29,7 +29,7 @@ func TestSpecEditsSectionNamesChangedSections(t *testing.T) {
 	main := specEditsJSON(t, &slicercli.Spec{Sections: []slicercli.Section{{Heading: "Failing tests", Body: "old tests"}, {Heading: "Why", Body: "same"}, {Heading: "Check", Body: "old check"}}})
 	work := specEditsJSON(t, &slicercli.Spec{Sections: []slicercli.Section{{Heading: "Failing tests", Body: "new tests"}, {Heading: "Why", Body: "same"}, {Heading: "Check", Body: "new check"}}})
 	want := BriefSection{Title: "Spec edited on this branch", Body: "The implementer changed these sections of the slice on this branch: Failing tests, Check.\n" + specEditsCurrent}
-	if got := specEditsSection(work, main); got == nil || *got != want {
+	if got := specEditsSection(work, main, ""); got == nil || *got != want {
 		t.Fatalf("section = %+v; want %+v", got, want)
 	}
 }
@@ -47,7 +47,7 @@ func TestSpecEditsSectionIgnoresWhitespace(t *testing.T) {
 			case "Check":
 				spec.Sections[0].Body = "\n check\t "
 			}
-			if got := specEditsSection(specEditsJSON(t, spec), main); got != nil {
+			if got := specEditsSection(specEditsJSON(t, spec), main, ""); got != nil {
 				t.Fatalf("whitespace-only section = %+v; want nil", got)
 			}
 		})
@@ -70,7 +70,7 @@ func TestSpecEditsSectionLeadAndNewSection(t *testing.T) {
 				spec.Sections = append(spec.Sections, slicercli.Section{Heading: "New"})
 			}
 			want := "The implementer changed these sections of the slice on this branch: " + name + ".\n" + specEditsCurrent
-			if got := specEditsSection(specEditsJSON(t, spec), main); got == nil || got.Body != want {
+			if got := specEditsSection(specEditsJSON(t, spec), main, ""); got == nil || got.Body != want {
 				t.Fatalf("section = %+v; want %q", got, want)
 			}
 		})
@@ -89,7 +89,7 @@ func TestSpecEditsSectionNilOnUnreadable(t *testing.T) {
 		{"no main slice", valid, specEditsJSON(t, nil)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := specEditsSection(tc.work, tc.main); got != nil {
+			if got := specEditsSection(tc.work, tc.main, ""); got != nil {
 				t.Fatalf("unreadable section = %+v; want nil", got)
 			}
 		})

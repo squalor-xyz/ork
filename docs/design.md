@@ -490,7 +490,10 @@ ork (TUI)  ork status --json (CLI)
    ork settings set --owner NAME`. A filed answer says `filed in adj: KEY (adj
    N)` and its `--why` names the date and the slice. The paragraph is also stored in the item's
    run record and added to every role's brief, because the run's worktree does
-   not have the main checkout's edit. *Proposed (S566; owner answer
+   not have the main checkout's edit. Before each role's brief, ork copies a
+   Files section that main changed into the worktree's slice, unless the branch
+   changed Files too. Roles that run at the same time share one copy, made before they start (adj 1216; `internal/engine/filesresync.go`,
+   `resyncFiles`). *Proposed (S566; owner answer
    `brief.decision-key-check`):* for `[key]` markers in that Owner
    decisions paragraph, ork runs `adj check KEY` before building the brief,
    only when the project has adj turned on. Missing keys add `adj check KEY:

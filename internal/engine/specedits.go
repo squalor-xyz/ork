@@ -20,8 +20,10 @@ import (
 )
 
 // specEditsSection compares slice bodies read through slicer, in worktree order.
-// The notice is advisory: missing or unreadable specs produce no section.
-func specEditsSection(worktree, main []byte) *BriefSection {
+// resynced is the SHA-256 of the Files body ork last copied into the worktree
+// (Record.FilesResynced); a Files body with that hash is not named. The notice
+// is advisory: missing or unreadable specs produce no section.
+func specEditsSection(worktree, main []byte, resynced string) *BriefSection {
 	var work, base slicercli.Detail
 	if json.Unmarshal(worktree, &work) != nil || json.Unmarshal(main, &base) != nil || work.Slice == nil || base.Slice == nil {
 		return nil
@@ -38,6 +40,10 @@ func specEditsSection(worktree, main []byte) *BriefSection {
 	}
 	var changed []string
 	for _, section := range pairs(work.Slice) {
+		// The Files body ork copied from main is not the implementer's edit (S1816).
+		if section.Heading == "Files" && resynced != "" && filesSum(section.Body) == resynced {
+			continue
+		}
 		body, exists := mainBodies[section.Heading]
 		if !exists || strings.TrimSpace(section.Body) != body {
 			changed = append(changed, section.Heading)
@@ -108,35 +114,40 @@ func writeArchiveFile(target string, r io.Reader) error {
 	return f.Close()
 }
 
+// sliceAtCommit reads the run's slice as it was at commit, through slicer from
+// git archive of .slicer in a temp dir that this call removes (S1020, adj 922).
+func (e *Engine) sliceAtCommit(ctx context.Context, rec runrec.Record, commit string) ([]byte, error) {
+	archive, err := e.gitRead(ctx, rec.Worktree, "archive", "--format=tar", commit, "--", ".slicer")
+	if err != nil {
+		return nil, err
+	}
+	parent := filepath.Join(e.run.Dir(), "tmp")
+	if err := os.MkdirAll(parent, 0o700); err != nil {
+		return nil, err
+	}
+	dir, err := os.MkdirTemp(parent, "spec-edits-")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	if err := extractSlicerArchive([]byte(archive), dir); err != nil {
+		return nil, err
+	}
+	return e.d.Slicer.ShowRaw(ctx, dir, rec.Item)
+}
+
 // specEditsBriefSection compares the worktree's slice with the slice at the
-// branch's merge base, read through slicer from git archive of .slicer in a
-// temp dir (S1020, adj 922). The main checkout is not read: a spec edit made
-// on main after the branch was cut is not the implementer's. The caller passes
-// the merge base its round already read (adj 937). An empty merge base or any
-// failed read gives no section and never pauses the run.
+// branch's merge base (S1020, adj 922). A spec edit made on main after the
+// branch was cut is not the implementer's. The caller passes the merge base its
+// round already read (adj 937). An empty merge base or any failed read gives no
+// section and never pauses the run.
 func (e *Engine) specEditsBriefSection(ctx context.Context, rec runrec.Record, worktreeJSON []byte, mergeBase string) *BriefSection {
 	if mergeBase == "" {
 		return nil
 	}
-	archive, err := e.gitRead(ctx, rec.Worktree, "archive", "--format=tar", mergeBase, "--", ".slicer")
+	baseJSON, err := e.sliceAtCommit(ctx, rec, mergeBase)
 	if err != nil {
 		return nil
 	}
-	parent := filepath.Join(e.run.Dir(), "tmp")
-	if err := os.MkdirAll(parent, 0o700); err != nil {
-		return nil
-	}
-	dir, err := os.MkdirTemp(parent, "spec-edits-")
-	if err != nil {
-		return nil
-	}
-	defer func() { _ = os.RemoveAll(dir) }()
-	if err := extractSlicerArchive([]byte(archive), dir); err != nil {
-		return nil
-	}
-	baseJSON, err := e.d.Slicer.ShowRaw(ctx, dir, rec.Item)
-	if err != nil {
-		return nil
-	}
-	return specEditsSection(worktreeJSON, baseJSON)
+	return specEditsSection(worktreeJSON, baseJSON, rec.FilesResynced)
 }

@@ -2684,10 +2684,11 @@ func TestStaleRenderCheckIsAlsoJudgedForMissingNamedTests(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			routes := []clitest.Route{
-				// Reply 0 answers the slice read before the round check, reply 1 the
-				// round check (no missing test), reply 2 the check after the render
-				// (the missing test), reply 3 the round 2 check.
+				// The Files resync (S1816) reads the slice once more before the first
+				// round's own read, so the reply for the check after the render (the
+				// missing test) is the fourth, not the third.
 				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Seq: []clitest.Reply{
+					{Stdout: sliceJSON()},
 					{Stdout: sliceJSON()},
 					{Stdout: sliceJSON()},
 					{Stdout: sectionsSliceJSON(t, item, [2]string{"Failing tests", "- `TestNotWritten` (`x_test.go`, new): fails."})},

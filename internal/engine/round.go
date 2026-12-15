@@ -173,7 +173,11 @@ type round struct {
 	lead         bool   // the implementer's slot is the lead of a split run (S61, *proposed*)
 	part         string // the split part's id, for a RolePart round (S61, *proposed*)
 	parent       string // the ledger step the round's step goes under; empty means the orchestrator's
-	sections     []BriefSection
+	// concurrent is set for a round that runs at the same time as a sibling. The
+	// caller copies Files before the siblings start, so the round does not change
+	// the worktree during another round's read-only check (S1816).
+	concurrent bool
+	sections   []BriefSection
 	// resumeFrom lists the roles whose latest session this round resumes. A
 	// pause on a question or a shape error also lets the round resume its own
 	// role's session.
@@ -874,6 +878,14 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		session = latestSession(rec, allowed, entry.Vendor, entry.Model, r.part)
 	}
 
+	// S1816, adj 1216: a Files section main changed reaches the brief through the
+	// worktree's slice, which is read next. A concurrent round is copied for by
+	// its caller before the round starts. The snapshot is taken again so the
+	// spec-edits section sees the copy's hash.
+	if !r.concurrent {
+		e.resyncFiles(ctx, rec)
+	}
+	rec = e.run.Snapshot()
 	sliceJSON, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
 	if err != nil {
 		return fail("slicer show", err)

@@ -435,6 +435,9 @@ func (e *Engine) runParts(ctx context.Context, pend *runrec.Pending) (bool, erro
 // returns the reason for each part that failed its check, and false when a part
 // stopped or paused the run.
 func (e *Engine) runBatch(ctx context.Context, rec runrec.Record, batch []runrec.Part, why map[string]string, pend *runrec.Pending) (failed map[string]string, ok bool, err error) {
+	// S1816: the parts run at the same time, so main's Files are copied once
+	// before any part starts and before the path states are read.
+	e.resyncFiles(ctx, e.run.Snapshot())
 	before, err := e.pathStates(ctx, rec.Worktree)
 	if err != nil {
 		return nil, false, e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Role: RolePart, Round: rec.Round, Reason: "worktree status: " + err.Error()})
@@ -453,6 +456,7 @@ func (e *Engine) runBatch(ctx context.Context, rec runrec.Record, batch []runrec
 			p2 = pend
 		}
 		r := partRound(rec, p, why[p.ID], nil, parent)
+		r.concurrent = true
 		wg.Add(1)
 		go func() {
 			defer wg.Done()

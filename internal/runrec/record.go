@@ -618,6 +618,7 @@ type Record struct {
 	ToolFeedback     []ToolFeedback           `json:"tool_feedback,omitempty"`  // advisory, at most MaxToolFeedback, in report order (relay v12, adj 325)
 	FilingWarning    string                   `json:"filing_warning,omitempty"` // the last pre-filing pull warning of the run (S1644, adj 1110)
 	EarlierTests     *ReportedTests           `json:"earlier_tests,omitempty"`  // the latest Tests counts a role reported, kept for later rounds' briefs (S1858, Jon 2026-12-12)
+	FilesResynced    string                   `json:"files_resynced,omitempty"` // SHA-256 of the trimmed Files body ork last copied from main into the worktree's slice (S1816, adj 1216)
 	Card             *ApprovalCard            `json:"card,omitempty"`
 	Fixes            []OwnerFix               `json:"fixes,omitempty"`
 	Writes           []Write                  `json:"writes"`

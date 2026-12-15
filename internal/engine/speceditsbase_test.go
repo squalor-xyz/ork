@@ -186,13 +186,19 @@ func TestSpecEditsSectionComparesWithTheMergeBase(t *testing.T) {
 				}
 			}
 			base, mainReads := specEditsBaseReads(h)
+			// The Files resync copies once per round that runs alone and once for
+			// the reviewer and UI pass together, which copy before either starts
+			// (S1816). Each copy reads the main checkout and the merge base.
+			copies := len(h.runner.requests()) - 1
 			// The cited paths are read from the main checkout once at launch and
-			// once per round (adj 1029). The spec edits add no read of it.
-			if want := 1 + len(h.runner.requests()); mainReads != want {
-				t.Errorf("main checkout slice reads = %d; want %d, for the cited paths only", mainReads, want)
+			// once per round (adj 1029), and the spec edits add no read of it.
+			if want := 1 + len(h.runner.requests()) + copies; mainReads != want {
+				t.Errorf("main checkout slice reads = %d; want %d, for the cited paths and the resync", mainReads, want)
 			}
-			if len(base) != 4 {
-				t.Errorf("merge base reads = %d; want 4 (reviewer, gate, architect, UI)", len(base))
+			// The spec edits read the merge base for reviewer, gate, architect and
+			// UI. The Files resync reads it once per copy (S1816).
+			if want := 4 + copies; len(base) != want {
+				t.Errorf("merge base reads = %d; want %d (reviewer, gate, architect, UI, and one per copy for the resync)", len(base), want)
 			}
 			tmp := filepath.Join(e.run.Dir(), "tmp")
 			for _, dir := range base {

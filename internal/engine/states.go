@@ -1202,6 +1202,14 @@ func (e *Engine) review(ctx context.Context) error {
 	// The reviewer and the UI pass run at the same time and neither waits for
 	// the other. Each round ends its own way. The first pause is kept; a stop
 	// overrides a pause. A sibling owner question is queued behind the first.
+	// S1816: main's Files are copied once, before either round starts, so no
+	// round changes the worktree during the other's read-only tree check.
+	if len(todo) > 0 {
+		e.resyncFiles(ctx, e.run.Snapshot())
+	}
+	for i := range todo {
+		todo[i].concurrent = true
+	}
 	reviewCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	outs := make([]outcome, len(todo))

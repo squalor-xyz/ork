@@ -562,7 +562,7 @@ func TestMarkCheckIsRefusedOutsideAwaitingApproval(t *testing.T) {
 // the verdict and the diff stat.
 func TestCardNamesHumanChecksItCouldNotRead(t *testing.T) {
 	h := newHarness(t, withDiff, withWorktreeShows(func(good clitest.Reply) []clitest.Reply {
-		return []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}}
+		return []clitest.Reply{good, good, good, good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}}
 	}))
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
@@ -610,7 +610,7 @@ func TestApprovalRefusedWhenTheChecksNoteFails(t *testing.T) {
 // approves and writes a slicer note that says they could not be read (S141).
 func TestApprovalNotesWhenChecksCannotBeRead(t *testing.T) {
 	h := newHarness(t, withDiff, withWorktreeShows(func(good clitest.Reply) []clitest.Reply {
-		return []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}
+		return []clitest.Reply{good, good, good, good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}
 	}))
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
@@ -637,7 +637,7 @@ func TestApprovalNotesWhenChecksCannotBeRead(t *testing.T) {
 // note that cannot be written refuses the approval, as it does for the marks.
 func TestApprovalRefusedWhenTheUnreadableChecksNoteFails(t *testing.T) {
 	h := newHarness(t, withWorktreeShows(func(good clitest.Reply) []clitest.Reply {
-		return []clitest.Reply{good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}
+		return []clitest.Reply{good, good, good, good, good, good, good, good, {Stderr: "slicer: ledger busy", Exit: 1}, good}
 	}), func(o *harnessOpts) {
 		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"note", item}, Prefix: true, Stderr: "slicer: cannot write the note\n", Exit: 1})
 	})

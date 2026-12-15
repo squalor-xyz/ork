@@ -81,14 +81,15 @@ func filesScopeHarnessWith(t *testing.T, paths []string, status string, failure 
 	return newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			show := clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: raw}
-			// Implementer, reviewer and slice checks read the spec first; the next read is the
-			// advisory scope check. The gate's own spec read must still succeed.
+			// Implementer, reviewer and slice checks read the spec first, and each round
+			// reads it twice: the Files resync (S1816), then its own read. The sixth read
+			// is the advisory scope check. The gate's own spec read must still succeed.
 			if failure == "show" || failure == "decode" {
 				bad := clitest.Reply{Exit: 1, Stderr: "show unavailable"}
 				if failure == "decode" {
 					bad = clitest.Reply{Stdout: "{"}
 				}
-				show.Seq = []clitest.Reply{{Stdout: raw}, {Stdout: raw}, {Stdout: raw}, bad, {Stdout: raw}}
+				show.Seq = []clitest.Reply{{Stdout: raw}, {Stdout: raw}, {Stdout: raw}, {Stdout: raw}, {Stdout: raw}, bad, {Stdout: raw}}
 			}
 			git := clitest.Route{Tool: "git", Args: []string{"-C", W, "status", "--porcelain=v1", "-z", "--untracked-files=all"}, Stdout: status}
 			if failure == "git" {

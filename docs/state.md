@@ -718,8 +718,10 @@ a slot under the caps and has no process and no writes. `round` counts implement
 stops when an implementer row has two and no cloud row is left. `reason` says why a slice is stopped or paused,
 and `earlier_tests` holds the latest counted Tests line a role reported
 (`role`, `round`, `passed`, `failed`), shown to later implementer rounds as
-earlier-round counts (S1858). It is omitted until a role reports one. The
-version stays 1; an older ork refuses a `run.json` with `earlier_tests`.
+earlier-round counts (S1858). It is omitted until a role reports one.
+`files_resynced` is the SHA-256 of the trimmed Files body that ork last copied from main
+into the worktree's slice (S1816, adj 1216); it is omitted until ork copies one. The
+version stays 1; an older ork refuses a `run.json` with `earlier_tests` or `files_resynced`.
 `pending` (kind `question`, `shape`, `lost`, `interrupted`, `budget`, `rounds` or `error`, with
 the state and role to re-enter, the reason, and for a question the optional adj
 `key`, the text and the answer) is set while a slice is paused.
