@@ -82309,7 +82309,7 @@
       "id": "S1798",
       "title": "give ork api outline and sym C# support, or leave them out of the brief for .NET projects",
       "short_title": "give ork api outline and sym C# support, or leave them out of the brief for .NET projects",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82382,6 +82382,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "345003af-e78f-40c0-8e84-79788c61de4b",
+          "kind": "",
+          "text": "**2026-12-15** — S1798 fix round 2 applied. The C# scanner now handles braces inside expressions, `where` clauses, `global::`, one-line attributed members and accessor modifiers, with a test row and a mutation check for each. The full suite passes.",
+          "created_at": "2026-12-15T15:06:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -82401,7 +82415,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

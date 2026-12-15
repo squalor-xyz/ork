@@ -315,7 +315,7 @@ func TestOutlineOtherFile(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "a.txt"), "hello\n")
 	got, code := Outline(root, "a.txt", "")
-	if code != 2 || got != "outline reads a .go, .js, .py or .md file\n" {
+	if code != 2 || got != "outline reads a .go, .cs, .js, .py or .md file\n" {
 		t.Fatalf("code %d, text %q", code, got)
 	}
 }
@@ -586,7 +586,7 @@ func TestOutlineEmptyDirectory(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "pkg", "notes.txt"), "hello\n")
 	got, code := Outline(root, "pkg", "")
-	if code != 2 || got != "pkg holds no .go, .js, .py or .md file\n" {
+	if code != 2 || got != "pkg holds no .go, .cs, .js, .py or .md file\n" {
 		t.Fatalf("code %d, text %q", code, got)
 	}
 }

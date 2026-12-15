@@ -478,14 +478,14 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               with other text is kept unless --force; needs
                               no daemon
   ork api outline PATH [--match TEXT]... [--json]
-                              print a Go, JavaScript, Python or Markdown
+                              print a Go, C#, JavaScript, Python or Markdown
                               outline; repeat --match to keep items that
                               match any TEXT; at most 150 lines; needs no
                               daemon
   ork api sym NAME [PATH...] [--json]
                               print one definition, or the places a name
-                              is defined; at most 150 lines; needs no
-                              daemon
+                              is defined in a Go, C# or Python file; at most
+                              150 lines; needs no daemon
   ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--guards] [--json]
                               print each use of a Go identifier as
                               path:line with the enclosing function,

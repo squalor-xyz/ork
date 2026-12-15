@@ -3775,7 +3775,7 @@ func TestBriefHelpersSayPhrases(t *testing.T) {
 		{"TestBriefHelpersSayNoRoot", "The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."},
 		{"TestBriefHelpersSayNoRoot match help", "`ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."},
 		{"TestBriefHelpersSayRepeatMatch", "Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe."},
-		{"TestBriefHelpersNameOutlineLanguages", "ork api outline reads only Go, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges."},
+		{"TestBriefHelpersNameOutlineLanguages", "ork api outline reads only Go, C#, JavaScript, Python and Markdown files; for any other file, use Grep and Read in line ranges."},
 	}
 	for _, rc := range []struct {
 		name, role, vendor string

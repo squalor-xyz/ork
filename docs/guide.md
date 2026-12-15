@@ -1867,13 +1867,14 @@ Each prints at most 150 lines. Neither needs the daemon.
 *Proposed (S969):* `ork api outline` also reads a Python file: top-level
 functions and classes, and the methods of a top-level class as `Class.name`.
 `ork api sym` finds them too, with `Class.name` for a method, and its walk
-skips `.venv` and `venv`. Files resolution, `ork api changed` and `ork api
-refs` stay Go and Markdown only.
+skips `.venv` and `venv`. Files resolution stays Go and Markdown only,
+`ork api refs` stays Go only, and `ork api changed` lists a Python file by
+path only.
 
 *Proposed (S1538):* `ork api outline` also reads a JavaScript file: every named
 function, as `function NAME(` or a `var`, `let` or `const` set to a function or
 a braced arrow, at any depth. It is a line scanner in `internal/codemap`
-(`jsItems`); `ork api sym` and `ork api refs` do not read `.js`.
+(`jsItems`); `ork api sym` and `ork api refs` do not read `.js`. *Proposed (S1798):* `ork api outline` and `ork api sym` also read `.cs` files: types, constructors, methods and properties, and `ork api changed` lists those members. A changed `.xaml` file is listed by path only, and `ork api refs` stays Go only (`internal/codemap/codemap.go`, `csItems`).
 
 *Proposed (S813):* `ork api refs NAME` prints where a Go identifier is used,
 as path:line with the enclosing function. It prints at most 150 lines and
@@ -1898,13 +1899,13 @@ items whose name contains A or B. `--match` is plain text, not a pattern, so
 asks about.
 
 *Proposed (S1610):* `ork api outline DIR` prints the outline of each Go,
-JavaScript, Python or Markdown file directly in DIR, in name order, with
+C#, JavaScript, Python or Markdown file directly in DIR, in name order, with
 `--match` applied to each; a file with no kept item is left out. The whole
 text is at most 150 lines, whole files are left out past that, and `--json`
 gives `dir`, `files` and `cut_files`. When the first file alone fills all 150
 lines and more files follow, its text is one line shorter so the cut note
 fits. *Proposed (S1649):* every brief's Helpers line says outline reads only
-these four kinds of file.
+these five kinds of file.
 
 *Proposed (S804):* `ork api files ID` prints each path in the slice's Files
 section, its line count, and the symbol each cited range sits in now, with

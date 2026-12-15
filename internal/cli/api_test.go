@@ -1880,7 +1880,7 @@ func TestAPISubcommandsVarMatchesDispatch(t *testing.T) {
 func TestAPIOutlineHelpNamesJavaScript(t *testing.T) {
 	_, stdout, stderr := run(t, apiFixture(t), "api", "outline", "--help")
 	got := strings.Join(strings.Fields(stdout+stderr), " ")
-	if want := "print a Go, JavaScript, Python or Markdown outline;"; !strings.Contains(got, want) {
+	if want := "print a Go, C#, JavaScript, Python or Markdown outline;"; !strings.Contains(got, want) {
 		t.Errorf("ork api outline --help lacks %q:\n%s%s", want, stdout, stderr)
 	}
 }

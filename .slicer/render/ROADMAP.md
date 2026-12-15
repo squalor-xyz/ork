@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1957 items · — 446 · done 1056 · retired 455
+1957 items · — 445 · done 1057 · retired 455
 
 ## v1.5
 
@@ -931,7 +931,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 870 | [S1717](slices/S1717.md) | macOS: TestRoundOverlayReportsAFileThatDoesNotBuildWithoutIt fails; a reverted file that does not build is offered test commands |  | 2 |  |  | done |
 | 871 | [S1718](slices/S1718.md) | macOS: the internal/engine tests take over 20 minutes under -race, so the release workflow times out |  | 2 |  |  | done |
 | 872 | [S1719](slices/S1719.md) | CI: a nightly macOS test job (adj 1120) |  | 1 |  |  | done |
-| 873 | [S1798](slices/S1798.md) | give ork api outline and sym C# support, or leave them out of the brief for .NET projects |  | - |  |  | — |
+| 873 | [S1798](slices/S1798.md) | give ork api outline and sym C# support, or leave them out of the brief for .NET projects |  | - |  |  | done |
 | 874 | [S1799](slices/S1799.md) | for doc-only slices that remove a concept, grep the guidance files for the removed concept's phrases (e.g. "open question") and list the hits in the brief |  | - |  |  | — |
 | 875 | [S1800](slices/S1800.md) | Run the slice Check commands from the project root (the directory holding .slicer/), not the repo root, so project-relative paths resolve |  | - |  |  | — |
 | 876 | [S1801](slices/S1801.md) | make `ork api sym` find C# record positional parameters such as `BatchItem.RelativePath` |  | - |  |  | — |

@@ -3820,17 +3820,18 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   *Proposed (S969):* `ork api outline` also reads a Python file: top-level
   functions and classes, and the methods of a top-level class as `Class.name`.
   `ork api sym` finds them too, with `Class.name` for a method, and its walk
-  skips `.venv` and `venv`. Files resolution, `ork api changed` and `ork api
-  refs` stay Go and Markdown only. It is a line scanner in `internal/codemap`,
+  skips `.venv` and `venv`. Files resolution stays Go and Markdown only,
+  `ork api refs` stays Go only, and `ork api changed` lists a Python file by
+  path only. It is a line scanner in `internal/codemap`,
   not a Python parser, so ork adds no dependency.
 
   *Proposed (S1538):* `ork api outline` also reads a JavaScript file: every named
   function, as `function NAME(` or a `var`, `let` or `const` set to a function or
   a braced arrow, at any depth. It is a line scanner in `internal/codemap`
-  (`jsItems`); `ork api sym` and `ork api refs` do not read `.js`.
+  (`jsItems`); `ork api sym` and `ork api refs` do not read `.js`. *Proposed (S1798):* `ork api outline` and `ork api sym` also read `.cs` files: types, constructors, methods and properties, and `ork api changed` lists those members. A changed `.xaml` file is listed by path only, and `ork api refs` stays Go only (`internal/codemap/codemap.go`, `csItems`).
 
   *Proposed (S1610):* `ork api outline DIR` prints the outline of each Go,
-  JavaScript, Python or Markdown file directly in DIR, in name order, with
+  C#, JavaScript, Python or Markdown file directly in DIR, in name order, with
   `--match` applied to each; a file with no kept item is left out. The whole
   text is at most 150 lines, whole files are left out past that, and `--json`
   gives `dir`, `files` and `cut_files`. When the first file alone fills all 150

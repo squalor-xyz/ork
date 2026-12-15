@@ -40,7 +40,8 @@ var skippedDirs = map[string]bool{
 }
 
 // Outline returns the text outline of path and an exit code. A .go file lists
-// top-level types and functions. A .py file lists top-level functions and
+// top-level types and functions. A .cs file lists its types, constructors,
+// methods and properties (S1798). A .py file lists top-level functions and
 // classes and the methods of top-level classes (S969). A .js file lists named
 // functions at any depth (S1538). A .md file lists ATX headings. match keeps
 // items whose name contains it, case-sensitive; an empty match keeps all. A
@@ -86,7 +87,7 @@ func OutlineValueShown(root, shown, path string, matches ...string) (any, string
 		return outlineDir(abs, rel, matches)
 	}
 	if !info.Mode().IsRegular() || !outlines(abs) {
-		return nil, "outline reads a .go, .js, .py or .md file\n", 2
+		return nil, "outline reads a .go, .cs, .js, .py or .md file\n", 2
 	}
 	doc, text, code, err := outlineFile(abs, rel, matches, maxLines)
 	if err != nil {
@@ -101,7 +102,7 @@ func OutlineValueShown(root, shown, path string, matches ...string) (any, string
 // outlines reports whether outline reads a file with this name.
 func outlines(path string) bool {
 	switch ext(path) {
-	case ".go", ".js", ".py", ".md":
+	case ".go", ".cs", ".js", ".py", ".md":
 		return true
 	}
 	return false
@@ -170,7 +171,7 @@ func outlineDir(abs, rel string, matches []string) (any, string, int) {
 		blocks = append(blocks, b)
 	}
 	if !found {
-		return nil, rel + " holds no .go, .js, .py or .md file\n", 2
+		return nil, rel + " holds no .go, .cs, .js, .py or .md file\n", 2
 	}
 	doc := outlineDirDoc{Dir: rel, Files: []outlineDoc{}}
 	if len(blocks) == 0 {
@@ -730,8 +731,8 @@ func trimFile(fd fileDoc, shown int) fileDoc {
 // root, skipping hidden and vendor trees. paths, when set, are the only files
 // or directories read. A bare name matches a type, function or method, or a
 // package-level var or const (S896). T.Name matches a method whose receiver
-// type's last identifier is T. It also reads .py files, where Class.name
-// matches a method of a top-level class (S969).
+// type's last identifier is T. It also reads .cs files (S1798), and .py files,
+// where Class.name matches a method of a top-level class (S969).
 func Sym(root, name string, paths []string) (string, int) {
 	_, text, code := SymValue(root, name, paths)
 	return text, code
@@ -774,7 +775,7 @@ func RefsValueShown(root, shown, name string, paths []string, match string, guar
 	var uses []refUse
 	for _, f := range files {
 		if ext(f.abs) != ".go" {
-			continue // refs reads Go only; goFiles also keeps .py for sym (S969)
+			continue // refs reads Go only; goFiles also keeps .py and .cs for sym (S969, S1798)
 		}
 		src, err := os.ReadFile(f.abs)
 		if err != nil {
@@ -1021,9 +1022,12 @@ func SymValueShown(root, shown, name string, paths []string) (any, string, int) 
 			return nil, err.Error() + "\n", 1
 		}
 		var items []item
-		if ext(f.abs) == ".py" {
+		switch ext(f.abs) {
+		case ".py":
 			items = pyItems(string(src))
-		} else {
+		case ".cs":
+			items = csItems(string(src))
+		default:
 			items, _ = goDecls(f.abs, src)
 			items = append(items, goValues(f.abs, src)...)
 		}
@@ -1077,7 +1081,7 @@ func (q query) matches(it item) bool {
 	if q.recv == "" {
 		return true
 	}
-	return it.Kind == "method" && it.Recv == q.recv
+	return (it.Kind == "method" || it.Kind == "property") && it.Recv == q.recv
 }
 
 type outlineDoc struct {
@@ -1135,17 +1139,17 @@ type goFile struct {
 	rel string
 }
 
-// goFiles lists the .go and .py files under paths, with rel joined onto shown
-// when shown is not empty (S1111, adj 1023).
+// goFiles lists the .go, .py and .cs files under paths, with rel joined onto
+// shown when shown is not empty (S1111, adj 1023).
 func goFiles(root, shown string, paths []string) ([]goFile, int, string) {
 	rootResolved, err := filepath.EvalSymlinks(filepath.Clean(root))
 	if err != nil {
 		rootResolved = filepath.Clean(root)
 	}
 	var files []goFile
-	// add keeps .go and .py files; RefsValue reads only the .go ones (S969).
+	// add keeps .go, .py and .cs files; RefsValue reads only the .go ones (S969, S1798).
 	add := func(abs, rel string) {
-		if ext(abs) != ".go" && ext(abs) != ".py" {
+		if ext(abs) != ".go" && ext(abs) != ".py" && ext(abs) != ".cs" {
 			return
 		}
 		files = append(files, goFile{abs: abs, rel: shownPath(shown, rel)})
@@ -1290,6 +1294,9 @@ func itemsOf(abs string, src []byte) ([]item, string) {
 	}
 	if ext(abs) == ".js" {
 		return jsItems(string(src)), ""
+	}
+	if ext(abs) == ".cs" {
+		return csItems(string(src)), ""
 	}
 	return goDecls(abs, src)
 }
@@ -1557,6 +1564,445 @@ func jsCode(lines []string) []string {
 		out[i] = string(code)
 	}
 	return out
+}
+
+// csItems lists the types, constructors, methods and properties of a C# file
+// (S1798, adj 1187, adj 1188). It is a line scanner, not a C# parser, so ork
+// adds no dependency, as for Python and JavaScript. csCode blanks comments,
+// literals and preprocessor lines. Each header between ;, { and } is read in
+// the scope it sits in: the file or a namespace, a type body, or another block.
+// A constructor or method is named Type.Member, a property the same way, and
+// Recv is the innermost type. Fields, events, indexers, operators, delegates
+// and local functions are not listed. A brace after an = or => belongs to an
+// expression, so it does not open a body and does not end the member (S1798).
+func csItems(src string) []item {
+	code := csCode(src)
+	raw := splitLines(src)
+	lineOf := csLineOf(code)
+	var items []item
+	scopes := []csScope{{kind: csFile, index: -1}}
+	start := 0 // the offset where the header being read begins
+	// expr counts the braces open inside an expression of that header.
+	expr := 0
+	for i := 0; i < len(code); i++ {
+		c := code[i]
+		if c != '{' && c != '}' && c != ';' {
+			continue
+		}
+		if expr > 0 {
+			switch c {
+			case '{':
+				expr++
+			case '}':
+				expr--
+			}
+			continue
+		}
+		top := scopes[len(scopes)-1]
+		if c == '{' && csAssigns(code[start:i]) {
+			expr = 1 // a lambda or an object initializer, not a body
+			continue
+		}
+		if c == '}' {
+			if len(scopes) > 1 {
+				if top.index >= 0 {
+					items[top.index].End = lineOf(i)
+				}
+				scopes = scopes[:len(scopes)-1]
+			}
+			start = i + 1
+			continue
+		}
+		hs := start
+		head := code[hs:i]
+		start = i + 1
+		s := csScope{kind: csBody, index: -1}
+		if d, ok := csClassify(head, top, c == '{', code[i+1:]); ok {
+			items = append(items, item{Kind: d.kind, Name: d.name, Bare: d.bare, Recv: d.recv,
+				Start: csStart(raw, lineOf, hs, head), End: lineOf(i)})
+			s.index = len(items) - 1
+			if d.kind == "type" {
+				s.kind, s.name = csType, d.bare
+			}
+		} else if top.kind == csFile {
+			s.kind = csFile
+		}
+		if c == '{' {
+			scopes = append(scopes, s)
+		}
+	}
+	// A body that never closes ends at the last line.
+	for _, s := range scopes {
+		if s.index >= 0 {
+			items[s.index].End = lineOf(len(code) - 1)
+		}
+	}
+	return items
+}
+
+// The kinds of scope csItems is in: the file or a namespace, a type body, and
+// any other block, such as a method body.
+const (
+	csFile = iota
+	csType
+	csBody
+)
+
+// csScope is an open brace of csItems. name is the type name of a csType
+// scope; index is the item the brace ends, or -1.
+type csScope struct {
+	kind  int
+	name  string
+	index int
+}
+
+// csDecl is a declaration csClassify found.
+type csDecl struct {
+	kind, name, bare, recv string
+}
+
+var (
+	// csTypeDecl matches a type keyword and its name, with an optional class or
+	// struct after record (record class and record struct).
+	csTypeDecl = regexp.MustCompile(`\b(?:class|struct|interface|enum|record)\s+(?:(?:class|struct)\s+)?([A-Za-z_]\w*)`)
+	csWhere    = regexp.MustCompile(`\bwhere\b`)
+	csAccessor = regexp.MustCompile(`^\s*(?:\[[^\]]*\]\s*)*(?:(?:private|protected|internal|readonly)\s+)*(?:get|set|init)\b`)
+	// csSkipWord marks a header that declares an operator or a delegate.
+	csSkipWord = regexp.MustCompile(`\b(?:operator|delegate)\b`)
+)
+
+// csClassify reads the header that ends at a { (brace true) or a ; in the scope
+// top. after is the code that follows the {. A type is declared in a file, a
+// namespace or a type body. A member is declared only in a type body.
+func csClassify(head string, top csScope, brace bool, after string) (csDecl, bool) {
+	if top.kind == csBody {
+		return csDecl{}, false
+	}
+	masked := csMask(head)
+	arrow := strings.Index(masked, "=>")
+	part := masked
+	if arrow >= 0 {
+		part = masked[:arrow]
+	}
+	if loc := csWhere.FindStringIndex(part); loc != nil {
+		part = part[:loc[0]]
+	}
+	part = csCutColon(part) // a base list or a constructor initializer
+	if m := csTypeDecl.FindStringSubmatch(part); m != nil {
+		return csDecl{kind: "type", name: m[1], bare: m[1]}, true
+	}
+	if top.kind != csType {
+		return csDecl{}, false
+	}
+	if strings.Contains(part, "=") {
+		return csDecl{}, false // a field, or a value with a call or lambda
+	}
+	part = strings.TrimSpace(part)
+	if strings.HasSuffix(part, ")") {
+		open := strings.LastIndexByte(part, '(')
+		if open < 0 {
+			return csDecl{}, false
+		}
+		before := strings.TrimSpace(part[:open])
+		if strings.HasSuffix(before, ">") {
+			before = csGenericHead(before)
+		}
+		name, prefix := csTrailingIdent(before)
+		if name == "" || csSkipWord.MatchString(prefix) || strings.HasSuffix(strings.TrimSpace(prefix), "~") {
+			return csDecl{}, false
+		}
+		return csDecl{kind: "method", name: top.name + "." + name, bare: name, recv: top.name}, true
+	}
+	name, prefix := csTrailingIdent(part)
+	if name == "" || csSkipWord.MatchString(prefix) {
+		return csDecl{}, false
+	}
+	if arrow < 0 && (!brace || !csAccessor.MatchString(after)) {
+		return csDecl{}, false // a field, or an indexer or event accessor
+	}
+	return csDecl{kind: "property", name: top.name + "." + name, bare: name, recv: top.name}, true
+}
+
+// csStart is the first line of the declaration whose header head begins at
+// offset hs of the code: its first code line, moved up over the /// lines
+// directly above it, which csCode blanks (S1798). Attributes are already in the
+// header, so a [ line above is another declaration and is not moved over.
+func csStart(raw []string, lineOf func(int) int, hs int, head string) int {
+	line := lineOf(hs + len(head) - len(strings.TrimLeft(head, " \t\r\n")))
+	for line > 1 && strings.HasPrefix(strings.TrimSpace(raw[line-2]), "///") {
+		line--
+	}
+	return line
+}
+
+// csAssigns reports whether the header h has an = or => outside its parentheses
+// and brackets, so a { after it opens an expression, not a body (S1798).
+func csAssigns(h string) bool {
+	m := csMask(h)
+	for i := 0; i < len(m); i++ {
+		if m[i] != '=' {
+			continue
+		}
+		if i > 0 && strings.IndexByte("=!<>", m[i-1]) >= 0 {
+			continue // the second byte of ==, !=, <= or >=
+		}
+		if i+1 < len(m) && m[i+1] == '=' {
+			i++ // the first byte of ==
+			continue
+		}
+		return true
+	}
+	return false
+}
+
+// csCutColon is s cut before its first single colon, which starts a base list
+// or a constructor initializer. A :: is part of a name, as in global::Foo.
+func csCutColon(s string) string {
+	for i := 0; i < len(s); i++ {
+		if s[i] != ':' {
+			continue
+		}
+		if i+1 < len(s) && s[i+1] == ':' {
+			i++
+			continue
+		}
+		return s[:i]
+	}
+	return s
+}
+
+// csMask is s with the text inside each outer () and [] blanked, so only the
+// text outside the parameter lists, attribute lists and brackets is read as the
+// declaration.
+func csMask(s string) string {
+	b := []byte(s)
+	depth := 0
+	for i, c := range b {
+		switch c {
+		case '(', '[':
+			depth++
+			if depth > 1 {
+				b[i] = ' '
+			}
+		case ')', ']':
+			if depth > 1 {
+				b[i] = ' '
+			}
+			if depth > 0 {
+				depth--
+			}
+		default:
+			if depth > 0 {
+				b[i] = ' '
+			}
+		}
+	}
+	return string(b)
+}
+
+// csGenericHead is s without its trailing <...> type arguments, or s itself
+// when they do not balance.
+func csGenericHead(s string) string {
+	depth := 0
+	for j := len(s) - 1; j >= 0; j-- {
+		switch s[j] {
+		case '>':
+			depth++
+		case '<':
+			depth--
+			if depth == 0 {
+				return strings.TrimSpace(s[:j])
+			}
+		}
+	}
+	return s
+}
+
+// csTrailingIdent splits s into its trailing identifier and the text before it.
+// The identifier is empty when s does not end in one.
+func csTrailingIdent(s string) (string, string) {
+	i := len(s)
+	for i > 0 && csIdentByte(s[i-1]) {
+		i--
+	}
+	return s[i:], s[:i]
+}
+
+func csIdentByte(c byte) bool {
+	return c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+}
+
+// csCode is src with comments, string and char literals and preprocessor lines
+// blanked to spaces. Newlines stay, so a line number is the same in both
+// (S1798). A verbatim string may span lines, and so may a raw string.
+func csCode(src string) string {
+	b := []byte(src)
+	blank := func(j int) {
+		if b[j] != '\n' {
+			b[j] = ' '
+		}
+	}
+	// A preprocessor line holds no code. Blanking it first keeps a directive
+	// from opening a string or a comment.
+	for i := 0; i < len(b); {
+		j := i
+		for j < len(b) && b[j] != '\n' {
+			j++
+		}
+		k := i
+		for k < j && (b[k] == ' ' || b[k] == '\t') {
+			k++
+		}
+		if k < j && b[k] == '#' {
+			for m := i; m < j; m++ {
+				blank(m)
+			}
+		}
+		i = j + 1
+	}
+	const (
+		plain = iota
+		lineComment
+		blockComment
+		quoted   // "..." or $"...": escapes; a line end closes it
+		verbatim // @"...": a doubled quote is one quote
+		raw      // """...""": closed by the same run of quotes
+		char     // '...'
+	)
+	state, rawQuotes := plain, 0
+	for i := 0; i < len(b); i++ {
+		c := b[i]
+		var next byte
+		if i+1 < len(b) {
+			next = b[i+1]
+		}
+		switch state {
+		case plain:
+			switch {
+			case c == '/' && next == '/':
+				state = lineComment
+				blank(i)
+				blank(i + 1)
+				i++
+			case c == '/' && next == '*':
+				state = blockComment
+				blank(i)
+				blank(i + 1)
+				i++
+			case c == '"' && next == '"' && i+2 < len(b) && b[i+2] == '"':
+				n := 0
+				for i+n < len(b) && b[i+n] == '"' {
+					n++
+				}
+				rawQuotes, state = n, raw
+				for j := 0; j < n; j++ {
+					blank(i + j)
+				}
+				i += n - 1
+			case c == '@':
+				// A verbatim string, also @$"...": a backslash is not an escape.
+				// A $"..." string is read as an ordinary one.
+				j := i
+				for j < len(b) && (b[j] == '@' || b[j] == '$') {
+					j++
+				}
+				if j < len(b) && b[j] == '"' {
+					state = verbatim
+					for k := i; k <= j; k++ {
+						blank(k)
+					}
+					i = j
+				}
+			case c == '"':
+				state = quoted
+				blank(i)
+			case c == '\'':
+				state = char
+				blank(i)
+			}
+		case lineComment:
+			if c == '\n' {
+				state = plain
+			} else {
+				blank(i)
+			}
+		case blockComment:
+			if c == '*' && next == '/' {
+				state = plain
+				blank(i)
+				blank(i + 1)
+				i++
+			} else {
+				blank(i)
+			}
+		case quoted:
+			switch {
+			case c == '\\' && next != '\n':
+				blank(i)
+				blank(i + 1)
+				i++
+			case c == '"' || c == '\n':
+				blank(i)
+				state = plain
+			default:
+				blank(i)
+			}
+		case verbatim:
+			switch {
+			case c == '"' && next == '"':
+				blank(i)
+				blank(i + 1)
+				i++
+			case c == '"':
+				blank(i)
+				state = plain
+			default:
+				blank(i)
+			}
+		case raw:
+			if c != '"' {
+				blank(i)
+				continue
+			}
+			n := 0
+			for i+n < len(b) && b[i+n] == '"' {
+				n++
+			}
+			for j := 0; j < n; j++ {
+				blank(i + j)
+			}
+			if n >= rawQuotes {
+				state = plain
+			}
+			i += n - 1
+		case char:
+			switch {
+			case c == '\\' && next != '\n':
+				blank(i)
+				blank(i + 1)
+				i++
+			case c == '\'' || c == '\n':
+				blank(i)
+				state = plain
+			default:
+				blank(i)
+			}
+		}
+	}
+	return string(b)
+}
+
+// csLineOf returns a function from a byte offset of s to its 1-based line.
+func csLineOf(s string) func(int) int {
+	starts := []int{0}
+	for i := 0; i < len(s); i++ {
+		if s[i] == '\n' {
+			starts = append(starts, i+1)
+		}
+	}
+	return func(pos int) int {
+		return sort.SearchInts(starts, pos+1)
+	}
 }
 
 func goDecls(filename string, src []byte) ([]item, string) {
@@ -2208,7 +2654,7 @@ func buildChanged(ctx context.Context, in ChangedInput, f patchFile) (changedBui
 		case 2:
 			out.notes = append(out.notes, strings.TrimRight(msg, "\n"))
 		case 0:
-			if ext(abs) == ".go" || ext(abs) == ".md" {
+			if ext(abs) == ".go" || ext(abs) == ".md" || ext(abs) == ".cs" {
 				src, err := os.ReadFile(abs)
 				if err != nil {
 					out.notes = append(out.notes, err.Error())
@@ -2237,7 +2683,7 @@ func buildChanged(ctx context.Context, in ChangedInput, f patchFile) (changedBui
 	// contains no new-side line. Keep that new item, without deleted, when the
 	// old outline still has the same kind and name on a changed line.
 	keep := map[string]bool{}
-	if !f.oldNull && (ext(f.path) == ".go" || ext(f.path) == ".md") {
+	if !f.oldNull && (ext(f.path) == ".go" || ext(f.path) == ".md" || ext(f.path) == ".cs") {
 		src, missing, err := gitShow(ctx, in.Git, in.Root, in.Timeout, in.MergeBase, f.path)
 		if err != nil {
 			return changedBuilt{}, 1, "git show: " + err.Error() + "\n"
