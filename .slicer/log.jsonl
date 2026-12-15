@@ -17907,3 +17907,6 @@
 {"when": "2026-12-15T16:02:55Z", "item": "S1810", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-15T16:02:56Z", "item": "S1810", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-15T16:03:19Z", "item": "S1809", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T16:25:49Z", "item": "S1960", "action": "add", "from": "", "to": "open", "note": "edit: keep a trailing space in new_string when the old_string ends with one"}
+{"when": "2026-12-15T16:25:50Z", "item": "S1960", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T16:25:51Z", "item": "S1960", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1875", "by": "Jon Robbins"}
