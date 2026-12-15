@@ -1,0 +1,39 @@
+{
+  "id": "S1962",
+  "title": "Mark superseded decisions from answers the owner gives during a run",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261215-170001-24986ed8 for S1810 (discovered from S1810):\n\nMark superseded decisions from answers the owner gives during a run\nThe helper reads only `rec.Decisions` (`round.go:1123`, `1156`). An answer to a role's question during the run is stored in `rec.Questions`, with its own `Key`, and goes into separate sections (`round.go:1106-1113`). When such an answer changes a key that is already decided, `decideInAdj` leaves the adj record alone (`answer_adj.go:78-79`). The Owner decisions line and the cited record then carry no mark. CONFIRMED by trace, not run. I could not tell whether the S74 report came from this path. The same slice could handle an owner line with no adj id that is older than the record now decided for its key, because the line alone does not show which is newer.\nImportance: 2\nUrgency: 2\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
