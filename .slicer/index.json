@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1958,
+  "next_id": 1959,
   "preamble": "",
   "passes": [
     {
@@ -88582,6 +88582,34 @@
         "reason": "",
         "importance": 3,
         "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1958",
+      "title": "when an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval",
+      "short_title": "when an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8122e647",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": null,
         "attempts": 0
       }
