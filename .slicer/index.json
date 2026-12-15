@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1972,
+  "next_id": 1973,
   "preamble": "",
   "passes": [
     {
@@ -89209,6 +89209,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-0b97ecd2",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1972",
+      "title": "In the brief's \"Tests on changed templates\" list, match only text the slice removes or rewrites, and skip common words such as project and --json",
+      "short_title": "In the brief's \"Tests on changed templates\" list, match only text the slice removes or rewrites, and skip common words such as project and --json",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "0c25be11-386f-4778-bf73-ac4fc75c1bd0",
+          "kind": "",
+          "text": "**2026-12-15** — possible duplicate of S1966",
+          "created_at": "2026-12-15T21:10:19Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1823",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f7ade9c9",
         "pass": "v1.5",
         "group": "",
         "reason": "",

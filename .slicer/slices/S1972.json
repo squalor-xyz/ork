@@ -1,0 +1,39 @@
+{
+  "id": "S1972",
+  "title": "In the brief's \"Tests on changed templates\" list, match only text the slice removes or rewrites, and skip common words such as project and --json",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1823, project ork, item S1823:\n\nIn the brief's \"Tests on changed templates\" list, match only text the slice removes or rewrites, and skip common words such as project and --json\n\nEvidence: the S1823 brief listed hundreds of test files for one added line in internal/cli/ai_instructions.md, all matched on the word project or --json"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
