@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1958,
+  "next_id": 1959,
   "preamble": "",
   "passes": [
     {
@@ -82422,7 +82422,7 @@
       "id": "S1799",
       "title": "for doc-only slices that remove a concept, grep the guidance files for the removed concept's phrases (e.g. \"open question\") and list the hits in the brief",
       "short_title": "for doc-only slices that remove a concept, grep the guidance files for the removed concept's phrases (e.g. \"open question\") and list the hits in the brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82432,6 +82432,20 @@
           "text": "**2026-12-12** — Refiled 2026-12-12 from local S1652 after an ID clash with origin; IDs in earlier notes are the old local ones (branch backup/pre-refile-2026-12-11), not origin's.",
           "created_at": "2026-12-12T15:18:13Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9feefdfc-91ed-400a-a36b-7a0a65cf7c06",
+          "kind": "",
+          "text": "**2026-12-15** — Doc-only slices with a `Removed phrases:` line get a `## Removed phrases` brief section for the implementer and reviewer, listing AGENTS.md, CLAUDE.md and docs/ lines that still hold a named phrase; the reviewer's two findings are applied; full module suite green (7043 passed, 0 failed).",
+          "created_at": "2026-12-15T15:03:42Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -82458,7 +82472,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -88582,6 +88596,34 @@
         "reason": "",
         "importance": 3,
         "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1958",
+      "title": "when an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval",
+      "short_title": "when an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8122e647",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": null,
         "attempts": 0
       }

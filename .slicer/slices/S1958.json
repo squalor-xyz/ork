@@ -1,0 +1,39 @@
+{
+  "id": "S1958",
+  "title": "when an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261215-123025-e51c8ff2, project ainal, item S13:\n\nwhen an owner answer depends on a read-only query, list that query in the round's allowed forms, or say in the answer that it still needs approval\n\nEvidence: owner answer 2 chose LATEST, but the GitHub release query it needed was denied with no approval surface"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

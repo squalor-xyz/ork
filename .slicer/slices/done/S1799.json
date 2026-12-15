@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/removedphrases.go` (new)\n- `internal/engine/removedphrases_test.go` (new)\n- `internal/engine/round.go:1124-1130`\n- `internal/roles/prompts/spec-draft.md:47-54`\n- `internal/roles/testdata/golden/spec-draft.md`\n- `docs/design.md:3009`"
+      "body": "- `internal/engine/removedphrases.go` (new)\n- `internal/engine/removedphrases_test.go` (new)\n- `internal/engine/round.go:1129-1135`\n- `internal/roles/prompts/spec-draft.md:47-54`\n- `internal/roles/testdata/golden/spec-draft.md`\n- `docs/design.md:3009`"
     },
     {
       "heading": "Failing tests",
