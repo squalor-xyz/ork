@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1967,
+  "next_id": 1968,
   "preamble": "",
   "passes": [
     {
@@ -89055,6 +89055,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-5a678604",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1967",
+      "title": "before a wave, flag `go test` and `go vet` Check lines when the worktree has no go.mod",
+      "short_title": "before a wave, flag `go test` and `go vet` Check lines when the worktree has no go.mod",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-4b8fae91",
         "pass": "v1.5",
         "group": "",
         "reason": "",

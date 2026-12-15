@@ -1,0 +1,39 @@
+{
+  "id": "S1967",
+  "title": "before a wave, flag `go test` and `go vet` Check lines when the worktree has no go.mod",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S27, project ainal, item S27:\n\nbefore a wave, flag `go test` and `go vet` Check lines when the worktree has no go.mod\n\nEvidence: S27 Check lists `go test ./...` and `go vet ./...`, and a Glob for go.mod and *.go in the ainal worktree matched nothing; the commands were not run"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
