@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1968,
+  "next_id": 1969,
   "preamble": "",
   "passes": [
     {
@@ -89083,6 +89083,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-4b8fae91",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1968",
+      "title": "before applying a drafted spec, reject or replace Go Check commands when the project has no Go module; S27's `go test ./...` and `go vet ./...` need correcting before ork runs them",
+      "short_title": "before applying a drafted spec, reject or replace Go Check commands when the project has no Go module; S27's `go test ./...` and `go vet ./...` need correcting before ork runs them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-968027de",
         "pass": "v1.5",
         "group": "",
         "reason": "",

@@ -1,0 +1,39 @@
+{
+  "id": "S1968",
+  "title": "before applying a drafted spec, reject or replace Go Check commands when the project has no Go module; S27's `go test ./...` and `go vet ./...` need correcting before ork runs them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S27, project ainal, item S27:\n\nbefore applying a drafted spec, reject or replace Go Check commands when the project has no Go module; S27's `go test ./...` and `go vet ./...` need correcting before ork runs them\n\nEvidence: a Glob for go.mod, *.go, Cargo.toml and check.sh in /home/jon/code/squalor-xyz/ainal found only check.sh files (scripts/check.sh and two worktree copies); I did not run the Go commands"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
