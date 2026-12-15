@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/runs.go`\n- `internal/daemon/runs_test.go`\n- `internal/engine/helpers.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestHelperLookPathBesideVendor (`internal/daemon/runs_test.go`, new): in a temp dir, `bin/codex` is a symlink to `real/codex`, and `real/` also holds an executable `codex-code-mode-host`. PATH holds only `bin/`. The daemon's helper lookup finds `codex-code-mode-host` (no error). With the helper removed from `real/`, it returns an error."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the failing test first and watch it fail.\n2. `internal/daemon/runs.go`: replace the default `deps.LookPath = exec.LookPath` with `helperLookPath`, a function in the same file. It tries `exec.LookPath(name)` first. On error it reads the vendor binary that owns the helper (for `codex-code-mode-host`, `codex`; take it from a small map next to the function or pass the vendor in), resolves it with `exec.LookPath` and `filepath.EvalSymlinks`, and returns `filepath.Join(dir, name)` when that file exists and is executable. Otherwise it returns the first error. Comment: S1964, the S1805 gate finding.\n3. `internal/engine/helpers.go`: update the `missingHelper` comment to say the lookup also checks the directory of the resolved vendor binary.\n4. Changelog: `slicer changelog add S1964 --text 'The vendor helper preflight also finds a helper beside the resolved vendor binary, so codex rounds no longer pause when codex-code-mode-host is not on PATH.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: a helper that is not on PATH but sits beside the resolved, symlinked vendor binary is found, so codex rounds do not pause; a helper missing from both places still pauses the round.\n\n- `go test -count=1 -run TestHelperLookPathBesideVendor ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
