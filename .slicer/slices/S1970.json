@@ -1,0 +1,39 @@
+{
+  "id": "S1970",
+  "title": "Do not list an error-message prefix in a slice's Implement, such as \"slicer note in NAME\", as a command for the reply-sequence advisory",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1822, project ork, item S1822:\n\nDo not list an error-message prefix in a slice's Implement, such as \"slicer note in NAME\", as a command for the reply-sequence advisory\n\nEvidence: the S1822 brief flagged engine_test.go:1867 for `slicer note in`, which is the start of an error string; that test routes `slicer note item` and files no tool feedback"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

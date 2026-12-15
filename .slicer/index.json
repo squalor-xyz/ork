@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1970,
+  "next_id": 1971,
   "preamble": "",
   "passes": [
     {
@@ -89139,6 +89139,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d1a09dd9",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1970",
+      "title": "Do not list an error-message prefix in a slice's Implement, such as \"slicer note in NAME\", as a command for the reply-sequence advisory",
+      "short_title": "Do not list an error-message prefix in a slice's Implement, such as \"slicer note in NAME\", as a command for the reply-sequence advisory",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1822",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3dbcc399",
         "pass": "v1.5",
         "group": "",
         "reason": "",
