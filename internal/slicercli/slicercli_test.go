@@ -629,6 +629,36 @@ func TestPlanParallelToolError(t *testing.T) {
 	}
 }
 
+// Exit 2 with a plan on stdout is slicer's empty plan (S1941). Exit 2 without
+// a plan, and any other exit with a plan, stay errors.
+func TestPlanParallelEmptyPlanExitsTwo(t *testing.T) {
+	const plan = `{"width":4,"waves":[],"unplaced":[{"id":"S1","reason":"no_files"}],"unspecified":[{"id":"S2","missing":["Implement"]}]}`
+	for _, tc := range []struct {
+		name, stdout, stderr string
+		exit                 int
+		empty                bool
+	}{
+		{"exit 2 with a plan is an empty plan", plan, "", 2, true},
+		{"exit 2 without a plan is an error", "", "boom", 2, false},
+		{"exit 1 with a plan is an error", plan, "", 1, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"plan-parallel", "--json", "--lean", "--root", root}, Stdout: tc.stdout, Stderr: tc.stderr, Exit: tc.exit})
+			got, err := c.PlanParallel(context.Background(), root)
+			if !tc.empty {
+				var exit *clirun.ExitError
+				if !errors.As(err, &exit) || exit.Tool != nil || exit.Result.ExitCode != tc.exit {
+					t.Fatalf("error = %v", err)
+				}
+				return
+			}
+			if err != nil || len(got.Waves) != 0 || got.Unplaced[0].ID != "S1" || got.Unspecified[0].ID != "S2" {
+				t.Fatalf("plan = %+v, %v", got, err)
+			}
+		})
+	}
+}
+
 func TestDepsOverlapParsesFixture(t *testing.T) {
 	c, fake := client(t, route("deps-overlap.json", "deps", "--overlap", "S60", "S52", "--json", "--lean", "--root", root))
 	got, err := c.DepsOverlap(context.Background(), root, "S60", "S52")

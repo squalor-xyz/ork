@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1952 items · — 445 · done 1052 · retired 455</p>
+<p class="summary">1952 items · — 444 · done 1053 · retired 455</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="retired"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td>obsolete: Python slicer no longer gets runs (default taken 2026-12-12)</td><td class="status">retired</td></tr>
@@ -640,7 +640,7 @@
 <tr class="open"><td>586</td><td>S1938</td><td>when a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table</td><td></td><td>-</td><td></td><td>discovered from S1859</td><td class="status">—</td></tr>
 <tr class="open"><td>587</td><td>S1939</td><td>when a slice adds a render fixture, list the engine tests that pin exact fixture lists (TestUIPassBriefNamesRenderFixtures, TestUIPassBriefFallsBackToBuiltInFixtureNames, TestCLIFixturesForAPI) in the brief&#x27;s Files</td><td></td><td>-</td><td></td><td>discovered from S1859</td><td class="status">—</td></tr>
 <tr class="open"><td>588</td><td>S1940</td><td>ork roles matrix copy --with-rules: copy the source&#x27;s rules too, remapping row and rule ids</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>589</td><td>S1941</td><td>Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error</td><td>S</td><td>-</td><td>internal/slicercli</td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>589</td><td>S1941</td><td>Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error</td><td>S</td><td>-</td><td>internal/slicercli</td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>590</td><td>S1942</td><td>add an api-refs-guards CLI render fixture so a refs output change can be rendered without hand-writing it from test strings</td><td></td><td>-</td><td></td><td>discovered from S1825</td><td class="status">—</td></tr>
 <tr class="open"><td>591</td><td>S1943</td><td>add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size</td><td></td><td>-</td><td></td><td>discovered from S1831</td><td class="status">—</td></tr>
 <tr class="open"><td>592</td><td>S1944</td><td>let a reviewer run a probe test with -v without a separate overlay.json write when the brief already lists overlay paths</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>

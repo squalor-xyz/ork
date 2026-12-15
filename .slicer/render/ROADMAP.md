@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1952 items · — 445 · done 1052 · retired 455
+1952 items · — 444 · done 1053 · retired 455
 
 ## v1.5
 
@@ -640,7 +640,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 586 | [S1938](slices/S1938.md) | when a slice adds a CLI render fixture and Files lacks `internal/engine/brief_test.go`, report it in code, as `internal/engine/clifixturefiles.go` does for the fixture table |  | - |  | discovered from S1859 | — |
 | 587 | [S1939](slices/S1939.md) | when a slice adds a render fixture, list the engine tests that pin exact fixture lists (TestUIPassBriefNamesRenderFixtures, TestUIPassBriefFallsBackToBuiltInFixtureNames, TestCLIFixturesForAPI) in the brief's Files |  | - |  | discovered from S1859 | — |
 | 588 | [S1940](slices/S1940.md) | ork roles matrix copy --with-rules: copy the source's rules too, remapping row and rule ids |  | - |  |  | — |
-| 589 | [S1941](slices/S1941.md) | Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error | S | - | internal/slicercli |  | — |
+| 589 | [S1941](slices/S1941.md) | Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error | S | - | internal/slicercli |  | done |
 | 590 | [S1942](slices/S1942.md) | add an api-refs-guards CLI render fixture so a refs output change can be rendered without hand-writing it from test strings |  | - |  | discovered from S1825 | — |
 | 591 | [S1943](slices/S1943.md) | add a render fixture for rendersCard on the card without Unrendered, so a UI pass can compare the card before and after a new card line at the same size |  | - |  | discovered from S1831 | — |
 | 592 | [S1944](slices/S1944.md) | let a reviewer run a probe test with -v without a separate overlay.json write when the brief already lists overlay paths |  | - |  |  | — |

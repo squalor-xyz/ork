@@ -5566,7 +5566,10 @@ replans without another spec check.
 
 Suggestions call `slicer plan-parallel --json --lean --root ROOT` for the
 registered project. Tool errors keep their code and message, including a
-missing `files_section`. The owner chooses the item ids (`wave.start-input`).
+missing `files_section`. An exit 2 with a plan on stdout is slicer's empty
+plan, not an error, so suggest, the wave tick and the autopilot pass see no
+wave and spec-ahead still drafts (S1941). The owner chooses the item ids
+(`wave.start-input`).
 The CLI plans each item as well specified = yes and split = no, shows each
 `run.plan`, then asks `Start this wave? [y/N]` (*proposed*, adj 189,
 `launch.well-specified-default`). It asks neither input. `--well-specified`
