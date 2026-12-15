@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1971,
+  "next_id": 1972,
   "preamble": "",
   "passes": [
     {
@@ -89167,6 +89167,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-3dbcc399",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1971",
+      "title": "Re-anchor the Files section from the worktree's own line numbers (the symbol's current range), not from git diff since the Files section was written",
+      "short_title": "Re-anchor the Files section from the worktree's own line numbers (the symbol's current range), not from git diff since the Files section was written",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1819",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0b97ecd2",
         "pass": "v1.5",
         "group": "",
         "reason": "",
