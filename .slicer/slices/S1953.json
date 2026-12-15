@@ -1,0 +1,39 @@
+{
+  "id": "S1953",
+  "title": "ork api prints the \"built at ... codemap differs\" note once per call or once per session, not on every call",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261215-133852-24ada3d5, project ork, item S1922:\n\nork api prints the \"built at ... codemap differs\" note once per call or once per session, not on every call\n\nEvidence: each ork api outline/sym/refs call in this run began with the same build-mismatch note"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
