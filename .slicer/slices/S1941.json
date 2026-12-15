@@ -4,11 +4,11 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
-  "trees_note": "",
+  "trees_note": "internal/slicercli",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** no change to the autopilot pass, spec-ahead picking or the wave tick; no change to how slicer exits.",
   "sections": [
     {
       "heading": "Why",
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/slicercli/slicercli.go` (`PlanParallel`)\n- `internal/slicercli/slicercli_test.go` (`TestPlanParallelEmptyPlanExitsTwo`, next to `TestPlanParallelToolError`)\n- `docs/design.md` (the paragraph that starts \"Suggestions call `slicer plan-parallel --json --lean --root ROOT`\")\n- `landed-changed/S1941.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestPlanParallelEmptyPlanExitsTwo` (`internal/slicercli/slicercli_test.go`), table-driven over the fake route of `plan-parallel --json --lean --root ROOT`:\n  - exit 2, stdout `{\"width\":4,\"waves\":[],\"unplaced\":[{\"id\":\"S1\",\"reason\":\"no_files\"}],\"unspecified\":[{\"id\":\"S2\",\"missing\":[\"Implement\"]}]}`, empty stderr: `PlanParallel` returns no error, `len(plan.Waves) == 0`, `plan.Unplaced[0].ID == \"S1\"` and `plan.Unspecified[0].ID == \"S2\"`.\n  - exit 2, stdout empty, stderr `boom`: the error is a `*clirun.ExitError` with exit code 2 (not decoded as a plan).\n  - exit 1, the same valid plan JSON on stdout: the error is a `*clirun.ExitError` (only exit 2 means an empty plan).\n- `TestPlanParallelToolError` stays as it is: exit 2 with slicer's error object on stdout is still a `*clirun.ToolError`."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "slicer documents the exit (`../slicer/docs/commands.md:40`, the `plan-parallel` row): \"An empty plan exits 2.\" It still prints the plan JSON, with `waves` empty and the `unplaced`, `unspecified`, `held` and `blocked` lists. ork treats that exit as an error today, so the autopilot pass records \"slicer plan-parallel ...: exit 2\" as its spec-ahead error and never drafts the unspecified slices that would make the plan non-empty. Fix it in the one client every caller uses (`specAhead`, `autoRefill`, `ork wave suggest`, `ork wave spec-ahead`, the wave tick and the handoff read), so each sees an empty plan.\n\n1. `internal/slicercli/slicercli.go`, `PlanParallel`: call `clirun.Run` instead of `clirun.RunJSON`. When the error is a `*clirun.ExitError` with `Result.ExitCode == 2` and `Tool == nil`, and `json.Unmarshal(Result.Stdout, &plan)` succeeds, return `&plan, nil`. Every other error is returned as now. With no error, decode stdout as `RunJSON` does and keep its \"decode output\" error text (`fmt.Errorf(\"%s: decode output: %w\", call, err)`). Extend the doc comment: exit 2 with a plan on stdout is slicer's empty plan (S1941).\n2. `docs/design.md`: rewrap the paragraph that starts \"Suggestions call `slicer plan-parallel --json --lean --root ROOT`\" so that after \"including a missing `files_section`.\" it says: an exit 2 with a plan on stdout is slicer's empty plan, not an error, so suggest, the wave tick and the autopilot pass see no wave and spec-ahead still drafts (S1941). Change the lines; do not insert a bare line.\n3. Changelog: `slicer changelog add S1941 --text 'ork now reads slicer plan-parallel exit 2 with a plan on stdout as an empty plan, so the autopilot pass drafts unspecified slices instead of stopping on an error.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "Acceptance criteria: `slicercli.Client.PlanParallel` returns the decoded plan and no error when slicer exits 2 and prints a valid plan; exit 2 without a plan, any other non-zero exit, and slicer's error object still return errors; docs/design.md says so.\n\n- `go test -count=1 -run \"TestPlanParallel\" ./internal/slicercli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `rg -n \"S1941\" docs/design.md` prints one line.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
