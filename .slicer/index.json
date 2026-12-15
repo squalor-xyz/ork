@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1940,
+  "next_id": 1941,
   "preamble": "",
   "passes": [
     {
@@ -87958,6 +87958,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-bb94554f",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1940",
+      "title": "ork roles matrix copy --with-rules: copy the source's rules too, remapping row and rule ids",
+      "short_title": "ork roles matrix copy --with-rules: copy the source's rules too, remapping row and rule ids",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.5",
         "group": "",
         "reason": "",
