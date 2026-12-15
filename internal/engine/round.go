@@ -778,6 +778,12 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			connectionRetried = true
 		}
 	}
+	// The vendor's helper binary must be found before its process starts (adj
+	// 1202). A missing one pauses the slice with no vendor process run; a retry
+	// re-enters runRound and checks again (adj 1203).
+	if bin, missing := e.missingHelper(entry.Vendor); missing {
+		return outcome{}, e.pauseError(r, fmt.Sprintf("vendor helper missing: %s needs %s, which was not found; install it, then retry", entry.Vendor, bin))
+	}
 	perm, err := e.rolePermission(rec, r.role)
 	if err != nil {
 		return outcome{}, e.pauseError(r, "permissions: "+err.Error())

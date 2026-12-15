@@ -82798,7 +82798,7 @@
       "id": "S1805",
       "title": "Validate execution tool availability before scheduling another fix round",
       "short_title": "Validate execution tool availability before scheduling another fix round",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82843,6 +82843,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "86d2efff-4ba3-466d-9f18-66462ba974a9",
+          "kind": "",
+          "text": "**2026-12-15** — A round whose vendor helper binary is missing pauses the slice (kind error) before its process starts, names the vendor and the binary, and Retry runs the check again; codex needs codex-code-mode-host.",
+          "created_at": "2026-12-15T17:20:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -82862,7 +82876,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

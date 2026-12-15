@@ -2445,7 +2445,9 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   denials stops with the denied tools and commands in its reason. A failed commit stops the
   slice (adj #81). Other tool failures the engine
   cannot go on from (a check run, `git status`) pause it (kind `error`); `Retry` runs the
-  state again.
+  state again. A vendor whose helper binary is not on PATH pauses the same way
+  before its process starts (`internal/engine/helpers.go`, `vendorHelperBins`;
+  adj 1202), and `Retry` runs that check again (adj 1203).
 - **Restart.** `Recover` loads every unfinished run. A role with no end
   whose process group is alive is killed; only after a successful kill
   (or when the group is gone) is that role marked `lost`,

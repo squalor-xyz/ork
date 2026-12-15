@@ -313,11 +313,25 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		},
 		// The setup verification looks at PATH, which a test may replace with a
 		// directory of fake launchers (S295).
-		Verify: func(context.Context, string, string) []string { return nil }}
+		Verify: func(context.Context, string, string) []string { return nil },
+		// Every vendor helper is found, so a codex round starts (S1805).
+		LookPath: func(name string) (string, error) { return "/fake/bin/" + name, nil }}
 	d := New(Config{Paths: PathsIn(filepath.Join(root, "state")), RegistryPath: reg, Source: &stubSource{}, Engine: &deps})
 	t.Cleanup(d.cache.Close)
 	t.Cleanup(d.closeRuns)
 	return d, store, p
+}
+
+// TestDaemonChecksVendorHelpersOnPATH guards the daemon's default LookPath
+// (S1805): a helper that is not on PATH is not found.
+func TestDaemonChecksVendorHelpersOnPATH(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	d := New(Config{Paths: PathsIn(filepath.Join(t.TempDir(), "state")), Source: &stubSource{}})
+	t.Cleanup(d.cache.Close)
+	t.Cleanup(d.closeRuns)
+	if _, err := d.runs.deps.LookPath("codex-code-mode-host"); err == nil {
+		t.Fatal("the daemon found a vendor helper that is not on PATH")
+	}
 }
 func request(t *testing.T, d *Daemon, method, raw string) json.RawMessage {
 	t.Helper()
