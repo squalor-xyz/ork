@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1939 items · — 434 · done 1050 · retired 455
+1939 items · — 433 · done 1051 · retired 455
 
 ## v1.5
 
@@ -587,7 +587,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 533 | [S1883](slices/S1883.md) | bash: state why a multi-path `rg` is refused, or allow read-only `rg` over worktree paths |  | - |  | discovered from S1857 | — |
 | 534 | [S1884](slices/S1884.md) | the render harness should flag lines wider than 80 columns in CLI render output, so a wrap risk shows up without a manual count |  | - |  | discovered from S1857 | — |
 | 535 | [S1885](slices/S1885.md) | let a Failing tests bullet mark a test name as example data, or report the undeclared name to the implementer before the round ends |  | - |  |  | — |
-| 536 | [S1886](slices/S1886.md) | Drop the hard-coded fixture-name lists in two brief tests |  | 1 |  | discovered from S1857 | — |
+| 536 | [S1886](slices/S1886.md) | Drop the hard-coded fixture-name lists in two brief tests |  | 1 |  | discovered from S1857 | done |
 | 537 | [S1887](slices/S1887.md) | classify the backticked commands listed under "Run:" in a slice's Check, or say in the brief why none were classified |  | - |  |  | — |
 | 538 | [S1888](slices/S1888.md) | let the implementer run a slice Check command against a read-only reference path the brief grants, or drop it from Done when |  | - |  |  | — |
 | 539 | [S1889](slices/S1889.md) | allow reviewers to run the slice's own Check command go run ./parity/drift --py-src against the brief's read-only reference path |  | - |  |  | — |
