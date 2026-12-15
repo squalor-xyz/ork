@@ -71145,7 +71145,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ae162e2f-57e2-45e3-a562-69413f627fc4",
+          "kind": "",
+          "text": "**2026-12-15** — repeat tool feedback (friction) from spec-check in spec check of S21, project ainal, item S21: allow read-only `adj context` for the spec-check role. Evidence: `adj context --key-prefix eval` was denied: \"Permission for this tool use was denied. It requires approval, and this session has no approval surface — nobody can answer a permission prompt here — so it was denied automatically. The action was NOT performed; do not claim it succeeded, and do not retry it: this action, and anything else that requires approval, will be denied the same way for the rest of this session. Tell the user what was blocked and why you needed it, then continue with the parts of the task that do not require approval. What required approval: This command requires approval\". It was only a topic lookup, not retried; `adj check` and `adj show 40` covered it.",
+          "created_at": "2026-12-15T22:25:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -89328,7 +89343,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4f3a9e91-dfdf-4408-8cf2-fa2fcd9b0b04",
+          "kind": "",
+          "text": "**2026-12-15** — repeat tool feedback (friction) from spec-check in spec check of S134, project slicer-go, item S134: For a cross-repo slice, have the spec-check brief name the other repo's files as read-only references, or copy them into the worktree. Evidence: S134 cites ../slicer files that must be read to verify it, while the brief's workspace limit forbids reading outside the worktree",
+          "created_at": "2026-12-15T22:23:48Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
