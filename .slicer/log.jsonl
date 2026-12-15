@@ -18028,3 +18028,18 @@
 {"when": "2026-12-15T21:14:56Z", "item": "S1822", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-15T21:36:27Z", "item": "S1822", "action": "note", "from": "", "to": "", "note": "A repeat of an open same-tool tool-feedback slice is noted o", "by": "Jon Robbins"}
 {"when": "2026-12-15T21:36:28Z", "item": "S1822", "action": "status", "from": "started", "to": "done", "note": "A repeat of an open same-tool tool-feedback slice is noted on that slice and neither filed nor asked; feature entries too; full suite 7105 passed, 0 failed.", "by": "Jon Robbins"}
+{"when": "2026-12-15T21:16:33Z", "item": "S1957", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T21:16:34Z", "item": "S1957", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-15T21:16:34Z", "item": "S1957", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-15T21:16:34Z", "item": "S1957", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T21:16:35Z", "item": "S1957", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T21:16:36Z", "item": "S1957", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-15T21:18:25Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-15T21:18:26Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-15T21:18:26Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T21:18:27Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T21:18:28Z", "item": "S1963", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-15T21:20:25Z", "item": "S1973", "action": "add", "from": "", "to": "open", "note": "give the spec check read-only copies of the cross-repo files a slice lists, or name them as readable references in the brief"}
+{"when": "2026-12-15T21:20:25Z", "item": "S1973", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T21:32:47Z", "item": "S1974", "action": "add", "from": "", "to": "open", "note": "List a test under \"Tests on changed templates\" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word"}
+{"when": "2026-12-15T21:32:48Z", "item": "S1974", "action": "promote", "from": "", "to": "", "note": ""}

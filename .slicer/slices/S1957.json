@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "On 2026-12-15, `ork spec draft ork ID --apply --check` drafted S1798, S1801 and S1803 with a Check whose \"Acceptance:\" row named an `ork api ...` command mid-line. ork rejected that section, wrote the other four, and still printed \"ID: ready\" with an empty Check (outputs in .scratch/draft-S1798.txt, draft-S1801.txt, draft-S1803.txt).\n\nCandidate fix: a slice with no Check is never ready (print held: no Check), and the draft prompt keeps commands out of acceptance prose so the Check is not rejected."
+      "body": "`ork spec draft ork ID --apply --check` can print `ID: ready` for a slice with an empty Check. On 2026-12-15, the drafts of S1798, S1801 and S1803 each had a Check whose \"Acceptance:\" row named an `ork api` command mid-line. ork rejected that section, wrote the other four, and the spec check marked the slice Ready. The role's note that the Check section was empty was only an advisory finding (`.scratch/draft-S1801.txt`). `ork run` already refuses such a slice as unspecified, so \"ready\" was wrong.\n\nThe fix has two parts. `spec.check` holds a slice with no Check, deterministically and without running the role. The spec-draft prompt tells the drafter to name no command in the acceptance line. A slice that keeps an older, non-empty Check after a rejected draft is not held by this rule."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/speccheck.go`\n- `internal/daemon/speccheck_test.go`\n- `internal/roles/prompts/spec-draft.md`\n- `internal/roles/testdata/golden/spec-draft.md`\n- `internal/roles/roles_test.go`\n- `docs/design.md`\n- `landed-changed/S1957.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestSpecCheckHoldsASliceWithNoCheck` in `internal/daemon/speccheck_test.go` (new test, built on `newSpecRig` and `u11`, writing `S1.json` into the rig root):\n  - Case 1: the slicer show JSON has a `Check` heading with a whitespace-only body. `spec.check` returns S1 with `SpecItemResult.Ready` false, `SpecItemResult.Findings` equal to the single entry `no Check`, and no `SpecItemResult.Questions`. No role request is made and nothing is cached for S1.\n  - Case 2: the JSON has no `Check` section and lists `Check` under `unspecified`. The result is the same.\n  - Case 3: after a runnable Check entry is written and `unspecified` is empty, the next `spec.check` returns S1 Ready.\n- `TestSpecDraftPromptSaysHowToWriteCheck` in `internal/roles/roles_test.go` (extended): the spec-draft prompt says that the acceptance line \"names no command\"."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/daemon/speccheck.go`, add a small helper that reads the slicer show JSON (`raw`). It reports no Check when the `Check` section body is blank after trimming, and either the slice has a `Check` heading or the top-level `unspecified` list holds `Check`. A missing section counts as a blank body.\n2. In `(*Daemon).specCheck`, when the helper reports no Check, add the finding `no Check` to `found` with the other deterministic findings. The existing path then holds the item: no role run, no cache entry, recomputed on every check. The CLI already prints `held: ID: no Check` and then `ID: held` (`printSpecDraftCheck`), so `internal/cli` does not change.\n3. In `internal/roles/prompts/spec-draft.md`, step 4, first bullet (the acceptance line), extend the text to say that the line names no command, with or without backticks, and that each command goes in its own item below it. Do not add the name of any `ork api` command to the prompt.\n4. Rewrite the prompt golden with `go -C DIR test ./internal/roles -update` and review the diff. Only `internal/roles/testdata/golden/spec-draft.md` should change.\n5. Add the new phrase to the wanted list in `TestSpecDraftPromptSaysHowToWriteCheck`.\n6. In `docs/design.md`, in the paragraph that starts \"Check-entry warnings refuse\", add one sentence: the spec check also reports a blank Check as the finding `no Check`, so the item is never Ready. Extend or rewrap an existing line; do not insert a bare line into the paragraph.\n7. Run `slicer changelog add S1957 --text 'The spec check now holds a slice that has no Check, and the spec draft prompt keeps commands out of the acceptance line.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a spec check of a slice with a blank or missing Check prints a held line that says no Check, then says the slice is held, never ready.\n\n- `go -C DIR test -run TestSpecCheckHoldsASliceWithNoCheck ./internal/daemon` exits 0.\n- `go -C DIR test -run TestSpecDraftPromptSaysHowToWriteCheck ./internal/roles` exits 0.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

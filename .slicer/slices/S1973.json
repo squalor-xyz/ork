@@ -1,0 +1,39 @@
+{
+  "id": "S1973",
+  "title": "give the spec check read-only copies of the cross-repo files a slice lists, or name them as readable references in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S134, project slicer-go, item S134:\n\ngive the spec check read-only copies of the cross-repo files a slice lists, or name them as readable references in the brief\n\nEvidence: S134 lists five ../slicer files, the workspace limit forbids reading outside slicer-go, and `slicer refs S134` reports missing_file for them"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

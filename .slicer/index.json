@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1973,
+  "next_id": 1975,
   "preamble": "",
   "passes": [
     {
@@ -88790,7 +88790,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "08fe462e-e719-4ec7-bbae-4d95d785354a",
+          "kind": "",
+          "text": "**2026-12-15** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-15T21:16:36Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -88973,7 +88988,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9c44f705-5762-4c38-8dc2-449c6c505603",
+          "kind": "",
+          "text": "**2026-12-15** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-15T21:18:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -89267,6 +89297,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f7ade9c9",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1973",
+      "title": "give the spec check read-only copies of the cross-repo files a slice lists, or name them as readable references in the brief",
+      "short_title": "give the spec check read-only copies of the cross-repo files a slice lists, or name them as readable references in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-65be62bc",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1974",
+      "title": "List a test under \"Tests on changed templates\" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word",
+      "short_title": "List a test under \"Tests on changed templates\" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1823",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b6fa57e5",
         "pass": "v1.5",
         "group": "",
         "reason": "",
