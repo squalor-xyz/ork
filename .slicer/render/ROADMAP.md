@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1723 items · — 402 · done 940 · retired 381
+1723 items · — 401 · done 941 · retired 381
 
 ## v1.5
 
@@ -391,7 +391,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 337 | [S1601](slices/S1601.md) | TUI: show that a batched mid sliver runs no reviewer |  | 2 |  | discovered from S1590 | — |
 | 338 | [S1602](slices/S1602.md) | TUI launch confirmation: say that a carved chain is reviewed once |  | 1 |  | discovered from S1590 | — |
 | 339 | [S1603](slices/S1603.md) | Treat the last open sliver of a partly run batched chain as a batched last sliver |  | 1 |  | discovered from S1590 | — |
-| 340 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save | S | 1 |  | discovered from S1585 | — |
+| 340 | [S1606](slices/S1606.md) | Add a CLI render fixture for ork handoff resume and save | S | 1 |  | discovered from S1585 | done |
 | 341 | [S1608](slices/S1608.md) | Name the sliver chains and spec-check reads in the ork stats help and show them in the stats-usage fixture |  | 1 |  | discovered from S1587 | — |
 | 342 | [S1612](slices/S1612.md) | Show `dashboard_artifact` in `ork projects show`, and both artifact slugs in the TUI settings pane |  | 1 |  | discovered from S1589 | — |
 | 343 | [S1613](slices/S1613.md) | have the spec check reject backticked non-commands in a Check section before the run starts |  | - |  | discovered from S1610 | — |

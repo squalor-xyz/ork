@@ -328,6 +328,9 @@ func TestReportHelpNamesOptions(t *testing.T) {
 }
 
 func TestReportFlagsRequireReport(t *testing.T) {
+	// The dashboard reads every project's run records from the state directory:
+	// keep the owner's real runs out of this test.
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	app := reportApp(t, "")
 	code, out, stderr := run(t, app, "dashboard", "--project", "p", "--html", "--out", t.TempDir())
 	if code != ExitOK || !strings.Contains(out, "relay-report.json") || stderr != "" {

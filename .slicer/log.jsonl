@@ -16122,3 +16122,6 @@
 {"when": "2026-12-10T18:55:10Z", "item": "S1677", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
 {"when": "2026-12-10T18:55:10Z", "item": "S1685", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
 {"when": "2026-12-10T18:55:10Z", "item": "S1698", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.5"}
+{"when": "2026-12-10T19:01:17Z", "item": "S1606", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-15T12:45:46Z", "item": "S1606", "action": "note", "from": "", "to": "", "note": "handoff-save fixture and the extended handoff-resume fixture", "by": "Jon Robbins"}
+{"when": "2026-12-15T12:45:46Z", "item": "S1606", "action": "status", "from": "started", "to": "done", "note": "handoff-save fixture and the extended handoff-resume fixture are in place with their docs and changelog, and TestReportFlagsRequireReport now isolates its state, so go test ./... passes with 6803 passed and 0 failed.", "by": "Jon Robbins"}

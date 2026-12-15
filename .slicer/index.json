@@ -73299,10 +73299,25 @@
       "id": "S1606",
       "title": "Add a CLI render fixture for ork handoff resume and save",
       "short_title": "Add a CLI render fixture for ork handoff resume and save",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "bee30565-b458-4804-b360-d611c631769e",
+          "kind": "",
+          "text": "**2026-12-15** — handoff-save fixture and the extended handoff-resume fixture are in place with their docs and changelog, and TestReportFlagsRequireReport now isolates its state, so go test ./... passes with 6803 passed and 0 failed.",
+          "created_at": "2026-12-15T12:45:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -73320,7 +73335,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
