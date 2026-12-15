@@ -2799,6 +2799,8 @@ A `slicer check` Check line is then listed under "Check commands ork runs" with
 a note that ork ran it, so the role does not run it again
 (`internal/engine/brief.go`, `addSlicerCheckForItem`). That section reads the check log up to 8 MiB (`internal/engine/report.go`, `readCheckLog`), not the 64 KiB cap of the report reader, because the `slicer check --json` block is at the end of the log (S1742).
 
+*Decided (S1809, adj 1205, adj 1206):* a reviewer or gate brief for a round with a base round also gets a `Check log lines also in round N` section after the round check result (`internal/engine/checklogcompare.go`, `checkLogCompareSection`). The base is the newest earlier non-slice check of the same command. The section lists, at most 40 lines, the lines that both check logs share once ISO timestamps, clock times and durations are removed. It does not decide whether a shared line matters; the reviewer judges that.
+
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round
 check passed and an earlier check row of the run recorded `base_red`. It lists
@@ -4741,7 +4743,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   the package directory to it, and one `go -C WORKTREE test -overlay` command;
   it applies only when the brief says the reviewer may write its temp
   directory, and it points to the brief's `## Base overlays` section for revert
-  commands and to its `## Go module imports` section for import paths (S589).
+  commands and to its `## Go module imports` section for import paths (S589). For a .NET slice, which has no overlay, it gives one `dotnet test` command that runs one existing test by name, with the build-server and node-reuse settings that are unverified against SocketException (13) (S1807, adj 1204).
   Other calls block on an owner permission question. `ork answer RUN allow`
   or `ork answer RUN deny` answers one call; the run pane offers the same
   choices. The run stays active, with no `PendingQuestion` or resume request. *Proposed (S1362):* an `ork answer` that finds no waiting call on a run whose role runs is refused with a message that says no permission question waits now and names the run's last call: its number, how it ended (answered allow or deny, timed out, canceled when the hook call ended, or ended with its role) and how long ago.
