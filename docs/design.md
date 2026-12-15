@@ -3517,7 +3517,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     S1421 (adj 1015, `engine.fix-round-overlay`): at the start of each implementer fix round (round 2 on; not the finish round or a part) ork writes the worktree to a git tree through a temporary index (`git add -A`, `git write-tree` with `GIT_INDEX_FILE`) and saves its id as `roles[].start_tree`; the worktree, its index and refs are unchanged. The reviewer and the gate then get a `## Fix round overlays` section after Base overlays: for each non-test Go file changed since the newest fix round's tree (the first attempt's, when a retry of that round ran), at most 20, an overlay that reverts only that round's change, vetted, with a `go test -overlay` command and a Test sub-line for each test added in that round. *Proposed:* a failed tree write leaves the section out; a failed read later says the check is incomplete; neither blocks the run.
 
     The section ends with a paragraph: the overlays cover non-test Go files
-    only; other changed files are not overlaid. It adds that `git
+    only; other changed files are not overlaid. A .NET diff (no Go file, and a
+    `.cs` or `.csproj` file) gets a sentence instead: a .NET slice has no
+    overlay or revert command, and the base-version `git show` guidance follows
+    it (adj 1223). It adds that `git
     grep` is not on the read-only list. No `git grep` entry was added, because
     `git grep -O` can run a program (S592, adj 594, `roles.reviewer-git-grep`).
     When the running ork binary is behind main for the project (the daemon's

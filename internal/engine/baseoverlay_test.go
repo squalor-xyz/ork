@@ -1996,6 +1996,79 @@ func TestBaseOverlayPromptOnlyDiffGetsHint(t *testing.T) {
 	}
 }
 
+func TestBaseOverlayDotNetSaysNoRevert(t *testing.T) {
+	var docs []string
+	for i := range 20 {
+		docs = append(docs, fmt.Sprintf("docs/a%02d.md", i))
+	}
+	cases := []struct {
+		name    string
+		changed []string
+		listed  []string
+	}{
+		{"product and test files", []string{"src/App/Program.cs", "tests/AppTests.cs"}, []string{"src/App/Program.cs", "tests/AppTests.cs"}},
+		{"project file", []string{"src/App/App.csproj"}, []string{"src/App/App.csproj"}},
+		{"past the list cap", append(docs, "src/App.cs"), nil},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route {
+					var extra []clitest.Route
+					for _, p := range c.changed {
+						extra = append(extra, baseOverlayShow(W, p, "x"))
+					}
+					return baseOverlayRoutes(W, strings.Join(c.changed, "\x00")+"\x00", "", extra...)
+				}
+			})
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			body, found := baseOverlayBody(baseOverlayReviewer(t, h).Brief)
+			if !found {
+				t.Fatal("reviewer brief lacks the Base overlays section")
+			}
+			for _, want := range []string{"A .NET slice has no overlay or revert command.", "`git -C " + ShellWord(h.W) + " show base:PATH`"} {
+				if !strings.Contains(body, want) {
+					t.Errorf("section lacks %q:\n%s", want, body)
+				}
+			}
+			for _, gone := range []string{"The overlays cover", "not overlaid"} {
+				if strings.Contains(body, gone) {
+					t.Errorf("a .NET section holds %q:\n%s", gone, body)
+				}
+			}
+			if c.listed != nil {
+				requireOtherFileLines(t, body, h.W, c.listed)
+			}
+		})
+	}
+}
+
+// ork:passes-on-base
+func TestBaseOverlayGoAndCSharpKeepsOverlayNote(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/x.go\x00src/App.cs\x00", "",
+				baseOverlayShow(W, "internal/x/x.go", "package x\n"),
+				baseOverlayShow(W, "src/App.cs", "class App {}\n"))
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	body, found := baseOverlayBody(baseOverlayReviewer(t, h).Brief)
+	if !found {
+		t.Fatal("reviewer brief lacks the Base overlays section")
+	}
+	if entries := baseOverlayEntries(body); len(entries) != 1 || !strings.Contains(entries[0], "internal/x/x.go") {
+		t.Errorf("entries = %q, want one for internal/x/x.go", entries)
+	}
+	requireOtherFileLines(t, body, h.W, []string{"src/App.cs"})
+	if !strings.Contains(body, "The overlays cover non-test Go files only") {
+		t.Errorf("a Go and .NET section lacks the Go-only sentence:\n%s", body)
+	}
+	if strings.Contains(body, "A .NET slice") {
+		t.Errorf("a section with a Go file holds the .NET sentence:\n%s", body)
+	}
+}
+
 func otherFileLines(body string) []string {
 	var lines []string
 	for _, line := range strings.Split(body, "\n") {

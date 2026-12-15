@@ -164,7 +164,9 @@ const baseOverlaySliceChangeNote = "Note: this slice changes `internal/engine/ba
 // to the tree. ork writes the base copy and the overlay JSON into tmpDir, the
 // role's process temp directory. Like the decision paths check, a failure
 // is advisory: the section says the check is incomplete and never pauses the
-// run. Other files get git show commands. It returns nil when no file changed.
+// run. Other files get git show commands. A .NET diff (no Go file, and a .cs or
+// .csproj file) says instead that a .NET slice has no overlay or revert command
+// (adj 1223). It returns nil when no file changed.
 func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpDir string, change branchChangeResult, checkBody string) *BriefSection {
 	const title = "Base overlays"
 	mergeBase, changed, err := change.MergeBase, change.Paths, change.Err
@@ -201,6 +203,11 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	if len(goFiles) == 0 && len(otherFiles) == 0 {
 		return nil
 	}
+	// adj 1223: a diff with no Go file and a .cs or .csproj file gets the .NET
+	// sentence in place of the Go-only one. It is computed before otherFiles is cut.
+	dotNet := len(goFiles) == 0 && len(testFiles) == 0 && slices.ContainsFunc(otherFiles, func(p string) bool {
+		return strings.HasSuffix(p, ".cs") || strings.HasSuffix(p, ".csproj")
+	})
 	// Read each Go file's base copy once, then list the files new in the slice
 	// first (each group in name order), so a new file's own revert and added tests
 	// lead the section and survive the cap (S1258).
@@ -962,11 +969,15 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		if body.Len() > 0 {
 			body.WriteString("\n")
 		}
-		guidance := "The overlays cover non-test Go files only; other changed files are not overlaid."
-		if hasRevertedTests {
-			guidance = "The overlays start with non-test Go files; changed test files named by vet may be reverted too. Other changed files are not overlaid."
+		if dotNet {
+			body.WriteString("A .NET slice has no overlay or revert command. To read the base version of any changed file, run `git -C " + ShellWord(rec.Worktree) + " show " + ShellWord(mergeBase) + ":PATH`. `git grep` is not available on the read-only list.\n")
+		} else {
+			guidance := "The overlays cover non-test Go files only; other changed files are not overlaid."
+			if hasRevertedTests {
+				guidance = "The overlays start with non-test Go files; changed test files named by vet may be reverted too. Other changed files are not overlaid."
+			}
+			body.WriteString(guidance + " To read the base version of any other changed file, run `git -C " + ShellWord(rec.Worktree) + " show " + ShellWord(mergeBase) + ":PATH`. `git grep` is not available on the read-only list.\n")
 		}
-		body.WriteString(guidance + " To read the base version of any other changed file, run `git -C " + ShellWord(rec.Worktree) + " show " + ShellWord(mergeBase) + ":PATH`. `git grep` is not available on the read-only list.\n")
 	}
 	return &BriefSection{Title: title, Body: strings.TrimRight(body.String(), "\n")}
 }

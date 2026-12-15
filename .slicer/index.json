@@ -83754,7 +83754,7 @@
       "id": "S1819",
       "title": "For a .NET slice, leave out or adapt the Go-only probe and overlay recipe and the \"Base overlays\" note",
       "short_title": "For a .NET slice, leave out or adapt the Go-only probe and overlay recipe and the \"Base overlays\" note",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83799,6 +83799,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "d96ace8f-4701-4e98-94c7-715c477c1e4d",
+          "kind": "",
+          "text": "**2026-12-15** — The Base overlays section of a .NET diff (no Go file, and a .cs or .csproj file) says \"A .NET slice has no overlay or revert command.\" with the base-version git show guidance, in place of the Go-only sentence; a diff with Go files reads as before.",
+          "created_at": "2026-12-15T21:02:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83818,7 +83832,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
