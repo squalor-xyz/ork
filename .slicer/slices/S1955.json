@@ -1,0 +1,39 @@
+{
+  "id": "S1955",
+  "title": "have the round check name the pinned-tools step separately, since bash scripts/check.sh cannot pass until eval/tools.lock has rows and sandbox.py exists",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261215-123025-e51c8ff2, project ainal, item S13:\n\nhave the round check name the pinned-tools step separately, since bash scripts/check.sh cannot pass until eval/tools.lock has rows and sandbox.py exists\n\nEvidence: check.sh fails on the test_sandbox import error after the eval unit tests, and tools.lock has no rows"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

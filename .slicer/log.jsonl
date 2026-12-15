@@ -17835,3 +17835,27 @@
 {"when": "2026-12-15T14:00:32Z", "item": "S1799", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-15T14:00:32Z", "item": "S1799", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-15T14:00:33Z", "item": "S1799", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T14:00:55Z", "item": "S1955", "action": "add", "from": "", "to": "open", "note": "have the round check name the pinned-tools step separately, since bash scripts/check.sh cannot pass until eval/tools.lock has rows and sandbox.py exists"}
+{"when": "2026-12-15T14:00:56Z", "item": "S1955", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T14:01:55Z", "item": "S1801", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T14:01:55Z", "item": "S1801", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-15T14:01:56Z", "item": "S1801", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-15T14:01:56Z", "item": "S1801", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T14:02:36Z", "item": "S1800", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T14:02:36Z", "item": "S1800", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-15T14:02:36Z", "item": "S1800", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-15T14:02:37Z", "item": "S1800", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T14:02:37Z", "item": "S1800", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T14:02:40Z", "item": "S1956", "action": "add", "from": "", "to": "open", "note": "edit: when replace_all uses an empty new_string, keep the newline that follows each match, or report the number of changed lines so a damaged file is visible"}
+{"when": "2026-12-15T14:02:40Z", "item": "S1956", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T14:03:49Z", "item": "S1803", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T14:03:50Z", "item": "S1803", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-15T14:03:50Z", "item": "S1803", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-15T14:03:50Z", "item": "S1803", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T14:04:20Z", "item": "S1957", "action": "add", "from": "", "to": "open", "note": "spec draft --check prints ready for a slice whose Check was rejected"}
+{"when": "2026-12-15T14:04:20Z", "item": "S1957", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T14:04:20Z", "item": "S1957", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T14:04:39Z", "item": "S1798", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T14:04:39Z", "item": "S1801", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T14:04:39Z", "item": "S1803", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T14:04:45Z", "item": "S1798", "action": "edit", "from": "", "to": "", "note": "Check"}

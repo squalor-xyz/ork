@@ -1,0 +1,39 @@
+{
+  "id": "S1956",
+  "title": "edit: when replace_all uses an empty new_string, keep the newline that follows each match, or report the number of changed lines so a damaged file is visible",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on Edit in ork run ork-20261215-122212-af65b109, project ainal, item S15:\n\nwhen replace_all uses an empty new_string, keep the newline that follows each match, or report the number of changed lines so a damaged file is visible\n\nEvidence: replacing \" **(proposal)**\" with \"\" in proto/GRAMMAR.md reported success but removed the line break after five matches, merging bullets and blank lines"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
