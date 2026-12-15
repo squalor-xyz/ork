@@ -17997,3 +17997,5 @@
 {"when": "2026-12-15T19:40:12Z", "item": "S1967", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-15T20:04:35Z", "item": "S1968", "action": "add", "from": "", "to": "open", "note": "before applying a drafted spec, reject or replace Go Check commands when the project has no Go module; S27's `go test ./...` and `go vet ./...` need correcting before ork runs them"}
 {"when": "2026-12-15T20:04:35Z", "item": "S1968", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T20:24:02Z", "item": "S1969", "action": "add", "from": "", "to": "open", "note": "allow read-only `adj context` in the spec-check shell allowlist, or say in the prompt that only `adj check` runs"}
+{"when": "2026-12-15T20:24:03Z", "item": "S1969", "action": "promote", "from": "", "to": "", "note": ""}

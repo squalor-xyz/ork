@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1969,
+  "next_id": 1970,
   "preamble": "",
   "passes": [
     {
@@ -89111,6 +89111,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-968027de",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1969",
+      "title": "allow read-only `adj context` in the spec-check shell allowlist, or say in the prompt that only `adj check` runs",
+      "short_title": "allow read-only `adj context` in the spec-check shell allowlist, or say in the prompt that only `adj check` runs",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d1a09dd9",
         "pass": "v1.5",
         "group": "",
         "reason": "",
