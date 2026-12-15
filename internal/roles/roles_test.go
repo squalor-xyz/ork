@@ -424,6 +424,22 @@ func TestReviewerPromptCarriesTheProbeRecipe(t *testing.T) {
 	}
 }
 
+// S1807: a .NET slice has no overlay, so the reviewer runs one dotnet test by name
+// with the build-server and node-reuse settings, and says they are unverified.
+func TestReviewerPromptCarriesTheDotnetProbe(t *testing.T) {
+	p := prompts(t)["reviewer"]
+	for _, want := range []string{
+		`--no-build --filter "FullyQualifiedName~NAME"`,
+		"DOTNET_CLI_USE_MSBUILD_SERVER=0",
+		"-nodeReuse:false",
+		"SocketException (13)",
+	} {
+		if !has(p, want) {
+			t.Errorf("reviewer prompt lacks %q", want)
+		}
+	}
+}
+
 func TestGatePromptPointsAtBaseOverlays(t *testing.T) {
 	p := prompts(t)["gate"]
 	for _, want := range []string{"## Base overlays", "one changed Go file reverted to the base", "as a plain command", "ork wrote those overlay files for this round"} {
