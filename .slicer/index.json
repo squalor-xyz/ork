@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1965,
+  "next_id": 1966,
   "preamble": "",
   "passes": [
     {
@@ -83613,7 +83613,7 @@
       "id": "S1818",
       "title": "have the round check run every Check row, including dotnet test on PrismUi.slnx and adj lint",
       "short_title": "have the round check run every Check row, including dotnet test on PrismUi.slnx and adj lint",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83659,7 +83659,7 @@
         "key": "tool-feedback-ork-3f33122b",
         "pass": "v1.4",
         "group": "",
-        "reason": "",
+        "reason": "Covered by S317, S1642 and S1685 (adj 1217, retire now).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -88906,6 +88906,34 @@
         "importance": 3,
         "urgency": 3,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1965",
+      "title": "leave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement",
+      "short_title": "leave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1818",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fbd6a603",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

@@ -1,0 +1,39 @@
+{
+  "id": "S1965",
+  "title": "leave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1818, project ork, item S1818:\n\nleave a slice out of the wave spec check when its spec says to start no run and it only awaits a hand retirement\n\nEvidence: S1818 is still open and was sent to spec check although Implement step 1 says \"Start no run and change no file (adj 1217)\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
