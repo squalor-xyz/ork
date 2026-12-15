@@ -449,15 +449,69 @@ func toolFeedbackWhy(t FeedbackTarget, f ToolFeedback, own registry.Project, ite
 		t.Title, who, f.Kind, f.Tool, src.where(), own.Name, itemText, f.Proposal, f.Evidence)
 }
 
+// isToolFeedbackHash says whether s is the 8-digit lower case hex hash of a
+// filing key (adj 414).
+func isToolFeedbackHash(s string) bool {
+	if len(s) != 8 {
+		return false
+	}
+	for _, r := range s {
+		if !(r >= '0' && r <= '9' || r >= 'a' && r <= 'f') {
+			return false
+		}
+	}
+	return true
+}
+
+// repeatedSlice returns the open slice of the target that repeats an entry in
+// other words (adj 1159, feedback.dedupe-similar), with the entry's key and
+// title. It is an item of the entry's tool (its key is the tool's filing key
+// prefix and an 8-digit hash), not done or retired, with a title similar by the
+// possible-duplicate rule (adj 1224, feedback.match-bar). An item that holds
+// the entry's exact key, whatever its status, means no match, so the exact-key
+// path of adj 414 stays as it is. The first match in list order wins.
+func repeatedSlice(items []slicercli.Item, tool, key, title string) (string, bool) {
+	if slices.ContainsFunc(items, func(it slicercli.Item) bool { return it.Fields.Key == key }) {
+		return "", false
+	}
+	prefix := toolFeedbackFilePrefix + ToolFeedbackSlug(tool) + "-"
+	for _, it := range items {
+		if it.Status == "done" || it.Status == "retired" {
+			continue
+		}
+		hash, ok := strings.CutPrefix(it.Fields.Key, prefix)
+		if !ok || !isToolFeedbackHash(hash) {
+			continue
+		}
+		if similarTitles(title, it.Title, nearDuplicateMin) {
+			return it.ID, true
+		}
+	}
+	return "", false
+}
+
+// repeatNote is the note on the open slice that an entry repeats. It names the
+// kind, role, run, project, item, proposal and evidence of the repeat, so the
+// slice shows where the repeat came from (adj 1159).
+func repeatNote(own registry.Project, item string, src ToolFeedbackSource, f ToolFeedback) string {
+	where := "no item"
+	if item != "" {
+		where = "item " + item
+	}
+	return fmt.Sprintf("repeat tool feedback (%s) from %s in %s, project %s, %s: %s. Evidence: %s", f.Kind, f.Role, src.where(), own.Name, where, f.Proposal, f.Evidence)
+}
+
 // FileToolFeedback files each entry of a safe kind as an unscored slice and
 // returns one result per entry, in order. An entry of the kind feature is
 // asked in its target's adj instead (askToolFeedback). It runs `slicer add TITLE --key KEY`
 // in the target project, then `slicer promote` with a Why outline written in
 // dir; an item that the key already names and that has its spec is not
-// promoted again. A failure is the entry's result, never the call's: the
-// entries that follow are still filed. d.Project resolves the registered
-// projects. src says where the entries came from: a run, or a spec check
-// (S389, *proposed*), whose item is its one item or empty.
+// promoted again. Before it files or asks, an entry that repeats an open
+// slice of its tool in other words gets a note on that slice instead, and is
+// neither filed nor asked (adj 1159, 1224, 1225). A failure is the entry's
+// result, never the call's: the entries that follow are still filed. d.Project
+// resolves the registered projects. src says where the entries came from: a
+// run, or a spec check (S389, *proposed*), whose item is its one item or empty.
 func FileToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, own registry.Project, item string, src ToolFeedbackSource, entries []ToolFeedback) []ToolFeedbackResult {
 	out := make([]ToolFeedbackResult, len(entries))
 	pulled := map[string]bool{} // target paths already pulled in this call (S1644)
@@ -467,11 +521,7 @@ func FileToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, 
 			key = ToolFeedbackKey(f.Tool, f.Kind, f.Proposal)
 		}
 		out[i].Key = key
-		if f.Kind == ToolFeedbackAskKind {
-			out[i].Asked, out[i].Err = askToolFeedback(ctx, d, own, item, src, f, key)
-			continue
-		}
-		if !ToolFeedbackSafe(f.Kind) {
+		if f.Kind != ToolFeedbackAskKind && !ToolFeedbackSafe(f.Kind) {
 			continue
 		}
 		t := ToolFeedbackTarget(own, item, d.Project, f)
@@ -480,6 +530,22 @@ func FileToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, 
 			// whatever the pull returns.
 			pulled[t.Project.Path] = true
 			out[i].Warning = PullBeforeFiling(ctx, d, t.Project.Path)
+		}
+		// Read after the pull, so an item filed earlier in this call is seen. A
+		// failed list is no reason to stop: the entry goes on as it did before.
+		if items, err := d.Slicer.ListAll(ctx, t.Project.Path); err == nil {
+			if id, ok := repeatedSlice(items, f.Tool, key, t.Title); ok {
+				if err := d.Slicer.Note(ctx, w, t.Project.Path, id, repeatNote(own, item, src, f)); err != nil {
+					out[i].Err = fmt.Errorf("slicer note in %s: %w", t.Project.Name, err)
+				} else {
+					out[i].Filed, out[i].Existing = id, true
+				}
+				continue
+			}
+		}
+		if f.Kind == ToolFeedbackAskKind {
+			out[i].Asked, out[i].Err = askToolFeedback(ctx, d, own, item, src, f, key)
+			continue
 		}
 		added, err := d.Slicer.Add(ctx, w, t.Project.Path, t.Title, t.DiscoveredFrom, key)
 		if err != nil {

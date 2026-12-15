@@ -310,8 +310,14 @@ func TestFeedbackFilePassesItemAndRunToTheFiledText(t *testing.T) {
 	}
 }
 
+// ork:passes-on-base
+// The exact-key repeat keeps its path (adj 414), so it stays green on the base.
 func TestFeedbackFileRepeatReturnsTheSameItem(t *testing.T) {
-	r := newFeedbackRig(t, clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: fbOldAdded})
+	key := engine.ToolFeedbackKey("some-cli", "friction", fbTitle)
+	listed := `[{"id":"S190","title":"some-cli: ` + fbTitle + `","status":"open","fields":{"key":"` + key + `"}}]`
+	r := newFeedbackRig(t,
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--all"}, Prefix: true, Stdout: listed},
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: fbOldAdded})
 	res, err := r.file(t, fbParams("some-cli", "friction"))
 	if err != nil {
 		t.Fatal(err)
@@ -319,8 +325,8 @@ func TestFeedbackFileRepeatReturnsTheSameItem(t *testing.T) {
 	if !res.Existing || res.Filed != "S190" {
 		t.Errorf("result %+v, want existing S190", *res)
 	}
-	if n := len(r.slicerCalls("promote")) + len(r.slicerCalls("list")) + len(r.slicerCalls("note")); n != 0 {
-		t.Errorf("a repeat promoted, listed or noted: %v", r.f.CallsTo("slicer"))
+	if n := len(r.slicerCalls("promote")) + len(r.slicerCalls("note")); n != 0 {
+		t.Errorf("a repeat promoted or noted: %v", r.f.CallsTo("slicer"))
 	}
 }
 

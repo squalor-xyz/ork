@@ -2068,7 +2068,7 @@ near-duplicate notes and, for a `feature` entry, the adj question that a role's
 entry gets. `--by` names who reports it and has no default. `--item ID` is the
 item it came up on and `--run RUN` names an ork run in the filed text. It
 prints `filed ID in PROJECT`, or `asked adj #N in PROJECT` for a `feature`
-entry; a key that is already filed prints `ID in PROJECT is already filed`.
+entry; a key that is already filed prints `ID in PROJECT is already filed`. An entry that repeats an open tool feedback slice of its tool in other words (adj 1159) adds a note to that slice and prints the same line with that slice's ID.
 
 *Proposed (S765):* a similar done item also prints `possibly covered by done ID, ID`.
 
