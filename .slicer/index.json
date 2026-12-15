@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1941,
+  "next_id": 1942,
   "preamble": "",
   "passes": [
     {
@@ -87991,6 +87991,34 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1941",
+      "title": "Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error",
+      "short_title": "Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": null,
         "attempts": 0
       }

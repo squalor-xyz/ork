@@ -17744,3 +17744,6 @@
 {"when": "2026-12-15T04:49:14Z", "item": "S1940", "action": "add", "from": "", "to": "open", "note": "ork roles matrix copy --with-rules: copy the source's rules too, remapping row and rule ids"}
 {"when": "2026-12-15T04:49:14Z", "item": "S1940", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-15T04:49:14Z", "item": "S1940", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T04:51:39Z", "item": "S1941", "action": "add", "from": "", "to": "open", "note": "Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error"}
+{"when": "2026-12-15T04:51:39Z", "item": "S1941", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T04:51:39Z", "item": "S1941", "action": "edit", "from": "", "to": "", "note": "Why"}
