@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1951,
+  "next_id": 1953,
   "preamble": "",
   "passes": [
     {
@@ -86683,7 +86683,7 @@
       "title": "Watch CI after each push: poll gh run list, file a failed run as a slice with its failing log lines",
       "short_title": "Watch CI after each push: poll gh run list, file a failed run as a slice with its failing log lines",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -86717,9 +86717,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -86731,7 +86733,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 3,
         "attempts": 0
       }
     },
@@ -86740,7 +86742,7 @@
       "title": "After landing, verify the chosen owner answer shows in the landed diff; flag the run if not",
       "short_title": "After landing, verify the chosen owner answer shows in the landed diff; flag the run if not",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -86760,9 +86762,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/engine"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -86774,7 +86778,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -87454,7 +87458,7 @@
       "title": "ork run on a stopped run silently reuses it and ignores --implementer; refuse or apply the flag",
       "short_title": "ork run on a stopped run silently reuses it and ignores --implementer; refuse or apply the flag",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -87474,9 +87478,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -87488,7 +87494,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -87497,7 +87503,7 @@
       "title": "ork dismiss deletes the run's worktree with no warning; say so, or keep uncommitted diffs",
       "short_title": "ork dismiss deletes the run's worktree with no warning; say so, or keep uncommitted diffs",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -87517,9 +87523,11 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -87531,7 +87539,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -87799,7 +87807,9 @@
       "fields": {
         "size": "S",
         "flags": [],
-        "trees": [],
+        "trees": [
+          "internal/daemon"
+        ],
         "trees_literal": false,
         "findings": "",
         "discovered_from": "",
@@ -87811,7 +87821,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -88299,6 +88309,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-e8ad6e74",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1951",
+      "title": "make the owner's allow-list decision take effect for the implementer's sandbox before resuming, or record that the measurement must run outside the sandbox",
+      "short_title": "make the owner's allow-list decision take effect for the implementer's sandbox before resuming, or record that the measurement must run outside the sandbox",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2e632b5e",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1952",
+      "title": "give the implementer a way to fetch and hash pinned release files before the round, or allow fetch-tools.sh, since the sandbox slice cannot be written without real hashes",
+      "short_title": "give the implementer a way to fetch and hash pinned release files before the round, or allow fetch-tools.sh, since the sandbox slice cannot be written without real hashes",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b69e1fe8",
         "pass": "v1.5",
         "group": "",
         "reason": "",

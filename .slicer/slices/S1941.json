@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria: `slicercli.Client.PlanParallel` returns the decoded plan and no error when slicer exits 2 and prints a valid plan; exit 2 without a plan, any other non-zero exit, and slicer's error object still return errors; docs/design.md says so.\n\n- `go test -count=1 -run \"TestPlanParallel\" ./internal/slicercli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `rg -n \"S1941\" docs/design.md` prints one line.\n- `slicer check` exits 0."
+      "body": "Acceptance criteria: slicercli.Client.PlanParallel returns the decoded plan and no error when slicer exits 2 and prints a valid plan; exit 2 without a plan, any other non-zero exit, and slicer's error object still return errors; docs/design.md says so.\n\n- `go test -count=1 -run \"TestPlanParallel\" ./internal/slicercli` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing.\n- `rg -n \"S1941\" docs/design.md` prints one line.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",

@@ -17781,3 +17781,34 @@
 {"when": "2026-12-15T12:24:43Z", "item": "S1941", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/slicercli"}
 {"when": "2026-12-15T12:27:22Z", "item": "S1797", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-15T12:27:23Z", "item": "S1797", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→2"}
+{"when": "2026-12-15T12:29:07Z", "item": "relay-roles.r45", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-15T12:29:25Z", "item": "S1797", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T12:29:26Z", "item": "S1797", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-15T12:29:26Z", "item": "S1797", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-15T12:29:26Z", "item": "S1797", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T12:29:27Z", "item": "S1797", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T12:29:27Z", "item": "S1797", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-15T12:29:30Z", "item": "S1951", "action": "add", "from": "", "to": "open", "note": "make the owner's allow-list decision take effect for the implementer's sandbox before resuming, or record that the measurement must run outside the sandbox"}
+{"when": "2026-12-15T12:29:31Z", "item": "S1951", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T12:30:35Z", "item": "S1933", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-15T12:30:35Z", "item": "S1933", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-15T12:30:35Z", "item": "S1933", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-15T12:30:36Z", "item": "S1933", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T12:30:36Z", "item": "S1933", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T12:30:36Z", "item": "S1933", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-15T12:30:37Z", "item": "S1933", "action": "set", "from": "", "to": "", "note": "trees -→internal/daemon; effort -→2"}
+{"when": "2026-12-15T12:31:12Z", "item": "S1923", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T12:31:13Z", "item": "S1923", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon; effort -→1"}
+{"when": "2026-12-15T12:31:48Z", "item": "S1922", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T12:31:49Z", "item": "S1922", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/daemon; effort -→1"}
+{"when": "2026-12-15T12:31:53Z", "item": "S1922", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-15T12:32:52Z", "item": "S1901", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T12:32:52Z", "item": "S1901", "action": "set", "from": "", "to": "", "note": "size -→S; trees -→internal/engine; effort -→1"}
+{"when": "2026-12-15T12:32:57Z", "item": "S1952", "action": "add", "from": "", "to": "open", "note": "give the implementer a way to fetch and hash pinned release files before the round, or allow fetch-tools.sh, since the sandbox slice cannot be written without real hashes"}
+{"when": "2026-12-15T12:32:58Z", "item": "S1952", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T12:34:07Z", "item": "S1900", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T12:34:08Z", "item": "S1900", "action": "set", "from": "", "to": "", "note": "size -→M; trees -→internal/daemon; effort -→3"}
+{"when": "2026-12-15T12:34:20Z", "item": "S1923", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T12:34:21Z", "item": "S1941", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T12:34:21Z", "item": "S1922", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-15T12:34:22Z", "item": "S1900", "action": "edit", "from": "", "to": "", "note": "Check"}

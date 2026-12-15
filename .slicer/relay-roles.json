@@ -187,28 +187,6 @@
       "note": "local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14)"
     },
     {
-      "id": "r45",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "M"
-        ],
-        "effort": [
-          1
-        ],
-        "importance": [],
-        "urgency": [],
-        "well_specified": true,
-        "split": false,
-        "sliver": false
-      },
-      "agent": "codex-local",
-      "vendor": "Local",
-      "model": "qwen3.6-35b-a3b",
-      "reasoning": "low",
-      "note": "local trial, when haiku is out, until S1933+S1797; never an escalation step (owner 2026-12-14)"
-    },
-    {
       "id": "r26",
       "role": "implementer",
       "when": {
