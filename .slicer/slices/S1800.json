@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261209-154235-020ecd1e, project prism, item S78:\n\nRun the slice Check commands from the project root (the directory holding .slicer/), not the repo root, so project-relative paths resolve\n\nEvidence: rg -n '^## v0\\.10\\.0|^## v0\\.9\\.0' CHANGELOG.md failed with \"No such file or directory\" while the file exists at libraries/data/prism/prism/CHANGELOG.md; from the repo root the test -z checks on docs/design.md pass without testing anything"
+      "body": "The implementer reported (ork run ork-20261209-154235-020ecd1e, project prism, item S78) that a Check command such as `rg -n '^## v0\\.10\\.0' CHANGELOG.md` failed with \"No such file or directory\". The file was at `libraries/data/prism/prism/CHANGELOG.md`, a project folder inside a monorepo. Run from the repo root, the `test -z` checks on `docs/design.md` passed without testing anything.\n\nS1642 already fixed ork's own side: ork runs a slice's Check rows in the project folder (`SliceCheckDir`, `Engine.CheckDir`). A role session still starts at the worktree root, and its brief names only the worktree. The role cannot tell which folder its Check commands resolve from, so it runs project-relative commands from the wrong place.\n\nOwner decision (checks.role-run-folder, adj 1193): role sessions stay at the worktree root. The brief tells the role which project folder its Check commands resolve from and how to run them there. When the project folder is the worktree root, the brief adds nothing, so existing briefs and goldens stay as they are."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go`\n- `internal/engine/brief_test.go`\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestBriefNamesTheCheckFolderWhenItIsNotTheWorktree: a brief built with `BriefInput.CheckDir` set to a folder inside `BriefInput.Worktree` has a \"## Check folder\" section. The section names that folder as the place slice Check commands resolve from. It says the role's own session stays at the worktree root. It tells the role to reach project-relative paths by the absolute path under that folder, or with a tool's own directory flag such as `go -C` or `git -C`, and not to change directory.\n- TestBriefOmitsTheCheckFolderWhenItIsTheWorktree: with `BriefInput.CheckDir` empty, or equal to `BriefInput.Worktree`, the brief has no \"## Check folder\" section."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/brief.go`, in `BuildBrief`, after the `## Slice` block (the `fmt.Fprintf` that writes the slice JSON, near line 347), add a `## Check folder` section. Write it only when `in.CheckDir` is non-empty and differs from `in.Worktree`.\n2. Its text names `in.CheckDir` and says four things. The slice's Check commands resolve project-relative paths from it. Your session starts at the worktree root, `in.Worktree`. Do not change directory. Reach a project file by its absolute path under the folder, or pass the folder to the tool with its own flag such as `go -C` or `git -C`.\n3. Add both tests to `internal/engine/brief_test.go`, building the input with `baseBrief()` and a temp subfolder, as `TestImplementerBriefJudgesCheckPathsFromTheCheckDir` does.\n4. In `docs/design.md`, in the paragraph that cites `Engine.CheckDir` (near line 1931), extend one of its lines. State that the role's brief names the folder when it differs from the worktree (`internal/engine/brief.go`, `BuildBrief`). Follow the rule on inserting lines in `docs/`.\n5. Write the changelog entry with `slicer changelog add S1800 --text '...'`. Do not edit `CHANGELOG.md`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: in a monorepo run, a role's brief has a \"Check folder\" section that names the project folder. In a run whose project is the repo root, the brief is unchanged.\n\n- `go -C DIR test -run TestBriefNamesTheCheckFolderWhenItIsNotTheWorktree ./internal/engine`\n- `go -C DIR test -run TestBriefOmitsTheCheckFolderWhenItIsTheWorktree ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

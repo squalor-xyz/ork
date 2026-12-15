@@ -1,0 +1,39 @@
+{
+  "id": "S1957",
+  "title": "spec draft --check prints ready for a slice whose Check was rejected",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "On 2026-12-15, `ork spec draft ork ID --apply --check` drafted S1798, S1801 and S1803 with a Check whose \"Acceptance:\" row named an `ork api ...` command mid-line. ork rejected that section, wrote the other four, and still printed \"ID: ready\" with an empty Check (outputs in .scratch/draft-S1798.txt, draft-S1801.txt, draft-S1803.txt).\n\nCandidate fix: a slice with no Check is never ready (print held: no Check), and the draft prompt keeps commands out of acceptance prose so the Check is not rejected."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
