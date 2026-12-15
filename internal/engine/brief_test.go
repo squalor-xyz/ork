@@ -1255,6 +1255,54 @@ func TestCheckSectionsJudgePathsFromTheCheckDir(t *testing.T) {
 	}
 }
 
+// S1800: a role's session starts at the worktree root, so a brief whose Check
+// folder is a subfolder names that folder and says how to reach its files.
+func TestBriefNamesTheCheckFolderWhenItIsNotTheWorktree(t *testing.T) {
+	worktree := t.TempDir()
+	sub := filepath.Join(worktree, "libraries", "p")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.Worktree = worktree
+	in.CheckDir = sub
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"## Check folder\n\n",
+		"`" + sub + "`",
+		"Your session stays at the worktree root",
+		"Do not change directory",
+		"by its absolute path under this folder",
+		"`go -C`",
+		"`git -C`",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("brief lacks %q", want)
+		}
+	}
+}
+
+// S1800: with no Check folder, or one equal to the worktree, the brief has no
+// Check folder section. ork:passes-on-base
+func TestBriefOmitsTheCheckFolderWhenItIsTheWorktree(t *testing.T) {
+	worktree := t.TempDir()
+	for _, checkDir := range []string{"", worktree} {
+		in := baseBrief()
+		in.Worktree = worktree
+		in.CheckDir = checkDir
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(got, "## Check folder") {
+			t.Errorf("CheckDir %q: brief has a Check folder section", checkDir)
+		}
+	}
+}
+
 // S1750: the Check lint reads a relative command word from the check folder too.
 func TestCheckWordRunnableJoinsRelativeWordsToTheCheckDir(t *testing.T) {
 	worktree := t.TempDir()

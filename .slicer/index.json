@@ -82479,7 +82479,7 @@
       "id": "S1800",
       "title": "Run the slice Check commands from the project root (the directory holding .slicer/), not the repo root, so project-relative paths resolve",
       "short_title": "Run the slice Check commands from the project root (the directory holding .slicer/), not the repo root, so project-relative paths resolve",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -82524,6 +82524,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "4c4ca0e1-023b-47b5-9c4d-0e2507183b62",
+          "kind": "",
+          "text": "**2026-12-15** — A role brief now has a \"## Check folder\" section when the slice Check folder is inside the worktree (adj 1193); a brief for a repo-root project is unchanged; full suite green (7051 passed, 0 failed).",
+          "created_at": "2026-12-15T15:36:06Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -82543,7 +82557,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

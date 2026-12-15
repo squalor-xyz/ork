@@ -1928,7 +1928,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   the worktree, or a git error, pauses the slice with kind `error` and a
   reason that starts `check directory:`; ork does not fall back to the root.
   `slicer check` still runs at the worktree root. S295 reuses the helper
-  (`Engine.CheckDir`).
+  (`Engine.CheckDir`). A role's brief names this folder when it is inside the worktree, and the role's session stays at the worktree root (`internal/engine/brief.go`, `BuildBrief`).
 - **Review and gate.** The reviewer runs once, fresh and read-only. Findings
   start a fix round. After green checks, or a clean review, the optional
   architect runs before the gate. Its whole report starts another fix round,

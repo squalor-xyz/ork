@@ -345,6 +345,13 @@ func BuildBrief(in BriefInput) (string, error) {
 	b.WriteString("\n\n# Brief\n\n")
 	fmt.Fprintf(&b, "Slice: %s\nWorktree: %s\n\n", in.SliceID, in.Worktree)
 	fmt.Fprintf(&b, "## Slice\n\n```json\n%s\n```\n\n", strings.TrimSpace(in.SliceJSON))
+	// The Check folder is named only when it is a folder inside the worktree
+	// (S1800, adj 1193): the role's session stays at the worktree root. A
+	// folder outside it, such as the main checkout that SliceCheckDir falls back
+	// to, is not named, because the role may not reach it.
+	if strings.HasPrefix(in.CheckDir, in.Worktree+string(filepath.Separator)) {
+		fmt.Fprintf(&b, "## Check folder\n\nThe slice's Check commands resolve project-relative paths from `%s`, the project folder. Your session stays at the worktree root, `%s`. Do not change directory. Reach a project file by its absolute path under this folder, or pass the folder to a tool with the tool's own directory flag, such as `go -C` or `git -C`.\n\n", in.CheckDir, in.Worktree)
+	}
 	if localImplementer && strings.TrimSpace(in.Orientation) != "" {
 		fmt.Fprintf(&b, "## Orientation\n\n%s\n\n", strings.TrimSpace(in.Orientation))
 	}
