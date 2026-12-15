@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261210-194950-ab6a8159, project prism, item S74:\n\nafter an owner answer supersedes a recorded decision, refresh the brief's Owner decisions and Cited decisions sections so the gate does not see the old answer as the contract\n\nEvidence: brief Owner decisions and adj 197 still say runsettings, while the owner answer says documented-command"
+      "body": "The gate reported this as tool feedback on ork (run ork-20261210-194950-ab6a8159, project prism, item S74). The brief's \"Owner decisions\" section and \"Cited decisions\" section still showed the old answer (runsettings, adj 197) next to the owner's newer answer (documented-command), so the gate read the old answer as the contract.\n\n`rec.Decisions` is a list of \"Owner decisions (date):\" paragraphs. A later paragraph can answer a key an earlier one already answered. `ownerDecisionBody` (`internal/engine/brief.go`) prints every paragraph as it is. `citedDecisions` (`internal/engine/citeddecisions.go`) prints each cited record's Decision text with no sign that a newer owner answer replaced it.\n\nThe owner chose to annotate (adj 1207, `brief.owner-answer-supersedes`). The brief keeps the old Owner decisions line and the cited record, marks both \"superseded by the owner answer below\", and shows the new answer text, labelled as current."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go`\n- `internal/engine/citeddecisions.go`\n- `internal/engine/round.go`\n- `internal/engine/brief_test.go`\n- `internal/engine/citeddecisions_test.go`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestOwnerDecisionBodyMarksSupersededAnswer: two \"Owner decisions\" paragraphs hold the key `testing.single-test`, the first with \"runsettings\" and the second with \"documented-command\". `ownerDecisionBody` keeps the first line and adds the \"superseded by the owner answer below\" mark with the new answer text. The second line is marked as current. A key that appears once, or twice with the same answer text, gets no mark.\n- TestCitedDecisionsMarksRecordSupersededByOwnerAnswer: adj 197 (decided, key `testing.single-test`) is cited, and a later owner decision line for that key carries no `adj 197` id and a different answer. The Cited decisions line for adj 197 is kept and marked \"superseded by the owner answer below\", with the new answer text and the label current. A record whose key's last owner line cites its own id is not marked."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/brief.go`, add a helper that reads the answer lines of all `ownerDecisionParagraphs` in order. Each line is \"title -> answer [key, adj N].\" Use the same marker regexp as `ownerDecisionBody`. For each key, the last line is current. An earlier line with the same key and different answer text is superseded.\n2. In `ownerDecisionBody`, append to each superseded line the text \"(superseded by the owner answer below: NEW ANSWER)\". Append \"(current)\" to the last line of that key. Keep every old line. Leave the existing adj check soft lines unchanged.\n3. In `internal/engine/citeddecisions.go`, change `citedDecisions` so that a cited record is marked when the helper holds a current owner answer for its key and either that line has no `adj ID` or its id differs from the record's id. Add to the record's hit line \"superseded by the owner answer below: NEW ANSWER\". Keep the record's Decision and Rationale lines. Add no new section. Do not change the `superseded` records the function returns, which come from adj status.\n4. In `internal/engine/round.go`, change nothing unless the new helper needs a different call from `citedDecisions` or `ownerDecisionBody`.\n5. Add the two tests in `internal/engine/brief_test.go` and `internal/engine/citeddecisions_test.go`.\n6. Add a changelog entry: `slicer changelog add S1810 --text '...'`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a later owner answer changes a key that an earlier Owner decisions line or a cited adj record already answers, the brief shows the old line and record marked \"superseded by the owner answer below\" with the new answer, and labels the new answer current.\n\n- `go -C DIR test -run TestOwnerDecisionBodyMarksSupersededAnswer ./internal/engine` passes.\n- `go -C DIR test -run TestCitedDecisionsMarksRecordSupersededByOwnerAnswer ./internal/engine` passes.\n- `go -C DIR test -run TestOwnerDecisionKeyChecksReachBriefs ./internal/engine` passes.\n- `go -C DIR test -run TestCitedDecisionsBriefOwnerDecisions ./internal/engine` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

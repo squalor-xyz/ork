@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-123154-8fe9f7ae, project prism, item S80:\n\nValidate execution tool availability before scheduling another fix round\n\nEvidence: This round again failed before command execution because /home/jon/.local/bin/codex-code-mode-host could not be spawned: No such file or directory (os error 2)"
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-123154-8fe9f7ae, project prism, item S80. Evidence: a round again failed before any command ran, because `/home/jon/.local/bin/codex-code-mode-host` could not be spawned (No such file or directory, os error 2). ork found out only after the vendor process started. It then took a fallback or retry path that hit the same missing binary, so the owner saw repeated failed rounds.\n\nThe owner's note of 2026-12-13 asks for a preflight before each round. It checks that the vendor's helper binaries exist, and if one is missing, the run pauses with a clear message. Owner decisions: the helper list per vendor is hardcoded in `internal/engine/helpers.go`, with codex listing `codex-code-mode-host` (engine.vendor-helper-preflight, adj 1202). A missing helper pauses with `runrec.PendingError` through `pauseError`, so a retry re-runs the preflight and no record or UI change is needed (engine.vendor-helper-pending-kind, adj 1203)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/helpers.go` (new)\n- `internal/engine/helpers_test.go` (new)\n- `internal/engine/engine.go:56-84`\n- `internal/engine/round.go:765-784`\n- `internal/daemon/runs.go:238-250`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestMissingVendorHelperPausesTheRoundBeforeItRuns: a lineup whose first row is codex, with a `Deps.LookPath` stub that reports `codex-code-mode-host` missing, ends in `runrec.StatePaused` with `Pending.Kind == runrec.PendingError`. The reason names `codex` and `codex-code-mode-host`, and the runner receives no request.\n- TestRetryAfterAMissingVendorHelperRunsThePreflightAgain: after that pause, the stub starts finding the helper. `Retry` then runs the role and the slice reaches `runrec.StateAwaitingApproval`.\n- TestVendorHelpersTable: `vendorHelpers(\"codex\")` is `[\"codex-code-mode-host\"]`, and a vendor with no table row (for example `claude`) returns none."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Create `internal/engine/helpers.go` with the SPDX header. Add a table `vendorHelperBins` mapping the vendor name to its helper binary names, with one row, `\"codex\": {\"codex-code-mode-host\"}` (adj 1202). Add `vendorHelpers(vendor string) []string`. Add `(*Engine) missingHelper(vendor string) (string, bool)`. It runs each helper through `Deps.LookPath` and returns the first one not found. A nil `Deps.LookPath` skips the preflight, the same way a nil `Deps.Vendors` means no cap.\n2. In `internal/engine/engine.go`, add `LookPath func(name string) (string, error)` to `Deps`, with a comment that nil means no helper preflight.\n3. In `runRound` (`internal/engine/round.go`), after `defer release()` and the connection-retry loop that follows it, directly before `e.rolePermission`, call `missingHelper(entry.Vendor)`. When a helper is missing, return `outcome{}, e.pauseError(r, ...)` (adj 1203). The reason reads like \"vendor helper missing: codex needs codex-code-mode-host, which was not found; install it, then retry\". The deferred `release` frees the slot. A retry re-enters `runRound` and so re-runs the preflight. Add no new pending kind, record field or UI change.\n4. In `initRunManager` in `internal/daemon/runs.go`, set `deps.LookPath = exec.LookPath` when it is nil. Run `go test ./internal/daemon` and give any daemon test that runs a codex lineup a stub `LookPath` that finds every helper.\n5. Add the tests named under Failing tests in `internal/engine/helpers_test.go`, using `fallbackHarness` for the codex lineup. Set `Deps.LookPath` on the harness for these tests only."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: when a vendor's helper binary is missing, the slice pauses before the round runs, with a message that names the vendor and the binary. A retry runs the check again, and no failed vendor process is launched.\n\n- `go -C DIR test -run TestMissingVendorHelperPausesTheRoundBeforeItRuns ./internal/engine`\n- `go -C DIR test -run TestRetryAfterAMissingVendorHelperRunsThePreflightAgain ./internal/engine`\n- `go -C DIR test -run TestVendorHelpersTable ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
