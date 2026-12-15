@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1964 items · — 445 · done 1064 · retired 455
+1964 items · — 444 · done 1065 · retired 455
 
 ## v1.5
 
@@ -663,7 +663,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 609 | [S1961](slices/S1961.md) | Run the vendor helper preflight for spec checks and for codex-local |  | 1 |  | discovered from S1805 | — |
 | 610 | [S1962](slices/S1962.md) | Mark superseded decisions from answers the owner gives during a run |  | 2 |  | discovered from S1810 | — |
 | 611 | [S1963](slices/S1963.md) | ork api moved: no false 'order differs' on repeated lines, and order printed before the cut |  | - |  |  | — |
-| 612 | [S1964](slices/S1964.md) | Vendor helper preflight: also look beside the resolved vendor binary, not only PATH | S | 1 |  |  | — |
+| 612 | [S1964](slices/S1964.md) | Vendor helper preflight: also look beside the resolved vendor binary, not only PATH | S | 1 |  |  | done |
 
 ---
 

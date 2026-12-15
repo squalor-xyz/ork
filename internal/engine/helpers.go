@@ -14,7 +14,8 @@ func vendorHelpers(vendor string) []string {
 }
 
 // missingHelper returns the first helper of vendor that Deps.LookPath does not
-// find. A nil LookPath checks nothing.
+// find. The daemon's LookPath also checks the directory of the resolved vendor
+// binary (S1964). A nil LookPath checks nothing.
 func (e *Engine) missingHelper(vendor string) (string, bool) {
 	if e.d.LookPath == nil {
 		return "", false

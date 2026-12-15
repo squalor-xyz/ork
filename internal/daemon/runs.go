@@ -274,8 +274,8 @@ func (d *Daemon) initRunManager() {
 		deps.Landings = &engine.Landings{}
 	}
 	if deps.LookPath == nil {
-		// A vendor's helper binary is looked up on the daemon's PATH before its round starts (adj 1202).
-		deps.LookPath = exec.LookPath
+		// A vendor's helper binary is looked up before its round starts (adj 1202), on PATH and beside the resolved vendor binary (S1964).
+		deps.LookPath = helperLookPath
 	}
 	if deps.Behind == nil {
 		// The same signal as behind_main in status (S598, adj 591).
@@ -740,6 +740,40 @@ func launcherMissing(vendor string) string {
 		}
 	}
 	return ""
+}
+
+// helperVendors names the vendor binary that installs each vendor helper beside
+// itself (S1964).
+var helperVendors = map[string]string{"codex-code-mode-host": "codex"}
+
+// helperLookPath finds a vendor helper binary. It looks on PATH first. When
+// PATH does not hold it, it looks in the directory of the resolved vendor
+// binary, the symlink target, where the vendor installs its helpers (S1964, the
+// S1805 gate finding). The file must be executable. Otherwise it returns the
+// PATH error.
+func helperLookPath(name string) (string, error) {
+	found, err := exec.LookPath(name)
+	if err == nil {
+		return found, nil
+	}
+	vendor, ok := helperVendors[name]
+	if !ok {
+		return "", err
+	}
+	vendorBin, verr := exec.LookPath(vendor)
+	if verr != nil {
+		return "", err
+	}
+	resolved, verr := filepath.EvalSymlinks(vendorBin)
+	if verr != nil {
+		return "", err
+	}
+	candidate := filepath.Join(filepath.Dir(resolved), name)
+	info, serr := os.Stat(candidate)
+	if serr != nil || info.IsDir() || info.Mode()&0o111 == 0 {
+		return "", err
+	}
+	return candidate, nil
 }
 
 // appendEntry adds an entry to a fallback chain, unless it is identical to the

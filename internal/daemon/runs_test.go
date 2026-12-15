@@ -333,6 +333,52 @@ func TestDaemonChecksVendorHelpersOnPATH(t *testing.T) {
 		t.Fatal("the daemon found a vendor helper that is not on PATH")
 	}
 }
+
+// TestHelperLookPathBesideVendor guards the daemon's helper lookup (S1964, the
+// S1805 gate finding): a helper that is not on PATH but sits beside the
+// resolved, symlinked vendor binary is found. Once it is gone, or is not
+// executable, the lookup fails.
+func TestHelperLookPathBesideVendor(t *testing.T) {
+	root := t.TempDir()
+	binDir := filepath.Join(root, "bin")
+	vendorDir := filepath.Join(root, "real")
+	for _, dir := range []string{binDir, vendorDir} {
+		if err := os.Mkdir(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	vendorBin := filepath.Join(vendorDir, "codex")
+	if err := os.WriteFile(vendorBin, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(vendorBin, filepath.Join(binDir, "codex")); err != nil {
+		t.Fatal(err)
+	}
+	helper := filepath.Join(vendorDir, "codex-code-mode-host")
+	if err := os.WriteFile(helper, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", binDir)
+	d := New(Config{Paths: PathsIn(filepath.Join(t.TempDir(), "state")), Source: &stubSource{}})
+	t.Cleanup(d.cache.Close)
+	t.Cleanup(d.closeRuns)
+	if _, err := d.runs.deps.LookPath("codex-code-mode-host"); err != nil {
+		t.Fatalf("the daemon did not find a helper beside the resolved vendor binary: %v", err)
+	}
+	if err := os.Remove(helper); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.runs.deps.LookPath("codex-code-mode-host"); err == nil {
+		t.Fatal("the daemon found a helper that is missing from PATH and beside the vendor binary")
+	}
+	if err := os.WriteFile(helper, []byte("#!/bin/sh\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.runs.deps.LookPath("codex-code-mode-host"); err == nil {
+		t.Fatal("the daemon found a helper beside the vendor binary that is not executable")
+	}
+}
+
 func request(t *testing.T, d *Daemon, method, raw string) json.RawMessage {
 	t.Helper()
 	v, err := d.handle(context.Background(), method, json.RawMessage(raw))
