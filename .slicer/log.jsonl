@@ -18038,3 +18038,5 @@
 {"when": "2026-12-15T21:18:28Z", "item": "S1963", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-15T21:20:25Z", "item": "S1973", "action": "add", "from": "", "to": "open", "note": "give the spec check read-only copies of the cross-repo files a slice lists, or name them as readable references in the brief"}
 {"when": "2026-12-15T21:20:25Z", "item": "S1973", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-15T21:32:47Z", "item": "S1974", "action": "add", "from": "", "to": "open", "note": "List a test under \"Tests on changed templates\" only when it reads the changed template and asserts on a line the slice changes or removes, not on a single common word"}
+{"when": "2026-12-15T21:32:48Z", "item": "S1974", "action": "promote", "from": "", "to": "", "note": ""}
