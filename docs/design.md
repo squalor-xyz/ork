@@ -2871,7 +2871,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     Cited reference copies section, for every vendor; this adds no sandbox
     grant (`internal/engine/citedcopies.go`, `stageCitedCopies`). A path the
     Why names in prose is copied too, and a missing one is ignored;
-  - the environment lines from the project's AGENTS.md;
+  - the environment lines from the project's AGENTS.md (a project names in the Environment section of its own AGENTS.md any tool environment its checks need, such as an existing venv or "needs a network install"; ork adds no tool-environment note of its own, `brief.tool-environment`, adj 1215);
   - the role's own temp directory;
   - the report path. *Proposed (S256):* for a read-only role (reviewer,
     gate, architect, UI pass, spec check, spec draft, or an implementer under

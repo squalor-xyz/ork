@@ -83441,7 +83441,7 @@
       "id": "S1814",
       "title": "name in the brief where a pyarrow venv for scripts/verify already exists, or mark verify.py as needing a network install so roles know the acceptance check is blocked",
       "short_title": "name in the brief where a pyarrow venv for scripts/verify already exists, or mark verify.py as needing a network install so roles know the acceptance check is blocked",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -83472,6 +83472,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "d415e397-878b-40c4-87e9-e546ecb673ef",
+          "kind": "",
+          "text": "**2026-12-15** — docs/design.md names the project's own AGENTS.md Environment section as the place for a tool venv or \"needs a network install\" note, and says ork adds no such note (adj 1215); docs-only, full suite green.",
+          "created_at": "2026-12-15T18:47:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -83491,7 +83505,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

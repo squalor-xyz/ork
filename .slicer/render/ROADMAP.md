@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1966 items · — 442 · done 1068 · retired 456
+1966 items · — 441 · done 1069 · retired 456
 
 ## v1.5
 
@@ -956,7 +956,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 895 | [S1811](slices/S1811.md) | name untracked new files in the diff command ork suggests, or suggest git diff with intent-to-add, so a reviewer does not miss them | S | 1 |  |  | done |
 | 896 | [S1812](slices/S1812.md) | Refresh shared slicer renders outside the implementer sandbox before retrying a round whose only failure is stale renders |  | - |  |  | done |
 | 897 | [S1813](slices/S1813.md) | Resolve a renamed file to its new path before reporting that decision keys could not be read | S | 1 |  |  | done |
-| 898 | [S1814](slices/S1814.md) | name in the brief where a pyarrow venv for scripts/verify already exists, or mark verify.py as needing a network install so roles know the acceptance check is blocked |  | - |  |  | — |
+| 898 | [S1814](slices/S1814.md) | name in the brief where a pyarrow venv for scripts/verify already exists, or mark verify.py as needing a network install so roles know the acceptance check is blocked |  | - |  |  | done |
 | 899 | [S1815](slices/S1815.md) | say in the prompt that the Owner needed heading must be exactly "## Owner needed" with no number, since the numbered parts list invites "## 7. Owner needed" | S | 1 |  |  | done |
 | 900 | [S1816](slices/S1816.md) | When the slice says the decision answers replace parts of its Files list, print the slice's current Files section in the brief, not the original one |  | - |  |  | — |
 | 901 | [S1817](slices/S1817.md) | flag changed lines where whitespace changes beyond the intended word swap (for example `, ` becoming `,` inside an interpolated string) | M | 2 |  |  | done |
