@@ -18776,3 +18776,7 @@
 {"when": "2026-12-16T20:13:36Z", "item": "S2018", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-16T20:13:37Z", "item": "S1836", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of the retired S1826 (adj 1259)"}
 {"when": "2026-12-16T20:14:22Z", "item": "S2018", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-16T20:14:24Z", "item": "S2019", "action": "add", "from": "", "to": "open", "note": "allow `. scripts/env.sh` in the implementer's Bash allow-list, or name it in the brief as a permitted form"}
+{"when": "2026-12-16T20:14:24Z", "item": "S2019", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T20:14:56Z", "item": "S2020", "action": "add", "from": "", "to": "open", "note": "leave a test out of the \"Failing tests outside Files\" list when its entry says it is existing and unchanged"}
+{"when": "2026-12-16T20:14:56Z", "item": "S2020", "action": "promote", "from": "", "to": "", "note": ""}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2019,
+  "next_id": 2021,
   "preamble": "",
   "passes": [
     {
@@ -91093,6 +91093,62 @@
         "importance": 3,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2019",
+      "title": "allow `. scripts/env.sh` in the implementer's Bash allow-list, or name it in the brief as a permitted form",
+      "short_title": "allow `. scripts/env.sh` in the implementer's Bash allow-list, or name it in the brief as a permitted form",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-50ff1bde",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2020",
+      "title": "leave a test out of the \"Failing tests outside Files\" list when its entry says it is existing and unchanged",
+      "short_title": "leave a test out of the \"Failing tests outside Files\" list when its entry says it is existing and unchanged",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2018",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-442d759e",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
