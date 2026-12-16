@@ -1,0 +1,39 @@
+{
+  "id": "S1977",
+  "title": "make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-054345-0502ef4a, project ainal, item S16:\n\nmake the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief\n\nEvidence: the allowed form returned \"This command requires approval\" and no approval surface was available"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

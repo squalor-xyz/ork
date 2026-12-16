@@ -3,14 +3,21 @@
 package daemon
 
 import (
+	"cmp"
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
+	"maps"
 	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/handoff"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -63,9 +70,127 @@ func SpecAheadPick(plan *slicercli.ParallelPlan, items []slicercli.Item, batch i
 	return ready, pick
 }
 
-// specAheadKey is the adj key of the question a draft files for an item.
-func specAheadKey(item string) string {
-	return "autopilot." + strings.ToLower(item) + "-draft"
+// specAheadKey is the adj key of the question a draft files for an item. The
+// first is autopilot.ID-draft, and N of 2 or more is autopilot.ID-draft-N (adj
+// 1235).
+func specAheadKey(item string, n int) string {
+	key := "autopilot." + strings.ToLower(item) + "-draft"
+	if n >= 2 {
+		key = fmt.Sprintf("%s-%d", key, n)
+	}
+	return key
+}
+
+// draftQuestion is one adj record of an item's draft questions.
+type draftQuestion struct {
+	key   string
+	state string
+	id    int
+}
+
+// draftQuestions checks the keys of an item's draft questions in order, until one
+// is not found (adj 1235). It returns the records found, and the first key not
+// found, which is where a new question is filed.
+func draftQuestions(ctx context.Context, deps engine.Deps, proj registry.Project, w runrec.Writer, item string) ([]draftQuestion, string, error) {
+	var found []draftQuestion
+	for n := 1; ; n++ {
+		key := specAheadKey(item, n)
+		state, id, err := deps.Adj.Check(ctx, w, proj.Path, key)
+		if err != nil {
+			return nil, "", err
+		}
+		if state == "not found" {
+			return found, key, nil
+		}
+		found = append(found, draftQuestion{key, state, id})
+	}
+}
+
+// autoRedraftedFile is the file that keeps, per project and item, the adj number
+// of the decided draft question the autopilot last redrafted the item from, in
+// the daemon's state directory (S1954, adj 1229).
+const autoRedraftedFile = "auto-redrafted.json"
+
+// redraftKey names one item of one project in autoRedraftedFile.
+type redraftKey struct{ project, item string }
+
+// redraftEntry is one entry of autoRedraftedFile.
+type redraftEntry struct {
+	Project string `json:"project"`
+	Item    string `json:"item"`
+	Adj     int    `json:"adj"`
+}
+
+// loadAutoRedrafted reads the redrafted-question file. A missing file is an empty
+// set; a file that cannot be read is reported and also gives an empty set.
+func loadAutoRedrafted(dir string) map[redraftKey]int {
+	out := map[redraftKey]int{}
+	if dir == "" {
+		return out
+	}
+	b, err := os.ReadFile(filepath.Join(dir, autoRedraftedFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return out
+	}
+	var entries []redraftEntry
+	if err == nil {
+		err = json.Unmarshal(b, &entries)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "autopilot redrafted questions: %v\n", err)
+		return out
+	}
+	for _, e := range entries {
+		out[redraftKey{e.Project, e.Item}] = e.Adj
+	}
+	return out
+}
+
+// redraftedFrom returns the adj number of the decided question the autopilot last
+// redrafted the item from, or 0 for none.
+func (d *Daemon) redraftedFrom(k redraftKey) int {
+	d.auto.mu.Lock()
+	defer d.auto.mu.Unlock()
+	return d.auto.redrafted[k]
+}
+
+// setRedrafted records that the autopilot redrafts the item from adj record n, and
+// writes the file as autoRetriedAdd writes its own. With n 0 it forgets the item.
+// When the file cannot be written nothing is recorded and the error is returned,
+// so no redraft goes ahead unrecorded.
+func (d *Daemon) setRedrafted(k redraftKey, n int) error {
+	d.auto.mu.Lock()
+	defer d.auto.mu.Unlock()
+	next := maps.Clone(d.auto.redrafted)
+	if next == nil {
+		next = map[redraftKey]int{}
+	}
+	if n == 0 {
+		delete(next, k)
+	} else {
+		next[k] = n
+	}
+	if dir := d.cfg.Paths.Dir; dir != "" {
+		if err := ipc.MkdirPrivate(dir); err != nil {
+			return err
+		}
+		entries := make([]redraftEntry, 0, len(next))
+		for key, adj := range next {
+			entries = append(entries, redraftEntry{Project: key.project, Item: key.item, Adj: adj})
+		}
+		slices.SortFunc(entries, func(a, b redraftEntry) int {
+			return cmp.Or(strings.Compare(a.Project, b.Project), strings.Compare(a.Item, b.Item))
+		})
+		b, err := json.Marshal(entries)
+		if err != nil {
+			return err
+		}
+		if err := handoff.WriteFile(filepath.Join(dir, autoRedraftedFile), append(b, '\n')); err != nil {
+			return fmt.Errorf("record the redraft of %s: %w", k.item, err)
+		}
+	}
+	d.auto.redrafted = next
+	return nil
 }
 
 // specAhead is the spec-ahead step of an autopilot pass (S1619, *proposed*; adj
@@ -75,13 +200,19 @@ func specAheadKey(item string) string {
 // is not unchanged, writes SpecAheadNote on a slice it applied a section to, and
 // runs the spec check for it. A draft with an Owner needed question is not
 // applied: when the project has adj and file_answers is on, the question is
-// filed in adj under autopilot.ID-draft (no options, no needs-owner flag) and the
-// slice is skipped; a slice whose question has any record in adj, open, decided
-// or closed, is skipped without a new draft, so a pass does not spend the role
-// again, until the owner runs ork spec draft ID --answer (adj 1108). A daemon
-// error stops the step and is returned with what was done before it. A draft or
-// check holds one global_cap slot while it runs; when the cap is full the step
-// stops without an error and the tick is skipped (S1780).
+// filed in adj under the first autopilot.ID-draft key that is not found, and the
+// slice is skipped (adj 1235). Before a draft, the pass reads the item's draft
+// questions in order. A latest question that is open or closed skips the slice
+// with no new draft, "draft question STATE; adj N" (adj 1233). A latest question
+// that is decided is redrafted from once (adj 1229, adj 1234): each decided
+// question goes into the role's brief as adj holds it, and the redraft is
+// recorded in auto-redrafted.json before it starts, so a later pass skips the
+// slice with "redrafted once from adj N" until a newer question is decided. The
+// redraft goes through the same apply, note and spec check as a first draft. A
+// daemon error stops the step and is returned with what was done before it. A
+// draft or check holds one global_cap slot while it runs; when the cap is full
+// the step stops without an error and the tick is skipped (S1780), and a redraft
+// that the cap or a move of main stopped does not count.
 func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, batch int) (drafted []string, skipped []AutoSkip, err error) {
 	deps := d.runDeps(proj)
 	plan, err := deps.Slicer.PlanParallel(ctx, proj.Path)
@@ -103,26 +234,56 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 	filing := proj.Adj && f.FileAnswersOn()
 	w := runrec.Writer{Now: deps.Now, Sleep: deps.Sleep, Backoff: deps.Backoff}
 	for _, id := range pick {
-		key := specAheadKey(id)
+		key := specAheadKey(id, 1)
+		redraft := redraftKey{proj.Name, id}
+		var decided []engine.DecidedDraftQuestion
+		from := 0 // the adj number a redraft starts from; 0 for a first draft
 		if filing {
-			state, n, err := deps.Adj.Check(ctx, w, proj.Path, key)
+			found, next, err := draftQuestions(ctx, deps, proj, w, id)
 			if err != nil {
 				return drafted, skipped, err
 			}
-			if state != "not found" {
-				skipped = append(skipped, AutoSkip{Item: id, Reason: fmt.Sprintf("draft question %s; adj %d", state, n)})
-				continue
+			key = next
+			if n := len(found); n > 0 {
+				latest := found[n-1]
+				if latest.state != "decided" {
+					skipped = append(skipped, AutoSkip{Item: id, Reason: fmt.Sprintf("draft question %s; adj %d", latest.state, latest.id)})
+					continue
+				}
+				if d.redraftedFrom(redraft) == latest.id {
+					skipped = append(skipped, AutoSkip{Item: id, Reason: fmt.Sprintf("redrafted once from adj %d; run ork spec draft %s", latest.id, id)})
+					continue
+				}
+				for _, q := range found {
+					if q.state != "decided" {
+						continue
+					}
+					rec, err := deps.Adj.Show(ctx, proj.Path, q.id)
+					if err != nil {
+						return drafted, skipped, err
+					}
+					decided = append(decided, engine.DecidedDraftQuestion{ID: q.id, Key: q.key, Context: rec.Context, Decision: rec.Decision})
+				}
+				if err := d.setRedrafted(redraft, latest.id); err != nil {
+					return drafted, skipped, err
+				}
+				from = latest.id
 			}
 		}
-		draft, err := d.specDraft(ctx, SpecDraftParams{Project: proj.Name, Item: id, SpecAhead: true})
-		if capFull(err) {
-			return drafted, skipped, nil
-		}
+		draft, err := d.specDraft(ctx, SpecDraftParams{Project: proj.Name, Item: id, SpecAhead: true, decided: decided})
 		if err != nil {
+			if from != 0 && (capFull(err) || engine.IsSpecMainMoved(err)) {
+				if err := d.setRedrafted(redraft, 0); err != nil {
+					fmt.Fprintf(os.Stderr, "autopilot: redraft of %s not forgotten: %v\n", id, err)
+				}
+			}
+			if capFull(err) {
+				return drafted, skipped, nil
+			}
 			return drafted, skipped, err
 		}
 		if strings.TrimSpace(draft.OwnerNeeded) != "" {
-			skipped = append(skipped, specAheadAsk(ctx, deps, proj, id, draft.OwnerNeeded, f))
+			skipped = append(skipped, specAheadAsk(ctx, deps, proj, id, key, draft.OwnerNeeded, f))
 			continue
 		}
 		var sections []string
@@ -198,7 +359,9 @@ func capFull(err error) bool {
 // specAheadAsk files the Owner needed text of a draft as one adj question and
 // returns the skip that says so (S1619, *proposed*; adj 1083). With no adj, or
 // with file_answers off, nothing is filed and the skip says why.
-func specAheadAsk(ctx context.Context, deps engine.Deps, proj registry.Project, id, text string, f *registry.File) AutoSkip {
+//
+// The question is filed under key, the first key not found for the item (adj 1235).
+func specAheadAsk(ctx context.Context, deps engine.Deps, proj registry.Project, id, key, text string, f *registry.File) AutoSkip {
 	switch {
 	case !proj.Adj:
 		return AutoSkip{Item: id, Reason: "draft question; project has no adj"}
@@ -207,7 +370,7 @@ func specAheadAsk(ctx context.Context, deps engine.Deps, proj registry.Project, 
 	}
 	n, err := engine.AskRecord(ctx, deps, engine.AskRecordConfig{Project: proj, Spec: adjcli.AskSpec{
 		Title:   "Spec draft of " + id + " needs an owner answer",
-		Key:     specAheadKey(id),
+		Key:     key,
 		Context: text,
 		Refs:    []string{id},
 		By:      "ork autopilot",

@@ -124,6 +124,7 @@ func New(cfg Config) *Daemon {
 	d.rebuild.wake = make(chan struct{}, 1)
 	d.initRunManager()
 	d.auto.retried = loadAutoRetried(cfg.Paths.Dir)
+	d.auto.redrafted = loadAutoRedrafted(cfg.Paths.Dir)
 	d.cache = cache.New(cache.Options{Clock: cfg.Clock, Fetcher: newLandingFetcher(cfg.Source, d), OnChange: d.changed, Idle: true})
 	return d
 }

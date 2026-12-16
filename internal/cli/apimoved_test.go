@@ -100,6 +100,227 @@ func TestAPIMovedOrder(t *testing.T) {
 	}
 }
 
+// TestAPIMovedSplitRepeatedLines: a verbatim split of two functions into two
+// files keeps their order, though the `}` lines repeat.
+func TestAPIMovedSplitRepeatedLines(t *testing.T) {
+	patch := "diff --git a/two.go b/two.go\n" +
+		"deleted file mode 100644\n" +
+		"--- a/two.go\n" +
+		"+++ /dev/null\n" +
+		"@@ -1,7 +0,0 @@\n" +
+		"-func A() {\n" +
+		"-\tx := 1\n" +
+		"-}\n" +
+		"-\n" +
+		"-func B() {\n" +
+		"-\ty := 2\n" +
+		"-}\n"
+	files := []movedFile{
+		{Path: "b.go", Content: "func B() {\n\ty := 2\n}\n"},
+		{Path: "a.go", Content: "func A() {\n\tx := 1\n}\n"},
+	}
+	doc, text := movedReport("main", "sha", patch, files)
+	if !strings.Contains(text, "order kept\n") || strings.Contains(text, "order differs") {
+		t.Fatalf("stdout does not keep the order:\n%s", text)
+	}
+	if doc.Matched != 6 || doc.UnmatchedRemovedCount != 1 || !doc.OrderKept {
+		t.Fatalf("matched %d, unmatched removed %d, order kept %t, want 6, 1, true", doc.Matched, doc.UnmatchedRemovedCount, doc.OrderKept)
+	}
+}
+
+// TestAPIMovedSplitMiddleFunction: a verbatim split of three functions that moves
+// the middle one out keeps the order of the two that stay together.
+func TestAPIMovedSplitMiddleFunction(t *testing.T) {
+	patch := "diff --git a/three.go b/three.go\n" +
+		"deleted file mode 100644\n" +
+		"--- a/three.go\n" +
+		"+++ /dev/null\n" +
+		"@@ -1,11 +0,0 @@\n" +
+		"-func A() {\n" +
+		"-\tx := 1\n" +
+		"-}\n" +
+		"-\n" +
+		"-func B() {\n" +
+		"-\ty := 2\n" +
+		"-}\n" +
+		"-\n" +
+		"-func C() {\n" +
+		"-\tz := 3\n" +
+		"-}\n"
+	files := []movedFile{
+		{Path: "b.go", Content: "func B() {\n\ty := 2\n}\n"},
+		{Path: "ac.go", Content: "func A() {\n\tx := 1\n}\n\nfunc C() {\n\tz := 3\n}\n"},
+	}
+	doc, text := movedReport("main", "sha", patch, files)
+	if !strings.Contains(text, "order kept\n") || strings.Contains(text, "order differs") {
+		t.Fatalf("stdout does not keep the order:\n%s", text)
+	}
+	if doc.Matched != 10 || doc.UnmatchedRemovedCount != 1 || !doc.OrderKept {
+		t.Fatalf("matched %d, unmatched removed %d, order kept %t, want 10, 1, true", doc.Matched, doc.UnmatchedRemovedCount, doc.OrderKept)
+	}
+}
+
+// movedDeletedPatch is the patch of a file body removed as a whole.
+func movedDeletedPatch(path, body string) string {
+	lines := strings.Split(strings.TrimSuffix(body, "\n"), "\n")
+	var b strings.Builder
+	fmt.Fprintf(&b, "diff --git a/%s b/%s\ndeleted file mode 100644\n--- a/%s\n+++ /dev/null\n@@ -1,%d +0,0 @@\n", path, path, path, len(lines))
+	for _, l := range lines {
+		b.WriteString("-" + l + "\n")
+	}
+	return b.String()
+}
+
+// TestAPIMovedSplitRepeatedFunctions: two functions of the same shape, split into
+// two files with the later function in the file listed first, keep their order.
+func TestAPIMovedSplitRepeatedFunctions(t *testing.T) {
+	f := "func F() error {\n\tif err := doF(); err != nil {\n\t\treturn err\n\t}\n\treturn nil\n}\n"
+	g := strings.ReplaceAll(f, "F", "G")
+	files := []movedFile{{Path: "n1.go", Content: g}, {Path: "n2.go", Content: f}}
+	doc, text := movedReport("main", "sha", movedDeletedPatch("old.go", f+"\n"+g), files)
+	if !strings.Contains(text, "order kept\n") || strings.Contains(text, "order differs") {
+		t.Fatalf("stdout does not keep the order:\n%s", text)
+	}
+	if doc.Matched != 12 || doc.UnmatchedRemovedCount != 1 || !doc.OrderKept {
+		t.Fatalf("matched %d, unmatched removed %d, order kept %t, want 12, 1, true", doc.Matched, doc.UnmatchedRemovedCount, doc.OrderKept)
+	}
+}
+
+// TestAPIMovedSplitLargeRepeatedBlocks: four functions whose bodies repeat the same
+// blocks, split alternately into two files with the second file listed first, keep
+// their order.
+func TestAPIMovedSplitLargeRepeatedBlocks(t *testing.T) {
+	fn := func(name string) string {
+		return "func " + name + "() error {\n" +
+			"\tif err := do" + name + "(); err != nil {\n\t\treturn err\n\t}\n" +
+			"\tif err := next(); err != nil {\n\t\treturn err\n\t}\n" +
+			"\treturn nil\n}\n"
+	}
+	old := fn("A") + "\n" + fn("B") + "\n" + fn("C") + "\n" + fn("D")
+	files := []movedFile{
+		{Path: "y.go", Content: fn("B") + "\n" + fn("D")},
+		{Path: "x.go", Content: fn("A") + "\n" + fn("C")},
+	}
+	doc, text := movedReport("main", "sha", movedDeletedPatch("old.go", old), files)
+	if !strings.Contains(text, "order kept\n") || strings.Contains(text, "order differs") {
+		t.Fatalf("stdout does not keep the order:\n%s", text)
+	}
+	if doc.Matched != 38 || doc.UnmatchedRemovedCount != 1 || !doc.OrderKept {
+		t.Fatalf("matched %d, unmatched removed %d, order kept %t, want 38, 1, true", doc.Matched, doc.UnmatchedRemovedCount, doc.OrderKept)
+	}
+}
+
+// TestAPIMovedSplitHeaderCopies: three functions that share a header line, split
+// so the middle one is in the second file. The header of the first file's last
+// function could pair with the middle one's copy, which would put the second
+// file's lines out of order; the order check counts only lines with one source,
+// so it reports the split as kept.
+func TestAPIMovedSplitHeaderCopies(t *testing.T) {
+	fn := func(n string) string {
+		return "func f() int {\n\treturn " + n + "\n}\n"
+	}
+	old := fn("1") + "\n" + fn("2") + "\n" + fn("3")
+	files := []movedFile{
+		{Path: "n1.go", Content: fn("1") + "\n" + fn("3")},
+		{Path: "n2.go", Content: fn("2")},
+	}
+	doc, text := movedReport("main", "sha", movedDeletedPatch("old.go", old), files)
+	if !strings.Contains(text, "order kept\n") || strings.Contains(text, "order differs") {
+		t.Fatalf("stdout does not keep the order:\n%s", text)
+	}
+	if !doc.OrderKept {
+		t.Fatalf("order kept is false:\n%s", text)
+	}
+}
+
+// TestAPIMovedSplitWithHeaders: a verbatim move into files that have their own
+// package line or imports keeps its order, though a blank line or `)` of a new
+// header has the same text as a line of the moved code.
+func TestAPIMovedSplitWithHeaders(t *testing.T) {
+	q := "func Q() {\n\ta := 1\n\n\tuse(a)\n}\n"
+	f := "func F() {\n\tx := 1\n}\n"
+	v := "var v = build(\n\ta,\n)\n"
+	g := "func G() {}\n"
+	for _, tc := range []struct {
+		name, old string
+		files     []movedFile
+		matched   int
+	}{
+		{"blank line in the body", q, []movedFile{{Path: "n1.go", Content: "package p\n\n" + q}}, 5},
+		{"trailing blank line", f + "\n", []movedFile{{Path: "n1.go", Content: "package p\n\n" + f}}, 4},
+		{"import block", v + "\n" + g, []movedFile{
+			{Path: "n1.go", Content: "package p\n\nimport (\n\t\"fmt\"\n)\n\n" + v},
+			{Path: "n2.go", Content: "package p\n\n" + g},
+		}, 5},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc, text := movedReport("main", "sha", movedDeletedPatch("old.go", tc.old), tc.files)
+			if !strings.Contains(text, "order kept\n") || strings.Contains(text, "order differs") {
+				t.Fatalf("stdout does not keep the order:\n%s", text)
+			}
+			if doc.Matched != tc.matched || doc.UnmatchedRemovedCount != 0 || !doc.OrderKept {
+				t.Fatalf("matched %d, unmatched removed %d, order kept %t, want %d, 0, true", doc.Matched, doc.UnmatchedRemovedCount, doc.OrderKept, tc.matched)
+			}
+		})
+	}
+}
+
+// TestAPIMovedSeparateHunkRepeatedLine: a repeated line whose copies sit in
+// separate hunks, one of them before the other moved lines, does not make the
+// order differ.
+func TestAPIMovedSeparateHunkRepeatedLine(t *testing.T) {
+	patch := "diff --git a/one.go b/one.go\n" +
+		"--- a/one.go\n" +
+		"+++ b/one.go\n" +
+		"@@ -1 +0,0 @@\n" +
+		"-}\n" +
+		"@@ -10 +9,0 @@\n" +
+		"-y := 2\n" +
+		"@@ -20 +18,0 @@\n" +
+		"-}\n"
+	files := []movedFile{{Path: "new.go", Content: "y := 2\n}\n"}}
+	_, text := movedReport("main", "sha", patch, files)
+	if !strings.Contains(text, "order kept\n") || strings.Contains(text, "order differs") {
+		t.Fatalf("stdout does not keep the order:\n%s", text)
+	}
+}
+
+// TestAPIMovedOrderBeforeCut: the order result prints before the unmatched
+// lists, so the line cap does not hide it.
+func TestAPIMovedOrderBeforeCut(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	// As in TestAPIMovedOrder, draw.go takes Keep and Draw back in swapped order.
+	writeAPIMovedFile(t, filepath.Join(wt, "sample.go"), "package sample\n\nfunc TestDraw(t *testing.T) {}\n")
+	writeAPIMovedFile(t, filepath.Join(wt, "draw.go"), "func Draw() {}\n\nfunc Keep() {}\n\n")
+	var b strings.Builder
+	for i := 0; i < 200; i++ {
+		fmt.Fprintf(&b, "func F%d() {}\n", i)
+	}
+	writeAPIMovedFile(t, filepath.Join(wt, "big.go"), b.String())
+	code, stdout, stderr := run(t, app, "api", "moved")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	lines := strings.Split(strings.TrimSuffix(stdout, "\n"), "\n")
+	if len(lines) != 150 || !strings.HasPrefix(lines[3], "draw.go: order differs") || !strings.HasPrefix(lines[149], "cut:") {
+		t.Fatalf("got %d lines, want 150 with the order row at line 4 and cut last:\n%s", len(lines), stdout)
+	}
+	code, stdout, stderr = run(t, app, "api", "moved", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("json exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var doc struct {
+		OrderKept  bool `json:"order_kept"`
+		OutOfOrder []struct {
+			Path string `json:"path"`
+		} `json:"out_of_order"`
+	}
+	mustJSON(t, stdout, &doc)
+	if doc.OrderKept || len(doc.OutOfOrder) != 1 || doc.OutOfOrder[0].Path != "draw.go" {
+		t.Fatalf("order_kept %t, out_of_order %+v, want false and draw.go", doc.OrderKept, doc.OutOfOrder)
+	}
+}
+
 func TestAPIMovedDuplicateLines(t *testing.T) {
 	app, wt := apiChangedWorktree(t)
 	apiMovedCut(t, wt)

@@ -18048,6 +18048,18 @@
 {"when": "2026-12-15T21:32:48Z", "item": "S1974", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-15T22:23:48Z", "item": "S1973", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
 {"when": "2026-12-15T22:25:27Z", "item": "S1513", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
+{"when": "2026-12-16T04:03:37Z", "item": "S1963", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T04:12:15Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T04:25:20Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T04:32:34Z", "item": "S1963", "action": "note", "from": "", "to": "", "note": "Review FAIL: **Evidence per criterion** - **Earlier blockers", "by": "Jon Robbins"}
+{"when": "2026-12-16T04:47:45Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T04:47:59Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T04:48:00Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T05:01:45Z", "item": "S1963", "action": "note", "from": "", "to": "", "note": "Review FAIL: **Evidence per criterion** - **Round 2 blocker ", "by": "Jon Robbins"}
+{"when": "2026-12-16T05:57:34Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T05:57:36Z", "item": "S1963", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T06:01:35Z", "item": "S1963", "action": "note", "from": "", "to": "", "note": "ork api moved now checks order only for non-blank lines whos", "by": "Jon Robbins"}
+{"when": "2026-12-16T06:01:36Z", "item": "S1963", "action": "status", "from": "started", "to": "done", "note": "ork api moved now checks order only for non-blank lines whose text occurs once in the removed and once in the added lines, so verbatim moves into files with their own package line or imports report order kept in the tested cases, and the order result prints before the unmatched lists.", "by": "Jon Robbins"}
 {"when": "2026-12-16T04:01:51Z", "item": "S1957", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-16T04:13:00Z", "item": "S1957", "action": "note", "from": "", "to": "", "note": "The spec check holds a slice whose Check is blank or missing", "by": "Jon Robbins"}
 {"when": "2026-12-16T04:13:01Z", "item": "S1957", "action": "status", "from": "started", "to": "done", "note": "The spec check holds a slice whose Check is blank or missing, or that slicer lists as unspecified, with the finding \"no Check\" and never Ready; the spec draft prompt says the acceptance line names no command.", "by": "Jon Robbins"}
@@ -18068,3 +18080,36 @@
 {"when": "2026-12-16T06:41:58Z", "item": "S1821", "action": "note", "from": "", "to": "", "note": "Review FAIL: Diff under review: the working tree of S1821, i", "by": "Jon Robbins"}
 {"when": "2026-12-16T06:54:50Z", "item": "S1821", "action": "note", "from": "", "to": "", "note": "`ork refile` refuses a checkout that is off main or has no u", "by": "Jon Robbins"}
 {"when": "2026-12-16T06:54:51Z", "item": "S1821", "action": "status", "from": "started", "to": "done", "note": "`ork refile` refuses a checkout that is off main or has no upstream before it reads anything, with or without a clash; the three-case test is red before the fix and green after it, and the full suite passes with 7133 tests.", "by": "Jon Robbins"}
+{"when": "2026-12-16T04:24:28Z", "item": "S1821", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T04:24:28Z", "item": "S1821", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T04:24:29Z", "item": "S1821", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T04:24:29Z", "item": "S1821", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T04:24:30Z", "item": "S1821", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-16T04:25:43Z", "item": "S1896", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
+{"when": "2026-12-16T04:26:08Z", "item": "S1821", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T04:26:09Z", "item": "S1821", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T04:26:09Z", "item": "S1821", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T04:30:05Z", "item": "S1976", "action": "add", "from": "", "to": "open", "note": "allow the read-only help calls `adj ask --help` and `slicer --help` in the spec-check allowlist"}
+{"when": "2026-12-16T04:30:05Z", "item": "S1976", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T04:30:07Z", "item": "S1109", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T04:30:07Z", "item": "S1109", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T04:30:08Z", "item": "S1109", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T04:30:08Z", "item": "S1109", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T04:30:09Z", "item": "S1109", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-16T04:33:58Z", "item": "S1110", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T04:33:58Z", "item": "S1110", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T04:33:59Z", "item": "S1110", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T04:33:59Z", "item": "S1110", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T04:33:59Z", "item": "S1110", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-16T04:35:32Z", "item": "S1110", "action": "status", "from": "open", "to": "parked", "note": "Waiting on Jon: may ork grant the spec roles read access to cited paths, or only name them (roles.reference-path-grant). Unpark when answered."}
+{"when": "2026-12-16T04:47:11Z", "item": "S1110", "action": "status", "from": "parked", "to": "open", "note": ""}
+{"when": "2026-12-16T05:56:06Z", "item": "S1977", "action": "add", "from": "", "to": "open", "note": "make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief"}
+{"when": "2026-12-16T05:56:06Z", "item": "S1977", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T06:08:38Z", "item": "S1954", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T06:23:45Z", "item": "S1954", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T06:34:54Z", "item": "S1954", "action": "note", "from": "", "to": "", "note": "Autopilot redrafts a slice once per decided draft question (", "by": "Jon Robbins"}
+{"when": "2026-12-16T06:34:55Z", "item": "S1954", "action": "status", "from": "started", "to": "done", "note": "Autopilot redrafts a slice once per decided draft question (adj 1229, 1233, 1234, 1235): open and closed questions still skip, and a question a redraft asks again is filed under the next numbered key.", "by": "Jon Robbins"}
+{"when": "2026-12-16T06:08:26Z", "item": "S1978", "action": "add", "from": "", "to": "open", "note": "make clitest fail a test that starts slicer or adj from PATH when a fake is installed"}
+{"when": "2026-12-16T06:08:26Z", "item": "S1978", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T06:53:25Z", "item": "S1979", "action": "add", "from": "", "to": "open", "note": "resolve shorthand reference paths against the slice's Files entries before reporting them as not found"}
+{"when": "2026-12-16T06:53:26Z", "item": "S1979", "action": "promote", "from": "", "to": "", "note": ""}

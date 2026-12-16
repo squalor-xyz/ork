@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1977,
+  "next_id": 1980,
   "preamble": "",
   "passes": [
     {
@@ -88777,10 +88777,25 @@
       "id": "S1954",
       "title": "Autopilot redrafts a slice whose draft question is decided",
       "short_title": "Autopilot redrafts a slice whose draft question is decided",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "856e6ec4-0e1e-4601-9b3c-552c48aaab23",
+          "kind": "",
+          "text": "**2026-12-16** — Autopilot redrafts a slice once per decided draft question (adj 1229, 1233, 1234, 1235): open and closed questions still skip, and a question a redraft asks again is filed under the next numbered key.",
+          "created_at": "2026-12-16T06:34:54Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -88798,7 +88813,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -89073,7 +89088,7 @@
       "id": "S1963",
       "title": "ork api moved: no false 'order differs' on repeated lines, and order printed before the cut",
       "short_title": "ork api moved: no false 'order differs' on repeated lines, and order printed before the cut",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -89083,6 +89098,48 @@
           "text": "**2026-12-15** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-15T21:18:27Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "60a10184-6ae6-494d-b86a-eee0e30cdbad",
+          "kind": "",
+          "text": "**2026-12-16** — Review FAIL: **Evidence per criterion** - **Earlier blockers resolved: no.** The round 1 finding (a verbatim split still reports `order differs`) is fixed only for its three-line example. `TestAPIMovedSplitMiddleFunction` proves that example: it passes on the branch and fails with `apimoved.go` reverted to the start of round 2. On real files the false report is still there, with higher counts than in round 1. - **Earlier docs finding (UI pass):** the suggested wording was applied at `docs/guide.md:1993-1997`, but its main claim is false (second `[fix]`). - **No `[fix]` finding: not met.** There are two bel...",
+          "created_at": "2026-12-16T04:32:34Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "296b1c7c-d424-4abd-9e70-e0ca8a9633e1",
+          "kind": "",
+          "text": "**2026-12-16** — Review FAIL: **Evidence per criterion** - **Round 2 blocker (verbatim split reports `order differs`): resolved only for new files with no header of their own.** Without a header, all 801 verbatim splits of the `internal/engine` files keep their order. The three new tests pass on the branch and fail on the round 3 overlay. Once the new files have their own package line or imports, as a compiling Go split does, the false report returns (first `[fix]`). - **Change of mechanism (count only lines with one source, no window pass): accepted.** It is simpler than the pass I asked for and works better. It needs one...",
+          "created_at": "2026-12-16T05:01:45Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d709646f-ae22-4b5b-b342-c5000319856e",
+          "kind": "",
+          "text": "**2026-12-16** — ork api moved now checks order only for non-blank lines whose text occurs once in the removed and once in the added lines, so verbatim moves into files with their own package line or imports report order kept in the tested cases, and the order result prints before the unmatched lists.",
+          "created_at": "2026-12-16T06:01:35Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -89109,7 +89166,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -89512,6 +89569,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-27afe57e",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1977",
+      "title": "make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief",
+      "short_title": "make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fb23eaaf",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1978",
+      "title": "make clitest fail a test that starts slicer or adj from PATH when a fake is installed",
+      "short_title": "make clitest fail a test that starts slicer or adj from PATH when a fake is installed",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1821",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f8029f4b",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1979",
+      "title": "resolve shorthand reference paths against the slice's Files entries before reporting them as not found",
+      "short_title": "resolve shorthand reference paths against the slice's Files entries before reporting them as not found",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-49f7bf86",
         "pass": "v1.5",
         "group": "",
         "reason": "",

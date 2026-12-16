@@ -81,9 +81,13 @@ ork (TUI)  ork status --json (CLI)
   `SpecAheadPick` counts fewer than the project's `spec_ahead_buffer` slices (default 8; S1898, adj 1175) placed in a wave, it drafts the next
   5 unspecced slices (`specDraft`), applies each section with no problem
   (`specDraftApply`), puts the spec-ahead note on the slice and runs `specCheck`.
-  A draft with an owner question is filed in adj as `autopilot.ITEM-draft`
-  (`engine.AskRecord`) and the slice is skipped; a question still open skips the
-  slice with no new draft. Once per pass, when `dashboard_artifact` or a
+  A draft with an owner question is filed in adj as `autopilot.ITEM-draft`, then
+  `autopilot.ITEM-draft-2` and so on (`engine.AskRecord`; adj 1235), and the
+  slice is skipped. A question that is open or closed skips the slice with no
+  new draft (adj 1233). A decided question is redrafted from once, and each
+  decided question goes into the brief as adj holds it (adj 1229, adj 1234). The
+  record's number is stored in `auto-redrafted.json` before the redraft starts,
+  and a redraft that the cap or a move of main stopped does not count. Once per pass, when `dashboard_artifact` or a
   `report_artifact` is set, the pass builds the publish pages
   (`internal/daemon/dashpublish.go`, `dashboardPublish`; adj 1063), through the
   code that `ork dashboard publish` uses. A session still publishes them. The
