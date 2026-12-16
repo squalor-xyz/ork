@@ -57,6 +57,36 @@ func CheckCitedPaths(ctx context.Context, d Deps, projectRoot, item, worktree st
 	return err
 }
 
+// roleCitedPaths returns the sorted union, each path once, of the paths outside
+// projectRoot that the given slices cite (adj 1029, adj 1240). The spec check,
+// spec draft and carve roles read slices from the project checkout, so the
+// project root is also their worktree. It ignores the missing list: these roles
+// do not fail on a missing path, though a launch still does (adj 1029).
+func roleCitedPaths(raws [][]byte, projectRoot string, d Deps) ([]string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+	var all []string
+	for _, raw := range raws {
+		granted, _ := citedPaths(raw, projectRoot, projectRoot, home, filepath.Dir(d.Store.Dir))
+		all = append(all, granted...)
+	}
+	slices.Sort(all)
+	return slices.Compact(all), nil
+}
+
+// roleCitedGrant returns the cited set of one role row (adj 1029, adj 1079). A
+// Claude row gets the granted paths as its read-only grant. Any other vendor
+// gets a copy of each granted file in tempDir, and no grant.
+func roleCitedGrant(vendor string, granted []string, tempDir string) (cited []string, copies []citedCopy, err error) {
+	if claudeVendor(vendor) {
+		return granted, nil, nil
+	}
+	copies, err = stageCitedCopies(tempDir, granted)
+	return nil, copies, err
+}
+
 // claudeVendor reports a vendor that gets the cited grant (adj 1029).
 func claudeVendor(vendor string) bool { return vendor == "claude" || vendor == "claude-local" }
 

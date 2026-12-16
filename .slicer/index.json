@@ -56149,10 +56149,25 @@
       "id": "S1110",
       "title": "name the owner-granted read-only reference paths in the brief's Workspace limit so spec-check need not choose between the brief and a standing owner grant",
       "short_title": "name the owner-granted read-only reference paths in the brief's Workspace limit so spec-check need not choose between the brief and a standing owner grant",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "26dfab58-1337-490f-bc37-8f842020340f",
+          "kind": "",
+          "text": "**2026-12-16** — The spec check, spec draft and carve briefs name the paths a slice cites outside the project root: a Claude row gets the read-only grant, any other vendor gets copies in its temp dir, and a missing cited path stops none of the three roles.",
+          "created_at": "2026-12-16T13:38:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -56170,7 +56185,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

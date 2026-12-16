@@ -447,6 +447,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	specFPs := map[string]string{} // the spec part of specs, for a tracking-only HEAD move (S933)
 	var noteBody strings.Builder
 	var raws []string
+	var citedRaws [][]byte
 	vendorLines := map[string][]string{}
 	anchorLines := map[string][]string{}
 	absLines := map[string][]string{}
@@ -489,6 +490,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 			}
 		}
 		raws = append(raws, strings.TrimSpace(string(raw)))
+		citedRaws = append(citedRaws, raw)
 		vendorLines[id] = vendorCommandLines(ImplementBody(string(raw)))
 		anchorLines[id] = anchorQuoteFindings(root, ImplementBody(string(raw)), sliceChecklistSections(string(raw))["Files"])
 		absLines[id] = absPathCommandFindings(root, string(raw))
@@ -510,6 +512,11 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		fixtureLines[id] = cliFixtureFindings(root, string(raw))
 		suffixLines[id] = reportSuffixFindings(string(raw))
 		templateLines[id] = templateTestFindings(root, string(raw))
+	}
+	// The paths the items cite outside the checkout, one union for every row (adj 1240).
+	granted, err := roleCitedPaths(citedRaws, root, d)
+	if err != nil {
+		return nil, err
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
 	if err := os.MkdirAll(tempDir, 0o700); err != nil {
@@ -616,11 +623,16 @@ entries:
 		if cmd := cfg.Project.HelpCommand; cmd != "" {
 			sections = append(sections, BriefSection{Title: "Project CLI help", Body: "You may run `" + cmd + " --help` and `" + cmd + " SUBCOMMAND --help` from the project root, with `--help` as the last word, to confirm a flag the slice cites."})
 		}
+		cited, copies, err := roleCitedGrant(entry.Vendor, granted, tempDir)
+		if err != nil {
+			return nil, err
+		}
 		brief, err := BuildBrief(BriefInput{
 			Allow: implementerPerm.Allow,
 			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, ReportPath: reportPath,
 			SliceJSON: sliceJSON, EnvLines: cfg.Project.EnvironmentLines,
-			Sections: sections,
+			Sections:   sections,
+			CitedPaths: cited, CitedCopies: copies,
 		})
 		if err != nil {
 			return nil, err
@@ -630,7 +642,7 @@ entries:
 			Role: RoleSpecCheck, Round: 1, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			Brief: brief, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
 			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly,
-			HelpCommand: cfg.Project.HelpCommand,
+			HelpCommand: cfg.Project.HelpCommand, CitedPaths: cited,
 		}
 		task := taskBase
 
