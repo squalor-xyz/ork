@@ -49,8 +49,9 @@ type ApprovalPolicy struct {
 	// path is still outside the worktree.
 	RefsDir string
 	// CitedPaths are the files and dirs outside the worktree the slice cites
-	// (adj 1029). Read, Grep and Glob may name them; a Bash word may only in a
-	// command that is an exact Allowlist entry.
+	// (adj 1029). Read, Grep and Glob may name them and, for a cited file, its
+	// directory (adj 1243); a Bash word may only in a command that is an exact
+	// Allowlist entry.
 	CitedPaths []string
 }
 
@@ -135,11 +136,12 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		return deny("invalid tool input: " + err.Error())
 	}
 	// A read tool may name a path under the run's reference copies (S1223,
-	// adj 959) or one the slice cites (adj 1029); contains stays unchanged, so
-	// nothing else may, except as the Bash scan below says.
+	// adj 959), one the slice cites (adj 1029) or the directory of a cited
+	// file (adj 1243); contains stays unchanged, so nothing else may, except
+	// as the Bash scan below says.
 	readTool := call.ToolName == "Read" || call.ToolName == "Grep" || call.ToolName == "Glob"
 	outside := func(path string) *Approval {
-		if path != "" && !p.contains(path) && !(readTool && (p.inRefs(path) || p.inCited(path))) {
+		if path != "" && !p.contains(path) && !(readTool && (p.inRefs(path) || p.inCited(path) || p.inCitedFileDir(path))) {
 			a := deny(fmt.Sprintf("path %q is outside worktree %s and its permitted directories", path, p.Worktree))
 			return &a
 		}
@@ -1159,6 +1161,28 @@ func (p ApprovalPolicy) inCited(path string) bool {
 	path = resolveAncestor(path)
 	return slices.ContainsFunc(p.CitedPaths, func(cited string) bool {
 		rel, err := filepath.Rel(resolveAncestor(cited), path)
+		return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+	})
+}
+
+// inCitedFileDir reports whether a path is under the parent dir of a cited
+// entry that os.Stat shows is not a directory, so the read tools reach the
+// dir as --add-dir does (adj 1243). The parent is taken from the entry as
+// written, not from a symlink's target, and both sides are resolved like
+// inCited. An entry that cannot be stat'ed adds nothing.
+func (p ApprovalPolicy) inCitedFileDir(path string) bool {
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(p.Worktree, path)
+	}
+	path = resolveAncestor(path)
+	return slices.ContainsFunc(p.CitedPaths, func(cited string) bool {
+		if !filepath.IsAbs(cited) {
+			cited = filepath.Join(p.Worktree, cited)
+		}
+		if info, err := os.Stat(cited); err != nil || info.IsDir() {
+			return false
+		}
+		rel, err := filepath.Rel(resolveAncestor(filepath.Dir(cited)), path)
 		return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 	})
 }

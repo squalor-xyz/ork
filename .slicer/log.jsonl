@@ -18865,3 +18865,18 @@
 {"when": "2026-12-16T22:19:30Z", "item": "S1734", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-16T23:48:07Z", "item": "S1734", "action": "note", "from": "", "to": "", "note": "A red slice check at landing is run once more before it bloc", "by": "Jon Robbins"}
 {"when": "2026-12-16T23:48:07Z", "item": "S1734", "action": "status", "from": "started", "to": "done", "note": "A red slice check at landing is run once more before it blocks the landing; a second green run records attempts 2 and flaky true, and a row red twice still blocks the landing.", "by": "Jon Robbins"}
+{"when": "2026-12-16T22:19:21Z", "item": "S2029", "action": "add", "from": "", "to": "open", "note": "let a spec check report a slice as held by a decided record, or leave such slices out of the batch, so it need not be forced into Ready or an owner question"}
+{"when": "2026-12-16T22:19:21Z", "item": "S2029", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T22:20:24Z", "item": "S1113", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T22:20:24Z", "item": "S1113", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T22:20:25Z", "item": "S1113", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T22:20:25Z", "item": "S1113", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T22:20:26Z", "item": "S1113", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-16T22:20:26Z", "item": "S1113", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-16T22:20:32Z", "item": "S2023", "action": "status", "from": "open", "to": "parked", "note": "Held by adj 1263 and 1265 until 20 clean CI runs contain S2018, or the crash recurs. Counting starts at run 49899763507."}
+{"when": "2026-12-16T23:23:20Z", "item": "S2016", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T23:31:44Z", "item": "S2016", "action": "note", "from": "", "to": "", "note": "TestWithoutRelayReportReads and TestStopQueuedRunMakesNoWrit", "by": "Jon Robbins"}
+{"when": "2026-12-16T23:31:45Z", "item": "S2016", "action": "status", "from": "started", "to": "done", "note": "TestWithoutRelayReportReads and TestStopQueuedRunMakesNoWrites pass with a read-only plan-parallel call filtered out by withoutRelayReportReads, and the full module suite is green.", "by": "Jon Robbins"}
+{"when": "2026-12-16T23:34:05Z", "item": "S1113", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T23:46:27Z", "item": "S1113", "action": "note", "from": "", "to": "", "note": "Read, Grep and Glob of a hooked Claude role now reach the di", "by": "Jon Robbins"}
+{"when": "2026-12-16T23:46:28Z", "item": "S1113", "action": "status", "from": "started", "to": "done", "note": "Read, Grep and Glob of a hooked Claude role now reach the directory of a cited file (the dir --add-dir already grants); Edit and Write there stay denied and Bash gains no new path; the full suite, go vet and gofmt pass.", "by": "Jon Robbins"}

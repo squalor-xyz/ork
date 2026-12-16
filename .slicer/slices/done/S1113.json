@@ -1,0 +1,39 @@
+{
+  "id": "S1113",
+  "title": "grant read access to the brief's named read-only reference (../slicer) when the slice cites it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "An implementer on slicer-go item S02 (ork run ork-20261204-144839-8379d05a) reported that a Grep on /home/jon/code/squalor-xyz/slicer/src/slicer was denied by the PreToolUse hook, although the slice's Why cites ../slicer/AGENTS.md.\n\nThe two halves of the cited grant (adj 1029) disagree about a cited file. The Claude adapter (`internal/agent/claude/args.go`, `Args`) adds the file's parent directory with `--add-dir`. The read hook (`internal/agent/claude/pretool.go`, `inCited`) matches only the file itself, so every other path in that directory is denied. The owner decided in adj 1243 (`roles.cited-file-read-width` = parent-dir) that the hook's Read, Grep and Glob reach the cited file's directory, the same one `--add-dir` already adds. Untracked files there, such as `.env`, become readable."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/agent/claude/pretool.go`\n- `internal/agent/claude/pretool_test.go`\n- `docs/design.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All are cases in the existing table test TestApprovalPolicyCitedPathsAllowsReadsOnly in `internal/agent/claude/pretool_test.go`, run for both the local and the cloud (PathsOnly) policy. \"Allowed\" means allow locally and defer on cloud.\n\nCases that fail today:\n\n- \"read beside the file\": a Read of a sibling of the cited file is allowed. This case exists and expects a denial today, so change its expectation.\n- A Grep with the cited file's directory as its path is allowed.\n- A Glob with a pattern under the cited file's directory is allowed.\n- A Read of a file in a subdirectory of the cited file's directory is allowed.\n\nCases that guard the limit of the grant and stay denied as outside the worktree:\n\n- A Read of a file one level above the cited file's directory.\n- A Read of a symlink in the cited file's directory that points to the home secret.\n- An Edit and a Write of a sibling of the cited file.\n- A `cat` of a sibling of the cited file, also when that exact command is an allowlist entry.\n- For a cited file that is a symlink into another directory: a Read of a sibling of the link's target. A Read of the cited link itself and of a sibling of the link stays allowed."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/agent/claude/pretool.go`, add a method `inCitedFileDir` on `ApprovalPolicy`. It reports whether a path is under the parent directory of an entry of `ApprovalPolicy.CitedPaths` that `os.Stat` shows is not a directory. Take the parent of the cited path as written, as `Args` does for `--add-dir`, not the parent of its symlink target. Join a relative path to the worktree, and compare both sides through `resolveAncestor`, as `inCited` does. An entry that cannot be stat'ed adds nothing.\n2. In `evaluate`, let the `outside` check of a read tool (Read, Grep, Glob) also accept a path that `inCitedFileDir` reports. Leave `inCited` and the Bash token scan as they are, so no Bash command gains a path.\n3. Update the comments on `ApprovalPolicy.CitedPaths`, on the read-tool check in `evaluate` and above TestApprovalPolicyCitedPathsAllowsReadsOnly to say that a cited file's directory is readable by the read tools (adj 1243).\n4. Leave `internal/agent/claude/args.go`, the cited-path selection and its bounds (`internal/engine/citedpaths.go`, adj 1030) and the brief text unchanged.\n5. In `docs/design.md`, in the paragraph on the cited grant (the one that starts its decision with \"Decided (S1487, adj 1029)\"), add one sentence by extending an existing line: *Decided (adj 1243):* for a cited file, the hook's Read, Grep and Glob reach the file's directory, the same one `--add-dir` adds (`internal/agent/claude/pretool.go`, `inCitedFileDir`).\n6. Write the changelog entry with `slicer changelog add S1113 --text '...'`. Do not edit CHANGELOG.md."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a hooked Claude role whose slice cites a file outside the worktree can Read, Grep and Glob that file's directory, and still cannot edit anything there, name a sibling file in a Bash command or read outside that directory.\n\n- `go -C DIR test -run TestApprovalPolicyCitedPathsAllowsReadsOnly ./internal/agent/claude`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

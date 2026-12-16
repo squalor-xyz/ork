@@ -131,15 +131,20 @@ func TestApprovalPolicyRefsDirAllowsReadsOnly(t *testing.T) {
 }
 
 // The paths a slice cites may be read, never changed (adj 1029): a cited file
-// itself and anything under a cited dir. A Bash word may name one only in a
-// command that is an exact allowlist entry.
+// itself, anything under a cited dir, and the directory of a cited file, which
+// the read tools reach as --add-dir does (adj 1243). A Bash word may name one
+// only in a command that is an exact allowlist entry.
 func TestApprovalPolicyCitedPathsAllowsReadsOnly(t *testing.T) {
 	root, dir, other, home := t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir()
 	t.Setenv("HOME", home)
 	under := filepath.Join(dir, "docs", "a.md")
 	file, sibling := filepath.Join(other, "f.md"), filepath.Join(other, "g.md")
+	sub, above := filepath.Join(other, "sub", "h.md"), filepath.Join(filepath.Dir(other), "above.md")
 	secret := filepath.Join(home, ".ssh", "id_ed25519")
-	for _, path := range []string{under, file, sibling, secret} {
+	linkDir, targetDir := t.TempDir(), t.TempDir()
+	target, link := filepath.Join(targetDir, "t.md"), filepath.Join(linkDir, "link.md")
+	beside, beyond := filepath.Join(linkDir, "beside.md"), filepath.Join(targetDir, "beyond.md")
+	for _, path := range []string{under, file, sibling, sub, above, secret, target, beside, beyond} {
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 			t.Fatal(err)
 		}
@@ -148,15 +153,20 @@ func TestApprovalPolicyCitedPathsAllowsReadsOnly(t *testing.T) {
 		}
 	}
 	exact := "SIB_SRC=" + dir + " go test ./x"
-	escape := filepath.Join(dir, "escape")
-	if err := os.Symlink(secret, escape); err != nil {
+	escape, otherEscape := filepath.Join(dir, "escape"), filepath.Join(other, "escape")
+	for _, path := range []string{escape, otherEscape} {
+		if err := os.Symlink(secret, path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(target, link); err != nil {
 		t.Fatal(err)
 	}
 	relative, err := filepath.Rel(root, under)
 	if err != nil {
 		t.Fatal(err)
 	}
-	allow := []string{"Read", "Grep", "Glob", "Edit", "Write", "Bash(cat *)", "Bash(" + exact + ")", "Bash(go test*)"}
+	allow := []string{"Read", "Grep", "Glob", "Edit", "Write", "Bash(cat *)", "Bash(cat " + sibling + ")", "Bash(" + exact + ")", "Bash(go test*)"}
 	input := func(key, value string) string { return `{"` + key + `":` + strconvQuote(value) + `}` }
 	type tc struct {
 		name, tool, input    string
@@ -173,13 +183,24 @@ func TestApprovalPolicyCitedPathsAllowsReadsOnly(t *testing.T) {
 		read("glob pattern", "Glob", input("pattern", dir+"/**/*.md")),
 		read("glob the file", "Glob", input("pattern", file)),
 		read("relative read under the dir", "Read", input("file_path", relative)),
+		read("read beside the file", "Read", input("file_path", sibling)),
+		read("read in a subdir of the file's dir", "Read", input("file_path", sub)),
+		read("grep the file's dir", "Grep", `{"pattern":"x","path":`+strconvQuote(other)+`}`),
+		read("glob the file's dir", "Glob", input("pattern", other+"/**/*.md")),
+		read("read the link", "Read", input("file_path", link)),
+		read("read beside the link", "Read", input("file_path", beside)),
 		denied("read a link out of the dir", "Read", input("file_path", escape), "outside worktree"),
-		denied("read beside the file", "Read", input("file_path", sibling), "outside worktree"),
+		denied("read a link out of the file's dir", "Read", input("file_path", otherEscape), "outside worktree"),
+		denied("read one level above the file's dir", "Read", input("file_path", above), "outside worktree"),
+		denied("read beside the link's target", "Read", input("file_path", beyond), "outside worktree"),
 		denied("edit under the dir", "Edit", input("file_path", under), "outside worktree"),
 		denied("edit the file", "Edit", input("file_path", file), "outside worktree"),
+		denied("edit beside the file", "Edit", input("file_path", sibling), "outside worktree"),
 		denied("write under the dir", "Write", input("file_path", under), "outside worktree"),
 		denied("write the file", "Write", input("file_path", file), "outside worktree"),
+		denied("write beside the file", "Write", input("file_path", sibling), "outside worktree"),
 		denied("cat the file", "Bash", input("command", "cat "+file), "outside worktree"),
+		denied("cat beside the file", "Bash", input("command", "cat "+sibling), "outside worktree"),
 		read("exact entry", "Bash", input("command", exact)),
 		denied("one more word", "Bash", input("command", exact+" -v"), "outside worktree"),
 		denied("read a secret", "Read", input("file_path", secret), "outside worktree"),
@@ -192,7 +213,7 @@ func TestApprovalPolicyCitedPathsAllowsReadsOnly(t *testing.T) {
 				want, mode = tc.cloud, "cloud"
 			}
 			t.Run(mode+" "+tc.name, func(t *testing.T) {
-				p := ApprovalPolicy{Worktree: root, CitedPaths: []string{dir, file}, Allowlist: allow, PathsOnly: paths}
+				p := ApprovalPolicy{Worktree: root, CitedPaths: []string{dir, file, link}, Allowlist: allow, PathsOnly: paths}
 				if tc.name == "cat a home secret" {
 					p.Allowlist = []string{"Read"}
 				}
