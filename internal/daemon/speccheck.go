@@ -4,6 +4,7 @@ package daemon
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -297,6 +298,38 @@ func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.
 	return chain, nil
 }
 
+// noCheckFinding is the finding of a slice with no Check (S1957): its Check
+// section is blank or missing, and either it has a Check heading or slicer
+// lists Check as unspecified. Run start refuses such a slice, so the spec
+// check holds it too; it is never Ready.
+func noCheckFinding(raw []byte) []string {
+	var shown struct {
+		Unspecified []string `json:"unspecified"`
+		Slice       *struct {
+			Sections []struct {
+				Heading string `json:"heading"`
+				Body    string `json:"body"`
+			} `json:"sections"`
+		} `json:"slice"`
+	}
+	if json.Unmarshal(raw, &shown) != nil {
+		return nil
+	}
+	heading, body := false, ""
+	if shown.Slice != nil {
+		for _, section := range shown.Slice.Sections {
+			if section.Heading == "Check" {
+				heading, body = true, section.Body
+				break
+			}
+		}
+	}
+	if strings.TrimSpace(body) != "" || !(heading || slices.Contains(shown.Unspecified, "Check")) {
+		return nil
+	}
+	return []string{"no Check"}
+}
+
 // specCheck answers for each item from the check it remembers, and runs one
 // read-only pass of the spec-check role over the items whose spec has no
 // check yet or changed since it. Checks run one at a time, so a second
@@ -356,10 +389,11 @@ func (d *Daemon) specCheck(ctx context.Context, p SpecCheckParams) (*SpecCheckRe
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", item, err)
 		}
-		// Check-entry warnings, then an Implement step that keeps a decided key
-		// proposed (S735). Both are recomputed on every check and are not a
-		// role result. A project without adj skips the Implement scan.
+		// No Check (S1957), then check-entry warnings, then an Implement step that
+		// keeps a decided key proposed (S735). All are recomputed on every check and
+		// are not a role result. A project without adj skips the Implement scan.
 		var found []string
+		found = append(found, noCheckFinding(raw)...)
 		found = append(found, engine.SliceCheckCommandWarnings(string(raw), proj.Path)...)
 		found = append(found, engine.BareOrkCheckWarnings(string(raw), proj.Path)...)
 		found = append(found, d.proposedFindingsFor(ctx, proj, string(raw))...)

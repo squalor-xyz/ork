@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S10, project slicer-go, item S10:\n\nname the owner-granted read-only reference paths in the brief's Workspace limit so spec-check need not choose between the brief and a standing owner grant\n\nEvidence: The brief's Workspace limit allows only the worktree, the temp directory and the report path, but S10 says \"Port vcs.py\" and cites ../slicer/ARCHITECTURE.md. Under the owner's standing read-only grant to ../slicer/src/slicer and ARCHITECTURE.md, I read vcs.py, errors.py and cli.py:135-174."
+      "body": "The spec check of slicer-go S10 reported friction. The brief's Workspace limit allowed only the worktree, the temp directory and the report path. The slice cites `../slicer/ARCHITECTURE.md`, so the role had to choose between the brief and a standing owner grant.\n\nRun roles already get the paths a slice cites (adj 1029) and copies of the cited files (adj 1079). The spec check, spec draft and carve briefs get neither. The owner decided that these three briefs name the paths the slice cites, and nothing else (`roles.reference-path-source`, adj 1240). A file the slice does not cite, such as `vcs.py` in S10, stays unnamed."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/citedpaths.go`\n- `internal/engine/speccheck.go`\n- `internal/engine/specdraft.go`\n- `internal/engine/carve.go`\n- `internal/engine/speccited_test.go` (new)\n- `docs/design.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "`TestSpecRolesNameCitedPaths` in `internal/engine/speccited_test.go` is one table test over spec check, spec draft and carve. Each slice cites an existing file outside the project root and one missing path outside it. The HOME of the test is a temp directory.\n\n- Claude row, each of the three roles: `Request.CitedPaths` holds exactly the existing cited file. The line under the Workspace limit heading ends with the \"these paths the slice cites (adj 1029)\" sentence naming that file. The brief has no Cited reference copies section.\n- Claude spec check of two slices that cite different files and share one: `Request.CitedPaths` is the sorted union, with each path once.\n- Codex row, each of the three roles: `Request.CitedPaths` is empty. The Cited reference copies section names the original and its copy under the role's temp directory, and the copy holds the original's bytes.\n- Every row: the missing path does not fail the role, and it is neither granted nor copied."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/citedpaths.go`, add one helper for the three roles with no run. It takes the raw JSON of each slice, the project root and `Deps`. It calls `citedPaths` with the project root as both the project root and the worktree, the user's home directory, and the parent of the run store directory, as `CheckCitedPaths` does. It returns the sorted union of the granted paths, each once. It ignores the missing list: these roles do not fail on a missing path today, and a launch still does (adj 1029).\n2. In the same file, add the per-row step the three roles share. For a row where `claudeVendor` is true, it sets `BriefInput.CitedPaths` and `Request.CitedPaths` to the granted paths. The brief then names them in the Workspace limit, and the existing runner grants them read-only. For any other vendor, it sets `BriefInput.CitedCopies` from `stageCitedCopies` on the role's temp directory (adj 1079).\n3. Do not stage copies for a Claude row. A cloud Claude spec role gets no `--add-dir` for its temp directory, so it reads the originals through the grant.\n4. In `runSpecCheckOnce` in `internal/engine/speccheck.go`, compute the union once from the slices already read for all of `cfg.Items`. Apply the per-row step to each lineup entry before `BuildBrief` and the `Request`.\n5. Do the same in `RunSpecDraft` in `internal/engine/specdraft.go` and in `RunCarve` in `internal/engine/carve.go`.\n6. Do not add the slice's env-prefixed Check lines to the allowlist of these roles. Do not change the Workspace limit wording or the role prompts.\n7. In `docs/design.md`, extend the existing text about cited paths (adj 1029, adj 1079) by changing its lines. Say that the spec check, spec draft and carve briefs name the cited paths too (adj 1240), that Claude rows get the read-only grant and other vendors get the copies, and that a missing path does not stop these three roles.\n8. Write the changelog entry with `slicer changelog add S1110 --text '...'`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the spec check, spec draft and carve briefs of a slice that cites a path outside the project name that path, so the role no longer has to choose between the brief and the grant; a slice that cites none gets the same brief as before.\n\n- `go -C DIR test -run TestSpecRolesNameCitedPaths ./internal/engine`\n- `go -C DIR test -run TestCitedPaths ./internal/engine`\n- `go -C DIR test -run TestBriefClaimsMatchWhatTheRunnerGrants ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

@@ -582,6 +582,42 @@ func TestSpecCheckHoldsACheckEntryThatNamesASecondCommand(t *testing.T) {
 	}
 }
 
+// TestSpecCheckHoldsASliceWithNoCheck: a slice whose Check section is blank or
+// missing, or that slicer lists as unspecified, is held with the finding
+// "no Check" and is never Ready. No role runs for it (S1957).
+func TestSpecCheckHoldsASliceWithNoCheck(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	rig.readyReport = true
+	for _, raw := range []string{
+		`{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Why","body":"why"},{"heading":"Check","body":" \n\t"}]}}`,
+		`{"id":"S1","unspecified":["Check"],"slice":{"id":"S1","sections":[{"heading":"Why","body":"why"}]}}`,
+	} {
+		if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		held := rig.item(rig.check(t, "S1"), "S1")
+		if held.Ready || len(held.Findings) != 1 || held.Findings[0] != "no Check" || len(held.Questions) != 0 {
+			t.Errorf("bad item for %s: %+v", raw, held)
+		}
+	}
+	if len(rig.requests()) != 0 {
+		t.Errorf("role ran for a slice with no Check: %+v", rig.requests())
+	}
+	if _, ok := rig.d.runs.specs[specKey("p", "S1")]; ok {
+		t.Error("held item cached as a role result")
+	}
+	raw, err := json.Marshal(map[string]any{"id": "S1", "unspecified": []string{}, "slice": map[string]any{"id": "S1", "sections": []map[string]string{{"heading": "Why", "body": "why"}, {"heading": "Check", "body": "- `go test ./...` exits 0\n- `go vet ./...` prints nothing"}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if held := rig.item(rig.check(t, "S1"), "S1"); !held.Ready || len(held.Findings) != 0 {
+		t.Errorf("written Check still held: %+v", held)
+	}
+}
+
 func writeImplementSlice(t *testing.T, rig *specRig, id, implement, check string) {
 	t.Helper()
 	var sections []map[string]string
