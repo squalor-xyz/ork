@@ -825,6 +825,24 @@ func TestStopDuringAdjFilingWaitsThenStopsTheRun(t *testing.T) {
 	}
 }
 
+// waitJob waits until the job of run id has ended. done closes after launchRun's
+// goroutine has cleared busy, so no state wait is needed. It waits with no
+// timer: a hung job is left to the go test timeout, which dumps the goroutines.
+func waitJob(t *testing.T, d *Daemon, id string) {
+	t.Helper()
+	d.runs.mu.Lock()
+	r := d.runs.runs[id]
+	var done chan struct{}
+	if r != nil {
+		done = r.done
+	}
+	d.runs.mu.Unlock()
+	if done == nil {
+		t.Fatalf("run %s has no job to wait for", id)
+	}
+	<-done
+}
+
 // A slot that frees during the filing starts the answer at once. A stop that
 // waited for the filing then cancels that job and stops the run: one job at a
 // time, one close of its channel. Which of the two the answer's reply shows
@@ -869,8 +887,20 @@ func TestSlotFreedDuringAdjFilingStartsTheAnswerOnce(t *testing.T) {
 			if res.err != nil {
 				t.Fatalf("answer with a free slot: %v", res.err)
 			}
-			waitState(t, store, id, runrec.StateAwaitingApproval)
-			waitIdle(t, d, id)
+			waitJob(t, d, id)
+			run, err := store.Open(id)
+			if err != nil {
+				t.Fatalf("open run %s: %v", id, err)
+			}
+			if snap := run.Snapshot(); snap.State != runrec.StateAwaitingApproval {
+				d.runs.mu.Lock()
+				var failure error
+				if r := d.runs.runs[id]; r != nil {
+					failure = r.failure
+				}
+				d.runs.mu.Unlock()
+				t.Fatalf("run did not reach %s: %+v; job error: %v", runrec.StateAwaitingApproval, snap, failure)
+			}
 			if calls := lastFake.CallsTo("adj"); len(calls) != 3 {
 				t.Errorf("adj calls: %+v", calls)
 			}

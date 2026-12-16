@@ -90344,7 +90344,7 @@
       "id": "S1991",
       "title": "Flaky CI: TestSlotFreedDuringAdjFilingStartsTheAnswerOnce/stop-false did not reach awaiting-approval",
       "short_title": "Flaky CI: TestSlotFreedDuringAdjFilingStartsTheAnswerOnce/stop-false did not reach awaiting-approval",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -90354,6 +90354,20 @@
           "text": "**2026-12-16** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-16T20:45:21Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5d3fd1ab-f999-4072-baea-e0038107066f",
+          "kind": "",
+          "text": "**2026-12-16** — The slot-freed answer case without a stop (stop-false) waits for its answer job to end instead of a 5-second state wait, so a slow CI machine no longer fails it on that wait; the changelog entry now names that case, and the full suite passes.",
+          "created_at": "2026-12-16T21:45:25Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -90380,7 +90394,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
