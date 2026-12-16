@@ -204,8 +204,9 @@ func cutLine(s string) string {
 	return s[:n] + "..."
 }
 
-// rerunMarker ends the heading line of the second run of the project command
-// in a check log: "$ COMMAND (run again once: the first run failed)".
+// rerunMarker ends the heading line of the second run of the project command,
+// or of a landing slice row (S1734), in a check log: "$ COMMAND (run again once:
+// the first run failed)".
 const rerunMarker = " (run again once: the first run failed)"
 
 // slicerCheckMarker ends the heading line of the project's slicer_check_command

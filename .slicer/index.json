@@ -79863,7 +79863,7 @@
       "id": "S1734",
       "title": "retry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure",
       "short_title": "retry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -79873,6 +79873,20 @@
           "text": "**2026-12-16** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-16T20:03:42Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0f78dec8-04b0-4819-a573-6b7266cc8d86",
+          "kind": "",
+          "text": "**2026-12-16** — A red slice check at landing is run once more before it blocks the landing; a second green run records attempts 2 and flaky true, and a row red twice still blocks the landing.",
+          "created_at": "2026-12-16T23:48:07Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -79899,7 +79913,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -781,6 +781,148 @@ func TestSliceChecksRedBatchReusedUntilARetry(t *testing.T) {
 	}
 }
 
+// checkToolRuns counts the runs the fake check tool logged in trace.
+func checkToolRuns(t *testing.T, trace string) int {
+	t.Helper()
+	b, err := os.ReadFile(trace)
+	if errors.Is(err, os.ErrNotExist) {
+		return 0
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Count(string(b), "run\n")
+}
+
+// S1734: a landing slice row that is red and did not time out runs once more,
+// and the second run decides the row. A row red twice still blocks the landing,
+// and a green row is not run again. The fake writes a flag outside the worktree
+// on its first run, so a second run sees it.
+func TestSliceChecksLandRerunsARedRowOnce(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		first, second int // exit codes of the first and the second run
+		flaky         bool
+	}{
+		{"red then green", 1, 0, true},
+		{"red twice", 1, 1, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := sliceChecksHarness(t, "- `go test ./pkg`")
+			dir := t.TempDir()
+			trace, flag := filepath.Join(dir, "runs"), filepath.Join(dir, "flag")
+			writeCheckTool(t, h.W, "go", fmt.Sprintf("echo run >> '%s'\nif [ -f '%s' ]; then echo second output; exit %d; fi\n: > '%s'\necho first output\nexit %d", trace, flag, tc.second, flag, tc.first))
+			e, err := New(context.Background(), h.deps, h.cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			run, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateLand, "land-slice-checks", true)
+			if err != nil || paused {
+				t.Fatalf("runSliceChecks: paused=%v err=%v", paused, err)
+			}
+			if got := checkToolRuns(t, trace); got != 2 {
+				t.Errorf("check ran %d times, want 2: a red landing row runs once more", got)
+			}
+			rows := sliceCheckRows(e)
+			if len(rows) != 1 {
+				t.Fatalf("slice rows = %+v, want one", rows)
+			}
+			row := rows[0]
+			wantOK := tc.second == 0
+			if run.ok != wantOK || row.OK != wantOK || row.Exit != tc.second || row.Attempts != 2 || row.Flaky != tc.flaky {
+				t.Errorf("batch ok=%v row = %+v, want ok=%v, exit %d, attempts 2 and flaky=%v", run.ok, row, wantOK, tc.second, tc.flaky)
+			}
+			b, err := os.ReadFile(filepath.Join(e.run.Dir(), row.Log))
+			if err != nil {
+				t.Fatal(err)
+			}
+			first, mark, second := strings.Index(string(b), "first output"), strings.Index(string(b), "$ go test ./pkg"+rerunMarker+"\n"), strings.Index(string(b), "second output")
+			if first < 0 || mark < first || second < mark {
+				t.Errorf("row log = %q, want the first run, the rerun heading, then the second run", b)
+			}
+		})
+	}
+}
+
+// ork:passes-on-base
+// S1734: a green landing row is run once, as before.
+func TestSliceChecksLandGreenRowIsNotRerun(t *testing.T) {
+	h := sliceChecksHarness(t, "- `go test ./pkg`")
+	trace := filepath.Join(t.TempDir(), "runs")
+	writeCheckTool(t, h.W, "go", "echo run >> '"+trace+"'")
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	run, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateLand, "land-slice-checks", true)
+	if err != nil || paused {
+		t.Fatalf("runSliceChecks: paused=%v err=%v", paused, err)
+	}
+	rows := sliceCheckRows(e)
+	if !run.ok || len(rows) != 1 || !rows[0].OK || rows[0].Attempts != 0 || rows[0].Flaky {
+		t.Errorf("batch ok=%v rows=%+v, want one green row with attempts 0", run.ok, rows)
+	}
+	if got := checkToolRuns(t, trace); got != 1 {
+		t.Errorf("check ran %d times, want 1: a green landing row is not run again", got)
+	}
+}
+
+// S1734: a landing rerun whose second run cannot start pauses the run, as the
+// first run does.
+func TestSliceChecksLandRerunCannotStartPauses(t *testing.T) {
+	h := sliceChecksHarness(t, "- `go test ./pkg`")
+	// The first run is red and puts a file that cannot start in place of the tool.
+	dir := t.TempDir()
+	broken := filepath.Join(dir, "go-broken")
+	writeFile(t, broken, "#!/no/such/interpreter\n")
+	if err := os.Chmod(broken, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeCheckTool(t, h.W, "go", fmt.Sprintf("mv '%s' \"$0\"\necho first output\nexit 1", broken))
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateLand, "land-slice-checks", true)
+	if err != nil || !paused {
+		t.Fatalf("landing rerun paused=%v err=%v, want a pause", paused, err)
+	}
+	if p := e.Snapshot().Pending; p == nil || p.Kind != runrec.PendingError || p.State != runrec.StateLand {
+		t.Errorf("pending = %+v, want a landing error", p)
+	}
+}
+
+// ork:passes-on-base
+// S1734: a landing slice row that times out is red and is not run again.
+func TestSliceChecksLandTimeoutIsNotRerun(t *testing.T) {
+	saved := sliceCheckMinute
+	sliceCheckMinute = 100 * time.Millisecond
+	t.Cleanup(func() { sliceCheckMinute = saved })
+	h := sliceChecksHarness(t, "- `go test ./pkg`")
+	trace := filepath.Join(t.TempDir(), "runs")
+	writeCheckTool(t, h.W, "go", "echo run >> '"+trace+"'\nsleep 5")
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.proj.CheckMinutes = 1
+	run, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateLand, "land-slice-checks", true)
+	if err != nil || paused {
+		t.Fatalf("runSliceChecks: paused=%v err=%v", paused, err)
+	}
+	rows := sliceCheckRows(e)
+	if run.ok || len(rows) != 1 || rows[0].OK || rows[0].Attempts != 0 || rows[0].Flaky {
+		t.Fatalf("batch ok=%v rows=%+v, want one red row with attempts 0", run.ok, rows)
+	}
+	b, err := os.ReadFile(filepath.Join(e.run.Dir(), rows[0].Log))
+	if err != nil || !strings.Contains(string(b), "timed out after") {
+		t.Errorf("row log = %q, %v, want a timeout", b, err)
+	}
+	if got := checkToolRuns(t, trace); got != 1 {
+		t.Errorf("check ran %d times, want 1: a timed-out row is not run again", got)
+	}
+}
+
 // A stopped run that ork retry resumes also reruns its red batch (S545).
 func TestSliceChecksResumeStoppedSetsTheRetryMark(t *testing.T) {
 	h := sliceChecksHarness(t, "- `go test ./pkg`")

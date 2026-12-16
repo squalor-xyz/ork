@@ -2809,7 +2809,7 @@ product Markdown and `decisions/` changes count. Unchanged red evidence remains
 red until `ork retry` (*proposed*, S545, `checks.red-evidence-retry`): a retry
 reruns a red batch once, so a flake cannot pin a run, and a green batch stays
 cached. The cache also includes the Check section so changed commands are checked. The landing
-re-check runs the same rows after merging the moved base. *Proposed* (S1555):
+re-check runs the same rows after merging the moved base. At landing, a red row that did not time out is run once more before it blocks the landing (*proposed*, S1734; `internal/engine/states.go`, `runSliceChecks`), and gate rows are not. *Proposed* (S1555):
 a plain row whose command is a green, not flaky project check of the same
 round, or one part of its `&&` chain, on the same HEAD and tree content, is
 not run again; its row names the reused log (`reused_log`) and its log says

@@ -2079,98 +2079,121 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 			log += notRun + "\n"
 		} else {
 			stale = true
-			var res clirun.Result
-			var runErr error
-			var stderr []byte
-			var stdin []byte
-			missing, missingDetail := "", "" // S1641: the tool a stage could not find, and what it printed
-			notStarted := false              // S1674: the stage's command never started (not found), so no exit code
-			deadline := sliceCheckNow().Add(timeout)
-			stages := append([][]string{row.argv}, row.pipe...)
-			for _, argv := range stages {
-				left := deadline.Sub(sliceCheckNow())
-				if left <= 0 {
-					runErr = &clirun.TimeoutError{Call: clirun.Call{Timeout: timeout}, Result: res}
-					break
-				}
-				res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: checkRowEnv(e.proj.Path, row.env), Dir: dir, Stdin: stdin, Timeout: left})
-				stderr = append(stderr, res.Stderr...)
-				var stageExit *clirun.ExitError
-				if errors.Is(runErr, exec.ErrNotFound) {
-					missing, missingDetail, notStarted = argv[0], runErr.Error(), true
-					break
-				}
-				// adj 1113 (checks.missing-tool-scope): an exit 127 the row does not
-				// expect is a missing tool when the shell's line names a bare
-				// name. The program started, so argv[0] is not the tool; a path
-				// stays a red row.
-				if errors.As(runErr, &stageExit) && res.ExitCode == 127 && row.exit != 127 && !row.nonzero {
-					if name := missingToolName(strings.Join(argv, " "), string(res.Stderr)); !strings.Contains(name, "/") {
-						missing, missingDetail = name, missingToolDetail(string(res.Stderr))
+			timedOut := false
+			// runOnce runs the row once and judges c and log. Each run has its own
+			// deadline, stdin and stderr, and starts from a fresh exit code and
+			// result (S1734).
+			runOnce := func() (checkRun, bool, error) {
+				c.Exit, c.OK = 0, false
+				var res clirun.Result
+				var runErr error
+				var stderr []byte
+				var stdin []byte
+				missing, missingDetail := "", "" // S1641: the tool a stage could not find, and what it printed
+				notStarted := false              // S1674: the stage's command never started (not found), so no exit code
+				deadline := sliceCheckNow().Add(timeout)
+				stages := append([][]string{row.argv}, row.pipe...)
+				for _, argv := range stages {
+					left := deadline.Sub(sliceCheckNow())
+					if left <= 0 {
+						runErr = &clirun.TimeoutError{Call: clirun.Call{Timeout: timeout}, Result: res}
 						break
 					}
+					res, runErr = clirun.Run(ctx, clirun.Call{Bin: argv[0], Args: argv[1:], Env: checkRowEnv(e.proj.Path, row.env), Dir: dir, Stdin: stdin, Timeout: left})
+					stderr = append(stderr, res.Stderr...)
+					var stageExit *clirun.ExitError
+					if errors.Is(runErr, exec.ErrNotFound) {
+						missing, missingDetail, notStarted = argv[0], runErr.Error(), true
+						break
+					}
+					// adj 1113 (checks.missing-tool-scope): an exit 127 the row does not
+					// expect is a missing tool when the shell's line names a bare
+					// name. The program started, so argv[0] is not the tool; a path
+					// stays a red row.
+					if errors.As(runErr, &stageExit) && res.ExitCode == 127 && row.exit != 127 && !row.nonzero {
+						if name := missingToolName(strings.Join(argv, " "), string(res.Stderr)); !strings.Contains(name, "/") {
+							missing, missingDetail = name, missingToolDetail(string(res.Stderr))
+							break
+						}
+					}
+					if runErr != nil && !errors.As(runErr, &stageExit) {
+						break
+					}
+					// Even empty stdout supplies EOF to the following stage.
+					stdin = append([]byte{}, res.Stdout...)
 				}
-				if runErr != nil && !errors.As(runErr, &stageExit) {
-					break
+				if ctx.Err() != nil {
+					return checkRun{}, false, ctx.Err()
 				}
-				// Even empty stdout supplies EOF to the following stage.
-				stdin = append([]byte{}, res.Stdout...)
-			}
-			if ctx.Err() != nil {
-				return checkRun{}, false, ctx.Err()
-			}
-			if missing != "" {
-				reason := MissingToolReason(missing, missingDetail)
-				if notStarted {
-					reason = NotStartedReason(missing, missingDetail)
+				if missing != "" {
+					reason := MissingToolReason(missing, missingDetail)
+					if notStarted {
+						reason = NotStartedReason(missing, missingDetail)
+					}
+					return pause(errors.New(reason))
 				}
-				return pause(errors.New(reason))
-			}
-			var exitErr *clirun.ExitError
-			var timeoutErr *clirun.TimeoutError
-			if runErr != nil && !errors.As(runErr, &exitErr) && !errors.As(runErr, &timeoutErr) {
-				return pause(runErr)
-			}
-			output := string(res.Stdout) + string(res.Stderr)
-			if len(row.pipe) != 0 {
-				output = string(stderr) + string(res.Stdout)
-			}
-			log += output
-			c.Exit = res.ExitCode
-			if row.empty {
-				// A timeout is never ok, whatever exit code it reports.
-				c.OK = timeoutErr == nil && printsNothingOK(row.command, c.Exit, output)
-			} else if row.nonzero {
-				// S1315 (checks.expected-exit): the line expects any exit but 0.
-				c.OK = timeoutErr == nil && exitErr != nil
-			} else if row.exit != 0 {
-				// S1315 (checks.expected-exit): the line expects exit N.
-				c.OK = timeoutErr == nil && exitErr != nil && c.Exit == row.exit
-			} else {
-				c.OK = runErr == nil
-				// S1481: go test exits 0 when -run selects no test or subtest, so
-				// a row such as "-run TestParity/merge" passed with no merge
-				// scenario at all (S30 of slicer-go).
-				if c.OK && row.runPattern != "" && !goTestRunMatched(row.runPattern, output) {
-					c.OK = false
-					log += "\ncheck ran no test that matches -run " + row.runPattern + "\n"
+				var exitErr *clirun.ExitError
+				var timeoutErr *clirun.TimeoutError
+				if runErr != nil && !errors.As(runErr, &exitErr) && !errors.As(runErr, &timeoutErr) {
+					return pause(runErr)
 				}
-			}
-			if runErr != nil {
-				log += "\n" + runErr.Error() + "\n"
-				if c.Exit == 0 {
-					c.Exit = -1
+				output := string(res.Stdout) + string(res.Stderr)
+				if len(row.pipe) != 0 {
+					output = string(stderr) + string(res.Stdout)
 				}
-			}
-			if row.empty && !c.OK && strings.TrimSpace(output) != "" {
-				log += "\ncheck must print nothing\n"
-			}
-			if !row.empty && !c.OK {
-				if row.nonzero {
-					log += "\ncheck expects a nonzero exit\n"
+				log += output
+				c.Exit = res.ExitCode
+				if row.empty {
+					// A timeout is never ok, whatever exit code it reports.
+					c.OK = timeoutErr == nil && printsNothingOK(row.command, c.Exit, output)
+				} else if row.nonzero {
+					// S1315 (checks.expected-exit): the line expects any exit but 0.
+					c.OK = timeoutErr == nil && exitErr != nil
 				} else if row.exit != 0 {
-					log += fmt.Sprintf("\ncheck expects exit %d\n", row.exit)
+					// S1315 (checks.expected-exit): the line expects exit N.
+					c.OK = timeoutErr == nil && exitErr != nil && c.Exit == row.exit
+				} else {
+					c.OK = runErr == nil
+					// S1481: go test exits 0 when -run selects no test or subtest, so
+					// a row such as "-run TestParity/merge" passed with no merge
+					// scenario at all (S30 of slicer-go).
+					if c.OK && row.runPattern != "" && !goTestRunMatched(row.runPattern, output) {
+						c.OK = false
+						log += "\ncheck ran no test that matches -run " + row.runPattern + "\n"
+					}
 				}
+				if runErr != nil {
+					log += "\n" + runErr.Error() + "\n"
+					if c.Exit == 0 {
+						c.Exit = -1
+					}
+				}
+				if row.empty && !c.OK && strings.TrimSpace(output) != "" {
+					log += "\ncheck must print nothing\n"
+				}
+				if !row.empty && !c.OK {
+					if row.nonzero {
+						log += "\ncheck expects a nonzero exit\n"
+					} else if row.exit != 0 {
+						log += fmt.Sprintf("\ncheck expects exit %d\n", row.exit)
+					}
+				}
+				timedOut = timeoutErr != nil
+				return checkRun{}, false, nil
+			}
+			if halt, paused, err := runOnce(); paused || err != nil {
+				return halt, paused, err
+			}
+			// S1734 (*proposed*): at landing, a red row that did not time out runs
+			// once more, and the second run decides the row. Gate rows are not run
+			// twice (S545 keeps their red batch).
+			if state == runrec.StateLand && !timedOut && !c.OK && ctx.Err() == nil {
+				log += "$ " + row.command + rerunMarker + "\n"
+				if halt, paused, err := runOnce(); paused || err != nil {
+					return halt, paused, err
+				}
+				c.Attempts = 2
+				c.Flaky = c.OK
 			}
 		}
 		c.Log = fmt.Sprintf("%s-%d-%d.log", prefix, rec.Round, i+1)

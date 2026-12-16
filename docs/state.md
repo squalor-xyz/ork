@@ -791,7 +791,7 @@ Rows are checked again as part of the landing re-check after the moved base is
 merged, including a retry with that re-check pending. Landing skips them when the base
 has not moved and no re-check is pending. HUMAN CHECK and `[AFTER LAND]` lines
 add no row. Cancellation records no row and spends no round; a command that
-cannot start pauses at the current state without recording reusable evidence.
+cannot start pauses at the current state without recording reusable evidence. *Proposed* (S1734): a landing row that is red and did not time out is run once more, and its record has `attempts` 2 and `flaky` true when the second run passed.
 
 *Proposed (S239):* `checks[].attempts` is 2 when the project command failed
 and ork ran it once more, and `checks[].flaky` is true when that second run
