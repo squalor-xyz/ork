@@ -54,8 +54,10 @@ if [ "$3" = status ] && [ -f "$d/status-fails" ] && [ "$2" = "$(cat "$d/status-f
 for op in add commit; do
 	if [ "$3" = "$op" ] && [ -f "$d/$op-fails" ]; then rm "$d/$op-fails"; echo "$op broke" >&2; exit 1; fi
 done
+if [ "$3" = fetch ] && [ -f "$d/fetch-fails" ]; then echo "fetch broke" >&2; exit 1; fi
 if [ "$3" = push ]; then
 	if [ -f "$d/push-fails" ]; then echo "push refused" >&2; exit 1; fi
+	if [ -f "$d/push-rejects" ]; then rm "$d/push-rejects"; echo "rejected: fetch first" >&2; exit 1; fi
 	exit 0
 fi
 exec git "$@"
@@ -1669,6 +1671,294 @@ func TestLandWaitsForTheMainLock(t *testing.T) {
 	requireState(t, two.e, runrec.StateCommitted)
 	if len(two.seen) != 1 {
 		t.Errorf("%d re-checks, want 1 after release", len(two.seen))
+	}
+}
+
+// setOrigin makes a bare repository beside the main checkout its remote
+// origin and pushes main to it. track also sets origin/main as main's upstream.
+func (env *landEnv) setOrigin(track bool) {
+	env.t.Helper()
+	gitRun(env.t, filepath.Dir(env.P), "init", "--bare", "-q", "-b", "main", env.originPath())
+	gitRun(env.t, env.P, "remote", "add", "origin", env.originPath())
+	push := []string{"push", "-q"}
+	if track {
+		push = append(push, "-u")
+	}
+	gitRun(env.t, env.P, append(push, "origin", "main")...)
+}
+
+// originMoves commits a file on origin's main from a second clone, so origin
+// holds a commit the base does not.
+func (env *landEnv) originMoves(name, text string) {
+	env.t.Helper()
+	clone := filepath.Join(filepath.Dir(env.P), "second")
+	gitRun(env.t, filepath.Dir(env.P), "clone", "-q", env.originPath(), clone)
+	writeFile(env.t, filepath.Join(clone, name), text)
+	gitRun(env.t, clone, "add", "-A")
+	gitRun(env.t, clone, "commit", "-q", "-m", "origin moves: "+name)
+	gitRun(env.t, clone, "push", "-q", "origin", "main")
+}
+
+// withOrigin makes origin the upstream of main, moves origin's main with a
+// commit of its own, and has the landing's first push refused once, as a push
+// is when origin moved.
+func (env *landEnv) withOrigin(name, text string) {
+	env.t.Helper()
+	env.setOrigin(true)
+	env.originMoves(name, text)
+	writeFile(env.t, filepath.Join(env.fakes, "push-rejects"), "")
+}
+
+func (env *landEnv) originPath() string { return filepath.Join(filepath.Dir(env.P), "origin.git") }
+
+// originTip is the tip of origin's main, read from the bare repository.
+func (env *landEnv) originTip() string {
+	return gitRun(env.t, env.originPath(), "rev-parse", "main")
+}
+
+// mainHas reports whether ref is an ancestor of the base branch in the main checkout.
+func (env *landEnv) mainHas(ref string) bool {
+	return exec.Command("git", "-C", env.P, "merge-base", "--is-ancestor", ref, "main").Run() == nil
+}
+
+// indexesOf lists the positions of the calls that start with prefix.
+func indexesOf(list []string, prefix string) []int {
+	var out []int
+	for i, l := range list {
+		if strings.HasPrefix(l, prefix) {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// onOriginConflict approves a landing whose push is refused because origin's
+// main adds feature.txt with other text, so merging origin stops on that file.
+func onOriginConflict(t *testing.T) *landEnv {
+	env := newLandEnv(t, func(p *registry.Project) { p.Push = true })
+	env.withOrigin("feature.txt", "other text\n")
+	env.approve()
+	return env
+}
+
+func TestLandMergesOriginAndPushesAgainAfterARejectedPush(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.Push = true })
+	env.withOrigin("unrelated.txt", "from origin\n")
+	origin := env.originTip()
+	var onOrigin []bool
+	check := env.e.d.Check
+	env.e.d.Check = func(ctx context.Context, dir, command string, timeout time.Duration) (CheckOutput, error) {
+		onOrigin = append(onOrigin, exec.Command("git", "-C", dir, "merge-base", "--is-ancestor", origin, "HEAD").Run() == nil)
+		return check(ctx, dir, command, timeout)
+	}
+	env.approve()
+	rec := requireState(t, env.e, runrec.StateCommitted)
+	if got := gitRun(t, env.P, "show", "main:feature.txt"); got != "the slice" {
+		t.Errorf("feature.txt on main: %q", got)
+	}
+	if got := gitRun(t, env.P, "show", "main:unrelated.txt"); got != "from origin" {
+		t.Errorf("unrelated.txt on main: %q", got)
+	}
+	if !env.mainHas(origin) {
+		t.Errorf("main lacks origin's commit %s", origin)
+	}
+	calls := env.gitCalls()
+	pushes, fetch := indexesOf(calls, "P: push"), indexOf(calls, "P: fetch")
+	if len(pushes) != 2 || fetch < pushes[0] || fetch > pushes[1] {
+		t.Errorf("pushes at %v, fetch at %d: want a fetch between two pushes: %q", pushes, fetch, calls)
+	}
+	if len(env.seen) != 1 || len(onOrigin) != 1 || !onOrigin[0] {
+		t.Errorf("re-checks %+v, on origin %v: want one re-check of a tree that holds origin's commit", env.seen, onOrigin)
+	}
+	slicer := env.log("slicer.log")
+	if indexOf(slicer, "render --json --root "+env.W) < 0 {
+		t.Errorf("slicer render did not run in the worktree: %q", slicer)
+	}
+	if n := len(indexesOf(slicer, "land ")); n != 1 {
+		t.Errorf("slicer land ran %d times, want 1", n)
+	}
+	if _, err := os.Stat(env.W); !os.IsNotExist(err) {
+		t.Errorf("worktree kept after the landing: %v", err)
+	}
+	if env.refOK("refs/heads/" + item) {
+		t.Errorf("branch %s kept after the landing", item)
+	}
+	if rec.LandUpstream != "" {
+		t.Errorf("land_upstream %q after the landing", rec.LandUpstream)
+	}
+}
+
+func TestLandPausesWhenMergingOriginConflicts(t *testing.T) {
+	env := onOriginConflict(t)
+	origin := env.originTip()
+	rec := requireState(t, env.e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.State != runrec.StateLand || !strings.Contains(rec.Reason, "feature.txt") {
+		t.Errorf("pending %+v, reason %q", rec.Pending, rec.Reason)
+	}
+	if n := len(indexesOf(env.gitCalls(), "P: push")); n != 1 {
+		t.Errorf("%d pushes, want 1", n)
+	}
+	if env.mainHas(origin) {
+		t.Errorf("main has origin's commit %s although the merge stopped", origin)
+	}
+	if _, err := os.Stat(env.W); err != nil {
+		t.Errorf("worktree gone while the merge is open: %v", err)
+	}
+	writeFile(t, filepath.Join(env.W, "feature.txt"), "resolved\n")
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	if !env.mainHas(origin) {
+		t.Errorf("main lacks origin's commit %s after the retry", origin)
+	}
+	if n := len(indexesOf(env.log("slicer.log"), "land ")); n != 1 {
+		t.Errorf("slicer land ran %d times, want 1", n)
+	}
+}
+
+func TestLandPausesWhenTheRecheckAfterMergingOriginIsRed(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.Push = true })
+	env.withOrigin("unrelated.txt", "from origin\n")
+	origin := env.originTip()
+	red := CheckOutput{Output: "FAIL TestGolden sidebar\n"}
+	env.setCheckOutputs(red, red) // the re-check after the merge, and its rerun
+	env.approve()
+	rec := requireState(t, env.e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.State != runrec.StateLand {
+		t.Errorf("pending %+v", rec.Pending)
+	}
+	if !strings.Contains(rec.Reason, "checks red after merging origin/main") || !strings.Contains(rec.Reason, env.W) {
+		t.Errorf("reason %q", rec.Reason)
+	}
+	if rec.LandFixes != 0 {
+		t.Errorf("land fixes %d, want 0: a red re-check after origin's merge is not a fix round", rec.LandFixes)
+	}
+	if !rec.LandRecheck {
+		t.Errorf("the re-check marker is clear although the re-check is red")
+	}
+	for _, r := range env.runner.requests() {
+		if r.Role == RoleImplementer && strings.Contains(r.Brief, "## Landing blocked") {
+			t.Errorf("an implementer fix round ran for the red re-check")
+		}
+	}
+	if n := len(indexesOf(env.gitCalls(), "P: push")); n != 1 {
+		t.Errorf("%d pushes, want 1", n)
+	}
+	if env.mainHas(origin) {
+		t.Errorf("main has origin's commit %s although the re-check is red", origin)
+	}
+	// A retry whose re-check is red again still names origin's merge: the
+	// merge is already in the slice branch and must not be redone as main's.
+	env.setCheckOutputs(red, red)
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rec = requireState(t, env.e, runrec.StatePaused)
+	if !strings.Contains(rec.Reason, "checks red after merging origin/main") {
+		t.Errorf("reason after a second red re-check %q, want it to name origin/main", rec.Reason)
+	}
+	env.setCheckOutputs(CheckOutput{OK: true, Output: "ok\n"})
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	if !env.mainHas(origin) {
+		t.Errorf("main lacks origin's commit %s after the retry", origin)
+	}
+}
+
+func TestLandPausesWhenTheFetchOnRetryFails(t *testing.T) {
+	env := onOriginConflict(t)
+	origin := env.originTip()
+	writeFile(t, filepath.Join(env.fakes, "fetch-fails"), "")
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rec := requireState(t, env.e, runrec.StatePaused)
+	if !strings.Contains(rec.Reason, "git fetch") {
+		t.Errorf("reason %q, want git fetch", rec.Reason)
+	}
+	if rec.LandUpstream != "origin/main" {
+		t.Errorf("land_upstream %q, want origin/main kept for the next retry", rec.LandUpstream)
+	}
+	if err := os.Remove(filepath.Join(env.fakes, "fetch-fails")); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(env.W, "feature.txt"), "resolved\n")
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	if !env.mainHas(origin) {
+		t.Errorf("main lacks origin's commit %s after the retry", origin)
+	}
+}
+
+func TestLandPausesWhenThePushAfterTheMergeFails(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.Push = true })
+	env.withOrigin("unrelated.txt", "from origin\n")
+	origin := env.originTip()
+	// The refused push is spent by the time the re-check runs; the push after the
+	// merge is refused by push-fails.
+	env.beforeCheck = func() { writeFile(env.t, filepath.Join(env.fakes, "push-fails"), "") }
+	env.approve()
+	rec := requireState(t, env.e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.State != runrec.StateLand || !strings.Contains(rec.Reason, "git push") {
+		t.Errorf("pending %+v, reason %q", rec.Pending, rec.Reason)
+	}
+	if rec.LandUpstream != "origin/main" {
+		t.Errorf("land_upstream %q, want origin/main", rec.LandUpstream)
+	}
+	if n := len(indexesOf(env.gitCalls(), "P: push")); n != 2 {
+		t.Errorf("%d pushes, want 2", n)
+	}
+	if !env.mainHas(origin) {
+		t.Errorf("main lacks origin's commit %s: the fast-forward did not run", origin)
+	}
+	if _, err := os.Stat(env.W); err != nil {
+		t.Errorf("worktree gone before the push worked: %v", err)
+	}
+	env.beforeCheck = nil
+	if err := os.Remove(filepath.Join(env.fakes, "push-fails")); err != nil {
+		t.Fatal(err)
+	}
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	if n := len(indexesOf(env.log("slicer.log"), "land ")); n != 1 {
+		t.Errorf("slicer land ran %d times, want 1", n)
+	}
+}
+
+// A push refused for another reason, with no upstream or with an upstream that
+// the base already holds, still pauses with git push and changes nothing else.
+// ork:passes-on-base
+func TestLandPausesWhenAPushIsRefusedWithoutANewUpstream(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		track bool
+	}{{"no upstream", false}, {"upstream already on the base", true}} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := newLandEnv(t, func(p *registry.Project) { p.Push = true })
+			env.setOrigin(tc.track)
+			writeFile(t, filepath.Join(env.fakes, "push-fails"), "")
+			env.approve()
+			rec := requireState(t, env.e, runrec.StatePaused)
+			if rec.Pending == nil || rec.Pending.State != runrec.StateLand || !strings.Contains(rec.Reason, "git push") {
+				t.Errorf("pending %+v, reason %q", rec.Pending, rec.Reason)
+			}
+			if rec.LandUpstream != "" {
+				t.Errorf("land_upstream %q, want none", rec.LandUpstream)
+			}
+			if n := len(indexesOf(env.gitCalls(), "P: push")); n != 1 {
+				t.Errorf("%d pushes, want 1", n)
+			}
+			if _, err := os.Stat(env.W); err != nil {
+				t.Errorf("worktree gone: %v", err)
+			}
+		})
 	}
 }
 

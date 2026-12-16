@@ -1868,7 +1868,16 @@ slice.
   4. `git -C P push` when the project's `push` setting is on (off by default;
      ork writes it only when the owner runs
      `ork projects set NAME --push on|off`). A failed push pauses the slice; the branch is on the
-     base branch already, and a retry pushes again. After a push ork made, the
+     base branch already, and a retry pushes again. *Proposed (S1989):* when
+     origin refused the push because its base moved, ork runs `git -C P fetch`,
+     reads the upstream of the base branch and, when that upstream is not in the
+     base yet, merges it into the slice branch in the worktree and renders and
+     re-checks the merge the way step 1 does for a moved base, fast-forwards the
+     base branch and pushes again, once per landing attempt. It pauses only on a
+     merge conflict in that merge, a red re-check (the owner fixes it in the
+     worktree, commits and runs `ork retry`; no fix round starts), or another
+     failed step. A refusal with no new upstream, or a failed fetch, pauses with
+     `git push: ` as before. After a push ork made, the
      daemon watches the commit's CI runs with `gh run list` for up to 30 minutes
      in the background, and files each failed run as an item keyed `ci-RUNID` in
      the pushed project, with the failing lines of `gh run view RUNID --log-failed`

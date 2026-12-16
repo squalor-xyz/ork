@@ -90230,7 +90230,7 @@
       "id": "S1989",
       "title": "When the landing push is rejected because origin/main moved, fetch, merge, render, re-check and push again instead of pausing the run",
       "short_title": "When the landing push is rejected because origin/main moved, fetch, merge, render, re-check and push again instead of pausing the run",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -90240,6 +90240,20 @@
           "text": "**2026-12-16** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-16T20:07:47Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b0417ea1-c516-45a0-99fd-59ada2c8f9f8",
+          "kind": "",
+          "text": "**2026-12-16** — a retry after a red re-check of origin's merge no longer merges main again; it re-checks under origin's name, and the landing still merges origin, re-checks, pushes and ends committed. Full suite 7221 passed, 0 failed; vet and gofmt clean.",
+          "created_at": "2026-12-16T21:16:09Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -90266,7 +90280,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
