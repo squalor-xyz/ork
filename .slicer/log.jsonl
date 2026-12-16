@@ -18660,3 +18660,5 @@
 {"when": "2026-12-16T14:21:17Z", "item": "S2001", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-16T14:24:33Z", "item": "S2004", "action": "add", "from": "", "to": "open", "note": "allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition"}
 {"when": "2026-12-16T14:24:33Z", "item": "S2004", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T14:35:44Z", "item": "S2005", "action": "add", "from": "", "to": "open", "note": "edit: keep a trailing space in the replacement text"}
+{"when": "2026-12-16T14:35:45Z", "item": "S2005", "action": "promote", "from": "", "to": "", "note": ""}
