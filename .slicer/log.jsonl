@@ -18739,6 +18739,10 @@
 {"when": "2026-12-16T19:59:30Z", "item": "S2014", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
 {"when": "2026-12-16T19:59:30Z", "item": "S2015", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
 {"when": "2026-12-16T19:59:31Z", "item": "S2016", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-16T20:02:22Z", "item": "S1474", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:12:20Z", "item": "S1474", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T20:29:14Z", "item": "S1474", "action": "note", "from": "", "to": "", "note": "A spec draft survives a tracking-only commit on main in one ", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:29:14Z", "item": "S1474", "action": "status", "from": "started", "to": "done", "note": "A spec draft survives a tracking-only commit on main in one role round, redrafts once after any other move of main, fails with the main-moved error only when main moves again on the retry, and no longer reruns a vendor that ran out of credits in a round that also moved main.", "by": "Jon Robbins"}
 {"when": "2026-12-16T20:03:40Z", "item": "S1734", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-16T20:03:41Z", "item": "S1734", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-16T20:03:41Z", "item": "S1734", "action": "edit", "from": "", "to": "", "note": "Implement"}
@@ -18783,3 +18787,6 @@
 {"when": "2026-12-16T20:16:01Z", "item": "S2018", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-16T20:37:50Z", "item": "S2018", "action": "note", "from": "", "to": "", "note": "blockerClock no longer assigns time.Local, so the daemon rac", "by": "Jon Robbins"}
 {"when": "2026-12-16T20:37:51Z", "item": "S2018", "action": "status", "from": "started", "to": "done", "note": "blockerClock no longer assigns time.Local, so the daemon race under go test -race is gone; TestAutoRunQuestionNoticeWaitsForStall passes under -race -count=30 and the full suite passes.", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:22:14Z", "item": "S1932", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:34:14Z", "item": "S1932", "action": "note", "from": "", "to": "", "note": "S1932 adds a test-only Go scan in internal/daemon that fails", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:34:14Z", "item": "S1932", "action": "status", "from": "started", "to": "done", "note": "S1932 adds a test-only Go scan in internal/daemon that fails on any git pull, merge or checkout whose enclosing function does not take Landings.Acquire, AcquireWait or TryAcquire; both new tests pass on the current code.", "by": "Jon Robbins"}

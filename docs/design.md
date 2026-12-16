@@ -490,13 +490,18 @@ ork (TUI)  ork status --json (CLI)
    check at once, and the error names the paths whose status line changed
    (at most five, then `and N more`), for example
    `spec-check changed the tree, and it is a read-only role: changed src/a.py`.
-   The spec draft and the carve name the changed paths the same way; they keep
-   `.slicer/` in their fingerprint. The existing whole-repository HEAD check and
-   retry rules stay in place. A dirty tree that does not change passes. *Proposed
-   (S933):* the project's adj store folder (from `.adjudicate.json`) is left out
-   of the fingerprint too, and a HEAD move whose new commits touch only the
-   project's `.slicer/` and adj store files does not count as main moving,
-   unless a checked item's spec changed with it.
+   The spec draft and the carve name the changed paths the same way. The carve
+   keeps `.slicer/` in its fingerprint, and so does a draft while HEAD is
+   unmoved. The spec check's whole-repository HEAD check and retry rules stay in
+   place. A spec draft ignores a move of HEAD whose commits touch only the
+   project's tracking files when the drafted spec is unchanged; the status after
+   that move then becomes its baseline, so the tracking lines the move left are
+   not counted as a change. Any other move redrafts once on the new main, and a
+   second move fails the draft (S1474, adj 1253). A dirty tree that does not
+   change passes. *Proposed (S933):* the project's adj store folder (from
+   `.adjudicate.json`) is left out of the fingerprint too, and a HEAD move whose
+   new commits touch only the project's `.slicer/` and adj store files does not
+   count as main moving, unless a checked item's spec changed with it.
    A ready slice's Failing tests name their assertions and its Check gives a
    sandbox-runnable command and expected result, or a `[HUMAN CHECK]` saying what
    the owner looks at and should see; criteria gaps that reading the slice, Files
@@ -568,7 +573,9 @@ ork (TUI)  ork status --json (CLI)
    prompt (`internal/roles/prompts/spec-draft.md`) and runs on the spec-check
    row and its fallbacks, in the project checkout, under the same read-only
    fingerprint (`git status --porcelain` and `HEAD` before and after; a change
-   fails the draft and keeps no proposal). It reports one `## Section NAME`
+   in the checkout fails the draft and keeps no proposal; a move of `HEAD` is
+   handled as the spec check section sets out, for a draft too (S1474, adj
+   1253)). It reports one `## Section NAME`
    block for each of Why, Files, Failing tests, Implement and Check, each the
    section's whole new text or `unchanged`, then `## Owner needed`; a report
    with an unknown or missing block, or without the Owner needed ending, is a

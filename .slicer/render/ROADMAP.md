@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2020 items · — 469 · done 1088 · retired 463
+2020 items · — 467 · done 1090 · retired 463
 
 ## v1.6
 
@@ -605,7 +605,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 544 | S1376 | Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD (tool feedback adj 996) |  | - |  | Jon 2026-12-11: won't fix; only S1187's allowlist form approved | retired |
 | 545 | [S1433](slices/S1433.md) | Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018) | S | - | internal/engine |  | done |
 | 546 | [S1464](slices/S1464.md) | claude-local rounds still end on 'Request timed out. No data arrived for more than 5 minutes' after S1405: on 2026-12-06 S1432 and S1457 (two local runs at once) both stopped at 17:11 ET in implementer round 1, about 70 min in; S1405 raised API_TIMEOUT_MS but this is the stream idle timeout. Find the env or setting that covers it, or classify it as a local-server stall and retry the round once | S | - | internal/daemon |  | done |
-| 547 | [S1474](slices/S1474.md) | ork wave spec-ahead should not abandon a draft with 'spec draft failed: main moved during the spec check' when main moved only by tracking or landing commits that do not touch the drafted slice; re-read the slice and re-run the check once, or apply on the new main when the slice's own files are unchanged. |  | - |  |  | — |
+| 547 | [S1474](slices/S1474.md) | ork wave spec-ahead should not abandon a draft with 'spec draft failed: main moved during the spec check' when main moved only by tracking or landing commits that do not touch the drafted slice; re-read the slice and re-run the check once, or apply on the new main when the slice's own files are unchanged. |  | - |  |  | done |
 | 548 | [S1525](slices/S1525.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, for example by leaving out the inline script |  | - |  | superseded by S1766 (landed 2026-12-11) · discovered from S1499 | retired |
 | 549 | [S1528](slices/S1528.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB limit, for example by leaving out the inline script |  | - |  | superseded by S1766 (landed 2026-12-11) · discovered from S1500 | retired |
 | 550 | [S1565](slices/S1565.md) | make the dashboard-html and dashboard-live render fixtures fit the 64 KiB card limit, or tell the UI brief to use dashboard-static and dashboard-text |  | - |  | superseded by S1766 (landed 2026-12-11) · discovered from S1505 | retired |
@@ -701,7 +701,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 640 | [S1922](slices/S1922.md) | ork run on a stopped run silently reuses it and ignores --implementer; refuse or apply the flag | S | 1 | internal/daemon |  | done |
 | 641 | [S1923](slices/S1923.md) | ork dismiss deletes the run's worktree with no warning; say so, or keep uncommitted diffs | S | 1 | internal/daemon |  | done |
 | 642 | S1929 | Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?) | S | - |  |  | — |
-| 643 | [S1932](slices/S1932.md) | flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire |  | - |  | discovered from S1897 | — |
+| 643 | [S1932](slices/S1932.md) | flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire |  | - |  | discovered from S1897 | done |
 | 644 | [S1933](slices/S1933.md) | Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud | S | 2 | internal/daemon |  | done |
 | 645 | [S1941](slices/S1941.md) | Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error | S | - | internal/slicercli |  | done |
 | 646 | [S1954](slices/S1954.md) | Autopilot redrafts a slice whose draft question is decided |  | - |  |  | done |
