@@ -1,0 +1,39 @@
+{
+  "id": "S2027",
+  "title": "Build the implementer mutation command with the package that holds the named test, not the package of the mutated file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261216-214747-0fd1b064, project adjudicate, item S62:\n\nBuild the implementer mutation command with the package that holds the named test, not the package of the mutated file\n\nEvidence: The command for TestNarrowOneRecordCanBeNarrowedByManyAndNarrowManyRecords names ./internal/commands, but the test is in ./internal/cli, so the command as given matches no test"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

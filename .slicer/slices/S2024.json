@@ -1,0 +1,39 @@
+{
+  "id": "S2024",
+  "title": "Create the per-role .cache directory (or the .cache/ paths the Check lines name) before the round, or name the cover profile paths in Files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-214746-956246a1, project adjudicate, item S61:\n\nCreate the per-role .cache directory (or the .cache/ paths the Check lines name) before the round, or name the cover profile paths in Files\n\nEvidence: `cd`-free `go test -coverprofile .cache/cover-before.out` failed with \"open .../.cache/cover-before.out: no such file or directory\"; `slicer check` warns that .cache/cover-before.out and .cache/cover-after.out do not exist in the tree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

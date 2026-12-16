@@ -1,0 +1,39 @@
+{
+  "id": "S2025",
+  "title": "Allow `go -C DIR tool cover -func=FILE` in the role's allowed command forms so the coverage check can run in-round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-214746-956246a1, project adjudicate, item S61:\n\nAllow `go -C DIR tool cover -func=FILE` in the role's allowed command forms so the coverage check can run in-round\n\nEvidence: the command was denied with \"Permission for this tool use was denied. It requires approval\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

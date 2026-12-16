@@ -1,0 +1,39 @@
+{
+  "id": "S2026",
+  "title": "Do not rerun a Check row that the slice marks as run before any edit, or run it against the base commit, so the baseline file is not overwritten",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (deterministic-check) on ork in ork run ork-20261216-214747-0fd1b064, project adjudicate, item S62:\n\nDo not rerun a Check row that the slice marks as run before any edit, or run it against the base commit, so the baseline file is not overwritten\n\nEvidence: Round 2 reran the cover-before.out command after the edits; both cover -func rows print total 62.5%, while the implementer's baseline before the edits was 64.6%"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
