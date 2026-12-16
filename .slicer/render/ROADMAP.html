@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1986 items · — 448 · done 1078 · retired 460</p>
+<p class="summary">1986 items · — 447 · done 1079 · retired 460</p>
 <h2>v1.5</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="retired"><td>1</td><td>S1092</td><td>allow the reviewer to run slicer in-process from the worktree&#x27;s src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe</td><td></td><td>-</td><td></td><td>obsolete: Python slicer no longer gets runs (default taken 2026-12-12)</td><td class="status">retired</td></tr>
@@ -633,7 +633,7 @@
 <tr class="open"><td>579</td><td>S1930</td><td>flag a Check `go test -run` alternation branch that matches fewer test families than intended, for example one that is a near-miss of existing test names in the listed packages</td><td></td><td>-</td><td></td><td>discovered from S1898</td><td class="status">—</td></tr>
 <tr class="open"><td>580</td><td>S1931</td><td>refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests</td><td></td><td>-</td><td></td><td>discovered from S1802</td><td class="status">—</td></tr>
 <tr class="open"><td>581</td><td>S1932</td><td>flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire</td><td></td><td>-</td><td></td><td>discovered from S1897</td><td class="status">—</td></tr>
-<tr class="open"><td>582</td><td>S1933</td><td>Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud</td><td>S</td><td>2</td><td>internal/daemon</td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>582</td><td>S1933</td><td>Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud</td><td>S</td><td>2</td><td>internal/daemon</td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>583</td><td>S1934</td><td>skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round`</td><td></td><td>-</td><td></td><td>discovered from S1817</td><td class="status">—</td></tr>
 <tr class="open"><td>584</td><td>S1935</td><td>Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check)</td><td>S</td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>585</td><td>S1936</td><td>classify the Check commands written as list items followed by &quot;passes&quot;, &quot;prints nothing&quot; or &quot;exits 0&quot;, or say that they were not parsed</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
