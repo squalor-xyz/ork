@@ -5430,8 +5430,10 @@ ork finding RUN N (accept | TEXT)
                             recommended option (S733, adj 752)
 ork new P TITLE [FLAGS]     file a slice from a request or note
 ork dismiss RUN [--force]   clear a stopped run from Needs you; removes its
-                            worktree and a merged branch; --force also deletes
-                            an unmerged branch after printing its head SHA
+                            clean worktree and a merged branch; --force also
+                            removes a worktree with uncommitted changes and
+                            deletes an unmerged branch after printing its
+                            head SHA
 ork retry RUN [TEXT]        retry a paused role or step; TEXT is a note for
                             the rerun (S256, proposed); resume a stopped
                             run from its worktree, --rounds N more rounds
@@ -6128,11 +6130,14 @@ The wire retains dismissed runs with `dismissed: true`, hidden from lists,
 so an open run pane can still show their findings.
 `run.dismiss` takes `{run, force}` and returns the run record (adj #117). It
 refuses a run that is not stopped or is busy, and an unknown run returns
-`not_found`. Dismissal removes the run's worktree and a merged branch
-(`internal/daemon/runs.go`, `dismissCleanup`; adj 1128). An unmerged branch
-is kept unless `force` is set (adj 1132). Without `force`, the reply `message`
-reads "branch X has unmerged commits; ork dismiss RUN --force deletes it".
-With `force`, the branch is deleted and the `message` gives its head SHA.
+`not_found`. Dismissal removes a clean worktree and a merged branch
+(`internal/daemon/runs.go`, `dismissCleanup`; adj 1128). A worktree with
+uncommitted changes is kept, with its branch, unless `force` is set (S1923);
+the reply `message` then names the changed paths and `ork dismiss RUN --force`.
+An unmerged branch is kept unless `force` is set (adj 1132). Without `force`,
+the reply `message` reads "branch X has unmerged commits; ork dismiss RUN
+--force deletes it". With `force`, the branch is deleted and the `message`
+gives its head SHA.
 `dismissRun` marks the record under the manager lock
 (`internal/daemon/runs.go`, `dismissRun`). When another run uses the worktree,
 the reply `message` names that run, and both the worktree and the branch are

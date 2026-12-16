@@ -111,6 +111,81 @@ func TestDismissKeepsUnmergedBranch(t *testing.T) {
 	}
 }
 
+func TestDismissKeepsDirtyWorktree(t *testing.T) {
+	d, project, tree, _ := dismissFixture(t, runrec.StateStopped, false)
+	if err := exec.Command("git", "-C", project, "config", "status.showUntrackedFiles", "no").Run(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tree, "new.txt"), []byte("draft\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	reply, err := dismissCall(t, d, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(tree, "new.txt")); err != nil {
+		t.Fatalf("uncommitted file removed: %v", err)
+	}
+	if _, err := os.Stat(tree); err != nil {
+		t.Fatalf("dirty worktree removed: %v", err)
+	}
+	if out, err := exec.Command("git", "-C", project, "branch", "--list", "slice").Output(); err != nil || len(out) == 0 {
+		t.Fatalf("branch removed: %s %v", out, err)
+	}
+	for _, want := range []string{"worktree " + tree + " has uncommitted changes (1 paths)", "ork dismiss dismiss --force", "dismissed_at"} {
+		if !strings.Contains(reply, want) {
+			t.Fatalf("reply lacks %q: %s", want, reply)
+		}
+	}
+	if _, err := dismissCall(t, d, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(tree); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("worktree remains after --force: %v", err)
+	}
+	if out, err := exec.Command("git", "-C", project, "branch", "--list", "slice").Output(); err != nil || len(out) != 0 {
+		t.Fatalf("branch remains after --force: %s %v", out, err)
+	}
+}
+
+func TestDismissKeepsDirtyWorktreeWithoutBranch(t *testing.T) {
+	d, _, tree, _ := dismissFixture(t, runrec.StateStopped, false)
+	if _, err := d.runs.deps.Store.Create(runrec.Record{ID: "nobranch", Project: "p", Item: "S1", State: runrec.StateStopped, Worktree: tree}); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(tree, "new.txt"), []byte("draft\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(map[string]any{"run": "nobranch"})
+	reply, err := d.handle(context.Background(), "run.dismiss", data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.Marshal(reply)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "kept it; ork dismiss nobranch --force removes them"; !strings.Contains(string(encoded), want) {
+		t.Fatalf("reply lacks %q: %s", want, encoded)
+	}
+	if _, err := os.Stat(tree); err != nil {
+		t.Fatalf("dirty worktree removed: %v", err)
+	}
+}
+
+func TestDismissKeepsWorktreeWhenStatusFails(t *testing.T) {
+	d, project, tree, _ := dismissFixture(t, runrec.StateStopped, false)
+	if err := os.WriteFile(filepath.Join(project, ".git", "worktrees", "tree", "index"), []byte("not an index"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := dismissCall(t, d, false); err == nil {
+		t.Fatal("dismiss with a failing git status succeeded")
+	}
+	if _, err := os.Stat(tree); err != nil {
+		t.Fatalf("worktree removed after a failing git status: %v", err)
+	}
+}
+
 func TestDismissKeepsWorktreeOwnedByAnotherRun(t *testing.T) {
 	d, project, tree, _ := dismissFixture(t, runrec.StateStopped, false)
 	if _, err := d.runs.deps.Store.Create(runrec.Record{ID: "newer", Project: "p", Item: "S1", Worktree: tree, Branch: "slice", State: runrec.StatePaused}); err != nil {

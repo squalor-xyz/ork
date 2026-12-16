@@ -87887,7 +87887,7 @@
       "id": "S1923",
       "title": "ork dismiss deletes the run's worktree with no warning; say so, or keep uncommitted diffs",
       "short_title": "ork dismiss deletes the run's worktree with no warning; say so, or keep uncommitted diffs",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -87897,6 +87897,20 @@
           "text": "**2026-12-13** — Evidence 2026-12-13: ork dismiss ork-20261213-173032-0e2a2b9f removed .worktrees/S132 with a 107-line uncommitted diff (parity/harness.go, harness_test.go) before diagnosis.",
           "created_at": "2026-12-13T19:14:41Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8a3d1a1c-c013-44ea-a529-1e57e5baa70b",
+          "kind": "",
+          "text": "**2026-12-16** — ork dismiss on a stopped run keeps a worktree with uncommitted changes, and its branch, unless --force; the reply names the changed paths and `ork dismiss RUN --force`. The check counts untracked files even when `status.showUntrackedFiles` is off. --force removes them as before, and a clean worktree is removed without --force.",
+          "created_at": "2026-12-16T13:28:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -87925,7 +87939,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

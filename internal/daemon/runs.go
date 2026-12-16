@@ -3451,6 +3451,28 @@ func (d *Daemon) dismissCleanup(ctx context.Context, rec runrec.Record, force bo
 		return result, err
 	}
 	if rec.Worktree != "" && !worktreeGone(rec) {
+		if !force {
+			status, err := call("-C", rec.Worktree, "status", "--porcelain", "--untracked-files=all")
+			if err != nil {
+				if len(status.Stderr) != 0 {
+					return "", errors.New(string(status.Stderr))
+				}
+				return "", err
+			}
+			paths := 0
+			for _, line := range strings.Split(string(status.Stdout), "\n") {
+				if strings.TrimSpace(line) != "" {
+					paths++
+				}
+			}
+			if paths > 0 {
+				// Keep the worktree and the branch; the run stays dismissed (S1923).
+				if rec.Branch == "" {
+					return fmt.Sprintf("worktree %s has uncommitted changes (%d paths); kept it; ork dismiss %s --force removes them", rec.Worktree, paths, rec.ID), nil
+				}
+				return fmt.Sprintf("worktree %s has uncommitted changes (%d paths); kept it and branch %s; ork dismiss %s --force removes them", rec.Worktree, paths, rec.Branch, rec.ID), nil
+			}
+		}
 		result, err := call("worktree", "remove", "--force", rec.Worktree)
 		if err != nil {
 			if len(result.Stderr) != 0 {

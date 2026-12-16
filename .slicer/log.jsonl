@@ -18141,3 +18141,6 @@
 {"when": "2026-12-16T12:52:23Z", "item": "S1986", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-16T12:52:33Z", "item": "S1899", "action": "note", "from": "", "to": "", "note": "S1985 (owner request, 2026-12-16) holds non-urgent questions", "by": "Jon Robbins"}
 {"when": "2026-12-16T12:52:33Z", "item": "S1929", "action": "note", "from": "", "to": "", "note": "2026-12-16: the timer does fire: passes ran after the 00:00 ", "by": "Jon Robbins"}
+{"when": "2026-12-16T13:08:00Z", "item": "S1923", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T13:28:18Z", "item": "S1923", "action": "note", "from": "", "to": "", "note": "ork dismiss on a stopped run keeps a worktree with uncommitt", "by": "Jon Robbins"}
+{"when": "2026-12-16T13:28:18Z", "item": "S1923", "action": "status", "from": "started", "to": "done", "note": "ork dismiss on a stopped run keeps a worktree with uncommitted changes, and its branch, unless --force; the reply names the changed paths and `ork dismiss RUN --force`. The check counts untracked files even when `status.showUntrackedFiles` is off. --force removes them as before, and a clean worktree is removed without --force.", "by": "Jon Robbins"}

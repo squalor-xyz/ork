@@ -216,8 +216,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               answer and resume a paused role; returns once
                               it runs, --wait waits until it rests
   ork dismiss RUN [--force]   clear a stopped run from Needs you; removes its
-                              worktree and a merged branch; --force also deletes
-                              an unmerged branch after printing its head SHA
+                              clean worktree and a merged branch; --force also
+                              removes a worktree with uncommitted changes and
+                              deletes an unmerged branch after printing its
+                              head SHA
   ork prune --older-than DURATION [--dry-run]
                               remove old final runs' temporary files
   ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
