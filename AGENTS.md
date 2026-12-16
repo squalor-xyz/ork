@@ -44,7 +44,11 @@ before any other dependency. Every new Go file starts with
 
 ## Discovery
 
-- Use `rg` and `rg --files`.
+- Search file contents with your harness's search tool (the Grep tool
+  in Claude) and list files with its file tool (Glob in Claude). Use
+  `rg` and `rg --files` only where the shell allows them: ork's Claude
+  role allowlists leave `rg` out (`launch.allowlist-rg`, adj 457;
+  adj 520).
 - Read small, targeted sections of the sibling repos, not whole files.
 
 ## Editing
