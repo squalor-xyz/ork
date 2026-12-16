@@ -993,6 +993,32 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			}
 		}
 	}
+	// S1933 (Jon, 2026-12-15): the matrix's local implementer rows stay only
+	// for a slice that fits a local run. An owner's --implementer override is
+	// not filtered (adj 134, adj 963): the override loop below replaces the chain.
+	if _, overridden := p.Lineup[engine.RoleImplementer]; !p.Split && !overridden && slices.ContainsFunc(chains[engine.RoleImplementer], func(e chainEntry) bool { return e.local }) {
+		detail, err := d.runs.deps.Slicer.Show(ctx, proj.Path, p.Item)
+		if err != nil {
+			return nil, err
+		}
+		if problems := localFitProblems(detail); len(problems) > 0 {
+			var cloud []chainEntry
+			for _, e := range chains[engine.RoleImplementer] {
+				if !e.local {
+					cloud = append(cloud, e)
+				}
+			}
+			why := strings.Join(problems, "; ")
+			if len(cloud) == 0 {
+				return nil, fmt.Errorf("%s does not fit a local run (%s) and the matrix gives its implementer no cloud row", p.Item, why)
+			}
+			chains[engine.RoleImplementer] = cloud
+			if plan.Note != "" {
+				plan.Note += "; "
+			}
+			plan.Note += fmt.Sprintf("local rows dropped: %s does not fit a local run (%s)", p.Item, why)
+		}
+	}
 	for role, entries := range p.Lineup {
 		if role != engine.RoleImplementer && role != engine.RoleReviewer && role != engine.RoleArchitect && !(role == engine.RolePart && p.Split) {
 			return nil, badParams(fmt.Errorf("cannot override lineup role %q", role))

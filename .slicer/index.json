@@ -86956,6 +86956,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "9b20153b-bd30-4484-8df8-6b7de880e104",
+          "kind": "",
+          "text": "**2026-12-16** — repeat tool feedback (friction) from spec-check in spec check of S17, project ainal, item S17: Allow read-only `slicer-go list` in the spec-check shell allowlist, since the project's AGENTS.md says to run slicer as `slicer-go`. Evidence: `slicer-go list --json --lean` was denied with \"This command requires approval\", while `slicer list --json --lean` ran",
+          "created_at": "2026-12-16T13:19:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -88213,10 +88227,25 @@
       "id": "S1933",
       "title": "Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud",
       "short_title": "Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c1ccf3e9-f00f-44de-b23a-9b7ddaf1a0a6",
+          "kind": "",
+          "text": "**2026-12-16** — planRun drops a matrix local implementer row for a slice that does not fit a local run (size S, at most 3 Files paths, no internal/engine or internal/daemon path), names why in the plan note, and refuses when no cloud row is left; an owner's --implementer override and split runs are not filtered.",
+          "created_at": "2026-12-16T13:08:29Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -88236,7 +88265,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -89867,7 +89896,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0772050c-007d-4f02-b425-29484ddc2532",
+          "kind": "",
+          "text": "**2026-12-16** — Owner answers, 2026-12-16: adj 1248 (a blocker is a free slot that no other ready slice can fill) and adj 1249 (held questions are listed in ork status, plus one morning summary). Both settle the open points in Why; adj 1174's notification for each question is narrowed to blockers.",
+          "created_at": "2026-12-16T13:18:37Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",

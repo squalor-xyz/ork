@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1986 items · — 447 · done 1079 · retired 460
+1986 items · — 446 · done 1080 · retired 460
 
 ## v1.5
 
@@ -633,7 +633,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 579 | [S1930](slices/S1930.md) | flag a Check `go test -run` alternation branch that matches fewer test families than intended, for example one that is a near-miss of existing test names in the listed packages |  | - |  | discovered from S1898 | — |
 | 580 | [S1931](slices/S1931.md) | refuse to apply a spec draft whose Files section is empty, or fill it from the paths named in Implement and Failing tests |  | - |  | discovered from S1802 | — |
 | 581 | [S1932](slices/S1932.md) | flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire |  | - |  | discovered from S1897 | — |
-| 582 | [S1933](slices/S1933.md) | Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud | S | 2 | internal/daemon |  | — |
+| 582 | [S1933](slices/S1933.md) | Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud | S | 2 | internal/daemon |  | done |
 | 583 | [S1934](slices/S1934.md) | skip file names such as `round.go` in the struct field name advisory, so a `.go` suffix is not read as field `go` of struct `round` |  | - |  | discovered from S1817 | — |
 | 584 | [S1935](slices/S1935.md) | Spec check: refuse a Check command whose subcommand does not exist (for example slicer changelog check) | S | - |  |  | — |
 | 585 | [S1936](slices/S1936.md) | classify the Check commands written as list items followed by "passes", "prints nothing" or "exits 0", or say that they were not parsed |  | - |  |  | — |
