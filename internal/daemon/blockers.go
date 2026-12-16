@@ -37,17 +37,17 @@ const autoQuestionsFile = "auto-questions.json"
 // autoSummaryHour is the local hour at which the morning summary is due (S1985).
 const autoSummaryHour = 8
 
-// autoAsked is autoQuestionsFile: the notice keys already sent and the local date
+// autoTold is autoQuestionsFile: the notice keys already sent and the local date
 // of the last morning summary.
-type autoAsked struct {
+type autoTold struct {
 	Sent    []string `json:"sent,omitempty"`    // a notice key per blocker sent, see askedKey
 	Summary string   `json:"summary,omitempty"` // the local date of the last morning summary
 }
 
-// loadAutoAsked reads autoQuestionsFile. A missing file is empty; a file that
+// loadAutoTold reads autoQuestionsFile. A missing file is empty; a file that
 // cannot be read is reported and also gives an empty state.
-func loadAutoAsked(dir string) autoAsked {
-	var out autoAsked
+func loadAutoTold(dir string) autoTold {
+	var out autoTold
 	if dir == "" {
 		return out
 	}
@@ -60,13 +60,13 @@ func loadAutoAsked(dir string) autoAsked {
 	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "autopilot questions: %v\n", err)
-		return autoAsked{}
+		return autoTold{}
 	}
 	return out
 }
 
-// saveAutoAsked writes autoQuestionsFile. A state with no directory is not saved.
-func (d *Daemon) saveAutoAsked(next autoAsked) error {
+// saveAutoTold writes autoQuestionsFile. A state with no directory is not saved.
+func (d *Daemon) saveAutoTold(next autoTold) error {
 	dir := d.cfg.Paths.Dir
 	if dir == "" {
 		return nil
@@ -307,7 +307,7 @@ func (d *Daemon) autoQuestions(ctx context.Context, f *registry.File, projects [
 	stalled := slots.CloudUsed < slots.CloudCap && !draftedReady
 	d.auto.mu.Lock()
 	d.auto.stalled = stalled
-	asked := d.auto.asked
+	asked := d.auto.told
 	d.auto.mu.Unlock()
 	now := d.cfg.Clock.Now().Local()
 	today := now.Format(time.DateOnly)
@@ -315,7 +315,7 @@ func (d *Daemon) autoQuestions(ctx context.Context, f *registry.File, projects [
 	if !stalled && !summaryDue {
 		return nil
 	}
-	next := autoAsked{Sent: slices.Clone(asked.Sent), Summary: asked.Summary}
+	next := autoTold{Sent: slices.Clone(asked.Sent), Summary: asked.Summary}
 	var errs []error
 	var sends []func()
 	var held []heldCount
@@ -351,11 +351,11 @@ func (d *Daemon) autoQuestions(ctx context.Context, f *registry.File, projects [
 		sends = append(sends, summarySends(d, held)...)
 	}
 	if next.Summary != asked.Summary || len(next.Sent) != len(asked.Sent) {
-		if err := d.saveAutoAsked(next); err != nil {
+		if err := d.saveAutoTold(next); err != nil {
 			return errors.Join(append(errs, fmt.Errorf("record the owner questions sent: %w", err))...)
 		}
 		d.auto.mu.Lock()
-		d.auto.asked = next
+		d.auto.told = next
 		d.auto.mu.Unlock()
 	}
 	for _, send := range sends {

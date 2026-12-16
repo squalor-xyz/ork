@@ -126,6 +126,7 @@ func New(cfg Config) *Daemon {
 	d.auto.retried = loadAutoRetried(cfg.Paths.Dir)
 	d.auto.redrafted = loadAutoRedrafted(cfg.Paths.Dir)
 	d.auto.asked = loadAutoAsked(cfg.Paths.Dir)
+	d.auto.told = loadAutoTold(cfg.Paths.Dir)
 	d.cache = cache.New(cache.Options{Clock: cfg.Clock, Fetcher: newLandingFetcher(cfg.Source, d), OnChange: d.changed, Idle: true})
 	return d
 }
