@@ -18135,3 +18135,5 @@
 {"when": "2026-12-16T12:52:23Z", "item": "S1986", "action": "add", "from": "", "to": "open", "note": "Autopilot spec-ahead redrafts the same slice every pass when the project has no adj to hold its question"}
 {"when": "2026-12-16T12:52:23Z", "item": "S1986", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-16T12:52:23Z", "item": "S1986", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T12:52:33Z", "item": "S1899", "action": "note", "from": "", "to": "", "note": "S1985 (owner request, 2026-12-16) holds non-urgent questions", "by": "Jon Robbins"}
+{"when": "2026-12-16T12:52:33Z", "item": "S1929", "action": "note", "from": "", "to": "", "note": "2026-12-16: the timer does fire: passes ran after the 00:00 ", "by": "Jon Robbins"}
