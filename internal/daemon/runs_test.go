@@ -2921,6 +2921,47 @@ func TestFinishingLandFreesAQueuedRun(t *testing.T) {
 	w.expectNoStart(t)
 }
 
+// S1990 (adj 760, adj 177): a retry of a run paused at landing needs no slot,
+// so it starts under a full cap, while the busy run keeps its slot.
+func TestRetryOfALandPauseStartsUnderAFullCap(t *testing.T) {
+	w := newWaveRig(t, 1, 1)
+	w.mkPaused(t, "s1", "S1", &runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: "seeded"}, nil)
+	if err := w.d.recoverRuns(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	w.mkBusy(t, "busy", "B1", runrec.StateImplement)
+	if got := w.blockedBy(t); got == "" {
+		t.Fatal("the busy run leaves no room, so the cap is full")
+	}
+	reply := w.retryNoWait(t, "s1")
+	if reply.Resume != nil || strings.Contains(reply.Message, "waits for a slot") {
+		t.Fatalf("reply resume %+v message %q, want the land retry to start at once", reply.Resume, reply.Message)
+	}
+	waitFor(t, "landing ran and paused again", func() bool {
+		got := w.record(t, "s1")
+		return got.Pending != nil && got.Pending.Reason != "seeded"
+	})
+	if got := w.record(t, "s1"); got.Resume != nil {
+		t.Errorf("stored resume %+v, want none", got.Resume)
+	}
+}
+
+// S1990 (adj 760): a paused run whose retry is launched at landing holds no
+// frontier slot before the engine moves its record to land.
+func TestPausedLandRunBeingResumedHoldsNoFrontierSlot(t *testing.T) {
+	w := newWaveRig(t, 2, 0)
+	w.mkBusy(t, "busy", "B1", runrec.StateImplement)
+	resuming := w.mkBusy(t, "resuming", "L1", runrec.StatePaused)
+	if err := resuming.Update(func(r *runrec.Record) {
+		r.Pending = &runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: "seeded"}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got := w.blockedBy(t); got != "" {
+		t.Fatalf("one busy run and one paused run resuming at land: blockedBy %q, want empty", got)
+	}
+}
+
 func TestNewChainIDEndsInEightHexDigits(t *testing.T) {
 	if id := newChainID(time.Now()); !regexp.MustCompile(`^chain-\d{8}-\d{6}-[0-9a-f]{8}$`).MatchString(id) {
 		t.Errorf("chain id %q, want eight hex digits", id)

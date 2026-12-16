@@ -1055,17 +1055,19 @@ and does not wait for a slot (`docs/design.md:486`). The rest of this paragraph
 (the notice, the `ork status` line, the queued-ahead start and the refusal of a
 second answer) applies to frontier-primary runs only; a local-primary resume or
 approval reuses its held reservation (`docs/design.md:486`). When you then
-answer or retry a frontier-primary run and the project cap or the global cap
-leaves no room (S274, *proposed*), the command replies at once with `resume
-waits for a slot; it starts before queued runs`. The run stays `paused`, `ork
+answer or retry a frontier-primary run, other than a retry of one paused at its land
+step (adj 760), and the project cap or the global cap leaves no room (S274, *proposed*),
+the command replies at once with `resume waits for a slot; it starts before queued
+runs`. The run stays `paused`, `ork
 status` shows
 `resume waits for a slot under project cap N; next: ork stop RUN` (or `under
 global cap N`), and it
 starts as soon as a slot frees, ahead of any queued run. An answer you file in
 adj from the TUI is filed at once; only the run's resume waits. A second answer
 or retry is refused while one waits; `ork stop RUN` ends the run and drops the
-request. Approve and stop do not wait for a slot. In the TUI the run leaves
-Needs you and the Questions view and shows under Running while it waits.
+request. Approve, stop and a retry of a run paused in its land step do not wait
+for a slot (adj 760). In the TUI the run leaves Needs you and the Questions view
+and shows under Running while it waits.
 
 *Proposed (S307, adj 472, adj 511):* `ork answer --wait` and
 `ork retry --wait` also wait for a queued resume to get a slot and rest again.

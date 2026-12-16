@@ -2317,8 +2317,9 @@ func (d *Daemon) loadRunRegistryLocked() (*registry.File, error) {
 // these slots; local reservations are checked by runBlockedByLocked.
 // A paused frontier run holds none (adj 122, adj 177). A busy run in state
 // land holds none: landing is serialized per project by Landings.Acquire and
-// the run runs no role (S731; adj 760 `land.slot-cap`). The caller holds the
-// manager lock.
+// the run runs no role (S731; adj 760 `land.slot-cap`). A paused run whose
+// pending step is land needs no slot to resume either (adj 760). The caller
+// holds the manager lock.
 func (d *Daemon) hasRoomLocked(f *registry.File, project string) bool {
 	return d.blockedByLocked(f, project) == ""
 }
@@ -2352,6 +2353,16 @@ func (d *Daemon) runBlockedByLocked(f *registry.File, e *engine.Engine) string {
 	return d.recordBlockedByLocked(f, e.Snapshot(), e.HasLocalReservation())
 }
 
+// landingOnly reports that a run needs no cap slot for its landing: its record
+// is in state land, or it is paused at a land step, whose retry only re-enters
+// landing (adj 760 `land.slot-cap`).
+func landingOnly(rec runrec.Record) bool {
+	if rec.State == runrec.StateLand {
+		return true
+	}
+	return rec.State == runrec.StatePaused && rec.Pending != nil && rec.Pending.State == runrec.StateLand
+}
+
 func (d *Daemon) recordBlockedByLocked(f *registry.File, rec runrec.Record, held bool) string {
 	if engine.IsLocalRun(rec.Lineup) {
 		if held || d.runs.deps.Vendors.HasSlot("claude-local") {
@@ -2359,15 +2370,19 @@ func (d *Daemon) recordBlockedByLocked(f *registry.File, rec runrec.Record, held
 		}
 		return fmt.Sprintf("local pool cap %d", engine.LocalSlotCap)
 	}
+	if landingOnly(rec) {
+		return ""
+	}
 	return d.blockedByLocked(f, rec.Project)
 }
 
 // frontierSlotsLocked counts cap slots. A busy frontier run holds one, unless
-// its record is in state land: landing is serialized per project by
-// Landings.Acquire and the run runs no role, so it holds none (S731; adj 760
-// `land.slot-cap`). A sliver chain holds one between its slivers too: the
-// slot stays taken from the first sliver that leaves the queue until the chain
-// has no queued sliver left, so another run cannot take it in the gap. A chain
+// its record is in state land or paused at a land step: landing is serialized
+// per project by Landings.Acquire and the run runs no role, so it holds none
+// (S731; adj 760 `land.slot-cap`). A sliver chain holds one between its
+// slivers too: the slot stays taken from the first sliver that leaves the
+// queue until the chain has no queued sliver left, so another run cannot take
+// it in the gap. A chain
 // that has not started, or that a sliver stopped, holds none. The caller holds
 // the manager lock. A running spec-ahead draft or check holds one global slot
 // (S1780).
@@ -2392,7 +2407,7 @@ func (d *Daemon) frontierSlotsLocked(project string) (total, inProject int) {
 		if rec.Chain != "" && !r.engine.LocalPrimary() {
 			chains[rec.Chain] = append(chains[rec.Chain], rec)
 		}
-		if !r.busy || r.engine.LocalPrimary() || rec.State == runrec.StateLand {
+		if !r.busy || r.engine.LocalPrimary() || landingOnly(rec) {
 			continue
 		}
 		key := rec.ID

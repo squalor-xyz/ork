@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/runs.go:2314-2410` (`hasRoomLocked` comment, `recordBlockedByLocked`, `frontierSlotsLocked`)\n- `internal/daemon/runs_test.go:2857-2922` (new tests beside the landing slot tests)\n- `docs/design.md:691-711`"
+      "body": "- `internal/daemon/runs.go:2314-2425` (`hasRoomLocked` comment, `landingOnly`, `recordBlockedByLocked`, `frontierSlotsLocked`)\n- `internal/daemon/runs_test.go:2857-2963` (new tests beside the landing slot tests)\n- `docs/design.md:698-718`"
     },
     {
       "heading": "Failing tests",

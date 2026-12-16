@@ -702,7 +702,10 @@ ork (TUI)  ork status --json (CLI)
    a run enters that step, and a run that leaves it for a fix round takes a
    slot again. The owner's answer or
    retry of a paused frontier run then needs a slot under the project cap and the global cap
-   (S274, *proposed*; adj 177). With room it starts at once. With none, ork stores the request in
+   (S274, *proposed*; adj 177, decided: wait-first), except a retry of a run paused in its
+   land step, which needs none and starts at once; a red re-check then takes a slot for the
+   fix round without waiting. With room, any other answer or retry starts at once. With none,
+   ork stores the request in
    the run's record (`resume`), replies at once that the resume waits for a
    slot, and leaves the run `paused`; status says `resume waits for a slot under
    project cap N; next: ork stop ID` (or `under global cap N`). An answer filed in adj is filed at
