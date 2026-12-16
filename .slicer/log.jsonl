@@ -18116,3 +18116,7 @@
 {"when": "2026-12-16T12:45:12Z", "item": "S1117", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1244)"}
 {"when": "2026-12-16T12:45:13Z", "item": "S1118", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1245)"}
 {"when": "2026-12-16T12:45:13Z", "item": "S1120", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1247)"}
+{"when": "2026-12-16T12:46:29Z", "item": "S1109", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T12:47:16Z", "item": "S1109", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T12:53:05Z", "item": "S1109", "action": "note", "from": "", "to": "", "note": "The spec check, spec draft and carve prompts no longer claim", "by": "Jon Robbins"}
+{"when": "2026-12-16T12:53:06Z", "item": "S1109", "action": "status", "from": "started", "to": "done", "note": "The spec check, spec draft and carve prompts no longer claim any file is writable: each says \"You may write no file: ork saves your report from your final message.\" The new test is red before the edit and green after, and the full suite passes (7149 passed, 0 failed).", "by": "Jon Robbins"}

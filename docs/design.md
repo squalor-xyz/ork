@@ -4819,7 +4819,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   The copy grant goes to the reviewer, the gate (S966, adj 982) and the
   architect (S1456, adj 1025); the temp slicer
   writes stay reviewer-only (`internal/daemon/runner.go`, `Run`).
-  Spec check and spec draft get no such grant. The reviewer prompt
+  Spec check, spec draft and carve get no such grant, and their prompts tell them to write no file (adj 1239). The reviewer prompt
   carries a `## Probe tests` recipe for the write (S554, adj 560): a probe test
   file in the temp directory, an overlay JSON that maps a new test file name in
   the package directory to it, and one `go -C WORKTREE test -overlay` command;

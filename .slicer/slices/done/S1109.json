@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/roles/prompts/spec-check.md:18-23`\n- `internal/roles/prompts/spec-draft.md:19-23`\n- `internal/roles/prompts/carve.md:18-22`\n- `internal/roles/roles_test.go`\n- `internal/roles/testdata/golden/spec-check.md`\n- `internal/roles/testdata/golden/spec-draft.md`\n- `internal/roles/testdata/golden/carve.md`\n- `docs/design.md:4808`\n- `landed-changed/S1109.md` (new)"
+      "body": "- `internal/roles/prompts/spec-check.md:18-23`\n- `internal/roles/prompts/spec-draft.md:19-23`\n- `internal/roles/prompts/carve.md:18-22`\n- `internal/roles/roles_test.go`\n- `internal/roles/testdata/golden/spec-check.md`\n- `internal/roles/testdata/golden/spec-draft.md`\n- `internal/roles/testdata/golden/carve.md`\n- `docs/design.md:4822`\n- `landed-changed/S1109.md` (new)"
     },
     {
       "heading": "Failing tests",

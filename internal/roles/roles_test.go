@@ -556,6 +556,29 @@ func TestSpecCheckPromptJudgesNotesRecordedAfterTheSpec(t *testing.T) {
 	}
 }
 
+// The spec check, spec draft and carve rounds get no write grant (adj 1239), and
+// ork saves their report from the final message, so their prompts say they may
+// write no file.
+func TestSpecRoundPromptsClaimNoScratchWrites(t *testing.T) {
+	all := prompts(t)
+	for _, c := range []struct{ name, text string }{
+		{"spec-check", all["spec-check"]},
+		{"spec-draft", all["spec-draft"]},
+		{"carve", CarvePrompt()},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			if !has(c.text, "You may write no file: ork saves your report from your final message.") {
+				t.Errorf("%s does not say it may write no file", c.name)
+			}
+			for _, bad := range []string{"scratch files", "The only files you may write"} {
+				if has(c.text, bad) {
+					t.Errorf("%s prompt says %q", c.name, bad)
+				}
+			}
+		})
+	}
+}
+
 // The spec draft is ork's own read-only role (S179, scope.spec-drafting): it
 // proposes the text of a slice's spec sections and ork writes nothing until the
 // owner approves each one.
