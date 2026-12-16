@@ -1,0 +1,39 @@
+{
+  "id": "S2001",
+  "title": "Flaky CI: TestFreshSessionsShareTheNinetyMinuteWatchdog, the round limit did not cover both sessions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "CI run 49810842075 on 2026-12-16 (go test -race, a tracking-only commit, S1989-S1991) failed at `internal/engine/watchdog_test.go:63`: \"implementer round 1 exited error\" instead of \"local role exceeded 90m\". The test uses a 4 ms `HungAfter` and a one-second real-time fallback (`time.After(time.Second)`) in its fake role. Suspected, not confirmed: on a slow runner the fallback ends the role before the watchdog does."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -90402,7 +90402,7 @@
       "title": "Flaky CI: TestFreshSessionsShareTheNinetyMinuteWatchdog, the round limit did not cover both sessions",
       "short_title": "Flaky CI: TestFreshSessionsShareTheNinetyMinuteWatchdog, the round limit did not cover both sessions",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,

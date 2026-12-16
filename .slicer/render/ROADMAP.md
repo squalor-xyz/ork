@@ -701,7 +701,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 647 | [S1998](slices/S1998.md) | Say "number of changed paths" in the design.md run.dismiss paragraph |  | 1 |  | discovered from S1923 | — |
 | 648 | [S1999](slices/S1999.md) | cut the slicer check --json block in the Ork round check result section down to the run item's own warnings, since a separate per-item section already exists |  | - |  | discovered from S1809 | — |
 | 649 | [S2000](slices/S2000.md) | add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text |  | - |  | discovered from S1963 | — |
-| 650 | S2001 | Flaky CI: TestFreshSessionsShareTheNinetyMinuteWatchdog, the round limit did not cover both sessions | S | 1 |  |  | — |
+| 650 | [S2001](slices/S2001.md) | Flaky CI: TestFreshSessionsShareTheNinetyMinuteWatchdog, the round limit did not cover both sessions | S | 1 |  |  | — |
 
 ---
 
