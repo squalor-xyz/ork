@@ -18685,3 +18685,6 @@
 {"when": "2026-12-16T15:31:11Z", "item": "S1984", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-16T15:31:12Z", "item": "S1984", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-16T15:31:13Z", "item": "S1984", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-16T15:32:18Z", "item": "S1929", "action": "note", "from": "", "to": "", "note": "2026-12-16 10:32 ET: the timer works. What is left: 12 minut", "by": "Jon Robbins"}
+{"when": "2026-12-16T15:54:47Z", "item": "S2009", "action": "add", "from": "", "to": "open", "note": "allow the benchmark baseline in the implementer's allowed forms, or a deterministic check that runs BenchmarkCommands with SLICER_BENCH_ROOT set to the worktree"}
+{"when": "2026-12-16T15:54:47Z", "item": "S2009", "action": "promote", "from": "", "to": "", "note": ""}
