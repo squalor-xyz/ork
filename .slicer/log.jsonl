@@ -18087,3 +18087,5 @@
 {"when": "2026-12-16T04:33:59Z", "item": "S1110", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-16T04:35:32Z", "item": "S1110", "action": "status", "from": "open", "to": "parked", "note": "Waiting on Jon: may ork grant the spec roles read access to cited paths, or only name them (roles.reference-path-grant). Unpark when answered."}
 {"when": "2026-12-16T04:47:11Z", "item": "S1110", "action": "status", "from": "parked", "to": "open", "note": ""}
+{"when": "2026-12-16T05:56:06Z", "item": "S1977", "action": "add", "from": "", "to": "open", "note": "make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief"}
+{"when": "2026-12-16T05:56:06Z", "item": "S1977", "action": "promote", "from": "", "to": "", "note": ""}

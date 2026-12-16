@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1977,
+  "next_id": 1978,
   "preamble": "",
   "passes": [
     {
@@ -89483,6 +89483,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-27afe57e",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1977",
+      "title": "make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief",
+      "short_title": "make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fb23eaaf",
         "pass": "v1.5",
         "group": "",
         "reason": "",
