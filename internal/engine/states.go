@@ -267,6 +267,37 @@ func (e *Engine) feedbackSection(ctx context.Context, fb *runrec.Feedback) Brief
 	}
 }
 
+// unpassedChangeAnswers returns the indexes of the owner findings whose change
+// answer started a fix round that no gate has passed yet (S1901). A gate
+// passed the round when the card holds that round or a later one.
+func unpassedChangeAnswers(rec runrec.Record) []int {
+	var out []int
+	for i, f := range rec.Findings {
+		if f.Kind == runrec.FindingOwner && f.Ask != nil && f.Answer != "" && f.FixRound > 0 && changeAnswer(f.Ask, f.Answer) && (rec.Card == nil || f.FixRound > rec.Card.Round) {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// changeAnswersSection tells the gate of a fix round that an owner change
+// answer started which option the owner chose, and that a diff which does not
+// make it fails (S1901, adj 1169). It is nil when no finding qualifies.
+func changeAnswersSection(rec runrec.Record) *BriefSection {
+	idx := unpassedChangeAnswers(rec)
+	if len(idx) == 0 {
+		return nil
+	}
+	var b strings.Builder
+	b.WriteString("The owner answered these questions with an option that changes the slice, and this fix round was started to make it. For each one, confirm the new diff makes the chosen option and name the evidence (file and change) in your report. If the diff does not make one, your verdict is `VERDICT: FAIL` and the finding names the answer. Where the owner's answer says more than the chosen option, the owner's words win.\n\n")
+	for _, i := range idx {
+		f := rec.Findings[i]
+		o := chosenOption(f.Ask, f.Answer)
+		fmt.Fprintf(&b, "- Finding %d (%s), fix round %d: %s\n  Owner chose: %s: %s\n  Owner's answer: %s\n", i+1, f.Title, f.FixRound, f.Ask.Title, o.Label, o.Summary, f.Answer)
+	}
+	return &BriefSection{Title: "Owner change answers", Body: b.String()}
+}
+
 func (e *Engine) roundLimit(rec runrec.Record) int {
 	return max(e.d.maxRounds(), rec.RoundLimit)
 }
@@ -1766,8 +1797,17 @@ func (e *Engine) gate(ctx context.Context) error {
 	}
 	// An owner fix goes to every gate until one passes the change: a red check
 	// or a gate FAIL sends the slice to a later round (S141).
+	// A change answer's fix round gets the chosen option instead (S1901): its
+	// note only repeats the answer, so it is not sent again.
+	if section := changeAnswersSection(rec); section != nil {
+		r.sections = append(r.sections, *section)
+	}
+	answered := map[int]bool{}
+	for _, i := range unpassedChangeAnswers(rec) {
+		answered[rec.Findings[i].FixRound] = true
+	}
 	for _, fix := range rec.Fixes {
-		if rec.Card == nil || fix.Round > rec.Card.Round {
+		if (rec.Card == nil || fix.Round > rec.Card.Round) && !answered[fix.Round] {
 			r.sections = append(r.sections, BriefSection{Title: "Owner fix request", Body: "The owner asked for this change after the last pass. Check that the new diff makes it, and nothing else.\n\n" + fix.Note})
 		}
 	}

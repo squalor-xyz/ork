@@ -124,22 +124,32 @@ func AutoLandReady(proj registry.Project, rec runrec.Record, card *runrec.Approv
 // "2 - cap", "2: ..." and "2 widen-now", not "2.5" or "20".
 var answerNumber = regexp.MustCompile(`^([1-4])(?:$|\s|[-–—:.)](?:\s|$))`)
 
-// changeAnswer says answer picks an option tagged [change] (S1881, adj 1169).
-// It is read as clients write answers: a leading option number, the option's
-// "label: summary" text, or its label alone, which is what a relay ledger
-// answer holds. Free text that names no option is not a change answer.
-func changeAnswer(ask *OwnerQuestion, answer string) bool {
+// chosenOption returns the option answer picks, or nil when it picks none
+// (S1901). An answer is read as clients write answers: a leading option number,
+// the option's "label: summary" text, or its label alone, which is what a relay
+// ledger answer holds. Free text that names no option picks none.
+func chosenOption(ask *OwnerQuestion, answer string) *runrec.Option {
 	answer = strings.Join(strings.Fields(answer), " ")
 	if m := answerNumber.FindStringSubmatch(answer); m != nil {
 		n, _ := strconv.Atoi(m[1])
-		return n <= len(ask.Options) && ask.Options[n-1].Change
+		if n <= len(ask.Options) {
+			return &ask.Options[n-1]
+		}
+		return nil
 	}
-	for _, o := range ask.Options {
+	for i := range ask.Options {
+		o := &ask.Options[i]
 		if strings.EqualFold(answer, o.Label) || strings.EqualFold(answer, strings.Join(strings.Fields(o.Label+": "+o.Summary), " ")) {
-			return o.Change
+			return o
 		}
 	}
-	return false
+	return nil
+}
+
+// changeAnswer says answer picks an option tagged [change] (S1881, adj 1169).
+func changeAnswer(ask *OwnerQuestion, answer string) bool {
+	o := chosenOption(ask, answer)
+	return o != nil && o.Change
 }
 
 // unappliedChange says f is an owner finding answered with a change option that

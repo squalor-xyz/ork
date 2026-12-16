@@ -224,6 +224,97 @@ func TestAnswerChangeOptionStartsFix(t *testing.T) {
 	}
 }
 
+// S1901 (adj 1169): the gate of a fix round that a change answer started is
+// told the chosen option, and fails a diff that does not make it. Its brief does
+// not repeat the answer as an Owner fix request.
+func TestGateBriefAsksForTheChangeAnswer(t *testing.T) {
+	// The second answer says more than its option: the owner's words reach the gate.
+	for _, answer := range []string{"2 - cap", "2 - cap, but at 5 lines, not 2"} {
+		t.Run(answer, func(t *testing.T) {
+			h := newHarness(t)
+			e := h.start()
+			requireState(t, e, runrec.StateAwaitingApproval)
+			addFinding(t, e, capFinding())
+			answerFinding(t, e, 1, answer)
+			requireState(t, e, runrec.StateImplement)
+			if err := e.Run(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			requireState(t, e, runrec.StateAwaitingApproval)
+			var gate1, gate2 string
+			for _, req := range h.runner.requests() {
+				if req.Role != RoleGate {
+					continue
+				}
+				switch req.Round {
+				case 1:
+					gate1 = req.Brief
+				case 2:
+					gate2 = req.Brief
+				}
+			}
+			if gate2 == "" {
+				t.Fatalf("no gate-2 request among %v", h.runner.roles())
+			}
+			var lines []string
+			in := false
+			for _, line := range strings.Split(gate2, "\n") {
+				if strings.HasPrefix(line, "## ") {
+					in = line == "## Owner change answers"
+				}
+				if in {
+					lines = append(lines, line)
+				}
+			}
+			if len(lines) == 0 {
+				t.Fatalf("gate-2 brief lacks the Owner change answers section")
+			}
+			section := strings.Join(lines, "\n")
+			for _, want := range []string{"Cap the list", "cap: limit to 2 lines", "Owner's answer: " + answer, "VERDICT: FAIL"} {
+				if !strings.Contains(section, want) {
+					t.Errorf("Owner change answers section lacks %q", want)
+				}
+			}
+			if strings.Contains(gate2, "## Owner fix request") {
+				t.Errorf("gate-2 brief repeats the answer as an owner fix request")
+			}
+			if strings.Contains(gate1, "## Owner change answers") {
+				t.Errorf("gate-1 brief names a change answer")
+			}
+		})
+	}
+}
+
+// ork:passes-on-base
+// S1901: once a gate has passed a change answer's fix round, the next round's
+// gate gets no Owner change answers section for it, and the owner's fix on the
+// card is sent alone.
+func TestOwnerFixAfterAPassedChangeAnswerNamesOnlyTheFix(t *testing.T) {
+	h := newHarness(t)
+	e := h.start()
+	addFinding(t, e, capFinding())
+	answerFinding(t, e, 1, "2 - cap")
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	if err := e.Fix(context.Background(), "Rename the flag."); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	reqs := h.runner.requests()
+	gate := reqs[len(reqs)-1]
+	if gate.Role != RoleGate || gate.Round != 3 {
+		t.Fatalf("last request %s-%d, want gate-3 (%v)", gate.Role, gate.Round, h.runner.roles())
+	}
+	if strings.Contains(gate.Brief, "## Owner change answers") || strings.Contains(gate.Brief, changeNote) {
+		t.Errorf("gate-3 brief repeats the passed change answer")
+	}
+	if !strings.Contains(gate.Brief, "## Owner fix request") || !strings.Contains(gate.Brief, "Rename the flag.") {
+		t.Errorf("gate-3 brief lacks the owner fix request")
+	}
+}
+
 // The forms of an answer that pick an option, as clients write them.
 func TestChangeAnswerForms(t *testing.T) {
 	ask := capFinding().Ask
