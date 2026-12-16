@@ -62,7 +62,8 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    Write **Check** in the shape ork's Check lint accepts, so the owner needs no
    normalizing pass:
    - Open **Check** with one plain-prose acceptance line that has no backticks. It says
-     what the owner sees when the slice is done.
+     what the owner sees when the slice is done. The acceptance line names no command,
+     with or without backticks; each command goes in its own item below it.
    - Put each command in backticks as its own list item. Join no two commands in one
      entry, whether by "and", "then", a comma or `&&`.
    - Put nothing in backticks that is not a runnable command. File names, test names and

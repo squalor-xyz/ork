@@ -636,6 +636,7 @@ func TestSpecDraftPromptSaysHowToWriteCheck(t *testing.T) {
 	p := prompts(t)["spec-draft"]
 	for _, want := range []string{
 		"Open **Check** with one plain-prose acceptance line that has no backticks",
+		"The acceptance line names no command, with or without backticks",
 		"Put each command in backticks as its own list item",
 		"Join no two commands in one entry",
 		"Put nothing in backticks that is not a runnable command",

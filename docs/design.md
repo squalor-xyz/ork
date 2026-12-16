@@ -5854,7 +5854,7 @@ Check-entry warnings refuse
 refusal names the item and each entry and asks the owner to edit Check and
 start again. The spec check reports these entries as deterministic findings,
 with Ready false and no questions or role run for that item; it recomputes
-them on every check. The CLI prints each finding as `held: ITEM: LINE` and
+them on every check. A blank or missing Check is the finding `no Check`, so the item is never Ready. The CLI prints each finding as `held: ITEM: LINE` and
 keeps that item out of the confirmed start set. A changed Check section in a spec draft gets a problem
 per entry and cannot be applied. Its exemptions use the draft's changed
 Files section, or the current slice's Files when unchanged. Answer text and
