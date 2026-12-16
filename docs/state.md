@@ -910,7 +910,10 @@ reused and clears the mark too. `land_recheck` (omitted when false; *proposed*, 
 branch is merged into the slice branch and cleared by the first green re-check
 after that (or when the landing is handed to the fix round); while it is set, a
 retried landing merges the base if it is not in yet, then renders and
-re-checks before it fast-forwards. `landed_at` (omitted until then; *proposed*,
+re-checks before it fast-forwards. `land_upstream` (omitted when empty; *proposed*,
+S1989) is the upstream ref, such as `origin/main`, that a landed slice merges and
+pushes again after origin refused its push; ork clears it when the landing finishes.
+`landed_at` (omitted until then; *proposed*,
 S119) is when ork fast-forwarded the slice onto the base branch and ran
 `slicer land`; the daemon sends it as `landed: true` on the run's snapshot row,
 with `cleanup_failed` holding `reason` when the cleanup after the landing

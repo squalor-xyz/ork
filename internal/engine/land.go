@@ -24,7 +24,9 @@ import (
 // the project says so, and remove the worktree and the branch. The owner's
 // approval, or the engine's automatic one at the gate (S331), is the confirm
 // of the cleanup (adj 152, git.cleanup-key). Each step reads git first, so a
-// retry after a pause picks up where the landing stopped.
+// retry after a pause picks up where the landing stopped. A push that origin
+// refuses because its base moved is recovered by a merge and a second push
+// (S1989, landpush.go).
 //
 // A merge conflict is the owner's (*proposed*, S238): ork merges the CHANGELOG.md
 // entries itself, pauses with a one-line reason that names the other files, and
@@ -116,6 +118,18 @@ func (e *Engine) land(ctx context.Context) error {
 			}
 			releaseMain = again
 		}
+	}
+	// S1989: the merge, the tracking commit and the first push are done, and
+	// origin refused the push. Only its recovery is left (landpush.go).
+	if rec.LandUpstream != "" {
+		if _, err := e.gitWrite(ctx, P, "fetch"); err != nil {
+			return pauseWith("git fetch: " + errText(err))
+		}
+		landed, err := e.landRejectedPushAgain(ctx, base, rec.LandUpstream, check, pauseWith)
+		if !landed {
+			return err
+		}
+		return e.finishLanding(ctx, P, W, B)
 	}
 	merged, err := e.isAncestor(ctx, P, B, base)
 	if err != nil {
@@ -223,9 +237,27 @@ func (e *Engine) land(ctx context.Context) error {
 	}
 	if e.proj.Push {
 		if _, err := e.gitWrite(ctx, P, "push"); err != nil {
-			return pauseWith("git push: " + err.Error())
+			// S1989: a push origin refused because its base moved is recovered
+			// here; any other refusal pauses with git push, as before.
+			upstream, ok := e.upstreamAfterRejectedPush(ctx, P, base)
+			if !ok {
+				return pauseWith("git push: " + err.Error())
+			}
+			if err := e.run.Update(func(r *runrec.Record) { r.LandUpstream = upstream }); err != nil {
+				return err
+			}
+			landed, err := e.landRejectedPushAgain(ctx, base, upstream, check, pauseWith)
+			if !landed {
+				return err
+			}
 		}
 	}
+	return e.finishLanding(ctx, P, W, B)
+}
+
+// finishLanding runs once the landing has pushed (or needs no push): it removes
+// the worktree and the branch, and records the run committed.
+func (e *Engine) finishLanding(ctx context.Context, P, W, B string) error {
 	// The approval confirmed the cleanup: remove the worktree, then delete the
 	// branch with -d, which refuses a branch that is not merged. Never forced.
 	reason := ""
@@ -238,6 +270,7 @@ func (e *Engine) land(ctx context.Context) error {
 	return e.run.Update(func(r *runrec.Record) {
 		r.Pending = nil
 		r.Reason = reason
+		r.LandUpstream = ""
 		if r.LandedAt.IsZero() {
 			r.LandedAt = e.d.now()
 		}
@@ -481,8 +514,13 @@ func changedFilesNote(paths []string) string {
 // ork retry, which re-lands the run and resets that one fix round (adj 458).
 // A merge conflict does not come here: it pauses for the owner (settleMerge).
 // The worktree and the branch stay.
+// After a rejected push (S1989) the merge is origin's and no fix round starts:
+// the run pauses in the worktree, where the owner fixes, commits and retries.
 func (e *Engine) landBlocked(ctx context.Context, what, detail string) error {
 	rec := e.run.Snapshot()
+	if rec.LandUpstream != "" {
+		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: what + "; fix it in " + rec.Worktree + ", commit, then ork retry " + rec.ID})
+	}
 	if rec.LandFixes >= 1 {
 		return e.stop(ctx, fmt.Sprintf("land blocked: %s; ork retry %s re-lands with one more fix round", what, rec.ID))
 	}

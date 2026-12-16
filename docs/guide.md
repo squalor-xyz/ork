@@ -1143,7 +1143,11 @@ fails, an owner finding is open, a change answer has no fix round yet (S1881), t
 run was started with `--stop-after commit`, the card could not read the
 slice's human checks, or ork could not record the approval (the reason shows on
 the run). A landing that pauses (a merge conflict, a red re-check, a failed
-push) pauses as before, and `ork retry` carries on with the landing.
+push) pauses as before, and `ork retry` carries on with the landing. *Proposed
+(S1989):* a push that origin refused only because its base moved is merged,
+re-checked and pushed again without you; the pauses that remain are a merge
+conflict, a red re-check of that merge (fix it in the worktree, commit, then
+`ork retry`) and another failed step.
 S910 (adj 890): a re-check that is red only on tracking problems the base
 branch already has pauses with `land paused: base-red: ...`; fix them on the
 base branch, then `ork retry RUN`. A landing
