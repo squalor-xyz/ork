@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2020 items · — 470 · done 1087 · retired 463
+2020 items · — 469 · done 1088 · retired 463
 
 ## v1.6
 
@@ -701,7 +701,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 640 | [S1922](slices/S1922.md) | ork run on a stopped run silently reuses it and ignores --implementer; refuse or apply the flag | S | 1 | internal/daemon |  | done |
 | 641 | [S1923](slices/S1923.md) | ork dismiss deletes the run's worktree with no warning; say so, or keep uncommitted diffs | S | 1 | internal/daemon |  | done |
 | 642 | S1929 | Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?) | S | - |  |  | — |
-| 643 | [S1932](slices/S1932.md) | flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire |  | - |  | discovered from S1897 | — |
+| 643 | [S1932](slices/S1932.md) | flag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire |  | - |  | discovered from S1897 | done |
 | 644 | [S1933](slices/S1933.md) | Pick slices for the local implementer by fit: size S, few files, no engine/daemon paths; send the rest to cloud | S | 2 | internal/daemon |  | done |
 | 645 | [S1941](slices/S1941.md) | Autopilot: treat slicer plan-parallel exit 2 with valid JSON as an empty plan and spec ahead, not an error | S | - | internal/slicercli |  | done |
 | 646 | [S1954](slices/S1954.md) | Autopilot redrafts a slice whose draft question is decided |  | - |  |  | done |
