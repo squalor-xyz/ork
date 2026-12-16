@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2005,
+  "next_id": 2006,
   "preamble": "",
   "passes": [
     {
@@ -90549,6 +90549,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-cccd7f46",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2005",
+      "title": "edit: keep a trailing space in the replacement text",
+      "short_title": "edit: keep a trailing space in the replacement text",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-edit-f3188cf3",
         "pass": "v1.5",
         "group": "",
         "reason": "",
