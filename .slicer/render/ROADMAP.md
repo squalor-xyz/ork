@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1986 items · — 447 · done 1079 · retired 460
+1986 items · — 446 · done 1080 · retired 460
 
 ## v1.5
 
@@ -59,7 +59,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 5 | [S1104](slices/S1104.md) | Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1078 | retired |
 | 6 | [S1108](slices/S1108.md) | Let the Grok reviewer run the brief's go test -run and base-overlay commands without an approval prompt, as git diff already is. |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1089 | retired |
 | 7 | [S1109](slices/S1109.md) | allow writes to the spec-check tmp directory the prompt names as writable, or stop saying it is writable |  | - |  |  | done |
-| 8 | [S1110](slices/S1110.md) | name the owner-granted read-only reference paths in the brief's Workspace limit so spec-check need not choose between the brief and a standing owner grant |  | - |  |  | — |
+| 8 | [S1110](slices/S1110.md) | name the owner-granted read-only reference paths in the brief's Workspace limit so spec-check need not choose between the brief and a standing owner grant |  | - |  |  | done |
 | 9 | [S1113](slices/S1113.md) | grant read access to the brief's named read-only reference (../slicer) when the slice cites it |  | - |  |  | — |
 | 10 | [S1114](slices/S1114.md) | Allow the grok reviewer the implementer-runnable go test commands without an approval prompt |  | - |  | Moot: Grok ended 2026-12-09 · discovered from S1076 | retired |
 | 11 | [S1117](slices/S1117.md) | let the brief state that the Python reference source named in Check is readable, so roles can confirm oracle output shapes |  | - |  | Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1244) | retired |

@@ -82,6 +82,10 @@ func RunCarve(ctx context.Context, d Deps, cfg CarveConfig) ([]CarvedSliver, err
 	if _, err := SpecFingerprint(raw); err != nil {
 		return nil, fmt.Errorf("%s: %w", cfg.Item, err)
 	}
+	granted, err := roleCitedPaths([][]byte{raw}, root, d)
+	if err != nil {
+		return nil, err
+	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
 	if err := os.MkdirAll(tempDir, 0o700); err != nil {
 		return nil, fmt.Errorf("temp directory: %w", err)
@@ -97,11 +101,16 @@ entries:
 		if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return nil, fmt.Errorf("old report: %w", err)
 		}
+		cited, copies, err := roleCitedGrant(entry.Vendor, granted, tempDir)
+		if err != nil {
+			return nil, err
+		}
 		brief, err := BuildBrief(BriefInput{
 			Allow: implementerPerm.Allow,
 			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: cfg.Item, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
 			SliceJSON: "[" + strings.TrimSpace(string(raw)) + "]", EnvLines: cfg.Project.EnvironmentLines,
-			Carve: true,
+			Carve:      true,
+			CitedPaths: cited, CitedCopies: copies,
 		})
 		if err != nil {
 			return nil, err
@@ -110,7 +119,7 @@ entries:
 			SpecProject: cfg.Project.Name, SpecItems: []string{cfg.Item}, ProjectRoot: root,
 			Role: RoleSpecCheck, Round: 1, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			Brief: brief, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
-			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly,
+			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly, CitedPaths: cited,
 		})
 		if err := ctx.Err(); err != nil {
 			return nil, err
