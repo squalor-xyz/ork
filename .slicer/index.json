@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2021,
+  "next_id": 2022,
   "preamble": "",
   "passes": [
     {
@@ -91187,6 +91187,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-442d759e",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2021",
+      "title": "CI failed: CI on 2596672",
+      "short_title": "CI failed: CI on 2596672",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "aaa189c2-8ab8-4f20-a007-03396f5195e7",
+          "kind": "",
+          "text": "**2026-12-16** — CI run https://github.com/squalor-xyz/ork/actions/runs/49898767238 failed on 25966727ffe22bcf6d8dec29989303abbe37487f.\n\n```\ntest\tRun go test -race -timeout 20m ./...\t﻿2026-12-16T20:36:02.5496713Z ##[group]Run go test -race -timeout 20m ./...\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:02.5497031Z ^[[36;1mgo test -race -timeout 20m ./...^[[0m\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:02.5529919Z shell: /usr/bin/bash -e {0}\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:02.5530127Z ##[endgroup]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:04.4712019Z ok  \tgithub.com/squalor-xyz/ork/assets\t1.021s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:43.0365906Z ok  \tgithub.com/squalor-xyz/ork/cmd/ork\t23.846s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:43.0366369Z ok  \tgithub.com/squalor-xyz/ork/internal/adjcli\t3.053s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:43.0366719Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/claude\t6.521s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:43.0367080Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/codex\t1.634s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:43.0367416Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/grok\t1.646s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:43.0367760Z ok  \tgithub.com/squalor-xyz/ork/internal/brand\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:36:43.0368191Z ok  \tgithub.com/squalor-xyz/ork/internal/cache\t3.888s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:38:06.6366109Z ok  \tgithub.com/squalor-xyz/ork/internal/cli\t90.855s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:38:06.6366662Z ok  \tgithub.com/squalor-xyz/ork/internal/clirun\t13.034s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:38:06.6367078Z ok  \tgithub.com/squalor-xyz/ork/internal/clitest\t4.711s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:38:06.6367447Z ?   \tgithub.com/squalor-xyz/ork/internal/clitest/fakecli\t[no test files]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:38:06.6369240Z ok  \tgithub.com/squalor-xyz/ork/internal/codemap\t1.165s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:38:06.6369618Z signal: segmentation fault (core dumped)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:38:06.6369953Z FAIL\tgithub.com/squalor-xyz/ork/internal/daemon\t48.322s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:38:06.6370320Z ok  \tgithub.com/squalor-xyz/ork/internal/docscheck\t3.627s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5497498Z ok  \tgithub.com/squalor-xyz/ork/internal/engine\t313.600s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5498034Z ok  \tgithub.com/squalor-xyz/ork/internal/handoff\t1.025s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5498369Z ok  \tgithub.com/squalor-xyz/ork/internal/ipc\t2.879s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5498686Z ok  \tgithub.com/squalor-xyz/ork/internal/models\t1.028s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5498996Z ok  \tgithub.com/squalor-xyz/ork/internal/poll\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5499213Z ok  \tgithub.com/squalor-xyz/ork/internal/projscan\t1.153s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5499463Z ok  \tgithub.com/squalor-xyz/ork/internal/registry\t1.112s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5499679Z ok  \tgithub.com/squalor-xyz/ork/internal/relayreport\t6.133s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5499898Z ok  \tgithub.com/squalor-xyz/ork/internal/release\t1.093s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5500325Z ok  \tgithub.com/squalor-xyz/ork/internal/roles\t1.302s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5502473Z ok  \tgithub.com/squalor-xyz/ork/internal/runrec\t1.683s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5505471Z ok  \tgithub.com/squalor-xyz/ork/internal/slicercli\t2.051s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5505816Z ok  \tgithub.com/squalor-xyz/ork/internal/source\t1.482s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5506232Z ok  \tgithub.com/squalor-xyz/ork/internal/tui\t86.280s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5506586Z ok  \tgithub.com/squalor-xyz/ork/internal/wavestore\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.5506875Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-16T20:42:10.6454073Z ##[error]Process completed with exit code 1.\n```",
+          "created_at": "2026-12-16T20:42:51Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-49898767238",
         "pass": "v1.5",
         "group": "",
         "reason": "",
