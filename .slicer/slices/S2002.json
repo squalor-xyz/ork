@@ -1,0 +1,39 @@
+{
+  "id": "S2002",
+  "title": "allow `rg` in the Bash allowed forms, or point AGENTS.md search guidance at the Grep tool, since `rg` is the project's stated search tool and was denied here",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-133701-5768ccd3, project ork, item S1900:\n\nallow `rg` in the Bash allowed forms, or point AGENTS.md search guidance at the Grep tool, since `rg` is the project's stated search tool and was denied here\n\nEvidence: Bash `rg -n` on docs/design.md denied with \"requires approval\" while AGENTS.md says to use rg"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S2003",
+  "title": "let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S57, project adjudicate, item S57:\n\nlet the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief\n\nEvidence: S57 names `ork ai feedback` as the definition, and the command was denied as requiring approval; the brief names only `ork api` commands as allowed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
