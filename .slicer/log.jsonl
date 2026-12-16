@@ -18649,3 +18649,11 @@
 {"when": "2026-12-16T14:06:56Z", "item": "S2002", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-16T14:08:27Z", "item": "S2003", "action": "add", "from": "", "to": "open", "note": "let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief"}
 {"when": "2026-12-16T14:08:27Z", "item": "S2003", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T14:21:14Z", "item": "S2001", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T14:21:15Z", "item": "S2001", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T14:21:15Z", "item": "S2001", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T14:21:16Z", "item": "S2001", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T14:21:16Z", "item": "S2001", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-16T14:21:17Z", "item": "S2001", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-16T14:24:33Z", "item": "S2004", "action": "add", "from": "", "to": "open", "note": "allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition"}
+{"when": "2026-12-16T14:24:33Z", "item": "S2004", "action": "promote", "from": "", "to": "", "note": ""}
