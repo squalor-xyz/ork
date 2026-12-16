@@ -18116,3 +18116,12 @@
 {"when": "2026-12-16T12:45:12Z", "item": "S1117", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1244)"}
 {"when": "2026-12-16T12:45:13Z", "item": "S1118", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1245)"}
 {"when": "2026-12-16T12:45:13Z", "item": "S1120", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1247)"}
+{"when": "2026-12-16T12:46:16Z", "item": "S1980", "action": "add", "from": "", "to": "open", "note": "in the \"Tests on changed templates\" list, ignore matches inside test comments and matches on text the slice says it keeps"}
+{"when": "2026-12-16T12:46:17Z", "item": "S1980", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T12:48:43Z", "item": "S1981", "action": "add", "from": "", "to": "open", "note": "have the check script use a `--target-dir` outside the worktree, or ignore `proto/target/`, so the build output does not appear as untracked"}
+{"when": "2026-12-16T12:48:43Z", "item": "S1981", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T12:48:44Z", "item": "S1982", "action": "add", "from": "", "to": "open", "note": "bash: allow `rm -rf` on a build directory inside the worktree, or say which form is allowed, since `Bash(rm *)` is listed"}
+{"when": "2026-12-16T12:48:45Z", "item": "S1982", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T12:49:43Z", "item": "S1983", "action": "add", "from": "", "to": "open", "note": "ork answer on the CLI records the configured owner as the decider even when ADJ_DECIDED_BY names someone else"}
+{"when": "2026-12-16T12:49:43Z", "item": "S1983", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T12:49:43Z", "item": "S1983", "action": "edit", "from": "", "to": "", "note": "Why"}

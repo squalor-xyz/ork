@@ -1,0 +1,39 @@
+{
+  "id": "S1982",
+  "title": "bash: allow `rm -rf` on a build directory inside the worktree, or say which form is allowed, since `Bash(rm *)` is listed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on Bash in ork run ork-20261216-054345-0502ef4a, project ainal, item S16:\n\nallow `rm -rf` on a build directory inside the worktree, or say which form is allowed, since `Bash(rm *)` is listed\n\nEvidence: the PreToolUse hook answered \"a recursive rm is not allowed\" for `rm -rf` on `proto/target`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

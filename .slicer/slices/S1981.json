@@ -1,0 +1,39 @@
+{
+  "id": "S1981",
+  "title": "have the check script use a `--target-dir` outside the worktree, or ignore `proto/target/`, so the build output does not appear as untracked",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-054345-0502ef4a, project ainal, item S16:\n\nhave the check script use a `--target-dir` outside the worktree, or ignore `proto/target/`, so the build output does not appear as untracked\n\nEvidence: `bash scripts/check.sh` created `proto/target/` inside the worktree, which git reports as untracked"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
