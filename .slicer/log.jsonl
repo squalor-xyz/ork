@@ -18645,3 +18645,7 @@
 {"when": "2026-12-16T13:59:27Z", "item": "S1998", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
 {"when": "2026-12-16T13:59:36Z", "item": "S1734", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-16T13:59:37Z", "item": "S1735", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1734: same run and evidence; its content was merged into S1734 (Jon, 2026-12-16)."}
+{"when": "2026-12-16T14:06:55Z", "item": "S2002", "action": "add", "from": "", "to": "open", "note": "allow `rg` in the Bash allowed forms, or point AGENTS.md search guidance at the Grep tool, since `rg` is the project's stated search tool and was denied here"}
+{"when": "2026-12-16T14:06:56Z", "item": "S2002", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T14:08:27Z", "item": "S2003", "action": "add", "from": "", "to": "open", "note": "let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief"}
+{"when": "2026-12-16T14:08:27Z", "item": "S2003", "action": "promote", "from": "", "to": "", "note": ""}
