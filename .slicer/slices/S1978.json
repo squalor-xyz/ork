@@ -1,0 +1,39 @@
+{
+  "id": "S1978",
+  "title": "make clitest fail a test that starts slicer or adj from PATH when a fake is installed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261216-043007-d66c63e0, project ork, item S1821:\n\nmake clitest fail a test that starts slicer or adj from PATH when a fake is installed\n\nEvidence: the S1821 daemon wake tests stub adj but run the host's real adj, and the wake reports an error when adj is not on PATH"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

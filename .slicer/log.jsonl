@@ -18101,3 +18101,5 @@
 {"when": "2026-12-16T04:47:11Z", "item": "S1110", "action": "status", "from": "parked", "to": "open", "note": ""}
 {"when": "2026-12-16T05:56:06Z", "item": "S1977", "action": "add", "from": "", "to": "open", "note": "make the listed `bash scripts/check.sh` form run without an approval prompt, or mark the check as sandbox-limited in the brief"}
 {"when": "2026-12-16T05:56:06Z", "item": "S1977", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T06:08:26Z", "item": "S1978", "action": "add", "from": "", "to": "open", "note": "make clitest fail a test that starts slicer or adj from PATH when a fake is installed"}
+{"when": "2026-12-16T06:08:26Z", "item": "S1978", "action": "promote", "from": "", "to": "", "note": ""}
