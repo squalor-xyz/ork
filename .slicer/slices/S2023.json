@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "CI runs 49897495239 and 49898767238 on main (2026-12-16) failed with \"signal: segmentation fault (core dumped)\" for `internal/daemon` in `go test -race -timeout 20m ./...`. The log names no test and holds no stack trace.\n\nKnown: both commits have S1985 and lack S2018, which removed a test helper that assigned time.Local while daemon goroutines read it. Three local runs of `go test -race -count=1 ./internal/daemon` on main with S2018 passed, and so did the next CI run (49899763507). No earlier crash showed in the last 25 failed CI runs.\n\nNot known: whether that race caused the crash. If no crash shows in later CI runs, close this slice with that evidence. If one does, the first step is to get a stack trace out of CI (for example GOTRACEBACK=crash and the test names from -v)."
+      "body": "CI runs 49897495239 and 49898767238 on main (2026-12-16) failed with \"signal: segmentation fault (core dumped)\" for `internal/daemon` in `go test -race -timeout 20m ./...`. The log names no test and holds no stack trace.\n\nKnown: both commits have S1985 and lack S2018 (commit a5ad22e16), which removed a test helper that assigned time.Local while daemon goroutines read it. Three local runs of `go test -race -count=1 ./internal/daemon` on main with S2018 passed, and so did the next CI run (49899763507). No earlier crash showed in the last 25 failed CI runs.\n\nNot known: whether that race caused the crash.\n\nDecided (adj 1263): no relay run starts until one of two things happens. If 20 completed CI runs that contain S2018 show no segmentation fault, close this slice with that evidence and change no code. If the crash recurs first, add CI diagnostics so the next log holds a stack trace and the test names."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `.github/workflows/ci.yml` (changes only if the crash recurs)\n- `internal/release/ci_workflow_test.go` (changes only if the crash recurs: ciWorkflowChecks)\n- `docs/release.md` (changes only if the crash recurs)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "These apply only if the crash recurs. If 20 runs are clean, there is no code change and no failing test (adj 1263).\n\n- TestCIWorkflow (`internal/release/ci_workflow_test.go`), existing, with its steps guard changed: the test job runs `go test -race -timeout 20m -v ./...` and that step sets GOTRACEBACK to crash in its env. It fails on the present `ci.yml` and passes after the change.\n- TestCIGuardsStillFailOnRealChanges (same file), existing, with one added case for the steps guard: a copy of `ci.yml` without the GOTRACEBACK line fails the guard."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "First find which of the two conditions of adj 1263 holds. A CI run counts when it is a run of the CI workflow, its head commit contains a5ad22e16 (S2018), and its test step ran to a result. A cancelled run, or one that stopped before the test step, does not count.\n\nIf 20 counted runs show no segmentation fault:\n\n1. Change no file.\n2. Record in a slicer note the number of counted runs and the first and last run ids, then close the slice.\n\nIf a counted run shows the segmentation fault before that:\n\n1. Record the crashed run's id and head commit in a slicer note.\n2. In `internal/release/ci_workflow_test.go`, in ciWorkflowChecks, change the required test line of the steps guard to `go test -race -timeout 20m -v ./...`, and require the env entry GOTRACEBACK: crash on that step. Add the one mutation case to TestCIGuardsStillFailOnRealChanges.\n3. In `.github/workflows/ci.yml`, change the test step to run `go test -race -timeout 20m -v ./...` and give it an env block with GOTRACEBACK: crash. Keep `-v` after the timeout, so the existing mutation cases still change the file.\n4. In `docs/release.md`, in the paragraph on `.github/workflows/ci.yml`, change the quoted command and say that the step sets GOTRACEBACK=crash (adj 1263). Change the existing lines; insert no bare line into the paragraph.\n5. Change no product code, `release.yml` or `macos-nightly.yml`. Add no changelog entry. Do not claim that the cause is found."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: either the slice records 20 completed CI runs containing S2018 with no segmentation fault and no file changed, or, after a recurrence, the CI test step prints test names and sets the Go traceback level to crash.\n\n- `go -C DIR test -run TestCIWorkflow ./internal/release` exits 0\n- `go -C DIR test -run TestCIGuardsStillFailOnRealChanges ./internal/release` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0\n- `adj lint` exits 0\n\n- [HUMAN CHECK] Look at the CI runs on main since S2018. For a clean close, the slice note names 20 counted runs and none of them shows a segmentation fault. For a recurrence, the note names the crashed run."
     },
     {
       "heading": "Git",

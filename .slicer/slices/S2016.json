@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/runs_test.go`\n- `landed-changed/S2016.md`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestWithoutRelayReportReads, in `internal/daemon/runs_test.go` (existing): add one `plan-parallel --json --lean --root project` slicer call to the calls that must be filtered out. It fails until the filter drops that call. Add no new test function."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/daemon/runs_test.go`, `withoutRelayReportReads`, also skip a `slicer` call whose first four arguments are `plan-parallel`, `--json`, `--lean` and `--root`. Give it a one-line comment that names the handoff's ready read (S2016), like the comments on the other cases.\n2. In the existing test of that filter, add such a call to the filtered calls, as Failing tests says. Change no product code and leave TestStopQueuedRunMakesNoWrites as it is.\n3. Changelog: `slicer changelog add S2016 --text 'A daemon test no longer fails when a read-only plan-parallel call lands while it counts tool calls.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a read-only `plan-parallel` call made while TestStopQueuedRunMakesNoWrites runs does not fail it, and any other tool call still does.\n\n- `go -C DIR test -run TestWithoutRelayReportReads ./internal/daemon` exits 0.\n- `go -C DIR test -run TestStopQueuedRunMakesNoWrites -count=10 ./internal/daemon` exits 0."
     },
     {
       "heading": "Git",

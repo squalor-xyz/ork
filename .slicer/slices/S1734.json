@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/states.go`\n- `internal/engine/slicechecks_test.go`\n- `internal/engine/failures.go`\n- `internal/runrec/record.go`\n- `docs/design.md`\n- `docs/state.md`\n- `landed-changed/S1734.md`"
     },
     {
       "heading": "Failing tests",

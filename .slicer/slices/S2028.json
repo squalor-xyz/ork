@@ -1,0 +1,39 @@
+{
+  "id": "S2028",
+  "title": "skip paths that a slice's own Check command writes, such as a -coverprofile target, when listing reference paths not found",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S64, project adjudicate, item S64:\n\nskip paths that a slice's own Check command writes, such as a -coverprofile target, when listing reference paths not found\n\nEvidence: the S64 brief listed `.cache/cover-after.out` as not found, although the slice's `go test -coverprofile` line creates it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
