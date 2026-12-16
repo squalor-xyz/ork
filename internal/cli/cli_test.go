@@ -2400,6 +2400,7 @@ func TestProjectsSetStoresOnOffSwitches(t *testing.T) {
 	for _, tc := range []struct{ flag, key, stores, unfinished string }{
 		{"--wake-commit", "wake_commit", "TestProjectsSetStoresWakeCommit", "TestProjectsSetWakeCommitDuringUnfinishedRuns"},
 		{"--file-later", "file_later", "TestProjectsSetStoresFileLater", "TestProjectsSetFileLaterDuringUnfinishedRuns"},
+		{"--wake-refile", "wake_refile", "TestProjectsSetStoresWakeRefile", "TestProjectsSetWakeRefileDuringUnfinishedRuns"},
 	} {
 		t.Run(tc.stores, func(t *testing.T) {
 			w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})

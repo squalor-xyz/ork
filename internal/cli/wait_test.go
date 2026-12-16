@@ -39,6 +39,7 @@ type waitWakeStep struct {
 	Files   int      `json:"files,omitempty"`
 	Error   string   `json:"error,omitempty"`
 	IDs     []string `json:"ids,omitempty"`
+	Warning string   `json:"warning,omitempty"`
 }
 
 // waitWakeResult is a project.wake reply from the fake.
@@ -46,6 +47,7 @@ type waitWakeResult struct {
 	Push     waitWakeStep `json:"push"`
 	Tracking waitWakeStep `json:"tracking"`
 	File     waitWakeStep `json:"file"`
+	Refile   waitWakeStep `json:"refile"`
 }
 
 // waitFake is a daemon double on a real socket. It answers run.show from a
@@ -1525,6 +1527,73 @@ func TestWaitWakeTextForEachStepState(t *testing.T) {
 		"wake p\npush: off\ntracking: nothing to commit\nfile: off\n  r1 S1 implement\n"
 	if code != 0 || errs != "" || out != want {
 		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+}
+
+// The refile line prints for a clash and a refile, and not for off (S1821).
+func TestWaitWakeRefileLine(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	f.wakes = []waitWakeResult{
+		{Push: waitWakeStep{State: "off"}, Tracking: waitWakeStep{State: "off"}, Refile: waitWakeStep{State: "clash", Warning: "ID clash with origin; run ork refile p"}},
+		{Push: waitWakeStep{State: "off"}, Tracking: waitWakeStep{State: "off"}, Refile: waitWakeStep{State: "refused", Error: "local S9 is done; refile re-files only open or parked slices"}},
+		{Push: waitWakeStep{State: "off"}, Tracking: waitWakeStep{State: "off"}, Refile: waitWakeStep{State: "off"}},
+	}
+	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+	if code != 0 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	for _, want := range []string{
+		"refile: ID clash with origin; run ork refile p\n",
+		"refile: refused; run ork refile p: local S9 is done",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("stdout lacks %q:\n%s", want, out)
+		}
+	}
+	if n := strings.Count(out, "refile: "); n != 2 {
+		t.Errorf("%d refile lines, want 2 (the off tick prints none):\n%s", n, out)
+	}
+}
+
+// The refile step is in the tick JSON only when it is not off, and only the
+// error state fails the tick (S1821).
+func TestWaitWakeRefileJSONAndFailure(t *testing.T) {
+	off := waitWakeStep{State: "off"}
+	for _, tc := range []struct {
+		name   string
+		refile waitWakeStep
+		code   int
+	}{
+		{"clash", waitWakeStep{State: "clash", Warning: "main clashes with origin"}, 0},
+		{"off", off, 0},
+		{"refused", waitWakeStep{State: "refused", Error: "a landing is in progress"}, 0},
+		{"error", waitWakeStep{State: "error", Error: "refile broke"}, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, app := newWaitFake(t, waitShow("paused"))
+			f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+			f.wakes = []waitWakeResult{{Push: off, Tracking: off, Refile: tc.refile}}
+			code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+			if code != tc.code || errs != "" {
+				t.Fatalf("code %d, want %d; stderr %q, stdout %q", code, tc.code, errs, out)
+			}
+			if tc.code != 0 {
+				return
+			}
+			f.wakes = []waitWakeResult{{Push: off, Tracking: off, Refile: tc.refile}}
+			_, out, _ = runWait(t, app, "--json", "--project", "p", "--wake", "--until", "paused")
+			var got struct {
+				Before map[string]json.RawMessage `json:"before"`
+			}
+			if err := json.Unmarshal([]byte(out), &got); err != nil {
+				t.Fatalf("stdout is not JSON: %v\n%s", err, out)
+			}
+			_, has := got.Before["refile"]
+			if has != (tc.refile.State != "off") {
+				t.Errorf("tick JSON has refile %v for state %s, want %v", has, tc.refile.State, tc.refile.State != "off")
+			}
+		})
 	}
 }
 

@@ -119,6 +119,7 @@ func renderViews() []renderView {
 		}},
 		{name: "projects-show-check-tools", text: renderProjectsShowCheckTools},
 		{name: "projects-show-no-daemon-path", text: renderProjectsShowNoDaemonPath},
+		{name: "refile", text: renderRefile},
 		{name: "api", text: renderAPI},
 		{name: "api-tests", text: renderAPITests},
 		{name: "feedback", text: renderFeedback},
@@ -1554,6 +1555,24 @@ func projectsShowDaemonBlock(text string) []string {
 	return block
 }
 
+// renderRefile is the refile fixture (S1821): `ork refile PROJECT` on a main
+// that clashes with origin re-files one slice and one ask and commits; a second
+// main with two refusal causes changes nothing and exits non-zero.
+func renderRefile(t *testing.T) string {
+	done := fakeReplyApp(map[string]string{daemon.MethodProjectRefile: `{"clash":true,"backup":"ork-refile-backup-20261216-044722","refiled":[{"old":"S9","new":"S10"}],"asks":[{"old":"adj 2","new":"adj 5"}],"unlinked":["adj 2 names adj 3, which is asked after it"],"hash":"3b1c2d4","subject":"Tracking edits on main: S10; adj 5","files":2}`}, nil)
+	refused := fakeReplyApp(map[string]string{daemon.MethodProjectRefile: `{"clash":true,"refused":["local S9 is done; refile re-files only open or parked slices","local adj 2 is decided; refile re-files only open asks, so move this record by hand first"]}`}, nil)
+	return renderSteps(t,
+		renderStep{done, []string{"refile", "prism"}},
+		renderStep{refused, []string{"refile", "prism"}},
+	)
+}
+
+// TestRefileRender: the refile fixture prints the backup branch, the new IDs and
+// the commit (S1821).
+func TestRefileRender(t *testing.T) {
+	golden(t, "cli-refile.txt", renderViewText(t, "refile"))
+}
+
 // TestProjectsShowDaemonBlockWithoutPath: a reply with no daemon_path prints the
 // PATH as not reported and no check_command row (S1672, label S1675).
 // ork:passes-on-base
@@ -1820,7 +1839,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-queued", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "report-text-400", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-text-400", "dashboard-static", "dashboard-run-detail", "dashboard-help", "auto-status", "auto-pass", "handoff-resume", "handoff-note", "status-daemon-path", "projects-show-check-tools", "projects-show-no-daemon-path", "refile", "dashboard-partial-text", "dashboard-empty-text", "settings", "daemon-status", "api-pyinspect", "api-spec-no-decision-log", "dismiss", "retry-local-chain", "api-color", "handoff-save"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

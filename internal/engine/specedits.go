@@ -64,6 +64,17 @@ func specEditsSection(worktree, main []byte, resynced string) *BriefSection {
 // .slicer/..., relative and without "..". Any other entry is an error. The pax
 // global header git archive writes for a commit carries no file and is skipped.
 func extractSlicerArchive(tarBytes []byte, dir string) error {
+	return extractArchive(tarBytes, dir, "", func(rel string) bool {
+		return rel == ".slicer" || strings.HasPrefix(rel, ".slicer/")
+	})
+}
+
+// extractArchive writes the entries of a git archive tar under dir (S1020,
+// S1821). Each entry name must start with prefix, the project's folder in the
+// repository, and the rest, relative to it, must pass keep. Only directories and
+// regular files are taken, and a name with ".." never passes a keep that checks
+// the start of the name. The pax global header carries no file and is skipped.
+func extractArchive(tarBytes []byte, dir, prefix string, keep func(rel string) bool) error {
 	r := tar.NewReader(bytes.NewReader(tarBytes))
 	for {
 		hdr, err := r.Next()
@@ -76,13 +87,12 @@ func extractSlicerArchive(tarBytes []byte, dir string) error {
 		if hdr.Typeflag == tar.TypeXGlobalHeader {
 			continue
 		}
-		// A cleaned name that is .slicer or starts with .slicer/ is relative
-		// and holds no "..", so this one test refuses both.
 		name := path.Clean(hdr.Name)
-		if name != ".slicer" && !strings.HasPrefix(name, ".slicer/") {
-			return fmt.Errorf("archive entry %q is outside .slicer", hdr.Name)
+		rel, ok := strings.CutPrefix(name, prefix)
+		if !ok || !keep(rel) {
+			return fmt.Errorf("archive entry %q is outside the project's tracking state", hdr.Name)
 		}
-		target := filepath.Join(dir, filepath.FromSlash(name))
+		target := filepath.Join(dir, filepath.FromSlash(rel))
 		switch hdr.Typeflag {
 		case tar.TypeDir:
 			if err := os.MkdirAll(target, 0o700); err != nil {

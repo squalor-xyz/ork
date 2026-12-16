@@ -348,6 +348,11 @@ type Project struct {
 	// 808, decided). Off by default, the same as push and wake_commit. Absent
 	// means off. A started run does not read it.
 	FileLater bool `json:"file_later,omitempty"`
+	// WakeRefile says a relay wake re-files the local-only slices and open asks
+	// after an ID clash with origin (S1821; adj 1220, filing.refile-trigger). Off
+	// by default and absent when off. When off, the wake only reports a clash and
+	// names ork refile. A started run does not read it.
+	WakeRefile bool `json:"wake_refile,omitempty"`
 	// UIDoc is the path, relative to the project, of the project's UI design
 	// doc (S136, *proposed*). The UI pass's brief names it. Empty means the
 	// brief tells the pass to find the project's own UI docs.

@@ -57,7 +57,14 @@ func trackingDaemonWith(t *testing.T, routes ...clitest.Route) (*Daemon, string)
 	}
 	root := t.TempDir()
 	renderRoute := clitest.Route{Tool: "slicer", Args: []string{"render", "--json", "--root", filepath.Join(root, "p")}, Stdout: `{}`}
-	d, _, p := runDaemonIn(t, root, nil, append(routes, renderRoute)...)
+	// A wake reads the refile state (S1821). With nothing tracked on either side
+	// there is no clash, so the reads answer empty.
+	refileReads := []clitest.Route{
+		{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", clitest.AnyArg}, Stdout: `[]`},
+		{Tool: "slicer", Args: []string{"goals", "--json", "--root", clitest.AnyArg}, Stdout: `{}`},
+		{Tool: "adj", Args: []string{"list", "--json", "--root", clitest.AnyArg}, Stdout: `{"records":[]}`},
+	}
+	d, _, p := runDaemonIn(t, root, nil, append(append(routes, refileReads...), renderRoute)...)
 	d.runs.deps.GitBin = "git"
 	trackingWrite(t, filepath.Join(p.Path, ".adjudicate.json"), "{\"store\":\"decisions\"}\n")
 	trackingWrite(t, filepath.Join(p.Path, ".slicer", "index.json"), "{}\n")

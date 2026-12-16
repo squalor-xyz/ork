@@ -608,6 +608,80 @@ func (c Client) EditReplace(ctx context.Context, w runrec.Writer, root, id, sect
 	return err
 }
 
+// EditLead runs `slicer edit ID --lead --text=TEXT --render --json --lean`: it
+// replaces the lead paragraphs (S1821). The text is attached to its flag.
+func (c Client) EditLead(ctx context.Context, w runrec.Writer, root, id, text string) error {
+	if err := checkID("item", id); err != nil {
+		return err
+	}
+	_, err := c.write(ctx, w, root, "edit", id, "--lead", "--text="+text, "--render", "--json", "--lean")
+	return err
+}
+
+// EditBoundary runs `slicer edit ID --boundary --text=TEXT --render --json
+// --lean`: it replaces the scope-boundary paragraph (S1821).
+func (c Client) EditBoundary(ctx context.Context, w runrec.Writer, root, id, text string) error {
+	if err := checkID("item", id); err != nil {
+		return err
+	}
+	_, err := c.write(ctx, w, root, "edit", id, "--boundary", "--text="+text, "--render", "--json", "--lean")
+	return err
+}
+
+// SetFields runs `slicer set ID ARGS... --render --json --lean`, where ARGS are
+// `slicer set` flags such as --title=, --depends-on=, --parent= or --flag=. A
+// flag with an empty value clears the field (S1821). The caller builds the args.
+func (c Client) SetFields(ctx context.Context, w runrec.Writer, root, id string, args ...string) error {
+	if err := checkID("item", id); err != nil {
+		return err
+	}
+	_, err := c.write(ctx, w, root, append(append([]string{"set", id}, args...), "--render", "--json", "--lean")...)
+	return err
+}
+
+// FiledItem is an item a refile files again (S1821). Every field is passed, so
+// an empty release target is "none" and not the previous item's. Section and
+// Text, when both are set, fill the first section in the add.
+type FiledItem struct {
+	Title, ShortTitle, Key, Size, ReleaseTarget string
+	Wave, Importance, Urgency, Effort           int
+	Section, Text                               string
+}
+
+// FileItem runs `slicer add TITLE --short-title=... --key=... --size=...
+// --release-target=... [--wave=N] [--importance=N] [--urgency=N] [--effort=N]
+// [--section=NAME --text=TEXT] --render --json --lean --root ROOT`. The key is
+// the filing identity; a retry returns the item the first call filed.
+func (c Client) FileItem(ctx context.Context, w runrec.Writer, root string, it FiledItem) (*Added, error) {
+	argv := []string{"add", strings.TrimLeft(it.Title, "- ")}
+	for _, field := range [][2]string{{"--short-title", it.ShortTitle}, {"--key", it.Key}, {"--size", it.Size}} {
+		if field[1] != "" {
+			argv = append(argv, field[0]+"="+field[1])
+		}
+	}
+	argv = append(argv, "--release-target="+it.ReleaseTarget)
+	for _, field := range []struct {
+		name  string
+		value int
+	}{{"--wave", it.Wave}, {"--importance", it.Importance}, {"--urgency", it.Urgency}, {"--effort", it.Effort}} {
+		if field.value > 0 {
+			argv = append(argv, field.name+"="+strconv.Itoa(field.value))
+		}
+	}
+	if it.Section != "" && it.Text != "" {
+		argv = append(argv, "--section="+it.Section, "--text="+it.Text)
+	}
+	res, err := c.write(ctx, w, root, append(argv, "--render", "--json", "--lean")...)
+	if err != nil {
+		return nil, err
+	}
+	var out Added
+	if err := json.Unmarshal(bytes.TrimSpace(res.Stdout), &out); err != nil || out.ID == "" {
+		return nil, fmt.Errorf("slicer add: no item id in the output")
+	}
+	return &out, nil
+}
+
 // Added is the item `slicer add` filed. Existing is true when the key matched
 // an item filed before, which the call then returns unchanged.
 type Added struct {

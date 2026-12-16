@@ -476,6 +476,7 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"name", text(p.Name)}, {"path", text(p.Path)}, {"adj", onOff(p.Adj)}, {"push", onOff(p.Push)},
 		{"wake_commit", onOff(p.WakeCommit)},
 		{"file_later", onOff(p.FileLater)},
+		{"wake_refile", onOff(p.WakeRefile)},
 		{"bell", onOff(p.BellOn())}, {"auto_land", onOff(p.AutoLandOn())},
 		// S1623 (proposed): the autopilot switch, right after auto_land.
 		{"auto", onOff(p.Auto)}, {"cap", unsetOr(p.Cap)},
@@ -616,6 +617,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	push := fs.String("push", "", "on or off: push the base branch after a landing")
 	wakeCommit := fs.String("wake-commit", "", "on or off: commit tracking files on a relay wake")
 	fileLater := fs.String("file-later", "", "on or off: file open later findings on a relay wake")
+	wakeRefile := fs.String("wake-refile", "", "on or off: re-file a main that clashes with origin on a relay wake; off only reports the clash")
 	bell := fs.String("bell", "", "on or off: ring the terminal bell for this project")
 	mute := fs.String("mute", "", "on or off: hide the project's asks from ork status, the web dashboard and the TUI's Needs you list")
 	notify := fs.String("notify", "", "the notification command; empty clears it")
@@ -690,6 +692,15 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 			p.FileLater = &on
 		default:
 			return o.usage("projects set: --file-later takes on or off, got %q", *fileLater)
+		}
+	}
+	if given["wake-refile"] {
+		switch *wakeRefile {
+		case "on", "off":
+			on := *wakeRefile == "on"
+			p.WakeRefile = &on
+		default:
+			return o.usage("projects set: --wake-refile takes on or off, got %q", *wakeRefile)
 		}
 	}
 	if given["bell"] {
@@ -853,7 +864,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --mute, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --wake-refile, --bell, --mute, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -891,6 +902,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.FileLater != nil {
 		changed = append(changed, map[bool]string{true: "file_later=on", false: "file_later=off"}[proj.FileLater])
+	}
+	if p.WakeRefile != nil {
+		changed = append(changed, map[bool]string{true: "wake_refile=on", false: "wake_refile=off"}[proj.WakeRefile])
 	}
 	if p.Bell != nil {
 		changed = append(changed, map[bool]string{true: "bell=on", false: "bell=off"}[proj.BellOn()])

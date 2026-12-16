@@ -18,9 +18,10 @@ import (
 )
 
 // projectWake files open later findings when file_later is on, commits
-// tracking files when wake_commit is on, and pushes the main checkout when
-// push is on (S803; adj 806, decided; S809; adj 808, decided). A registered
-// project always returns all three steps. The method does not take specMu:
+// tracking files when wake_commit is on, re-files a clash after the commit
+// (S1821; adj 1220: when wake_refile is on, else only reports it), and pushes
+// the main checkout when push is on (S803; adj 806, decided; S809; adj 808,
+// decided). A registered project always returns all four steps. The method does not take specMu:
 // trackingCommit takes it for the commit and releases it before the push.
 // Filing takes each run's lock inside fileFinding, after engineRunsRead has
 // released the run-manager lock.
@@ -32,8 +33,8 @@ func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, er
 	if err != nil {
 		return nil, err
 	}
-	res := &WakeResult{Push: WakeStep{State: "off"}, Tracking: WakeStep{State: "off"}, File: WakeStep{State: "off"}}
-	if !proj.Push && !proj.WakeCommit && !proj.FileLater {
+	res := &WakeResult{Push: WakeStep{State: "off"}, Tracking: WakeStep{State: "off"}, File: WakeStep{State: "off"}, Refile: WakeStep{State: "off"}}
+	if !proj.Push && !proj.WakeCommit && !proj.FileLater && !proj.WakeRefile {
 		return res, nil
 	}
 	msg, bad := wakeBranch(ctx, d.runDeps(proj), proj)
@@ -43,6 +44,9 @@ func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, er
 		}
 		if proj.WakeCommit {
 			res.Tracking = WakeStep{State: "error", Error: msg}
+		}
+		if proj.WakeRefile {
+			res.Refile = WakeStep{State: "error", Error: msg}
 		}
 		if proj.Push {
 			res.Push = WakeStep{State: "error", Error: msg}
@@ -65,11 +69,16 @@ func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, er
 			res.Tracking = WakeStep{State: "committed", Hash: got.Hash, Subject: got.Subject, Files: got.Files}
 		}
 	}
+	res.Refile = d.wakeRefile(ctx, proj)
 	if !proj.Push {
 		return res, nil
 	}
 	if res.Tracking.State == "error" {
 		res.Push = WakeStep{State: "error", Error: res.Tracking.Error}
+		return res, nil
+	}
+	if proj.WakeRefile && (res.Refile.State == "error" || res.Refile.State == "refused") {
+		res.Push = WakeStep{State: "error", Error: res.Refile.Error}
 		return res, nil
 	}
 	release, ok := d.runs.deps.Landings.TryAcquire(proj.Path)

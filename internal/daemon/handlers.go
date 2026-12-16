@@ -116,6 +116,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.trackingCommit(ctx, p)
+	case MethodProjectRefile:
+		var p RefileParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.projectRefile(ctx, p)
 	case MethodProjectWake:
 		var p WakeParams
 		if err := decode(params, &p); err != nil {
@@ -1032,6 +1038,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	}
 	if p.FileLater != nil {
 		proj.FileLater = *p.FileLater
+	}
+	if p.WakeRefile != nil {
+		proj.WakeRefile = *p.WakeRefile
 	}
 	if p.Bell != nil {
 		bell := *p.Bell

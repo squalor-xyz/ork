@@ -900,3 +900,146 @@ func TestProjectWakeFileLaterKeepsTheListingError(t *testing.T) {
 		t.Fatalf("filed %q", got)
 	}
 }
+
+// wakeRefileRoutes answer the reads of a refile. The base has no S9; the local
+// main's S9 (key local-key) and origin's S9 (key origin-key) clash, so the local
+// one is filed again, as S10.
+func wakeRefileRoutes() []clitest.Route {
+	return []clitest.Route{
+		{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", clitest.AnyArg}, Seq: []clitest.Reply{
+			{Stdout: `[]`},
+			{Stdout: `[{"id":"S9","title":"Local item","status":"open","fields":{"key":"local-key"}}]`},
+			{Stdout: `[{"id":"S9","title":"Origin item","status":"open","fields":{"key":"origin-key"}}]`},
+		}},
+		{Tool: "slicer", Args: []string{"show"}, Prefix: true, Stdout: `{"id":"S9","title":"Local item","status":"open","fields":{"key":"local-key"}}`},
+		{Tool: "slicer", Args: []string{"goals"}, Prefix: true, Stdout: `{}`},
+		{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S10","existing":false}`},
+		{Tool: "slicer", Args: []string{"note"}, Prefix: true, Stdout: `{}`},
+		{Tool: "adj", Args: []string{"list"}, Prefix: true, Stdout: `{"records":[]}`},
+	}
+}
+
+// wakeRemote makes a bare origin for project, pushes its main there and sets the
+// upstream, so the main is level with origin. It returns the origin's path.
+func wakeRemote(t *testing.T, project string) string {
+	t.Helper()
+	bare := filepath.Join(t.TempDir(), "origin.git")
+	trackingGit(t, t.TempDir(), "init", "-q", "--bare", "-b", "main", bare)
+	trackingGit(t, project, "remote", "add", "origin", bare)
+	trackingGit(t, project, "push", "-q", "-u", "origin", "HEAD")
+	return bare
+}
+
+// wakeRefileClash gives project a main whose S9 clashes with origin's S9, and
+// fetches, so @{u} holds origin's commit.
+func wakeRefileClash(t *testing.T, project string) string {
+	t.Helper()
+	bare := wakeRemote(t, project)
+	other := t.TempDir()
+	trackingGit(t, other, "clone", "-q", bare, "clone")
+	clone := filepath.Join(other, "clone")
+	trackingGit(t, clone, "config", "user.name", "Test")
+	trackingGit(t, clone, "config", "user.email", "test@example.invalid")
+	trackingWrite(t, filepath.Join(clone, ".slicer", "slices", "S9.json"), "{\"origin\":true}\n")
+	trackingGit(t, clone, "add", "-A")
+	trackingGit(t, clone, "commit", "-q", "-m", "origin S9")
+	trackingGit(t, clone, "push", "-q")
+	trackingWrite(t, filepath.Join(project, ".slicer", "slices", "S9.json"), "{\"local\":true}\n")
+	trackingGit(t, project, "add", "-A")
+	trackingGit(t, project, "commit", "-q", "-m", "local S9")
+	trackingGit(t, project, "fetch", "-q")
+	return bare
+}
+
+func TestProjectWakeRefileSwitch(t *testing.T) {
+	t.Run("off reports the clash and changes nothing", func(t *testing.T) {
+		d, P := trackingDaemonWith(t, wakeRefileRoutes()...)
+		wakeRefileClash(t, P)
+		wakeSettings(t, d, `{"name":"p","wake_commit":true}`)
+		before := trackingGit(t, P, "rev-parse", "HEAD")
+		out, err := wakeCall(d, `{"project":"p"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		refile := wakeStep(t, out, "refile")
+		if refile["state"] != "clash" || !strings.Contains(fmt.Sprint(refile["warning"]), "ork refile p") {
+			t.Fatalf("refile %v", refile)
+		}
+		if after := trackingGit(t, P, "rev-parse", "HEAD"); after != before {
+			t.Fatalf("HEAD moved to %s", after)
+		}
+		if branches := trackingGit(t, P, "branch", "--list", "ork-refile-backup-*"); branches != "" {
+			t.Fatalf("backup branch %q", branches)
+		}
+	})
+	t.Run("on re-files after the tracking commit and before the push", func(t *testing.T) {
+		d, P := trackingDaemonWith(t, wakeRefileRoutes()...)
+		bare := wakeRefileClash(t, P)
+		trackingWrite(t, filepath.Join(P, ".slicer", "slices", "S5.json"), "{}\n")
+		wakeSettings(t, d, `{"name":"p","wake_commit":true,"push":true,"wake_refile":true}`)
+		out, err := wakeCall(d, `{"project":"p"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if tracking := wakeStep(t, out, "tracking"); tracking["state"] != "committed" {
+			t.Fatalf("tracking %v", tracking)
+		}
+		if refile := wakeStep(t, out, "refile"); refile["state"] != "refiled" {
+			t.Fatalf("refile %v", refile)
+		}
+		if push := wakeStep(t, out, "push"); push["state"] != "ok" {
+			t.Fatalf("push %v", push)
+		}
+		if got, want := trackingGit(t, bare, "rev-parse", "main"), trackingGit(t, P, "rev-parse", "HEAD"); got != want {
+			t.Errorf("origin's main is %s, want the refile commit %s", got, want)
+		}
+		if branches := trackingGit(t, P, "branch", "--list", "ork-refile-backup-*"); branches == "" {
+			t.Fatal("no backup branch holds the old main")
+		}
+	})
+	t.Run("on with no clash, an uncommitted tracking file does not stop the push", func(t *testing.T) {
+		d, P := trackingDaemonWith(t, wakeRefileRoutes()...)
+		bare := wakeRemote(t, P)
+		trackingWrite(t, filepath.Join(P, ".slicer", "slices", "S7.json"), "{}\n")
+		trackingGit(t, P, "add", "-A")
+		trackingGit(t, P, "commit", "-q", "-m", "local S7")
+		trackingWrite(t, filepath.Join(P, ".slicer", "slices", "S5.json"), "{}\n")
+		wakeSettings(t, d, `{"name":"p","push":true,"wake_refile":true}`)
+		out, err := wakeCall(d, `{"project":"p"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if refile := wakeStep(t, out, "refile"); refile["state"] != "off" {
+			t.Fatalf("refile %v, want off: there is no clash to re-file", refile)
+		}
+		if push := wakeStep(t, out, "push"); push["state"] != "ok" {
+			t.Fatalf("push %v", push)
+		}
+		if got, want := trackingGit(t, bare, "rev-parse", "main"), trackingGit(t, P, "rev-parse", "HEAD"); got != want {
+			t.Errorf("origin's main is %s, want %s", got, want)
+		}
+	})
+	t.Run("off with no adj store still reports the clash", func(t *testing.T) {
+		d, P := trackingDaemonWith(t, wakeRefileRoutes()...)
+		trackingGit(t, P, "rm", "-q", ".adjudicate.json")
+		trackingGit(t, P, "commit", "-q", "-m", "drop the adj store")
+		wakeRefileClash(t, P)
+		wakeSettings(t, d, `{"name":"p","wake_commit":true}`)
+		out, err := wakeCall(d, `{"project":"p"}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if refile := wakeStep(t, out, "refile"); refile["state"] != "clash" || refile["error"] != nil {
+			t.Fatalf("refile %v, want a clash and no error", refile)
+		}
+	})
+}
+
+// TestWakeErrorsNamesTheRefileError: a refile error alone is the wake's error,
+// so autopilot reports it (S1821).
+func TestWakeErrorsNamesTheRefileError(t *testing.T) {
+	res := &WakeResult{Refile: WakeStep{State: "error", Error: "refile broke"}}
+	if got := wakeErrors(res); got != "refile broke" {
+		t.Errorf("wakeErrors = %q, want the refile error", got)
+	}
+}

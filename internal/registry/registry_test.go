@@ -211,6 +211,37 @@ func TestRegistryRoundTripsWakeCommit(t *testing.T) {
 	}
 }
 
+// S1821 (adj 1220): wake_refile is written only when on, survives a save and load,
+// and a file without the key loads as off.
+func TestRegistryRoundTripsWakeRefile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a", WakeRefile: true}, {Name: "b", Path: "/p/b"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := os.ReadFile(path)
+	if strings.Count(string(saved), `"wake_refile"`) != 1 || !strings.Contains(string(saved), `"wake_refile": true`) {
+		t.Fatalf("wake_refile written wrong:\n%s", saved)
+	}
+	back, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !back.Projects[0].WakeRefile || back.Projects[1].WakeRefile {
+		t.Fatalf("loaded wake_refile: %v %v", back.Projects[0].WakeRefile, back.Projects[1].WakeRefile)
+	}
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ = os.ReadFile(path)
+	if strings.Contains(string(saved), "wake_refile") {
+		t.Fatalf("saving false wrote wake_refile:\n%s", saved)
+	}
+	back, err = Load(path)
+	if err != nil || back.Projects[0].WakeRefile {
+		t.Fatalf("a file without the key loaded %v (%v)", back.Projects[0].WakeRefile, err)
+	}
+}
+
 func TestRegistryRoundTripsFileLater(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "projects.json")
 	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a", FileLater: true}, {Name: "b", Path: "/p/b"}}}); err != nil {

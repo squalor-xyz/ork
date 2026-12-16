@@ -105,6 +105,41 @@ type Fields struct {
 	Urgency       int      `json:"urgency"`
 	Effort        int      `json:"effort"`
 	Attempts      int      `json:"attempts"`
+	// DiscoveredFrom is the existing item this one was found while working on (S1821).
+	DiscoveredFrom string `json:"discovered_from"`
+	// Other holds the keys of the fields object that the fields above do not
+	// decode, such as trees or cites. Only UnmarshalJSON sets it (S1821).
+	Other map[string]json.RawMessage `json:"-"`
+}
+
+// fieldKeys are the keys of a fields object that Fields decodes.
+var fieldKeys = map[string]bool{"release_target": true, "wave": true, "flags": true, "size": true, "key": true, "pass": true,
+	"importance": true, "urgency": true, "effort": true, "attempts": true, "discovered_from": true}
+
+// UnmarshalJSON decodes a fields object into Fields and keeps the keys it does
+// not decode in Other (S1821).
+func (f *Fields) UnmarshalJSON(b []byte) error {
+	type plain Fields
+	var decoded plain
+	if err := json.Unmarshal(b, &decoded); err != nil {
+		return err
+	}
+	var all map[string]json.RawMessage
+	if err := json.Unmarshal(b, &all); err != nil {
+		return err
+	}
+	*f = Fields(decoded)
+	f.Other = nil
+	for k, v := range all {
+		if fieldKeys[k] {
+			continue
+		}
+		if f.Other == nil {
+			f.Other = map[string]json.RawMessage{}
+		}
+		f.Other[k] = v
+	}
+	return nil
 }
 
 // Target reads the release target, falling back to slicer's deprecated pass.

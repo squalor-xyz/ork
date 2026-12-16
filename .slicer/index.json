@@ -83911,10 +83911,39 @@
       "id": "S1821",
       "title": "ork refile: re-file local-only slices and adj asks under fresh IDs after an ID clash with origin",
       "short_title": "ork refile: re-file local-only slices and adj asks under fresh IDs after an ID clash with origin",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a39f2367-1103-4c73-a736-46de84363207",
+          "kind": "",
+          "text": "**2026-12-16** — Review FAIL: Diff under review: the working tree of S1821, including untracked files, against base f0ff38f7ac2bb7bfc77b3eb10ee76ce244b6a50b. Every round 1 finding is fixed, but the fix round added one regression. `ork refile` now says there is no clash when the checkout is off main or has no upstream. **Evidence per criterion** - Earlier engine blockers: resolved, each with a proving test. `TestRefile` passes on the current tree. The test for each item marked (red) fails when `internal/engine/refile.go` is put back to round 1. - Missing tracking stores: `internal/engine/refile.go:339` and `:351` (red). - M...",
+          "created_at": "2026-12-16T06:41:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a4a50696-6b0f-4e68-a18e-6a74b19e23c8",
+          "kind": "",
+          "text": "**2026-12-16** — `ork refile` refuses a checkout that is off main or has no upstream before it reads anything, with or without a clash; the three-case test is red before the fix and green after it, and the full suite passes with 7133 tests.",
+          "created_at": "2026-12-16T06:54:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -83932,7 +83961,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

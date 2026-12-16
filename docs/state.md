@@ -267,6 +267,13 @@ Notes on the fields:
   With it off, the owner files them with `ork file RUN N` or the run pane.
   An older ork refuses the key because `Load` uses strict keys.
 
+- `wake_refile` (S1821, adj 1220, decided) says a relay wake re-files a main
+  that clashes with origin, as `ork refile P` does, after the tracking commit
+  and before the push. Absent means off, the same as `file_later`. With it off
+  the wake only reports the clash, in its `refile` step (state `clash`, with a
+  warning that names `ork refile`). No run reads it, so it may change while
+  runs are unfinished.
+
 - `auto_land` (*proposed*, S331; owner decision 2026-11-11, adj 281) says ork
   approves a run whose gate passes with no open owner finding, no change answer
   without a fix round (S1881) and a green
@@ -383,7 +390,7 @@ Notes on the fields:
   each value, refuses while the project has unfinished runs, and saves under
   its registry lock. *Proposed* (S265, owner answers 2026-11-03 and 2026-11-07):
   while runs are unfinished the daemon allows a call that sets only `cap`, `bell`,
-  `budgets.minutes`, `budgets.tokens`, `worktree_pattern`, `branch_pattern`, `build_command`, `wake_commit`, `file_later`, `ref_bundle` (S1420) and `report_artifact` (S1589),
+  `budgets.minutes`, `budgets.tokens`, `worktree_pattern`, `branch_pattern`, `build_command`, `wake_commit`, `file_later`, `wake_refile`, `ref_bundle` (S1420) and `report_artifact` (S1589),
   fields that no started run reads (the cap is read at each admission, the
   budgets are copied into the run record at start, and the patterns are used
   only when a run is planned). S224 adds `bell` to that list: the TUI reads it

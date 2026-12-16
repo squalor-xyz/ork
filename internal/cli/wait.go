@@ -658,6 +658,7 @@ func (w *waiter) block(r daemon.ShowReply, name string) {
 type wakeTick struct {
 	project              string
 	push, tracking, file daemon.WakeStep
+	refile               daemon.WakeStep
 	runs                 []wakeRun
 	findings             []wakeFinding
 	statusErr            string
@@ -738,7 +739,7 @@ func (a *App) wakeTick(ctx context.Context, o *output, project string, quiet boo
 	} else if code := a.call(ctx, o, daemon.MethodProjectWake, daemon.WakeParams{Project: project}, &result); code != ExitOK {
 		return tick, code, true
 	}
-	tick.push, tick.tracking, tick.file = result.Push, result.Tracking, result.File
+	tick.push, tick.tracking, tick.file, tick.refile = result.Push, result.Tracking, result.File, result.Refile
 	var status daemon.StatusResult
 	err := a.callDaemon(ctx, o, func(c *daemon.Client) error {
 		return c.Call(ctx, daemon.MethodStatus, daemon.StatusParams{Project: project}, &status)
@@ -772,7 +773,7 @@ func (a *App) wakeTick(ctx context.Context, o *output, project string, quiet boo
 			tick.findings = append(tick.findings, wakeFinding{Run: r.ID, N: f.N, Kind: f.Kind, Title: plainLine(f.Title)})
 		}
 	}
-	if result.Push.State == "error" || result.Tracking.State == "error" || result.File.State == "error" {
+	if result.Push.State == "error" || result.Tracking.State == "error" || result.File.State == "error" || result.Refile.State == "error" {
 		tick.failed = true
 		return tick, ExitFailure, false
 	}
@@ -834,6 +835,9 @@ func wakeLines(t wakeTick) []string {
 		return []string{fitEighty("wake " + t.project), fitEighty("error: " + plainLine(t.wakeErr))}
 	}
 	lines := []string{"wake " + t.project, pushText(t.push), trackingText(t.tracking), fileText(t.file)}
+	if t.refile.State != "off" && t.refile.State != "" {
+		lines = append(lines, refileText(t.refile, t.project))
+	}
 	if t.statusErr != "" {
 		lines = append(lines, "status: "+plainLine(t.statusErr))
 	}
@@ -862,9 +866,31 @@ func writeWake(o *output, t wakeTick) {
 	}
 }
 
+// refileText is the refile line of a wake (S1821). The line is printed only
+// when the step is not off, so a wake with the switch off and no clash prints
+// what it printed before.
+func refileText(s daemon.WakeStep, project string) string {
+	switch s.State {
+	case "clash":
+		return "refile: " + plainLine(s.Warning)
+	case "refiled":
+		if s.Hash == "" {
+			return "refile: re-filed, nothing to commit"
+		}
+		return "refile: " + s.Hash + " " + plainLine(s.Subject)
+	case "refused":
+		return "refile: refused; run ork refile " + plainLine(project) + ": " + plainLine(s.Error)
+	default:
+		return "refile: " + plainLine(s.Error)
+	}
+}
+
 func wakeErrText(t wakeTick) string {
 	if t.file.State == "error" && t.file.Error != "" {
 		return t.file.Error
+	}
+	if t.refile.State == "error" && t.refile.Error != "" {
+		return t.refile.Error
 	}
 	if t.tracking.State == "error" && t.tracking.Error != "" {
 		return t.tracking.Error
@@ -880,6 +906,9 @@ func tickJSON(t wakeTick) map[string]any {
 		return map[string]any{"error": t.wakeErr}
 	}
 	out := map[string]any{"push": t.push, "tracking": t.tracking, "file": t.file}
+	if t.refile.State != "off" && t.refile.State != "" {
+		out["refile"] = t.refile
+	}
 	if len(t.runs) > 0 {
 		rows := make([]map[string]any, len(t.runs))
 		for i, r := range t.runs {

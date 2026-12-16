@@ -136,7 +136,7 @@ func (d *Daemon) autoStatus() (AutoStatusResult, error) {
 // the push is on both steps and is named once.
 func wakeErrors(res *WakeResult) string {
 	var out []string
-	for _, text := range []string{res.Tracking.Error, res.Push.Error, res.File.Error} {
+	for _, text := range []string{res.Tracking.Error, res.Push.Error, res.File.Error, res.Refile.Error} {
 		if text != "" && !slices.Contains(out, text) {
 			out = append(out, text)
 		}

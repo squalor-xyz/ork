@@ -176,6 +176,17 @@ change the contract by itself.
   `slicer` and `adj`.
   Confirmed cleanup may run `git worktree remove` then
   `git branch -d` for a merged run (`git.cleanup-key`).
+
+  *Decided (S1821; adj 1158, 1220, 1236, 1237):* `ork refile P` may move the main
+  checkout to origin after an ID clash, with the old main kept on a backup
+  branch. It re-files only the local-only slices and open adj asks, under fresh
+  IDs, through `slicer` and `adj`; ork commits only the tracking files they
+  leave. It never runs `adj decide`: it refuses, changing nothing, on a
+  local-only adj record that is not open, on a local commit that changes a file
+  that is not tracking, and on a local edit to an existing slice or record other
+  than an added note. A relay wake re-files only when the project's
+  `wake_refile` switch is on, which is off by default.
+
   Landing fast-forwards the base branch after merging it into the slice
   branch and re-checking if it moved. ork runs `slicer land`, pushes when
   the project allows it, and cleans up

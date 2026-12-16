@@ -200,6 +200,18 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               another path is staged, when the checkout is not
                               on the base branch, or when there is nothing
                               to commit
+  ork refile P [--json]
+                              re-file P's local-only slices and open adj asks
+                              under fresh IDs on top of origin after an ID
+                              clash with origin (S1821); the old main stays on
+                              a backup branch; refused, changing nothing, when
+                              the checkout is not on main, has uncommitted
+                              tracking files or staged changes, or a landing
+                              is in progress, or the local commits change a
+                              code file, change an existing item other than by
+                              adding a note, or hold anything but open or
+                              parked slices and open asks; with no clash, does
+                              nothing
   ork answer RUN TEXT [--wait]
                               answer and resume a paused role; returns once
                               it runs, --wait waits until it rests
@@ -309,7 +321,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               round ends; --wake prints the short status and,
                               when the project settings say so, commits
                               tracking files and pushes, and files open later
-                              findings when file_later is on, before the wait
+                              findings when file_later is on, and re-files an
+                              ID clash with origin when wake_refile is on (off,
+                              it only reports the clash), before the wait
                               and again after it; exit 0 changed, 3 question
                               pending, 4 nothing active, 5 timeout, 6 stage
                               end only
@@ -340,6 +354,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               [--report-artifact SLUG]
                               [--feedback-for TOOL[,TOOL]]
                               [--file-later on|off] [--wake-commit on|off]
+                              [--wake-refile on|off]
                               [--bell on|off] [--mute on|off]
                               [--auto-land on|off] [--notify CMD]
                               [--spec-check-rows rNN,rNN]
@@ -405,8 +420,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               fewer than N slices are ready (default 8; S1898,
                               adj 1175), and 0 clears it;
                               while runs are unfinished only --cap, --bell,
-                              --mute, --notify, --file-later, --ref-bundle,
-                              --feedback-for, --spec-ahead-buffer,
+                              --mute, --notify, --file-later, --wake-refile,
+                              --ref-bundle, --feedback-for, --spec-ahead-buffer,
                               --report-artifact, the budgets and the worktree
                               and branch patterns may change;
                               --dry-run runs every check and shows the change
@@ -688,6 +703,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.api(ctx, o, rest)
 	case "tracking":
 		return a.tracking(ctx, o, rest)
+	case "refile":
+		return a.refileCommand(ctx, o, rest)
 	case "new":
 		return a.newSlice(ctx, o, rest)
 	case "note":

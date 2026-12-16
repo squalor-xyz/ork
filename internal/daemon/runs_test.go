@@ -307,7 +307,7 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 	if err := os.MkdirAll(filepath.Join(root, "gitdir"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	deps := engine.Deps{Store: store, Slicer: slicercli.Client{Bin: fake.Bin("slicer")}, GitBin: fake.Bin("git"), Runner: runner,
+	deps := engine.Deps{Store: store, Slicer: slicercli.Client{Bin: fake.Bin("slicer")}, Adj: adjcli.Client{Bin: fake.Bin("adj")}, GitBin: fake.Bin("git"), Runner: runner,
 		Check: func(context.Context, string, string, time.Duration) (engine.CheckOutput, error) {
 			return engine.CheckOutput{OK: true}, nil
 		},

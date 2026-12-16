@@ -1,0 +1,11 @@
+$ ork refile prism
+old main is on branch ork-refile-backup-20261216-044722
+S9 -> S10
+adj 2 -> adj 5
+could not rewrite these references: adj 2 names adj 3, which is asked after it
+committed 3b1c2d4 Tracking edits on main: S10; adj 5 (2 files)
+
+$ ork refile prism (exit 1)
+refile refused; nothing changed:
+  local S9 is done; refile re-files only open or parked slices
+  local adj 2 is decided; refile re-files only open asks, so move this record by hand first

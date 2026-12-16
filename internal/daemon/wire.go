@@ -22,6 +22,7 @@ const (
 	MethodAdjAsk         = "adj.ask"         // proposed; params AdjAskParams, result AdjAskResult
 	MethodTrackingCommit = "tracking.commit" // proposed (S405); params TrackingCommitParams, result TrackingCommitResult
 	MethodProjectWake    = "project.wake"    // proposed (S803); params WakeParams, result WakeResult
+	MethodProjectRefile  = "project.refile"  // S1821 (adj 1158); params RefileParams, result RefileResult
 	MethodWaveStart      = "wave.start"      // params WaveStartParams (run.launch-wire), proposed result shape WaveResult
 	MethodWaveStop       = "wave.stop"       // proposed wire; params WaveAction, result WaveResult
 	MethodWaveApprove    = "wave.approve"    // proposed wire (S222); params WaveAction, result WaveApproveResult
@@ -562,6 +563,7 @@ type SetProjectParams struct {
 	Push               *bool                           `json:"push,omitempty"`
 	WakeCommit         *bool                           `json:"wake_commit,omitempty"`    // S803; adj 806 (decided): true or false; a started run does not read it
 	FileLater          *bool                           `json:"file_later,omitempty"`     // S809; adj 808 (decided): true or false; a started run does not read it, and a relay wake does
+	WakeRefile         *bool                           `json:"wake_refile,omitempty"`    // S1821; adj 1220 (filing.refile-trigger): true or false, off by default; a relay wake re-files after a clash when on, and only reports it when off; no run reads it
 	Bell               *bool                           `json:"bell,omitempty"`           // S224, *proposed*: true or false; a started run does not read it
 	NotifyCommand      *string                         `json:"notify_command,omitempty"` // S311, proposed; empty clears it
 	Muted              *bool                           `json:"muted,omitempty"`          // S1204, *proposed*: true or false; no run reads it
@@ -607,7 +609,7 @@ type SetProjectResult struct {
 // SetsNothing reports whether the call sets no field. The struct holds maps,
 // so it cannot be compared with ==. The daemon and the command line both use it.
 func (p SetProjectParams) SetsNothing() bool {
-	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.Muted == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
+	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.WakeRefile == nil && p.Bell == nil && p.Muted == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.FeedbackFor == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.SlicerCheckCommand == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
 		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && p.ReportArtifact == nil && p.SpecAheadBuffer == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
@@ -937,11 +939,13 @@ type WakeParams struct {
 }
 
 // WakeStep is one step of a wake. State is off, ok, nothing_to_commit,
-// committed, nothing_to_file, filed or error. Empty fields are omitted. Files
-// is present only for committed. IDs is present only for a file step that
+// committed, nothing_to_file, filed, clash, refiled, refused or error. The last
+// four are the refile step (S1821). Empty fields are omitted. Files is present
+// for committed and refiled. IDs is present only for a file step that
 // filed at least one slice. Warning is present only for a file step whose pull
 // before filing failed or was skipped for a landing (S1644, adj 1110); the
-// slices were filed anyway.
+// slices were filed anyway. Warning is also present for a clash, which names
+// the ork refile command (S1821).
 type WakeStep struct {
 	State   string   `json:"state"`
 	Hash    string   `json:"hash,omitempty"`
@@ -952,12 +956,47 @@ type WakeStep struct {
 	Warning string   `json:"warning,omitempty"`
 }
 
-// WakeResult is the push, tracking and file steps of a wake. A registered
-// project always returns all three, including when a step fails.
+// WakeResult is the push, tracking, file and refile steps of a wake. A registered
+// project always returns all four, including when a step fails. Refile is the
+// step after the tracking commit (S1821): its state is off, clash, refiled,
+// refused or error, and the state is off when no clash was found.
 type WakeResult struct {
 	Push     WakeStep `json:"push"`
 	Tracking WakeStep `json:"tracking"`
 	File     WakeStep `json:"file"`
+	Refile   WakeStep `json:"refile"`
+}
+
+// RefileParams is a project.refile call (S1821, adj 1158). The project is the
+// registered name. It works whether the wake_refile switch is on or off.
+type RefileParams struct {
+	Project string `json:"project"`
+}
+
+// RefileItem is one local ID and the ID it has on origin now. Existing is true
+// when origin already held the item's filing key, so nothing was filed.
+type RefileItem struct {
+	Old      string `json:"old"`
+	New      string `json:"new"`
+	Existing bool   `json:"existing,omitempty"`
+}
+
+// RefileResult is what a project.refile call did (S1821). Clash is false when
+// the main checkout has no clash to re-file. Refused lists the causes that stopped
+// the refile, and then nothing changed. Otherwise Backup names the branch that
+// holds the old main, Refiled and Asks list each old and new ID, Unlinked names
+// the references that could not be rewritten, and Hash, Subject and Files
+// describe the tracking commit.
+type RefileResult struct {
+	Clash    bool         `json:"clash"`
+	Refused  []string     `json:"refused,omitempty"`
+	Backup   string       `json:"backup,omitempty"`
+	Refiled  []RefileItem `json:"refiled,omitempty"`
+	Asks     []RefileItem `json:"asks,omitempty"`
+	Unlinked []string     `json:"unlinked,omitempty"`
+	Hash     string       `json:"hash,omitempty"`
+	Subject  string       `json:"subject,omitempty"`
+	Files    int          `json:"files,omitempty"`
 }
 
 // AutoSetParams is an auto.set call: it puts a registered project on the

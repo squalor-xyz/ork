@@ -8,14 +8,14 @@
                    │  push                 off
                    │  wake_commit          off
                    │  file_later           off
+                   │  wake_refile          off
                    │  bell                 on
                    │  auto_land            on
                    │  cap                  unset
                    │  check_command        unset
                    │  round_check_command  unset
                    │  build_command        unset
-                   │  contract_probe       unset
-                   │[90m  +34 more lines[m
+                   │[90m  +35 more lines[m
                    │  Run: adj init
                    │  [y/N] (Enter is No)
                    │  [90mEdit a field with: ork projects set NAME --FIELD VALUE[m

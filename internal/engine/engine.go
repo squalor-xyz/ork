@@ -78,6 +78,7 @@ type Deps struct {
 	Project        func(name string) (registry.Project, bool)       // the registered project a tool feedback entry names (S387, *proposed*); nil resolves nothing, so the run's own project is used
 	Hold           *Hold                                            // holds new role starts while the daemon drains for a rebuild (S431, *proposed*); nil holds nothing
 	LookPath       func(name string) (string, error)                // finds a vendor's helper binary before its round starts (adj 1202); nil means no helper preflight
+	RefileTools    RefileTools                                      // the slicer and adj calls a refile makes (S1821); nil means the slicer and adj CLIs
 
 	// Behind reports whether the running ork binary is behind main for the
 	// project (S598, *proposed*; adj 591); nil means not behind.
