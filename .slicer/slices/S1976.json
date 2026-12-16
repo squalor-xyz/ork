@@ -1,0 +1,39 @@
+{
+  "id": "S1976",
+  "title": "allow the read-only help calls `adj ask --help` and `slicer --help` in the spec-check allowlist",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1821, project ork, item S1821:\n\nallow the read-only help calls `adj ask --help` and `slicer --help` in the spec-check allowlist\n\nEvidence: `adj ask --help` and `slicer --help` were each denied with \"Permission for this tool use was denied. It requires approval, and this session has no approval surface\"; the `adj ask` flags were read from internal/adjcli/adjcli.go instead"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

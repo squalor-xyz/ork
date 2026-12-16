@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1976,
+  "next_id": 1977,
   "preamble": "",
   "passes": [
     {
@@ -86898,7 +86898,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8296cea2-eae0-4a58-a601-8805e7212e66",
+          "kind": "",
+          "text": "**2026-12-16** — repeat tool feedback (friction) from spec-check in spec check of S1821, project ork, item S1821: allow read-only slicer and adj help commands in the spec-check shell allowlist. Evidence: `slicer --help` and `adj --help` were denied with \"This command requires approval\", so slicer's flags for setting links could not be checked",
+          "created_at": "2026-12-16T04:25:42Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -89440,6 +89455,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1976",
+      "title": "allow the read-only help calls `adj ask --help` and `slicer --help` in the spec-check allowlist",
+      "short_title": "allow the read-only help calls `adj ask --help` and `slicer --help` in the spec-check allowlist",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1821",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-27afe57e",
         "pass": "v1.5",
         "group": "",
         "reason": "",
