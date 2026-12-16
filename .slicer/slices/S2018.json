@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: no test in internal/daemon assigns time.Local, and the daemon tests pass under the race detector.\n- `go -C DIR test -race -count=30 -run TestAutoRunQuestionNoticeWaitsForStall ./internal/daemon` exits 0\n- `go -C DIR test -race ./internal/daemon` exits 0\n- `rg -n 'time\\.Local =' internal` prints nothing\n- `go test ./...` exits 0\n- `go vet ./...` prints nothing\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0"
+      "body": "- Acceptance: no test in internal/daemon assigns time.Local, and the daemon tests pass under the race detector.\n- `go -C DIR test -race -count=30 -run TestAutoRunQuestionNoticeWaitsForStall ./internal/daemon` exits 0\n- `go -C DIR test -race ./internal/daemon` exits 0\n- `rg -n 'time\\.Local =' internal/daemon` prints nothing\n- `go test ./...` exits 0\n- `go vet ./...` prints nothing\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0"
     },
     {
       "heading": "Git",
