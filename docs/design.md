@@ -92,8 +92,12 @@ ork (TUI)  ork status --json (CLI)
   (`specDraftApply`), puts the spec-ahead note on the slice and runs `specCheck`.
   A draft with an owner question is filed in adj as `autopilot.ITEM-draft`, then
   `autopilot.ITEM-draft-2` and so on (`engine.AskRecord`; adj 1235), and the
-  slice is skipped. A question that is open or closed skips the slice with no
-  new draft (adj 1233). A decided question is redrafted from once, and each
+  slice is skipped. With no adj, or with `file_answers` off, nothing is filed, so
+  the draft's spec fingerprint is kept in `auto-asked.json` (*proposed*, S1986;
+  `internal/daemon/specahead.go`, `setAsked`), and the slice is skipped with
+  "draft question unanswered" until an answer given with `ork spec draft` and
+  `--answer` leaves a draft with no question, or until the spec changes. A
+  question that is open or closed skips the slice with no new draft (adj 1233). A decided question is redrafted from once, and each
   decided question goes into the brief as adj holds it (adj 1229, adj 1234). The
   record's number is stored in `auto-redrafted.json` before the redraft starts,
   and a redraft that the cap or a move of main stopped does not count. Once per pass, when `dashboard_artifact` or a

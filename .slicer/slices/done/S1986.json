@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/specahead.go`\n- `internal/daemon/specdraft.go`\n- `internal/daemon/auto.go:31-43`\n- `internal/daemon/daemon.go:125-127`\n- `internal/daemon/specahead_test.go`\n- `docs/design.md:84-90`\n- `docs/guide.md:1752-1760`\n- `docs/state.md:37`\n- `landed-changed/S1986.md` (new)"
+      "body": "- `internal/daemon/specahead.go`\n- `internal/daemon/specdraft.go`\n- `internal/daemon/auto.go:31-43`\n- `internal/daemon/daemon.go:125-127`\n- `internal/daemon/specahead_test.go`\n- `docs/design.md:93-99`\n- `docs/guide.md:1757-1765`\n- `docs/state.md:37`\n- `landed-changed/S1986.md` (new)"
     },
     {
       "heading": "Failing tests",

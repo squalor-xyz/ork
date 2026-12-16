@@ -1762,7 +1762,7 @@ draft (adj 1233). When the latest question is decided, the pass redrafts the
 slice once from it, and the decided questions go into the brief as adj holds
 them (adj 1229, adj 1234); a redraft that the cap or a move of main stopped does
 not count. A project with
-no adj, or with `file_answers` off, files nothing. While it drafts or checks, it holds one global_cap slot; when the cap is full it skips this tick (S1780). Once per pass,
+no adj, or with `file_answers` off, files nothing, and the slice is skipped until the question is answered with `ork spec draft` and `--answer`, or its spec changes (S1986, *proposed*). The skip says `draft question unanswered; run ork spec draft PROJECT ID`, and the question is kept in `auto-asked.json`. While it drafts or checks, it holds one global_cap slot; when the cap is full it skips this tick (S1780). Once per pass,
 when `dashboard_artifact` or a `report_artifact` is set, it also builds the pages
 that `ork dashboard publish` builds, and `ork auto status` shows when, or the
 build's error on a `pages build error:` line. A session still publishes them

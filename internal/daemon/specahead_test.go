@@ -6,6 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -652,7 +654,174 @@ func TestSpecAheadWithoutAdjSkipsTheQuestion(t *testing.T) {
 	}
 }
 
-// With file_answers off the question is not filed either.
+// Without adj the question is remembered (S1986): the slice is skipped with no
+// model call until the question is answered or its spec changes. A new daemon on
+// the same state directory keeps the memory.
+func TestSpecAheadWithoutAdjAsksOnce(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	rig.draft = askingReport
+	ctx := context.Background()
+	asked := []AutoSkip{{Item: "S1", Reason: "draft question; project has no adj"}}
+	unanswered := []AutoSkip{{Item: "S1", Reason: "draft question unanswered; run ork spec draft " + proj.Name + " S1"}}
+	pass := func(when string, d *Daemon, want []AutoSkip, drafts int) {
+		t.Helper()
+		drafted, skipped, err := d.specAhead(ctx, proj, 8, 5)
+		if err != nil || len(drafted) != 0 || !reflect.DeepEqual(skipped, want) || len(rig.drafts) != drafts {
+			t.Fatalf("%s: drafted %v, skipped %+v, err %v, %d drafts; want skipped %+v and %d drafts", when, drafted, skipped, err, len(rig.drafts), want, drafts)
+		}
+	}
+	pass("the first pass", rig.d, asked, 1)
+	pass("the second pass", rig.d, unanswered, 1)
+
+	d2 := New(rig.d.cfg)
+	t.Cleanup(d2.cache.Close)
+	t.Cleanup(d2.closeRuns)
+	pass("a new daemon", d2, unanswered, 1)
+
+	rig.setSpec(t, "S1", "a new why for S1")
+	pass("the pass after a spec change", d2, asked, 2)
+	pass("the pass after that", d2, unanswered, 2)
+
+	if n := len(rig.edits()); n != 0 {
+		t.Errorf("the passes wrote %d sections: %v", n, rig.edits())
+	}
+	if n := len(rig.notes()); n != 0 {
+		t.Errorf("the passes wrote %d notes", n)
+	}
+}
+
+// A spec that cannot be read stops the step before any draft, so the question
+// kept for the item is not judged on a spec that is unknown (S1986). It passes on
+// the base, whose draft also fails on an unreadable spec. It guards the new
+// pre-draft read: a read error that the step skipped past would let the kept
+// question decide the slice without the spec it names.
+//
+// ork:passes-on-base
+func TestSpecAheadStopsWhenTheSpecCannotBeRead(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	rig.draft = askingReport
+	ctx := context.Background()
+	if _, _, err := rig.d.specAhead(ctx, proj, 8, 5); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(rig.root, "S1.json")); err != nil {
+		t.Fatal(err)
+	}
+	ran := len(rig.drafts)
+	if _, _, err := rig.d.specAhead(ctx, proj, 8, 5); err == nil || len(rig.drafts) != ran {
+		t.Fatalf("an unreadable spec: err %v, %d more drafts; want an error and no draft", err, len(rig.drafts)-ran)
+	}
+}
+
+// A remembered question is released by an answer (S1986): after a pass that asked
+// without adj, an answer to the question writes no section, and the next pass
+// drafts the slice again instead of skipping it. It guards against a remembered
+// question that never releases.
+//
+// ork:passes-on-base
+func TestSpecAheadRedraftsAfterAnAnswer(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	rig.draft = askingReport
+	ctx := context.Background()
+	if _, skipped, err := rig.d.specAhead(ctx, proj, 8, 5); err != nil || len(skipped) != 1 {
+		t.Fatalf("the first pass: skipped %+v, err %v", skipped, err)
+	}
+	rig.draft = draftReportS1
+	if _, err := rig.specDraftAnswer("Jon Test", "cache.index-store=1"); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(rig.edits()); n != 0 {
+		t.Errorf("the answer wrote %d sections", n)
+	}
+	ran := len(rig.drafts)
+	drafted, skipped, err := rig.d.specAhead(ctx, proj, 8, 5)
+	if err != nil || len(skipped) != 0 || !reflect.DeepEqual(drafted, []string{"S1"}) || len(rig.drafts) != ran+1 {
+		t.Fatalf("the pass after the answer: drafted %v, skipped %+v, err %v, %d more drafts; want one redraft", drafted, skipped, err, len(rig.drafts)-ran)
+	}
+}
+
+// A draft that asks nothing forgets the question the autopilot kept for the item
+// (S1986). The spec goes back to the one the question was asked against, where a
+// kept question would skip the slice, so the next pass drafts it instead. It
+// passes on the base, which keeps no question. It guards the new drop: a draft
+// with no question that left its entry in place would skip the slice again once
+// the spec returns to the fingerprint the question was asked against.
+//
+// ork:passes-on-base
+func TestSpecAheadForgetsAskedQuestionWhenTheDraftAsksNothing(t *testing.T) {
+	rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+	rig.draft = askingReport
+	ctx := context.Background()
+	if _, skipped, err := rig.d.specAhead(ctx, proj, 8, 5); err != nil || len(skipped) != 1 {
+		t.Fatalf("the first pass: skipped %+v, err %v", skipped, err)
+	}
+	rig.setSpec(t, "S1", "a new why for S1")
+	rig.draft = draftReportS1
+	if drafted, _, err := rig.d.specAhead(ctx, proj, 8, 5); err != nil || !reflect.DeepEqual(drafted, []string{"S1"}) {
+		t.Fatalf("the draft with no question: drafted %v, err %v", drafted, err)
+	}
+	rig.setSpec(t, "S1", "why S1")
+	rig.draft = askingReport
+	ran := len(rig.drafts)
+	drafted, skipped, err := rig.d.specAhead(ctx, proj, 8, 5)
+	want := []AutoSkip{{Item: "S1", Reason: "draft question; project has no adj"}}
+	if err != nil || len(drafted) != 0 || !reflect.DeepEqual(skipped, want) || len(rig.drafts) != ran+1 {
+		t.Fatalf("the pass after: drafted %v, skipped %+v, err %v, %d more drafts; want one draft and the first skip", drafted, skipped, err, len(rig.drafts)-ran)
+	}
+}
+
+// The autopilot's question file cannot be written when a directory has its name.
+// A pass that cannot record its question stops with an error, and the next pass
+// asks again (S1986). An answer that cannot release the question still drafts
+// (S1986): the write is reported on stderr and the draft does not fail.
+func TestSpecAheadAskedFileWriteFailures(t *testing.T) {
+	ctx := context.Background()
+	block := func(t *testing.T, rig *specRig) string {
+		t.Helper()
+		path := filepath.Join(rig.d.cfg.Paths.Dir, autoAskedFile)
+		if err := os.MkdirAll(rig.d.cfg.Paths.Dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.RemoveAll(path); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Mkdir(path, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	t.Run("a pass that cannot record its question stops", func(t *testing.T) {
+		rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+		rig.draft = askingReport
+		path := block(t, rig)
+		if _, _, err := rig.d.specAhead(ctx, proj, 8, 5); err == nil {
+			t.Fatal("a question that could not be recorded did not stop the step")
+		}
+		if err := os.Remove(path); err != nil {
+			t.Fatal(err)
+		}
+		drafted, skipped, err := rig.d.specAhead(ctx, proj, 8, 5)
+		want := []AutoSkip{{Item: "S1", Reason: "draft question; project has no adj"}}
+		if err != nil || len(drafted) != 0 || !reflect.DeepEqual(skipped, want) || len(rig.drafts) != 2 {
+			t.Fatalf("the pass after: drafted %v, skipped %+v, err %v, %d drafts; want the first skip and 2 drafts", drafted, skipped, err, len(rig.drafts))
+		}
+	})
+	t.Run("an answer that cannot release its question still drafts", func(t *testing.T) {
+		rig, proj := aheadRig(t, aheadPlan([]string{"R1"}, "S1"), aheadList("S1"))
+		rig.draft = askingReport
+		if _, _, err := rig.d.specAhead(ctx, proj, 8, 5); err != nil {
+			t.Fatal(err)
+		}
+		block(t, rig)
+		rig.draft = draftReportS1
+		if _, err := rig.specDraftAnswer("Jon Test", "cache.index-store=1"); err != nil {
+			t.Fatalf("an answer whose release could not be written failed: %v", err)
+		}
+	})
+}
+
+// With file_answers off the question is not filed either, and the slice is
+// skipped as unanswered on the next pass with no draft (S1986).
 func TestSpecAheadFileAnswersOffFilesNothing(t *testing.T) {
 	rig, proj := askRig(t, adjNoRecord)
 	reg, err := registry.Load(rig.d.cfg.RegistryPath)
@@ -664,12 +833,21 @@ func TestSpecAheadFileAnswersOffFilesNothing(t *testing.T) {
 	if err := registry.Save(rig.d.cfg.RegistryPath, reg); err != nil {
 		t.Fatal(err)
 	}
-	_, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	ctx := context.Background()
+	_, skipped, err := rig.d.specAhead(ctx, proj, 8, 5)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if want := []AutoSkip{{Item: "S1", Reason: "draft question; file_answers is off"}}; !reflect.DeepEqual(skipped, want) {
 		t.Errorf("skipped %+v, want %+v", skipped, want)
+	}
+	rounds := len(rig.drafts)
+	_, skipped, err = rig.d.specAhead(ctx, proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []AutoSkip{{Item: "S1", Reason: "draft question unanswered; run ork spec draft " + proj.Name + " S1"}}; !reflect.DeepEqual(skipped, want) || len(rig.drafts) != rounds {
+		t.Errorf("second pass: skipped %+v, %d more drafts; want %+v and none", skipped, len(rig.drafts)-rounds, want)
 	}
 	if rig.adjWrites() != 0 {
 		t.Errorf("filed with file_answers off: %q", rig.adjCalls())

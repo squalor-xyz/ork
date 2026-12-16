@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -77,6 +78,9 @@ type SpecDraftResult struct {
 	Sections    []SpecDraftSectionView `json:"sections"`
 	OwnerNeeded string                 `json:"owner_needed,omitempty"`
 	Notices     []string               `json:"notices,omitempty"`
+	// fingerprint is the spec fingerprint the draft was made against (S1986). It is
+	// not on the wire: the autopilot keeps it with an unfiled question.
+	fingerprint string
 }
 
 // SpecDraftApplyParams names the sections of the item's draft that the owner
@@ -294,7 +298,7 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 		return out
 	}
 	problems, currentProblems := bySection(res.Problems), bySection(res.CurrentProblems)
-	out := &SpecDraftResult{Item: p.Item, OwnerNeeded: res.Draft.OwnerNeeded, Notices: notices}
+	out := &SpecDraftResult{Item: p.Item, OwnerNeeded: res.Draft.OwnerNeeded, Notices: notices, fingerprint: res.Fingerprint}
 	for _, s := range res.Draft.Sections {
 		v := SpecDraftSectionView{Name: s.Name, Current: current[strings.ToLower(s.Name)], Unchanged: s.Unchanged, Problems: problems[s.Name], CurrentProblems: currentProblems[s.Name]}
 		if !s.Unchanged {
@@ -302,6 +306,13 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 			v.Command = matrixCommand(slicercli.EditReplaceArgs(p.Item, s.Name, s.Text))
 		}
 		out.Sections = append(out.Sections, v)
+	}
+	// An answered draft that asks nothing more releases the autopilot's remembered
+	// question for the item (S1986). A failed write is reported, not returned.
+	if len(p.Answers) > 0 && strings.TrimSpace(out.OwnerNeeded) == "" {
+		if err := d.setAsked(redraftKey{proj.Name, p.Item}, ""); err != nil {
+			fmt.Fprintf(os.Stderr, "spec draft: release the question of %s: %v\n", p.Item, err)
+		}
 	}
 	d.runs.mu.Lock()
 	if d.runs.drafts == nil {

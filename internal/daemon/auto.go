@@ -34,12 +34,13 @@ type autoState struct {
 	mu         sync.Mutex
 	last       map[string]autoLast // by project name
 	handoffErr string
-	retried    map[string]bool    // the runs the recovery step has retried, read from auto-retried.json at start (S1618)
-	redrafted  map[redraftKey]int // the decided draft question each item was last redrafted from, read from auto-redrafted.json at start (S1954)
-	publish    *AutoPublish       // the last build of the publish pages, nil before the first (S1619)
-	publishErr string             // the last build's error, empty when it built or had no pages to build
-	now        chan autoNowReq    // the running loop's request channel, nil without a loop (S1646)
-	stopped    chan struct{}      // closed when that loop ends (S1646)
+	retried    map[string]bool       // the runs the recovery step has retried, read from auto-retried.json at start (S1618)
+	redrafted  map[redraftKey]int    // the decided draft question each item was last redrafted from, read from auto-redrafted.json at start (S1954)
+	asked      map[redraftKey]string // the spec fingerprint of the draft whose question was not filed, per item, read from auto-asked.json at start (S1986)
+	publish    *AutoPublish          // the last build of the publish pages, nil before the first (S1619)
+	publishErr string                // the last build's error, empty when it built or had no pages to build
+	now        chan autoNowReq       // the running loop's request channel, nil without a loop (S1646)
+	stopped    chan struct{}         // closed when that loop ends (S1646)
 }
 
 // autoLast is one project's last pass: res, or err when the wake call failed,
