@@ -18113,3 +18113,6 @@
 {"when": "2026-12-16T06:08:26Z", "item": "S1978", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-16T06:53:25Z", "item": "S1979", "action": "add", "from": "", "to": "open", "note": "resolve shorthand reference paths against the slice's Files entries before reporting them as not found"}
 {"when": "2026-12-16T06:53:26Z", "item": "S1979", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T12:45:12Z", "item": "S1117", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1244)"}
+{"when": "2026-12-16T12:45:13Z", "item": "S1118", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1245)"}
+{"when": "2026-12-16T12:45:13Z", "item": "S1120", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1487 and S1593; Jon chose to retire it on 2026-12-16 (adj 1247)"}
