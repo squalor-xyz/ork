@@ -118,6 +118,231 @@ func TestSpecDraftTreeChangeNamesThePaths(t *testing.T) {
 	}
 }
 
+// realRepoDraftConfig is the draft of S10 in the project of a specRepoHarness,
+// with one claude row in the lineup.
+func realRepoDraftConfig(h *harness, t *testing.T) SpecDraftConfig {
+	return SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}}
+}
+
+// S1474 (adj 901, specs.readonly-adj-and-head-change = both): a commit on main
+// that touches only the project's tracking files, with the drafted spec
+// unchanged, is not main moving, so the draft takes one round.
+func TestSpecDraftIgnoresATrackingOnlyCommitOnMain(t *testing.T) {
+	h := specAdjRepoHarness(t)
+	writeFile(t, filepath.Join(h.P, "b", ".slicer", "log.jsonl"), "{}\n{}\n")
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 0 {
+			writeFile(t, filepath.Join(h.P, "b", "decisions", "0874-y.md"), "# decided\n")
+			specRepoCommit(t, h.P, "b/.slicer/log.jsonl", "b/decisions/0874-y.md")
+		}
+		return Result{Exit: ExitOK, Report: draftReport}, nil
+	}
+	res, err := RunSpecDraft(context.Background(), h.deps, realRepoDraftConfig(h, t))
+	if err != nil || res == nil {
+		t.Fatalf("a tracking-only commit failed the draft: %v", err)
+	}
+	if n := len(h.runner.requests()); n != 1 {
+		t.Errorf("%d role rounds, want 1 (no retry)", n)
+	}
+}
+
+// S1474 (adj 1253): a move of main that is not tracking-only redrafts once on
+// the new main, as a fresh request, and the draft is of the spec as it reads then.
+func TestSpecDraftRetriesOnceWhenMainMoved(t *testing.T) {
+	h := specAdjRepoHarness(t, func(root string) clitest.Route {
+		return clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root},
+			Seq: []clitest.Reply{{Stdout: specSliceJSON("S10", "ten")}, {Stdout: specSliceJSON("S10", "ten, edited")}}}
+	})
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 0 {
+			writeFile(t, filepath.Join(h.P, "b", "src", "a.go"), "package a\n")
+			specRepoCommit(t, h.P, "b/src/a.go")
+		}
+		return Result{Exit: ExitOK, Session: "sess", Report: draftReport}, nil
+	}
+	res, err := RunSpecDraft(context.Background(), h.deps, realRepoDraftConfig(h, t))
+	if err != nil || res == nil {
+		t.Fatalf("the redraft failed: %v", err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 2 {
+		t.Fatalf("%d role rounds, want 2", len(reqs))
+	}
+	if reqs[1].Resume != "" {
+		t.Errorf("the redraft resumed %q, want a fresh request", reqs[1].Resume)
+	}
+	want, err := SpecFingerprint([]byte(specSliceJSON("S10", "ten, edited")))
+	if err != nil || res.Fingerprint != want {
+		t.Errorf("fingerprint %q, want the edited spec's %q (%v)", res.Fingerprint, want, err)
+	}
+}
+
+// S1474: a second move of main during the redraft fails the draft, and the
+// error still counts as main moving for the spec-ahead step (adj 1253).
+func TestSpecDraftStopsWhenMainMovesAgainOnItsRetry(t *testing.T) {
+	h := specAdjRepoHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		writeFile(t, filepath.Join(h.P, "b", "src", "a.go"), fmt.Sprintf("package a // %d\n", n))
+		specRepoCommit(t, h.P, "b/src/a.go")
+		return Result{Exit: ExitOK, Report: draftReport}, nil
+	}
+	res, err := RunSpecDraft(context.Background(), h.deps, realRepoDraftConfig(h, t))
+	if err == nil || res != nil || !IsSpecMainMoved(err) || !strings.Contains(err.Error(), "main moved during the draft of S10 and again on its retry") {
+		t.Fatalf("result %+v, error %v", res, err)
+	}
+	if n := len(h.runner.requests()); n != 2 {
+		t.Errorf("%d role rounds, want 2", n)
+	}
+}
+
+// S1474: a tracking-only commit that changes the drafted spec is main moving,
+// so the draft redrafts and returns the edited spec.
+func TestSpecDraftRetriesWhenATrackingCommitChangesTheDraftedSpec(t *testing.T) {
+	h := specAdjRepoHarness(t, func(root string) clitest.Route {
+		return clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root},
+			Seq: []clitest.Reply{{Stdout: specSliceJSON("S10", "ten")}, {Stdout: specSliceJSON("S10", "ten, edited")}}}
+	})
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 0 {
+			writeFile(t, filepath.Join(h.P, "b", ".slicer", "log.jsonl"), "{}\n{}\n")
+			specRepoCommit(t, h.P, "b/.slicer/log.jsonl")
+		}
+		return Result{Exit: ExitOK, Report: draftReport}, nil
+	}
+	res, err := RunSpecDraft(context.Background(), h.deps, realRepoDraftConfig(h, t))
+	if err != nil || res == nil {
+		t.Fatalf("the redraft failed: %v", err)
+	}
+	if n := len(h.runner.requests()); n != 2 {
+		t.Errorf("%d role rounds, want 2 (the spec changed with the commit)", n)
+	}
+	want, err := SpecFingerprint([]byte(specSliceJSON("S10", "ten, edited")))
+	if err != nil || res.Fingerprint != want {
+		t.Errorf("fingerprint %q, want the edited spec's %q (%v)", res.Fingerprint, want, err)
+	}
+}
+
+// S1474: a tracking-only commit keeps the read-only check. A file the round
+// leaves uncommitted outside the tracking folders still fails the draft, and
+// the error names it.
+func TestSpecDraftTrackingCommitKeepsTheReadOnlyCheck(t *testing.T) {
+	h := specAdjRepoHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 0 {
+			writeFile(t, filepath.Join(h.P, "b", ".slicer", "log.jsonl"), "{}\n{}\n")
+			specRepoCommit(t, h.P, "b/.slicer/log.jsonl")
+			writeFile(t, filepath.Join(h.P, "b", "notes.txt"), "notes\n")
+		}
+		return Result{Exit: ExitOK, Report: draftReport}, nil
+	}
+	_, err := RunSpecDraft(context.Background(), h.deps, realRepoDraftConfig(h, t))
+	if !errors.Is(err, errDraftTreeChanged) || !strings.HasSuffix(err.Error(), ": changed b/notes.txt") {
+		t.Fatalf("error %v", err)
+	}
+	if n := len(h.runner.requests()); n != 1 {
+		t.Errorf("%d role rounds, want 1", n)
+	}
+}
+
+// S1474: after a tracking-only commit the resume guard still applies, so a
+// malformed report resumes the role's own session.
+func TestSpecDraftResumesAcrossATrackingOnlyCommit(t *testing.T) {
+	h := specAdjRepoHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 0 {
+			writeFile(t, filepath.Join(h.P, "b", "decisions", "0875-z.md"), "# decided\n")
+			specRepoCommit(t, h.P, "b/decisions/0875-z.md")
+			return Result{Exit: ExitOK, Session: "sess", Report: "Malformed report"}, nil
+		}
+		return Result{Exit: ExitOK, Session: "sess", Report: draftReport}, nil
+	}
+	res, err := RunSpecDraft(context.Background(), h.deps, realRepoDraftConfig(h, t))
+	if err != nil || res == nil {
+		t.Fatalf("resumed draft failed: %v", err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 2 || reqs[1].Resume != "sess" {
+		t.Fatalf("%d rounds, second resumes %q; want 2, resuming sess", len(reqs), reqs[len(reqs)-1].Resume)
+	}
+}
+
+// S1474: the redraft keeps the vendors that ran out of credits out of the
+// lineup, also when the round that ran out moved main, and it fails with the
+// credits error when no row is left to run. The claude row runs once.
+func TestSpecDraftRetrySkipsAVendorOutOfCredits(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		vendors []string
+		moveOn  string // the vendor whose first round commits a file, moving main
+		rounds  int    // role rounds the draft runs
+		fails   bool
+	}{
+		{"a later row moves main", []string{"claude", "codex"}, "codex", 3, false},
+		{"the row that ran out moves main", []string{"claude", "codex"}, "claude", 2, false},
+		{"no row is left", []string{"claude"}, "claude", 1, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := specAdjRepoHarness(t)
+			moved := false
+			h.runner.script = func(req Request, n int) (Result, error) {
+				if req.Vendor == tc.moveOn && !moved {
+					moved = true
+					writeFile(t, filepath.Join(h.P, "b", "src", "a.go"), fmt.Sprintf("package a // %d\n", n))
+					specRepoCommit(t, h.P, "b/src/a.go")
+				}
+				if req.Vendor == "claude" {
+					return Result{Exit: ExitOutOfCredits}, nil
+				}
+				return Result{Exit: ExitOK, Report: draftReport}, nil
+			}
+			cfg := realRepoDraftConfig(h, t)
+			cfg.Lineup = nil
+			for _, v := range tc.vendors {
+				cfg.Lineup = append(cfg.Lineup, runrec.LineupEntry{Vendor: v, Model: "sonnet", Effort: "high"})
+			}
+			_, err := RunSpecDraft(context.Background(), h.deps, cfg)
+			if tc.fails {
+				if err == nil || IsSpecMainMoved(err) || !strings.Contains(err.Error(), "out of credits") {
+					t.Fatalf("error %v, want the out-of-credits error", err)
+				}
+			} else if err != nil {
+				t.Fatalf("the draft failed: %v", err)
+			}
+			reqs := h.runner.requests()
+			if len(reqs) != tc.rounds {
+				t.Fatalf("%d role rounds, want %d", len(reqs), tc.rounds)
+			}
+			claude := 0
+			for _, r := range reqs {
+				if r.Vendor == "claude" {
+					claude++
+				}
+			}
+			if claude != 1 {
+				t.Errorf("the claude row ran %d times, want once", claude)
+			}
+		})
+	}
+}
+
+// ork:passes-on-base
+// S1474: with HEAD unmoved the draft compares the whole status, the project's
+// own .slicer/ included, so an uncommitted tracking change by the role fails it.
+func TestSpecDraftKeepsTheFullStatusWhenHeadIsUnmoved(t *testing.T) {
+	h := specAdjRepoHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		writeFile(t, filepath.Join(h.P, "b", ".slicer", "log.jsonl"), "{}\n{}\n")
+		return Result{Exit: ExitOK, Report: draftReport}, nil
+	}
+	_, err := RunSpecDraft(context.Background(), h.deps, realRepoDraftConfig(h, t))
+	if !errors.Is(err, errDraftTreeChanged) || !strings.HasSuffix(err.Error(), ": changed b/.slicer/log.jsonl") {
+		t.Fatalf("error %v", err)
+	}
+	if n := len(h.runner.requests()); n != 1 {
+		t.Errorf("%d role rounds, want 1", n)
+	}
+}
+
 func TestSpecDraftNamesAnUnclassifiedCause(t *testing.T) {
 	h := specHarness(t)
 	h.runner.script = func(Request, int) (Result, error) {

@@ -624,9 +624,12 @@ func TestSpecAheadRedraftStoppedByTheCapOrMainMovedIsNotCounted(t *testing.T) {
 		}
 	})
 	t.Run("main moved", func(t *testing.T) {
-		// RunSpecDraft reads HEAD before the role and after it; the second read moves.
-		head := clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "rev-parse", "HEAD"}, Seq: []clitest.Reply{{Stdout: "abc123\n"}, {Stdout: "def456\n"}}}
-		rig, proj := askRigRoutes(t, []clitest.Route{head}, adjRecordCheck("decided", 42, draftKey))
+		// Each attempt of RunSpecDraft reads HEAD before the role and after it. Both
+		// attempts of the first pass see a move; the pass after reads one HEAD twice.
+		// The moved commit touches a source file, not a tracking folder (S1474).
+		head := clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "rev-parse", "HEAD"}, Seq: []clitest.Reply{{Stdout: "abc123\n"}, {Stdout: "def456\n"}, {Stdout: "ghi789\n"}, {Stdout: "jkl012\n"}}}
+		diff := clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "diff", "--name-only", "--no-renames", clitest.AnyArg, clitest.AnyArg}, Stdout: "internal/a.go\n"}
+		rig, proj := askRigRoutes(t, []clitest.Route{head, diff}, adjRecordCheck("decided", 42, draftKey))
 		rig.draft = draftReportS1
 		if _, _, err := rig.d.specAhead(ctx, proj, 8, 5); err == nil || !strings.Contains(err.Error(), "main moved") {
 			t.Fatalf("a move of main: err %v", err)

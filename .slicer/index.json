@@ -69722,10 +69722,25 @@
       "id": "S1474",
       "title": "ork wave spec-ahead should not abandon a draft with 'spec draft failed: main moved during the spec check' when main moved only by tracking or landing commits that do not touch the drafted slice; re-read the slice and re-run the check once, or apply on the new main when the slice's own files are unchanged.",
       "short_title": "ork wave spec-ahead should not abandon a draft with 'spec draft failed: main moved during the spec check' when main moved only by tracking or landing commits that do not touch the drafted slice; re-read the slice and re-run the check once, or apply on the new main when the slice's own files are unchanged.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "625eafae-e2ca-42fc-9deb-4877d981d5ac",
+          "kind": "",
+          "text": "**2026-12-16** — A spec draft survives a tracking-only commit on main in one role round, redrafts once after any other move of main, fails with the main-moved error only when main moves again on the retry, and no longer reruns a vendor that ran out of credits in a round that also moved main.",
+          "created_at": "2026-12-16T20:29:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -69743,7 +69758,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
