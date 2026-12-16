@@ -1,0 +1,39 @@
+{
+  "id": "S1984",
+  "title": "Autopilot refill: when the first release target has nothing startable, go on to the next target instead of starting nothing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "On 2026-12-16 a cloud slot stayed free from about 01:54 to 07:44 ET with S1109, S1923 and other specced v1.5 slices ready, while autopilot passes kept running. `autoRefill` takes candidates from `waveSuggest` with `Next: true`, and `NextWave` (`internal/daemon/wavenext.go`) picks the release target of the first unfinished slice in the slicer list. That was S1802, the only open v1.4 slice, unplaced for having no files, so every v1.5 slice was filtered out. The pass reported no error. Owner, 2026-12-16: keep queuing available work as long as nothing is a blocker. The refill should move to the next target (and the next planned wave) until the free slots are filled, and `ork auto status` should say why a free slot was left empty. Workaround applied: S1802 moved to v1.5."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
