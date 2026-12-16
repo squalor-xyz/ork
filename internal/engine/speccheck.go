@@ -116,6 +116,13 @@ func specStatusAt(ctx context.Context, d Deps, dir string, tracking []string) (s
 	if err != nil {
 		return "", err
 	}
+	return withoutTrackingLines(status, tracking), nil
+}
+
+// withoutTrackingLines is the porcelain status without the lines of the paths
+// under one of the tracking folders (trackingPrefixes). A spec draft compares
+// its status the same way after a tracking-only move of HEAD (S1474).
+func withoutTrackingLines(status string, tracking []string) string {
 	var kept strings.Builder
 	for _, line := range strings.SplitAfter(status, "\n") {
 		if len(line) > 3 && hasAnyPrefix(line[3:], tracking) {
@@ -123,7 +130,7 @@ func specStatusAt(ctx context.Context, d Deps, dir string, tracking []string) (s
 		}
 		kept.WriteString(line)
 	}
-	return kept.String(), nil
+	return kept.String()
 }
 
 // trackingPrefixes is the project's tracking folders relative to the

@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/specdraft.go:557-752`: `RunSpecDraft`, the HEAD check and the retry.\n- `internal/engine/speccheck.go:106-185`: `specStatusAt`, `trackingPrefixes` and `specHeadMoveIgnored`, shared with the draft.\n- `internal/engine/specdraft_test.go`: the new engine tests.\n- `internal/daemon/specahead_test.go:602-636`: the \"main moved\" case must now move main on both attempts.\n- `docs/design.md:480-486`: the read-only and HEAD rules, and the spec draft paragraph at `docs/design.md:551-562`, which follows them."
+      "body": "- `internal/engine/specdraft.go:557-752`: `RunSpecDraft`, the HEAD check and the retry.\n- `internal/engine/speccheck.go:106-185`: `specStatusAt`, `trackingPrefixes` and `specHeadMoveIgnored`, shared with the draft.\n- `internal/engine/specdraft_test.go`: the new engine tests.\n- `internal/daemon/specahead_test.go:604-638`: the \"main moved\" case must now move main on both attempts.\n- `docs/design.md:493-499`: the read-only and HEAD rules, and the spec draft paragraph at `docs/design.md:564-575`, which follows them."
     },
     {
       "heading": "Failing tests",

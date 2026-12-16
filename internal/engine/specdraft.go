@@ -469,6 +469,44 @@ type SpecDraftResult struct {
 
 var errDraftTreeChanged = errors.New("spec-draft changed the tree, and it is a read-only role")
 
+// draftRun is what the attempts of one draft share (S1474): the vendors that ran
+// out of credits, which a redraft does not try again, and the failed reports
+// kept so far, which keep counting across attempts.
+type draftRun struct {
+	exhausted map[string]bool
+	failed    int
+}
+
+// specDraftMovedAgain is the error of a draft whose redraft also stopped because
+// main moved (S1474, adj 1253). It unwraps to errSpecMainMoved, so IsSpecMainMoved
+// still holds and the spec-ahead step does not count the stop.
+type specDraftMovedAgain struct{ Item string }
+
+func (e *specDraftMovedAgain) Error() string {
+	return "main moved during the draft of " + e.Item + " and again on its retry. Draft again; a failed draft writes nothing, so a rerun is safe."
+}
+
+func (e *specDraftMovedAgain) Unwrap() error { return errSpecMainMoved }
+
+// draftTrackingMove reports whether a move of HEAD from head to afterHead is one
+// a draft may ignore (S1474): specHeadMoveIgnored for the drafted item with its
+// fingerprint fp. When it is, it also returns the project's tracking folders. Any
+// error says no.
+func draftTrackingMove(ctx context.Context, d Deps, root, head, afterHead, item, fp string) ([]string, bool) {
+	prefix, err := projectPrefixWith(ctx, d.gitBin(), root)
+	if err != nil {
+		return nil, false
+	}
+	tracking, err := trackingPrefixes(root, prefix)
+	if err != nil {
+		return nil, false
+	}
+	if !specHeadMoveIgnored(ctx, d, root, tracking, head, afterHead, []string{item}, map[string]string{item: fp}) {
+		return nil, false
+	}
+	return tracking, true
+}
+
 // removeFailedDraftReports deletes the failed reports of the previous draft.
 func removeFailedDraftReports(dir string) {
 	old, _ := filepath.Glob(filepath.Join(dir, "spec-draft-failed-*.md"))
@@ -556,9 +594,12 @@ func draftBriefSections(cfg SpecDraftConfig) []BriefSection {
 
 // RunSpecDraft drafts the item's spec read-only. It runs the role once per
 // lineup entry until one finishes, as the spec check does. A change in the
-// checkout or in HEAD while the role ran fails the draft and keeps nothing. A
-// malformed report or a denied command resumes the role's own session once
-// with the error; a second one fails the draft.
+// checkout while the role ran fails the draft and keeps nothing. A move of HEAD
+// whose commits touch only the tracking folders is ignored when the drafted
+// spec is unchanged (S1474, adj 901). Any other move of HEAD redrafts once on
+// the new main (adj 1253), and a second move fails the draft. A malformed
+// report or a denied command resumes the role's own session once with the
+// error; a second one fails the draft.
 func RunSpecDraft(ctx context.Context, d Deps, cfg SpecDraftConfig) (*SpecDraftResult, error) {
 	if cfg.Item == "" {
 		return nil, errors.New("spec draft needs an item")
@@ -569,6 +610,24 @@ func RunSpecDraft(ctx context.Context, d Deps, cfg SpecDraftConfig) (*SpecDraftR
 	if d.Runner == nil {
 		return nil, errors.New("spec draft needs a runner")
 	}
+	removeFailedDraftReports(cfg.Dir)
+	run := &draftRun{exhausted: map[string]bool{}}
+	res, err := runSpecDraftOnce(ctx, d, cfg, run)
+	if !errors.Is(err, errSpecMainMoved) || ctx.Err() != nil {
+		return res, err
+	}
+	res, err = runSpecDraftOnce(ctx, d, cfg, run)
+	if errors.Is(err, errSpecMainMoved) {
+		return nil, &specDraftMovedAgain{Item: cfg.Item}
+	}
+	return res, err
+}
+
+// runSpecDraftOnce is one attempt at the draft. It reads HEAD, the status, the
+// slice, its fingerprint and the brief again, so a redraft starts from the new
+// main. run holds what the attempts share: the vendors that ran out of credits
+// and the failed reports kept so far.
+func runSpecDraftOnce(ctx context.Context, d Deps, cfg SpecDraftConfig, run *draftRun) (*SpecDraftResult, error) {
 	perm, err := ResolvePermission(cfg.Project, RoleSpecDraft)
 	if err != nil {
 		return nil, err
@@ -602,8 +661,6 @@ func RunSpecDraft(ctx context.Context, d Deps, cfg SpecDraftConfig) (*SpecDraftR
 	if err := os.MkdirAll(tempDir, 0o700); err != nil {
 		return nil, fmt.Errorf("temp directory: %w", err)
 	}
-	removeFailedDraftReports(cfg.Dir)
-	failed := 0
 	reportPath := filepath.Join(cfg.Dir, "spec-draft.md")
 	before, err := gitStatusAt(ctx, d, root)
 	if err != nil {
@@ -612,17 +669,18 @@ func RunSpecDraft(ctx context.Context, d Deps, cfg SpecDraftConfig) (*SpecDraftR
 	if before != baseline {
 		return nil, errSpecStatusChanged
 	}
-	exhausted := map[string]bool{}
 	resumed := false
+	ran := false // a row ran a round; false at the end means every row was out of credits
 	var text string
 entries:
 	for i, entry := range cfg.Lineup {
-		if exhausted[entry.Vendor] {
+		if run.exhausted[entry.Vendor] {
 			continue
 		}
 		if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return nil, fmt.Errorf("old report: %w", err)
 		}
+		ran = true
 		sections := draftBriefSections(cfg)
 		if s := vendorStepsSection(map[string][]string{cfg.Item: vendorCommandLines(ImplementBody(string(raw)))}); s != nil {
 			sections = append(sections, *s)
@@ -667,6 +725,11 @@ entries:
 			if runErr != nil || class == "" {
 				class = ExitError
 			}
+			// Recorded before the checks below, which can stop the draft for a
+			// move of main in the same round (S1474).
+			if class == ExitOutOfCredits {
+				run.exhausted[entry.Vendor] = true
+			}
 			var problem error
 			var nudge string
 			switch {
@@ -676,9 +739,9 @@ entries:
 			case class == ExitOK:
 				report := readSpecReport(reportPath, res.Report)
 				if _, perr := ParseSpecDraft(report); perr != nil {
-					problem = keepFailedDraftReport(cfg.Dir, failed+1, report, perr)
+					problem = keepFailedDraftReport(cfg.Dir, run.failed+1, report, perr)
 					if _, ok := problem.(*specShapeKept); ok {
-						failed++
+						run.failed++
 					}
 					nudge = "ork checked your report and refused it: " + perr.Error() + "\n\n" + specDraftFormat(cfg.Item) +
 						"You may only read the tree. Do not start the draft over; fix the report from what you already read.\n"
@@ -694,6 +757,18 @@ entries:
 			afterHead, err := specHeadAt(ctx, d, root)
 			if err != nil {
 				return nil, err
+			}
+			// A move whose commits touch only the tracking folders, with the
+			// drafted spec unchanged, is not main moving (S1474). The statuses
+			// are then compared without the tracking lines, and the new HEAD
+			// and the new status are the baseline for the next checks.
+			if afterHead != head {
+				if tracking, ok := draftTrackingMove(ctx, d, root, head, afterHead, cfg.Item, fp); ok {
+					head = afterHead
+					if withoutTrackingLines(before, tracking) == withoutTrackingLines(after, tracking) {
+						before = after
+					}
+				}
 			}
 			resumable := class == ExitOK || class == ExitError
 			if problem != nil && resumable && !resumed && res.Session != "" && afterHead == head && after == before {
@@ -717,11 +792,8 @@ entries:
 				text = readSpecReport(reportPath, res.Report)
 				break entries
 			}
-			if class == ExitOutOfCredits {
-				exhausted[entry.Vendor] = true
-			}
 			next := i + 1
-			for next < len(cfg.Lineup) && exhausted[cfg.Lineup[next].Vendor] {
+			for next < len(cfg.Lineup) && run.exhausted[cfg.Lineup[next].Vendor] {
 				next++
 			}
 			if fallbackExit(class) && next < len(cfg.Lineup) {
@@ -730,6 +802,11 @@ entries:
 			msg := fmt.Sprintf("spec-draft (%s %s %s) exited %s", entry.Vendor, entry.Model, entry.Effort, class)
 			return nil, errors.New(withExitCause(msg, class, res.Reason, runErr))
 		}
+	}
+	// Every row was skipped as out of credits: a redraft with no row left runs
+	// no round, so there is no text to parse (S1474).
+	if !ran {
+		return nil, errors.New("spec draft: every row of the lineup is out of credits")
 	}
 	draft, err := ParseSpecDraft(text)
 	if err != nil {
