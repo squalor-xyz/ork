@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1978,
+  "next_id": 1979,
   "preamble": "",
   "passes": [
     {
@@ -89568,6 +89568,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-fb23eaaf",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1978",
+      "title": "make clitest fail a test that starts slicer or adj from PATH when a fake is installed",
+      "short_title": "make clitest fail a test that starts slicer or adj from PATH when a fake is installed",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1821",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f8029f4b",
         "pass": "v1.5",
         "group": "",
         "reason": "",
