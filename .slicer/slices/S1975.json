@@ -1,0 +1,39 @@
+{
+  "id": "S1975",
+  "title": "Gate warning: exempt a subfolder project's own tracking files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Split from S1820, which Jon retired on 2026-12-15 as a duplicate of S1643. S1643 fixed the Files-list match for a project in a subfolder of its repository. The gap left: the gate warning about files outside the slice's Files list does not exempt the project's own tracking files when the project sits in a subfolder, so `.slicer/` paths under that folder are flagged.\n\nCandidate fix: resolve the project prefix before the tracking-file exemption. The batched-part check (`dirtyOutside` in `internal/engine/split.go`) compares paths in a similar way; that was seen in the code and not reproduced, and it is out of scope here."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
