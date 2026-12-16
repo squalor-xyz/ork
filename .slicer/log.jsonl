@@ -18780,3 +18780,6 @@
 {"when": "2026-12-16T20:14:24Z", "item": "S2019", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-16T20:14:56Z", "item": "S2020", "action": "add", "from": "", "to": "open", "note": "leave a test out of the \"Failing tests outside Files\" list when its entry says it is existing and unchanged"}
 {"when": "2026-12-16T20:14:56Z", "item": "S2020", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T20:16:01Z", "item": "S2018", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:37:50Z", "item": "S2018", "action": "note", "from": "", "to": "", "note": "blockerClock no longer assigns time.Local, so the daemon rac", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:37:51Z", "item": "S2018", "action": "status", "from": "started", "to": "done", "note": "blockerClock no longer assigns time.Local, so the daemon race under go test -race is gone; TestAutoRunQuestionNoticeWaitsForStall passes under -race -count=30 and the full suite passes.", "by": "Jon Robbins"}

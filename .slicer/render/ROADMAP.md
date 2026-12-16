@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2020 items · — 470 · done 1087 · retired 463
+2020 items · — 469 · done 1088 · retired 463
 
 ## v1.6
 
@@ -725,7 +725,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 664 | [S2011](slices/S2011.md) | Label or skip citations of another project's adj records, such as "ork adj 1116", instead of reporting the check as incomplete |  | - |  |  | — |
 | 665 | [S2016](slices/S2016.md) | Make TestStopQueuedRunMakesNoWrites ignore the handoff's plan-parallel read |  | 1 |  | discovered from S1985 | — |
 | 666 | [S2017](slices/S2017.md) | Do not report a path as not found when the slice's own Implement step creates it under an ignored cache directory |  | - |  |  | — |
-| 667 | [S2018](slices/S2018.md) | CI red: blockerClock in the S1985 tests sets time.Local while daemon goroutines read it, a data race under go test -race | S | 1 |  | discovered from S1985 | — |
+| 667 | [S2018](slices/S2018.md) | CI red: blockerClock in the S1985 tests sets time.Local while daemon goroutines read it, a data race under go test -race | S | 1 |  | discovered from S1985 | done |
 | 668 | [S2019](slices/S2019.md) | allow `. scripts/env.sh` in the implementer's Bash allow-list, or name it in the brief as a permitted form |  | - |  |  | — |
 | 669 | [S2020](slices/S2020.md) | leave a test out of the "Failing tests outside Files" list when its entry says it is existing and unchanged |  | - |  | discovered from S2018 | — |
 

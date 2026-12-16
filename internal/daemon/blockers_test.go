@@ -22,16 +22,16 @@ import (
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
-// blockerClock is a fake clock at hour o'clock on the epoch day. It makes the
-// local zone UTC for the test, so the hour the morning summary reads is the one
-// the test sets.
+// blockerClock is a fake clock at hour o'clock local time on the epoch day. It
+// leaves time.Local alone, because daemon goroutines read it: it moves the clock
+// to the instant whose local hour is the one the morning summary reads.
 func blockerClock(t *testing.T, hour int) *fakeClock {
 	t.Helper()
-	old := time.Local
-	time.Local = time.UTC
-	t.Cleanup(func() { time.Local = old })
 	c := &fakeClock{}
-	c.Advance(time.Duration(hour-12) * time.Hour)
+	now := c.Now()
+	y, m, d := now.Date()
+	target := time.Date(y, m, d, hour, 0, 0, 0, time.Local)
+	c.Advance(target.Sub(now))
 	return c
 }
 
