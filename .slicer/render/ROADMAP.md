@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2004 items · — 461 · done 1082 · retired 461
+2004 items · — 460 · done 1083 · retired 461
 
 ## v1.6
 
@@ -708,7 +708,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 647 | [S1989](slices/S1989.md) | When the landing push is rejected because origin/main moved, fetch, merge, render, re-check and push again instead of pausing the run | S | - |  |  | — |
 | 648 | [S1990](slices/S1990.md) | Let a run that has only landing left resume without a cloud slot | S | - |  |  | — |
 | 649 | [S1991](slices/S1991.md) | Flaky CI: TestSlotFreedDuringAdjFilingStartsTheAnswerOnce/stop-false did not reach awaiting-approval | S | - |  |  | — |
-| 650 | [S2001](slices/S2001.md) | Flaky CI: TestFreshSessionsShareTheNinetyMinuteWatchdog, the round limit did not cover both sessions | S | 1 |  |  | — |
+| 650 | [S2001](slices/S2001.md) | Flaky CI: TestFreshSessionsShareTheNinetyMinuteWatchdog, the round limit did not cover both sessions | S | 1 |  |  | done |
 | 651 | [S2002](slices/S2002.md) | allow `rg` in the Bash allowed forms, or point AGENTS.md search guidance at the Grep tool, since `rg` is the project's stated search tool and was denied here |  | - |  | discovered from S1900 | — |
 | 652 | [S2003](slices/S2003.md) | let the spec-check allowlist run `ork ai feedback`, or print the cited definition in the brief |  | - |  |  | — |
 | 653 | [S2004](slices/S2004.md) | allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition |  | - |  |  | — |
