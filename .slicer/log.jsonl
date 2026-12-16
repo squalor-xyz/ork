@@ -18688,3 +18688,5 @@
 {"when": "2026-12-16T15:32:18Z", "item": "S1929", "action": "note", "from": "", "to": "", "note": "2026-12-16 10:32 ET: the timer works. What is left: 12 minut", "by": "Jon Robbins"}
 {"when": "2026-12-16T15:54:47Z", "item": "S2009", "action": "add", "from": "", "to": "open", "note": "allow the benchmark baseline in the implementer's allowed forms, or a deterministic check that runs BenchmarkCommands with SLICER_BENCH_ROOT set to the worktree"}
 {"when": "2026-12-16T15:54:47Z", "item": "S2009", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T16:01:01Z", "item": "S2010", "action": "add", "from": "", "to": "open", "note": "flag a check row whose -run pattern selects no Test function when the spec is written, instead of failing it after the implementer has run it"}
+{"when": "2026-12-16T16:01:01Z", "item": "S2010", "action": "promote", "from": "", "to": "", "note": ""}
