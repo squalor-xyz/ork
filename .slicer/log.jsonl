@@ -18191,3 +18191,7 @@
 {"when": "2026-12-16T13:49:52Z", "item": "S1998", "action": "add", "from": "", "to": "open", "note": "Say \"number of changed paths\" in the design.md run.dismiss paragraph"}
 {"when": "2026-12-16T13:49:53Z", "item": "S1998", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-16T13:49:53Z", "item": "S1998", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-16T13:50:23Z", "item": "S1999", "action": "add", "from": "", "to": "open", "note": "cut the slicer check --json block in the Ork round check result section down to the run item's own warnings, since a separate per-item section already exists"}
+{"when": "2026-12-16T13:50:23Z", "item": "S1999", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:50:24Z", "item": "S2000", "action": "add", "from": "", "to": "open", "note": "add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text"}
+{"when": "2026-12-16T13:50:24Z", "item": "S2000", "action": "promote", "from": "", "to": "", "note": ""}

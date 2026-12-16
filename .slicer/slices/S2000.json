@@ -1,0 +1,39 @@
+{
+  "id": "S2000",
+  "title": "add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1238 was decided to file it:\n\nProposal: add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text\nRole: ui\nRun: ork-20261216-040328-50f936d8\nProject: ork\nItem: S1963\nEvidence: the brief says \"internal/cli/apimoved.go: none. No fixture prints this file's output\"; I needed a go test -overlay file in my temp directory to read the new text"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1999,
+  "next_id": 2001,
   "preamble": "",
   "passes": [
     {
@@ -90338,6 +90338,62 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1999",
+      "title": "cut the slicer check --json block in the Ork round check result section down to the run item's own warnings, since a separate per-item section already exists",
+      "short_title": "cut the slicer check --json block in the Ork round check result section down to the run item's own warnings, since a separate per-item section already exists",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1809",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bf2040da",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2000",
+      "title": "add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text",
+      "short_title": "add an api-moved fixture to TestRenderCLIViews so a UI pass can render the ork api moved text",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1963",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a6af7ce8",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
