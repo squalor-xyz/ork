@@ -89971,7 +89971,7 @@
       "id": "S1985",
       "title": "Owner questions: hold non-urgent ones in a digest and keep queuing other work; interrupt the owner only for a blocker",
       "short_title": "Owner questions: hold non-urgent ones in a digest and keep queuing other work; interrupt the owner only for a blocker",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -89981,6 +89981,20 @@
           "text": "**2026-12-16** — Owner answers, 2026-12-16: adj 1248 (a blocker is a free slot that no other ready slice can fill) and adj 1249 (held questions are listed in ork status, plus one morning summary). Both settle the open points in Why; adj 1174's notification for each question is narrowed to blockers.",
           "created_at": "2026-12-16T13:18:37Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "60e4676f-6e3b-4b7d-a0ce-769af3d6d22b",
+          "kind": "",
+          "text": "**2026-12-16** — Fix round 1 applied for A1-A5, B1-B3 and D1-D4; full suite, go vet and gofmt clean; one survivor (in-goroutine re-check in notify.go) reported, not tested.",
+          "created_at": "2026-12-16T19:54:43Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -90007,7 +90021,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -7,11 +7,13 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -80,7 +82,7 @@ func TestAutoPassNotifiesNewQuestionsAndErrors(t *testing.T) {
 }
 
 func TestAutoPassNotifiesFiledDraftQuestion(t *testing.T) {
-	rig, _ := askRig(t, adjNoRecord, adjNoRecord)
+	rig, _ := askRigRoutes(t, []clitest.Route{inboxRoute(blockerRecord(42, draftKey, "S1"))}, adjNoRecord, adjNoRecord)
 	command := filepath.Join(t.TempDir(), "notify")
 	if err := os.WriteFile(command, []byte("#!/bin/sh\nprintf '%s|%s|%s\\n' \"$ORK_EVENT\" \"$ORK_PROJECT\" \"$ORK_NEXT\" >> \"$0.events\"\n"), 0o700); err != nil {
 		t.Fatal(err)
@@ -95,11 +97,12 @@ func TestAutoPassNotifiesFiledDraftQuestion(t *testing.T) {
 	}
 }
 
-// TestAutoPassDoesNotNotifyExistingDraftQuestion guards against repeat notices.
-// ork:passes-on-base
+// TestAutoPassDoesNotNotifyExistingDraftQuestion guards against repeat notices: the
+// first pass may tell the owner about the open question, and a second pass sends
+// nothing more. ork:passes-on-base
 func TestAutoPassDoesNotNotifyExistingDraftQuestion(t *testing.T) {
 	const open42 = `{"decided":[],"open":[{"id":42,"key":"autopilot.s1-draft"}],"closed":[]}`
-	rig, _ := askRig(t, open42)
+	rig, _ := askRigRoutes(t, []clitest.Route{inboxRoute(blockerRecord(42, draftKey, "S1"))}, open42)
 	command := filepath.Join(t.TempDir(), "notify")
 	if err := os.WriteFile(command, []byte("#!/bin/sh\necho notice >> \"$0.events\"\n"), 0o700); err != nil {
 		t.Fatal(err)
@@ -110,13 +113,16 @@ func TestAutoPassDoesNotNotifyExistingDraftQuestion(t *testing.T) {
 	})
 	rig.d.autoPass(context.Background())
 	rig.d.runs.notifications.wg.Wait()
-	if got := notifyRead(command + ".events"); got != "" {
-		t.Fatalf("unexpected notice: %s", got)
+	first := notifyRead(command + ".events")
+	rig.d.autoPass(context.Background())
+	rig.d.runs.notifications.wg.Wait()
+	if got := notifyRead(command + ".events"); got != first {
+		t.Fatalf("the second pass sent another notice: %s", got)
 	}
 }
 
 func TestAutoPassNotifiesFiledRefillQuestion(t *testing.T) {
-	rig := newRefillRig(t, 3, refillPlan("S1", "S2"), []string{"S1", "S2"}, refillAdjRoutes(refillNotFound)...)
+	rig := newRefillRig(t, 3, refillPlan("S1", "S2"), []string{"S1", "S2"}, append(refillAdjRoutes(refillNotFound), inboxRoute(blockerRecord(42, "cli.example-key", "S1")))...)
 	rig.withAdj(t)
 	rig.readyReport = false
 	rig.report = refillReport("cli.example-key")
@@ -133,6 +139,35 @@ func TestAutoPassNotifiesFiledRefillQuestion(t *testing.T) {
 	rig.d.autoPass(context.Background())
 	if got := notifyAwait(t, command+".events"); got != "auto-question|p|S1: adj 42\n" {
 		t.Fatalf("notice = %q", got)
+	}
+}
+
+// TestAutoPassNotifiesOpenSpecQuestion: a spec-check question with no adj record
+// holds work, so a stalled pass notifies it, and a second pass sends it no more.
+func TestAutoPassNotifiesOpenSpecQuestion(t *testing.T) {
+	rig := newRefillRig(t, 3, refillPlan("S1", "S2"), []string{"S1", "S2"}, append(refillAdjRoutes(refillNotFound), inboxRoute())...)
+	rig.withAdj(t)
+	rig.readyReport = false
+	rig.report = refillReport("cli.example-key")
+	command := filepath.Join(t.TempDir(), "notify")
+	if err := os.WriteFile(command, []byte("#!/bin/sh\nprintf '%s|%s|%s\\n' \"$ORK_EVENT\" \"$ORK_PROJECT\" \"$ORK_REASON\" >> \"$0.events\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	autoEdit(t, rig.d, func(f *registry.File) {
+		if err := os.MkdirAll(f.Projects[0].Path, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		f.Projects[0].NotifyCommand = command
+	})
+	const want = "auto-question|p|S1: 1 open spec question\n"
+	rig.d.autoPass(context.Background())
+	if got := notifyAwait(t, command+".events"); got != want {
+		t.Fatalf("notice = %q", got)
+	}
+	rig.d.autoPass(context.Background())
+	rig.d.runs.notifications.wg.Wait()
+	if got := logged(t, command+".events", "auto-question"); len(got) != 1 {
+		t.Fatalf("the second pass sent a question notice again: %v", got)
 	}
 }
 
@@ -436,6 +471,58 @@ func TestRecordStateChangeSendsARunNotice(t *testing.T) {
 	})
 	one("the pending key changes", func(rec *runrec.Record) { rec.Pending.Key = "c.d" })
 	one("the pending kind changes", func(rec *runrec.Record) { rec.Pending.Kind = "shape" })
+}
+
+// A run of an auto-on project that pauses on a question sends no question notice
+// while the cloud slots are full. The first stalled pass sends it, once. The same
+// pause in an auto-off project notifies at once.
+func TestAutoRunQuestionNoticeWaitsForStall(t *testing.T) {
+	d, store, p := runDaemon(t, nil, autoQuietRefill()...)
+	mkdirProject(t, p.Path)
+	command, events := blockerNotify(t)
+	d.cfg.Clock = blockerClock(t, 7)
+	autoEdit(t, d, func(f *registry.File) {
+		f.GlobalCap = 1
+		f.Projects[0].Auto = true
+		f.Projects[0].NotifyCommand = command
+	})
+	setSlots := func(n int) {
+		d.runs.mu.Lock()
+		d.runs.specAheadSlots = n
+		d.runs.mu.Unlock()
+	}
+	pause := func(id string) {
+		notifyRun(t, store, p, id, runrec.StatePaused, "ready", &runrec.Pending{Kind: runrec.PendingQuestion, Reason: "ready"})
+		d.runs.notifications.wg.Wait()
+	}
+	pass := func() {
+		d.autoPass(context.Background())
+		d.runs.notifications.wg.Wait()
+	}
+	const q1 = "question|p|ready|ork answer q1 TEXT"
+
+	setSlots(1)
+	pause("q1")
+	pass()
+	if got := logged(t, events, "question"); len(got) != 0 {
+		t.Fatalf("a question notified while the cloud slot was full: %v", got)
+	}
+	setSlots(0)
+	pass()
+	if got := logged(t, events, "question"); !reflect.DeepEqual(got, []string{q1}) {
+		t.Fatalf("the first stalled pass sent %v, want [%s]", got, q1)
+	}
+	pass()
+	if got := logged(t, events, "question"); !reflect.DeepEqual(got, []string{q1}) {
+		t.Errorf("a later pass sent the question again: %v", got)
+	}
+
+	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = false })
+	pause("q2")
+	want := []string{q1, "question|p|ready|ork answer q2 TEXT"}
+	if got := logged(t, events, "question"); !reflect.DeepEqual(got, want) {
+		t.Errorf("auto-off question notices = %v, want %v", got, want)
+	}
 }
 
 func TestNotifyDoesNotBlockRunManager(t *testing.T) {

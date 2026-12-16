@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -46,6 +48,26 @@ func TestStatusSummaryPopulated(t *testing.T) {
 	want := "p\nRunning\n  r1 S1 implementing; codex; working: implementer round 2, 5m\nNeeds you\n  adj: 1 open question (adj inbox --root /projects/p)\n  S2: 1 open spec question (ork wave start p S2 --questions)\n  r2 S3 awaiting-approval (ork approve r2)\n  r2 S3: human check 1 later: Inspect screen (ork check r2 1)\n  r3 S4 paused (ork show r3)\nBlocked\n  S8 waits on S6, S5\n  S9 Edit launcher (needs-owner)\nNext\n  S7 First\n  S2 Second (waits on 1 spec question)\n"
 	if code != ExitOK || out != want || errs != "" {
 		t.Fatalf("summary exit %d stderr %q\ngot:\n%swant:\n%s", code, errs, out, want)
+	}
+}
+
+// S1985: for an auto-on project the Needs you rows count blocker and held adj
+// questions apart, and every spec-question row says which it is.
+func TestStatusSummarySplitsHeldQuestions(t *testing.T) {
+	now := time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)
+	p := daemon.ProjectStatus{Name: "p", Path: "/projects/p", OwnerHold: true,
+		Open:          []daemon.OpenRecord{{ID: 42, Key: "cli.index", Blocker: true}, {ID: 43, Key: "cli.other"}},
+		SpecQuestions: []daemon.SpecQuestions{{Item: "S1", Keys: []string{"q1"}, List: "L1", Blocker: true}, {Item: "S2", Keys: []string{"q2"}, List: "L2"}},
+	}
+	s := buildStatusSummary(p, slicercli.Status{}, nil, now)
+	want := []string{
+		"adj: 1 blocker question (adj inbox --root /projects/p)",
+		"adj: 1 held question (adj inbox --root /projects/p)",
+		"S1: 1 open spec question, blocker (L1)",
+		"S2: 1 open spec question, held (L2)",
+	}
+	if !reflect.DeepEqual(s.NeedsYou.Rows, want) {
+		t.Errorf("Needs you = %q\nwant %q", s.NeedsYou.Rows, want)
 	}
 }
 

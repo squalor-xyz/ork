@@ -30,6 +30,7 @@ type waveTickProject struct {
 	CI               waveTickCI          `json:"ci"`
 	ToolFeedback     []daemon.OpenRecord `json:"tool_feedback"`
 	OwnerQuestions   waveTickQuestions   `json:"owner_questions"`
+	OwnerHold        bool                `json:"owner_hold,omitempty"`
 	Next             []waveTickAction    `json:"next"`
 }
 
@@ -166,6 +167,7 @@ func newWaveTickProject(project registry.Project, status daemon.StatusResult, re
 		if s.Name != project.Name {
 			continue
 		}
+		p.OwnerHold = s.OwnerHold
 		for _, r := range s.EngineRuns {
 			if r.Dismissed || r.Unavailable || r.Superseded(s.EngineRuns) {
 				continue
@@ -231,14 +233,19 @@ func (p *waveTickProject) addNext() {
 	// Unresolved asks get inspection commands, never a selected owner answer
 	// (adj 1141). The fact records retain their options and recommendations.
 	for _, q := range p.OwnerQuestions.Adj {
-		add("answer", fmt.Sprintf("open adj question #%d: %s", q.ID, q.Key), inspect)
+		// An autopilot project asks the owner only about a blocker (S1985).
+		if !p.OwnerHold || q.Blocker {
+			add("answer", fmt.Sprintf("open adj question #%d: %s", q.ID, q.Key), inspect)
+		}
 	}
 	for _, q := range p.OwnerQuestions.SpecCheck {
 		command := q.List
 		if command == "" {
 			command = "ork run " + project + " " + waveTickArg(q.Item) + " --questions"
 		}
-		add("answer", "open spec-check questions for "+q.Item, command)
+		if !p.OwnerHold || q.Blocker {
+			add("answer", "open spec-check questions for "+q.Item, command)
+		}
 	}
 	if p.Slots.Free > 0 && p.Ready.Count > 0 {
 		add("refill", fmt.Sprintf("%d free project slots and %d ready slices", p.Slots.Free, p.Ready.Count), "ork wave start "+project+" --next")
@@ -265,6 +272,32 @@ func waveTickArg(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", "'\"'\"'") + "'"
 }
 
+// waveTickOwnerRows sorts an autopilot project's open questions into the blocker
+// rows and the held rows of wave tick (S1985).
+func waveTickOwnerRows(q waveTickQuestions) (blockers, held []string) {
+	for _, r := range q.Adj {
+		row := fmt.Sprintf("#%d %s: %s", r.ID, r.Key, r.Title)
+		if r.Blocker {
+			blockers = append(blockers, row)
+		} else {
+			held = append(held, row)
+		}
+	}
+	for _, s := range q.SpecCheck {
+		noun := "questions"
+		if len(s.Keys) == 1 {
+			noun = "question"
+		}
+		row := fmt.Sprintf("%s: %d %s (%s)", s.Item, len(s.Keys), noun, s.List)
+		if s.Blocker {
+			blockers = append(blockers, row)
+		} else {
+			held = append(held, row)
+		}
+	}
+	return blockers, held
+}
+
 func printWaveTick(o *output, p waveTickProject) {
 	fmt.Fprintf(o.stdout, "project: %s\n", p.Project)
 	if len(p.Landable) == 0 {
@@ -288,15 +321,20 @@ func printWaveTick(o *output, p waveTickProject) {
 		fmt.Fprintf(o.stdout, "  #%d %s: %s\n", r.ID, r.Key, r.Title)
 	}
 	fmt.Fprintf(o.stdout, "owner_questions: %d adj, %d spec-check\n", len(p.OwnerQuestions.Adj), len(p.OwnerQuestions.SpecCheck))
-	for _, r := range p.OwnerQuestions.Adj {
-		fmt.Fprintf(o.stdout, "  #%d %s: %s\n", r.ID, r.Key, r.Title)
-	}
-	for _, q := range p.OwnerQuestions.SpecCheck {
-		noun := "questions"
-		if len(q.Keys) == 1 {
-			noun = "question"
+	if p.OwnerHold {
+		blockers, held := waveTickOwnerRows(p.OwnerQuestions)
+		printOwnerGroups(o.stdout, blockers, held)
+	} else {
+		for _, r := range p.OwnerQuestions.Adj {
+			fmt.Fprintf(o.stdout, "  #%d %s: %s\n", r.ID, r.Key, r.Title)
 		}
-		fmt.Fprintf(o.stdout, "  %s: %d %s (%s)\n", q.Item, len(q.Keys), noun, q.List)
+		for _, q := range p.OwnerQuestions.SpecCheck {
+			noun := "questions"
+			if len(q.Keys) == 1 {
+				noun = "question"
+			}
+			fmt.Fprintf(o.stdout, "  %s: %d %s (%s)\n", q.Item, len(q.Keys), noun, q.List)
+		}
 	}
 	fmt.Fprintln(o.stdout, "next:")
 	for _, n := range p.Next {

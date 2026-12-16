@@ -5,7 +5,6 @@ package daemon
 import (
 	"context"
 	"errors"
-	"fmt"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -40,6 +39,8 @@ type autoState struct {
 	publishErr string             // the last build's error, empty when it built or had no pages to build
 	now        chan autoNowReq    // the running loop's request channel, nil without a loop (S1646)
 	stopped    chan struct{}      // closed when that loop ends (S1646)
+	stalled    bool               // the last full pass found work stalled: a free cloud slot nothing ready can fill (S1985); false until a full pass
+	asked      autoAsked          // what the autopilot has told the owner, read from auto-questions.json at start (S1985)
 }
 
 // autoLast is one project's last pass: res, or err when the wake call failed,
@@ -171,11 +172,16 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		return false
 	}
 	on := false
+	var autoProjects []registry.Project // the auto-on projects of a full pass (S1985)
+	draftedReady := false               // a slice this pass drafted has a ready spec check (S1985)
 	for _, proj := range f.Projects {
 		if only != "" && proj.Name != only || only == "" && !proj.Auto {
 			continue
 		}
 		on = true
+		if only == "" {
+			autoProjects = append(autoProjects, proj)
+		}
 		last := autoLast{at: d.cfg.Clock.Now()}
 		var landErr error
 		last.landed, landErr = d.autoLand(ctx, proj)
@@ -203,14 +209,12 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		var aheadSkipped []AutoSkip
 		var aheadErr error
 		last.drafted, aheadSkipped, aheadErr = d.specAhead(ctx, proj, proj.SpecAheadBufferOr(), autoSpecBatch)
-		for _, skip := range last.skipped {
-			for _, id := range skip.filed {
-				d.runs.notifications.autoNotify(proj, "auto-question", fmt.Sprintf("%s: adj %d", skip.Item, id))
-			}
-		}
-		for _, skip := range aheadSkipped {
-			if strings.HasPrefix(skip.Reason, "draft question; adj ") {
-				d.runs.notifications.autoNotify(proj, "auto-question", skip.Item+": "+skip.Reason)
+		// The questions the refill and the draft filed are sent by the question step
+		// after the loop, once work stalls (S1985). A ready drafted slice can take a
+		// free slot next pass, so it is not a stall.
+		for _, id := range last.drafted {
+			if d.specReady(proj.Name, id) {
+				draftedReady = true
 			}
 		}
 		last.skipped = append(last.skipped, aheadSkipped...)
@@ -235,9 +239,18 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 	if !on {
 		return false
 	}
+	var passErrs []error
+	if only == "" {
+		if err := d.autoQuestions(ctx, f, autoProjects, draftedReady); err != nil {
+			passErrs = append(passErrs, err)
+		}
+	}
 	d.autoPublish(ctx, f)
-	text := ""
 	if err := d.daemonHandoff(ctx); err != nil {
+		passErrs = append(passErrs, err)
+	}
+	text := ""
+	if err := errors.Join(passErrs...); err != nil {
 		text = err.Error()
 	}
 	d.auto.mu.Lock()

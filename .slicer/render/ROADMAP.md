@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2010 items · — 464 · done 1084 · retired 462
+2010 items · — 463 · done 1085 · retired 462
 
 ## v1.6
 
@@ -705,7 +705,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 644 | [S1963](slices/S1963.md) | ork api moved: no false 'order differs' on repeated lines, and order printed before the cut |  | - |  |  | done |
 | 645 | [S1964](slices/S1964.md) | Vendor helper preflight: also look beside the resolved vendor binary, not only PATH | S | 1 |  |  | done |
 | 646 | [S1984](slices/S1984.md) | Autopilot refill: when the first release target has nothing startable, go on to the next target instead of starting nothing |  | - |  |  | — |
-| 647 | [S1985](slices/S1985.md) | Owner questions: hold non-urgent ones in a digest and keep queuing other work; interrupt the owner only for a blocker |  | - |  |  | — |
+| 647 | [S1985](slices/S1985.md) | Owner questions: hold non-urgent ones in a digest and keep queuing other work; interrupt the owner only for a blocker |  | - |  |  | done |
 | 648 | [S1986](slices/S1986.md) | Autopilot spec-ahead redrafts the same slice every pass when the project has no adj to hold its question |  | - |  |  | — |
 | 649 | [S1989](slices/S1989.md) | When the landing push is rejected because origin/main moved, fetch, merge, render, re-check and push again instead of pausing the run | S | - |  |  | — |
 | 650 | [S1990](slices/S1990.md) | Let a run that has only landing left resume without a cloud slot | S | - |  |  | — |

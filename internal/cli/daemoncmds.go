@@ -93,18 +93,21 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 				fmt.Fprintf(o.stdout, "    %s\n", line)
 			}
 		}
-		for _, r := range p.Open {
-			fmt.Fprintf(o.stdout, "  #%d %s  %s\n", r.ID, r.Key, r.Title)
+		if p.OwnerHold {
+			blockers, held := statusOwnerRows(p)
+			printOwnerGroups(o.stdout, blockers, held)
+		} else {
+			for _, r := range p.Open {
+				fmt.Fprintf(o.stdout, "  #%d %s  %s\n", r.ID, r.Key, r.Title)
+			}
 		}
 		for _, it := range p.Held {
 			fmt.Fprintf(o.stdout, "  %s  %s  (needs-owner)\n", it.ID, it.Title)
 		}
-		for _, q := range p.SpecQuestions {
-			noun := "questions"
-			if len(q.Keys) == 1 {
-				noun = "question"
+		if !p.OwnerHold {
+			for _, q := range p.SpecQuestions {
+				fmt.Fprintf(o.stdout, "  %s\n", specQuestionLine(q))
 			}
-			fmt.Fprintf(o.stdout, "  %s  %d open spec %s: %s (answer: %s)\n", q.Item, len(q.Keys), noun, strings.Join(q.Keys, ", "), q.List)
 		}
 		for _, r := range p.ActiveRelays {
 			items := strings.Join(r.Items, ",")
@@ -128,6 +131,14 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 					continue
 				}
 				fmt.Fprintf(o.stdout, "  %s %s %s%s", r.ID, r.Item, r.State, stateTime(r, now))
+				if p.OwnerHold && r.State == runrec.StatePaused && r.Pending == runrec.PendingQuestion && !r.ResumeWaiting {
+					// A question of an autopilot project is a blocker or held (S1985).
+					if r.Blocker {
+						fmt.Fprint(o.stdout, " (blocker)")
+					} else {
+						fmt.Fprint(o.stdout, " (held)")
+					}
+				}
 				if r.ShapeRetry {
 					fmt.Fprint(o.stdout, " (shape retry)")
 				}

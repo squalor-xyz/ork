@@ -405,6 +405,47 @@ func TestStatusMutedProjectHidesAsksOnDashboard(t *testing.T) {
 	}
 }
 
+// S1985 (adj 1248): an auto-on project prints its questions as blockers and as
+// held, apart; a paused question run ends with its group. A project without the
+// hold prints as before.
+func TestStatusPrintsBlockersApartFromHeld(t *testing.T) {
+	now := time.Date(2026, 12, 16, 12, 0, 0, 0, time.UTC)
+	p := daemon.ProjectStatus{Name: "p", OwnerHold: true,
+		Open:          []daemon.OpenRecord{{ID: 42, Key: "cli.index", Title: "Index", Blocker: true}, {ID: 43, Key: "cli.other", Title: "Other"}},
+		SpecQuestions: []daemon.SpecQuestions{{Item: "S2", Keys: []string{"q1"}, List: "L2"}, {Item: "S5", Keys: []string{"q5"}, List: "L5", Blocker: true}},
+		EngineRuns: []source.EngineRun{{ID: "r1", Item: "S3", State: runrec.StatePaused, Pending: "question", Blocker: true}, {ID: "r2", Item: "S4", State: runrec.StatePaused, Pending: "question"},
+			// The owner answered r3: it waits for a slot, so it has no group row.
+			{ID: "r3", Item: "S6", State: runrec.StatePaused, Pending: "question", ResumeWaiting: true}},
+	}
+	out := func(p daemon.ProjectStatus) string {
+		raw, err := json.Marshal(daemon.StatusResult{BuildID: "dev", Projects: []daemon.ProjectStatus{p}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return statusOut(t, string(raw), now)
+	}
+	text := out(p)
+	for _, want := range []string{"  blockers:\n    #42 cli.index  Index\n    S5  1 open spec question: q5 (answer: L5)\n", "  held:\n    #43 cli.other  Other\n    S2  1 open spec question: q1 (answer: L2)\n", "r1 S3 paused (blocker)\n", "r2 S4 paused (held)\n"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("status lacks %q:\n%s", want, text)
+		}
+	}
+	for _, bad := range []string{"r3 S6 paused (blocker)", "r3 S6 paused (held)"} {
+		if strings.Contains(text, bad) {
+			t.Errorf("an answered run is labelled %q:\n%s", bad, text)
+		}
+	}
+	p.Open, p.SpecQuestions = p.Open[:1], nil
+	p.Open[0].Blocker = true
+	if text := out(p); strings.Contains(text, "held:") {
+		t.Errorf("an empty group printed:\n%s", text)
+	}
+	p.OwnerHold = false
+	if text := out(p); strings.Contains(text, "blockers:") || strings.Contains(text, "(blocker)") || strings.Contains(text, "(held)") {
+		t.Errorf("a project without the hold printed groups:\n%s", text)
+	}
+}
+
 // The hint is for a run that is not found; any other error keeps its text.
 func TestOwnerCommandHintsOnlyANotFoundError(t *testing.T) {
 	var out, errs bytes.Buffer

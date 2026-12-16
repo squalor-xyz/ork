@@ -265,7 +265,7 @@ The registry holds optional per-project settings. Change them with
 *Proposed (S311):* the notification executable runs in the project directory
 with `ORK_EVENT`, `ORK_PROJECT`, `ORK_RUN`, `ORK_ITEM`, `ORK_STATE`,
 `ORK_REASON` and `ORK_NEXT` in its environment. `ORK_EVENT` is `question`,
-`awaiting-approval`, `paused`, `stopped` or `landed`; `ORK_STATE` is the raw
+`awaiting-approval`, `paused`, `stopped` or `landed`; for the autopilot (*proposed*, S1985) `auto-question`, `auto-summary` or `auto-failure`, where `ORK_PROJECT` lists the projects that share the command in a summary. An autopilot project's `question` waits until a pass finds work stalled. `ORK_STATE` is the raw
 run state. Reasons are cleaned to one line without terminal controls.
 `ORK_NEXT` holds the next owner command when one is available. Use an
 executable wrapper script when the integration needs arguments.
@@ -756,7 +756,12 @@ shows one line after the open adj records and held items, such as
 and each question counts in needs you. The line goes away once the questions
 are answered or the spec changes; an item that waits on an adj record shows
 that record instead. Answer with `ork wave start --answer` or
-`ork run --answer`; a daemon restart asks again. *Proposed (S308):* `ork status` also lists stale manual relays, marked `stale`,
+`ork run --answer`; a daemon restart asks again. *Proposed (S1985):* for a
+project on the autopilot, `ork status` puts its open adj records, spec
+questions and paused question runs under `blockers:` and `held:` groups, and
+leaves out an empty group. A blocker holds work, and is listed once work
+stalls. A paused question run has `(blocker)` or `(held)` after its state.
+A run the owner answered waits for a slot, so it has no group. *Proposed (S308):* `ork status` also lists stale manual relays, marked `stale`,
 and includes them in the active-relays count. Recently ended manual relays
 are not listed. It prints a line such as
 `codex is out until 17:02 (since 16:02; reason)` for each vendor that is out.
@@ -989,7 +994,7 @@ with it.
 
 `ork wave spec-ahead PROJECT [--buffer N] [--batch K]` keeps a buffer of specced slices (S863, adj 972). It counts the slices `slicer plan-parallel` can place, and when there are fewer than N (default 8) it runs `ork spec draft --apply --check` on the next K (default 5) open slices with empty sections, in `slicer list` order. It spends model tokens only when you run it. Applied drafts are not reviewed by you (adj 857): each gets a slicer note that starts `spec-ahead (S863, adj 857)`. The note shows in `slicer show ID` and in the `notes` field of `slicer list --json` (add `--all` to include done slices); `slicer find` does not search notes. A draft that applies no section gets no note. While it drafts or checks, it holds one global_cap slot; when the cap is full it skips this tick (S1780).
 
-*Proposed (S1761):* `ork wave tick [P] [--buffer N] [--json]` prints one tick report, for P or, with no P, for every registered project: runs ready to land, free slots against the cap, ready slices against the spec-ahead threshold (default 8), whether the daemon is behind main, the latest main CI run when `gh` is available, open tool-feedback asks and owner questions, then the next actions as data. It changes nothing.
+*Proposed (S1761):* `ork wave tick [P] [--buffer N] [--json]` prints one tick report, for P or, with no P, for every registered project: runs ready to land, free slots against the cap, ready slices against the spec-ahead threshold (default 8), whether the daemon is behind main, the latest main CI run when `gh` is available, open tool-feedback asks and owner questions, then the next actions as data. It changes nothing. *Proposed (S1985):* for a project with `auto` on, the report lists its open questions as blockers and held questions, and asks for an answer only to a blocker.
 
 An unset project cap uses the cloud cap in the tick report (adj 1141).
 Unresolved owner questions and tool-feedback asks get read-only inspection
@@ -1761,7 +1766,7 @@ no adj, or with `file_answers` off, files nothing. While it drafts or checks, it
 when `dashboard_artifact` or a `report_artifact` is set, it also builds the pages
 that `ork dashboard publish` builds, and `ork auto status` shows when, or the
 build's error on a `pages build error:` line. A session still publishes them
-(adj 1063). S1646: `ork auto pass [PROJECT]` runs one pass now (adj 1111, decided), for the projects on the list or for PROJECT even when its switch is off; it first says on stderr which pass it runs (`running one pass for PROJECT...`, S1680), then prints the `ork auto status` lines; when the daemon refuses the pass or cannot be reached, it ends with the stderr line `no pass ran` and a nonzero exit, but a command cancelled while the pass runs prints no such line, because the pass keeps running in the daemon, and with `--json` neither stderr line is printed (S1690; `internal/cli/auto.go`, the `auto pass` case); it never changes the switch, never overlaps the timed pass (it waits for a pass in progress) and keeps running if you leave the command, and the 10-minute timer restarts after it. With no PROJECT and none on the list it is refused.
+(adj 1063). S1646: `ork auto pass [PROJECT]` runs one pass now (adj 1111, decided), for the projects on the list or for PROJECT even when its switch is off; it first says on stderr which pass it runs (`running one pass for PROJECT...`, S1680), then prints the `ork auto status` lines; when the daemon refuses the pass or cannot be reached, it ends with the stderr line `no pass ran` and a nonzero exit, but a command cancelled while the pass runs prints no such line, because the pass keeps running in the daemon, and with `--json` neither stderr line is printed (S1690; `internal/cli/auto.go`, the `auto pass` case); it never changes the switch, never overlaps the timed pass (it waits for a pass in progress) and keeps running if you leave the command, and the 10-minute timer restarts after it. With no PROJECT and none on the list it is refused. *Proposed (S1985):* an open question of a project on the list is held while work can still start. The pass tells the owner about a blocker, a question that holds work, once, and only when a cloud slot is free and no ready slice can take it; the other questions go in one morning summary a day, at or after 08:00 local time. `ork status` marks the blockers while work is stalled.
 
 ### Web dashboard (S1101, proposed)
 

@@ -333,7 +333,8 @@ type ProjectStatus struct {
 	ActiveRelays  []Relay              `json:"active_relays"`
 	Parts         map[string]PartState `json:"parts,omitempty"`
 	Errors        []PartError          `json:"errors,omitempty"`
-	Muted         bool                 `json:"muted,omitempty"` // S1204, *proposed*: the project's asks are not shown
+	Muted         bool                 `json:"muted,omitempty"`      // S1204, *proposed*: the project's asks are not shown
+	OwnerHold     bool                 `json:"owner_hold,omitempty"` // S1985, *proposed*: an auto-on project holds its questions until work stalls
 }
 
 // ShownNeedsYou is NeedsYou as ork status and the web dashboard show it
@@ -361,6 +362,7 @@ type OpenRecord struct {
 	Refs           []string     `json:"refs,omitempty"`
 	Options        []OpenOption `json:"options,omitempty"`
 	Recommendation string       `json:"recommendation,omitempty"`
+	Blocker        bool         `json:"blocker,omitempty"` // S1985, *proposed*: the question holds work while work has stalled
 }
 
 // OpenOption is one answer an open record offers.
@@ -381,9 +383,10 @@ type HeldItem struct {
 // that prints the questions; the owner answers with `ork wave start --answer`
 // or `ork run --answer`.
 type SpecQuestions struct {
-	Item string   `json:"item"`
-	Keys []string `json:"keys"`
-	List string   `json:"list"`
+	Item    string   `json:"item"`
+	Keys    []string `json:"keys"`
+	List    string   `json:"list"`
+	Blocker bool     `json:"blocker,omitempty"` // S1985, *proposed*: the item holds work while work has stalled
 }
 
 // PartState is one part's age and state as the cache holds it. AgeMs is the

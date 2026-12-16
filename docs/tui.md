@@ -1010,8 +1010,10 @@ A dismissed run still hides older stopped runs of the same slice.
 Needs-you counts include open questions, held items and these engine waits
 in both the sidebar and `ork status`. `ork status` text lists each open
 record as `  #ID KEY  TITLE` and each held item as
-`  SID  TITLE  (needs-owner)` before relay and engine rows. Its engine list
-uses the same Needs, Running and Hidden classification as the Overview, so
+`  SID  TITLE  (needs-owner)` before relay and engine rows. For an autopilot
+project the open questions sit under a `  blockers:` or a `  held:` heading,
+with four spaces before each row, and an empty heading is left out. Its engine
+list uses the same Needs, Running and Hidden classification as the Overview, so
 the needs list matches the count (`ui.status-list`, adj #125).
 *Proposed (S240, adj 526 `ui.status-text-layout`):* the text also lists every
 open finding the count includes, one line each after the engine rows, as

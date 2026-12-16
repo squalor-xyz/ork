@@ -544,6 +544,10 @@ func Load(d Deps, proj registry.Project, run *runrec.Run) *Engine { return newEn
 // Snapshot returns a copy of the run record.
 func (e *Engine) Snapshot() runrec.Record { return e.run.Snapshot() }
 
+// LiveRun returns the run the engine writes. A save through another copy of the
+// record would overwrite the engine's view of it (S1985).
+func (e *Engine) LiveRun() *runrec.Run { return e.run }
+
 // chainMid reports a sliver that is not the last of its chain. The owner
 // approves once, after the last sliver (S62), so a mid sliver is accepted at
 // its gate with no owner stop, runs its finish step, is committed and does not

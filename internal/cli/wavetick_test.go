@@ -258,6 +258,50 @@ func TestWaveTickReportsFacts(t *testing.T) {
 	})
 }
 
+// S1985: for an auto-on project the tick's records carry blocker only on blockers,
+// the text prints the two groups apart, and an answer action is only for a blocker.
+func TestWaveTickSplitsHeldQuestions(t *testing.T) {
+	f := newTickFixture(t)
+	f.status.Projects[0].OwnerHold = true
+	f.status.Projects[0].Open = []daemon.OpenRecord{{ID: 42, Key: "cli.index", Title: "Index", Blocker: true}, {ID: 43, Key: "cli.other", Title: "Other"}}
+	f.status.Projects[0].SpecQuestions = []daemon.SpecQuestions{{Item: "S2", Keys: []string{"q"}, List: "L2"}, {Item: "S3", Keys: []string{"q3"}, List: "L3", Blocker: true}}
+	app, _, _ := f.app(t)
+
+	code, out, errs := runCLI(app, "wave", "tick", "p", "--json")
+	if code != ExitOK || errs != "" {
+		t.Fatalf("exit %d stderr %q", code, errs)
+	}
+	p := tickProject(decodeWaveTick(t, out))
+	questions := p["owner_questions"].(map[string]any)
+	adj := questions["adj"].([]any)
+	if adj[0].(map[string]any)["blocker"] != true || adj[1].(map[string]any)["blocker"] != nil {
+		t.Errorf("adj records = %v, want blocker on #42 only", adj)
+	}
+	specs := questions["spec_check"].([]any)
+	if held, blocker := specs[0].(map[string]any), specs[1].(map[string]any); held["blocker"] != nil || blocker["blocker"] != true {
+		t.Errorf("spec questions = %v, want blocker on S3 and none on S2", specs)
+	}
+	var answers []string
+	for _, n := range p["next"].([]any) {
+		if action := n.(map[string]any); action["action"] == "answer" {
+			answers = append(answers, action["reason"].(string))
+		}
+	}
+	if want := []string{"open adj question #42: cli.index", "open spec-check questions for S3"}; !reflect.DeepEqual(answers, want) {
+		t.Errorf("answer actions = %q, want %q", answers, want)
+	}
+
+	code, text, errs := runCLI(app, "wave", "tick", "p")
+	if code != ExitOK || errs != "" {
+		t.Fatalf("text exit %d stderr %q", code, errs)
+	}
+	for _, want := range []string{"  blockers:\n    #42 cli.index: Index\n    S3: 1 question (L3)\n", "  held:\n    #43 cli.other: Other\n    S2: 1 question (L2)\n"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("tick text lacks %q:\n%s", want, text)
+		}
+	}
+}
+
 func TestWaveTickCI(t *testing.T) {
 	for _, tc := range []struct {
 		name, body, status, conclusion string

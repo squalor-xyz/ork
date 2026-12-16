@@ -125,12 +125,36 @@ func buildStatusSummary(p daemon.ProjectStatus, status slicercli.Status, next []
 		s.Project += " (muted)"
 		p.Open, p.Held, p.SpecQuestions = nil, nil, nil
 	}
-	if len(p.Open) > 0 {
+	// An autopilot project's questions are split into blockers and held ones (S1985).
+	if p.OwnerHold {
+		blockers, held := 0, 0
+		for _, r := range p.Open {
+			if r.Blocker {
+				blockers++
+			} else {
+				held++
+			}
+		}
+		if blockers > 0 {
+			s.NeedsYou.add(fmt.Sprintf("adj: %d blocker %s (adj inbox --root %s)", blockers, plural(blockers, "question"), p.Path))
+		}
+		if held > 0 {
+			s.NeedsYou.add(fmt.Sprintf("adj: %d held %s (adj inbox --root %s)", held, plural(held, "question"), p.Path))
+		}
+	} else if len(p.Open) > 0 {
 		s.NeedsYou.add(fmt.Sprintf("adj: %d open %s (adj inbox --root %s)", len(p.Open), plural(len(p.Open), "question"), p.Path))
 	}
 	questions := map[string]int{}
 	for _, q := range p.SpecQuestions {
 		questions[q.Item] = len(q.Keys)
+		if p.OwnerHold {
+			kind := "held"
+			if q.Blocker {
+				kind = "blocker"
+			}
+			s.NeedsYou.add(fmt.Sprintf("%s: %d open spec %s, %s (%s)", q.Item, len(q.Keys), plural(len(q.Keys), "question"), kind, q.List))
+			continue
+		}
 		s.NeedsYou.add(fmt.Sprintf("%s: %d open spec %s (%s)", q.Item, len(q.Keys), plural(len(q.Keys), "question"), q.List))
 	}
 	for _, r := range p.EngineRuns {

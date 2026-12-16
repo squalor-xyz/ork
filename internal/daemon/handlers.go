@@ -529,6 +529,7 @@ func (d *Daemon) status(ctx context.Context, p StatusParams) (*StatusResult, err
 	for i, s := range snaps {
 		ps := projectStatus(projects[i], s, now)
 		d.addSpecQuestions(ctx, projects[i], &ps)
+		d.markOwnerBlockers(projects[i], &ps, s, slots.CloudUsed < slots.CloudCap)
 		ps.SelfHost, ps.BehindMain = d.projectBuild(ctx, projects[i])
 		ps.Rebuild = d.rebuildStatus(projects[i])
 		out.Projects = append(out.Projects, ps)
@@ -549,40 +550,9 @@ func (d *Daemon) status(ctx context.Context, p StatusParams) (*StatusResult, err
 // record is already in NeedsYou. The questions are the daemon's cache and are
 // not saved (S143).
 func (d *Daemon) addSpecQuestions(ctx context.Context, proj registry.Project, ps *ProjectStatus) {
-	type candidate struct {
-		item        string
-		fingerprint string
-		keys        []string
-	}
-	var found []candidate
-	prefix := proj.Name + "\x00"
-	d.runs.mu.Lock()
-	for key, e := range d.runs.specs {
-		item, ok := strings.CutPrefix(key, prefix)
-		if !ok || e.ready || len(e.waitsOn) > 0 || len(e.questions) == 0 {
-			continue
-		}
-		keys := make([]string, len(e.questions))
-		for i, q := range e.questions {
-			keys[i] = q.Key
-			if q.Key == "" {
-				keys[i] = fmt.Sprintf("#%d", i+1) // as ork wave start addresses it
-			}
-		}
-		found = append(found, candidate{item, e.fingerprint, keys})
-	}
-	d.runs.mu.Unlock()
-	sort.Slice(found, func(i, j int) bool { return found[i].item < found[j].item })
-	for _, c := range found {
-		raw, err := d.runDeps(proj).Slicer.ShowRaw(ctx, proj.Path, c.item)
-		if err != nil {
-			continue
-		}
-		if fp, err := engine.SpecFingerprintWithNotes(ctx, d.runDeps(proj), proj.Path, c.item, raw); err != nil || fp != c.fingerprint {
-			continue
-		}
-		ps.SpecQuestions = append(ps.SpecQuestions, SpecQuestions{Item: c.item, Keys: c.keys, List: "ork wave start " + proj.Name + " " + c.item + " --questions"})
-		ps.NeedsYou += len(c.keys)
+	for _, s := range d.openSpecQuestions(ctx, proj) {
+		ps.SpecQuestions = append(ps.SpecQuestions, SpecQuestions{Item: s.item, Keys: s.keys, List: "ork wave start " + proj.Name + " " + s.item + " --questions"})
+		ps.NeedsYou += len(s.keys)
 	}
 }
 

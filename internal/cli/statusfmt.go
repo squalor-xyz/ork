@@ -4,9 +4,11 @@ package cli
 
 import (
 	"fmt"
+	"io"
 	"strings"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/source"
 )
@@ -86,6 +88,53 @@ func splitWait(wait string) (lines []string, next string) {
 		}
 	}
 	return lines, next
+}
+
+// statusOwnerRows sorts an autopilot project's open questions into the blocker
+// rows and the held rows of the status text (S1985).
+func statusOwnerRows(p daemon.ProjectStatus) (blockers, held []string) {
+	for _, r := range p.Open {
+		line := fmt.Sprintf("#%d %s  %s", r.ID, r.Key, r.Title)
+		if r.Blocker {
+			blockers = append(blockers, line)
+		} else {
+			held = append(held, line)
+		}
+	}
+	for _, q := range p.SpecQuestions {
+		if q.Blocker {
+			blockers = append(blockers, specQuestionLine(q))
+		} else {
+			held = append(held, specQuestionLine(q))
+		}
+	}
+	return blockers, held
+}
+
+// specQuestionLine is the status line of an item with open spec-check questions.
+func specQuestionLine(q daemon.SpecQuestions) string {
+	noun := "questions"
+	if len(q.Keys) == 1 {
+		noun = "question"
+	}
+	return fmt.Sprintf("%s  %d open spec %s: %s (answer: %s)", q.Item, len(q.Keys), noun, strings.Join(q.Keys, ", "), q.List)
+}
+
+// printOwnerGroups prints an autopilot project's blockers, then its held
+// questions, each under its own heading (S1985). A group with no row is left out.
+func printOwnerGroups(w io.Writer, blockers, held []string) {
+	for _, g := range []struct {
+		name string
+		rows []string
+	}{{"blockers", blockers}, {"held", held}} {
+		if len(g.rows) == 0 {
+			continue
+		}
+		fmt.Fprintf(w, "  %s:\n", g.name)
+		for _, row := range g.rows {
+			fmt.Fprintf(w, "    %s\n", row)
+		}
+	}
 }
 
 // findingLines is the lines for the findings the needs-you count includes,

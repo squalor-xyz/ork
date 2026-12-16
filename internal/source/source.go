@@ -469,6 +469,7 @@ type EngineRun struct {
 	VendorWait     string                `json:"vendor_wait,omitempty"` // proposed: the vendor whose slot a round of this run waits for (S169); daemon memory only
 	LandFixes      int                   `json:"land_fixes,omitempty"`  // proposed: fix rounds a red landing re-check has had; a second approval follows (S238)
 	Pending        string                `json:"pending,omitempty"`     // paused runrec pending kind (ui.pending-kind)
+	Blocker        bool                  `json:"blocker,omitempty"`     // S1985, *proposed*: a paused question that holds work while work has stalled
 	Denials        []string              `json:"denials,omitempty"`     // distinct denial texts in first-seen order, with " xN" for repeats
 	RelayRun       string                `json:"relay_run,omitempty"`
 	Wave           string                `json:"wave,omitempty"`      // proposed (S222): the wave the run was started in, so the TUI can tell which runs share one

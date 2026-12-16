@@ -830,7 +830,9 @@ func TestAutoPassWithNoProjectOnSavesNoHandoff(t *testing.T) {
 // Implement step 3: the handoff error is kept until a pass saves the snapshot.
 func TestAutoPassKeepsTheHandoffError(t *testing.T) {
 	root := t.TempDir()
-	d, _, _ := runDaemonIn(t, root, nil, handoffRoutes(root)...)
+	// The owner-question step lists the items of an auto-on project (S1985).
+	routes := append(handoffRoutes(root), clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", filepath.Join(root, "p")}, Stdout: "[]"})
+	d, _, _ := runDaemonIn(t, root, nil, routes...)
 	autoEdit(t, d, func(f *registry.File) { f.Projects[0].Auto = true })
 	// A file where the handoff directory belongs makes the save fail.
 	blocker := filepath.Join(d.cfg.Paths.Dir, "handoff")
