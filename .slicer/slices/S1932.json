@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261214-050228-e4fb0dcd, project ork, item S1897:\n\nflag a new git pull/merge/checkout run in a main checkout from the daemon when the enclosing function does not take Landings.Acquire or TryAcquire\n\nEvidence: internal/daemon/wake.go:79 pulls without the lock while internal/engine/filingpull.go:51 guards the same pull"
+      "body": "The daemon works in a project's main checkout, where a landing also runs git. A new `git pull`, `merge` or `checkout` there that skips the landing slot can race a landing. A reviewer in the S1897 run asked for a deterministic check (tool feedback): the evidence was a wake pull without the lock, while the pre-filing pull took it.\n\nThat pull is guarded in the checkout today: `projectWake` in `internal/daemon/wake.go` calls `Landings.TryAcquire` before `git pull --ff-only`. Nothing stops the next such call from leaving the lock out. This slice adds a Go source test, in the style of the S838 wire method test, so that `go test` fails on it."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/maingit_test.go` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "Both tests are in the new file `internal/daemon/maingit_test.go`.\n\n- TestMainGitSitesSeeTheLandingLock: a table of small Go sources parsed in memory. Each case asserts the sites the helper returns (enclosing function, git verb, locked or not).\n  - A function with \"pull\" in an Args slice literal and no lock is one unlocked site.\n  - \"merge\" and \"checkout\" passed as direct call arguments, with no lock, are unlocked sites.\n  - The same git call is locked when its function calls `Landings.TryAcquire`, `Landings.Acquire` or `Landings.AcquireWait`, including when the git call sits in a closure inside that function.\n  - A function that only calls `Vendors.TryAcquire` stays unlocked.\n  - A lock taken in a different function of the same file does not count.\n  - The strings \"merge-base\" and \"push\", and a comparison such as `verb == \"pull\"`, are not sites.\n- TestDaemonGitPullMergeCheckoutHoldsTheLandingLock: parses every non-test `.go` file of `internal/daemon`. It reports an error for each unlocked site, with file, line, function and verb, and says to take `Landings.Acquire` or `TryAcquire`. It also fails when it finds no site at all, so the scan cannot pass empty; the pull in `projectWake` is one site today."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Create `internal/daemon/maingit_test.go` in package `daemon`, starting with `// SPDX-License-Identifier: GPL-3.0-or-later`. Use only the standard library (`go/ast`, `go/parser`, `go/token`, `os`). Read the directory the way `TestWireMethodsMatchDaemonConstants` in `internal/daemon/wiremethods_test.go` does.\n2. Add a helper `mainGitSites(fset *token.FileSet, file *ast.File)` that returns one entry per git site, with its position, enclosing function, verb and locked flag.\n   - A site is a string literal equal to \"pull\", \"merge\" or \"checkout\" that is a direct argument of a call or a direct element of a composite literal.\n   - The enclosing function is the top-level `FuncDecl`, so closures belong to it. A site outside any `FuncDecl` is unlocked.\n   - A site is locked when that function contains a call to `Acquire`, `AcquireWait` or `TryAcquire` on a selector or identifier named `Landings`. `AcquireWait` takes the same landing slot (`internal/engine/landlock.go`).\n3. Treat every such site in the daemon package as a main checkout run. The check does not try to tell a main checkout from a worktree, and it does not check the order of the lock and the git call. Say both in the helper's doc comment.\n4. The scan covers `internal/daemon` only, as the title says (\"from the daemon\"). `internal/engine` is not scanned.\n5. Add the two tests named under Failing tests. Change no production code."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the test suite fails, naming the file, line and function, when daemon code runs a git pull, merge or checkout in a function that does not take the landing lock, and it passes on the current code.\n\n- `go -C DIR test -run TestMainGitSitesSeeTheLandingLock ./internal/daemon` exits 0.\n- `go -C DIR test -run TestDaemonGitPullMergeCheckoutHoldsTheLandingLock ./internal/daemon` exits 0.\n- `go test ./...` exits 0.\n- `go vet ./...` exits 0.\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

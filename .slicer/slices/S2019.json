@@ -1,0 +1,39 @@
+{
+  "id": "S2019",
+  "title": "allow `. scripts/env.sh` in the implementer's Bash allow-list, or name it in the brief as a permitted form",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-201139-1177995f, project adjudicate, item S59:\n\nallow `. scripts/env.sh` in the implementer's Bash allow-list, or name it in the brief as a permitted form\n\nEvidence: brief Implement step 1 requires sourcing scripts/env.sh, but the allow-list has no `.` entry and the sandbox denied it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
