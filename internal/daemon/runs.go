@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"maps"
 	"os"
@@ -233,6 +234,21 @@ type runManager struct {
 	deps            engine.Deps
 	runs            map[string]*managedRun
 	wg              sync.WaitGroup
+	// The CI watch after a push (S1900). The seams are for tests; nil or zero
+	// means the real call or value.
+	ciWatch    func(proj registry.Project, sha string)                               // the watch calls, instead of watching; nil watches
+	ciLookPath func(name string) (string, error)                                     // nil means exec.LookPath
+	ciGH       func(ctx context.Context, dir string, args ...string) ([]byte, error) // nil runs gh
+	ciPoll     time.Duration                                                         // between polls; 0 means ciWatchPoll
+	ciTimeout  time.Duration                                                         // the whole watch; 0 means ciWatchTimeout
+	ciLog      io.Writer                                                             // where a watch logs; nil means os.Stderr
+	// ciCtx is the context of the CI watches, made by the first one; guarded by
+	// mu. closeRuns cancels it, so a watch never holds the close (S1900).
+	ciCtx    context.Context
+	ciCancel context.CancelFunc
+	// ciSeen is the commit each project's last CI watch started for, by project
+	// path; guarded by mu. A wake that finds the same HEAD starts no watch.
+	ciSeen map[string]string
 }
 
 func (d *Daemon) initRunManager() {
@@ -607,6 +623,9 @@ func (d *Daemon) closeRuns() {
 	d.runs.closed = true
 	if d.runs.localWakeCancel != nil {
 		d.runs.localWakeCancel()
+	}
+	if d.runs.ciCancel != nil {
+		d.runs.ciCancel()
 	}
 	for _, r := range d.runs.runs {
 		if r.queuedResume != nil {
@@ -2772,6 +2791,11 @@ func (d *Daemon) launchRun(r *managedRun, fn func(context.Context) error) {
 	go func() {
 		defer d.runs.wg.Done()
 		defer cancel()
+		landedBefore := !r.engine.Snapshot().LandedAt.IsZero()
+		var landMark ciPushMark
+		if !landedBefore {
+			landMark = d.markLandingPush(r.engine.Snapshot().Project)
+		}
 		err := fn(ctx)
 		if !r.engine.Snapshot().LandedAt.IsZero() {
 			d.runs.specStateMu.Lock()
@@ -2804,6 +2828,9 @@ func (d *Daemon) launchRun(r *managedRun, fn func(context.Context) error) {
 		d.startQueuedLocked(f)
 		d.runs.mu.Unlock()
 		d.rebuildKick() // a drain looks again: this run's job is over
+		if !landedBefore && !result.record.LandedAt.IsZero() {
+			d.startPushCIWatch(d.runs.ctx, landMark)
+		}
 	}()
 }
 

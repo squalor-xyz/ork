@@ -95,11 +95,13 @@ func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, er
 		res.Push = WakeStep{State: "error", Error: strings.Replace(pushErrorText(err), "git push:", "git pull:", 1)}
 		return res, nil
 	}
+	mark := d.markPush(ctx, proj)
 	if _, err := engine.PlainGit(d.runDeps(proj))(ctx, proj.Path, "push"); err != nil {
 		res.Push = WakeStep{State: "error", Error: pushErrorText(err)}
 		return res, nil
 	}
 	res.Push.State = "ok"
+	d.startPushCIWatch(ctx, mark)
 	return res, nil
 }
 

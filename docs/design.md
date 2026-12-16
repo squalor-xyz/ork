@@ -305,7 +305,11 @@ ork (TUI)  ork status --json (CLI)
   decided), then commits tracking files, then re-files a clash with origin when
   `wake_refile` is on (S1821, adj 1220; off, it only reports the clash), then
   pushes, before the wait and again after it. A blank line separates each tick
-  from the wait's own lines in text output (S822, adj 865).
+  from the wait's own lines in text output (S822, adj 865). A wake push gets
+  the same CI watch as a landing push, when the push moved origin's branch and
+  the pushed commits change a file outside `.slicer/`: the daemon watches the
+  commit's CI runs for up to 30 minutes in the background and files each failed
+  run as an item (S1900).
 
   `ork refile P` (the `project.refile` daemon method, under the spec lock, as
   `tracking.commit` takes it) is the refile of S1821 (adj 1158). It is
@@ -1841,7 +1845,14 @@ slice.
   4. `git -C P push` when the project's `push` setting is on (off by default;
      ork writes it only when the owner runs
      `ork projects set NAME --push on|off`). A failed push pauses the slice; the branch is on the
-     base branch already, and a retry pushes again.
+     base branch already, and a retry pushes again. After a push ork made, the
+     daemon watches the commit's CI runs with `gh run list` for up to 30 minutes
+     in the background, and files each failed run as an item keyed `ci-RUNID` in
+     the pushed project, with the failing lines of `gh run view RUNID --log-failed`
+     in a note (S1900, Jon 2026-12-15). Without `gh` on PATH it files nothing.
+     A push starts a watch only when it moved origin's branch and the pushed
+     commits change a file outside `.slicer/`, so an autopilot wake with nothing
+     new to push starts none. A commit gets one watch per project.
   5. Cleanup, as the owner's approval confirmed it: `git -C P worktree remove
      W`, then `git -C P branch -d BRANCH`. Never `--force` or `-D`. A cleanup
      that fails leaves the run `committed` with the reason; the merged-branch

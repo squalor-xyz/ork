@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1986 items · — 445 · done 1081 · retired 460
+1986 items · — 444 · done 1082 · retired 460
 
 ## v1.5
 
@@ -600,7 +600,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 546 | [S1895](slices/S1895.md) | Diagnose codex-local and claude-local implementer failures: since 2026-12-06 codex-local exited error 60 of 86 steps (+7 lost), claude-local 16 of 20; fix, do not fall back to cloud | S | 2 |  |  | done |
 | 547 | [S1896](slices/S1896.md) | tell spec-check roles that `go run` is not on their shell allowlist, or allow read-only `slicer check` |  | - |  |  | — |
 | 548 | S1899 | Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox |  | - |  |  | — |
-| 549 | [S1900](slices/S1900.md) | Watch CI after each push: poll gh run list, file a failed run as a slice with its failing log lines | M | 3 | internal/daemon |  | — |
+| 549 | [S1900](slices/S1900.md) | Watch CI after each push: poll gh run list, file a failed run as a slice with its failing log lines | M | 3 | internal/daemon |  | done |
 | 550 | [S1901](slices/S1901.md) | After landing, verify the chosen owner answer shows in the landed diff; flag the run if not | S | 1 | internal/engine |  | — |
 | 551 | S1902 | Auto-split: an architect's split of a size-L slice becomes child slices (slicer add --parent) that enter the normal queue |  | - |  |  | — |
 | 552 | [S1903](slices/S1903.md) | the Base overlays section lists no tests for states.go, so name the slice's new tests under every changed product file and say they may only pass on base |  | - |  | discovered from S1881 | — |

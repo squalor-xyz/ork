@@ -317,6 +317,9 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		// Every vendor helper is found, so a codex round starts (S1805).
 		LookPath: func(name string) (string, error) { return "/fake/bin/" + name, nil }}
 	d := New(Config{Paths: PathsIn(filepath.Join(root, "state")), RegistryPath: reg, Source: &stubSource{}, Engine: &deps})
+	// No CI watch runs after a push here (S1900): it would call gh. A test of
+	// the watch sets the seam itself.
+	d.runs.ciWatch = func(registry.Project, string) {}
 	t.Cleanup(d.cache.Close)
 	t.Cleanup(d.closeRuns)
 	return d, store, p
