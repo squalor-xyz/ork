@@ -432,10 +432,25 @@ func currentDraftProblems(root string, raw []byte) []SpecDraftProblem {
 type SpecDraftConfig struct {
 	Project registry.Project
 	Item    string
-	Lineup  []runrec.LineupEntry // the spec check row, then its fallbacks
-	Dir     string               // holds the role's temp directory and its report; the caller owns it
-	Answers []FiledAnswer        // the owner's answers to the questions of an earlier draft (S730)
+	Lineup  []runrec.LineupEntry   // the spec check row, then its fallbacks
+	Dir     string                 // holds the role's temp directory and its report; the caller owns it
+	Answers []FiledAnswer          // the owner's answers to the questions of an earlier draft (S730)
+	Decided []DecidedDraftQuestion // the decided draft questions of an earlier draft, for a spec-ahead redraft (S1954)
 }
+
+// DecidedDraftQuestion is one decided adj record of an item's earlier draft
+// question (S1954, adj 1234). Context and Decision are adj's text, given to the
+// redraft as they are.
+type DecidedDraftQuestion struct {
+	ID       int
+	Key      string
+	Context  string
+	Decision string
+}
+
+// IsSpecMainMoved reports whether a spec draft or check stopped because main
+// moved while it ran (S1954 keeps no redraft count for that stop).
+func IsSpecMainMoved(err error) bool { return errors.Is(err, errSpecMainMoved) }
 
 // SpecDraftResult is the draft: the sections the role proposed, the problems
 // ork found in them, the Owner needed text, and the fingerprint of the spec
@@ -508,9 +523,19 @@ func specDraftDenialNudge(denials []runrec.DeniedCommand, item string) string {
 // draftBriefSections is the draft's own part of the role's brief: the Spec
 // draft section and, after an owner's answers (S730, adj 759), an Owner answers
 // section that lists each one as "title -> Label: summary [KEY, adj N]." and
-// says the decisions are settled.
+// says the decisions are settled. After decided draft questions (S1954, adj
+// 1234), a Decided questions section gives each record's key, adj number,
+// context and decision as adj holds them.
 func draftBriefSections(cfg SpecDraftConfig) []BriefSection {
 	sections := []BriefSection{{Title: "Spec draft", Body: "Draft the spec sections of " + cfg.Item + ". Report one `## Section NAME` block for each of " + strings.Join(DraftSections, ", ") + ", in this order. The slice may have no sections yet: draft them from its title. The project checkout is your working directory; you may not change it."}}
+	if len(cfg.Decided) > 0 {
+		var b strings.Builder
+		b.WriteString("The owner decided these questions of an earlier draft. The decisions are settled: write every section to follow them, cite the adj number where a choice depends on one, and do not ask them again.\n")
+		for _, q := range cfg.Decided {
+			fmt.Fprintf(&b, "\n%s, adj %d\nContext: %s\nDecision: %s\n", q.Key, q.ID, q.Context, q.Decision)
+		}
+		sections = append(sections, BriefSection{Title: "Decided questions", Body: b.String()})
+	}
 	if len(cfg.Answers) == 0 {
 		return sections
 	}

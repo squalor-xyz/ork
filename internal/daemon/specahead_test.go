@@ -252,19 +252,76 @@ func TestSpecAheadSkipsWhenTheCapIsFull(t *testing.T) {
 	}
 }
 
+// The keys and the record texts of the draft questions the redraft tests use.
+const (
+	draftKey        = "autopilot.s1-draft"
+	draftKey2       = "autopilot.s1-draft-2"
+	draftKey3       = "autopilot.s1-draft-3"
+	draftContext42  = "Which store holds the index? Options: file, memory."
+	draftDecision42 = "memory: rebuilt at each start"
+	draftContext43  = "Which flag names the index? Options: short, long."
+	draftDecision43 = "long: --extra"
+)
+
+// adjRecordCheck is the `adj check --json` answer that finds key as record id in
+// the given state.
+func adjRecordCheck(state string, id int, key string) string {
+	rec := fmt.Sprintf(`[{"id":%d,"key":%q}]`, id, key)
+	switch state {
+	case "decided":
+		return `{"decided":` + rec + `,"open":[],"closed":[]}`
+	case "open":
+		return `{"decided":[],"open":` + rec + `,"closed":[]}`
+	}
+	return `{"decided":[],"open":[],"closed":` + rec + `}`
+}
+
+// adjShow is the `adj show --json` answer for one record.
+func adjShow(t *testing.T, id int, key, context, decision string) string {
+	t.Helper()
+	b, err := json.Marshal(adjcli.Record{ID: id, Key: key, Status: "decided", Context: context, Decision: decision})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// draftAsks lists the adj ask calls the fake saw.
+func draftAsks(r *specRig) []string {
+	var out []string
+	for _, c := range r.adjCalls() {
+		if strings.HasPrefix(c, "ask ") {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
 // askRig is an aheadRig whose project uses adj and whose draft asks the owner.
 // Each `adj check` of the draft key answers the next of checks, and the last for
 // every call after.
 func askRig(t *testing.T, checks ...string) (*specRig, registry.Project) {
 	t.Helper()
+	return askRigRoutes(t, nil, checks...)
+}
+
+// askRigRoutes is askRig with extra routes, which match before its own. The keys
+// after the first are not found unless extra says otherwise, and `adj show 42`
+// answers the first record's context and decision.
+func askRigRoutes(t *testing.T, extra []clitest.Route, checks ...string) (*specRig, registry.Project) {
+	t.Helper()
 	seq := make([]clitest.Reply, len(checks))
 	for i, c := range checks {
 		seq[i] = clitest.Reply{Stdout: c}
 	}
-	rig, _ := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1"), aheadList("S1"),
+	routes := append(append([]clitest.Route{}, extra...),
 		clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
-		clitest.Route{Tool: "adj", Args: []string{"check", "autopilot.s1-draft", "--json"}, Prefix: true, Seq: seq},
+		clitest.Route{Tool: "adj", Args: []string{"check", draftKey, "--json"}, Prefix: true, Seq: seq},
+		clitest.Route{Tool: "adj", Args: []string{"check", draftKey2, "--json"}, Prefix: true, Stdout: adjNoRecord},
+		clitest.Route{Tool: "adj", Args: []string{"check", draftKey3, "--json"}, Prefix: true, Stdout: adjNoRecord},
+		clitest.Route{Tool: "adj", Args: []string{"show", "42"}, Prefix: true, Stdout: adjShow(t, 42, draftKey, draftContext42, draftDecision42)},
 		clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "42\n"})
+	rig, _ := aheadRig(t, aheadPlan([]string{"R1", "R2", "R3"}, "S1"), aheadList("S1"), routes...)
 	reg, err := registry.Load(rig.d.cfg.RegistryPath)
 	if err != nil {
 		t.Fatal(err)
@@ -361,27 +418,221 @@ func TestAutoPassUsesProjectSpecAheadBuffer(t *testing.T) {
 	}
 }
 
-// adj 1108: a filed draft question that the owner has decided or closed still
-// skips the slice. The pass does not redraft it or file again; the owner runs
-// ork spec draft ID --answer.
-func TestSpecAheadSkipsADecidedOrClosedDraftQuestion(t *testing.T) {
-	for _, tc := range []struct{ state, check string }{
-		{"decided", `{"decided":[{"id":42,"key":"autopilot.s1-draft"}],"open":[],"closed":[]}`},
-		{"closed", `{"decided":[],"open":[],"closed":[{"id":42,"key":"autopilot.s1-draft"}]}`},
-	} {
-		rig, proj := askRig(t, tc.check)
-		drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
-		if err != nil {
-			t.Fatalf("%s: %v", tc.state, err)
-		}
-		if len(drafted) != 0 || len(skipped) != 1 || skipped[0].Item != "S1" ||
-			!strings.Contains(skipped[0].Reason, tc.state) || !strings.Contains(skipped[0].Reason, "adj 42") {
-			t.Errorf("%s: drafted %v, skipped %+v; want S1 skipped with %s and adj 42", tc.state, drafted, skipped, tc.state)
-		}
-		if len(rig.drafts) != 0 || rig.adjWrites() != 0 || len(rig.edits()) != 0 || len(rig.notes()) != 0 {
-			t.Errorf("%s: the pass drafted %d times, filed %d, wrote %d sections and %d notes; want none", tc.state, len(rig.drafts), rig.adjWrites(), len(rig.edits()), len(rig.notes()))
+// A decided draft question is redrafted (adj 1229, adj 1233, adj 1234): the
+// brief holds the record's context, decision and adj number, the changed sections
+// are applied and spec-checked, and nothing is asked or decided in adj.
+func TestSpecAheadRedraftsADecidedDraftQuestion(t *testing.T) {
+	rig, proj := askRig(t, adjRecordCheck("decided", 42, draftKey))
+	rig.draft = draftReportS1
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(drafted, []string{"S1"}) || len(skipped) != 0 {
+		t.Fatalf("drafted %v, skipped %+v; want [S1] and none", drafted, skipped)
+	}
+	if len(rig.drafts) != 1 {
+		t.Fatalf("the draft role ran %d times, want 1", len(rig.drafts))
+	}
+	for _, want := range []string{draftContext42, draftDecision42, "adj 42"} {
+		if !strings.Contains(rig.drafts[0].Brief, want) {
+			t.Errorf("the brief lacks %q", want)
 		}
 	}
+	var sections []string
+	for _, e := range rig.edits() {
+		sections = append(sections, e[1]+" "+e[3])
+	}
+	if want := []string{"S1 Why", "S1 Files", "S1 Failing tests", "S1 Implement"}; !reflect.DeepEqual(sections, want) {
+		t.Errorf("edits %v, want %v", sections, want)
+	}
+	if notes := rig.notes(); len(notes) != 1 || !strings.Contains(strings.Join(notes[0], " "), SpecAheadNote) {
+		t.Errorf("notes: %v", notes)
+	}
+	if reqs := rig.requests(); len(reqs) != 1 || !reflect.DeepEqual(reqs[0].SpecItems, []string{"S1"}) {
+		t.Errorf("spec checks: %+v", reqs)
+	}
+	if n := rig.adjWrites(); n != 0 {
+		t.Errorf("the pass filed or decided %d times: %q", n, rig.adjCalls())
+	}
+}
+
+// A closed draft question still skips the slice, with no draft and nothing filed
+// (adj 1233). It guards against redrafting a closed question.
+//
+// ork:passes-on-base
+func TestSpecAheadSkipsAClosedDraftQuestion(t *testing.T) {
+	rig, proj := askRig(t, adjRecordCheck("closed", 42, draftKey))
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []AutoSkip{{Item: "S1", Reason: "draft question closed; adj 42"}}
+	if len(drafted) != 0 || !reflect.DeepEqual(skipped, want) {
+		t.Errorf("drafted %v, skipped %+v; want %+v", drafted, skipped, want)
+	}
+	if len(rig.drafts) != 0 || rig.adjWrites() != 0 || len(rig.edits()) != 0 || len(rig.notes()) != 0 {
+		t.Errorf("a closed question drafted %d times, filed %d, wrote %d sections and %d notes; want none", len(rig.drafts), rig.adjWrites(), len(rig.edits()), len(rig.notes()))
+	}
+}
+
+// A redraft that asks again files the question under the next key, and the slice
+// is skipped with the reason of a first question (adj 1235).
+func TestSpecAheadFilesARedraftQuestionUnderTheNextKey(t *testing.T) {
+	rig, proj := askRig(t, adjRecordCheck("decided", 42, draftKey))
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(drafted) != 0 || len(skipped) != 1 || skipped[0].Item != "S1" || !strings.HasPrefix(skipped[0].Reason, "draft question; adj ") {
+		t.Fatalf("drafted %v, skipped %+v", drafted, skipped)
+	}
+	asks := draftAsks(rig)
+	if len(asks) != 1 || !strings.Contains(asks[0], "--key "+draftKey2) || !strings.Contains(asks[0], "--context Question: Which store holds the index?") {
+		t.Fatalf("asks %q, want one ask under %s with the new questions", asks, draftKey2)
+	}
+	if len(rig.edits()) != 0 || len(rig.requests()) != 0 {
+		t.Errorf("a draft with a question wrote sections or was spec-checked: %v, %d checks", rig.edits(), len(rig.requests()))
+	}
+}
+
+// While the latest draft question is open, the slice is skipped with that
+// question's number, and nothing is drafted (adj 1233, adj 1235).
+func TestSpecAheadSkipsWhenTheLatestDraftQuestionIsOpen(t *testing.T) {
+	extra := []clitest.Route{{Tool: "adj", Args: []string{"check", draftKey2, "--json"}, Prefix: true, Stdout: adjRecordCheck("open", 43, draftKey2)}}
+	rig, proj := askRigRoutes(t, extra, adjRecordCheck("decided", 42, draftKey))
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []AutoSkip{{Item: "S1", Reason: "draft question open; adj 43"}}
+	if len(drafted) != 0 || !reflect.DeepEqual(skipped, want) {
+		t.Errorf("drafted %v, skipped %+v; want %+v", drafted, skipped, want)
+	}
+	if len(rig.drafts) != 0 || rig.adjWrites() != 0 {
+		t.Errorf("an open question drafted %d times and filed %d; want none", len(rig.drafts), rig.adjWrites())
+	}
+}
+
+// A redraft brief holds every decided question of the chain, and a new question
+// is filed under the next key (adj 1234, adj 1235).
+func TestSpecAheadRedraftCarriesEveryDecidedDraftQuestion(t *testing.T) {
+	extra := []clitest.Route{
+		{Tool: "adj", Args: []string{"check", draftKey2, "--json"}, Prefix: true, Stdout: adjRecordCheck("decided", 43, draftKey2)},
+		{Tool: "adj", Args: []string{"show", "43"}, Prefix: true, Stdout: adjShow(t, 43, draftKey2, draftContext43, draftDecision43)},
+	}
+	rig, proj := askRigRoutes(t, extra, adjRecordCheck("decided", 42, draftKey))
+	drafted, skipped, err := rig.d.specAhead(context.Background(), proj, 8, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(drafted) != 0 || len(skipped) != 1 || !strings.HasPrefix(skipped[0].Reason, "draft question; adj ") {
+		t.Fatalf("drafted %v, skipped %+v", drafted, skipped)
+	}
+	if len(rig.drafts) != 1 {
+		t.Fatalf("the draft role ran %d times, want 1", len(rig.drafts))
+	}
+	for _, want := range []string{draftContext42, draftDecision42, "adj 42", draftContext43, draftDecision43, "adj 43"} {
+		if !strings.Contains(rig.drafts[0].Brief, want) {
+			t.Errorf("the brief lacks %q", want)
+		}
+	}
+	if asks := draftAsks(rig); len(asks) != 1 || !strings.Contains(asks[0], "--key "+draftKey3) {
+		t.Errorf("asks %q, want one ask under %s", asks, draftKey3)
+	}
+}
+
+// A decided question is redrafted once (adj 1229). A redraft that fails leaves
+// the slice unspecified, and the record's number is kept in auto-redrafted.json,
+// so the next pass, and a pass of a new daemon on the same state directory, skip
+// the slice and run no draft. A newer decided record gets one more redraft.
+func TestSpecAheadRedraftsOncePerDecidedRecord(t *testing.T) {
+	// Each pass checks the second key once: the first three find no record, and
+	// the fourth finds it decided.
+	extra := []clitest.Route{
+		{Tool: "adj", Args: []string{"check", draftKey2, "--json"}, Prefix: true, Seq: []clitest.Reply{{Stdout: adjNoRecord}, {Stdout: adjNoRecord}, {Stdout: adjNoRecord}, {Stdout: adjRecordCheck("decided", 43, draftKey2)}}},
+		{Tool: "adj", Args: []string{"show", "43"}, Prefix: true, Stdout: adjShow(t, 43, draftKey2, draftContext43, draftDecision43)},
+	}
+	rig, proj := askRigRoutes(t, extra, adjRecordCheck("decided", 42, draftKey))
+	ctx := context.Background()
+	rig.draft = "this is not a draft report"
+	if _, _, err := rig.d.specAhead(ctx, proj, 8, 5); err == nil {
+		t.Fatal("a malformed redraft did not fail")
+	}
+	ran := len(rig.drafts)
+	wantSkip := []AutoSkip{{Item: "S1", Reason: "redrafted once from adj 42; run ork spec draft S1"}}
+
+	rig.draft = draftReportS1
+	drafted, skipped, err := rig.d.specAhead(ctx, proj, 8, 5)
+	if err != nil || len(drafted) != 0 || !reflect.DeepEqual(skipped, wantSkip) || len(rig.drafts) != ran {
+		t.Fatalf("the next pass: drafted %v, skipped %+v, err %v, %d more drafts; want the redraft skip", drafted, skipped, err, len(rig.drafts)-ran)
+	}
+
+	d2 := New(rig.d.cfg)
+	t.Cleanup(d2.cache.Close)
+	t.Cleanup(d2.closeRuns)
+	d2.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+	drafted, skipped, err = d2.specAhead(ctx, proj, 8, 5)
+	if err != nil || len(drafted) != 0 || !reflect.DeepEqual(skipped, wantSkip) || len(rig.drafts) != ran {
+		t.Fatalf("a new daemon: drafted %v, skipped %+v, err %v, %d more drafts; want the redraft skip", drafted, skipped, err, len(rig.drafts)-ran)
+	}
+
+	drafted, skipped, err = d2.specAhead(ctx, proj, 8, 5)
+	if err != nil || !reflect.DeepEqual(drafted, []string{"S1"}) || len(skipped) != 0 || len(rig.drafts) != ran+1 {
+		t.Fatalf("a newer decided record: drafted %v, skipped %+v, err %v, %d more drafts; want one redraft", drafted, skipped, err, len(rig.drafts)-ran)
+	}
+}
+
+// A decided question that cannot be read stops the step: nothing is drafted and
+// no redraft is recorded, so the next pass can try again (adj 1234).
+func TestSpecAheadStopsWhenAShowFails(t *testing.T) {
+	failing := clitest.Route{Tool: "adj", Args: []string{"show", "42"}, Prefix: true, Exit: 1, Stderr: "adj: no such record"}
+	rig, proj := askRigRoutes(t, []clitest.Route{failing}, adjRecordCheck("decided", 42, draftKey))
+	if _, _, err := rig.d.specAhead(context.Background(), proj, 8, 5); err == nil {
+		t.Fatal("a failed read of the decided question did not stop the step")
+	}
+	if len(rig.drafts) != 0 || len(rig.edits()) != 0 {
+		t.Errorf("a failed read drafted %d times and wrote %d sections; want none", len(rig.drafts), len(rig.edits()))
+	}
+	if got := rig.d.redraftedFrom(redraftKey{proj.Name, "S1"}); got != 0 {
+		t.Errorf("a stopped step recorded a redraft from adj %d", got)
+	}
+}
+
+// A redraft stopped by the full cap or by a move of main does not count: its
+// entry is removed, so the next pass redrafts the same decided record.
+func TestSpecAheadRedraftStoppedByTheCapOrMainMovedIsNotCounted(t *testing.T) {
+	ctx := context.Background()
+	t.Run("cap", func(t *testing.T) {
+		rig, proj := askRig(t, adjRecordCheck("decided", 42, draftKey))
+		rig.draft = draftReportS1
+		autoEdit(t, rig.d, func(f *registry.File) { f.GlobalCap = 1 })
+		rig.d.runs.mu.Lock()
+		rig.d.runs.specAheadSlots = 1
+		rig.d.runs.mu.Unlock()
+		drafted, skipped, err := rig.d.specAhead(ctx, proj, 8, 5)
+		if err != nil || len(drafted) != 0 || len(skipped) != 0 || len(rig.drafts) != 0 {
+			t.Fatalf("a full cap: drafted %v, skipped %+v, err %v, %d drafts", drafted, skipped, err, len(rig.drafts))
+		}
+		rig.d.runs.mu.Lock()
+		rig.d.runs.specAheadSlots = 0
+		rig.d.runs.mu.Unlock()
+		if drafted, _, err := rig.d.specAhead(ctx, proj, 8, 5); err != nil || !reflect.DeepEqual(drafted, []string{"S1"}) {
+			t.Fatalf("the pass after the cap: drafted %v, err %v; want the redraft", drafted, err)
+		}
+	})
+	t.Run("main moved", func(t *testing.T) {
+		// RunSpecDraft reads HEAD before the role and after it; the second read moves.
+		head := clitest.Route{Tool: "git", Args: []string{"-C", clitest.AnyArg, "rev-parse", "HEAD"}, Seq: []clitest.Reply{{Stdout: "abc123\n"}, {Stdout: "def456\n"}}}
+		rig, proj := askRigRoutes(t, []clitest.Route{head}, adjRecordCheck("decided", 42, draftKey))
+		rig.draft = draftReportS1
+		if _, _, err := rig.d.specAhead(ctx, proj, 8, 5); err == nil || !strings.Contains(err.Error(), "main moved") {
+			t.Fatalf("a move of main: err %v", err)
+		}
+		if drafted, _, err := rig.d.specAhead(ctx, proj, 8, 5); err != nil || !reflect.DeepEqual(drafted, []string{"S1"}) {
+			t.Fatalf("the pass after the move: drafted %v, err %v; want the redraft", drafted, err)
+		}
+	})
 }
 
 // Without adj the question has no record to go to, so the slice is skipped.
@@ -422,5 +673,10 @@ func TestSpecAheadFileAnswersOffFilesNothing(t *testing.T) {
 	}
 	if rig.adjWrites() != 0 {
 		t.Errorf("filed with file_answers off: %q", rig.adjCalls())
+	}
+	for _, c := range rig.adjCalls() {
+		if strings.HasPrefix(c, "check autopilot.") {
+			t.Errorf("read a draft question with file_answers off: %q", c)
+		}
 	}
 }

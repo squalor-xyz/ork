@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1977 items · — 445 · done 1075 · retired 457
+1977 items · — 444 · done 1076 · retired 457
 
 ## v1.5
 
@@ -653,7 +653,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 599 | [S1951](slices/S1951.md) | make the owner's allow-list decision take effect for the implementer's sandbox before resuming, or record that the measurement must run outside the sandbox |  | - |  |  | — |
 | 600 | [S1952](slices/S1952.md) | give the implementer a way to fetch and hash pinned release files before the round, or allow fetch-tools.sh, since the sandbox slice cannot be written without real hashes |  | - |  |  | — |
 | 601 | [S1953](slices/S1953.md) | ork api prints the "built at ... codemap differs" note once per call or once per session, not on every call |  | - |  | discovered from S1922 | — |
-| 602 | [S1954](slices/S1954.md) | Autopilot redrafts a slice whose draft question is decided |  | - |  |  | — |
+| 602 | [S1954](slices/S1954.md) | Autopilot redrafts a slice whose draft question is decided |  | - |  |  | done |
 | 603 | [S1955](slices/S1955.md) | have the round check name the pinned-tools step separately, since bash scripts/check.sh cannot pass until eval/tools.lock has rows and sandbox.py exists |  | - |  |  | — |
 | 604 | [S1956](slices/S1956.md) | edit: when replace_all uses an empty new_string, keep the newline that follows each match, or report the number of changed lines so a damaged file is visible |  | - |  |  | — |
 | 605 | [S1957](slices/S1957.md) | spec draft --check prints ready for a slice whose Check was rejected |  | - |  |  | done |

@@ -1748,9 +1748,13 @@ when fewer than the project's `spec_ahead_buffer` slices are ready (default 8), 
 next 5 unspecced slices, as `ork wave spec-ahead` does (adj 1083, adj 857, adj
 972). It puts a slicer note on each slice it wrote to, and `ork auto status`
 lists them as drafted. A draft with an owner question is not applied: the pass
-files the question in adj as `autopilot.ITEM-draft` and skips the slice, and
-every later pass skips it while that record exists, open, decided or closed,
-until the owner runs `ork spec draft ITEM --answer` (adj 1108). A project with
+files the question in adj as `autopilot.ITEM-draft`, or as `autopilot.ITEM-draft-2`
+and so on when that key is taken (adj 1235), and skips the slice. While the
+latest question is open or closed, every later pass skips the slice with no new
+draft (adj 1233). When the latest question is decided, the pass redrafts the
+slice once from it, and the decided questions go into the brief as adj holds
+them (adj 1229, adj 1234); a redraft that the cap or a move of main stopped does
+not count. A project with
 no adj, or with `file_answers` off, files nothing. While it drafts or checks, it holds one global_cap slot; when the cap is full it skips this tick (S1780). Once per pass,
 when `dashboard_artifact` or a `report_artifact` is set, it also builds the pages
 that `ork dashboard publish` builds, and `ork auto status` shows when, or the

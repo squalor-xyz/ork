@@ -47,6 +47,9 @@ type SpecDraftParams struct {
 	// SpecAhead marks a spec-ahead call: it holds one global_cap slot while it
 	// runs and fails with CodeCapFull when the cap is full (S1780).
 	SpecAhead bool `json:"spec_ahead,omitempty"`
+	// decided are the decided draft questions a spec-ahead redraft follows (S1954,
+	// adj 1234). They are not on the wire: only the autopilot sets them.
+	decided []engine.DecidedDraftQuestion
 }
 
 // SpecDraftSectionView is one section of the draft as the owner sees it: the
@@ -272,7 +275,7 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 			}
 		}
 	}
-	res, err := engine.RunSpecDraft(ctx, deps, engine.SpecDraftConfig{Project: proj, Item: p.Item, Lineup: chain, Dir: filepath.Join(d.specDir(proj.Name, p.Item), "draft"), Answers: filed})
+	res, err := engine.RunSpecDraft(ctx, deps, engine.SpecDraftConfig{Project: proj, Item: p.Item, Lineup: chain, Dir: filepath.Join(d.specDir(proj.Name, p.Item), "draft"), Answers: filed, Decided: p.decided})
 	if errors.Is(err, engine.ErrNoSpec) {
 		return nil, refused("%s has no slice spec to draft into; run slicer promote %s first", p.Item, p.Item)
 	}
