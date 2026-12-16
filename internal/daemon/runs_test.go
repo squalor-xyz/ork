@@ -3360,6 +3360,7 @@ func TestWithoutRelayReportReads(t *testing.T) {
 		{Tool: "adj", Args: []string{"relay-run", "list", "--json", "--lean", "--root", "project"}},
 		{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean"}},
 		{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--active", "--root", "project"}},
+		{Tool: "slicer", Args: []string{"plan-parallel", "--json", "--lean"}},
 	}
 	calls := append([]clitest.Call{{Tool: "slicer", Args: []string{"log", "--action", "status", "--action", "add"}}, {Tool: "slicer", Args: []string{"relay-run", "stats"}}}, keep...)
 	calls = append(calls, clitest.Call{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--root", "project"}})
@@ -3367,6 +3368,7 @@ func TestWithoutRelayReportReads(t *testing.T) {
 	calls = append(calls,
 		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}},
 		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", "project"}},
+		clitest.Call{Tool: "slicer", Args: []string{"plan-parallel", "--json", "--lean", "--root", "project"}},
 	)
 	if got := withoutRelayReportReads(calls); !reflect.DeepEqual(got, keep) {
 		t.Errorf("withoutRelayReportReads = %v, want %v", got, keep)
@@ -3388,6 +3390,10 @@ func withoutRelayReportReads(calls []clitest.Call) []clitest.Call {
 		}
 		// The spec checks' ledger read (S1506).
 		if call.Tool == "slicer" && len(call.Args) >= 5 && slices.Equal(call.Args[:5], []string{"relay-run", "list", "--json", "--lean", "--root"}) {
+			continue
+		}
+		// The handoff's ready read (S2016).
+		if call.Tool == "slicer" && len(call.Args) >= 4 && slices.Equal(call.Args[:4], []string{"plan-parallel", "--json", "--lean", "--root"}) {
 			continue
 		}
 		kept = append(kept, call)

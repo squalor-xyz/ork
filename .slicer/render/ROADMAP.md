@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2029 items · — 470 · done 1094 · parked 1 · retired 464
+2029 items · — 469 · done 1095 · parked 1 · retired 464
 
 ## v1.6
 
@@ -733,7 +733,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 672 | [S1991](slices/S1991.md) | Flaky CI: TestSlotFreedDuringAdjFilingStartsTheAnswerOnce/stop-false did not reach awaiting-approval | S | - |  |  | done |
 | 673 | [S2001](slices/S2001.md) | Flaky CI: TestFreshSessionsShareTheNinetyMinuteWatchdog, the round limit did not cover both sessions | S | 1 |  |  | done |
 | 674 | [S2002](slices/S2002.md) | allow `rg` in the Bash allowed forms, or point AGENTS.md search guidance at the Grep tool, since `rg` is the project's stated search tool and was denied here |  | - |  | discovered from S1900 | done |
-| 675 | [S2016](slices/S2016.md) | Make TestStopQueuedRunMakesNoWrites ignore the handoff's plan-parallel read | S | 1 |  | discovered from S1985 | — |
+| 675 | [S2016](slices/S2016.md) | Make TestStopQueuedRunMakesNoWrites ignore the handoff's plan-parallel read | S | 1 |  | discovered from S1985 | done |
 | 676 | [S2018](slices/S2018.md) | CI red: blockerClock in the S1985 tests sets time.Local while daemon goroutines read it, a data race under go test -race | S | 1 |  | discovered from S1985 | done |
 | 677 | S2021 | CI failed: CI on 2596672 |  | - |  | Duplicate of S2023: same CI run (49898767238), the daemon test segmentation fault. | retired |
 | 678 | [S2023](slices/S2023.md) | CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause | S | 2 |  | discovered from S2018 | parked |

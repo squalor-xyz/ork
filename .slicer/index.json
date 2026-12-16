@@ -91146,10 +91146,25 @@
       "id": "S2016",
       "title": "Make TestStopQueuedRunMakesNoWrites ignore the handoff's plan-parallel read",
       "short_title": "Make TestStopQueuedRunMakesNoWrites ignore the handoff's plan-parallel read",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a4d90124-8af4-406e-b97b-05ea962843ed",
+          "kind": "",
+          "text": "**2026-12-16** — TestWithoutRelayReportReads and TestStopQueuedRunMakesNoWrites pass with a read-only plan-parallel call filtered out by withoutRelayReportReads, and the full module suite is green.",
+          "created_at": "2026-12-16T23:31:44Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -91167,7 +91182,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
