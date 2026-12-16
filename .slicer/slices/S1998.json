@@ -1,0 +1,39 @@
+{
+  "id": "S1998",
+  "title": "Say \"number of changed paths\" in the design.md run.dismiss paragraph",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 2 of ork run ork-20261216-124836-08c6e0ea for S1923 (discovered from S1923):\n\nSay \"number of changed paths\" in the design.md run.dismiss paragraph\nThe `run.dismiss` paragraph in `docs/design.md` says the reply `message` \"names the changed paths\". The message gives only their count (`internal/daemon/runs.go:3471-3473`), as `docs/guide.md:1415` correctly says. It is a small wording slip that can be folded into the next edit of that paragraph.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

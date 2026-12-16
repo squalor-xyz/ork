@@ -1,0 +1,39 @@
+{
+  "id": "S1996",
+  "title": "Correct the TUI text that says dismiss removes the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261216-124836-08c6e0ea for S1923 (discovered from S1923):\n\nCorrect the TUI text that says dismiss removes the worktree\n`internal/tui/pane.go:699` says \"dismiss (removes its worktree)\" and `internal/tui/model.go:1953` says \"dismiss removes its worktree\". Both are now wrong for a worktree with uncommitted changes. The slice does not list `internal/tui`, and the change may touch golden views. The error is on the safe side: ork keeps more than the text says. CONFIRMED by reading.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

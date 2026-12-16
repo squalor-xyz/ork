@@ -1,0 +1,39 @@
+{
+  "id": "S1995",
+  "title": "Add the dirty-worktree reply to the `dismiss` CLI render fixture",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261216-124836-08c6e0ea for S1923 (discovered from S1923):\n\nAdd the dirty-worktree reply to the `dismiss` CLI render fixture\n`renderDismiss` (`internal/cli/render_test.go:629-638`) covers only the unmerged-branch and deleted-branch replies. The approval card therefore cannot show the reply this slice adds. CONFIRMED.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

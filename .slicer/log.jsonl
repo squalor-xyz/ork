@@ -18171,3 +18171,23 @@
 {"when": "2026-12-16T13:43:37Z", "item": "S1991", "action": "add", "from": "", "to": "open", "note": "Flaky CI: TestSlotFreedDuringAdjFilingStartsTheAnswerOnce/stop-false did not reach awaiting-approval"}
 {"when": "2026-12-16T13:43:37Z", "item": "S1991", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-16T13:43:37Z", "item": "S1991", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T13:43:55Z", "item": "S1992", "action": "add", "from": "", "to": "open", "note": "allow `bash <absolute path>/scripts/check.sh` or document that only the relative form is allowed"}
+{"when": "2026-12-16T13:43:56Z", "item": "S1992", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:49:44Z", "item": "S1993", "action": "add", "from": "", "to": "open", "note": "TUI stopped-run hints still say dismiss removes the worktree without a condition"}
+{"when": "2026-12-16T13:49:44Z", "item": "S1993", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:49:45Z", "item": "S1993", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-16T13:49:46Z", "item": "S1994", "action": "add", "from": "", "to": "open", "note": "Say in the dirty-worktree reply when the kept branch also has unmerged commits"}
+{"when": "2026-12-16T13:49:46Z", "item": "S1994", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:49:46Z", "item": "S1994", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-16T13:49:47Z", "item": "S1995", "action": "add", "from": "", "to": "open", "note": "Add the dirty-worktree reply to the `dismiss` CLI render fixture"}
+{"when": "2026-12-16T13:49:48Z", "item": "S1995", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:49:48Z", "item": "S1995", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-16T13:49:49Z", "item": "S1996", "action": "add", "from": "", "to": "open", "note": "Correct the TUI text that says dismiss removes the worktree"}
+{"when": "2026-12-16T13:49:49Z", "item": "S1996", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:49:50Z", "item": "S1996", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-16T13:49:50Z", "item": "S1997", "action": "add", "from": "", "to": "open", "note": "Decide whether tracking-only changes should keep a dismissed worktree"}
+{"when": "2026-12-16T13:49:51Z", "item": "S1997", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:49:51Z", "item": "S1997", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-16T13:49:52Z", "item": "S1998", "action": "add", "from": "", "to": "open", "note": "Say \"number of changed paths\" in the design.md run.dismiss paragraph"}
+{"when": "2026-12-16T13:49:53Z", "item": "S1998", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:49:53Z", "item": "S1998", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

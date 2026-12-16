@@ -2,11 +2,14 @@
 {
   "id": 1201,
   "title": "Spec draft of S1810 needs an owner answer",
-  "status": "open",
+  "status": "withdrawn",
   "key": "autopilot.s1810-draft",
   "asked_by": "ork autopilot",
+  "decided_by": "Claude",
   "created": "2026-12-15",
+  "decided_at": "2026-12-16",
   "context": "Question: How should the brief show an owner answer that differs from the recorded decision for the same key?\nOptions:\n1. Annotate: keep the old Owner decisions line and the cited record, and mark them \"superseded by the owner answer below\" with the new answer text. The brief shows both, and the new one is labelled as current.\n2. Replace: drop the old line from Owner decisions and the old decision text from Cited decisions, and show the owner's answer as the decision for that key. The brief shows only the new answer.\n3. Record in adj: ork also files the supersede in adj (a new write call, since adjcli has no supersede). The briefs then pick the new record up from adj, and Owner decisions is annotated as in option 1.\nRecommend: 1 - it needs no new adj write, it keeps the history visible, and it answers the gate's complaint that the old answer looked like the contract.\nDecision key: brief.owner-answer-supersedes",
+  "rationale": "Superseded: the draft's question was settled by adj 1207, cited in the slice's spec or decided under the draft's own key. Cleanup of an old autopilot draft ask, 2026-12-16.",
   "refs": [
     "S1810"
   ],
@@ -14,6 +17,10 @@
     {
       "date": "2026-12-15",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-16",
+      "event": "withdraw"
     }
   ]
 }

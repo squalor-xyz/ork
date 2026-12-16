@@ -1,0 +1,39 @@
+{
+  "id": "S1993",
+  "title": "TUI stopped-run hints still say dismiss removes the worktree without a condition",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261216-124836-08c6e0ea for S1923 (discovered from S1923):\n\nTUI stopped-run hints still say dismiss removes the worktree without a condition\n`internal/tui/pane.go:699` prints \"Stopped; relaunch, or dismiss (removes its worktree):\" and `internal/tui/model.go:1953` prints \"run is already stopped; dismiss removes its worktree:\". A dirty worktree is now kept. Suggested text: \"removes its clean worktree\". The old text errs on the safe side, and the change touches six golden files and several TUI tests outside this slice's Files. CONFIRMED.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
