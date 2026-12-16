@@ -31,11 +31,17 @@ const (
 	safetyStop = 3 * time.Second
 )
 
+// TestFreshSessionsShareTheNinetyMinuteWatchdog guards the 90-minute limit of a
+// local role across its fresh sessions: both sessions belong to one role record
+// and one attempt, so the limit ends the round and no died-and-rerun happens.
+// ork:passes-on-base
 func TestFreshSessionsShareTheNinetyMinuteWatchdog(t *testing.T) {
 	clock := newVendorClock()
 	h := newHarness(t, withChangedFirstStat, withDiff)
 	h.deps.Now = clock.Now
 	h.deps.HungAfter = 4 * time.Millisecond
+	// The fake clock's jumps must not trip the no-process-group deadline.
+	h.deps.NoPGIDAfter = 24 * time.Hour
 	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
 	n := 0
 	hr := &hangRunner{silent: onlyRole(RoleImplementer)}
@@ -61,6 +67,9 @@ func TestFreshSessionsShareTheNinetyMinuteWatchdog(t *testing.T) {
 	e := h.start()
 	if !strings.Contains(e.Snapshot().Reason, "local role exceeded 90m") {
 		t.Fatalf("round limit did not cover both sessions: %q", e.Snapshot().Reason)
+	}
+	if roles := e.Snapshot().Roles; len(roles) != 1 || len(roles[0].Restarts) != 1 {
+		t.Fatalf("both sessions must share one role record with one restart: roles=%+v", roles)
 	}
 }
 

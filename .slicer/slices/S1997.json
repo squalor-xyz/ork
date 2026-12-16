@@ -1,0 +1,39 @@
+{
+  "id": "S1997",
+  "title": "Decide whether tracking-only changes should keep a dismissed worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261216-124836-08c6e0ea for S1923 (discovered from S1923):\n\nDecide whether tracking-only changes should keep a dismissed worktree\n`slicer start` and `slicer changelog add` write `.slicer/` files in the worktree; this worktree shows four such modified files. A stopped run with no code changes can therefore still count as dirty and need `--force`, which weakens adj 1128. The owner's decision makes no exception for tracking files, so the current code is correct. PLAUSIBLE: I did not measure how often stopped runs have only tracking changes.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

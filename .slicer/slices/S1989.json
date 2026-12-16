@@ -1,0 +1,39 @@
+{
+  "id": "S1989",
+  "title": "When the landing push is rejected because origin/main moved, fetch, merge, render, re-check and push again instead of pausing the run",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "2026-12-16 08:40 ET: the S1923 run paused at git push (rejected, fetch first). origin/main had one tracking commit (S1987-S1988) pushed from elsewhere. The merge was clean; two roadmap renders were stale and slicer render fixed them. Pause only when the merge conflicts or a check fails."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

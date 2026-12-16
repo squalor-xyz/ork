@@ -1457,8 +1457,11 @@ slice.
     the card. It is not filed in adj (`process.owner-answers`, adj 170),
     and an answer the owner gave in ork is never replaced. An answer that
     picks a `[change]` option, and that ork has by the time it builds the
-    card, starts a fix round (S1881, adj 1169); any other change the owner
-    wants reaches the implementer through the owner's fix action on the card.
+    card, starts a fix round (S1881, adj 1169), and the gate of that round
+    gets an Owner change answers section with the chosen option and the
+    answer as written, and fails a diff that does not make it (S1901, Jon
+    2026-12-15); any other change the owner wants reaches the implementer
+    through the owner's fix action on the card.
     A question still open stays an
     open finding. These ledger calls are advisory: a failed ask, write or read
     leaves the finding as it was and the run goes on. None is made once the run

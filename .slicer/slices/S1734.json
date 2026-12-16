@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-201123-c2f2bee5, project ork, item S1668:\n\nretry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure\n\nEvidence: TestCheckLandingSortsAndDeduplicates failed once with fork/exec fakes/gitw: text file busy and passed alone and in the repeat package run with no code change"
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261210-201123-c2f2bee5, project ork, item S1668:\n\nretry the landing check once, or run a failed test alone, before reporting landing blocked on a text file busy exec failure\n\nEvidence: TestCheckLandingSortsAndDeduplicates failed once with fork/exec fakes/gitw: text file busy and passed alone and in the repeat package run with no code change\n\nMerged from S1735 (2026-12-16, Jon agreed): retry a red landing check once before returning the slice to the implementer. Evidence from the same run, ork-20261210-201123-c2f2bee5 (S1668): `TestCheckLandingSortsAndDeduplicates` failed once with fork/exec fakes/gitw: text file busy, then passed alone and in three later full runs with no code change; two fix rounds were spent on it."
     },
     {
       "heading": "Files",

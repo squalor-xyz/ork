@@ -1,0 +1,39 @@
+{
+  "id": "S1999",
+  "title": "cut the slicer check --json block in the Ork round check result section down to the run item's own warnings, since a separate per-item section already exists",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1211 was decided to file it:\n\nProposal: cut the slicer check --json block in the Ork round check result section down to the run item's own warnings, since a separate per-item section already exists\nRole: reviewer\nRun: ork-20261215-164558-af9237be\nProject: ork\nItem: S1809\nEvidence: this brief's round check section carried hundreds of \"Implement, Check: empty\" warnings for other items, while addSlicerCheckForItem (internal/engine/brief.go:1209) already filters them by item"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

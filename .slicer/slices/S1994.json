@@ -1,0 +1,39 @@
+{
+  "id": "S1994",
+  "title": "Say in the dirty-worktree reply when the kept branch also has unmerged commits",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261216-124836-08c6e0ea for S1923 (discovered from S1923):\n\nSay in the dirty-worktree reply when the kept branch also has unmerged commits\n`internal/daemon/runs.go:3467-3474` returns before the unmerged-branch check. The reply then says `--force` removes the worktree and branch, but does not say that the branch has unmerged commits. The owner learns the head SHA only after the delete. The slice specifies the current message, so this is a follow-up. CONFIRMED by reading the code.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

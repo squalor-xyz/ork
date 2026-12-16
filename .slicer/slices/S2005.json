@@ -1,0 +1,39 @@
+{
+  "id": "S2005",
+  "title": "edit: keep a trailing space in the replacement text",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on Edit in ork run ork-20261216-142435-92e6c1ac, project adjudicate, item S57:\n\nkeep a trailing space in the replacement text\n\nEvidence: an Edit whose new_string ended in a space dropped it, so `+ strings.ToLower` lost the space before strings, and the failed revert had to be found by grep"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S2008",
+  "title": "allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S135, project slicer-go, item S135:\n\nallow read-only `slicer status` for the spec-check role, or say in the brief that it is denied\n\nEvidence: command `slicer status --root /home/jon/code/squalor-xyz/slicer-go --json --lean` returned \"Permission for this tool use was denied. It requires approval, and this session has no approval surface — nobody can answer a permission prompt here — so it was denied automatically.\" and \"What required approval: This command requires approval\"; `slicer list` gave the information needed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
