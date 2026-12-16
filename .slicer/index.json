@@ -86971,6 +86971,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "9b20153b-bd30-4484-8df8-6b7de880e104",
+          "kind": "",
+          "text": "**2026-12-16** — repeat tool feedback (friction) from spec-check in spec check of S17, project ainal, item S17: Allow read-only `slicer-go list` in the spec-check shell allowlist, since the project's AGENTS.md says to run slicer as `slicer-go`. Evidence: `slicer-go list --json --lean` was denied with \"This command requires approval\", while `slicer list --json --lean` ran",
+          "created_at": "2026-12-16T13:19:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -89883,7 +89897,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0772050c-007d-4f02-b425-29484ddc2532",
+          "kind": "",
+          "text": "**2026-12-16** — Owner answers, 2026-12-16: adj 1248 (a blocker is a free slot that no other ready slice can fill) and adj 1249 (held questions are listed in ork status, plus one morning summary). Both settle the open points in Why; adj 1174's notification for each question is narrowed to blockers.",
+          "created_at": "2026-12-16T13:18:37Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
