@@ -1,0 +1,39 @@
+{
+  "id": "S1986",
+  "title": "Autopilot spec-ahead redrafts the same slice every pass when the project has no adj to hold its question",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "slicer-go has no adj, so a draft with an owner question is skipped with \"draft question; project has no adj\" (`internal/daemon/specahead.go`) and nothing records that it was asked. The slice is picked again on the next pass. Evidence: the stored draft of slicer-go S135 was first made on 2026-12-15 08:12 ET and rewritten on 2026-12-16 07:43 ET with its spec unchanged. Each redraft is a paid model call. Remember the draft question outside adj, and skip the slice until it is answered or its sections change."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

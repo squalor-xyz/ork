@@ -1,0 +1,39 @@
+{
+  "id": "S1985",
+  "title": "Owner questions: hold non-urgent ones in a digest and keep queuing other work; interrupt the owner only for a blocker",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner request, 2026-12-16: \"That should be more built into ork: to hold non-urgent questions and continue queuing available work as long as nothing is a blocker\". Today the autopilot files each question in adj, skips that slice and goes on (adj 1071), but it runs `notify_command` for each new question (adj 1174) and nothing marks which questions block work. Wanted: ork classes each open owner question as a blocker or not. A blocker is notified at once. The others are held and shown together, and the refill keeps starting every other ready slice. `ork status` and `ork wave tick` show the two groups apart, so an orchestrator session does not stop to ask a held question. To settle in the spec with the owner: the exact blocker test (candidate: free slots and nothing else can start), and when held questions are delivered. Related: S1899 (auto-apply routine recommendations and the batched inbox); check the overlap before building either."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

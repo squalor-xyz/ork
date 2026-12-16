@@ -1,0 +1,39 @@
+{
+  "id": "S1983",
+  "title": "ork answer on the CLI records the configured owner as the decider even when ADJ_DECIDED_BY names someone else",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Seen on 2026-12-16: `ADJ_DECIDED_BY=\"Claude (standing take-the-recommendation rule)\" ork answer ork-20261216-054345-0502ef4a 1` filed ainal adj 42 with \"Asked by: Jon\" and \"Decided by: Jon\", though the owner had not been asked. Earlier cases: ork adj 1239 and 1240. A decision an agent picked must not read as the owner's."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
