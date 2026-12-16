@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2029,
+  "next_id": 2030,
   "preamble": "",
   "passes": [
     {
@@ -91541,6 +91541,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-40a7e7a5",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2029",
+      "title": "let a spec check report a slice as held by a decided record, or leave such slices out of the batch, so it need not be forced into Ready or an owner question",
+      "short_title": "let a spec check report a slice as held by a decided record, or leave such slices out of the batch, so it need not be forced into Ready or an owner question",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-123fbb35",
         "pass": "v1.6",
         "group": "",
         "reason": "",

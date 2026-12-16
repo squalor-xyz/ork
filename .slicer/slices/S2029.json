@@ -1,0 +1,39 @@
+{
+  "id": "S2029",
+  "title": "let a spec check report a slice as held by a decided record, or leave such slices out of the batch, so it need not be forced into Ready or an owner question",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S2023, S1734, project ork, item :\n\nlet a spec check report a slice as held by a decided record, or leave such slices out of the batch, so it need not be forced into Ready or an owner question\n\nEvidence: S2023 is held by adj 1263 until 20 clean CI runs or a recurrence, but the report allows only Ready or question blocks"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
