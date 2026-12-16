@@ -12,11 +12,11 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "CI run 49805983197 on 2026-12-16 (go test -race, commit \"adj 1248-1249\", a tracking-only change) failed at internal/daemon/answer_adj_test.go:872; the next pushes passed. Make the wait depend on the state, not on time."
+      "body": "CI run 49805983197 on 2026-12-16 (`go test -race`, on a tracking-only commit) failed at `internal/daemon/answer_adj_test.go:872`: the stop-false case of `TestSlotFreedDuringAdjFilingStartsTheAnswerOnce` did not reach awaiting-approval. The next pushes passed.\n\nThat line calls `waitState`, which polls the stored record and gives up after 5 seconds. The answer is sent with `NoWait`, so its reply can arrive while the job is still running the remaining rounds. The wait should depend on that job ending, not on a time limit. The run's state can then be checked once, and a wrong state is reported with the job's error."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/daemon/answer_adj_test.go:828-879`"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/daemon/answer_adj_test.go`, add a test helper `waitJob(t, d, id)`. Under `d.runs.mu`, it reads the `done` channel of `d.runs.runs[id]`. It unlocks, fails the test if the run or the channel is missing, then receives from the channel with no timer. A job that hangs is left to the `go test` timeout, which dumps the goroutines.\n2. In the stop-false branch of `TestSlotFreedDuringAdjFilingStartsTheAnswerOnce`, replace the `waitState` and `waitIdle` calls with `waitJob(t, d, id)`. `done` is closed after the job's goroutine in `launchRun` has cleared `busy`, so no separate idle wait is needed.\n3. After it, open the run with `store.Open(id)` and fail the test if that returns an error. If the state is not `runrec.StateAwaitingApproval`, call `t.Fatalf` with the record snapshot and the run's `managedRun.failure`, read under `d.runs.mu`. Keep the adj call count assertion.\n4. Leave the stop-true branch, the shared helpers `waitState` and `waitIdle`, and all non-test code unchanged. No changelog entry is needed for a test-only change."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the stop-false case waits for the answer's job to end before it checks for awaiting-approval, so a slow CI machine no longer fails it on the 5-second state wait.\n\n- `go -C DIR test -run TestSlotFreedDuringAdjFilingStartsTheAnswerOnce ./internal/daemon` passes.\n- `go -C DIR test -count 20 -run TestSlotFreedDuringAdjFilingStartsTheAnswerOnce ./internal/daemon` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

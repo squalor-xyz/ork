@@ -1,0 +1,39 @@
+{
+  "id": "S2023",
+  "title": "CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "CI runs 49897495239 and 49898767238 on main (2026-12-16) failed with \"signal: segmentation fault (core dumped)\" for `internal/daemon` in `go test -race -timeout 20m ./...`. The log names no test and holds no stack trace.\n\nKnown: both commits have S1985 and lack S2018, which removed a test helper that assigned time.Local while daemon goroutines read it. Three local runs of `go test -race -count=1 ./internal/daemon` on main with S2018 passed, and so did the next CI run (49899763507). No earlier crash showed in the last 25 failed CI runs.\n\nNot known: whether that race caused the crash. If no crash shows in later CI runs, close this slice with that evidence. If one does, the first step is to get a stack trace out of CI (for example GOTRACEBACK=crash and the test names from -v)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

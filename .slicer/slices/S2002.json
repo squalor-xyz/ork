@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-133701-5768ccd3, project ork, item S1900:\n\nallow `rg` in the Bash allowed forms, or point AGENTS.md search guidance at the Grep tool, since `rg` is the project's stated search tool and was denied here\n\nEvidence: Bash `rg -n` on docs/design.md denied with \"requires approval\" while AGENTS.md says to use rg"
+      "body": "The implementer on S1900 (run ork-20261216-133701-5768ccd3) reported that `rg -n` on docs/design.md was denied with \"requires approval\", while `AGENTS.md` says to use `rg`.\n\nThe owner has already decided that the Claude role allowlists do not get `rg`, because `rg --pre` runs a program: adj 457 for the implementer presets and adj 520 for the read-only list. So the fix is in the search guidance. The \"Discovery\" section of `AGENTS.md` should send agents to the harness's search tool first (the Grep tool in Claude), and to shell `rg` only where the shell allows it. No allowlist changes."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `AGENTS.md:45-48`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "None. The slice changes only guidance text in `AGENTS.md` and no behavior, so a new test would only pin wording. The existing docs check that reads `AGENTS.md` must stay green."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `AGENTS.md`, under `## Discovery`, replace the bullet that reads \"Use `rg` and `rg --files`.\" with the bullet below. Leave the second bullet, about the sibling repos, as it is.\n\n       - Search file contents with your harness's search tool (the Grep tool\n         in Claude) and list files with its file tool (Glob in Claude). Use\n         `rg` and `rg --files` only where the shell allows them: ork's Claude\n         role allowlists leave `rg` out (`launch.allowlist-rg`, adj 457;\n         adj 520).\n\n2. Change no allowlist in `internal/engine/perm.go` and no brief text in `internal/engine/brief.go`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the Discovery section of the project guidance tells an agent to search with its harness's search tool and to use shell rg only where the shell allows it, and no permission list changes.\n\n- `rg -n -F \"launch.allowlist-rg\" AGENTS.md` exits 0 and shows the new bullet.\n- `rg -n -x -e \"- Use .rg. and .rg --files..\" AGENTS.md` exits 1 (no match), so the old bullet is gone.\n- `go -C DIR test -run TestNoDashboardMeansTUI ./internal/docscheck` passes.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

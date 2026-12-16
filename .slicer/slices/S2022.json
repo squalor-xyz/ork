@@ -1,0 +1,39 @@
+{
+  "id": "S2022",
+  "title": "Resolve a citation written as \"ork adj N\" in the ork project, or mark it as external, instead of looking it up as a local record",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S60, project adjudicate, item S60:\n\nResolve a citation written as \"ork adj N\" in the ork project, or mark it as external, instead of looking it up as a local record\n\nEvidence: The Cited decisions section of the S60 brief reads \"Check incomplete: adj 1116 could not be read.\"; the slice cites it as \"ork adj 1116\", and this project's AGENTS.md states the rule itself."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
