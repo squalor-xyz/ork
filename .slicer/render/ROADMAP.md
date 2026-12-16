@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2018 items · — 469 · done 1087 · retired 462
+2018 items · — 468 · done 1087 · retired 463
 
 ## v1.6
 
@@ -679,7 +679,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 618 | [S1829](slices/S1829.md) | node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped | M | - | internal/engine |  | done |
 | 619 | [S1830](slices/S1830.md) | add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state | S | 2 | internal/cli |  | done |
 | 620 | [S1831](slices/S1831.md) | when a diff adds an output string that no CLI render fixture prints, show a missing-fixture warning in the UI brief and on the approval card | M | 2 | internal/engine,internal/tui |  | done |
-| 621 | [S1836](slices/S1836.md) | Find and fix the flaky test that makes a check fail once and pass on the retry |  | - |  |  | — |
+| 621 | [S1836](slices/S1836.md) | Find and fix the flaky test that makes a check fail once and pass on the retry |  | - |  | Duplicate of the retired S1826 (adj 1259) | retired |
 | 622 | [S1857](slices/S1857.md) | add CLI render fixtures for the run.dismiss reply (unmerged commits, deleted branch) and the retry local-chain warning, so the UI pass can see them | S | 1 | internal/cli | discovered from S1744 | done |
 | 623 | [S1858](slices/S1858.md) | when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline | S | - | internal/engine |  | done |
 | 624 | [S1859](slices/S1859.md) | add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output | S | 1 | internal/cli | discovered from S1228 | done |

@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2018 items · — 469 · done 1087 · retired 462</p>
+<p class="summary">2018 items · — 468 · done 1087 · retired 463</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S1113</td><td>grant read access to the brief&#x27;s named read-only reference (../slicer) when the slice cites it</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
@@ -675,7 +675,7 @@
 <tr class="done"><td>618</td><td>S1829</td><td>node-gated tests: run them in the round check where node exists, or say in the round-check result that they skipped</td><td>M</td><td>-</td><td>internal/engine</td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>619</td><td>S1830</td><td>add CLI render fixtures for uncovered output: settings (show, show KEY, increase refusal), daemon status with roles idle and running, ork api pyinspect, and the api spec no-decision-log state</td><td>S</td><td>2</td><td>internal/cli</td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>620</td><td>S1831</td><td>when a diff adds an output string that no CLI render fixture prints, show a missing-fixture warning in the UI brief and on the approval card</td><td>M</td><td>2</td><td>internal/engine,internal/tui</td><td></td><td class="status">done</td></tr>
-<tr class="open"><td>621</td><td>S1836</td><td>Find and fix the flaky test that makes a check fail once and pass on the retry</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="retired"><td>621</td><td>S1836</td><td>Find and fix the flaky test that makes a check fail once and pass on the retry</td><td></td><td>-</td><td></td><td>Duplicate of the retired S1826 (adj 1259)</td><td class="status">retired</td></tr>
 <tr class="done"><td>622</td><td>S1857</td><td>add CLI render fixtures for the run.dismiss reply (unmerged commits, deleted branch) and the retry local-chain warning, so the UI pass can see them</td><td>S</td><td>1</td><td>internal/cli</td><td>discovered from S1744</td><td class="status">done</td></tr>
 <tr class="done"><td>623</td><td>S1858</td><td>when an owner answer widens a fix round, carry the base test count into the implementer brief so it need not rerun the baseline</td><td>S</td><td>-</td><td>internal/engine</td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>624</td><td>S1859</td><td>add an api-color CLI render fixture (text, gray and --against cases) so the approval card shows ork api color output</td><td>S</td><td>1</td><td>internal/cli</td><td>discovered from S1228</td><td class="status">done</td></tr>
