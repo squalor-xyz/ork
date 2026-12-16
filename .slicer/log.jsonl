@@ -18162,3 +18162,12 @@
 {"when": "2026-12-16T13:30:21Z", "item": "S1988", "action": "edit", "from": "", "to": "", "note": "boundary"}
 {"when": "2026-12-16T13:30:22Z", "item": "S1987", "action": "note", "from": "", "to": "", "note": "Refiled from local S1974 at commit 1b9c2ec; the old main is ", "by": "Jon Robbins"}
 {"when": "2026-12-16T13:30:22Z", "item": "S1988", "action": "note", "from": "", "to": "", "note": "Refiled from local S1975 at commit 1b9c2ec; the old main is ", "by": "Jon Robbins"}
+{"when": "2026-12-16T13:43:36Z", "item": "S1989", "action": "add", "from": "", "to": "open", "note": "When the landing push is rejected because origin/main moved, fetch, merge, render, re-check and push again instead of pausing the run"}
+{"when": "2026-12-16T13:43:36Z", "item": "S1989", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:43:36Z", "item": "S1989", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T13:43:37Z", "item": "S1990", "action": "add", "from": "", "to": "open", "note": "Let a run that has only landing left resume without a cloud slot"}
+{"when": "2026-12-16T13:43:37Z", "item": "S1990", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:43:37Z", "item": "S1990", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T13:43:37Z", "item": "S1991", "action": "add", "from": "", "to": "open", "note": "Flaky CI: TestSlotFreedDuringAdjFilingStartsTheAnswerOnce/stop-false did not reach awaiting-approval"}
+{"when": "2026-12-16T13:43:37Z", "item": "S1991", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T13:43:37Z", "item": "S1991", "action": "edit", "from": "", "to": "", "note": "Why"}

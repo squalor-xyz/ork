@@ -1,0 +1,39 @@
+{
+  "id": "S1990",
+  "title": "Let a run that has only landing left resume without a cloud slot",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "2026-12-16: S1923 (all checks passed, at land) and S1110 both waited with \"resume waits for a slot under global cap 2\" while implementers held both slots. Find whether landing starts any vendor session; if a landing step needs none, it should not count against the cap."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
