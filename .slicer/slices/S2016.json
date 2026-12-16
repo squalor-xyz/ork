@@ -1,0 +1,39 @@
+{
+  "id": "S2016",
+  "title": "Make TestStopQueuedRunMakesNoWrites ignore the handoff's plan-parallel read",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 2 of ork run ork-20261216-184027-e4b0b104 for S1985 (discovered from S1985):\n\nMake TestStopQueuedRunMakesNoWrites ignore the handoff's plan-parallel read\nThe test failed once in ork's round check because it counted a read-only `plan-parallel` call. `withoutRelayReportReads` (`internal/daemon/runs_test.go:3335`) is the existing place to filter such reads.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S2013",
+  "title": "Add CLI render fixtures for an auto-on project's questions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261216-184027-e4b0b104 for S1985 (discovered from S1985):\n\nAdd CLI render fixtures for an auto-on project's questions\nNo fixture in `internal/cli/render_test.go` sets `OwnerHold`, and `ork wave tick` has no fixture. The standard render command therefore shows none of this slice's new output on the approval card.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -18719,3 +18719,23 @@
 {"when": "2026-12-16T19:34:00Z", "item": "S1986", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-16T19:44:38Z", "item": "S1986", "action": "note", "from": "", "to": "", "note": "Autopilot spec-ahead remembers an owner question it could no", "by": "Jon Robbins"}
 {"when": "2026-12-16T19:44:39Z", "item": "S1986", "action": "status", "from": "started", "to": "done", "note": "Autopilot spec-ahead remembers an owner question it could not file (no adj, or file_answers off) by the draft's spec fingerprint, skips the slice as unanswered without a model call, and releases it on an answer or a spec change; round 2 adds the passes-on-base markers and fixes a backwards comment; full suite 7184 passed, 0 failed.", "by": "Jon Robbins"}
+{"when": "2026-12-16T19:59:03Z", "item": "S2012", "action": "add", "from": "", "to": "open", "note": "List blockers first in ork status --summary and label paused question runs"}
+{"when": "2026-12-16T19:59:03Z", "item": "S2012", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T19:59:04Z", "item": "S2012", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-16T19:59:04Z", "item": "S2013", "action": "add", "from": "", "to": "open", "note": "Add CLI render fixtures for an auto-on project's questions"}
+{"when": "2026-12-16T19:59:05Z", "item": "S2013", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T19:59:05Z", "item": "S2013", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-16T19:59:06Z", "item": "S2014", "action": "add", "from": "", "to": "open", "note": "Label question-step errors apart from handoff errors in ork auto status"}
+{"when": "2026-12-16T19:59:06Z", "item": "S2014", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T19:59:07Z", "item": "S2014", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-16T19:59:07Z", "item": "S2015", "action": "add", "from": "", "to": "open", "note": "Send one notice per open spec question, and send a re-asked keyed question again"}
+{"when": "2026-12-16T19:59:08Z", "item": "S2015", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T19:59:08Z", "item": "S2015", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-16T19:59:09Z", "item": "S2016", "action": "add", "from": "", "to": "open", "note": "Make TestStopQueuedRunMakesNoWrites ignore the handoff's plan-parallel read"}
+{"when": "2026-12-16T19:59:09Z", "item": "S2016", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T19:59:10Z", "item": "S2016", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-16T19:59:29Z", "item": "S2012", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
+{"when": "2026-12-16T19:59:29Z", "item": "S2013", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
+{"when": "2026-12-16T19:59:30Z", "item": "S2014", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
+{"when": "2026-12-16T19:59:30Z", "item": "S2015", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
+{"when": "2026-12-16T19:59:31Z", "item": "S2016", "action": "set", "from": "", "to": "", "note": "pass_key"}

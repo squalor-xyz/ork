@@ -1,0 +1,39 @@
+{
+  "id": "S2015",
+  "title": "Send one notice per open spec question, and send a re-asked keyed question again",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 2 of ork run ork-20261216-184027-e4b0b104 for S1985 (discovered from S1985):\n\nSend one notice per open spec question, and send a re-asked keyed question again\nThe sent key joins all of an item's open questions (`internal/daemon/blockers.go:273`). Answering one of two changes the key, so the other is notified again. A keyed question asked again after a spec change keeps its old key, so it gets no new notice. Status still shows it as a blocker.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

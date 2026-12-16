@@ -1,0 +1,39 @@
+{
+  "id": "S2012",
+  "title": "List blockers first in ork status --summary and label paused question runs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261216-184027-e4b0b104 for S1985 (discovered from S1985):\n\nList blockers first in ork status --summary and label paused question runs\nThe held adj row prints before the spec blocker rows (`summary-owner-stalled.txt:6-8`). A paused question run has no blocker or held label (`summary-owner-stalled.txt:9`). Needs you shows only five rows (`internal/cli/status_summary.go:35`), so a held row can push a blocker into `+N more`. The slice asks only for the adj and spec rows, so this is a follow-up.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
