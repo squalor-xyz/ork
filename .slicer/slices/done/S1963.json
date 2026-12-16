@@ -1,0 +1,39 @@
+{
+  "id": "S1963",
+  "title": "ork api moved: no false 'order differs' on repeated lines, and order printed before the cut",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S1803 gate findings (run ork-20261215-154830-d146bb47), answered 2026-12-15: (1) the earliest-unused pairing makes a verbatim split of two functions into two files report `order differs` on repeated lines such as `}` (internal/cli/apimoved.go:211, :232); pair repeated lines so an unchanged move reports order kept. (2) the order result prints after both unmatched lists, so a cut at 150 lines hides it, and in --json `order_kept` can be false with `out_of_order` empty (apimoved.go:151-165, :186-188); print order first."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/apimoved.go`\n- `internal/cli/apimoved_test.go`\n- `docs/guide.md:1984-2000`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All of these are in `internal/cli/apimoved_test.go`. Each calls `movedReport` with a hand-written `git diff -U0` patch of a deleted file and a list of `movedFile` values, so git's hunk placement cannot change the case.\n\n- TestAPIMovedSplitRepeatedLines: the patch removes `two.go`, which holds function A, a blank line and function B, each function three lines ending in `}`. The untracked files are `b.go` (function B, listed first) and `a.go` (function A), both verbatim. The text says `order kept` and does not contain `order differs`. `Matched` is 6, `UnmatchedRemovedCount` is 1 and `OrderKept` is true. It fails when a repeated `}` is counted, because it pairs with the `}` of the other function.\n- TestAPIMovedSeparateHunkRepeatedLine: the patch removes `}` at line 1, `y := 2` at line 10 and `}` at line 20 of one file, in three hunks. The untracked file holds `y := 2` and then `}`. The text says `order kept`. It fails when the repeated `}` is counted, because the `}` at line 1 comes before `y := 2`.\n- TestAPIMovedOrderBeforeCut: in the `apiChangedWorktree` fixture, `draw.go` takes Keep and Draw in swapped order (as in TestAPIMovedOrder), and an untracked `big.go` adds 200 unique lines. The text has 150 lines, its line after the counts line starts with `draw.go: order differs`, and its last line starts with `cut:`. With `--json`, `order_kept` is false and `out_of_order` names `draw.go`. It fails when the order rows fall past the cut.\n- TestAPIMovedSplitRepeatedFunctions: the patch removes `old.go`, which holds function F, a blank line and function G, each with a repeated `}` and `return nil`. The untracked files are `n1.go` (G, listed first) and `n2.go` (F). The text says `order kept`; `Matched` is 12 and `UnmatchedRemovedCount` is 1. It fails when repeated lines are counted.\n- TestAPIMovedSplitLargeRepeatedBlocks: four functions with the same repeated blocks and blank lines between them, split alternately into `y.go` (B and D, listed first) and `x.go` (A and C). The text says `order kept`; `Matched` is 38 and `UnmatchedRemovedCount` is 1. It fails when repeated lines are counted.\n- TestAPIMovedSplitHeaderCopies: three one-line functions that share a header, split into `n1.go` (first and third) and `n2.go` (second). The text says `order kept`. It fails when repeated lines are counted, because the header of `n1.go` can pair with the middle copy.\n- TestAPIMovedSplitWithHeaders: a table of verbatim moves into new files that have their own header. Each case says `order kept`, leaves no removed line unmatched and has `OrderKept` true. (a) A function with a blank line in its body, moved to a file with a package line; it fails when the blank is counted. (b) A function moved with its trailing blank line under a package line; it fails when blank lines are counted. (c) A package-level multi-line call ending in `)` and a second function, split into two files, the first with an import block; it fails when a line that repeats in added is counted."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cli/apimoved.go`, `movedMatch` pairs each added line, in diff order, with the earliest unused removed line of equal text. Keep its signature and its `from` and `used` results. Only equal text pairs, so the matched and unmatched counts stay the same multiset result (adj 1196). Update its doc comment to say so.\n2. In `movedOutOfOrder`, count a matched line only when its text is not blank, occurs once in removed and occurs once in added. Any other pair may join copies that did not move, such as a `)` or a blank line of the header of a new file, so it is not counted. Update the doc comment to say so.\n3. Leave the rest of `movedOutOfOrder` as it is. The order rows of `movedReport` already print directly after the counts row, before the unmatched lists (round 1).\n4. In `docs/guide.md`, the *Proposed (S1963)* sentence of the `ork api moved` paragraph says that the order check counts only non-blank lines whose text occurs once in the removed lines and once in the added lines, that other lines are not counted, that a reorder of those lines alone is not reported, and that the order result prints before the unmatched lists. Extend the existing lines of the paragraph; insert no bare line.\n5. Add the tests under Failing tests to `internal/cli/apimoved_test.go`. The existing TestAPIMoved tests stay, except the ones that pinned which equal copy stays unmatched, which are removed.\n6. Add the changelog entry with `slicer changelog add S1963 --replace --text '...'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a verbatim split of functions into two files reports order kept despite repeated lines, a real reorder still reports order differs, and the order result prints before the unmatched lists so the line cap does not hide it.\n\n- `go -C DIR test -run TestAPIMovedSplitRepeatedLines ./internal/cli` exits 0\n- `go -C DIR test -run TestAPIMovedSeparateHunkRepeatedLine ./internal/cli` exits 0\n- `go -C DIR test -run TestAPIMovedOrderBeforeCut ./internal/cli` exits 0\n- `go -C DIR test -run TestAPIMovedOrder ./internal/cli` exits 0\n- `go -C DIR test -run TestAPIMovedDuplicateLines ./internal/cli` exits 0\n- `go test ./...` exits 0\n- `go vet ./...` exits 0\n- `gofmt -l .` prints nothing\n- `slicer check` exits 0\n- `adj lint` exits 0"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

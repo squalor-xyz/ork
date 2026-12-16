@@ -160,14 +160,16 @@ func movedReport(base, mergeBase, patch string, files []movedFile) (movedDoc, st
 	rows := []movedRow{{text: "base " + base}, {text: "merge-base " + mergeBase}}
 	rows = append(rows, movedRow{text: fmt.Sprintf("counts: removed %d, added %d, matched %d, unmatched removed %d, unmatched added %d",
 		len(removed), len(added), doc.Matched, len(unRemoved), len(unAdded))})
-	rows = appendMovedLines(rows, "unmatched removed:", movedSectionRemoved, unRemoved)
-	rows = appendMovedLines(rows, "unmatched added:", movedSectionAdded, unAdded)
+	// The order rows come right after the counts, so the line cap does not hide
+	// them (S1963).
 	for _, o := range order {
 		rows = append(rows, movedRow{text: fmt.Sprintf("%s: order differs, %d lines out of order", o.Path, o.Count), section: movedSectionOrder, order: o})
 	}
 	if len(order) == 0 {
 		rows = append(rows, movedRow{text: "order kept"})
 	}
+	rows = appendMovedLines(rows, "unmatched removed:", movedSectionRemoved, unRemoved)
+	rows = appendMovedLines(rows, "unmatched added:", movedSectionAdded, unAdded)
 	for _, p := range notRead {
 		rows = append(rows, movedRow{text: "not read: " + p, section: movedSectionNotRead, line: movedLine{Path: p}})
 	}
@@ -215,8 +217,10 @@ func movedCut(doc movedDoc, rows []movedRow) (movedDoc, string) {
 }
 
 // movedMatch pairs each added line, in diff order, with the earliest unused
-// removed line of equal text. from[i] is the index in removed that added line
-// i matched, or -1. used[j] reports whether removed line j matched.
+// removed line of equal text (S1963). A repeated line may pair with another
+// copy than the one that moved; movedOutOfOrder says which pairs it counts.
+// from[i] is the index in removed that added line i matched, or -1. used[j]
+// reports whether removed line j matched.
 func movedMatch(removed, added []movedLine) (from []int, used []bool) {
 	pool := map[string][]int{}
 	for j, r := range removed {
@@ -236,9 +240,13 @@ func movedMatch(removed, added []movedLine) (from []int, used []bool) {
 }
 
 // movedOutOfOrder counts, for each new file, the matched lines whose source line
-// is lower than that of the previous matched line from the same source file.
-// Only new files with such lines are returned, in diff order.
+// is lower than that of the previous matched line from the same source file. It
+// counts only a non-blank line whose text occurs once in removed and once in
+// added: any other pair may join copies that did not move, such as a `)` or a
+// blank line of a new file's header (S1963). Only new files with lines out of
+// order are returned, in diff order.
 func movedOutOfOrder(removed, added []movedLine, from []int) []movedOrder {
+	removedCount, addedCount := movedTextCounts(removed), movedTextCounts(added)
 	var out []movedOrder
 	for start := 0; start < len(added); {
 		end := start
@@ -248,7 +256,8 @@ func movedOutOfOrder(removed, added []movedLine, from []int) []movedOrder {
 		last := map[string]int{}
 		count := 0
 		for i := start; i < end; i++ {
-			if from[i] < 0 {
+			text := added[i].Text
+			if from[i] < 0 || removedCount[text] > 1 || addedCount[text] > 1 || strings.TrimSpace(text) == "" {
 				continue
 			}
 			src := removed[from[i]]
@@ -263,6 +272,15 @@ func movedOutOfOrder(removed, added []movedLine, from []int) []movedOrder {
 		start = end
 	}
 	return out
+}
+
+// movedTextCounts is how often each text occurs in lines.
+func movedTextCounts(lines []movedLine) map[string]int {
+	n := map[string]int{}
+	for _, l := range lines {
+		n[l.Text]++
+	}
+	return n
 }
 
 // movedPatchLines reads the removed and added lines of a `git diff -U0` patch,

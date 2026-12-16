@@ -1990,7 +1990,13 @@ with their text and reports whether moved lines keep their order in each new
 file. It prints at most 150 lines, exits 0 whether or not lines differ, and
 needs no daemon. *Proposed (S1803):* an untracked symlink or binary file, and
 a tracked binary change, is listed as not read, so its target or bytes are not
-printed.
+printed. *Proposed (S1963):* the order check counts only non-blank lines whose
+text occurs once in the removed lines and once in the added lines. Other lines,
+such as a `)` that a new import block repeats, are not counted, so a reorder of
+those lines alone is not reported. A repeated line pairs with the earliest equal
+copy, so which equal copy is listed as unmatched may differ from the one
+removed. A reorder of counted lines still reports `order differs`. The order
+result prints before the unmatched lists, so the line cap does not hide it.
 
 *Proposed (S851):* `ork api tests [PKG...]` runs `go test -json` in the
 current directory (adj 867, decided) and prints `Tests: N passed, M failed`
