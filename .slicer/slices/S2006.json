@@ -1,0 +1,39 @@
+{
+  "id": "S2006",
+  "title": "File a failed CI run even when its log cannot be read",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261216-133701-5768ccd3 for S1900 (discovered from S1900):\n\nFile a failed CI run even when its log cannot be read\n`internal/daemon/ciwatch.go:149-153` skips the run when `gh run view --log-failed` fails, and the watch then ends, so nothing retries it. A brief gh error therefore loses the failure, and a `startup_failure` run may have no log at all (PLAUSIBLE, not checked against real gh). The slice text asks for this skip and `TestCIWatchGoesOnAfterAnError` pins it, so it is not a fix here. The follow-up would file the item with the run URL and the gh error as its note.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

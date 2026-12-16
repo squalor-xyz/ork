@@ -1,0 +1,39 @@
+{
+  "id": "S2007",
+  "title": "Resume a landing's CI watch after the daemon rebuilds itself",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261216-133701-5768ccd3 for S1900 (discovered from S1900):\n\nResume a landing's CI watch after the daemon rebuilds itself\n`exitForRebuild` (`internal/daemon/build.go:704`) waits only for roles and jobs, which do not include a watch. `closeRuns` then cancels the watch (`internal/daemon/runs.go:624`), and the successor does not restart it. On a self-host project with `auto_rebuild`, a landing that changes code can end its own watch before CI finishes. The slice says a daemon close ends the watch, so this is not a fix here. With the first fix above, the next wake restarts it on projects that wake.\nImportance: 2\nUrgency: 2\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

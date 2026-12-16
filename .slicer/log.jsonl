@@ -18665,3 +18665,14 @@
 {"when": "2026-12-16T14:43:58Z", "item": "S2001", "action": "status", "from": "started", "to": "done", "note": "TestFreshSessionsShareTheNinetyMinuteWatchdog pins one 90-minute limit across both fresh sessions, with no fake-clock jump tripping the no-process-group deadline and a check that both sessions share one role record and one restart.", "by": "Jon Robbins"}
 {"when": "2026-12-16T14:35:44Z", "item": "S2005", "action": "add", "from": "", "to": "open", "note": "edit: keep a trailing space in the replacement text"}
 {"when": "2026-12-16T14:35:45Z", "item": "S2005", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T14:50:56Z", "item": "S1729", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1755 (commit 3e701f540), which fixed this flake; adj 1254."}
+{"when": "2026-12-16T14:50:57Z", "item": "S2006", "action": "add", "from": "", "to": "open", "note": "File a failed CI run even when its log cannot be read"}
+{"when": "2026-12-16T14:50:57Z", "item": "S2006", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T14:50:58Z", "item": "S2006", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-16T14:50:58Z", "item": "S2007", "action": "add", "from": "", "to": "open", "note": "Resume a landing's CI watch after the daemon rebuilds itself"}
+{"when": "2026-12-16T14:50:59Z", "item": "S2007", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T14:50:59Z", "item": "S2007", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-16T14:51:07Z", "item": "S2008", "action": "add", "from": "", "to": "open", "note": "allow read-only `slicer status` for the spec-check role, or say in the brief that it is denied"}
+{"when": "2026-12-16T14:51:07Z", "item": "S2008", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T14:51:19Z", "item": "S2006", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
+{"when": "2026-12-16T14:51:19Z", "item": "S2007", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
