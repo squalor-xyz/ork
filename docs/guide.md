@@ -1730,10 +1730,15 @@ does not idle-exit while a project is on the list, but nothing starts it again
 after a stop: the next `ork` command does. `ork auto status [--json]` shows
 each project's switch, its last pass (time in UTC, tracking and push states,
 the slices the pass started and skipped, and any error) and the pass interval.
-*Proposed (S1617):* after the wake steps the pass starts the next planned wave
-slices, and those that only the wave cap left out (adj 1106), that fit the free
-cloud and local slots and that the spec check finds
-ready (adj 1068, adj 1070). It leaves held and needs-owner slices out. A slice
+For a project with a slot left free, unless its refill step ended with an
+error, it also shows the free cloud and local counts, then up to 5 slices with
+their reasons and a count of the rest (S1984; adj 1250). *Proposed (S1617):* after the wake steps the pass
+starts the next planned wave slices, and those that only the wave cap left out
+(adj 1106), that fit the free cloud and local slots and that the spec check
+finds ready (adj 1068, adj 1070). *Proposed (S1984):* while slots are free, the
+pass goes on through later waves, later parallel sets of a wave (adj 1256) and
+later release targets. Each pass still takes from one parallel set (adj 692),
+until the slots are full. It leaves held and needs-owner slices out. A slice
 with a spec question is not started: the pass files the question in adj and
 skips the slice (adj 1071). A project with no adj, or with `file_answers` off,
 files nothing and the slice is skipped with that reason. *Proposed (S1618):*

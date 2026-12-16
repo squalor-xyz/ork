@@ -1043,7 +1043,9 @@ type AutoPublish struct {
 // slices it left out, each with its reason (S1617, *proposed*; adj 1068, adj
 // 1071). Retried lists the runs the last pass retried or resumed (S1618,
 // *proposed*; adj 1070, adj 1086). Drafted lists the slices the spec-ahead step
-// applied a draft to (S1619, *proposed*; adj 1083).
+// applied a draft to (S1619, *proposed*; adj 1083). Free is what the last pass
+// left free and why the slices it did not start waited (S1984; adj 1250), nil
+// when the pass left no slot free or its refill step returned an error.
 type AutoProject struct {
 	Name     string     `json:"name"`
 	On       bool       `json:"on"`
@@ -1056,6 +1058,16 @@ type AutoProject struct {
 	Skipped  []AutoSkip `json:"skipped,omitempty"`
 	Retried  []string   `json:"retried,omitempty"`
 	Drafted  []string   `json:"drafted,omitempty"`
+	Free     *AutoFree  `json:"free,omitempty"`
+}
+
+// AutoFree is a project's free cloud and local slots after the last autopilot
+// refill, and every slice that did not start with its reason, in walk order
+// (S1984; adj 1250).
+type AutoFree struct {
+	Cloud  int        `json:"cloud"`
+	Local  int        `json:"local"`
+	Slices []AutoSkip `json:"slices,omitempty"`
 }
 
 // AutoSkip is a slice the autopilot pass did not start and why (S1617,

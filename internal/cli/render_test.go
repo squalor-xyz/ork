@@ -141,7 +141,8 @@ func renderViews() []renderView {
 		// slice and a pages-built line (S1619).
 		{name: "auto-status", text: func(t *testing.T) string {
 			return renderOK(t, fakeReplyApp(map[string]string{daemon.MethodAutoStatus: `{"every_minutes":10,"projects":[` +
-				`{"name":"ork","on":true,"last_pass":"2026-11-25T11:50:00Z","tracking":"committed","push":"ok","started":["S1"],"skipped":[{"item":"S2","reason":"adj 12"}],"retried":["ork-1"],"drafted":["S7"]},` +
+				`{"name":"ork","on":true,"last_pass":"2026-11-25T11:50:00Z","tracking":"committed","push":"ok","started":["S1"],"skipped":[{"item":"S2","reason":"adj 12"}],"retried":["ork-1"],"drafted":["S7"],` +
+				`"free":{"cloud":1,"local":2,"slices":[{"item":"S3","reason":"no spec"},{"item":"S4","reason":"adj 12"},{"item":"S5","reason":"later parallel set"},{"item":"S6","reason":"missing Check"},{"item":"S8","reason":"needs-owner"},{"item":"S9","reason":"no_files"}]}},` +
 				`{"name":"slicer","on":false}],"publish":{"built_at":"2026-11-25T11:50:00Z","pages":2}}`}, nil), "auto", "status")
 		}},
 		// ork auto pass (S1646): the status after a pass for a project that is off
@@ -1068,7 +1069,7 @@ func TestRenderReportFixtures(t *testing.T) {
 	})
 	t.Run("auto-status", func(t *testing.T) {
 		text := renderViewText(t, "auto-status")
-		const want = "ork on last pass 11:50 UTC (tracking committed, push ok) started S1; skipped S2 (adj 12); retried ork-1; drafted S7\nslicer off no pass yet\npass every 10 minutes\npages built 11:50 UTC (2 pages)\n"
+		const want = "ork on last pass 11:50 UTC (tracking committed, push ok) started S1; skipped S2 (adj 12); retried ork-1; drafted S7\n  free cloud 1, local 2: S3 (no spec), S4 (adj 12), S5 (later parallel set), S6 (missing Check), S8 (needs-owner), 1 more\nslicer off no pass yet\npass every 10 minutes\npages built 11:50 UTC (2 pages)\n"
 		if text != want {
 			t.Errorf("auto-status = %q, want %q", text, want)
 		}

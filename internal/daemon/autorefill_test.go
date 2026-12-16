@@ -164,15 +164,38 @@ func (r *refillRig) checkedItems() []string {
 // refill runs the refill step for the project.
 func (r *refillRig) refill(t *testing.T) ([]string, []AutoSkip) {
 	t.Helper()
+	started, skipped, _ := r.refillFree(t)
+	return started, skipped
+}
+
+// refillFree runs the refill step for the project and returns the free slots it left.
+func (r *refillRig) refillFree(t *testing.T) ([]string, []AutoSkip, *AutoFree) {
+	t.Helper()
 	proj, err := r.d.registered("p")
 	if err != nil {
 		t.Fatal(err)
 	}
-	started, skipped, err := r.d.autoRefill(context.Background(), proj)
+	started, skipped, free, err := r.d.autoRefill(context.Background(), proj)
 	if err != nil {
 		t.Fatalf("autoRefill: %v", err)
 	}
-	return started, skipped
+	return started, skipped, free
+}
+
+// refillListItem is one item of a slicer list route: its id, release target and planned wave.
+type refillListItem struct {
+	id     string
+	target string
+	wave   int
+}
+
+// refillListOf is a slicer list route for the given items.
+func refillListOf(items ...refillListItem) clitest.Route {
+	var rows []string
+	for _, it := range items {
+		rows = append(rows, fmt.Sprintf(`{"id":%q,"title":"T","fields":{"release_target":%q,"wave":%d}}`, it.id, it.target, it.wave))
+	}
+	return clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: "[" + strings.Join(rows, ",") + "]"}
 }
 
 // asks is the adj ask calls made so far.
@@ -527,7 +550,7 @@ func TestAutoRefillReturnsAWholeWaveRefusal(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	started, skipped, err := rig.d.autoRefill(context.Background(), proj)
+	started, skipped, _, err := rig.d.autoRefill(context.Background(), proj)
 
 	if err == nil || !strings.Contains(err.Error(), EngineConflict("S1", "S2")) {
 		t.Fatalf("autoRefill error = %v, want %q (started %v skipped %v checked %v)", err, EngineConflict("S1", "S2"), started, skipped, rig.checkedItems())
@@ -600,4 +623,224 @@ func TestAutoPassRecordsARefillError(t *testing.T) {
 		t.Errorf("status = %+v, want the refill error and nothing started", report.Projects)
 	}
 	rig.expectNone(t)
+}
+
+// The first target has nothing startable: its only item is unplaced, so the
+// refill goes on to the next target.
+func TestAutoRefillGoesOnToTheNextTarget(t *testing.T) {
+	plan := `{"width":4,"waves":[{"wave":1,"items":[{"id":"S2","title":"T"}]}],"unplaced":[{"id":"S1","title":"T","reason":"no_files"}]}`
+	list := refillListOf(refillListItem{"S1", "v1.4", 1}, refillListItem{"S2", "v1.5", 1})
+	rig := newRefillRig(t, 3, plan, []string{"S1", "S2"}, list)
+
+	started, skipped := rig.refill(t)
+
+	rig.expect(t, "S2")
+	rig.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S2"}) || len(skipped) != 0 {
+		t.Errorf("started %v skipped %v, want [S2] and none", started, skipped)
+	}
+}
+
+// S1 is held in wave 1 of the target, so the refill goes on to wave 2 of the same
+// target.
+func TestAutoRefillGoesOnToTheNextPlannedWave(t *testing.T) {
+	plan := `{"width":4,"waves":[{"wave":1,"items":[{"id":"S2","title":"T"}]}],"held":[{"id":"S1","title":"T","flags":["needs-owner"]}]}`
+	list := refillListOf(refillListItem{"S1", "v1.4", 1}, refillListItem{"S2", "v1.4", 2})
+	rig := newRefillRig(t, 3, plan, []string{"S1", "S2"}, list)
+
+	started, skipped := rig.refill(t)
+
+	rig.expect(t, "S2")
+	rig.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S2"}) || len(skipped) != 0 {
+		t.Errorf("started %v skipped %v, want [S2] and none", started, skipped)
+	}
+}
+
+// S1 and S2 are in two parallel sets. One pass starts from one set only, so S1
+// starts and S2 is left out as a later parallel set.
+func TestAutoRefillTakesOneParallelSetPerPass(t *testing.T) {
+	plan := `{"width":4,"waves":[{"wave":1,"items":[{"id":"S1","title":"T"}]},{"wave":2,"items":[{"id":"S2","title":"T"}]}]}`
+	list := refillListOf(refillListItem{"S1", "v1.4", 1}, refillListItem{"S2", "v1.5", 1})
+	rig := newRefillRig(t, 3, plan, []string{"S1", "S2"}, list)
+
+	started, _, free := rig.refillFree(t)
+
+	rig.expect(t, "S1")
+	rig.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S1"}) {
+		t.Errorf("started %v, want [S1]", started)
+	}
+	if free == nil || free.Cloud != 2 || !reflect.DeepEqual(free.Slices, []AutoSkip{{Item: "S2", Reason: "later parallel set"}}) {
+		t.Errorf("free = %+v, want cloud 2 and S2 as a later parallel set", free)
+	}
+}
+
+// With one free cloud slot, S1 has no spec: its slot is given back and S2 starts
+// in the same pass.
+func TestAutoRefillTakesTheNextCandidateWhenOneIsNotReady(t *testing.T) {
+	rig := newRefillRig(t, 2, refillPlan("S1", "S2"), []string{"S1", "S2"})
+	rig.hold(t, "S9", false)
+	rig.noSpec(t, "S1")
+
+	started, skipped := rig.refill(t)
+
+	rig.expect(t, "S2")
+	rig.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S2"}) || !reflect.DeepEqual(skipped, []AutoSkip{{Item: "S1", Reason: "no spec"}}) {
+		t.Errorf("started %v skipped %v, want [S2] and S1 with no spec", started, skipped)
+	}
+}
+
+// S1 is ready and starts. S2 is held, S3 has no Check and S4 is in flight: the
+// status lists S2 and S3 with their reasons and the slots left, not S1 or S4.
+func TestAutoStatusSaysWhyASlotStayedFree(t *testing.T) {
+	plan := `{"width":4,"in_flight":[{"id":"S4","title":"T"}],"waves":[{"wave":1,"items":[{"id":"S1","title":"T"}]}],"held":[{"id":"S2","title":"T","flags":["needs-owner"]}],"unspecified":[{"id":"S3","missing":["Check"]}]}`
+	rig := newRefillRig(t, 3, plan, []string{"S1", "S2", "S3", "S4"})
+
+	rig.d.autoPass(context.Background())
+
+	rig.expect(t, "S1")
+	rig.expectNone(t)
+	report := autoReport(t, rig.d)
+	if len(report.Projects) != 1 {
+		t.Fatalf("projects = %+v, want one", report.Projects)
+	}
+	free := report.Projects[0].Free
+	wantSlices := []AutoSkip{{Item: "S2", Reason: "needs-owner"}, {Item: "S3", Reason: "missing Check"}}
+	if free == nil || free.Cloud != 2 || free.Local != engine.LocalSlotCap || !reflect.DeepEqual(free.Slices, wantSlices) {
+		t.Errorf("free = %+v, want cloud 2, local %d and S2, S3 with their reasons", free, engine.LocalSlotCap)
+	}
+}
+
+// S1 is in the first parallel set and has no spec, so its round starts nothing and
+// the set is open again: the next round takes S2 from the second set. The owner
+// text of the spec checks is the error, and the slice that started is returned
+// with it.
+func TestAutoRefillOpensTheSetAgainWhenARoundStartsNothing(t *testing.T) {
+	plan := `{"width":4,"waves":[{"wave":1,"items":[{"id":"S1","title":"T"}]},{"wave":2,"items":[{"id":"S2","title":"T"}]}]}`
+	list := refillListOf(refillListItem{"S1", "v1.4", 1}, refillListItem{"S2", "v1.5", 1})
+	rig := newRefillRig(t, 3, plan, []string{"S1", "S2"}, list)
+	rig.noSpec(t, "S1")
+	rig.readyReport = false
+	rig.report = "## Slice S2\nReady\n\n## Owner needed\nConfirm the rollout\nwindow with ops.\n"
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	started, skipped, free, err := rig.d.autoRefill(context.Background(), proj)
+
+	rig.expect(t, "S2")
+	rig.expectNone(t)
+	if err == nil || !strings.Contains(err.Error(), "Confirm the rollout window with ops.") {
+		t.Errorf("err = %v, want the owner text", err)
+	}
+	if !reflect.DeepEqual(started, []string{"S2"}) || !reflect.DeepEqual(skipped, []AutoSkip{{Item: "S1", Reason: "no spec"}}) {
+		t.Errorf("started %v skipped %v, want [S2] and S1 with no spec", started, skipped)
+	}
+	if free != nil {
+		t.Errorf("free = %+v with an error, want nil", free)
+	}
+}
+
+// S1 and S2 are in two parallel sets of the same planned wave. S1 has no spec, so
+// the first set starts nothing, and the pass goes on to S2 in the later set (adj
+// 1256).
+func TestAutoRefillLooksPastAnUnreadyFirstSet(t *testing.T) {
+	plan := `{"width":4,"waves":[{"wave":1,"items":[{"id":"S1","title":"T"}]},{"wave":2,"items":[{"id":"S2","title":"T"}]}]}`
+	rig := newRefillRig(t, 3, plan, []string{"S1", "S2"})
+	rig.noSpec(t, "S1")
+
+	started, skipped := rig.refill(t)
+
+	rig.expect(t, "S2")
+	rig.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S2"}) || !reflect.DeepEqual(skipped, []AutoSkip{{Item: "S1", Reason: "no spec"}}) {
+		t.Errorf("started %v skipped %v, want [S2] and S1 with no spec", started, skipped)
+	}
+}
+
+// ork:passes-on-base
+// Once every free slot is taken, the step reports no free slot, and a pass with
+// no free slot to start with reports none either.
+func TestAutoRefillLeavesNoFreeWhenTheSlotsAreTaken(t *testing.T) {
+	rig := newRefillRig(t, 2, refillPlan("S1", "S2"), []string{"S1", "S2"})
+	rig.hold(t, "S9", false)
+	for i := 1; i <= engine.LocalSlotCap; i++ {
+		rig.hold(t, fmt.Sprintf("L%d", i), true)
+	}
+
+	started, _, free := rig.refillFree(t)
+
+	rig.expect(t, "S1")
+	if !reflect.DeepEqual(started, []string{"S1"}) || free != nil {
+		t.Errorf("started %v free %+v, want S1 and no free slot", started, free)
+	}
+	if _, _, free := rig.refillFree(t); free != nil {
+		t.Errorf("free = %+v with no slot free to start with, want nil", free)
+	}
+}
+
+// A candidate that waits for a full pool is named by that pool in the free slots:
+// the cloud pool when no cloud slot is left, the local pool when no local slot is.
+func TestAutoRefillNamesTheFullPool(t *testing.T) {
+	cloud := newRefillRig(t, 2, refillPlan("S1", "S2"), []string{"S1", "S2"})
+	cloud.hold(t, "S9", false)
+
+	started, _, free := cloud.refillFree(t)
+
+	cloud.expect(t, "S1")
+	cloud.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S1"}) || free == nil || free.Cloud != 0 || free.Local != engine.LocalSlotCap ||
+		!reflect.DeepEqual(free.Slices, []AutoSkip{{Item: "S2", Reason: "no free cloud slot"}}) {
+		t.Errorf("cloud pool: started %v free %+v, want S1 and S2 for the cloud pool", started, free)
+	}
+
+	local := newRefillRig(t, 4, refillPlan("S1", "S2", "S3"), []string{"S1", "S2", "S3"}, refillLocalRoute("S1"))
+	local.hold(t, "S9", false)
+	for i := 1; i <= engine.LocalSlotCap; i++ {
+		local.hold(t, fmt.Sprintf("L%d", i), true)
+	}
+
+	started, _, free = local.refillFree(t)
+
+	local.expect(t, "S2", "S3")
+	local.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S2", "S3"}) || free == nil || free.Cloud != 1 || free.Local != 0 ||
+		!reflect.DeepEqual(free.Slices, []AutoSkip{{Item: "S1", Reason: "no free local slot"}}) {
+		t.Errorf("local pool: started %v free %+v, want S2 and S3 started and S1 for the local pool", started, free)
+	}
+
+	// The local pool is full, so S1 waits in the first set; the pass then starts S2
+	// from a later set. S1 still waits for the local pool, not for the set.
+	mixed := newRefillRig(t, 3, `{"width":4,"waves":[{"wave":1,"items":[{"id":"S1","title":"T"}]},{"wave":2,"items":[{"id":"S2","title":"T"}]}]}`, []string{"S1", "S2"}, refillLocalRoute("S1"), refillListOf(refillListItem{"S1", "v1.4", 1}, refillListItem{"S2", "v1.5", 1}))
+	for i := 1; i <= engine.LocalSlotCap; i++ {
+		mixed.hold(t, fmt.Sprintf("L%d", i), true)
+	}
+
+	started, _, free = mixed.refillFree(t)
+
+	mixed.expect(t, "S2")
+	mixed.expectNone(t)
+	if !reflect.DeepEqual(started, []string{"S2"}) || free == nil || free.Cloud != 2 || free.Local != 0 ||
+		!reflect.DeepEqual(free.Slices, []AutoSkip{{Item: "S1", Reason: "no free local slot"}}) {
+		t.Errorf("full local pool, later set starts: started %v free %+v, want S2 started and S1 for the local pool", started, free)
+	}
+}
+
+// A lowered global cap can leave fewer cloud slots than runs in flight. The free
+// count is then zero, not negative.
+func TestAutoRefillNeverCountsNegativeFreeSlots(t *testing.T) {
+	rig := newRefillRig(t, 2, refillPlan("S1"), []string{"S1"})
+	rig.hold(t, "S8", false)
+	rig.hold(t, "S9", false)
+	autoEdit(t, rig.d, func(f *registry.File) { f.GlobalCap = 1 })
+
+	started, _, free := rig.refillFree(t)
+
+	rig.expectNone(t)
+	if len(started) != 0 || free == nil || free.Cloud != 0 || free.Local != engine.LocalSlotCap {
+		t.Errorf("started %v free %+v, want nothing started and no cloud slot free", started, free)
+	}
 }

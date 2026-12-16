@@ -143,6 +143,31 @@ func TestWaveSuggestAnnotatesEachItemWithItsReleaseTargetAndWave(t *testing.T) {
 	}
 }
 
+// The refill walks the release targets in the list's order and each target's
+// waves from lowest to highest, with the no-wave group last (S1984).
+func TestWaveGroupsOrdersTargetsByListAndWavesByNumber(t *testing.T) {
+	items := []slicercli.Item{
+		{ID: "A", Fields: slicercli.Fields{ReleaseTarget: "v1.5", Wave: 2}},
+		{ID: "B", Fields: slicercli.Fields{ReleaseTarget: "v1.6", Wave: 1}},
+		{ID: "C", Fields: slicercli.Fields{ReleaseTarget: "v1.5", Wave: 1}},
+		{ID: "D", Fields: slicercli.Fields{ReleaseTarget: "v1.5"}},
+	}
+	want := []waveGroup{{"v1.5", 1}, {"v1.5", 2}, {"v1.5", 0}, {"v1.6", 1}}
+	if got := waveGroups(items); !reflect.DeepEqual(got, want) {
+		t.Errorf("waveGroups = %v, want %v", got, want)
+	}
+	// An item with no target is left out when another has one; with none, the
+	// waves of the untargeted items are the groups.
+	mixed := []slicercli.Item{{ID: "E", Fields: slicercli.Fields{Wave: 1}}, {ID: "F", Fields: slicercli.Fields{ReleaseTarget: "v1.5", Wave: 1}}}
+	if got := waveGroups(mixed); !reflect.DeepEqual(got, []waveGroup{{"v1.5", 1}}) {
+		t.Errorf("mixed: waveGroups = %v, want only v1.5 wave 1", got)
+	}
+	bare := []slicercli.Item{{ID: "G", Fields: slicercli.Fields{Wave: 2}}, {ID: "H"}}
+	if got := waveGroups(bare); !reflect.DeepEqual(got, []waveGroup{{"", 2}, {"", 0}}) {
+		t.Errorf("bare: waveGroups = %v, want waves 2 and none", got)
+	}
+}
+
 func TestWaveSuggestWithoutNextKeepsSlicersWavesAndOrder(t *testing.T) {
 	d := readDaemon(t, clitest.Route{Tool: "slicer", Args: []string{"plan-parallel"}, Prefix: true, Stdout: nextPlanJSON})
 	got := nextPlan(t, string(request(t, d, "wave.suggest", `{"project":"p"}`)))

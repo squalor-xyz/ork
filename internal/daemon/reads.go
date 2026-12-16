@@ -73,34 +73,59 @@ func (d *Daemon) waveSuggest(ctx context.Context, p WaveSuggestParams) (*slicerc
 	if err != nil {
 		return nil, err
 	}
-	plan, err := d.runs.deps.Slicer.PlanParallel(ctx, project.Path)
+	r, err := d.readWavePlan(ctx, project)
 	if err != nil {
 		return nil, err
+	}
+	if r.listErr != nil {
+		if p.Next {
+			return nil, r.listErr
+		}
+		return r.plan, nil
+	}
+	if !p.Next {
+		return r.plan, nil
+	}
+	return NextWave(r.items, r.plan, r.cap, p.ReleaseTarget, p.Wave), nil
+}
+
+// wavePlanRead is the plan-parallel read that waveSuggest and the autopilot refill
+// share (S1984). plan is slicer's plan with the engine rule applied, annotated from
+// the list when the list read worked; items is that list, nil when listErr is set.
+type wavePlanRead struct {
+	plan    *slicercli.ParallelPlan
+	items   []slicercli.Item
+	cap     int
+	listErr error
+}
+
+// readWavePlan reads slicer's plan-parallel waves for a registered project, applies
+// the engine rule (SuggestWithEngineRule), and annotates the plan from slicer's
+// list. It also returns the project's effective wave cap. It calls slicer on each
+// request; the plan is not cached.
+func (d *Daemon) readWavePlan(ctx context.Context, project registry.Project) (wavePlanRead, error) {
+	plan, err := d.runs.deps.Slicer.PlanParallel(ctx, project.Path)
+	if err != nil {
+		return wavePlanRead{}, err
 	}
 	plan = SuggestWithEngineRule(ctx, d.runs.deps.Slicer, project.Path, plan)
 	items, listErr := d.runs.deps.Slicer.List(ctx, project.Path)
 	if listErr != nil {
-		if p.Next {
-			return nil, listErr
-		}
-		return plan, nil
+		return wavePlanRead{plan: plan, listErr: listErr}, nil
 	}
 	plan = AnnotatePlan(plan, items)
-	if p.Next {
-		f, err := d.loadRegistry()
-		if err != nil {
-			return nil, err
-		}
-		cap := f.GlobalCap
-		if cap == 0 {
-			cap = defaultGlobalCap
-		}
-		if project.Cap != 0 && project.Cap < cap {
-			cap = project.Cap
-		}
-		plan = NextWave(items, plan, cap, p.ReleaseTarget, p.Wave)
+	f, err := d.loadRegistry()
+	if err != nil {
+		return wavePlanRead{}, err
 	}
-	return plan, nil
+	cap := f.GlobalCap
+	if cap == 0 {
+		cap = defaultGlobalCap
+	}
+	if project.Cap != 0 && project.Cap < cap {
+		cap = project.Cap
+	}
+	return wavePlanRead{plan: plan, items: items, cap: cap}, nil
 }
 
 // waveOverlap reads the paths that the given items share. Slicer computes the

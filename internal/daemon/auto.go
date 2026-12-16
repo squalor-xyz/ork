@@ -61,6 +61,7 @@ type autoLast struct {
 	recoverErr string
 	drafted    []string
 	aheadErr   string
+	free       *AutoFree // the free slots the refill left and why its slices waited (S1984; adj 1250)
 }
 
 // autoSpecBatch is the spec-ahead step's batch (S1619, *proposed*): at most 5
@@ -114,6 +115,7 @@ func (d *Daemon) autoStatus() (AutoStatusResult, error) {
 				item.Error = wakeErrors(last.res)
 			}
 			item.Started, item.Skipped, item.Retried, item.Drafted, item.Landed = last.started, last.skipped, last.retried, last.drafted, last.landed
+			item.Free = last.free
 			if last.landErr != "" || last.refillErr != "" || last.recoverErr != "" || last.aheadErr != "" {
 				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.landErr, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
 			}
@@ -194,7 +196,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		if recoverErr != nil {
 			last.recoverErr = ipc.ErrorOf(recoverErr).Message
 		}
-		last.started, last.skipped, refillErr = d.autoRefill(ctx, proj)
+		last.started, last.skipped, last.free, refillErr = d.autoRefill(ctx, proj)
 		if refillErr != nil {
 			last.refillErr = ipc.ErrorOf(refillErr).Message
 		}

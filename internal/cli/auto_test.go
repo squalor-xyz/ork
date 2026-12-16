@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
@@ -91,6 +92,33 @@ func TestAutoOnOffStatus(t *testing.T) {
 	}
 	if len(sent) != 0 {
 		t.Errorf("a usage error sent %+v", sent)
+	}
+}
+
+// S1984 (adj 1250): a project with free slots left after a pass prints one line
+// under it: the counts, the first 5 slices with their reasons, then the rest. With
+// no slice left it says so, and a project with no free field prints no line.
+func TestAutoStatusShowsFreeSlotReasons(t *testing.T) {
+	var slices []daemon.AutoSkip
+	for i := 1; i <= 7; i++ {
+		slices = append(slices, daemon.AutoSkip{Item: fmt.Sprintf("S%d", i), Reason: fmt.Sprintf("reason %d", i)})
+	}
+	const pass = "2026-12-08T14:07:30Z"
+	status := &daemon.AutoStatusResult{EveryMinutes: 10, Projects: []daemon.AutoProject{
+		{Name: "ork", On: true, LastPass: pass, Free: &daemon.AutoFree{Cloud: 1, Local: 2, Slices: slices}},
+		{Name: "slicer", On: true, LastPass: pass, Free: &daemon.AutoFree{Cloud: 0, Local: 1}},
+		{Name: "waiting", On: true, LastPass: pass},
+	}}
+	var sent []daemon.AutoSetParams
+	code, stdout, stderr := run(t, autoApp(t, &sent, status), "auto", "status")
+	const want = "ork on last pass 14:07 UTC\n" +
+		"  free cloud 1, local 2: S1 (reason 1), S2 (reason 2), S3 (reason 3), S4 (reason 4), S5 (reason 5), 2 more\n" +
+		"slicer on last pass 14:07 UTC\n" +
+		"  free cloud 0, local 1: nothing left to start\n" +
+		"waiting on last pass 14:07 UTC\n" +
+		"pass every 10 minutes\n"
+	if code != 0 || stderr != "" || stdout != want {
+		t.Errorf("status: exit %d, stdout:\n%s\nstderr %q\nwant:\n%s", code, stdout, stderr, want)
 	}
 }
 
