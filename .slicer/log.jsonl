@@ -18795,3 +18795,19 @@
 {"when": "2026-12-16T20:44:28Z", "item": "S1989", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-16T21:16:09Z", "item": "S1989", "action": "note", "from": "", "to": "", "note": "a retry after a red re-check of origin's merge no longer mer", "by": "Jon Robbins"}
 {"when": "2026-12-16T21:16:09Z", "item": "S1989", "action": "status", "from": "started", "to": "done", "note": "a retry after a red re-check of origin's merge no longer merges main again; it re-checks under origin's name, and the landing still merges origin, re-checks, pushes and ends committed. Full suite 7221 passed, 0 failed; vet and gofmt clean.", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:45:19Z", "item": "S1991", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T20:45:19Z", "item": "S1991", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T20:45:20Z", "item": "S1991", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T20:45:20Z", "item": "S1991", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-16T20:45:21Z", "item": "S1991", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:46:18Z", "item": "S2002", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-16T20:46:19Z", "item": "S2002", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-16T20:46:19Z", "item": "S2002", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-16T20:46:20Z", "item": "S2002", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-16T20:46:20Z", "item": "S2002", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-16T20:46:21Z", "item": "S2002", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-16T20:51:30Z", "item": "S2022", "action": "add", "from": "", "to": "open", "note": "Resolve a citation written as \"ork adj N\" in the ork project, or mark it as external, instead of looking it up as a local record"}
+{"when": "2026-12-16T20:51:30Z", "item": "S2022", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T20:54:43Z", "item": "S2023", "action": "add", "from": "", "to": "open", "note": "CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause"}
+{"when": "2026-12-16T20:54:43Z", "item": "S2023", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-16T20:54:43Z", "item": "S2023", "action": "edit", "from": "", "to": "", "note": "Why"}
