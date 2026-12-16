@@ -1,0 +1,39 @@
+{
+  "id": "S1987",
+  "title": "flag a slice that changes a reason template in DialectSelector.cs without touching docs/descriptor.md",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The architect reported this as tool feedback (deterministic-check) on ork in ork run ork-20261215-211627-036c1270, project squalify, item sq-88:\n\nflag a slice that changes a reason template in DialectSelector.cs without touching docs/descriptor.md\n\nEvidence: the suffix at DialectSelector.cs:443 is absent from descriptor.md:737, and neither the implementer nor the reviewer reported it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

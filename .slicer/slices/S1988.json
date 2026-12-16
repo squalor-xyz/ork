@@ -1,0 +1,39 @@
+{
+  "id": "S1988",
+  "title": "after an owner answer that asks for fixes, start the implementer round before resuming the architect",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The architect reported this as tool feedback (friction) on ork in ork run ork-20261215-211627-036c1270, project squalify, item sq-88:\n\nafter an owner answer that asks for fixes, start the implementer round before resuming the architect\n\nEvidence: this round resumed the architect on an unchanged tree, so all three findings could only be reported NOT-FIXED"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
