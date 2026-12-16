@@ -5,6 +5,7 @@ package daemon
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -42,6 +43,51 @@ func AnnotatePlan(plan *slicercli.ParallelPlan, items []slicercli.Item) *slicerc
 	return &out
 }
 
+// waveGroup is one release target's wave, wave 0 for its no-wave group (S1984).
+type waveGroup struct {
+	target string
+	wave   int
+}
+
+// waveGroups lists the release target and wave groups of the items in the order
+// the autopilot refill walks them (S1984): the targets by their first item in the
+// list, and within a target the numbered waves from lowest to highest, then the
+// no-wave group. An item with no target is left out when any item has one.
+func waveGroups(items []slicercli.Item) []waveGroup {
+	anyTarget := slices.ContainsFunc(items, func(it slicercli.Item) bool { return it.Fields.Target() != "" })
+	var targets []string
+	for _, it := range items {
+		target := it.Fields.Target()
+		if anyTarget && target == "" || slices.Contains(targets, target) {
+			continue
+		}
+		targets = append(targets, target)
+	}
+	var out []waveGroup
+	for _, target := range targets {
+		var numbered []int
+		noWave := false
+		for _, it := range items {
+			if it.Fields.Target() != target {
+				continue
+			}
+			if it.Fields.Wave == 0 {
+				noWave = true
+			} else if !slices.Contains(numbered, it.Fields.Wave) {
+				numbered = append(numbered, it.Fields.Wave)
+			}
+		}
+		slices.Sort(numbered)
+		for _, w := range numbered {
+			out = append(out, waveGroup{target, w})
+		}
+		if noWave {
+			out = append(out, waveGroup{target, 0})
+		}
+	}
+	return out
+}
+
 // NextWave narrows the engine-safe parallel plan to one owner-planned wave.
 // Slicer's list order selects the target (its first unfinished item), and the
 // lowest planned wave of that target is the wave: the list orders by readiness
@@ -63,6 +109,16 @@ func NextWave(items []slicercli.Item, plan *slicercli.ParallelPlan, cap int, tar
 			}
 		}
 	}
+	return narrowWave(items, plan, cap, target, wave, false)
+}
+
+// narrowWave narrows the plan to the given release target and wave, exactly as
+// given: wave 0 is the target's no-wave group (S1984). It keeps the first parallel
+// set that has a member of the group, up to cap of them, and records the rest of
+// the group in Next.Deferred with its reason. With allSets, every parallel set that
+// has a member of the group keeps all of its members, and cap does not apply: the
+// autopilot refill walks all of them (adj 1256).
+func narrowWave(items []slicercli.Item, plan *slicercli.ParallelPlan, cap int, target string, wave int, allSets bool) *slicercli.ParallelPlan {
 	candidates := map[string]bool{}
 	for _, it := range items {
 		if it.Fields.Target() == target && it.Fields.Wave == wave {
@@ -83,7 +139,7 @@ func NextWave(items []slicercli.Item, plan *slicercli.ParallelPlan, cap int, tar
 			if !candidates[it.ID] {
 				continue
 			}
-			if !selected && len(keep) < cap {
+			if allSets || (!selected && len(keep) < cap) {
 				keep = append(keep, it)
 				placed[it.ID] = true
 				continue

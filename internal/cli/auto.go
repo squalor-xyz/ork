@@ -131,6 +131,28 @@ func autoRefillText(p daemon.AutoProject) string {
 	return strings.Join(parts, "; ")
 }
 
+// autoFreeText says what the last pass's refill left free in a project and why
+// its slices did not start (S1984; adj 1250): the free cloud and local
+// slots, then up to 5 "ID (reason)" entries and "N more", or "nothing left to start".
+func autoFreeText(f *daemon.AutoFree) string {
+	head := fmt.Sprintf("free cloud %d, local %d:", f.Cloud, f.Local)
+	if len(f.Slices) == 0 {
+		return head + " nothing left to start"
+	}
+	const shown = 5
+	var entries []string
+	for i, s := range f.Slices {
+		if i == shown {
+			break
+		}
+		entries = append(entries, plainLine(s.Item)+" ("+plainLine(s.Reason)+")")
+	}
+	if rest := len(f.Slices) - shown; rest > 0 {
+		entries = append(entries, fmt.Sprintf("%d more", rest))
+	}
+	return head + " " + strings.Join(entries, ", ")
+}
+
 // printAutoStatus prints one line per project, the pass interval, and the last
 // pass's failure to save the handoff. Text from the daemon stays on one line.
 func printAutoStatus(o *output, res daemon.AutoStatusResult) {
@@ -163,6 +185,9 @@ func printAutoStatus(o *output, res daemon.AutoStatusResult) {
 			}
 		}
 		fmt.Fprintln(o.stdout, line)
+		if p.Free != nil {
+			fmt.Fprintln(o.stdout, "  "+autoFreeText(p.Free))
+		}
 	}
 	fmt.Fprintf(o.stdout, "pass every %d minutes\n", res.EveryMinutes)
 	if res.Publish != nil {

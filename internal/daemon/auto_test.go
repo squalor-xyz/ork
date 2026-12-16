@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -193,8 +194,10 @@ func TestAutoPassRunsWakeForAutoProjectsOnly(t *testing.T) {
 	if got := trackingGit(t, bOrigin, "rev-parse", "main"); got != bInit {
 		t.Errorf("b was pushed: origin = %s", got)
 	}
+	// The refill ran for a with no slice to start: both pools are still free (S1984).
+	free := &AutoFree{Cloud: defaultGlobalCap, Local: engine.LocalSlotCap}
 	want := []AutoProject{
-		{Name: "a", On: true, LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok"},
+		{Name: "a", On: true, LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok", Free: free},
 		{Name: "b"},
 	}
 	report := autoReport(t, d)
@@ -264,7 +267,7 @@ func TestAutoPassNowRunsNamedProjectEvenWhenOff(t *testing.T) {
 	}
 	want := []AutoProject{
 		{Name: "a", On: true},
-		{Name: "b", LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok"},
+		{Name: "b", LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok", Free: &AutoFree{Cloud: defaultGlobalCap, Local: engine.LocalSlotCap}},
 	}
 	if !reflect.DeepEqual(got.Projects, want) || got.Error != "" {
 		t.Errorf("auto.pass = %+v\nwant projects %+v and no error", got, want)
@@ -299,7 +302,7 @@ func TestAutoPassNowWithNoProjectRunsAutoOnProjects(t *testing.T) {
 	}
 
 	want := []AutoProject{
-		{Name: "a", On: true, LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok"},
+		{Name: "a", On: true, LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok", Free: &AutoFree{Cloud: defaultGlobalCap, Local: engine.LocalSlotCap}},
 		{Name: "b"},
 	}
 	if !reflect.DeepEqual(got.Projects, want) {
@@ -485,7 +488,7 @@ func TestAutoPassNowClientLeavingDoesNotCancelThePass(t *testing.T) {
 
 	trackingWrite(t, release, "x")
 	waitFor(t, "b's pass finished", func() bool { return autoEntry(t, d, "b").LastPass != "" })
-	want := AutoProject{Name: "b", LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok"}
+	want := AutoProject{Name: "b", LastPass: "2026-10-19T12:00:00Z", Tracking: "committed", Push: "ok", Free: &AutoFree{Cloud: defaultGlobalCap, Local: engine.LocalSlotCap}}
 	if got := autoEntry(t, d, "b"); !reflect.DeepEqual(got, want) {
 		t.Errorf("b after its client left = %+v\nwant %+v: the pass was cancelled", got, want)
 	}

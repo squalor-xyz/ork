@@ -47,16 +47,25 @@ ork (TUI)  ork status --json (CLI)
   (`internal/daemon/auto.go`, `autoPass`). *Proposed (S1617):* after the wake
   steps of a project comes its refill step (`internal/daemon/autorefill.go`,
   `autoRefill`). It reads the free cloud and local slots (`slotUseLocked`) and
-  reads nothing when none is free. It takes the next planned wave slices, and
-  those that only the wave cap left out (adj 1106), that fit those slots, a
-  local plan counting against the local slots, and leaves
-  held and needs-owner slices out (adj 1068, adj 1070). It runs the spec check
-  on the slices it took and starts each ready one with `startWave`. A slice
+  reads nothing when none is free. *Proposed (S1984):* it walks the release
+  targets in the order of their first unfinished slice in the list, and each
+  target's planned waves from lowest to highest (`internal/daemon/wavenext.go`,
+  `waveGroups`, `narrowWave`). A group's candidates are the members of every
+  parallel set of its planned wave, in plan order (adj 1256). One pass takes from
+  one parallel set (adj 692): once a slice has started, only from its set. The
+  refill works in rounds until the free slots are
+  full or a round takes nothing: a round takes the candidates that fit those
+  slots, a local plan counting against the local slots, and a slot reserved for
+  a slice that did not start is given back. Held and needs-owner slices are left
+  out (adj 1068, adj 1070). It runs the spec check on the slices a round took
+  and starts each ready one with `startWave`. A slice
   with a spec question is skipped, and the question is filed in adj under its
   decision key, or under `autopilot.ITEM-qN` when it has none
   (`autoAskSpecQuestion`; adj 1071). A project with no adj, or with
   `file_answers` off, files nothing and skips the slice. The started and
-  skipped slices are kept for `auto.status`, and an error of the step, or owner
+  skipped slices are kept for `auto.status`, with the free slots the step left
+  and why each slice that did not start waited (`AutoFree`, S1984; adj 1250;
+  none when the step returned an error), and an error of the step, or owner
   text the spec check leaves with no question, joins the
   project's error. A project's error is kept for
   `auto.status` and the pass goes on with the next project. *Proposed (S1618):*
@@ -83,8 +92,12 @@ ork (TUI)  ork status --json (CLI)
   (`specDraftApply`), puts the spec-ahead note on the slice and runs `specCheck`.
   A draft with an owner question is filed in adj as `autopilot.ITEM-draft`, then
   `autopilot.ITEM-draft-2` and so on (`engine.AskRecord`; adj 1235), and the
-  slice is skipped. A question that is open or closed skips the slice with no
-  new draft (adj 1233). A decided question is redrafted from once, and each
+  slice is skipped. With no adj, or with `file_answers` off, nothing is filed, so
+  the draft's spec fingerprint is kept in `auto-asked.json` (*proposed*, S1986;
+  `internal/daemon/specahead.go`, `setAsked`), and the slice is skipped with
+  "draft question unanswered" until an answer given with `ork spec draft` and
+  `--answer` leaves a draft with no question, or until the spec changes. A
+  question that is open or closed skips the slice with no new draft (adj 1233). A decided question is redrafted from once, and each
   decided question goes into the brief as adj holds it (adj 1229, adj 1234). The
   record's number is stored in `auto-redrafted.json` before the redraft starts,
   and a redraft that the cap or a move of main stopped does not count. Once per pass, when `dashboard_artifact` or a
@@ -234,7 +247,7 @@ ork (TUI)  ork status --json (CLI)
   | `settings.get` (*proposed*, S174) | none | `{"global_cap","daemon_idle_minutes","effective_global_cap","effective_daemon_idle_minutes","owner"?,"file_answers"}`; the first two are the stored values (0 is unset); from S314 (*proposed*) `owner` is the stored name (absent when unset) and `file_answers` is true unless the registry turns it off |
   | `settings.set` (*proposed*, S174) | `{"global_cap"?,"daemon_idle_minutes"?,"owner"?,"file_answers"?}`, at least one | the same shape as `settings.get`; 0 clears one, `""` clears `owner` and `true` clears `file_answers` (on is the default and is not written); `bad_params` for no field, a negative number or an owner that is not one line; not refused while runs are unfinished; a raised `global_cap` starts the queued runs that now fit |
   | `auto.set` (*proposed*, S1594) | `{"project","on"}` | `{"name","on"}`; stores the project's `auto` switch; `bad_params` for no project, `not_found` for an unknown one; not refused while runs are unfinished |
-  | `auto.status` (*proposed*, S1594) | none | `{"every_minutes","projects":[{"name","on","last_pass"?,"tracking"?,"push"?,"error"?}],"error"?}`; every registry project in its order; `last_pass` is RFC 3339 UTC, `tracking` and `push` are the wake report's states and the outer `error` is the last handoff save's |
+  | `auto.status` (*proposed*, S1594) | none | `{"every_minutes","projects":[{"name","on","last_pass"?,"tracking"?,"push"?,"error"?,"free"?}],"error"?}`; every registry project in its order; `free` (S1984; adj 1250) is `{"cloud","local","slices"?}` when the last pass's refill left a slot free and returned no error, and `slices` lists each slice that did not start with its reason, in walk order; `last_pass` is RFC 3339 UTC, `tracking` and `push` are the wake report's states and the outer `error` is the last handoff save's |
 
   Error codes the daemon adds: `unknown_method`, `bad_params`, `not_found`,
   `duplicate_name`, `invalid_path`, `registry`, *proposed* `project_busy`, *proposed*

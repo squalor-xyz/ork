@@ -193,6 +193,96 @@ func (d *Daemon) setRedrafted(k redraftKey, n int) error {
 	return nil
 }
 
+// autoAskedFile is the file that keeps, per project and item, the spec fingerprint
+// of the draft whose owner question the autopilot could not file, in the daemon's
+// state directory (S1986, *proposed*). The item is skipped while its spec has that
+// fingerprint.
+const autoAskedFile = "auto-asked.json"
+
+// askedEntry is one entry of autoAskedFile.
+type askedEntry struct {
+	Project string `json:"project"`
+	Item    string `json:"item"`
+	Spec    string `json:"spec"`
+}
+
+// loadAutoAsked reads the unfiled-question file. A missing file is an empty set; a
+// file that cannot be read is reported and also gives an empty set.
+func loadAutoAsked(dir string) map[redraftKey]string {
+	out := map[redraftKey]string{}
+	if dir == "" {
+		return out
+	}
+	b, err := os.ReadFile(filepath.Join(dir, autoAskedFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return out
+	}
+	var entries []askedEntry
+	if err == nil {
+		err = json.Unmarshal(b, &entries)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "autopilot unfiled questions: %v\n", err)
+		return out
+	}
+	for _, e := range entries {
+		out[redraftKey{e.Project, e.Item}] = e.Spec
+	}
+	return out
+}
+
+// askedFrom returns the spec fingerprint of the draft whose question the autopilot
+// could not file for the item, and whether it has one.
+func (d *Daemon) askedFrom(k redraftKey) (string, bool) {
+	d.auto.mu.Lock()
+	defer d.auto.mu.Unlock()
+	spec, ok := d.auto.asked[k]
+	return spec, ok
+}
+
+// setAsked records the spec fingerprint of the draft whose question the autopilot
+// could not file, and writes the file as setRedrafted writes its own. With spec ""
+// it forgets the item, and writes nothing when there is nothing to forget. When the
+// file cannot be written nothing is recorded and the error is returned.
+func (d *Daemon) setAsked(k redraftKey, spec string) error {
+	d.auto.mu.Lock()
+	defer d.auto.mu.Unlock()
+	cur, had := d.auto.asked[k]
+	if (had && cur == spec) || (!had && spec == "") {
+		return nil
+	}
+	next := maps.Clone(d.auto.asked)
+	if next == nil {
+		next = map[redraftKey]string{}
+	}
+	if spec == "" {
+		delete(next, k)
+	} else {
+		next[k] = spec
+	}
+	if dir := d.cfg.Paths.Dir; dir != "" {
+		if err := ipc.MkdirPrivate(dir); err != nil {
+			return err
+		}
+		entries := make([]askedEntry, 0, len(next))
+		for key, s := range next {
+			entries = append(entries, askedEntry{Project: key.project, Item: key.item, Spec: s})
+		}
+		slices.SortFunc(entries, func(a, b askedEntry) int {
+			return cmp.Or(strings.Compare(a.Project, b.Project), strings.Compare(a.Item, b.Item))
+		})
+		b, err := json.Marshal(entries)
+		if err != nil {
+			return err
+		}
+		if err := handoff.WriteFile(filepath.Join(dir, autoAskedFile), append(b, '\n')); err != nil {
+			return fmt.Errorf("record the question of %s: %w", k.item, err)
+		}
+	}
+	d.auto.asked = next
+	return nil
+}
+
 // specAhead is the spec-ahead step of an autopilot pass (S1619, *proposed*; adj
 // 1083, adj 857, adj 972). When the project has fewer than buffer ready slices,
 // it drafts, applies and spec-checks the next batch unspecced slices as ork wave
@@ -201,8 +291,11 @@ func (d *Daemon) setRedrafted(k redraftKey, n int) error {
 // runs the spec check for it. A draft with an Owner needed question is not
 // applied: when the project has adj and file_answers is on, the question is
 // filed in adj under the first autopilot.ID-draft key that is not found, and the
-// slice is skipped (adj 1235). Before a draft, the pass reads the item's draft
-// questions in order. A latest question that is open or closed skips the slice
+// slice is skipped (adj 1235). With no adj, or with file_answers off, nothing is
+// filed, so the draft's spec fingerprint is kept in auto-asked.json and the slice
+// is skipped with "draft question unanswered" until its spec changes or an answer
+// leads to a draft with no question (S1986). Before a draft, the pass reads the
+// item's draft questions in order. A latest question that is open or closed skips the slice
 // with no new draft, "draft question STATE; adj N" (adj 1233). A latest question
 // that is decided is redrafted from once (adj 1229, adj 1234): each decided
 // question goes into the role's brief as adj holds it, and the redraft is
@@ -270,6 +363,22 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 				from = latest.id
 			}
 		}
+		if !filing {
+			if spec, ok := d.askedFrom(redraft); ok {
+				raw, err := deps.Slicer.ShowRaw(ctx, proj.Path, id)
+				if err != nil {
+					return drafted, skipped, err
+				}
+				fp, err := engine.SpecFingerprint(raw)
+				if err != nil {
+					return drafted, skipped, err
+				}
+				if fp == spec {
+					skipped = append(skipped, AutoSkip{Item: id, Reason: fmt.Sprintf("draft question unanswered; run ork spec draft %s %s", proj.Name, id)})
+					continue
+				}
+			}
+		}
 		draft, err := d.specDraft(ctx, SpecDraftParams{Project: proj.Name, Item: id, SpecAhead: true, decided: decided})
 		if err != nil {
 			if from != 0 && (capFull(err) || engine.IsSpecMainMoved(err)) {
@@ -281,6 +390,17 @@ func (d *Daemon) specAhead(ctx context.Context, proj registry.Project, buffer, b
 				return drafted, skipped, nil
 			}
 			return drafted, skipped, err
+		}
+		if !filing {
+			// Without a record in adj the question is remembered by the draft's spec
+			// fingerprint; a draft with no question forgets an earlier one (S1986).
+			next := ""
+			if strings.TrimSpace(draft.OwnerNeeded) != "" {
+				next = draft.fingerprint
+			}
+			if err := d.setAsked(redraft, next); err != nil {
+				return drafted, skipped, err
+			}
 		}
 		if strings.TrimSpace(draft.OwnerNeeded) != "" {
 			skipped = append(skipped, specAheadAsk(ctx, deps, proj, id, key, draft.OwnerNeeded, f))
@@ -358,7 +478,8 @@ func capFull(err error) bool {
 
 // specAheadAsk files the Owner needed text of a draft as one adj question and
 // returns the skip that says so (S1619, *proposed*; adj 1083). With no adj, or
-// with file_answers off, nothing is filed and the skip says why.
+// with file_answers off, nothing is filed and the skip says why; the caller keeps
+// the draft's spec fingerprint for that question (S1986).
 //
 // The question is filed under key, the first key not found for the item (adj 1235).
 func specAheadAsk(ctx context.Context, deps engine.Deps, proj registry.Project, id, key, text string, f *registry.File) AutoSkip {

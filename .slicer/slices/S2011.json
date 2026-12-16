@@ -1,0 +1,39 @@
+{
+  "id": "S2011",
+  "title": "Label or skip citations of another project's adj records, such as \"ork adj 1116\", instead of reporting the check as incomplete",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S60, project adjudicate, item S60:\n\nLabel or skip citations of another project's adj records, such as \"ork adj 1116\", instead of reporting the check as incomplete\n\nEvidence: the brief says \"Check incomplete: adj 1116 could not be read.\" for S60, whose Why cites \"ork adj 1116\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -33,14 +33,15 @@ type autoState struct {
 	mu         sync.Mutex
 	last       map[string]autoLast // by project name
 	handoffErr string
-	retried    map[string]bool    // the runs the recovery step has retried, read from auto-retried.json at start (S1618)
-	redrafted  map[redraftKey]int // the decided draft question each item was last redrafted from, read from auto-redrafted.json at start (S1954)
-	publish    *AutoPublish       // the last build of the publish pages, nil before the first (S1619)
-	publishErr string             // the last build's error, empty when it built or had no pages to build
-	now        chan autoNowReq    // the running loop's request channel, nil without a loop (S1646)
-	stopped    chan struct{}      // closed when that loop ends (S1646)
-	stalled    bool               // the last full pass found work stalled: a free cloud slot nothing ready can fill (S1985); false until a full pass
-	asked      autoAsked          // what the autopilot has told the owner, read from auto-questions.json at start (S1985)
+	retried    map[string]bool       // the runs the recovery step has retried, read from auto-retried.json at start (S1618)
+	redrafted  map[redraftKey]int    // the decided draft question each item was last redrafted from, read from auto-redrafted.json at start (S1954)
+	asked      map[redraftKey]string // the spec fingerprint of the draft whose question was not filed, per item, read from auto-asked.json at start (S1986)
+	publish    *AutoPublish          // the last build of the publish pages, nil before the first (S1619)
+	publishErr string                // the last build's error, empty when it built or had no pages to build
+	now        chan autoNowReq       // the running loop's request channel, nil without a loop (S1646)
+	stopped    chan struct{}         // closed when that loop ends (S1646)
+	stalled    bool                  // the last full pass found work stalled: a free cloud slot nothing ready can fill (S1985); false until a full pass
+	told       autoTold              // what the autopilot has told the owner, read from auto-questions.json at start (S1985)
 }
 
 // autoLast is one project's last pass: res, or err when the wake call failed,
@@ -62,6 +63,7 @@ type autoLast struct {
 	recoverErr string
 	drafted    []string
 	aheadErr   string
+	free       *AutoFree // the free slots the refill left and why its slices waited (S1984; adj 1250)
 }
 
 // autoSpecBatch is the spec-ahead step's batch (S1619, *proposed*): at most 5
@@ -115,6 +117,7 @@ func (d *Daemon) autoStatus() (AutoStatusResult, error) {
 				item.Error = wakeErrors(last.res)
 			}
 			item.Started, item.Skipped, item.Retried, item.Drafted, item.Landed = last.started, last.skipped, last.retried, last.drafted, last.landed
+			item.Free = last.free
 			if last.landErr != "" || last.refillErr != "" || last.recoverErr != "" || last.aheadErr != "" {
 				item.Error = strings.Join(slices.DeleteFunc([]string{item.Error, last.landErr, last.recoverErr, last.refillErr, last.aheadErr}, func(s string) bool { return s == "" }), "; ")
 			}
@@ -200,7 +203,7 @@ func (d *Daemon) autoPassFor(ctx context.Context, only string) bool {
 		if recoverErr != nil {
 			last.recoverErr = ipc.ErrorOf(recoverErr).Message
 		}
-		last.started, last.skipped, refillErr = d.autoRefill(ctx, proj)
+		last.started, last.skipped, last.free, refillErr = d.autoRefill(ctx, proj)
 		if refillErr != nil {
 			last.refillErr = ipc.ErrorOf(refillErr).Message
 		}

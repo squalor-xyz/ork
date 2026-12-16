@@ -1,0 +1,39 @@
+{
+  "id": "S1986",
+  "title": "Autopilot spec-ahead redrafts the same slice every pass when the project has no adj to hold its question",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "slicer-go has no adj, so a spec-ahead draft with an owner question is skipped with \"draft question; project has no adj\" (`internal/daemon/specahead.go`, `specAheadAsk`) and nothing records that it was asked. `SpecAheadPick` chooses the same slice on the next pass, and each redraft is a paid model call. The stored draft of slicer-go S135 was first made on 2026-12-15 08:12 ET and rewritten on 2026-12-16 07:43 ET with its spec unchanged.\n\nThe autopilot remembers such a question outside adj and skips the slice until it is answered or its sections change. The same applies to a project that has adj but has `file_answers` off, because no adj record holds that question either."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/specahead.go`\n- `internal/daemon/specdraft.go`\n- `internal/daemon/auto.go:31-43`\n- `internal/daemon/daemon.go:125-127`\n- `internal/daemon/specahead_test.go`\n- `docs/design.md:93-99`\n- `docs/guide.md:1757-1765`\n- `docs/state.md:37`\n- `landed-changed/S1986.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All are in `internal/daemon/specahead_test.go`. The project has no adj unless the test says otherwise.\n\n- TestSpecAheadWithoutAdjAsksOnce: the draft role answers `askingReport`. The first pass skips S1 with \"draft question; project has no adj\". A second pass, and a pass of a new daemon on the same state directory, run no further draft and skip S1 with \"draft question unanswered; run ork spec draft PROJECT S1\", where PROJECT is the rig project's name. After `setSpec` changes the Why of S1, the next pass drafts it once more, and the pass after that runs no draft. No pass writes a section or a note.\n- TestSpecAheadRedraftsAfterAnAnswer: after a first pass that asked, a `specDraft` call with the answer `cache.index-store=1`, whose draft has no owner question, succeeds without applying anything. The next pass runs the draft role again and does not skip S1. This test also passes on the base, so it carries the `ork:passes-on-base` comment. It guards against a remembered question that never releases.\n- TestSpecAheadFileAnswersOffFilesNothing (existing, extended): a second pass runs no further draft and skips S1 with the \"draft question unanswered\" reason. It still files nothing and reads no `autopilot.` key."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/daemon/specahead.go`, add the state file `auto-asked.json` (*proposed*) in the daemon's state directory. It is a JSON list of `project`, `item` and `spec`, where `spec` is the `engine.SpecFingerprint` of the spec the asking draft was made against. Load and write it as `loadAutoRedrafted` and `setRedrafted` do: a missing file is empty, an unreadable file is reported and treated as empty, the write is private and atomic through `handoff.WriteFile`, and the memory copy changes only after a successful write. `redraftKey` can name the entries.\n2. In `internal/daemon/auto.go`, add the map to `autoState`. In `internal/daemon/daemon.go`, load it in `New` next to `d.auto.redrafted`.\n3. In `internal/daemon/specdraft.go`, add an unexported fingerprint field to `SpecDraftResult` and set it in `specDraft` from the engine result's `Fingerprint`. The field is not on the wire.\n4. In `specAhead`, only when `filing` is false and the item has an entry, read the slice with `deps.Slicer.ShowRaw` before drafting and take its `engine.SpecFingerprint`. When it equals the stored one, skip the item with \"draft question unanswered; run ork spec draft PROJECT ID\" (*proposed* text) and run no draft. When it differs, draft as usual. A read error stops the step, as other slicer errors do.\n5. In `specAhead`, when `filing` is false and the draft has an `OwnerNeeded` text, store the draft's fingerprint for the item before recording the skip from `specAheadAsk`, and return a write error. The first skip keeps its present reason. When a draft has no `OwnerNeeded` text, drop any entry for the item. A project with adj and `file_answers` on never reads or writes an entry to decide a skip, so the adj path is unchanged, including a failed `adj ask`.\n6. In `specDraft`, when the call carried `Answers` and the new draft has no `OwnerNeeded` text, drop the item's entry. A failed write is reported on stderr and does not fail the draft. A draft that still has a question keeps the entry.\n7. Update the doc comments of `specAhead` and `specAheadAsk`.\n8. In `docs/design.md` (the spec-ahead step) and `docs/guide.md` (the sentence on a project with no adj or `file_answers` off), say that the question is remembered and the slice is skipped until it is answered with `ork spec draft` and `--answer`, or its sections change. In `docs/design.md`, cite code as (`path.go`, `Symbol`). Extend or rewrap existing lines; do not insert a bare line into a paragraph. Add an `auto-asked.json` row to the state table in `docs/state.md`, after the `auto-redrafted.json` row.\n9. Record the changelog entry with `slicer changelog add S1986 --text '...'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: in a project with no adj, or with file_answers off, the autopilot drafts a slice that asks an owner question once, and later passes skip it without a model call until the question is answered or the slice's sections change.\n\n- `go -C DIR test -run TestSpecAheadWithoutAdjAsksOnce ./internal/daemon` passes\n- `go -C DIR test -run TestSpecAheadRedraftsAfterAnAnswer ./internal/daemon` passes\n- `go -C DIR test -run TestSpecAheadFileAnswersOffFilesNothing ./internal/daemon` passes\n- `go -C DIR test -run TestSpecAheadWithoutAdjSkipsTheQuestion ./internal/daemon` passes\n- `go -C DIR test -run TestDocsInsertionsKeepParagraphsApart ./...` passes\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
