@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2063,
+  "next_id": 2065,
   "preamble": "",
   "passes": [
     {
@@ -58560,7 +58560,7 @@
       "id": "S1170",
       "title": "Warn in Files resolution when a spec lists new files under a testdata dir that a golden test requires to match a generator exactly",
       "short_title": "Warn in Files resolution when a spec lists new files under a testdata dir that a golden test requires to match a generator exactly",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -58570,6 +58570,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T09:52:15Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5f890adf-504c-409b-a5e2-1329df434a72",
+          "kind": "",
+          "text": "**2026-12-17** — Files resolution now adds a Locked testdata paragraph for a new testdata file that a Test function lists with os.ReadDir when its test file calls exec.Command or exec.CommandContext; go vet, gofmt and the full suite are green (7292 passed, 0 failed).",
+          "created_at": "2026-12-17T10:37:54Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -58596,7 +58610,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -58976,7 +58990,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9de507ed-06a9-45aa-864c-1f59a354e34a",
+          "kind": "",
+          "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-17T10:45:40Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -93147,6 +93176,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-67da48df",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2063",
+      "title": "list a test under Command call counts only when its setup can reach the code path the slice changes, for example a UI lineup row for a UI brief change",
+      "short_title": "list a test under Command call counts only when its setup can reach the code path the slice changes, for example a UI lineup row for a UI brief change",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1172",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-21ba395b",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2064",
+      "title": "List open adj records whose refs include a slice in that slice's Cited decisions",
+      "short_title": "List open adj records whose refs include a slice in that slice's Cited decisions",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-4b7f5c72",
         "pass": "v1.6",
         "group": "",
         "reason": "",

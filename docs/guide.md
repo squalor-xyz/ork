@@ -1938,7 +1938,10 @@ these five kinds of file.
 *Proposed (S804):* `ork api files ID` prints each path in the slice's Files
 section, its line count, and the symbol each cited range sits in now, with
 that symbol's current range. It prints at most 150 lines and needs no daemon.
-The implementer, lead and part briefs carry the same text.
+The implementer, lead and part briefs carry the same text. Their Files
+resolution section also carries the Locked testdata warning for a new
+testdata file that a test locks (*proposed*, S1170, adj 1288), which this
+command does not print.
 
 *Proposed (S885):* when no symbol contains a cited range, it names the symbol
 the bullet gives in backticks after the path (moved), or else each innermost

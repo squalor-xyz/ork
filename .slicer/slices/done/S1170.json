@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/testdatalock.go` (new)\n- `internal/engine/testdatalock_test.go` (new)\n- `internal/engine/brief.go:563-585`\n- `docs/design.md:4080-4083`\n- `docs/guide.md:1938-1941`"
+      "body": "- `internal/engine/testdatalock.go` (new)\n- `internal/engine/testdatalock_test.go` (new)\n- `internal/engine/brief.go:563-588`\n- `docs/design.md:4082-4089`\n- `docs/guide.md:1938-1943`"
     },
     {
       "heading": "Failing tests",

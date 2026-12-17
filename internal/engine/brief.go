@@ -575,6 +575,9 @@ func BuildBrief(in BriefInput) (string, error) {
 		if note := filesLineCountNote(filesBody); note != "" {
 			b.WriteString(note + "\n\n")
 		}
+		if note := testdataLockNote(in.Worktree, filesBody); note != "" {
+			b.WriteString(note + "\n\n")
+		}
 		if len(in.AnchorDrift) > 0 {
 			b.WriteString("## Files anchors moved\n\n")
 			for _, line := range in.AnchorDrift {
