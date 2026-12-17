@@ -18909,3 +18909,5 @@
 {"when": "2026-12-17T03:26:52Z", "item": "S2032", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T03:33:49Z", "item": "S2033", "action": "add", "from": "", "to": "open", "note": "make `ork api outline` read .rs files, or print a clear message that Rust is unsupported"}
 {"when": "2026-12-17T03:33:50Z", "item": "S2033", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T03:43:32Z", "item": "S2034", "action": "add", "from": "", "to": "open", "note": "Allow the reviewer to run the built checker binary read-only on files in its temp directory, for slices that are not Go"}
+{"when": "2026-12-17T03:43:33Z", "item": "S2034", "action": "promote", "from": "", "to": "", "note": ""}

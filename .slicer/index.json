@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2034,
+  "next_id": 2035,
   "preamble": "",
   "passes": [
     {
@@ -91799,6 +91799,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ab12ec7b",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2034",
+      "title": "Allow the reviewer to run the built checker binary read-only on files in its temp directory, for slices that are not Go",
+      "short_title": "Allow the reviewer to run the built checker binary read-only on files in its temp directory, for slices that are not Go",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1a080d85",
         "pass": "v1.6",
         "group": "",
         "reason": "",
