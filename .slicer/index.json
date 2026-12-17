@@ -93715,7 +93715,7 @@
       "title": "Daemon tests: replace the fixed 2 to 10 second waits for an expected event with one 60 second limit, so a slow CI runner does not fail them",
       "short_title": "Daemon tests: replace the fixed 2 to 10 second waits for an expected event with one 60 second limit, so a slow CI runner does not fail them",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,

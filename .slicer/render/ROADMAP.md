@@ -782,7 +782,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 721 | [S2040](slices/S2040.md) | Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites |  | 1 |  | discovered from S2016 | done |
 | 722 | [S2072](slices/S2072.md) | Tests: resolve the temp dir in apiCitedFixture so TestAPIOutlineReadsCitedPathsFromEnv passes on macOS |  | 1 |  | discovered from S1135 | done |
 | 723 | [S2074](slices/S2074.md) | have the spec check brief list the missing cited paths that CheckCitedPaths would refuse at launch, so a spec is fixed before the wave starts |  | - |  | discovered from S1138 | — |
-| 724 | S2075 | Daemon tests: replace the fixed 2 to 10 second waits for an expected event with one 60 second limit, so a slow CI runner does not fail them | S | - |  |  | — |
+| 724 | [S2075](slices/S2075.md) | Daemon tests: replace the fixed 2 to 10 second waits for an expected event with one 60 second limit, so a slow CI runner does not fail them | S | - |  |  | — |
 | 725 | [S2076](slices/S2076.md) | Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project | M | 2 |  |  | — |
 | 726 | [S2077](slices/S2077.md) | The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders | S | 1 |  |  | — |
 
