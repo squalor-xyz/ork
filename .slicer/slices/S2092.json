@@ -1,0 +1,39 @@
+{
+  "id": "S2092",
+  "title": "When an owner question repeats an earlier finding that is already answered, apply the one answer to both so it does not start another fix round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261216-193710-5b9ec979, project slipstream, item S02:\n\nWhen an owner question repeats an earlier finding that is already answered, apply the one answer to both so it does not start another fix round\n\nEvidence: round 3's fix request repeats the Lanes tab tree-order answer already applied in round 2, and the fix round changed no files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

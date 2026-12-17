@@ -1,0 +1,39 @@
+{
+  "id": "S2088",
+  "title": "allow reading the implementer's own prior report path, or put the prior report in the resume brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-175638-e560d8c9, project prism, item S102:\n\nallow reading the implementer's own prior report path, or put the prior report in the resume brief\n\nEvidence: Read of the earlier implementer-1.md was blocked by the path hook as outside the worktree during the report-shape retry"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

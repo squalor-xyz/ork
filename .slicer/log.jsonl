@@ -19386,3 +19386,20 @@
 {"when": "2026-12-17T17:03:50Z", "item": "S2073", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-17T17:10:33Z", "item": "S2087", "action": "add", "from": "", "to": "open", "note": "list rg --files (or a Glob-equivalent) in the implementer's allowed Bash forms, or say in the brief that Glob is the listing tool"}
 {"when": "2026-12-17T17:10:33Z", "item": "S2087", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T17:17:45Z", "item": "S2088", "action": "add", "from": "", "to": "open", "note": "allow reading the implementer's own prior report path, or put the prior report in the resume brief"}
+{"when": "2026-12-17T17:17:45Z", "item": "S2088", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T17:17:45Z", "item": "S2088", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T17:17:45Z", "item": "S2089", "action": "add", "from": "", "to": "open", "note": "keep one temp directory for all rounds of a run, or say in the brief that scratch installs do not carry over"}
+{"when": "2026-12-17T17:17:45Z", "item": "S2089", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T17:17:45Z", "item": "S2089", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T17:17:46Z", "item": "S2090", "action": "add", "from": "", "to": "open", "note": "Add DOTNET_ROLL_FORWARD=Major to the .NET single-test command when the project's Check command sets it"}
+{"when": "2026-12-17T17:17:46Z", "item": "S2090", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T17:17:46Z", "item": "S2090", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T17:17:46Z", "item": "S2091", "action": "add", "from": "", "to": "open", "note": "Set DOTNET_ROLL_FORWARD in the reviewer environment when the project's check command sets it, or allow that prefix in the .NET probe recipe"}
+{"when": "2026-12-17T17:17:46Z", "item": "S2091", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T17:17:46Z", "item": "S2091", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T17:17:46Z", "item": "S2092", "action": "add", "from": "", "to": "open", "note": "When an owner question repeats an earlier finding that is already answered, apply the one answer to both so it does not start another fix round"}
+{"when": "2026-12-17T17:17:46Z", "item": "S2092", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T17:17:46Z", "item": "S2092", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T17:19:19Z", "item": "S2093", "action": "add", "from": "", "to": "open", "note": "Set DOTNET_ROLL_FORWARD=Major in the role environment when the project's Check command uses it, so the focused .NET test recipe can run"}
+{"when": "2026-12-17T17:19:19Z", "item": "S2093", "action": "promote", "from": "", "to": "", "note": ""}

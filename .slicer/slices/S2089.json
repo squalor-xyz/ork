@@ -1,0 +1,39 @@
+{
+  "id": "S2089",
+  "title": "keep one temp directory for all rounds of a run, or say in the brief that scratch installs do not carry over",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261216-175638-e560d8c9, project prism, item S102:\n\nkeep one temp directory for all rounds of a run, or say in the brief that scratch installs do not carry over\n\nEvidence: the temp directory changed between rounds, so the pip --target install and launcher of the first round were gone and a network install was needed again"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S2091",
+  "title": "Set DOTNET_ROLL_FORWARD in the reviewer environment when the project's check command sets it, or allow that prefix in the .NET probe recipe",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261216-193710-5b9ec979, project slipstream, item S02:\n\nSet DOTNET_ROLL_FORWARD in the reviewer environment when the project's check command sets it, or allow that prefix in the .NET probe recipe\n\nEvidence: the filtered dotnet test run aborted because testhost needs Microsoft.NETCore.App 10.0.0 and only 11.0.1 is installed; env prefixes are forbidden by the brief\n\n\nA second report of the same problem, filed separately before this slice was re-added:\n\nThe reviewer reported this as tool feedback (friction) on ork in ork run ork-20261217-144841-c54ba46c, project slipstream, item S11:\n\nAllow DOTNET_ROLL_FORWARD=Major in the .NET probe command, or set it in the role's environment, when the project's Check command uses it\n\nEvidence: the brief's dotnet test --no-build form aborted because testhost needs Microsoft.NETCore.App 10.0.0 and only 11.0.1 was found"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
