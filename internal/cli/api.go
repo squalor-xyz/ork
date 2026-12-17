@@ -211,29 +211,32 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		getenv = os.Getenv
 	}
 	refsDir := getenv(refsDirEnv)
+	cited := getenv(citedPathsEnv)
+	// apiRoot returns the root and the shown prefix for paths: the refs dir
+	// (adj 988), then the cited paths (S1135, adj 1273), else the working
+	// directory. Shown makes the printed path absolute (adj 1023); under the
+	// worktree it stays "" and the path stays relative.
+	apiRoot := func(paths []string) (string, string) {
+		if refsAPIRoot(refsDir, paths) {
+			return refsDir, refsDir
+		}
+		if r := citedAPIRoot(cited, paths); r != "" {
+			return r, r
+		}
+		return root, ""
+	}
 	var doc any
 	var text string
 	var code int
 	switch sub {
 	case "outline":
-		// With the refs dir as root, `shown` makes the printed path absolute
-		// (adj 1023); under the worktree it stays "" and the path stays relative.
-		base, shown := root, ""
-		if refsAPIRoot(refsDir, pos[:1]) {
-			base, shown = refsDir, refsDir
-		}
+		base, shown := apiRoot(pos[:1])
 		doc, text, code = codemap.OutlineValueShown(base, shown, pos[0], outlineMatch...)
 	case "sym":
-		base, shown := root, ""
-		if refsAPIRoot(refsDir, pos[1:]) {
-			base, shown = refsDir, refsDir
-		}
+		base, shown := apiRoot(pos[1:])
 		doc, text, code = codemap.SymValueShown(base, shown, pos[0], pos[1:])
 	case "refs":
-		base, shown := root, ""
-		if refsAPIRoot(refsDir, pos[1:]) {
-			base, shown = refsDir, refsDir
-		}
+		base, shown := apiRoot(pos[1:])
 		doc, text, code = codemap.RefsValueShown(base, shown, pos[0], pos[1:], match, guards)
 	default:
 		raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, pos[0])
@@ -260,6 +263,11 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 // refsDirEnv names the run's refs dir. ork sets it for a Claude round that has
 // one (S1111, adj 988); the daemon declares the same name.
 const refsDirEnv = "ORK_REFS_DIR"
+
+// citedPathsEnv names the paths the slice cites outside the worktree, one per
+// line, in a Claude round's environment (S1135, adj 1273). The name is
+// *proposed*; the daemon declares the same name.
+const citedPathsEnv = "ORK_CITED_PATHS"
 
 // refsAPIRoot reports whether `ork api outline`, `sym` or `refs` may read paths
 // with refsDir as the root instead of the current directory (S1111, adj 988).
@@ -297,6 +305,66 @@ func refsUnder(root, path string) bool {
 		return false
 	}
 	return rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+}
+
+// citedAPIRoot returns the root `ork api outline`, `sym` or `refs` reads paths
+// under when the cited paths cover every one of them (S1135, adj 1273), or ""
+// for the working directory. cited is the ORK_CITED_PATHS value, one path per
+// line. Every path must be absolute, and all of them must share one root: a
+// cited dir covers itself and every path under it and is the root; a cited
+// file covers only itself and its parent is the root, the parent of its target
+// when it is a symlink. An entry that is not absolute and clean, or that cannot
+// be stat'ed, covers nothing.
+func citedAPIRoot(cited string, paths []string) string {
+	if cited == "" || len(paths) == 0 {
+		return ""
+	}
+	var roots []string
+	for i, p := range paths {
+		if !filepath.IsAbs(p) {
+			return ""
+		}
+		found := citedRoots(cited, filepath.Clean(p))
+		if i == 0 {
+			roots = found
+		} else {
+			roots = slices.DeleteFunc(roots, func(r string) bool { return !slices.Contains(found, r) })
+		}
+		if len(roots) == 0 {
+			return ""
+		}
+	}
+	return roots[0]
+}
+
+// citedRoots returns each root that a cited entry gives the cleaned path, in
+// the order of cited. citedAPIRoot keeps the roots every path shares.
+func citedRoots(cited, path string) []string {
+	var roots []string
+	for _, entry := range strings.Split(cited, "\n") {
+		if !filepath.IsAbs(entry) || entry != filepath.Clean(entry) {
+			continue
+		}
+		st, err := os.Stat(entry)
+		if err != nil {
+			continue
+		}
+		if st.IsDir() {
+			if refsUnder(entry, path) {
+				roots = append(roots, entry)
+			}
+			continue
+		}
+		if path != entry {
+			continue
+		}
+		target := entry
+		if resolved, err := filepath.EvalSymlinks(entry); err == nil {
+			target = resolved
+		}
+		roots = append(roots, filepath.Dir(target))
+	}
+	return roots
 }
 
 // codemapStaleNote is the note `ork api outline`, `sym`, `refs` and `files`

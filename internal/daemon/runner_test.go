@@ -2349,6 +2349,46 @@ func TestClaudeRoundEnvNamesRefsDir(t *testing.T) {
 	}
 }
 
+// S1135 (adj 1273): a Claude round whose request names cited paths gets one
+// ORK_CITED_PATHS entry that holds them, one per line, for a cloud and a local
+// role; a round without cited paths gets no entry.
+func TestClaudeRoundEnvNamesCitedPaths(t *testing.T) {
+	cited := []string{"/cited/ids.py", "/cited/lib"}
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, paths := range [][]string{cited, nil} {
+			name := vendor
+			if paths == nil {
+				name += "/none"
+			}
+			t.Run(name, func(t *testing.T) {
+				want := []string{}
+				if paths != nil {
+					want = []string{"ORK_CITED_PATHS=" + strings.Join(cited, "\n")}
+				}
+				runner := claudeRunner{env: []string{"KEY=value"}, round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+					var got []string
+					for _, entry := range s.Env {
+						if strings.HasPrefix(entry, "ORK_CITED_PATHS=") {
+							got = append(got, entry)
+						}
+					}
+					if !slices.Equal(got, want) {
+						t.Errorf("environment %q, want %q", got, want)
+					}
+					if !slices.Contains(s.Env, "KEY=value") {
+						t.Errorf("environment %v lost KEY=value", s.Env)
+					}
+					return claude.Round{Class: claude.ClassOK}, nil
+				}}
+				req := engine.Request{Vendor: vendor, TempDir: t.TempDir(), ReadOnly: true, CitedPaths: paths}
+				if _, err := runner.Run(context.Background(), req); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
 // S271: a Claude role's process sees TMPDIR as its own temp directory, so it
 // needs no "env TMPDIR=DIR" prefix (which no allowlist pattern matches) and no
 // mkdir. The owner's vendor_env TMPDIR does not win over the role's directory.

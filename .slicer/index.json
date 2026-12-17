@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2043,
+  "next_id": 2044,
   "preamble": "",
   "passes": [
     {
@@ -57117,7 +57117,7 @@
       "id": "S1134",
       "title": "allow Finding lines under a slice that also has question blocks, or say where they belong",
       "short_title": "allow Finding lines under a slice that also has question blocks, or say where they belong",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -57127,6 +57127,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T03:52:29Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7b377e43-9002-48c2-a10a-3dfc8cd87031",
+          "kind": "",
+          "text": "**2026-12-17** — ParseSpecCheck accepts Finding lines ahead of a slice's first Question block; the spec check prompt and both retry nudges say Finding lines may come before, between or after the question blocks; full Go suite passes (7243 passed, 0 failed).",
+          "created_at": "2026-12-17T05:39:49Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -57153,14 +57167,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S1135",
       "title": "let `ork api outline` read the read-only reference checkout the brief and the slice cite",
       "short_title": "let `ork api outline` read the read-only reference checkout the brief and the slice cite",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -57170,6 +57184,34 @@
           "text": "**2026-12-04** — possible duplicate of S1111",
           "created_at": "2026-12-04T17:11:51Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bef2228e-160c-4024-aa4a-211fb167667d",
+          "kind": "",
+          "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-17T05:15:14Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0aa7141a-e842-4d7d-9bb4-e25c64b37709",
+          "kind": "",
+          "text": "**2026-12-17** — `ork api outline`, `sym` and `refs` read the files and directories a slice cites outside the worktree, which a Claude round names in `ORK_CITED_PATHS`; every other outside path is still refused (adj 1273).",
+          "created_at": "2026-12-17T06:03:12Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -57196,7 +57238,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -57321,7 +57363,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "257374fb-fa67-4138-a6f6-ff8e7d2c5d2a",
+          "kind": "",
+          "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-17T06:23:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -57346,7 +57403,7 @@
       "id": "S1140",
       "title": "Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round",
       "short_title": "Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -57363,7 +57420,7 @@
         "key": "tool-feedback-ork-c8ec9274",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Delivered by S1487 (adj 1029, adj 1277): cited outside paths are granted and env-prefixed Check lines are admitted. Not rerun against the original slicer-go S06 line. Grants from owner answers stay with S1138.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -57580,7 +57637,7 @@
       "id": "S1146",
       "title": "name the Python reference checkout as a read-only reference in spec-check briefs for port projects, so citations of Python symbols can be verified",
       "short_title": "name the Python reference checkout as a read-only reference in spec-check briefs for port projects, so citations of Python symbols can be verified",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -57597,7 +57654,7 @@
         "key": "tool-feedback-ork-287c6184",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -57651,7 +57708,7 @@
       "id": "S1148",
       "title": "list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer",
       "short_title": "list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -57683,7 +57740,7 @@
         "key": "tool-feedback-ork-831b0c54",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Covered by cited reference paths (adj 1029, adj 1280): a port slice gets its Python file by citing its path.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -58090,7 +58147,7 @@
       "id": "S1162",
       "title": "brief should say whether the Python reference checkout is a permitted read-only path for spec-check, since slices cite it",
       "short_title": "brief should say whether the Python reference checkout is a permitted read-only path for spec-check, since slices cite it",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -58107,7 +58164,7 @@
         "key": "tool-feedback-ork-9e117e59",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -58118,7 +58175,7 @@
       "id": "S1163",
       "title": "name the Python reference checkout as a read-only reference in the spec-check brief when a slice cites ../slicer files, or say the role must not open them",
       "short_title": "name the Python reference checkout as a read-only reference in the spec-check brief when a slice cites ../slicer files, or say the role must not open them",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -58135,7 +58192,7 @@
         "key": "tool-feedback-ork-af98d14e",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -71478,7 +71535,7 @@
       "id": "S1519",
       "title": "name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified",
       "short_title": "name the Python reference checkout as a read-only reference in spec-check briefs for port slices, so cited Python files can be verified",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -71510,7 +71567,7 @@
         "key": "tool-feedback-ork-4a54532c",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -91530,7 +91587,7 @@
       "id": "S2023",
       "title": "CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause",
       "short_title": "CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause",
-      "status": "parked",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -91576,7 +91633,7 @@
         "key": "",
         "pass": "v1.5",
         "group": "",
-        "reason": "",
+        "reason": "Closed under adj 1263: 31 completed CI runs on main contain S2018 (first 49899763507, last 49980319860), all successful, with no segmentation fault. The cause was not proven. Reopen if the crash recurs.",
         "importance": 3,
         "urgency": 2,
         "effort": 2,
@@ -91928,7 +91985,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5e648d29-7208-4789-8968-42adf7e76355",
+          "kind": "",
+          "text": "**2026-12-17** — repeat tool feedback (friction) from spec-check in spec check of S1134, project ork, item S1134: in \"Tests on changed templates\", list a test only when it asserts on text in the template lines the slice's Files or Implement change, not on a generic token such as `Question:` or `Finding:`. Evidence: the S1134 brief listed about 60 tests; a Grep of internal `*_test.go` for \"question blocks\" (the changed sentence's wording) matched only `internal/engine/speccheck_test.go`, which Files already lists",
+          "created_at": "2026-12-17T05:29:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -92065,10 +92137,39 @@
       "id": "S2040",
       "title": "Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites",
       "short_title": "Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7b102cea-aae1-41ff-99b1-205f339f6f7e",
+          "kind": "",
+          "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
+          "created_at": "2026-12-17T05:13:40Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7441027b-929b-42d7-9e67-58e2ff055d70",
+          "kind": "",
+          "text": "**2026-12-17** — TestStopQueuedRunMakesNoWrites no longer lets the stop's own background handoff save add a git rev-list call between its two call counts; the test turns that save off, as TestHandoffNoteAddListDone does, and the tool-call filter is unchanged.",
+          "created_at": "2026-12-17T05:27:27Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -92086,7 +92187,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -92142,6 +92243,49 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2043",
+      "title": "CI failed: CI on 5d740bb",
+      "short_title": "CI failed: CI on 5d740bb",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "271a2e76-f200-435b-b421-537193fb66c2",
+          "kind": "",
+          "text": "**2026-12-17** — CI run https://github.com/squalor-xyz/ork/actions/runs/49983825443 failed on 5d740bb8d038f5118e2ec04a2a37664d8abfd3f1.\n\n```\ntest\tRun go test -race -timeout 20m ./...\t﻿2026-12-17T05:27:56.4909228Z ##[group]Run go test -race -timeout 20m ./...\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:27:56.4909605Z ^[[36;1mgo test -race -timeout 20m ./...^[[0m\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:27:56.4946433Z shell: /usr/bin/bash -e {0}\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:27:56.4946719Z ##[endgroup]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:27:58.6194019Z ok  \tgithub.com/squalor-xyz/ork/assets\t1.034s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1783988Z ok  \tgithub.com/squalor-xyz/ork/cmd/ork\t25.945s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1784565Z ok  \tgithub.com/squalor-xyz/ork/internal/adjcli\t2.977s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1785221Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/claude\t6.914s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1785765Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/codex\t2.393s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1786540Z ok  \tgithub.com/squalor-xyz/ork/internal/agent/grok\t1.703s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1787118Z ok  \tgithub.com/squalor-xyz/ork/internal/brand\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:28:42.1787755Z ok  \tgithub.com/squalor-xyz/ork/internal/cache\t3.898s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0872141Z ok  \tgithub.com/squalor-xyz/ork/internal/cli\t99.886s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0872778Z ok  \tgithub.com/squalor-xyz/ork/internal/clirun\t13.029s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0873433Z ok  \tgithub.com/squalor-xyz/ork/internal/clitest\t5.031s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0873997Z ?   \tgithub.com/squalor-xyz/ork/internal/clitest/fakecli\t[no test files]\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:30:14.0874681Z ok  \tgithub.com/squalor-xyz/ork/internal/codemap\t1.391s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:32:43.1076405Z ok  \tgithub.com/squalor-xyz/ork/internal/daemon\t236.218s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:32:43.1077036Z ok  \tgithub.com/squalor-xyz/ork/internal/docscheck\t4.813s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2525215Z ork: /tmp/TestToolFeedbackRunEndKeepsThePullWarning2715262001/001/slicer: pull before filing: /tmp/TestToolFeedbackRunEndKeepsThePullWarning2715262001/003/git -C /tmp/TestToolFeedbackRunEndKeepsThePullWarning2715262001/001/slicer pull --ff-only: exit 128: fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2529843Z --- FAIL: TestWakeJumpDoesNotKillASilentRole (0.92s)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2532068Z     watchdog_test.go:775: state \"paused\" (reason \"implementer round 1 hung: no output for 250ms; its process group 4000 was killed\", pending &{LedgerQuestion: Ask:<nil> Key: AdjID:0 Kind:lost State:implement Role:implementer Round:1 Reason:implementer round 1 hung: no output for 250ms; its process group 4000 was killed Question: Part: Answer: Note: Retry:<nil> AutomaticShapeRetry:false Asked:false ShapePauses:0 ShapeError: ShapeFinding: AcceptShape:false}), want \"awaiting-approval\"\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2535597Z ork: /tmp/TestFileToolFeedbackReturnsThePullWarning2043552760/001/a: pull before filing: /tmp/TestFileToolFeedbackReturnsThePullWarning2043552760/001/bin/git -C /tmp/TestFileToolFeedbackReturnsThePullWarning2043552760/001/a pull --ff-only: exit 128: From /tmp/TestFileToolFeedbackReturnsThePullWarning2043552760/001/origin 8fada50..b5bdba0 main -> origin/main hint: Diverging branches can't be fast-forwarded, you need to either: hint: hint: git merge --no-ff hint: hint: or: hint: hint: git rebase hint: hint: Disable this message with \"git config set advice.diverging false\" fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2538321Z ork: /tmp/TestFileLaterPullsFirstAndKeepsTheWarning4142133498/001/ork: pull before filing: /tmp/TestFileLaterPullsFirstAndKeepsTheWarning4142133498/002/git -C /tmp/TestFileLaterPullsFirstAndKeepsTheWarning4142133498/001/ork pull --ff-only: exit 128: fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2540824Z ork: /tmp/TestPullBeforeFilingWarnsWhenDiverged2586325485/001/a: pull before filing: /tmp/TestPullBeforeFilingWarnsWhenDiverged2586325485/001/bin/git -C /tmp/TestPullBeforeFilingWarnsWhenDiverged2586325485/001/a pull --ff-only: exit 128: From /tmp/TestPullBeforeFilingWarnsWhenDiverged2586325485/001/origin 5878a56..51dd45e main -> origin/main hint: Diverging branches can't be fast-forwarded, you need to either: hint: hint: git merge --no-ff hint: hint: or: hint: hint: git rebase hint: hint: Disable this message with \"git config set advice.diverging false\" fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2544109Z ork: /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/a: pull before filing: /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/bin/git -C /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/a pull --ff-only: exit 128: From /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/origin 6c3406a..cc1242c main -> origin/main hint: Diverging branches can't be fast-forwarded, you need to either: hint: hint: git merge --no-ff hint: hint: or: hint: hint: git rebase hint: hint: Disable this message with \"git config set advice.diverging false\" fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2548091Z ork: /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/a: pull before filing: /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/bin/git -C /tmp/TestPullBeforeFilingHoldsOffAfterAFailedPull1851307305/001/a pull --ff-only: exit 128: hint: Diverging branches can't be fast-forwarded, you need to either: hint: hint: git merge --no-ff hint: hint: or: hint: hint: git rebase hint: hint: Disable this message with \"git config set advice.diverging false\" fatal: Not possible to fast-forward, aborting.\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2549791Z ork: /tmp/TestPullBeforeFilingSkipsDuringLanding2400066332/001/a: pull before filing skipped: a landing is in progress\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2550231Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2550466Z FAIL\tgithub.com/squalor-xyz/ork/internal/engine\t494.148s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2550800Z ok  \tgithub.com/squalor-xyz/ork/internal/handoff\t1.039s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2551102Z ok  \tgithub.com/squalor-xyz/ork/internal/ipc\t2.800s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2551397Z ok  \tgithub.com/squalor-xyz/ork/internal/models\t1.034s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2551743Z ok  \tgithub.com/squalor-xyz/ork/internal/poll\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2552075Z ok  \tgithub.com/squalor-xyz/ork/internal/projscan\t1.172s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2552384Z ok  \tgithub.com/squalor-xyz/ork/internal/registry\t1.162s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2552693Z ok  \tgithub.com/squalor-xyz/ork/internal/relayreport\t6.437s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2553013Z ok  \tgithub.com/squalor-xyz/ork/internal/release\t1.062s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2553308Z ok  \tgithub.com/squalor-xyz/ork/internal/roles\t1.345s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2553727Z ok  \tgithub.com/squalor-xyz/ork/internal/runrec\t2.141s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2554033Z ok  \tgithub.com/squalor-xyz/ork/internal/slicercli\t3.999s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2554327Z ok  \tgithub.com/squalor-xyz/ork/internal/source\t2.059s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2554615Z ok  \tgithub.com/squalor-xyz/ork/internal/tui\t103.243s\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2554914Z ok  \tgithub.com/squalor-xyz/ork/internal/wavestore\t(cached)\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.2555261Z FAIL\ntest\tRun go test -race -timeout 20m ./...\t2026-12-17T05:37:02.3349507Z ##[error]Process completed with exit code 1.\n```",
+          "created_at": "2026-12-17T05:37:46Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ci-49983825443",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

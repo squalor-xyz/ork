@@ -1152,6 +1152,10 @@ func TestSpecCheckShapeErrorsAreReported(t *testing.T) {
 	}
 }
 
+// TestParseSpecCheckKeepsFindingsUnderReady keeps the findings of a Ready slice
+// and refuses a Finding line that is not part of a section that is Ready or
+// starts with a question block. Its guard cases pass on the base by design.
+// ork:passes-on-base
 func TestParseSpecCheckKeepsFindingsUnderReady(t *testing.T) {
 	cases := []struct {
 		name, body, problem string
@@ -1165,6 +1169,8 @@ func TestParseSpecCheckKeepsFindingsUnderReady(t *testing.T) {
 		{name: "prose", body: "Ready\nthe anchor is stale\nother prose", problem: "S1: write Ready, then only lines that start with Finding:"},
 		{name: "empty finding", body: "Ready\nFinding:  ", problem: "S1: write Ready, then only lines that start with Finding:"},
 		{name: "missing ready", body: "Finding: x", problem: "S1: write Ready, or question blocks that start with Question:"},
+		{name: "finding, prose, then block", body: "Finding: x\nthe anchor is stale\nQuestion: Which store holds the index?\nOptions:\n1. file: one JSON file\n2. memory: rebuilt at start\nRecommend: 2 - nothing reads it later", problem: "S1: write Ready, or question blocks that start with Question:"},
+		{name: "finding ahead of ready", body: "Finding: x\nReady", problem: "S1: write Ready, or question blocks that start with Question:"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -1220,6 +1226,8 @@ func TestParseSpecCheckKeepsFindingsUnderQuestions(t *testing.T) {
 		questions int
 		findings  []string
 	}{
+		{name: "before a block", body: "Finding: anchor :40 is now :41\n" + block, plain: block, questions: 1, findings: []string{"anchor :40 is now :41"}},
+		{name: "before and after a block", body: "- Finding: x\n\n* Finding: y\n\n" + block + "\nFinding: z", plain: block, questions: 1, findings: []string{"x", "y", "z"}},
 		{name: "after a block", body: block + "\nFinding: anchor :40 is now :41", plain: block, questions: 1, findings: []string{"anchor :40 is now :41"}},
 		{name: "markers inside and after a block", body: head + "\n  - Finding:  x  \n" + key + "\n\n* Finding: y", plain: block, questions: 1, findings: []string{"x", "y"}},
 		{name: "between two blocks", body: block + "\n\nFinding: x\n" + second, plain: block + "\n\n" + second, questions: 2, findings: []string{"x"}},
@@ -1263,10 +1271,11 @@ func TestParseSpecCheckKeepsFindingsUnderQuestions(t *testing.T) {
 	}
 }
 
-func TestSpecNudgesSayFindingLinesFollowQuestionBlocks(t *testing.T) {
+func TestSpecNudgesSayFindingLinesMayComeBeforeQuestionBlocks(t *testing.T) {
+	const want = "`Finding:` lines may come before, between or after the question blocks"
 	for name, c := range map[string]struct{ body, want string }{
-		"shape":  {specShapeNudge(errors.New("x"), []string{"S1"}), "an optional `Decision key:` line), optionally followed by `Finding:` lines. "},
-		"denial": {specDenialNudge(nil, []string{"S1"}), "or question blocks that start with `Question:` (either optionally followed by `Finding:` lines), "},
+		"shape":  {specShapeNudge(errors.New("x"), []string{"S1"}), want},
+		"denial": {specDenialNudge(nil, []string{"S1"}), want},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if !strings.Contains(c.body, c.want) {

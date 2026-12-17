@@ -1,0 +1,39 @@
+{
+  "id": "S2040",
+  "title": "Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`TestStopQueuedRunMakesNoWrites` in `internal/daemon` can fail when the stop it tests made no write. Starting a run changes its state, which requests a handoff save in the background (`internal/daemon/runs.go`, `handoffs.request`). That save calls `plan-parallel` and then `git rev-list --count @{upstream}..HEAD` (`internal/daemon/handoff.go`, `handoffProject`). The test's filter `withoutRelayReportReads` drops the first call but keeps the second. So the test fails when the save reaches `git rev-list` between the test's two call counts.\n\nThe reviewer of S2016 confirmed this with a probe. The probe waited for the save before each count, failed 5 of 5 runs, and saw the `rev-list` call as the only extra call. The fix is to turn off the background handoff save in this test, as `TestHandoffNoteAddListDone` does (`internal/daemon/handoff_test.go`). The filter is not widened, so any other tool call still fails the test."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs_test.go:3404-3420`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestStopQueuedRunMakesNoWrites (existing, `internal/daemon`): stopping a queued run leaves it stopped with no writes, and the filtered tool calls do not grow. It no longer depends on how far a background handoff save has got. It still fails on any other tool call. The failure today is a race, so a single run usually passes. No new test is added."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/daemon/runs_test.go`, in `TestStopQueuedRunMakesNoWrites`, directly after `newWaveRig` and before the first `w.start`, set `w.d.runs.handoffs.write` to a function that takes a `context.Context` and returns nil. It must be set before any run starts, so that no save worker is running when the field is written.\n2. Add a one-line comment there: the handoff save reads slicer and git in the background, which would race the call count (S2040).\n3. Leave `withoutRelayReportReads`, `TestWithoutRelayReportReads` and all non-test code unchanged."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the queued-stop test passes on repeated runs because no background handoff save adds tool calls while it counts them, and any other tool call still fails it.\n\n- `go -C DIR test -run TestStopQueuedRunMakesNoWrites -count=100 ./internal/daemon` exits 0.\n- `go -C DIR test -run TestWithoutRelayReportReads ./internal/daemon` exits 0.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -957,7 +957,8 @@ func specShapeNudge(err error, ids []string) string {
 		"Write the whole report again as your final message, as plain text with no code fence. " +
 		"It has one `## Slice ID` section for each of " + strings.Join(ids, ", ") + ", in that order. " +
 		"Under each, write `Ready` alone or followed by `Finding: TEXT` lines (a correction that is not an owner question), or one or more question blocks that each start with `Question:` " +
-		"(then `Options:` with lines `1. label: summary`, `Recommend: N - reason`, and an optional `Decision key:` line), optionally followed by `Finding:` lines. " +
+		"(then `Options:` with lines `1. label: summary`, `Recommend: N - reason`, and an optional `Decision key:` line). " +
+		"`Finding:` lines may come before, between or after the question blocks. " +
 		"End with the shared `## Owner needed` section (`none` when nothing is open). " +
 		"You may only read the tree. Do not start the check over; fix the report from what you already read.\n"
 }
@@ -978,8 +979,9 @@ func specDenialNudge(denials []runrec.DeniedCommand, ids []string) string {
 	b.WriteString("\nYou may only read the tree. Use one command per call: no pipe, no `&&`, no `;`, no redirect, no subshell. " +
 		"Do not repeat a denied command; use the built-in read, search and list tools, or a plainer single command. " +
 		"Read what you still need, then give the whole report as your final message, as plain text with no code fence: " +
-		"one `## Slice ID` section for each of " + strings.Join(ids, ", ") + ", in that order, holding `Ready` (optionally followed by `Finding:` lines) or question blocks that start with `Question:` (either optionally followed by `Finding:` lines), " +
-		"then the shared `## Owner needed` section.\n")
+		"one `## Slice ID` section for each of " + strings.Join(ids, ", ") + ", in that order, holding `Ready` (optionally followed by `Finding:` lines) or question blocks that start with `Question:`. " +
+		"`Finding:` lines may come before, between or after the question blocks. " +
+		"Then the shared `## Owner needed` section.\n")
 	return b.String()
 }
 
@@ -1004,10 +1006,27 @@ func findingLine(line string) (string, bool) {
 	return finding, ok && finding != ""
 }
 
+// startsWithQuestion reports whether the first line of a spec check section
+// that is neither blank nor a `Finding:` line starts with `Question:`.
+func startsWithQuestion(lines []string) bool {
+	for _, line := range lines {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		if _, ok := findingLine(line); ok {
+			continue
+		}
+		return strings.HasPrefix(strings.TrimSpace(line), "Question:")
+	}
+	return false
+}
+
 // ParseSpecCheck reads a spec check report: one `## Slice ID` section for
-// each id, holding `Ready` or question blocks, either with optional `Finding:` lines, and the shared `## Owner
-// needed` section. The verdicts come back in the order of ids. Every way the
-// report breaks the shape is listed in the *ShapeError.
+// each id, holding `Ready` or question blocks. The findings of a slice with
+// question blocks may come before, between or after them. The `Ready` case
+// takes `Finding:` lines after `Ready`. The shared `## Owner needed` section
+// follows. The verdicts come back in the order of ids. Every way the report
+// breaks the shape is listed in the *ShapeError.
 func ParseSpecCheck(text string, ids []string) ([]SpecVerdict, error) {
 	text, _ = splitToolFeedback("", text) // advisory, no part of a verdict (relay v12)
 	var problems []string
@@ -1079,7 +1098,7 @@ func ParseSpecCheck(text string, ids []string) ([]SpecVerdict, error) {
 				continue
 			}
 			verdicts = append(verdicts, SpecVerdict{Item: id, Ready: true, Findings: findings})
-		case strings.HasPrefix(body, "Question:"):
+		case startsWithQuestion(lines):
 			// Findings are no part of a question, so they are not filed with it.
 			var findings, rest []string
 			for _, line := range lines {
