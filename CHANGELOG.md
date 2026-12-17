@@ -4,6 +4,10 @@
 
 ## v1.5.0 (2026-12-17)
 
+- Tests: the cited-path api tests pass when the temp dir is a symlink, as on macOS.
+- Spec-ahead commits each slice it drafts on main right after the draft is applied when wake_commit is on, so a later landing no longer pauses on that slice tracking files. With wake_commit off nothing is committed (adj 1296).
+- The guide shows how to let a project reviewer and gate run its affected-test script, using ork projects set --reviewer-scripts with the slicer project as the example.
+- Base overlays: when a test in a changed test file is named by the slice Failing tests, or its body differs from the base, the entry lists only the added, named and changed tests and says how many other tests it left out. A fixture revert lists its named and changed existing tests the same way (adj 1294).
 - The queued-stop test TestStopQueuedRunMakesNoWrites no longer fails when a background handoff save reaches git rev-list between its two call counts. The test now turns the handoff save off, as TestHandoffNoteAddListDone does. The tool-call filter is unchanged, so any other tool call still fails the test.
 - Tests: the blocker tests no longer change the process time zone, which raced with daemon goroutines under go test -race.
 - A daemon test no longer fails when a read-only plan-parallel call lands while it counts tool calls.
