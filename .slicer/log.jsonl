@@ -19112,3 +19112,8 @@
 {"when": "2026-12-17T09:21:24Z", "item": "S2054", "action": "add", "from": "", "to": "open", "note": "have the bare reference path check skip backticked paths that are sample inputs in a slice's Failing tests"}
 {"when": "2026-12-17T09:21:25Z", "item": "S2054", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T09:27:10Z", "item": "S1513", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
+{"when": "2026-12-17T09:27:21Z", "item": "S2055", "action": "add", "from": "", "to": "open", "note": "Have the gate prompt report the \"touches N of M files\" line from Ork slice check results"}
+{"when": "2026-12-17T09:27:21Z", "item": "S2055", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T09:27:21Z", "item": "S2055", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-17T09:27:32Z", "item": "S1165", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T09:27:32Z", "item": "S2055", "action": "set", "from": "", "to": "", "note": "pass_key"}

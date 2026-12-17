@@ -1,0 +1,39 @@
+{
+  "id": "S2055",
+  "title": "Have the gate prompt report the \"touches N of M files\" line from Ork slice check results",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261217-085241-e4f3ba0f for S1160 (discovered from S1160):\n\nHave the gate prompt report the \"touches N of M files\" line from Ork slice check results\n`internal/engine/states.go:1819-1820` adds the \"Ork slice check results\" section only in `gate`, and `internal/roles/prompts/gate.md` does not mention the line. A first-round reviewer therefore writes \"touches unknown\" unless it can run the Check itself, and the separate gate role, which does see the log, is not told to report it. The slice's Why accepts this limit, so it is not a defect here.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

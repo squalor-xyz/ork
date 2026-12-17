@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2055,
+  "next_id": 2056,
   "preamble": "",
   "passes": [
     {
@@ -92797,6 +92797,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2055",
+      "title": "Have the gate prompt report the \"touches N of M files\" line from Ork slice check results",
+      "short_title": "Have the gate prompt report the \"touches N of M files\" line from Ork slice check results",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1160",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261217-085241-e4f3ba0f-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
