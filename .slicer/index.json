@@ -92065,7 +92065,7 @@
       "id": "S2040",
       "title": "Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites",
       "short_title": "Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -92075,6 +92075,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T05:13:40Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7441027b-929b-42d7-9e67-58e2ff055d70",
+          "kind": "",
+          "text": "**2026-12-17** — TestStopQueuedRunMakesNoWrites no longer lets the stop's own background handoff save add a git rev-list call between its two call counts; the test turns that save off, as TestHandoffNoteAddListDone does, and the tool-call filter is unchanged.",
+          "created_at": "2026-12-17T05:27:27Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -92101,7 +92115,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

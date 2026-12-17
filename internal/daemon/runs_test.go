@@ -3403,6 +3403,8 @@ func withoutRelayReportReads(calls []clitest.Call) []clitest.Call {
 
 func TestStopQueuedRunMakesNoWrites(t *testing.T) {
 	w := newWaveRig(t, 1, 0)
+	// The handoff save reads slicer and git in the background, which would race the call count (S2040).
+	w.d.runs.handoffs.write = func(context.Context) error { return nil }
 	w.start(t, "S1")
 	queued := w.start(t, "S2")
 	w.expectStart(t, "S1")

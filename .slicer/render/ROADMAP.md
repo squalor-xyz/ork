@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2042 items · — 475 · done 1100 · retired 467
+2042 items · — 474 · done 1101 · retired 467
 
 ## v1.6
 
@@ -749,7 +749,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 688 | [S2018](slices/S2018.md) | CI red: blockerClock in the S1985 tests sets time.Local while daemon goroutines read it, a data race under go test -race | S | 1 |  | discovered from S1985 | done |
 | 689 | S2021 | CI failed: CI on 2596672 |  | - |  | Duplicate of S2023: same CI run (49898767238), the daemon test segmentation fault. | retired |
 | 690 | [S2023](slices/S2023.md) | CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause | S | 2 |  | Closed under adj 1263: 31 completed CI runs on main contain S2018 (first 49899763507, last 49980319860), all successful, with no segmentation fault. The cause was not proven. Reopen if the crash recurs. · discovered from S2018 | retired |
-| 691 | [S2040](slices/S2040.md) | Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites |  | 1 |  | discovered from S2016 | — |
+| 691 | [S2040](slices/S2040.md) | Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites |  | 1 |  | discovered from S2016 | done |
 
 ---
 
