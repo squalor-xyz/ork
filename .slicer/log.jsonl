@@ -19266,3 +19266,41 @@
 {"when": "2026-12-17T13:02:43Z", "item": "S1182", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-17T13:13:57Z", "item": "S1182", "action": "note", "from": "", "to": "", "note": "NamedTargets now gives a Python, JavaScript or C# Files note", "by": "Jon Robbins"}
 {"when": "2026-12-17T13:13:57Z", "item": "S1182", "action": "status", "from": "started", "to": "done", "note": "NamedTargets now gives a Python, JavaScript or C# Files note's backticked symbols their current outline range, and the full Go suite passes (7311 passed, 0 failed).", "by": "Jon Robbins"}
+{"when": "2026-12-17T13:01:53Z", "item": "S2074", "action": "add", "from": "", "to": "open", "note": "have the spec check brief list the missing cited paths that CheckCitedPaths would refuse at launch, so a spec is fixed before the wave starts"}
+{"when": "2026-12-17T13:01:54Z", "item": "S2074", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T13:04:57Z", "item": "S2074", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T13:04:57Z", "item": "S2074", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T13:04:58Z", "item": "S2074", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T13:04:58Z", "item": "S2074", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T13:04:59Z", "item": "S2074", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T13:05:02Z", "item": "S2073", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
+{"when": "2026-12-17T13:07:16Z", "item": "S1184", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T13:07:16Z", "item": "S1184", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T13:07:17Z", "item": "S1184", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T13:07:17Z", "item": "S1184", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T13:07:18Z", "item": "S1184", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T13:07:18Z", "item": "S1184", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T13:10:56Z", "item": "S2075", "action": "add", "from": "", "to": "open", "note": "Daemon tests: replace the fixed 2 to 10 second waits for an expected event with one 60 second limit, so a slow CI runner does not fail them"}
+{"when": "2026-12-17T13:11:55Z", "item": "S2076", "action": "add", "from": "", "to": "open", "note": "Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project"}
+{"when": "2026-12-17T13:11:55Z", "item": "S2076", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T13:11:55Z", "item": "S2076", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T13:11:55Z", "item": "S2077", "action": "add", "from": "", "to": "open", "note": "The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders"}
+{"when": "2026-12-17T13:11:55Z", "item": "S2077", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T13:11:56Z", "item": "S2077", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T13:11:17Z", "item": "S2075", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T13:11:18Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T13:11:18Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T13:11:18Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T13:11:19Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T13:11:19Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T13:11:26Z", "item": "S2076", "action": "add", "from": "", "to": "open", "note": "spec-ahead drafts should not mark an adj-decided feature as proposed, since the brief's Cited decisions section forbids that"}
+{"when": "2026-12-17T13:11:27Z", "item": "S2076", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T13:12:17Z", "item": "S1193", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1130 and the temp-dir Python grant of adj 1268 (adj 1301)."}
+{"when": "2026-12-17T13:12:17Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T13:12:17Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T13:12:18Z", "item": "S2075", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T13:12:22Z", "item": "S1138", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T13:13:35Z", "item": "S2076", "action": "purge", "from": "open", "to": "", "note": "S2076 is named in 2 commit subject(s)"}
+{"when": "2026-12-17T13:13:35Z", "item": "S2078", "action": "add", "from": "", "to": "open", "note": "spec-ahead drafts should not mark an adj-decided feature as proposed, since the brief's Cited decisions section forbids that"}
+{"when": "2026-12-17T13:13:36Z", "item": "S2078", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T13:13:36Z", "item": "S2078", "action": "edit", "from": "", "to": "", "note": "Why"}

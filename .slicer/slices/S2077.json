@@ -1,0 +1,39 @@
+{
+  "id": "S2077",
+  "title": "The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Observed 2026-12-16: a \"Tracking edits on main before starting ID\" commit held only `.slicer/index.json`. The index had another slice as started. The matching `.slicer/render/ROADMAP.md` and `ROADMAP.html` stayed uncommitted on main, and so did `.slicer/log.jsonl`. The worktree was cut from that commit, so `slicer check` on its tracking files was red from the start on two stale renders.\n\nCause: the filter in `commitLaunchTracking` (`internal/engine/landdirty.go:264`) takes the index, the item's own slice file and render, and moved or listed files. It leaves out the roadmap renders and the log, which change with the index.\n\nIt needs another slice with an uncommitted status change at launch, which is usual when runs overlap.\n\nPossible fix, not decided: when the index is committed, also commit the roadmap renders made from it, or run `slicer render` in the new worktree's project folder at setup.\n\nTest idea: change another item's status on main, launch, and expect `slicer check` in the worktree's project folder to pass.\n\nRelated: S330, S543, S1812."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
