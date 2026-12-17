@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2051,
+  "next_id": 2052,
   "preamble": "",
   "passes": [
     {
@@ -92608,6 +92608,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ffa7d372",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2051",
+      "title": "In \"Tests on changed templates\", list a test only when it reads the changed prompt or asserts on text the slice removes or edits, not on any common string the prompt also holds",
+      "short_title": "In \"Tests on changed templates\", list a test only when it reads the changed prompt or asserts on text the slice removes or edits, not on any common string the prompt also holds",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1160",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a7781672",
         "pass": "v1.6",
         "group": "",
         "reason": "",
