@@ -56,7 +56,7 @@ func wiringSubLines(body string) []string {
 func wiringSection(t *testing.T, h *harness, tmp string, changed ...string) string {
 	t.Helper()
 	e := &Engine{d: h.deps, proj: h.proj}
-	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: changed}, "")
+	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: changed}, "", nil)
 	if section == nil {
 		t.Fatal("no Base overlays section")
 	}

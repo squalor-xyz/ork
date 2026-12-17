@@ -3507,7 +3507,12 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     left out. (S900, adj 883): lines for tests this slice added to the file
     (ones the base version lacks) come first and have their own cap of 20.
     The intro names this priority when an added test line is listed. An
-    unreadable base leaves the tests in source order under the existing cap.
+    unreadable base leaves the tests in source order under the existing cap,
+    with no changed tests. A candidate named by the slice's Failing tests, or
+    whose body differs from the base, narrows the entry to the added, named and
+    changed tests, and the entry then says how many other tests it left out,
+    because the slice's Failing tests do not name them and their bodies match
+    the base (S1180, adj 1294).
     A test that passes on the base by design (a guard against
     over-skipping, a test that asserts that something does not happen, or a
     guard against a bug only the slice's own new code could add
@@ -3645,7 +3650,10 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     since their names are not unique within a file. ork vets the copy and
     lists a Fixture revert line with a
     `go test -overlay` command and a Test sub-line for each test the slice added,
-    at most 20 of each across the section. A vet failure lists
+    then for each existing test the slice names or changes (adj 1294), at most
+    20 of each across the section. When such an existing test is listed, a
+    sub-line says how many of the file's other existing tests were left out.
+    A vet failure lists
     `does not build: ERROR` without a command or Test sub-line. Separate
     notices count fixture entries and Test sub-lines left out. This block
     precedes the test-only paragraph; the Focused test lines are unchanged.

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2065 items · — 459 · done 1115 · retired 491
+2065 items · — 458 · done 1116 · retired 491
 
 ## v1.6
 
@@ -80,7 +80,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 26 | [S1173](slices/S1173.md) | When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable |  | - |  | discovered from S1099 | done |
 | 27 | [S1176](slices/S1176.md) | allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer |  | - |  | discovered from S1020 | — |
 | 28 | [S1178](slices/S1178.md) | when a slice adds entries to cliRenderFixtureFiles, have the spec-check brief check each listed path against the rule in TestCLIRenderFixtureFilesCoverEveryFixture (non-test .go directly under internal/cli) |  | - |  | discovered from S1100 | — |
-| 29 | [S1180](slices/S1180.md) | in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests |  | - |  | discovered from S1100 | — |
+| 29 | [S1180](slices/S1180.md) | in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests |  | - |  | discovered from S1100 | done |
 | 30 | [S1181](slices/S1181.md) | allow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK |  | - |  |  | — |
 | 31 | [S1182](slices/S1182.md) | when the brief lists "Files changed after the spec", also flag Files line anchors whose cited symbol moved in those commits, so stale ranges show up without a manual read |  | - |  |  | — |
 | 32 | [S1184](slices/S1184.md) | under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written |  | - |  | discovered from S1101 | — |

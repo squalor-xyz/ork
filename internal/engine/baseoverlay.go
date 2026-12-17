@@ -167,7 +167,7 @@ const baseOverlaySliceChangeNote = "Note: this slice changes `internal/engine/ba
 // run. Other files get git show commands. A .NET diff (no Go file, and a .cs or
 // .csproj file) says instead that a .NET slice has no overlay or revert command
 // (adj 1223). It returns nil when no file changed.
-func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpDir string, change branchChangeResult, checkBody string) *BriefSection {
+func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpDir string, change branchChangeResult, checkBody string, named []string) *BriefSection {
 	const title = "Base overlays"
 	mergeBase, changed, err := change.MergeBase, change.Paths, change.Err
 	if err == nil && mergeBase == "" {
@@ -302,6 +302,23 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		addedCache[f] = added
 		return added
+	}
+	changedCache := make(map[string]map[string]bool)
+	changedOf := func(f string) map[string]bool {
+		if found, ok := changedCache[f]; ok {
+			return found
+		}
+		var found map[string]bool
+		if filepath.IsLocal(f) {
+			if source, err := baseRead(f); err == nil {
+				found = make(map[string]bool)
+				for _, name := range changedTestNames(rec.Worktree, f, source) {
+					found[name] = true
+				}
+			}
+		}
+		changedCache[f] = found
+		return found
 	}
 	var sample string
 	vetNoted := false
@@ -456,6 +473,8 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		type rankedTest struct {
 			overlayTest
 			added bool
+			// focus is set for a test the slice names or whose body changed (adj 1294).
+			focus bool
 		}
 		var tests []rankedTest
 		for _, f := range testFiles {
@@ -463,7 +482,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				continue
 			}
 			for _, test := range testNames(rec.Worktree, f, path.Base(p)) {
-				tests = append(tests, rankedTest{test, addedOf(f)[test.name]})
+				tests = append(tests, rankedTest{test, addedOf(f)[test.name], slices.Contains(named, test.name) || changedOf(f)[test.name]})
 			}
 		}
 		slices.SortStableFunc(tests, func(a, b rankedTest) int {
@@ -475,9 +494,17 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			}
 			return 1
 		})
+		// adj 1294: when a candidate is named or changed, the entry lists only the
+		// added, named and changed tests and counts the others.
+		narrowed := slices.ContainsFunc(tests, func(test rankedTest) bool { return test.focus })
+		narrowedOut := 0
 		for _, test := range tests {
 			// A test the cap leaves out still decides the entry's sentence.
 			diskRead = diskRead || test.readsFile
+			if narrowed && !test.added && !test.focus {
+				narrowedOut++
+				continue
+			}
 			counter := &testLines
 			if test.added {
 				counter = &addedTestLines
@@ -499,6 +526,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				guardListed = true
 			}
 			*counter++
+		}
+		if narrowedOut > 0 {
+			entry += "\n" + baseOverlayNarrowedNote(narrowedOut)
 		}
 		// Helpers the slice added to the changed test files of this package, which
 		// a probe in the package may call (S675, adj 727: per entry).
@@ -815,13 +845,39 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		command := fmt.Sprintf("go -C %s test -overlay %s -count=1", ShellWord(rec.Worktree), ShellWord(overlayFile))
 		fixtureLines = append(fixtureLines, fmt.Sprintf("- Fixture revert `%s`: `%s %s`. It reverts `%s` to the base and keeps every Test function and every declaration this slice added, so a test that needs a fixture the slice changed should fail.", f, command, ShellWord(packageArg(f)), strings.Join(names, "`, `")))
-		for _, name := range addedTestNames(rec.Worktree, f, base, true) {
+		// adj 1294: the tests the slice added come first, then the existing tests it
+		// names or changes, in source order. The other existing tests are counted,
+		// but only when a named or changed one exists.
+		addedNames, changedNames := addedOf(f), changedOf(f)
+		var order []overlayTest
+		all := testNames(rec.Worktree, f, path.Base(f))
+		for _, test := range all {
+			if addedNames[test.name] {
+				order = append(order, test)
+			}
+		}
+		existingKept, existingOut := false, 0
+		for _, test := range all {
+			if addedNames[test.name] {
+				continue
+			}
+			if slices.Contains(named, test.name) || changedNames[test.name] {
+				existingKept = true
+				order = append(order, test)
+			} else {
+				existingOut++
+			}
+		}
+		for _, test := range order {
 			if fixtureTests >= baseOverlayLimit {
 				fixtureTestsLeftOut++
 				continue
 			}
-			fixtureLines = append(fixtureLines, fmt.Sprintf("  - Test `%s`: `%s -run %s %s`", name, command, ShellWord(perTestRunPattern(name)), ShellWord(packageArg(f))))
+			fixtureLines = append(fixtureLines, fmt.Sprintf("  - Test `%s`: `%s -run %s %s`", test.name, command, ShellWord(perTestRunPattern(test.name)), ShellWord(packageArg(f))))
 			fixtureTests++
+		}
+		if existingKept && existingOut > 0 {
+			fixtureLines = append(fixtureLines, baseOverlayNarrowedNote(existingOut))
 		}
 	}
 	if len(fixtureLines) > 0 {
@@ -1118,6 +1174,64 @@ func addedTestNames(worktree, file, baseSource string, baseKnown bool) []string 
 		}
 	}
 	return names
+}
+
+// changedTestNames lists, in source order, the run tests of a worktree file whose
+// body differs from the body of the same test in baseSource (S1180, adj 1294). Only
+// the body text counts, so a changed doc comment does not. An unreadable or
+// unparseable worktree file or base gives nil.
+func changedTestNames(worktree, file, baseSource string) []string {
+	if !filepath.IsLocal(file) {
+		return nil
+	}
+	source, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(file)))
+	if err != nil {
+		return nil
+	}
+	branchSet, baseSet := token.NewFileSet(), token.NewFileSet()
+	parsed, err := parser.ParseFile(branchSet, file, source, 0)
+	if err != nil {
+		return nil
+	}
+	base, err := parser.ParseFile(baseSet, file, []byte(baseSource), 0)
+	if err != nil {
+		return nil
+	}
+	bodies := make(map[string]string)
+	for _, decl := range base.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok && isRunTest(fn) {
+			bodies[fn.Name.Name] = funcBodyText([]byte(baseSource), baseSet, fn)
+		}
+	}
+	var names []string
+	for _, decl := range parsed.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || !isRunTest(fn) {
+			continue
+		}
+		if old, ok := bodies[fn.Name.Name]; ok && old != funcBodyText(source, branchSet, fn) {
+			names = append(names, fn.Name.Name)
+		}
+	}
+	return names
+}
+
+// funcBodyText is the source text of a function's body, or "" when it has none.
+func funcBodyText(src []byte, fset *token.FileSet, fn *ast.FuncDecl) string {
+	if fn.Body == nil {
+		return ""
+	}
+	return string(src[fset.Position(fn.Body.Pos()).Offset:fset.Position(fn.Body.End()).Offset])
+}
+
+// baseOverlayNarrowedNote says how many candidate tests an entry left out because
+// the slice's Failing tests do not name them and their bodies match the base
+// (adj 1294).
+func baseOverlayNarrowedNote(n int) string {
+	if n == 1 {
+		return "  1 other test was left out: the slice's Failing tests do not name it, and its body matches the base."
+	}
+	return fmt.Sprintf("  %d other tests were left out: the slice's Failing tests do not name them, and their bodies match the base.", n)
 }
 
 // testHelper is a top-level function of a test file that a probe test in the

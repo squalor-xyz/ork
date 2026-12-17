@@ -297,8 +297,11 @@ func TestBaseOverlayFixtureRevertCaps(t *testing.T) {
 	}
 }
 
+// TestBaseOverlayFixtureRevertTestCap: the changed TestOld takes a place in the
+// shared cap of 20 after the added tests, so 20 added tests leave out 1 line and
+// 21 leave out 2 (adj 1294).
 func TestBaseOverlayFixtureRevertTestCap(t *testing.T) {
-	for _, count := range []int{21, 22} {
+	for _, count := range []int{20, 21} {
 		t.Run(fmt.Sprint(count), func(t *testing.T) {
 			branch := fixtureBranch900
 			for i := 1; i < count; i++ {
@@ -317,14 +320,122 @@ func TestBaseOverlayFixtureRevertTestCap(t *testing.T) {
 			if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
 				t.Errorf("fixture test lines = %q, want %q", got, want)
 			}
+			left := count - 19
 			noun := "lines were"
-			if count == 21 {
+			if left == 1 {
 				noun = "line was"
 			}
-			if !strings.Contains(body, fmt.Sprintf("%d more fixture test %s left out (ork lists at most 20).", count-20, noun)) {
+			if !strings.Contains(body, fmt.Sprintf("%d more fixture test %s left out (ork lists at most 20).", left, noun)) {
 				t.Error("missing fixture test cap notice")
 			}
 		})
+	}
+}
+
+// TestBaseOverlayNamedTestsDropUnrelated: a candidate the slice names narrows the
+// entry to the added and named tests, in that order, and counts the rest (adj 1294).
+func TestBaseOverlayNamedTestsDropUnrelated(t *testing.T) {
+	base := "package x\nfunc TestPlainOne(t *T) {}\nfunc TestNamed(t *T) {}\nfunc TestPlainTwo(t *T) {}\n"
+	branch := base + "func TestAdded(t *T) {}\n"
+	h := overlaySliceHarness(t, map[string]string{"internal/x/a_test.go": branch}, map[string]string{"internal/x/a_test.go": base}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, "- `TestNamed` checks the named path.", clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayTestLine(h, req, "TestAdded", 1), wantOverlayTestLine(h, req, "TestNamed", 1)}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("test lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, "2 other tests were left out") {
+		t.Fatalf("missing left-out sentence: %s", body)
+	}
+}
+
+// TestBaseOverlayDiskReadCountsATestNarrowedOut: a test the narrowing leaves out
+// still counts for the disk-read sentence, so the passing entry does not say the
+// package passes in full (S715, adj 1294).
+func TestBaseOverlayDiskReadCountsATestNarrowedOut(t *testing.T) {
+	source := "package x\nfunc TestNamed(t *T) {}\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+	h := ucsReviewerHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, func(W string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: sectionsSliceJSON(t, item, [2]string{"Failing tests", "- `TestNamed` checks the named path."})},
+			{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: []clitest.Reply{{}}},
+			{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true, Seq: []clitest.Reply{{}}},
+			baseOverlayShow(W, "internal/x/a.go", "package x\n"),
+			baseOverlayShow(W, "internal/x/a_test.go", source),
+		}
+	})
+	req, body, entries := overlayVetResult(t, h)
+	if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayDiskReadEntryNote}; !reflect.DeepEqual(entries, want) {
+		t.Fatalf("entries = %q, want %q", entries, want)
+	}
+	if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestNamed", 1)}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("test lines = %q, want %q", got, want)
+	}
+}
+
+// TestBaseOverlayChangedTestListedWithoutAName: with no named test, an existing
+// test whose body differs from the base is listed and the unchanged one is not
+// (adj 1294).
+func TestBaseOverlayChangedTestListedWithoutAName(t *testing.T) {
+	base := "package x\nfunc TestChanged(t *T) {}\nfunc TestSame(t *T) {}\n"
+	branch := "package x\nfunc TestChanged(t *T) { _ = 1 }\nfunc TestSame(t *T) {}\n"
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": branch}, map[string]string{"internal/x/a_test.go": base}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestChanged", 1)}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("test lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, "1 other test was left out") {
+		t.Fatalf("missing singular left-out sentence: %s", body)
+	}
+}
+
+// ork:passes-on-base
+// TestBaseOverlayNoNamedOrChangedTestKeepsAllLines: a named test outside the
+// package's candidate files and no changed body list every test as before.
+func TestBaseOverlayNoNamedOrChangedTestKeepsAllLines(t *testing.T) {
+	source := "package x\nfunc TestOne(t *T) {}\nfunc TestTwo(t *T) {}\n"
+	h := overlaySliceHarness(t, map[string]string{"internal/x/a_test.go": source}, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, "- `TestElsewhere` (`internal/y/y_test.go`): checks the other package.", clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayTestLine(h, req, "TestOne", 1), wantOverlayTestLine(h, req, "TestTwo", 1)}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("test lines = %q, want %q", got, want)
+	}
+	if strings.Contains(body, "left out: the slice's Failing tests") {
+		t.Fatalf("left-out sentence without a named or changed test: %s", body)
+	}
+}
+
+// TestBaseOverlayFixtureRevertListsNamedAndChangedTests: a fixture revert lists
+// the added test, then the existing named and changed tests, and counts the
+// other existing test (adj 1294).
+func TestBaseOverlayFixtureRevertListsNamedAndChangedTests(t *testing.T) {
+	base := "package x\nimport \"testing\"\n\nvar names = []string{\"a\"}\n\nfunc TestNamed(t *testing.T) {}\n\nfunc TestChanged(t *testing.T) {}\n\nfunc TestOther(t *testing.T) {}\n"
+	branch := "package x\nimport \"testing\"\n\nvar names = []string{\"a\", \"b\"}\n\nfunc TestNamed(t *testing.T) {}\n\nfunc TestChanged(t *testing.T) { _ = names }\n\nfunc TestOther(t *testing.T) {}\n\nfunc TestAdded(t *testing.T) {}\n"
+	h := overlaySliceHarness(t, map[string]string{"internal/y/y_test.go": branch}, map[string]string{"internal/y/y_test.go": base}, "internal/y/y_test.go\x00", false, "- `TestNamed` checks the base path.", clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(filepath.Join(req.TMPDir, "overlay-fixture-1.json")) + " -count=1"
+	var want []string
+	for _, name := range []string{"TestAdded", "TestNamed", "TestChanged"} {
+		want = append(want, "  - Test `"+name+"`: `"+command+" -run "+name+" ./internal/y`")
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("fixture test lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, "1 other test was left out") {
+		t.Fatalf("missing left-out sentence: %s", body)
+	}
+}
+
+// TestBaseOverlayReviewerBriefUsesTheSliceFailingTests: the reviewer's Base
+// overlays entry names the test the slice's Failing tests section names and
+// leaves out an unchanged, unnamed one (adj 1294).
+func TestBaseOverlayReviewerBriefUsesTheSliceFailingTests(t *testing.T) {
+	source := "package x\nfunc TestNamed(t *T) {}\nfunc TestUnnamed(t *T) {}\n"
+	h := overlaySliceHarness(t, map[string]string{"internal/x/a_test.go": source}, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, "- `TestNamed` checks the path.", clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestNamed", 1)}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("test lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, "1 other test was left out") {
+		t.Fatalf("missing left-out sentence: %s", body)
 	}
 }
 
@@ -958,7 +1069,7 @@ func TestBaseOverlayPassRunUsesTheCheckCount(t *testing.T) {
 	h := overlayPassHarness(t, "internal/x/a.go\x00", false, clitest.Reply{}, clitest.Reply{})
 	e := &Engine{d: h.deps, proj: h.proj}
 	tmp := t.TempDir()
-	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, check)
+	section := e.baseOverlaySection(context.Background(), runrec.Record{Worktree: h.W}, tmp, branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, check, nil)
 	if section == nil {
 		t.Fatal("no Base overlays section")
 	}
@@ -1049,7 +1160,7 @@ func TestBaseOverlayPassNoteNeedsAnExitZeroTestRun(t *testing.T) {
 				h.deps.GoBin = bin
 			}
 			e := &Engine{d: h.deps, proj: h.proj}
-			section := e.baseOverlaySection(ctx, runrec.Record{Worktree: h.W}, t.TempDir(), branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, "")
+			section := e.baseOverlaySection(ctx, runrec.Record{Worktree: h.W}, t.TempDir(), branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, "", nil)
 			entries := baseOverlayEntries(section.Body)
 			if len(entries) != 1 {
 				t.Fatalf("entries = %q", entries)
@@ -2635,8 +2746,19 @@ const overlayBaseUnreadable = "\x00unreadable"
 // Every other changed path has the base source "package x\n".
 func overlayBaseSourceHarness(t *testing.T, files, bases map[string]string, changed string, newProduct bool, replies ...clitest.Reply) *harness {
 	t.Helper()
+	return overlaySliceHarness(t, files, bases, changed, newProduct, "", replies...)
+}
+
+// overlaySliceHarness is overlayBaseSourceHarness for a slice whose Failing
+// tests section is failing (adj 1294). An empty failing keeps the default slice.
+func overlaySliceHarness(t *testing.T, files, bases map[string]string, changed string, newProduct bool, failing string, replies ...clitest.Reply) *harness {
+	t.Helper()
 	return ucsReviewerHarness(t, files, changed, func(W string) []clitest.Route {
-		routes := []clitest.Route{{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: replies}}
+		var routes []clitest.Route
+		if failing != "" {
+			routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: sectionsSliceJSON(t, item, [2]string{"Failing tests", failing})})
+		}
+		routes = append(routes, clitest.Route{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: replies})
 		for _, p := range strings.Split(strings.TrimSuffix(changed, "\x00"), "\x00") {
 			base, custom := bases[p]
 			switch {
@@ -3638,7 +3760,7 @@ func fastFakeTimedOutSection(t *testing.T) (*BriefSection, context.Context) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	t.Cleanup(cancel)
 	e := &Engine{d: h.deps, proj: h.proj}
-	return e.baseOverlaySection(ctx, runrec.Record{Worktree: h.W}, t.TempDir(), branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go", "internal/x/a_test.go"}}, ""), ctx
+	return e.baseOverlaySection(ctx, runrec.Record{Worktree: h.W}, t.TempDir(), branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go", "internal/x/a_test.go"}}, "", nil), ctx
 }
 
 // TestBaseOverlayNoFastFakeLine is a guard: nothing is flagged. A slower pass,
