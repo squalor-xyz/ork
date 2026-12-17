@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2080 items · — 465 · done 1122 · retired 493
+2080 items · — 464 · done 1122 · retired 494
 
 ## v1.6
 
@@ -86,7 +86,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 32 | [S1184](slices/S1184.md) | under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written |  | - |  | discovered from S1101 | — |
 | 33 | [S1189](slices/S1189.md) | allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites |  | - |  |  | — |
 | 34 | [S1193](slices/S1193.md) | allow running a python script from the reviewer's own temp dir so a probe can compare against the real stdlib loader |  | - |  | Covered by S1130 and the temp-dir Python grant of adj 1268 (adj 1301). | retired |
-| 35 | [S1194](slices/S1194.md) | allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses |  | - |  |  | — |
+| 35 | [S1194](slices/S1194.md) | allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses |  | - |  | adj 1304: the spec check brief already carries slicer's parsed paths of the Files section. | retired |
 | 36 | [S1195](slices/S1195.md) | Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 37 | [S1205](slices/S1205.md) | let the implementer sandbox read the reference source a slice names in its Check line |  | - |  | Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240). | retired |
 | 38 | [S1206](slices/S1206.md) | run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it |  | - |  |  | — |
