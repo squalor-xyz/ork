@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S06, project slicer-go, item S06:\n\nallow Finding lines under a slice that also has question blocks, or say where they belong\n\nEvidence: report refused with \"S06: write Ready, or question blocks that start with Question:\" when Finding lines came before the Question block"
+      "body": "A spec check of slicer-go S06 reported this as tool feedback. ork refused a report that put `Finding:` lines ahead of the slice's first `Question:` block, with the message \"S06: write Ready, or question blocks that start with Question:\". The role then had to spend a retry round moving them.\n\nork already accepts `Finding:` lines inside, between and after question blocks. `ParseSpecCheck` refuses them only ahead of the first block, because it requires the section body to start with `Question:`. Accept them there too, and say so in the prompt and the retry nudges (adj 1269, anywhere)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/speccheck.go:953-1106`\n- `internal/engine/speccheck_test.go:1155-1277`\n- `internal/roles/prompts/spec-check.md:124-125`\n- `internal/roles/testdata/golden/spec-check.md:124-125`\n- `docs/design.md:4236-4243`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestParseSpecCheckKeepsFindingsUnderQuestions (`internal/engine/speccheck_test.go`), two new cases. \"before a block\": one `Finding:` line ahead of the block gives one question and that finding. \"before and after a block\": `- Finding:` and `* Finding:` lines separated by blank lines ahead of the block, plus one after it, give all the findings in report order. In both, the parsed questions equal those of the same body without its findings, and no question text holds `Finding:`.\n- TestSpecNudgesSayFindingLinesMayComeBeforeQuestionBlocks (`internal/engine/speccheck_test.go`, replaces TestSpecNudgesSayFindingLinesFollowQuestionBlocks): the shape nudge and the denial nudge each say that `Finding:` lines may come before, between or after the question blocks.\n\nAlso add two guard cases to the table of TestParseSpecCheckKeepsFindingsUnderReady. They pass before and after the change. A `Finding:` line, then other prose, then a question block is still refused. A `Finding:` line ahead of `Ready` is still refused. Both give the problem \"S1: write Ready, or question blocks that start with Question:\"."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `ParseSpecCheck` (`internal/engine/speccheck.go`), let the question case match when the first line of the section that is neither blank nor a finding, as `findingLine` reads it, starts with `Question:` (adj 1269). Keep the body of that case as it is: it already takes every finding line out before `ParseOwnerQuestions` reads the rest.\n2. Leave the other cases as they are. The `Ready` case still needs `Ready` on the first line. A `Finding:` line with nothing after the colon is not a finding, so ahead of the first block it is still refused. The refusal texts do not change.\n3. Update the doc comment of `ParseSpecCheck` to say that the findings of a slice with question blocks may come before, between or after them.\n4. In `specShapeNudge` and `specDenialNudge` (same file), replace the wording that says `Finding:` lines follow the question blocks. Both say that with question blocks the `Finding:` lines may come before, between or after the blocks. The denial nudge still says that `Ready` is optionally followed by `Finding:` lines.\n5. In `internal/roles/prompts/spec-check.md`, change the sentence that starts \"A `Finding:` line under a slice's question blocks\" to say the line may come before, between or after the slice's question blocks. Keep the rest: it is not part of a question, ork shows it to the owner as it does under `Ready`, and does not file it with the adj record. Then rewrite the golden with `go test ./internal/roles -update` and review the diff.\n6. In `docs/design.md`, extend the *Proposed (S1598)* sentence about `Finding:` lines on question blocks to say they may come before, between or after the blocks (adj 1269). Change or rewrap the existing lines; do not insert a bare line into the paragraph.\n7. Add the changelog entry with `slicer changelog add S1134 --text '...'`; do not edit CHANGELOG.md."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a spec check report with Finding lines ahead of a slice's first question block is accepted without a retry round, the findings are shown and kept out of the question text, and the prompt and both nudges say where the lines may go.\n\n- `go -C DIR test -run TestParseSpecCheckKeepsFindingsUnderQuestions ./internal/engine` exits 0.\n- `go -C DIR test -run TestParseSpecCheckKeepsFindingsUnderReady ./internal/engine` exits 0.\n- `go -C DIR test -run TestSpecNudgesSayFindingLinesMayComeBeforeQuestionBlocks ./internal/engine` exits 0.\n- `go -C DIR test -run TestSpecShapeNudgeNamesFindingLines ./internal/engine` exits 0.\n- `go -C DIR test -run TestPromptGoldens ./internal/roles` exits 0.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

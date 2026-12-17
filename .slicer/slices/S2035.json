@@ -1,0 +1,39 @@
+{
+  "id": "S2035",
+  "title": "list a test under \"Tests on changed templates\" only when its asserted text occurs in the lines the slice's Files anchors name, not on a common token such as Question: or Finding: anywhere in the prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1134, project ork, item S1134:\n\nlist a test under \"Tests on changed templates\" only when its asserted text occurs in the lines the slice's Files anchors name, not on a common token such as Question: or Finding: anywhere in the prompt\n\nEvidence: the S1134 brief listed more than 50 test files for Question: and Finding:, and a search of internal test files found none that asserts the sentence at spec-check.md:124-125"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

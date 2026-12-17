@@ -18911,3 +18911,19 @@
 {"when": "2026-12-17T03:33:50Z", "item": "S2033", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T03:43:32Z", "item": "S2034", "action": "add", "from": "", "to": "open", "note": "Allow the reviewer to run the built checker binary read-only on files in its temp directory, for slices that are not Go"}
 {"when": "2026-12-17T03:43:33Z", "item": "S2034", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T03:51:13Z", "item": "S1929", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T03:51:14Z", "item": "S1929", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T03:51:14Z", "item": "S1929", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T03:51:14Z", "item": "S1929", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T03:51:15Z", "item": "S1929", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T03:51:16Z", "item": "S1929", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T03:52:27Z", "item": "S1134", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T03:52:27Z", "item": "S1134", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T03:52:27Z", "item": "S1134", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T03:52:28Z", "item": "S1134", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T03:52:28Z", "item": "S1134", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T03:52:29Z", "item": "S1134", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T03:52:56Z", "item": "S2035", "action": "add", "from": "", "to": "open", "note": "list a test under \"Tests on changed templates\" only when its asserted text occurs in the lines the slice's Files anchors name, not on a common token such as Question: or Finding: anywhere in the prompt"}
+{"when": "2026-12-17T03:52:57Z", "item": "S2035", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T03:55:27Z", "item": "S2036", "action": "add", "from": "", "to": "open", "note": "expand glob patterns before reporting a reference path as not found"}
+{"when": "2026-12-17T03:55:27Z", "item": "S2036", "action": "promote", "from": "", "to": "", "note": ""}
