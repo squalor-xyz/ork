@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2038,
+  "next_id": 2039,
   "preamble": "",
   "passes": [
     {
@@ -91968,6 +91968,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d7b87f09",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2038",
+      "title": "flag `internal/engine/brief_test.go` when a slice's Files include `internal/roles/prompts/implementer.md`, because its pinned brief hashes change with the prompt",
+      "short_title": "flag `internal/engine/brief_test.go` when a slice's Files include `internal/roles/prompts/implementer.md`, because its pinned brief hashes change with the prompt",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1899",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c8a3ddbd",
         "pass": "v1.6",
         "group": "",
         "reason": "",
