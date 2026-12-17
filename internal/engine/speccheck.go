@@ -518,6 +518,11 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		wireLines[id] = wireMethodFindings(root, string(raw))
 		stateLines[id] = stateDocFindings(root, string(raw))
 		bareLines[id] = bareRefPathFindings(root, string(raw))
+		ownGranted, err := roleCitedPaths([][]byte{raw}, root, d)
+		if err != nil {
+			return nil, err
+		}
+		bareLines[id] = append(bareLines[id], portedNameFindings(root, string(raw), ownGranted)...)
 		fixtureLines[id] = cliFixtureFindings(root, string(raw))
 		suffixLines[id] = reportSuffixFindings(string(raw))
 		templateLines[id] = templateTestFindings(root, string(raw))

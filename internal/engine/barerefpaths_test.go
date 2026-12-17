@@ -4,6 +4,9 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -113,4 +116,175 @@ func TestBareRefPathSection(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %+v; want %+v", got, want)
 	}
+}
+
+// leadSliceJSON builds slice JSON with a title, a lead, a boundary and the given
+// heading and body pairs as its sections, as slicer show --json gives it.
+func leadSliceJSON(t *testing.T, id, title, lead, boundary string, sections ...[2]string) string {
+	t.Helper()
+	var list []map[string]string
+	for _, s := range sections {
+		list = append(list, map[string]string{"heading": s[0], "body": s[1]})
+	}
+	b, err := json.Marshal(map[string]any{
+		"id": id, "title": title, "status": "ready",
+		"slice": map[string]any{"id": id, "title": title, "size": "S", "lead": []string{lead}, "boundary": boundary, "sections": list},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// portedWant is the finding for graph.py, as portedNameFindings returns it.
+const portedWant = "- `graph.py` follows Port, but neither the checkout nor a path the slice cites has it."
+
+// TestPortedNameFindings: a bare Python file name that a slice says to Port is
+// listed once, unless the checkout, a cited path or the Files section reaches it
+// (S1165).
+func TestPortedNameFindings(t *testing.T) {
+	const graph = "graph.py"
+	why := func(text string) [][2]string { return [][2]string{{"Why", text}} }
+	dir := func(d string) []string { return []string{d} }
+	file := func(d string) []string { return []string{filepath.Join(d, graph)} }
+	for _, tc := range []struct {
+		name, title, lead, boundary string
+		sections                    [][2]string
+		checkout, outside           []string // files written in the checkout and in the cited directory
+		grant                       func(outside string) []string
+		want                        []string
+	}{
+		{name: "title", title: "Port `graph.py`", want: []string{portedWant}},
+		{name: "lead", lead: "Port `graph.py`.", want: []string{portedWant}},
+		{name: "section", sections: why("Port `graph.py`."), want: []string{portedWant}},
+		{name: "lower case without backticks", lead: "We port graph.py here.", want: []string{portedWant}},
+		{name: "cited directory lacks it", sections: why("Port `graph.py`."), grant: dir, want: []string{portedWant}},
+		{name: "listed once", title: "Port `graph.py`", sections: why("Port `graph.py`."), want: []string{portedWant}},
+		{name: "granted path is the file", sections: why("Port `graph.py`."), grant: file},
+		{name: "granted directory holds it", sections: why("Port `graph.py`."), outside: []string{graph}, grant: dir},
+		{name: "granted directory holds it in a subdirectory", sections: why("Port `graph.py`."), outside: []string{"sub/graph.py"}, grant: dir},
+		{name: "file at checkout root", sections: why("Port `graph.py`."), checkout: []string{graph}},
+		{name: "relative path exists in checkout", sections: why("Port `graph.py` in `a/graph.py`."), checkout: []string{"a/graph.py"}},
+		{name: "Files lists a path with that name", sections: [][2]string{{"Files", "- `internal/x/graph.py` (new)"}, {"Why", "Port `graph.py`."}}},
+		{name: "import is not a port", sections: why("import graph.py")},
+		{name: "port of a tests path", sections: why("Port the tests in `tests/test_ids.py`.")},
+		{name: "port of a parent path", sections: why("Port `../slicer/src/slicer/graph.py`.")},
+		{name: "port of a Go file", sections: why("Port `graph.go`.")},
+		{name: "port only in Not in this slice", boundary: "**Not in this slice:** Port `graph.py`."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root, outside := t.TempDir(), t.TempDir()
+			for _, f := range tc.checkout {
+				writeWireMethodFile(t, root, f, "x\n")
+			}
+			for _, f := range tc.outside {
+				writeWireMethodFile(t, outside, f, "x\n")
+			}
+			var granted []string
+			if tc.grant != nil {
+				granted = tc.grant(outside)
+			}
+			raw := leadSliceJSON(t, "S1", tc.title, tc.lead, tc.boundary, tc.sections...)
+			if got := portedNameFindings(root, raw, granted); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("got %q; want %q", got, tc.want)
+			}
+		})
+	}
+	t.Run("a ../ path to a file in the checkout's parent is not the checkout", func(t *testing.T) {
+		root := t.TempDir()
+		writeWireMethodFile(t, filepath.Dir(root), "sib/graph.py", "x\n")
+		raw := leadSliceJSON(t, "S1", "", "", "", [2]string{"Why", "Port `graph.py` in `../sib/graph.py`."})
+		if got := portedNameFindings(root, raw, nil); !reflect.DeepEqual(got, []string{portedWant}) {
+			t.Fatalf("got %q; want %q", got, []string{portedWant})
+		}
+	})
+	t.Run("granted symlink to a directory that holds it", func(t *testing.T) {
+		outside := t.TempDir()
+		writeWireMethodFile(t, outside, "real/graph.py", "x\n")
+		link := filepath.Join(t.TempDir(), "link")
+		if err := os.Symlink(filepath.Join(outside, "real"), link); err != nil {
+			t.Fatal(err)
+		}
+		raw := leadSliceJSON(t, "S1", "", "", "", [2]string{"Why", "Port `graph.py`."})
+		if got := portedNameFindings(t.TempDir(), raw, []string{link}); got != nil {
+			t.Fatalf("got %q; want none", got)
+		}
+	})
+}
+
+// TestSpecCheckBriefListsPortedName: a slice that says to Port a Python file by
+// its bare name, and cites no path that holds it, is listed as not found for
+// that slice (S1165). The request adds no grant. Each slice is judged by its own
+// cited paths, so a slice that ports the file without citing it is still listed
+// when another slice in the batch cites it.
+func TestSpecCheckBriefListsPortedName(t *testing.T) {
+	serial(t)
+	t.Setenv("HOME", t.TempDir())
+	const heading = "\n## Reference paths not found\n"
+	ported := leadSliceJSON(t, "S10", "TS10", "Port `graph.py`.", "", [2]string{"Why", "Ported from the reference."})
+	t.Run("one slice", func(t *testing.T) {
+		h := specHarnessRoutes(t, []clitest.Route{
+			{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: ported},
+		}, nil)
+		h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: specReport}, nil }
+		if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+			t.Fatal(err)
+		}
+		reqs := h.runner.requests()
+		if len(reqs) != 1 {
+			t.Fatalf("%d requests, want one", len(reqs))
+		}
+		brief := reqs[0].Brief
+		if n := strings.Count(brief, heading); n != 1 {
+			t.Fatalf("got %d reference path sections, want 1:\n%s", n, brief)
+		}
+		_, body, _ := strings.Cut(brief, heading)
+		body, _, _ = strings.Cut(body, "\n## ")
+		if !strings.Contains(body, "- S10: `graph.py` follows Port") {
+			t.Fatalf("missing ported name finding: %s", body)
+		}
+		if len(reqs[0].CitedPaths) != 0 {
+			t.Fatalf("CitedPaths %q; want none", reqs[0].CitedPaths)
+		}
+	})
+	t.Run("two slices", func(t *testing.T) {
+		cited := citedFile(t, filepath.Join(t.TempDir(), "graph.py"))
+		h := specHarnessRoutes(t, []clitest.Route{
+			{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: ported},
+			{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: citedWhySliceJSON("S11", cited)},
+		}, nil)
+		h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: specReport}, nil }
+		if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+			t.Fatal(err)
+		}
+		reqs := h.runner.requests()
+		if len(reqs) != 1 {
+			t.Fatalf("%d requests, want one", len(reqs))
+		}
+		_, body, _ := strings.Cut(reqs[0].Brief, heading)
+		body, _, _ = strings.Cut(body, "\n## ")
+		if !strings.Contains(body, "- S10: `graph.py` follows Port") || strings.Contains(body, "S11:") {
+			t.Fatalf("want S10 listed and S11 not: %s", body)
+		}
+	})
+	t.Run("two slices, citing slice first", func(t *testing.T) {
+		cited := citedFile(t, filepath.Join(t.TempDir(), "graph.py"))
+		h := specHarnessRoutes(t, []clitest.Route{
+			{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: citedWhySliceJSON("S10", cited)},
+			{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: leadSliceJSON(t, "S11", "TS11", "Port `graph.py`.", "", [2]string{"Why", "Ported from the reference."})},
+		}, nil)
+		h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: specReport}, nil }
+		if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+			t.Fatal(err)
+		}
+		reqs := h.runner.requests()
+		if len(reqs) != 1 {
+			t.Fatalf("%d requests, want one", len(reqs))
+		}
+		_, body, _ := strings.Cut(reqs[0].Brief, heading)
+		body, _, _ = strings.Cut(body, "\n## ")
+		if !strings.Contains(body, "- S11: `graph.py` follows Port") || strings.Contains(body, "S10:") {
+			t.Fatalf("want S11 listed and S10 not: %s", body)
+		}
+	})
 }

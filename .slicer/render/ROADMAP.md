@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2055 items · — 454 · done 1110 · retired 491
+2055 items · — 453 · done 1111 · retired 491
 
 ## v1.6
 
@@ -71,7 +71,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 17 | [S1161](slices/S1161.md) | let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle |  | - |  | Duplicate of S1156, which Jon ruled won't fix on 2026-12-11 (adj 1284). | retired |
 | 18 | [S1162](slices/S1162.md) | brief should say whether the Python reference checkout is a permitted read-only path for spec-check, since slices cite it |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
 | 19 | [S1163](slices/S1163.md) | name the Python reference checkout as a read-only reference in the spec-check brief when a slice cites ../slicer files, or say the role must not open them |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
-| 20 | [S1165](slices/S1165.md) | name the Python reference paths (../slicer/src/slicer, ../slicer/docs) in the spec-check brief's read-only references when a slice says "Port X.py", so reading the reference does not conflict with the Workspace limit section |  | - |  |  | — |
+| 20 | [S1165](slices/S1165.md) | name the Python reference paths (../slicer/src/slicer, ../slicer/docs) in the spec-check brief's read-only references when a slice says "Port X.py", so reading the reference does not conflict with the Workspace limit section |  | - |  |  | done |
 | 21 | [S1166](slices/S1166.md) | When a slice says Port X.py, add the Python reference path to the role sandbox allowlist or list it in the brief as a read-only reference |  | - |  | Covered by cited reference paths (adj 1029, adj 1280, adj 1286); S1165 handles a bare ported name. | retired |
 | 22 | [S1169](slices/S1169.md) | When a slice cites the Python reference repo, list it as a read-only reference in the brief so the hook allows reads |  | - |  | Covered by cited reference paths (adj 1029, adj 1280, adj 1287). | retired |
 | 23 | [S1170](slices/S1170.md) | Warn in Files resolution when a spec lists new files under a testdata dir that a golden test requires to match a generator exactly |  | - |  |  | — |

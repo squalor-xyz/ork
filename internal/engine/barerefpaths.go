@@ -3,9 +3,13 @@
 package engine
 
 import (
+	"encoding/json"
 	"fmt"
+	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -51,6 +55,102 @@ func bareRefPathFindings(root, raw string) []string {
 		}
 	}
 	return findings
+}
+
+// portedNameRe matches the bare Python file name right after Port, in any case,
+// with an optional backtick before it. A name with a "/" does not match (S1165).
+var portedNameRe = regexp.MustCompile("(?i)\\bport\\s+`?([\\w.-]+\\.py)\\b")
+
+// portedNameFindings lists each bare Python file name that the slice's title,
+// lead or sections say to Port (S1165). A name is not listed when the checkout
+// or a path the slice cites reaches it: a granted path with that base name, a
+// granted directory that holds a file of that name at any depth, the checkout
+// root, a relative path with that base name in the slice's text that exists in
+// the checkout, or a Files line with that base name. The boundary is not read.
+// Each name is listed once, in sorted order.
+func portedNameFindings(root, raw string, granted []string) []string {
+	var detail struct {
+		Slice struct {
+			Title string
+			Lead  []string
+		}
+	}
+	_ = json.Unmarshal([]byte(raw), &detail)
+	sections := sliceChecklistSections(raw)
+	texts := append([]string{detail.Slice.Title}, detail.Slice.Lead...)
+	for _, body := range sections {
+		texts = append(texts, body)
+	}
+	names := map[string]bool{}
+	var rel []string
+	for _, text := range texts {
+		for _, m := range portedNameRe.FindAllStringSubmatch(text, -1) {
+			names[m[1]] = true
+		}
+		for _, word := range strings.Fields(text) {
+			word = lineAnchor.ReplaceAllString(strings.TrimRight(strings.TrimLeft(word, "`\"'("), "`\"'.,;:)"), "")
+			if strings.Contains(word, "/") && !strings.HasPrefix(word, "/") && !strings.HasPrefix(word, "../") {
+				rel = append(rel, filepath.Clean(word))
+			}
+		}
+	}
+	files := map[string]bool{}
+	for _, line := range strings.Split(sections["Files"], "\n") {
+		if m := filesLine.FindStringSubmatch(line); m != nil {
+			files[filepath.Base(lineAnchor.ReplaceAllString(m[1], ""))] = true
+		}
+	}
+	var out []string
+	for _, name := range slices.Sorted(maps.Keys(names)) {
+		if !portedNameReached(root, name, granted, rel, files) {
+			out = append(out, fmt.Sprintf("- `%s` follows Port, but neither the checkout nor a path the slice cites has it.", name))
+		}
+	}
+	return out
+}
+
+// portedNameReached reports whether the checkout, the Files section or a path
+// the slice cites reaches a file named name (S1165). rel holds the relative
+// paths written in the slice's text.
+func portedNameReached(root, name string, granted, rel []string, files map[string]bool) bool {
+	if files[name] {
+		return true
+	}
+	if _, err := os.Lstat(filepath.Join(root, name)); err == nil {
+		return true
+	}
+	for _, path := range rel {
+		if _, err := os.Lstat(filepath.Join(root, path)); err == nil && filepath.Base(path) == name {
+			return true
+		}
+	}
+	for _, path := range granted {
+		if filepath.Base(path) == name || dirHoldsName(path, name) {
+			return true
+		}
+	}
+	return false
+}
+
+// dirHoldsName reports whether dir holds a file named name at any depth. A
+// symlink to a directory is searched as that directory, because WalkDir does
+// not follow a symlink given as its root. It stops at the first match (S1165).
+func dirHoldsName(dir, name string) bool {
+	if resolved, err := filepath.EvalSymlinks(dir); err == nil {
+		dir = resolved
+	}
+	found := false
+	_ = filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if !d.IsDir() && d.Name() == name {
+			found = true
+			return fs.SkipAll
+		}
+		return nil
+	})
+	return found
 }
 
 // bareRefPathSection builds the advisory section in slice id order (S1615), or
