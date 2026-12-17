@@ -3156,7 +3156,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     once through the CLI in the project's main checkout, lists each record id
     once in id order as `adj N (key KEY, STATUS): TITLE`, and adds the
     decision and rationale of a decided record only. A failed read adds an
-    incomplete-check notice. The section is advisory and never blocks the run. S1061 (adj 989, `spec.cited-fixture-ids`): in this section and the spec draft and spec check section, an `adj N` or `decision N` that appears only inside backticked spans or fenced code of the slice is not read; keys are found as before. *Proposed (S1651, adj 1112, `roles.superseded-citations`):* the implementer and reviewer briefs also get a `## Superseded citations` section, built at brief time (`internal/engine/citeddecisions.go`, `supersededCitationsSection`). For each cited record whose status is superseded, it lists every line of the `.md` files under `docs/` that cites `adj N` or a slice in the record's refs, other than the run's own item, as `PATH:LINE: TEXT` in path and line order (whole-word match, text cut at 160 characters), up to 40 lines and then a count line. It is left out when no cited record is superseded or no line matches. The role judges whether a listed line is stale. Decided (S1799, adj 1189, 1190, 1191, 1192): the implementer and reviewer briefs also get a `## Removed phrases` section when the slice is doc-only, meaning every path in its Files section ends in `.md`, not counting changelog fragments under `landed-changed/`. Its Implement section names the removed phrases on one line, `Removed phrases: "PHRASE", "PHRASE"`, which the spec draft writes. The section lists every line of `AGENTS.md` and `CLAUDE.md` at any depth, and of the `.md` files under `docs/`, that holds a named phrase, case-insensitively, as `PATH:LINE: TEXT` in path and line order, with the same 40-line cap and count line (`internal/engine/removedphrases.go`, `removedPhrasesSection`).
+    incomplete-check notice. The section is advisory and never blocks the run. S1061 (adj 989, `spec.cited-fixture-ids`): in this section and the spec draft and spec check section, an `adj N` or `decision N` that appears only inside backticked spans or fenced code of the slice is not read; keys are found as before. *Proposed (S1651, adj 1112, `roles.superseded-citations`):* the implementer and reviewer briefs also get a `## Superseded citations` section, built at brief time (`internal/engine/citeddecisions.go`, `supersededCitationsSection`). For each cited record whose status is superseded, it lists every line of the `.md` files under `docs/` that cites `adj N` or a slice in the record's refs, other than the run's own item, as `PATH:LINE: TEXT` in path and line order (whole-word match, text cut at 160 characters), up to 40 lines and then a count line. It is left out when no cited record is superseded or no line matches. The role judges whether a listed line is stale. Decided (S1799, adj 1189, 1190, 1191, 1192): the implementer and reviewer briefs also get a `## Removed phrases` section when the slice is doc-only, meaning every path in its Files section ends in `.md`, not counting changelog fragments under `landed-changed/`. Its Implement section names the removed phrases on one line, `Removed phrases: "PHRASE", "PHRASE"`, which the spec draft writes. The spec draft also writes that line for a step that renames or rewrites a string (adj 1289), but this section stays limited to doc-only slices. The section lists every line of `AGENTS.md` and `CLAUDE.md` at any depth, and of the `.md` files under `docs/`, that holds a named phrase, case-insensitively, as `PATH:LINE: TEXT` in path and line order, with the same 40-line cap and count line (`internal/engine/removedphrases.go`, `removedPhrasesSection`).
 
     (S781, adj 868, `review.proposed-decided-implementer`): in an implementer
     or part brief whose section lists a decided record, the section ends with
@@ -4319,7 +4319,16 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   Files entry names a passage (a symbol, heading, paragraph or list item, else
   a line anchor) lists only the commits `git log -L` finds in it, any other
   path lists its newest five and a count of the rest, and each label is cut to
-  80 characters. Its lineup row is the
+  80 characters. *Proposed (S1171):* a separate advisory `New occurrences of
+  rewritten strings` section, right after it, reads the commits that changed a
+  Files path after the spec's last write. It lists each added line that holds a
+  string the slice's `Removed phrases:` line names, when the hunk's added lines
+  hold that string more times than its removed lines, ignoring case, as
+  `- ID: HASH PATH:LINE: TEXT`. The scan scope is decided (adj 1289): every file
+  of those commits except the folders the removed-phrases search skips, and also
+  `.slicer/relay-roles.json`. It lists at most 40 lines for each slice and then a
+  count line (`internal/engine/specrewrites.go`, `newOccurrenceFindings`). Its
+  lineup row is the
   matrix rows that the project's `spec_check_rows` list gives, in order (S258,
   *proposed*; the first row with an adapter runs and the next is its
   fallback), else every row that a rule naming "Spec check row (rNN)" gives,

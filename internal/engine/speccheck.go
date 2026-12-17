@@ -476,6 +476,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	fixtureLines := map[string][]string{}
 	suffixLines := map[string][]string{}
 	templateLines := map[string][]string{}
+	rewriteLines := map[string][]string{}
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
 		if err != nil {
@@ -503,7 +504,9 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		anchorLines[id] = anchorQuoteFindings(root, ImplementBody(string(raw)), sliceChecklistSections(string(raw))["Files"])
 		absLines[id] = absPathCommandFindings(root, string(raw))
 		renderLines[id] = renderTestFlagFindings(string(raw))
-		changedLines[id] = filesChangedAfterSpec(ctx, d, root, id, raw)
+		changed, commits := filesChangedAfterSpec(ctx, d, root, id, raw)
+		changedLines[id] = changed
+		rewriteLines[id] = rewrittenStringFindings(ctx, d, root, removedPhrases(string(raw)), commits)
 		c := specPathCandidates(string(raw))
 		ignoredLines[id] = ignoredPathFindings(root, c, gitIgnoredPaths(ctx, d, root, c))
 		driftLines[id] = fileAnchorDrift(ctx, d, root, root, id, sliceChecklistSections(string(raw))["Files"])
@@ -572,6 +575,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := filesChangedSection(changedLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := newOccurrencesSection(rewriteLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := ignoredPathsSection(ignoredLines); s != nil {

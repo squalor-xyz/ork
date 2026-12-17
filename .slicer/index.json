@@ -58603,7 +58603,7 @@
       "id": "S1171",
       "title": "when a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`)",
       "short_title": "when a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -58613,6 +58613,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T09:54:12Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "4fdd9146-4876-462a-a6dd-7214b2b1eef8",
+          "kind": "",
+          "text": "**2026-12-17** — The design doc now describes the new section as separate from Files changed after the spec, with the commit scope that the code uses, and the header comment states the adj 1289 scope as decided.",
+          "created_at": "2026-12-17T11:02:40Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -58639,7 +58653,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

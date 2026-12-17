@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/specrewrites.go` (new)\n- `internal/engine/specrewrites_test.go` (new)\n- `internal/engine/specfilechanges.go:171-220` (`filesChangedAfterSpec` also returns the commits)\n- `internal/engine/speccheck.go:466-575` (collect the findings and add the section)\n- `internal/roles/prompts/spec-draft.md:84-91`\n- `internal/roles/testdata/golden/spec-draft.md:84-91`\n- `docs/design.md:3159` (the Removed phrases sentences)\n- `docs/design.md:4310-4320` (the Files changed after the spec sentences)\n- `landed-changed/S1171.md` (new)"
+      "body": "- `internal/engine/specrewrites.go` (new)\n- `internal/engine/specrewrites_test.go` (new)\n- `internal/engine/specfilechanges.go:171-230` (`filesChangedAfterSpec` also returns the commits)\n- `internal/engine/speccheck.go:466-582` (collect the findings and add the section)\n- `internal/roles/prompts/spec-draft.md:84-94`\n- `internal/roles/testdata/golden/spec-draft.md:84-94`\n- `docs/design.md:3159` (the Removed phrases sentences)\n- `docs/design.md:4312-4331` (the Files changed after the spec sentences)\n- `landed-changed/S1171.md` (new)"
     },
     {
       "heading": "Failing tests",
