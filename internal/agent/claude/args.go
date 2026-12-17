@@ -168,6 +168,11 @@ func (s Spec) Args() ([]string, error) {
 				)
 			}
 		}
+		// A read-only cloud role with the temp-dir Python grant (adj 1268, S1130)
+		// gets the same `..` refusal for its whole command, arguments included.
+		if s.ReadOnly && slices.ContainsFunc(s.Allowlist, func(entry string) bool { return strings.HasPrefix(entry, "Bash(python3 -I ") }) {
+			denied = append(denied, "Bash(python3 -I *..*)")
+		}
 		args = append(args, "--disallowedTools", strings.Join(denied, ","))
 		if !s.KeepSkills {
 			args = append(args, "--disable-slash-commands")

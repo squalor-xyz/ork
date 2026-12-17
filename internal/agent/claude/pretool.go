@@ -174,6 +174,14 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		// adj 1029: only a command the allowlist holds word for word, such as an
 		// admitted Check line, may name a cited path.
 		exact := slices.Contains(p.Allowlist, "Bash("+in.Command+")")
+		// adj 1268, S1130: the reviewer's own script may name a refs or cited path.
+		tempPy := p.tempPythonRun(tokens, operators)
+		// The grant's command may hold no `..` (adj 1268). The cloud deny rule
+		// refuses one anywhere in the command; the hook refuses one in the script
+		// path, even with no refs or cited argument.
+		if len(tokens) >= 3 && tokens[0].text == "python3" && tokens[1].text == "-I" && strings.Contains(tokens[2].text, "..") && p.hasTempPythonGrant() {
+			return deny("the script path of python3 -I in the temp dir may hold no ..")
+		}
 		for _, word := range tokens {
 			expansion = expansion || word.expansion
 			token := word.text
@@ -184,7 +192,7 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 				path = after
 			}
 			if filepath.IsAbs(path) || strings.Contains(strings.ReplaceAll(path, "...", ""), "..") {
-				if !p.contains(path) && !(apiRead && p.inRefs(path)) && !(exact && p.inCited(path)) {
+				if !p.contains(path) && !(apiRead && p.inRefs(path)) && !(exact && p.inCited(path)) && !(tempPy && (p.inRefs(path) || p.inCited(path))) {
 					return deny(fmt.Sprintf("Bash token %q is outside worktree %s and its permitted directories", token, p.Worktree))
 				}
 			}
@@ -1185,6 +1193,27 @@ func (p ApprovalPolicy) inCitedFileDir(path string) bool {
 		rel, err := filepath.Rel(resolveAncestor(filepath.Dir(cited)), path)
 		return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 	})
+}
+
+// tempPythonRun reports whether a Bash command is the reviewer's own script run,
+// `python3 -I SCRIPT ARGS` (adj 1268, S1130): one simple command with no shell
+// operators, whose script is under TMPDir, and whose allowlist holds the grant
+// Bash(python3 -I TMPDIR/*). Only such a command may name a refs or cited path
+// as an argument. Evaluate uses this result only after it denies a `..` in the
+// script path.
+// The grant is checked here, not in the caller, so a grant for another temp dir
+// gives nothing.
+func (p ApprovalPolicy) tempPythonRun(tokens []shellWord, operators string) bool {
+	if operators != "" || len(tokens) < 3 || tokens[0].text != "python3" || tokens[1].text != "-I" || !p.hasTempPythonGrant() {
+		return false
+	}
+	return within(p.TMPDir, tokens[2].text)
+}
+
+// hasTempPythonGrant reports whether the allowlist holds the reviewer's temp-dir
+// Python entry for this TMPDir (adj 1268).
+func (p ApprovalPolicy) hasTempPythonGrant() bool {
+	return p.TMPDir != "" && slices.Contains(p.Allowlist, "Bash(python3 -I "+p.TMPDir+"/*)")
 }
 
 func resolveAncestor(path string) string {

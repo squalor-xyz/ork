@@ -672,6 +672,9 @@ func BuildBrief(in BriefInput) (string, error) {
 			if in.Role == RoleReviewer || in.Role == RoleGate || in.Role == RoleArchitect {
 				b.WriteString(" You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe. The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`.")
 			}
+			if in.Role == RoleReviewer || in.Role == RoleGate {
+				b.WriteString(" You may run your own Python script from your temp directory with `python3 -I TMPDIR/SCRIPT.py ARGS`, where TMPDIR is the temp directory path printed under \"Your temp directory\". The arguments may name reference and cited paths. The command may hold no `..`.")
+			}
 			b.WriteString("\n\n")
 		}
 	} else {

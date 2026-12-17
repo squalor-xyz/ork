@@ -244,6 +244,51 @@ func refsAPIFixture(t *testing.T) (root, refs, file, other string) {
 	return root, refs, file, filepath.Join(filepath.Dir(refs), "other.py")
 }
 
+// A reviewer may run its own Python script with the temp-dir grant (adj 1268):
+// the refs dir and the cited paths may be named as its arguments, as a plain
+// word or after =. The script must sit in the temp dir with no `..`, the
+// command must be one simple command starting python3 -I, and without the
+// grant a refs argument is still outside.
+func TestApprovalPolicyTempPythonAllowsRefsAndCitedArguments(t *testing.T) {
+	root, tmp, refs, cited, other := t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir()
+	grant := "Bash(python3 -I " + tmp + "/*)"
+	script := filepath.Join(tmp, "codes.py")
+	refArg := filepath.Join(refs, "ids.py")
+	citedArg := filepath.Join(cited, "a.md")
+	otherArg := filepath.Join(other, "x.txt")
+	for _, tc := range []struct {
+		name, command string
+		grant         bool
+		want          string
+	}{
+		{"script alone", "python3 -I " + script, true, "allow"},
+		{"refs word", "python3 -I " + script + " " + refArg, true, "allow"},
+		{"refs after =", "python3 -I " + script + " --in=" + refArg, true, "allow"},
+		{"cited word", "python3 -I " + script + " " + citedArg, true, "allow"},
+		{"cited after =", "python3 -I " + script + " --in=" + citedArg, true, "allow"},
+		{"other path", "python3 -I " + script + " " + otherArg, true, "deny"},
+		{"script outside the temp dir", "python3 -I " + other + "/codes.py " + refArg, true, "deny"},
+		{"script in the worktree", "python3 -I " + filepath.Join(root, "codes.py") + " " + refArg, true, "deny"},
+		{"script reached with ..", "python3 -I " + tmp + "/sub/../codes.py " + refArg, true, "deny"},
+		{"script with .. and no argument", "python3 -I " + tmp + "/sub/../codes.py", true, "deny"},
+		{"no -I, script in the third word", "python3 " + refArg + " " + script, true, "deny"},
+		{"other program", "perl -I " + script + " " + refArg, true, "deny"},
+		{"compound", "python3 -I " + script + " " + refArg + " && cat " + refArg, true, "deny"},
+		{"no grant", "python3 -I " + script + " " + refArg, false, "deny"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := ApprovalPolicy{Worktree: root, TMPDir: tmp, RefsDir: refs, CitedPaths: []string{cited}}
+			if tc.grant {
+				p.Allowlist = []string{grant}
+			}
+			got := p.Evaluate(ToolCall{ToolName: "Bash", CWD: root, ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got.Decision != tc.want {
+				t.Fatalf("%q: %+v, want %s", tc.command, got, tc.want)
+			}
+		})
+	}
+}
+
 // TestApprovalAllowsOrkAPIOnRefsDir checks that ork api outline, sym and refs
 // may name a path under the refs dir (S1111, adj 988).
 func TestApprovalAllowsOrkAPIOnRefsDir(t *testing.T) {

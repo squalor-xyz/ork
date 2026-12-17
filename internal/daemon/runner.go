@@ -110,6 +110,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate || req.Role == engine.RoleArchitect) {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempCopies(req.Worktree, req.TMPDir)...)
 	}
+	// The temp-dir Python grant (adj 1268, S1130) lets a reviewer or gate run
+	// its own script from its temp dir in isolated mode. The claude-local hook
+	// gets it too, because it is in allowlist when the hook list is built.
+	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate) {
+		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempPython(req.TMPDir)...)
+	}
 	// The compare grant (S1243, owner decision of 2026-12-11) lets a read-only
 	// reviewer with a run refs dir run cmp or diff from a reference copy to a
 	// worktree file. The claude-local hook gets the same entries here.

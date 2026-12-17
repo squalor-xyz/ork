@@ -61,6 +61,34 @@ func TestArgsCloudCompareGrantDenyRules(t *testing.T) {
 	}
 }
 
+// A read-only cloud role with the temp-dir Python grant (adj 1268) gets the
+// `..` deny rule for it (S1791 pattern); a role without the grant does not.
+func TestArgsCloudTempPythonDenyRules(t *testing.T) {
+	const rule = "Bash(python3 -I *..*)"
+	for _, tc := range []struct {
+		name  string
+		allow []string
+		want  bool
+	}{
+		{"granted", []string{"Read", "Bash(python3 -I /t/run/r1/*)"}, true},
+		{"not granted", []string{"Read"}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := (Spec{Bin: "claude", Prompt: "review", ReadOnly: true, Allowlist: tc.allow}).Args()
+			if err != nil {
+				t.Fatal(err)
+			}
+			i := slices.Index(got, "--disallowedTools")
+			if i < 0 || i+1 >= len(got) {
+				t.Fatalf("cloud argv lacks --disallowedTools: %q", got)
+			}
+			if has := slices.Contains(strings.Split(got[i+1], ","), rule); has != tc.want {
+				t.Errorf("deny rule %s present = %v, want %v: %q", rule, has, tc.want, got[i+1])
+			}
+		})
+	}
+}
+
 func TestArgsCloudWriteRoleUsesApprovalHook(t *testing.T) {
 	const hook = "'/bin/ork' hook pretool --socket '/s' --session 'tok'"
 	for _, resume := range []string{"", "prior"} {

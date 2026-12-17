@@ -4730,7 +4730,20 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   the temp-dir write grant (S510). The temp path must be absolute, clean and
   need no shell quoting. Other roots and trailing arguments are refused.
 
-  Under the same condition a reviewer, gate (S966, adj 982) or architect
+  A claude or claude-local reviewer or gate may also run its own Python script
+  from its process temp dir in isolated mode, `python3 -I TMPDIR/SCRIPT.py ARGS`
+  (adj 1268, S1130). The runner grants the one entry `Bash(python3 -I TMPDIR/*)`
+  to these two roles only, not to the architect, the other read-only roles or a
+  write role (`internal/engine/perm.go`, `ReviewerTempPython`). Its arguments may
+  name the run's refs dir and the paths the slice cites, as a plain word or after
+  `=`; the approval hook lets them through only for that command form. The
+  command may hold no `..`: the cloud role refuses a `..` anywhere in the
+  command through `--disallowedTools` (the rule `Bash(python3 -I *..*)` matches
+  the arguments too), and the claude-local hook denies a `..` in the script path.
+  The owner accepted the residual risk: the script is arbitrary code and is not
+  confined to reads or to the temp dir, and the `*` admits any arguments.
+
+  Under the same temp-dir condition (S510) a reviewer, gate (S966, adj 982) or architect
   (S1456, adj 1025) may run `cp WORKTREE/PATH TMPDIR`, to
   copy a worktree file into its temp dir for a revert probe (S668, adj 726,
   pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The brief names the exact

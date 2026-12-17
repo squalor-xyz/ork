@@ -762,6 +762,38 @@ func TestReviewerTempSlicerWritesNeedASafeTempDir(t *testing.T) {
 	}
 }
 
+// A reviewer or gate may run its own Python script from its temp dir in
+// isolated mode (adj 1268, S1130). The entry admits any arguments, so the test
+// pins the script's place and the -I flag, not the arguments.
+func TestReviewerTempPythonPinsTheTempDir(t *testing.T) {
+	list := ReviewerTempPython("/t/run/reviewer-1")
+	if !slices.Equal(list, []string{"Bash(python3 -I /t/run/reviewer-1/*)"}) {
+		t.Fatalf("ReviewerTempPython = %q", list)
+	}
+	for _, command := range []string{
+		"python3 -I /t/run/reviewer-1/codes.py",
+		"python3 -I /t/run/reviewer-1/codes.py /w/internal/a.go /refs/ids.py",
+	} {
+		if len(matchingEntries(list, command)) == 0 {
+			t.Errorf("no entry matches %q", command)
+		}
+	}
+	for _, command := range []string{
+		"python3 /t/run/reviewer-1/codes.py",
+		"python3 -I -c print(1)",
+		"python3 -I /w/codes.py",
+	} {
+		if got := matchingEntries(list, command); len(got) != 0 {
+			t.Errorf("entries %q match %q", got, command)
+		}
+	}
+	for _, bad := range []string{"t/run", "/t/../u", "/a b"} {
+		if got := ReviewerTempPython(bad); len(got) != 0 {
+			t.Errorf("unsafe temp dir %q: %q", bad, got)
+		}
+	}
+}
+
 func TestReviewerTempCopiesPinWorktreeAndTempDir(t *testing.T) {
 	list := ReviewerTempCopies("/w", "/t/run/reviewer-1")
 	for _, command := range []string{

@@ -86,7 +86,9 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 // S1098 (adj 917, roles.reviewer-gate-python-unittest) adds
 // `python3 -m unittest*`: like `go test*` it runs the project's test code, and
 // the trailing `*` admits any unittest flag, none of which writes outside the
-// test run. python3 with any other first argument stays denied.
+// test run. python3 with any other first argument stays denied in this list;
+// the runner adds the one further form `python3 -I TMPDIR/*` for a claude or
+// claude-local reviewer and gate (ReviewerTempPython, adj 1268).
 // Each call returns its own slice.
 func ReviewerGateReadOnlyAllowlist(worktree string) []string {
 	return append(LocalReadOnlyAllowlist(worktree), append(PinGitC([]string{"Bash(git check-ignore*)", "Bash(git -C * check-ignore*)"}, worktree), "Bash(python3 -m unittest*)")...)
@@ -105,6 +107,28 @@ func ReviewerTempSlicerWrites(tmpDir string) []string {
 		out = append(out, "Bash(slicer "+sub+"* --root "+tmpDir+")")
 	}
 	return out
+}
+
+// ReviewerTempPython lets a reviewer or gate run its own Python script from its
+// process temp dir in isolated mode, `python3 -I TMPDIR/SCRIPT.py ARGS` (adj
+// 1268, S1130, launch.reviewer-temp-python). It is one entry, `Bash(python3 -I
+// TMPDIR/*)`, so the script's arguments may name reference and cited paths. The
+// runner grants it to a claude or claude-local reviewer and gate only, and the
+// approval hook lets such an argument pass (ApprovalPolicy).
+//
+// Residual risk, which the owner accepted (adj 1268): the script is arbitrary
+// code and is not confined to reads or to the temp dir. The `*` admits any
+// script arguments. Python reads no option after the script path (its usage is
+// `python3 [option] ... [-c cmd | -m mod | file | -] [arg] ...`, and the args go
+// to sys.argv), so the `*` admits no interpreter flag. A `..` anywhere in a
+// cloud command is refused by the deny rule (Spec.Args, S1791 form), and the
+// claude-local hook refuses a `..` in the script path. Unsafe paths grant
+// nothing. Each call returns its own slice.
+func ReviewerTempPython(tmpDir string) []string {
+	if !filepath.IsAbs(tmpDir) || filepath.Clean(tmpDir) != tmpDir || ShellWord(tmpDir) != tmpDir {
+		return nil
+	}
+	return []string{"Bash(python3 -I " + tmpDir + "/*)"}
 }
 
 // ReviewerTempCopies lets a reviewer, gate (S966, adj 982) or architect
