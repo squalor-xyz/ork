@@ -18886,3 +18886,10 @@
 {"when": "2026-12-17T01:18:18Z", "item": "S2031", "action": "add", "from": "", "to": "open", "note": "add `. scripts/env.sh` and `go tool cover` to the implementer allowlist, or drop them from the Implement step"}
 {"when": "2026-12-17T01:18:19Z", "item": "S2031", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T03:09:41Z", "item": "S2025", "action": "note", "from": "", "to": "", "note": "Owner answer (Jon Robbins, ork session 2026-12-16, AskUserQu", "by": "Jon Robbins"}
+{"when": "2026-12-17T03:12:07Z", "item": "S1128", "action": "retire", "from": "open", "to": "retired", "note": "adj 1267: no probe command; the reported case is in the Python slicer, which no longer gets runs."}
+{"when": "2026-12-17T03:12:07Z", "item": "S2004", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S2003: the same ork ai feedback grant (adj 1260, 1261)."}
+{"when": "2026-12-17T03:12:08Z", "item": "S1929", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T03:12:08Z", "item": "S1899", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T03:12:08Z", "item": "S1929", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T03:12:09Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T03:12:09Z", "item": "S1929", "action": "set", "from": "", "to": "", "note": "size"}

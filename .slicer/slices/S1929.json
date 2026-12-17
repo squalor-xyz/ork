@@ -1,0 +1,39 @@
+{
+  "id": "S1929",
+  "title": "Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The autopilot timer works: passes ran after the restart on 2026-12-16. What misleads is the status. Twelve minutes after a daemon start, `ork auto status` still said \"no pass yet\" for every auto-on project while the first pass was in progress, so it looks the same as a timer that never ran.\n\nScope: while a project's pass is running, `ork auto status` says so and gives its start time. Nothing about the timer or the pass itself changes."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

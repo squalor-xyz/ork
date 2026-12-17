@@ -56842,7 +56842,7 @@
       "id": "S1128",
       "title": "allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers",
       "short_title": "allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -56859,7 +56859,7 @@
         "key": "tool-feedback-ork-f915596e",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "adj 1267: no probe command; the reported case is in the Python slicer, which no longer gets runs.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -87091,7 +87091,7 @@
       "title": "Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox",
       "short_title": "Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -88223,7 +88223,7 @@
       "title": "Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?)",
       "short_title": "Autopilot timer did not run: ork and slicer-go set on via ork auto on at 2026-12-13 ~21:00 UTC showed 'no pass yet' at 05:00 UTC; ork auto pass ork worked by hand. Find why the 10-minute pass never fired (daemon started before the switch?)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -90838,7 +90838,7 @@
       "id": "S2004",
       "title": "allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition",
       "short_title": "allow `ork ai feedback` in the spec-check shell allowlist, or put its output in the brief when a slice cites it as a definition",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -90855,7 +90855,7 @@
         "key": "tool-feedback-ork-cccd7f46",
         "pass": "v1.6",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S2003: the same ork ai feedback grant (adj 1260, 1261).",
         "importance": 2,
         "urgency": 2,
         "effort": null,

@@ -1,0 +1,39 @@
+{
+  "id": "S1899",
+  "title": "Answer policy: auto-apply the recommended option on routine [keep] owner questions; send only design questions to one batched inbox",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Routine owner questions that carry a recommended option stop runs until someone accepts the recommendation by hand. Design questions need the owner. S1881 already tags questions as change or keep.\n\nScope: a per-project setting, off by default (owner call, 2026-12-13), makes ork apply the recommended option to a routine [keep] question and record that it did. Other questions still go to the owner. S1985 (landed) already holds non-urgent questions while other work keeps queuing, so reuse that and do not build a second inbox. A question that widens an allowlist, writes to another repository or reverses a decision is never routine."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
