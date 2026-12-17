@@ -2,7 +2,7 @@
 {
   "id": 415,
   "title": "What options does a tool feedback adj question offer?",
-  "status": "decided",
+  "status": "superseded",
   "key": "feedback.question-shape",
   "asked_by": "Jon",
   "decided_by": "Jon",
@@ -29,6 +29,13 @@
   },
   "decision": "file-drop",
   "rationale": "Owner chose 'file / drop, rec file (Recommended)' in an interactive question, relay session 8d711f67, 2026-11-17.",
+  "superseded_by": 1323,
+  "narrowed_by": [
+    {
+      "id": 1316,
+      "scope": "feature entries from roles and ork feedback go to the inbox, not an adj question; slicer feedback-log questions (adj 780) are unchanged"
+    }
+  ],
   "refs": [
     "S320"
   ],
@@ -40,6 +47,16 @@
     {
       "date": "2026-11-17",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-17",
+      "event": "narrow",
+      "note": "by 1316: feature entries from roles and ork feedback go to the inbox, not an adj question; slicer feedback-log questions (adj 780) are unchanged"
+    },
+    {
+      "date": "2026-12-17",
+      "event": "supersede",
+      "note": "by 1323"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2099,
+  "next_id": 2101,
   "preamble": "",
   "passes": [
     {
@@ -94505,13 +94505,26 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c1f85d28-a35f-42fb-8914-e9b9656dcecb",
+          "kind": "decision",
+          "text": "**2026-12-17** — Owner answers 2026-12-17: adj 1316-1321, 1322 and 1323; see Why.",
+          "created_at": "2026-12-17T18:54:56Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "L",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -94525,6 +94538,64 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2099",
+      "title": "run each bare `dotnet` Check row with the Environment section's SDK directory first on PATH, or report exit 155 with the \"A compatible .NET SDK was not found\" text as an environment failure and not as a code failure that sends the implementer back",
+      "short_title": "run each bare `dotnet` Check row with the Environment section's SDK directory first on PATH, or report exit 155 with the \"A compatible .NET SDK was not found\" text as an environment failure and not as a code failure that sends the implementer back",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d5fe7bb4",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2100",
+      "title": "Move later findings and ork's other slice filings onto the publish step of S2098 (pull, add, commit and push as one step)",
+      "short_title": "Other filings use the publish step",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S2098"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
         "attempts": 0
       }
     }

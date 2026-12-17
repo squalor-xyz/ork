@@ -2,7 +2,7 @@
 {
   "id": 1110,
   "title": "S1644: when the fast-forward pull before a slice filing cannot run or fails, what does ork do?",
-  "status": "decided",
+  "status": "superseded",
   "key": "filing.pull-before-file",
   "asked_by": "Claude (spec-ahead)",
   "decided_by": "Jon Robbins",
@@ -30,6 +30,7 @@
   },
   "decision": "file-anyway",
   "rationale": "Jon chose 'File anyway (Recommended)' for S1644 on 2026-12-09.",
+  "superseded_by": 1324,
   "narrowed_by": [
     {
       "id": 1315,
@@ -52,6 +53,11 @@
       "date": "2026-12-17",
       "event": "narrow",
       "note": "by 1315: tool feedback only: it is staged, and a failed pull or push at publish leaves it staged instead of filing it anyway"
+    },
+    {
+      "date": "2026-12-17",
+      "event": "supersede",
+      "note": "by 1324"
     }
   ]
 }

@@ -2,7 +2,7 @@
 {
   "id": 416,
   "title": "May the delegated orchestrator answer tool feedback questions?",
-  "status": "decided",
+  "status": "superseded",
   "key": "feedback.who-answers",
   "asked_by": "Jon",
   "decided_by": "Jon",
@@ -25,6 +25,7 @@
   },
   "decision": "delegate",
   "rationale": "Owner chose 'Delegate may answer' in an interactive question, relay session 8d711f67, 2026-11-17.",
+  "superseded_by": 1322,
   "refs": [
     "S320"
   ],
@@ -36,6 +37,11 @@
     {
       "date": "2026-11-17",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-17",
+      "event": "supersede",
+      "note": "by 1322"
     }
   ]
 }

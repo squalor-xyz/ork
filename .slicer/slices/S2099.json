@@ -1,0 +1,39 @@
+{
+  "id": "S2099",
+  "title": "run each bare `dotnet` Check row with the Environment section's SDK directory first on PATH, or report exit 155 with the \"A compatible .NET SDK was not found\" text as an environment failure and not as a code failure that sends the implementer back",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-182916-3b1f098b, project prism, item S112:\n\nrun each bare `dotnet` Check row with the Environment section's SDK directory first on PATH, or report exit 155 with the \"A compatible .NET SDK was not found\" text as an environment failure and not as a code failure that sends the implementer back\n\nEvidence: rounds 1 to 3 each failed only the bare row `dotnet test Prism.slnx -c Release --filter \"FullyQualifiedName~Split_WritesTheReshapeSection_InTheManifestAndTheMetadata\"` with exit 155 and the Homebrew 11.0.101 banner, and the same row passes 1 test where `dotnet --version` is 10.0.405"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -19416,3 +19416,12 @@
 {"when": "2026-12-17T18:47:08Z", "item": "S2098", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
 {"when": "2026-12-17T18:47:19Z", "item": "S2098", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T18:47:19Z", "item": "S2098", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T18:51:37Z", "item": "S2099", "action": "add", "from": "", "to": "open", "note": "run each bare `dotnet` Check row with the Environment section's SDK directory first on PATH, or report exit 155 with the \"A compatible .NET SDK was not found\" text as an environment failure and not as a code failure that sends the implementer back"}
+{"when": "2026-12-17T18:51:37Z", "item": "S2099", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T18:52:02Z", "item": "S2100", "action": "add", "from": "", "to": "open", "note": "Move later findings and ork's other slice filings onto the publish step of S2098 (pull, add, commit and push as one step)"}
+{"when": "2026-12-17T18:52:02Z", "item": "S2098", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T18:52:03Z", "item": "S2100", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T18:52:03Z", "item": "S2100", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T18:54:56Z", "item": "S2098", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T18:54:56Z", "item": "S2100", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T18:54:56Z", "item": "S2098", "action": "decide", "from": "", "to": "", "note": "Owner answers 2026-12-17: adj 1316-1321, 1322 and 1323; see ", "by": "Jon Robbins"}

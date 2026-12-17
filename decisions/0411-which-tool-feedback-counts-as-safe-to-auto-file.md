@@ -2,7 +2,7 @@
 {
   "id": 411,
   "title": "Which tool feedback counts as safe to auto-file?",
-  "status": "decided",
+  "status": "superseded",
   "key": "feedback.safe-kinds",
   "asked_by": "Jon",
   "decided_by": "Jon",
@@ -29,6 +29,7 @@
   },
   "decision": "by-kind",
   "rationale": "Owner chose 'By kind (Recommended)' in an interactive question, relay session 8d711f67, 2026-11-17.",
+  "superseded_by": 1321,
   "refs": [
     "S320"
   ],
@@ -40,6 +41,11 @@
     {
       "date": "2026-11-17",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-17",
+      "event": "supersede",
+      "note": "by 1321"
     }
   ]
 }
