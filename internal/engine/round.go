@@ -836,6 +836,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if err != nil {
 		return fail("cited paths", err)
 	}
+	// The owner's read grants of every answer of the run (adj 1274) join the granted
+	// paths before the copies, the Claude grant and the admitted Check lines are made.
+	readGrants := e.ownerReadPaths(rec)
+	granted = withReadGrants(granted, readGrants)
 	// Every role of every vendor gets a copy of each cited file in its temp dir;
 	// the copy needs no grant (adj 1079).
 	citedCopies, err := stageCitedCopies(tmpDir, granted)
@@ -913,6 +917,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		CheckDir:     SliceCheckDir(ctx, e.d.gitBin(), e.proj.Path, rec.Worktree),
 		Allow:        perm.Allow,
 		CitedPaths:   cited,
+		ReadGrants:   readGrants,
 		CitedCopies:  citedCopies,
 		UIDoc:        e.proj.UIDoc,
 		Vendor:       entry.Vendor,

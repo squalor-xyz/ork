@@ -473,6 +473,37 @@ func TestCitedPathsBriefSentences(t *testing.T) {
 	}
 }
 
+// TestReadGrantBriefSaysWhatIsGranted: when a brief's only cited paths are owner
+// grants, its sandbox sentence and its ork api sentence name them as owner grants
+// (adj 1274). A brief with no grants keeps the cited-path wording.
+func TestReadGrantBriefSaysWhatIsGranted(t *testing.T) {
+	const grant = "/srv/granted"
+	for _, granted := range []bool{false, true} {
+		t.Run(map[bool]string{false: "cited only", true: "owner grants only"}[granted], func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor = "claude"
+			in.RefsDir, in.RefFiles = testRefsDir, []string{"python-ref/ids.py"}
+			in.CitedPaths = []string{grant}
+			citedAbove, citedHelp := "the cited paths above", "the paths the slice cites"
+			if granted {
+				in.ReadGrants = []string{grant}
+				citedAbove, citedHelp = "the cited and owner-granted paths above", "the paths the slice cites or the owner granted"
+			}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if want := "except " + citedAbove + "."; !strings.Contains(got, want) {
+				t.Errorf("brief does not say %q", want)
+			}
+			helpers, _ := section(got, "## Helpers")
+			if want := "also read " + citedHelp + ", given as absolute paths (adj 1273)."; !strings.Contains(helpers, want) {
+				t.Errorf("helpers do not say %q", want)
+			}
+		})
+	}
+}
+
 // pathsSliceJSON is the harness slice with more sections.
 func pathsSliceJSON(t *testing.T, sections ...[2]string) string {
 	t.Helper()
@@ -625,6 +656,228 @@ func TestCitedPathsRoundPausesOnMissing(t *testing.T) {
 	}
 	if got := h.runner.roles(); len(got) != 0 {
 		t.Errorf("roles started: %v", got)
+	}
+}
+
+// askFirst makes the implementer ask the owner one question. The engine runs the
+// implementer again after the first question, so the question comes twice (as in
+// TestANonEmptyOwnerNeededPausesTheSliceAndAnAnswerResumesTheRole); the rounds after
+// those two get the default result.
+func askFirst(req Request, n int) (Result, error) {
+	if n < 2 {
+		return Result{Exit: ExitOK, Session: "sess-implementer", Report: withQuestion(implReport)}, nil
+	}
+	return Result{}, nil
+}
+
+// readCheck is the slice's Check line in the read-grant tests. Its env value is a
+// quoted path under dir that does not exist, so the slice cites nothing before a
+// grant (a missing quoted Go literal is skipped, adj 1148).
+func readCheck(dir string) string {
+	return `SIB_SRC="` + filepath.Join(dir, "src") + `" go test ./parity/ -run TestParity/version`
+}
+
+// readGrantRun starts a run of a vendor lineup whose first implementer round asks
+// one question. The Check line runs over dir. Later rounds call later, if it is
+// set, before they return their default result.
+func readGrantRun(t *testing.T, vendor, dir string, later func(req Request, n int)) (*harness, *Engine) {
+	t.Helper()
+	raw := pathsSliceJSON(t, [2]string{"Check", spans(readCheck(dir))})
+	// A slice with a Check row makes the gate list the worktree's files, which
+	// pathsHarness has no route for.
+	t.Setenv("HOME", t.TempDir())
+	h := newHarness(t, serialHarness, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Stdout: raw},
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: raw},
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--cached", "--others", "--exclude-standard", "-z"}},
+			}
+		}
+	})
+	h.cfg.Lineup[RoleImplementer][0].Vendor = vendor
+	h.cfg.Lineup[RoleReviewer][0].Vendor = vendor
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n < 2 {
+			return askFirst(req, n)
+		}
+		if later != nil {
+			later(req, n)
+		}
+		return Result{}, nil
+	}
+	return h, h.start()
+}
+
+// stagedCopy reports whether the role's temp dir holds ork's copy of path (adj 1079).
+func stagedCopy(req Request, path string) bool {
+	_, err := os.Stat(filepath.Join(req.TMPDir, "cited", path))
+	return err == nil
+}
+
+// briefLimit is the first line of the brief's Workspace limit section.
+func briefLimit(brief string) string {
+	_, limit, _ := strings.Cut(brief, "## Workspace limit\n\n")
+	limit, _, _ = strings.Cut(limit, "\n")
+	return limit
+}
+
+// TestReadGrantRefusesPaths: an owner read grant that is not readable is refused
+// with an error that names the path, and the run stays paused with no answer
+// recorded (adj 1030, adj 1036, adj 1274).
+func TestReadGrantRefusesPaths(t *testing.T) {
+	h := pathsHarness(t, sliceJSON(), sliceJSON())
+	home := os.Getenv("HOME")
+	root := filepath.Dir(h.P)
+	sib := citedMkdir(t, filepath.Join(root, "sib"))
+	ssh := citedMkdir(t, filepath.Join(home, ".ssh"))
+	link := filepath.Join(sib, "to-home")
+	if err := os.Symlink(home, link); err != nil {
+		t.Fatal(err)
+	}
+	// A file the daemon cannot read is refused at once, not at the round that copies it.
+	locked := citedFile(t, filepath.Join(sib, "locked.md"))
+	if err := os.Chmod(locked, 0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(locked, 0o600) })
+	h.runner.script = askFirst
+	e := h.start()
+	for _, tc := range []struct{ name, path, also string }{
+		{"relative path", "sib", ""},
+		{"missing path", filepath.Join(root, "gone"), ""},
+		{"relative missing path", "../gone", filepath.Join(root, "gone")},
+		{"unreadable file", locked, ""},
+		{"home dir", home, ""},
+		{"dot entry under home", ssh, ""},
+		{"system dir", "/etc", ""},
+		{"project root", h.P, ""},
+		{"run store", h.store.Dir, ""},
+		{"symlink to a refused target", link, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := e.Answer(context.Background(), "8", tc.path)
+			if err == nil || !strings.Contains(err.Error(), tc.path) || tc.also != "" && !strings.Contains(err.Error(), tc.also) {
+				t.Fatalf("Answer with read path %q: %v, want an error that names it and %q", tc.path, err, tc.also)
+			}
+			rec := requireState(t, e, runrec.StatePaused)
+			if q := rec.Questions[0]; q.Answer != "" || len(q.ReadPaths) != 0 {
+				t.Fatalf("an answer was recorded: %+v", q)
+			}
+		})
+	}
+}
+
+// TestReadGrantDropsReadablePaths: a path in the worktree or under the project's
+// .scratch is readable already, so the answer takes it without an error and
+// grants nothing. A ../ path is resolved against the project root and granted as
+// its absolute path.
+func TestReadGrantDropsReadablePaths(t *testing.T) {
+	h := pathsHarness(t, sliceJSON(), sliceJSON())
+	h.runner.script = askFirst
+	e := h.start()
+	inW := citedFile(t, filepath.Join(h.W, "internal", "in.go"))
+	scratch := citedFile(t, filepath.Join(h.P, ".scratch", "note.md"))
+	sib := citedMkdir(t, filepath.Join(filepath.Dir(h.P), "sib"))
+	if err := e.Answer(context.Background(), "8", inW, scratch, "../sib"); err != nil {
+		t.Fatal(err)
+	}
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if q := rec.Questions[0]; !reflect.DeepEqual(q.ReadPaths, []string{sib}) {
+		t.Fatalf("ReadPaths %q, want only the ../ path as %q", q.ReadPaths, sib)
+	}
+}
+
+// TestReadGrantReachesEveryLaterRound: an answer's read grants reach every later
+// round of the run. A Claude lineup gets the directory and the file as cited paths,
+// its brief names them as owner grants, and its Check line runs over the
+// directory. A codex lineup gets a copy of the file and no grant. The path that
+// only the answer text names reaches no request, and no round before the answer
+// has either grant.
+func TestReadGrantReachesEveryLaterRound(t *testing.T) {
+	for _, vendor := range []string{"claude", "codex"} {
+		t.Run(vendor, func(t *testing.T) {
+			sib := citedMkdir(t, filepath.Join(t.TempDir(), "sib"))
+			dir := citedMkdir(t, filepath.Join(sib, "parity"))
+			file := citedFile(t, filepath.Join(sib, "docs", "tui.md"))
+			third := citedFile(t, filepath.Join(sib, "third.md"))
+			entry := "Bash(" + readCheck(dir) + ")"
+			h, e := readGrantRun(t, vendor, dir, nil)
+			before := h.runner.requests()
+			for _, pre := range before {
+				if len(pre.CitedPaths) != 0 || slices.Contains(pre.Allowlist, entry) || stagedCopy(pre, file) {
+					t.Fatalf("a round before the answer has a grant: cited %q, allowlist names the Check line %v, copy %v",
+						pre.CitedPaths, slices.Contains(pre.Allowlist, entry), stagedCopy(pre, file))
+				}
+			}
+			if err := e.Answer(context.Background(), "use the parity fixtures; "+third+" is the reference", dir, file); err != nil {
+				t.Fatal(err)
+			}
+			requireState(t, e, runrec.StateAwaitingApproval)
+			later := h.runner.requests()[len(before):]
+			if len(later) == 0 {
+				t.Fatal("no round after the answer")
+			}
+			want := []string{dir, file}
+			slices.Sort(want)
+			for _, req := range later {
+				if !stagedCopy(req, file) || stagedCopy(req, third) {
+					t.Errorf("%s: copy of the granted file %v, of the path named only in the text %v", req.Role, stagedCopy(req, file), stagedCopy(req, third))
+				}
+				if !strings.Contains(req.Brief, "the slice cites or the owner granted") {
+					t.Errorf("%s: the cited copies section does not say the owner granted the file", req.Role)
+				}
+				if vendor != "claude" {
+					if len(req.CitedPaths) != 0 || strings.Contains(briefLimit(req.Brief), "owner granted") {
+						t.Errorf("%s: a codex round has a grant: cited %q", req.Role, req.CitedPaths)
+					}
+					continue
+				}
+				if !reflect.DeepEqual(req.CitedPaths, want) {
+					t.Errorf("%s: CitedPaths %q, want %q", req.Role, req.CitedPaths, want)
+				}
+				if limit := briefLimit(req.Brief); !strings.Contains(limit, "owner granted") || !strings.Contains(limit, dir) || !strings.Contains(limit, file) {
+					t.Errorf("%s: Workspace limit does not name the owner grants: %q", req.Role, limit)
+				}
+				if req.Role == RoleImplementer {
+					if !slices.Contains(req.Allowlist, entry) {
+						t.Errorf("implementer allowlist lacks the Check line over the directory: %q", req.Allowlist)
+					}
+					continue
+				}
+				_, runnable, _ := strings.Cut(req.Brief, "## Implementer-runnable Check commands\n")
+				runnable, _, _ = strings.Cut(runnable, "\n## ")
+				if !strings.Contains(runnable, readCheck(dir)) {
+					t.Errorf("%s brief does not list the Check line as runnable: %q", req.Role, runnable)
+				}
+			}
+		})
+	}
+}
+
+// TestReadGrantDeletedPathDoesNotPauseTheRun: a granted file that is deleted before
+// a later round is left out of that round, and the run goes on.
+func TestReadGrantDeletedPathDoesNotPauseTheRun(t *testing.T) {
+	sib := citedMkdir(t, filepath.Join(t.TempDir(), "sib"))
+	dir := citedMkdir(t, filepath.Join(sib, "parity"))
+	file := citedFile(t, filepath.Join(sib, "docs", "tui.md"))
+	h, e := readGrantRun(t, "claude", dir, func(req Request, n int) {
+		if req.Role == RoleImplementer && n == 2 {
+			_ = os.Remove(file) // a failed remove leaves file granted, and the check below fails
+		}
+	})
+	before := len(h.runner.requests())
+	if err := e.Answer(context.Background(), "8", dir, file); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	for _, req := range h.runner.requests()[before:] {
+		if req.Role == RoleImplementer {
+			continue // the resumed implementer still had the file
+		}
+		if !reflect.DeepEqual(req.CitedPaths, []string{dir}) {
+			t.Errorf("%s after the file was deleted: CitedPaths %q, want %q", req.Role, req.CitedPaths, []string{dir})
+		}
 	}
 }
 

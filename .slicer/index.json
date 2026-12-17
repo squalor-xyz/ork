@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2085,
+  "next_id": 2086,
   "preamble": "",
   "passes": [
     {
@@ -57347,7 +57347,7 @@
       "id": "S1138",
       "title": "When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it",
       "short_title": "When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -57357,6 +57357,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T12:25:44Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f814c79c-dddc-4dfd-b207-814343798e97",
+          "kind": "",
+          "text": "**2026-12-17** — The owner's read grants are checked at the answer (a missing, unreadable or refused path is rejected with the run still paused), a granted path that vanishes later is left out of the rounds and of a waiting resume with a stderr line, the brief names owner grants for Claude roles, and the help, guide and design docs match; full suite 7320 passed, 0 failed.",
+          "created_at": "2026-12-17T16:12:12Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -57383,7 +57397,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -94087,6 +94101,34 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2085",
+      "title": "Engine watchdog tests: widen the 50 ms margin under the 250 ms silence limit, so a slow CI runner does not kill a role the test expects to live",
+      "short_title": "Engine watchdog tests: widen the 50 ms margin under the 250 ms silence limit, so a slow CI runner does not kill a role the test expects to live",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }

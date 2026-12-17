@@ -42,8 +42,8 @@ relay row is slicer's, and the commands refuse it. A wave id starts with wave-.
 
 ## Steer
 
-- ork answer RUN TEXT: answer a run paused on a question. It returns once the
-  run has resumed; --wait waits until the run rests again.
+- ork answer RUN TEXT [--read PATH]: answer a run paused on a question. It returns once
+  the run has resumed; --wait waits until it rests. --read PATH grants read-only access for the rest of the run; TEXT grants nothing.
 - ork finding RUN N (accept | TEXT): answer owner finding N, which never pauses
   the run. accept takes the finding's recommended option; TEXT is a free-text
   answer. ork status names the command under each owner finding.

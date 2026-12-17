@@ -453,6 +453,12 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 	if command == "dismiss" {
 		fs.BoolVar(&force, "force", false, "delete an unmerged branch")
 	}
+	// answer --read grants read-only access to a path for the rest of the run
+	// (adj 1274). The daemon checks each path; retry takes no --read.
+	var reads stringList
+	if command == "answer" {
+		fs.Var(&reads, "read", "PATH the run may read, read-only, for the rest of the run; repeat for several (adj 1274)")
+	}
 	if command == "answer" || command == "retry" {
 		fs.BoolVar(&wait, "wait", false, "wait until the run rests")
 	}
@@ -516,7 +522,7 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 		}
 		return printWaveApprove(o, result)
 	}
-	p := daemon.RunAction{Run: pos[0], Rounds: rounds, AcceptShape: acceptShape, Again: again, Allow: allows, NoWait: (command == "answer" || command == "retry") && !wait, WaitQueued: (command == "answer" || command == "retry") && wait, RestartChain: restartChain, MergeMain: mergeMain}
+	p := daemon.RunAction{Run: pos[0], Rounds: rounds, AcceptShape: acceptShape, Again: again, Allow: allows, Read: reads, NoWait: (command == "answer" || command == "retry") && !wait, WaitQueued: (command == "answer" || command == "retry") && wait, RestartChain: restartChain, MergeMain: mergeMain}
 	p.Implementer, p.Force = lineup.Lineup["implementer"], force
 	if command == "file" {
 		n, err := strconv.Atoi(pos[1])

@@ -169,6 +169,24 @@ func TestRetryHelpSaysMergeMainTakesNoTextAtARoundsPause(t *testing.T) {
 	}
 }
 
+// TestAnswerReadFlagSendsPaths: answer --read sends each path, in order, in the
+// run.answer call. An answer without the flag sends the same call as before, and
+// retry takes no --read (adj 1274, roles.answer-read-grant).
+func TestAnswerReadFlagSendsPaths(t *testing.T) {
+	calls, code, _, stderr := ownerCalls(t, "answer", "r1", "text", "--read", "../slicer", "--read", "../agents")
+	if want := `run.answer {"run":"r1","text":"text","read":["../slicer","../agents"],"no_wait":true}`; code != ExitOK || len(calls) != 1 || calls[0] != want {
+		t.Fatalf("answer --read: code %d, stderr %q, calls %q, want %q", code, stderr, calls, want)
+	}
+	calls, code, _, stderr = ownerCalls(t, "answer", "r1", "text")
+	if want := `run.answer {"run":"r1","text":"text","no_wait":true}`; code != ExitOK || len(calls) != 1 || calls[0] != want {
+		t.Fatalf("answer without --read: code %d, stderr %q, calls %q, want %q", code, stderr, calls, want)
+	}
+	calls, code, _, _ = ownerCalls(t, "retry", "r1", "--read", "../slicer")
+	if code != ExitUsage || len(calls) != 0 {
+		t.Errorf("retry --read: code %d, calls %q, want a usage error and no call", code, calls)
+	}
+}
+
 // ownerCalls runs the command against a fake daemon that answers every call
 // with a run in state implement, and returns the calls it saw as
 // "method params" and the CLI result.

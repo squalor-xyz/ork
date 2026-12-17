@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/agent/claude"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
@@ -1077,6 +1078,156 @@ func TestQueuedAnswerFilesInAdjWhenItIsApplied(t *testing.T) {
 	if calls := lastFake.CallsTo("adj"); len(calls) == 0 || calls[len(calls)-1].Args[0] != "decide" || !slices.Contains(calls[len(calls)-1].Args, "owner") {
 		t.Fatalf("adj calls: %+v, want the decide of the answer by owner last", calls)
 	}
+}
+
+// TestRunAnswerReadRefusedLeavesTheRunPaused: an answer whose read path the daemon
+// refuses gets a refusal, and nothing is filed, queued, stored or answered: the
+// run still waits for its answer. A permission answer with a read path is refused
+// too, and its permission call keeps waiting (adj 1274).
+func TestRunAnswerReadRefusedLeavesTheRunPaused(t *testing.T) {
+	t.Run("paused", func(t *testing.T) {
+		d, _, _ := retryDaemonWith(t, runrec.StatePaused, askedQuestion, retryRunner, nil)
+		requireReadRefused(t, d, "r1")
+	})
+	t.Run("queued behind a running role", func(t *testing.T) {
+		d, store, g := busyQuestionDaemon(t)
+		startBusyQuestion(t, d, store, g)
+		requireReadRefused(t, d, "r1")
+		g.open()
+		waitIdle(t, d, "r1")
+	})
+	t.Run("permission call", func(t *testing.T) {
+		d, _, _ := retryDaemonWith(t, runrec.StatePaused, askedQuestion, retryRunner, nil)
+		w := &permissionWait{seq: 1, reply: make(chan claude.Approval, 1)}
+		d.runs.mu.Lock()
+		d.runs.approvals = map[string]*approvalSession{"tok": {req: engine.Request{RunID: "r1"}, waiting: []*permissionWait{w}}}
+		d.runs.mu.Unlock()
+		sib := t.TempDir()
+		_, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: "r1", Text: "allow", Read: []string{sib}})
+		if wire := ipc.ErrorOf(err); wire == nil || wire.Code != CodeRefused || !strings.Contains(wire.Message, "permission answer") {
+			t.Fatalf("permission answer with a read path: %v, want a permission refusal", err)
+		}
+		d.runs.mu.Lock()
+		answered, delivered := w.answered, len(w.reply)
+		d.runs.mu.Unlock()
+		if answered || delivered != 0 {
+			t.Fatalf("the permission call was answered (answered %v, %d replies)", answered, delivered)
+		}
+	})
+}
+
+// requireReadRefused sends an answer with a read path that the daemon refuses and
+// checks that the refusal names the path, and that the run still waits for its
+// answer with nothing queued, stored or recorded.
+func requireReadRefused(t *testing.T, d *Daemon, id string) {
+	t.Helper()
+	_, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: id, Text: "1", Read: []string{"/etc"}})
+	if wire := ipc.ErrorOf(err); wire == nil || wire.Code != CodeRefused || !strings.Contains(wire.Message, "/etc") {
+		t.Fatalf("answer with a refused read path: %v, want a refusal that names it", err)
+	}
+	if calls := lastFake.CallsTo("adj"); len(calls) != 0 {
+		t.Errorf("adj calls for a refused answer: %+v", calls)
+	}
+	d.runs.mu.Lock()
+	m := d.runs.runs[id]
+	queued := m.queuedAnswer != nil
+	rec := m.engine.Snapshot()
+	d.runs.mu.Unlock()
+	if queued || rec.Resume != nil || rec.State != runrec.StatePaused || rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || answersGiven(rec, "1") != 0 {
+		t.Fatalf("a refused answer changed the run: queued %v, resume %+v, state %q, questions %+v", queued, rec.Resume, rec.State, rec.Questions)
+	}
+}
+
+// TestRunAnswerReadSurvivesAQueuedResume: an answer with a read path that is queued
+// behind a running role gives its path to the round that starts later. A stored
+// resume request keeps the path until the resumed round starts.
+func TestRunAnswerReadSurvivesAQueuedResume(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	dir := filepath.Join(t.TempDir(), "sib")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	t.Run("queued behind a role", func(t *testing.T) {
+		d, store, g := busyQuestionDaemon(t)
+		startBusyQuestion(t, d, store, g)
+		if _, err := d.ownerRunReply(ctx, MethodRunAnswer, RunAction{Run: "r1", Text: "1", Read: []string{dir + "/"}}); err != nil {
+			t.Fatal(err)
+		}
+		d.runs.mu.Lock()
+		queued := d.runs.runs["r1"].queuedAnswer
+		d.runs.mu.Unlock()
+		if queued == nil || !slices.Equal(queued.Read, []string{dir}) {
+			t.Fatalf("queued answer %+v, want the read path", queued)
+		}
+		g.open()
+		rec := waitState(t, store, "r1", runrec.StateAwaitingApproval)
+		waitIdle(t, d, "r1")
+		if q := answeredQuestion(rec, "1"); !slices.Equal(q.ReadPaths, []string{dir}) {
+			t.Fatalf("the resumed round's question has read paths %q, want %q", q.ReadPaths, []string{dir})
+		}
+	})
+	t.Run("stored resume, path gone", func(t *testing.T) {
+		// A path deleted after the answer is stored is left out when the resume
+		// starts, and the answer text still goes in (adj 1274).
+		gone := filepath.Join(t.TempDir(), "gone")
+		if err := os.MkdirAll(gone, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		d, store, _ := retryDaemonWith(t, runrec.StatePaused, askedQuestion, retryRunner, func(rec *runrec.Record) {
+			rec.Questions = []runrec.Question{{Role: askedQuestion.Role, Round: askedQuestion.Round, Text: askedQuestion.Question}}
+		})
+		m := d.runs.runs["r1"]
+		d.runs.mu.Lock()
+		m.queuedFor = *askedQuestion
+		d.applyQueuedAnswerLocked(m, RunAction{Run: "r1", Text: "1", Read: []string{gone}})
+		if err := os.Remove(gone); err != nil {
+			t.Fatal(err)
+		}
+		f, err := d.loadRunRegistryLocked()
+		if err == nil {
+			d.startResumesLocked(f)
+		}
+		d.runs.mu.Unlock()
+		rec := waitState(t, store, "r1", runrec.StateAwaitingApproval)
+		if q := answeredQuestion(rec, "1"); q.Answer != "1" || len(q.ReadPaths) != 0 {
+			t.Fatalf("the resumed round's question %+v, want the answer and no read path", q)
+		}
+	})
+	t.Run("stored resume", func(t *testing.T) {
+		// The pause records its question, as a real pause does: the answer's read
+		// paths go on that record.
+		d, store, _ := retryDaemonWith(t, runrec.StatePaused, askedQuestion, retryRunner, func(rec *runrec.Record) {
+			rec.Questions = []runrec.Question{{Role: askedQuestion.Role, Round: askedQuestion.Round, Text: askedQuestion.Question}}
+		})
+		m := d.runs.runs["r1"]
+		d.runs.mu.Lock()
+		m.queuedFor = *askedQuestion
+		d.applyQueuedAnswerLocked(m, RunAction{Run: "r1", Text: "1", Read: []string{dir}})
+		stored := m.engine.Snapshot().Resume
+		f, err := d.loadRunRegistryLocked()
+		if err == nil {
+			d.startResumesLocked(f)
+		}
+		d.runs.mu.Unlock()
+		if stored == nil || !slices.Equal(stored.Read, []string{dir}) {
+			t.Fatalf("stored resume %+v, want the read path", stored)
+		}
+		rec := waitState(t, store, "r1", runrec.StateAwaitingApproval)
+		if q := answeredQuestion(rec, "1"); !slices.Equal(q.ReadPaths, []string{dir}) {
+			t.Fatalf("the resumed round's question has read paths %q, want %q", q.ReadPaths, []string{dir})
+		}
+	})
+}
+
+// answeredQuestion is the question of rec that got the answer text.
+func answeredQuestion(rec runrec.Record, text string) runrec.Question {
+	for _, q := range rec.Questions {
+		if q.Answer == text {
+			return q
+		}
+	}
+	return runrec.Question{}
 }
 
 // TestStatusOfAQuestionWhileARoleRunsSaysWhenAnswered: status and show of the

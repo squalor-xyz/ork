@@ -1093,7 +1093,11 @@ appear in the **Questions** view and under **Needs you** on the Overview.
   project has adj and your name is known (the TUI's `ADJ_DECIDED_BY`, else
   `ork settings set --owner NAME`); `ctrl+a` turns that off for the pane you
   have open.
-- On the command line: `ork answer RUN TEXT`. *Proposed (S355):* the daemon
+- On the command line: `ork answer RUN TEXT [--read PATH ...]`. `--read` grants
+  read-only access to PATH for the rest of the run; words in TEXT grant nothing
+  (adj 1274). A Claude role reads PATH itself; a role of another vendor gets
+  a copy of a granted file and nothing for a directory (adj 1079).
+  *Proposed (S355):* the daemon
   files the answer in adj by the same default, under the owner setting (the CLI
   sends no name; `ork settings set --file-answers off` stops it, and the CLI has
   no flag to opt out). *Proposed (S237):* the
@@ -1846,7 +1850,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork wave list [--project P]
     ork wave start [--project P] NAME
     ork wave rm [--project P] NAME
-    ork answer RUN TEXT [--wait]
+    ork answer RUN TEXT [--read PATH ...] [--wait]
     ork check RUN N [ticked|later|open]
     ork check RUN all later
     ork fix RUN TEXT

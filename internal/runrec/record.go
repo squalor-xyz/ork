@@ -268,6 +268,9 @@ type Question struct {
 	AnsweredAt time.Time      `json:"answered_at,omitzero"`
 	// AnsweredBy is AnsweredByOrk for an answer ork gave (S1899); empty is the owner.
 	AnsweredBy string `json:"answered_by,omitempty"`
+	// ReadPaths are the paths the owner granted read-only access to with this
+	// answer (adj 1274, roles.answer-read-grant). They last for the rest of the run.
+	ReadPaths []string `json:"read_paths,omitempty"`
 }
 
 // Commit is the commit ork made on the slice branch.
@@ -372,10 +375,13 @@ type ResumeRequest struct {
 	RestartChain bool `json:"restart_chain,omitempty"`
 	// MergeMain is ork retry --merge-main (adj 738, retry.merge-main): the retry
 	// fast-forwards the run's branch to the base branch before the checks run.
-	MergeMain bool      `json:"merge_main,omitempty"`
-	Adj       bool      `json:"adj,omitempty"`
-	By        string    `json:"by,omitempty"`
-	At        time.Time `json:"at"`
+	MergeMain bool   `json:"merge_main,omitempty"`
+	Adj       bool   `json:"adj,omitempty"`
+	By        string `json:"by,omitempty"`
+	// Read are the owner's read-only path grants of an answer (adj 1274); the
+	// resumed answer records them as the question's read_paths.
+	Read []string  `json:"read,omitempty"`
+	At   time.Time `json:"at"`
 }
 
 // Feedback names the file that holds what the next implementer round must

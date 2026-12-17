@@ -236,6 +236,10 @@ type BriefInput struct {
 	// Claude role may read but not change; empty for every other vendor (adj
 	// 1029).
 	CitedPaths []string
+	// ReadGrants are the paths the owner granted read-only access to in an answer of
+	// this run (adj 1274). They are also in CitedPaths for a Claude role; the brief
+	// names them as owner grants, not as paths the slice cites.
+	ReadGrants []string
 	// CitedCopies are the cited files ork copied into the role's process temp
 	// dir for this round, sorted by original, for every vendor (adj 1079).
 	CitedCopies []citedCopy
@@ -445,8 +449,19 @@ func BuildBrief(in BriefInput) (string, error) {
 	}
 	originals := "Do not read the original files in sibling repositories: the sandbox denies those paths."
 	if len(in.CitedPaths) > 0 {
-		refsWords += fmt.Sprintf(" You may also read, but not change, these paths the slice cites (adj 1029): `%s`.", strings.Join(in.CitedPaths, "`, `"))
-		originals = "Do not read other original files in sibling repositories: the sandbox denies every path outside the worktree except the cited paths above."
+		if cited := citedOnly(in.CitedPaths, in.ReadGrants); len(cited) > 0 {
+			refsWords += fmt.Sprintf(" You may also read, but not change, these paths the slice cites (adj 1029): `%s`.", strings.Join(cited, "`, `"))
+		}
+		citedAbove := "the cited paths above"
+		if len(in.ReadGrants) > 0 {
+			citedAbove = "the cited and owner-granted paths above" // adj 1274
+		}
+		originals = "Do not read other original files in sibling repositories: the sandbox denies every path outside the worktree except " + citedAbove + "."
+	}
+	// The owner's read grants (adj 1274) are named for a Claude role, which can read
+	// them; other vendors get copies, which the Cited reference copies section names.
+	if claudeVendor(in.Vendor) && len(in.ReadGrants) > 0 {
+		refsWords += fmt.Sprintf(" The owner granted you read-only access to these paths in an answer of this run (adj 1274): `%s`.", strings.Join(in.ReadGrants, "`, `"))
 	}
 	if localImplementer && in.ProgressFile != "" {
 		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory, your report path and your progress note `%s`.%s\n\n", in.Worktree, in.ProgressFile, refsWords)
@@ -470,7 +485,11 @@ func BuildBrief(in BriefInput) (string, error) {
 		b.WriteString("\n")
 	}
 	if len(in.CitedCopies) > 0 {
-		b.WriteString("## Cited reference copies\n\nork copied these files the slice cites into your temp directory before this round (adj 1079). Read the copy, not the original; the copy is read-only. Line anchors in the slice apply to the copy.\n\n")
+		from := "the slice cites"
+		if len(in.ReadGrants) > 0 {
+			from = "the slice cites or the owner granted" // adj 1274
+		}
+		fmt.Fprintf(&b, "## Cited reference copies\n\nork copied these files %s into your temp directory before this round (adj 1079). Read the copy, not the original; the copy is read-only. Line anchors in the slice apply to the copy.\n\n", from)
 		for _, c := range in.CitedCopies {
 			fmt.Fprintf(&b, "- %s: %s\n", c.Original, c.Copy)
 		}
@@ -506,7 +525,11 @@ func BuildBrief(in BriefInput) (string, error) {
 	// S1135 (adj 1273): with cited paths, outline, sym and refs also read them.
 	// The role overrides below replace the whole helpers text, so they drop it.
 	if len(in.CitedPaths) > 0 {
-		helpers += " `ork api outline`, `sym` and `refs` also read the paths the slice cites, given as absolute paths (adj 1273)."
+		what := "the paths the slice cites"
+		if len(in.ReadGrants) > 0 {
+			what = "the paths the slice cites or the owner granted" // adj 1274
+		}
+		helpers += " `ork api outline`, `sym` and `refs` also read " + what + ", given as absolute paths (adj 1273)."
 	}
 	if in.Role == RoleSpecDraft || (in.Role == RoleSpecCheck && !in.Carve) {
 		helpers += " Run `ork api spec ID` to print that slice's sections and the status of every adj key they cite again. Unlike outline and sym, it has no 150-line cap, and it does not need the daemon."

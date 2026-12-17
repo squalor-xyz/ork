@@ -84,7 +84,10 @@ type RunAction struct {
 	By      string `json:"by,omitempty"`
 	Run     string `json:"run"`
 	Text    string `json:"text,omitempty"`
-	Rounds  int    `json:"rounds,omitempty"` // run.retry: additional implementer rounds; 0 means 2
+	// run.answer --read (adj 1274, roles.answer-read-grant): the paths the owner
+	// grants read-only access to for the rest of the run. The daemon checks them.
+	Read   []string `json:"read,omitempty"`
+	Rounds int      `json:"rounds,omitempty"` // run.retry: additional implementer rounds; 0 means 2
 	// run.retry at a capped shape pause (S298, *proposed*): keep the refused
 	// report's owner findings that have no options, or run the role once more.
 	AcceptShape bool `json:"accept_shape,omitempty"`
@@ -2644,8 +2647,25 @@ func (d *Daemon) startResumesLocked(f *registry.File) {
 			continue
 		}
 		req := w.rec.Resume
-		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, MergeMain: req.MergeMain, Implementer: req.Implementer, Adj: req.Adj, By: req.By}, nil))
+		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, MergeMain: req.MergeMain, Implementer: req.Implementer, Adj: req.Adj, By: req.By, Read: keptReadPaths(w.r.engine, w.rec.ID, req.Read)}, nil))
 	}
+}
+
+// keptReadPaths returns the read paths of a waiting answer that still pass the
+// engine's check when its resume starts (adj 1274). A path that fails now, such as
+// one deleted since the answer, is left out with a line on stderr, so the answer
+// still goes in, as a later round leaves such a path out.
+func keptReadPaths(e *engine.Engine, id string, paths []string) []string {
+	var kept []string
+	for _, p := range paths {
+		ok, err := e.CheckReadPaths([]string{p})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "start waiting resume %s: left out read path %s: %v\n", id, p, err)
+			continue
+		}
+		kept = append(kept, ok...)
+	}
+	return kept
 }
 
 // fileWaitingAnswerLocked files the owner's answer of a run in adj for a resume
@@ -2767,7 +2787,7 @@ func (d *Daemon) applyQueuedAnswerLocked(r *managedRun, q RunAction) {
 		fmt.Fprintf(os.Stderr, "queued answer of %s dropped: the run now waits on another question\n", q.Run)
 		return
 	}
-	req := runrec.ResumeRequest{Method: runrec.ResumeAnswer, Text: q.Text, Adj: q.Adj, By: q.By, At: time.Now()}
+	req := runrec.ResumeRequest{Method: runrec.ResumeAnswer, Text: q.Text, Adj: q.Adj, By: q.By, Read: q.Read, At: time.Now()}
 	if err := r.engine.SetResume(req); err != nil {
 		fmt.Fprintf(os.Stderr, "queued answer of %s dropped: %v\n", q.Run, err)
 	}
@@ -2801,7 +2821,7 @@ func (d *Daemon) resumeJob(r *managedRun, method string, p RunAction, message *s
 					*message = notice
 				}
 			}
-			return r.engine.Answer(ctx, p.Text)
+			return r.engine.Answer(ctx, p.Text, p.Read...)
 		}
 	}
 	return func(ctx context.Context) error {
@@ -2942,6 +2962,23 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 		d.runs.mu.Unlock()
 		return RunReply{}, fmt.Errorf("run %s is stopping", p.Run)
 	}
+	// adj 1274, roles.answer-read-grant: an answer's read paths are checked before
+	// anything is answered, queued or filed in adj. A permission answer takes none.
+	if method == MethodRunAnswer && len(p.Read) > 0 {
+		if d.firstPermissionLocked(p.Run) != nil {
+			d.runs.mu.Unlock()
+			return RunReply{}, &ipc.Error{Code: CodeRefused, Message: "a permission answer takes no --read path; a read grant goes with an answer to a question"}
+		}
+		paths, err := r.engine.CheckReadPaths(p.Read)
+		if err != nil {
+			d.runs.mu.Unlock()
+			if engine.IsRefusal(err) {
+				err = &ipc.Error{Code: CodeRefused, Message: err.Error()}
+			}
+			return RunReply{}, err
+		}
+		p.Read = paths
+	}
 	if method == MethodRunAnswer {
 		if waiting := d.firstPermissionLocked(p.Run); waiting != nil {
 			answer, err := permissionAnswer(p.Text)
@@ -3037,7 +3074,7 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 		}
 		message = notFiled
 		fn = d.resumeJob(r, method, p, &message)
-		resume = &runrec.ResumeRequest{Method: runrec.ResumeAnswer, Text: p.Text, Adj: p.Adj, By: p.By}
+		resume = &runrec.ResumeRequest{Method: runrec.ResumeAnswer, Text: p.Text, Adj: p.Adj, By: p.By, Read: p.Read}
 	case MethodRunRetry:
 		rec := r.engine.Snapshot()
 		if rec.State == runrec.StateStopped {
@@ -3116,7 +3153,7 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 			}
 			// Filed: neither the waiting resume nor a start files it again.
 			message, resume.Adj = notice, false
-			fn = d.resumeJob(r, method, RunAction{Run: p.Run, Text: p.Text}, nil)
+			fn = d.resumeJob(r, method, RunAction{Run: p.Run, Text: p.Text, Read: p.Read}, nil)
 			if f, err = d.loadRunRegistryLocked(); err != nil {
 				fmt.Fprintf(os.Stderr, "resume %s: %v\n", p.Run, err)
 			}
