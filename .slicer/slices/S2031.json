@@ -1,0 +1,39 @@
+{
+  "id": "S2031",
+  "title": "add `. scripts/env.sh` and `go tool cover` to the implementer allowlist, or drop them from the Implement step",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-011454-c0a087b0, project adjudicate, item S64:\n\nadd `. scripts/env.sh` and `go tool cover` to the implementer allowlist, or drop them from the Implement step\n\nEvidence: both were denied as needing approval, so `.cache/` was never created and the coverage tooling was unavailable"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

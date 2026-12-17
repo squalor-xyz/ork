@@ -18883,3 +18883,5 @@
 {"when": "2026-12-17T01:04:31Z", "item": "S2030", "action": "add", "from": "", "to": "open", "note": "Do not list a test under \"Failing tests outside Files\" when the entry says the test is unedited and only covers a cut"}
 {"when": "2026-12-17T01:04:31Z", "item": "S2030", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T01:04:32Z", "item": "S2028", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
+{"when": "2026-12-17T01:18:18Z", "item": "S2031", "action": "add", "from": "", "to": "open", "note": "add `. scripts/env.sh` and `go tool cover` to the implementer allowlist, or drop them from the Implement step"}
+{"when": "2026-12-17T01:18:19Z", "item": "S2031", "action": "promote", "from": "", "to": "", "note": ""}
