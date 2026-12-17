@@ -19308,3 +19308,6 @@
 {"when": "2026-12-17T13:38:02Z", "item": "S2079", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T13:38:02Z", "item": "S2079", "action": "set", "from": "", "to": "", "note": "effort -→1"}
 {"when": "2026-12-17T13:38:09Z", "item": "S2079", "action": "set", "from": "", "to": "", "note": "pass_key v1.5→v1.6"}
+{"when": "2026-12-17T13:41:30Z", "item": "S2074", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-17T13:55:57Z", "item": "S2074", "action": "note", "from": "", "to": "", "note": "the spec check brief now has a Cited paths that do not exist", "by": "Jon Robbins"}
+{"when": "2026-12-17T13:55:57Z", "item": "S2074", "action": "status", "from": "started", "to": "done", "note": "the spec check brief now has a Cited paths that do not exist section that names each cited path a slice's launch would refuse (adj 1029); the new test, the full suite, vet, gofmt and adj lint pass, and slicer check exits 0.", "by": "Jon Robbins"}

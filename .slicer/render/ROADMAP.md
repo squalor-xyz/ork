@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2079 items · — 466 · done 1120 · retired 493
+2079 items · — 465 · done 1121 · retired 493
 
 ## v1.6
 
@@ -783,7 +783,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 722 | [S2023](slices/S2023.md) | CI: the internal/daemon test binary crashed with a segmentation fault under go test -race, twice on 2026-12-16; find the cause | S | 2 |  | Closed under adj 1263: 31 completed CI runs on main contain S2018 (first 49899763507, last 49980319860), all successful, with no segmentation fault. The cause was not proven. Reopen if the crash recurs. · discovered from S2018 | retired |
 | 723 | [S2040](slices/S2040.md) | Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites |  | 1 |  | discovered from S2016 | done |
 | 724 | [S2072](slices/S2072.md) | Tests: resolve the temp dir in apiCitedFixture so TestAPIOutlineReadsCitedPathsFromEnv passes on macOS |  | 1 |  | discovered from S1135 | done |
-| 725 | [S2074](slices/S2074.md) | have the spec check brief list the missing cited paths that CheckCitedPaths would refuse at launch, so a spec is fixed before the wave starts |  | - |  | discovered from S1138 | — |
+| 725 | [S2074](slices/S2074.md) | have the spec check brief list the missing cited paths that CheckCitedPaths would refuse at launch, so a spec is fixed before the wave starts |  | - |  | discovered from S1138 | done |
 | 726 | [S2075](slices/S2075.md) | Daemon tests: replace the fixed 2 to 10 second waits for an expected event with one 60 second limit, so a slow CI runner does not fail them | S | - |  |  | — |
 | 727 | [S2076](slices/S2076.md) | Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project | M | 2 |  |  | — |
 | 728 | [S2077](slices/S2077.md) | The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders | S | 1 |  |  | — |

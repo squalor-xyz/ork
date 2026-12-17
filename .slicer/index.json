@@ -93685,7 +93685,7 @@
       "id": "S2074",
       "title": "have the spec check brief list the missing cited paths that CheckCitedPaths would refuse at launch, so a spec is fixed before the wave starts",
       "short_title": "have the spec check brief list the missing cited paths that CheckCitedPaths would refuse at launch, so a spec is fixed before the wave starts",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -93695,6 +93695,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T13:04:59Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0cf51caa-8922-4d83-a280-bb0862488a29",
+          "kind": "",
+          "text": "**2026-12-17** — the spec check brief now has a Cited paths that do not exist section that names each cited path a slice's launch would refuse (adj 1029); the new test, the full suite, vet, gofmt and adj lint pass, and slicer check exits 0.",
+          "created_at": "2026-12-17T13:55:56Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -93721,7 +93735,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
