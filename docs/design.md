@@ -2994,7 +2994,7 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     role's process temp dir under `cited/` and the brief names each copy in a
     Cited reference copies section, for every vendor; this adds no sandbox
     grant (`internal/engine/citedcopies.go`, `stageCitedCopies`). A path the
-    Why names in prose is copied too, and a missing one is ignored. *Decided (adj 1240):* the spec check, spec draft and carve briefs name the paths their slice cites in the same way, and a path the slice does not cite stays unnamed. A Claude row gets the read-only grant, named in its workspace limit, and any other vendor gets the copies; a missing path does not stop any of these three roles;
+    Why names in prose is copied too, and a missing one is ignored. *Decided (adj 1240):* the spec check, spec draft and carve briefs name the paths their slice cites in the same way, and a path the slice does not cite stays unnamed. A Claude row gets the read-only grant, named in its workspace limit, and any other vendor gets the copies; a missing path does not stop any of these three roles, and a path granted with an owner answer's `--read` (adj 1274, `ownerReadPaths`) joins the grant on every later round until the run ends;
   - the environment lines from the project's AGENTS.md (a project names in the Environment section of its own AGENTS.md any tool environment its checks need, such as an existing venv or "needs a network install"; ork adds no tool-environment note of its own, `brief.tool-environment`, adj 1215);
   - the role's own temp directory;
   - the report path. *Proposed (S256):* for a read-only role (reviewer,
@@ -5583,6 +5583,7 @@ ork check RUN all later     mark every open human check later; no approval
                             (S316, proposed)
 ork fix RUN TEXT            send a fix note to a fix round
 ork answer RUN TEXT         answer an owner question
+                            --read PATH grants read access (adj 1274)
 ork file RUN N              file a later finding as a slice (run.file)
 ork finding RUN N (accept | TEXT)
                             answer an owner finding; accept takes the
@@ -5925,7 +5926,7 @@ overridden role to its full chain of `{vendor,model,effort}` entries
 row's is (S244, *proposed*). Start also accepts `expected`, the plan the owner
 confirmed, including lineup and merged budgets. `run.approve`, `run.stop`
 and `run.answer` take
-`{run,text?}`. *Proposed (S237):* `run.answer` and `run.retry` also take an
+`{run,text?}`. `run.answer` also takes an optional `read` list of paths, which the daemon checks before it answers, queues or files anything (adj 1274). *Proposed (S237):* `run.answer` and `run.retry` also take an
 optional `no_wait` boolean, which only the CLI sends. With it, the reply
 returns the run record once the engine has applied the action and the run has
 left its pause, and the job goes on under the daemon; a failure of the job

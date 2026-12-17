@@ -184,15 +184,9 @@ func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (gran
 		texts = append(texts, citedText{text: line, prose: true})
 	}
 	newFiles := newFileWords(sections["Files"], projectRoot)
-	// A symlink's target is judged against the resolved roots.
-	real := func(path string) string {
-		if resolved, err := filepath.EvalSymlinks(path); err == nil {
-			return resolved
-		}
-		return path
-	}
-	tempDir := os.TempDir()
-	realHome, realProject, realStore, realTemp := real(home), real(projectRoot), real(storeRoot), real(tempDir)
+	// A symlink's target is judged against the resolved roots (grantRoots.refuses).
+	roots := grantRoots{home: home, project: projectRoot, store: storeRoot, temp: os.TempDir()}
+	resolved := roots.resolved()
 	seen := map[string]bool{}
 	for _, cited := range texts {
 		for _, word := range strings.Fields(cited.text) {
@@ -215,10 +209,7 @@ func citedPaths(raw []byte, projectRoot, worktree, home, storeRoot string) (gran
 			}
 			seen[path] = true
 			file := err == nil && !info.IsDir()
-			if refusedPath(path, file, home, projectRoot, storeRoot, tempDir) {
-				continue
-			}
-			if target, err := filepath.EvalSymlinks(path); err == nil && refusedPath(target, file, realHome, realProject, realStore, realTemp) {
+			if roots.refuses(path, file, resolved) {
 				continue
 			}
 			if err != nil {
@@ -301,6 +292,133 @@ func refusedPath(path string, file bool, home, projectRoot, storeRoot, tempDir s
 	}
 	rel, err := filepath.Rel(home, path)
 	return err == nil && pathUnder(home, path) && strings.HasPrefix(rel, ".")
+}
+
+// grantRoots are the dirs a grant is judged against: the home dir, the project
+// root, the run store root and the temp dir.
+type grantRoots struct{ home, project, store, temp string }
+
+// resolved returns the roots with their symlinks resolved, or each as it is when
+// that fails. A symlink's target is judged against them (adj 1030).
+func (r grantRoots) resolved() grantRoots {
+	return grantRoots{home: resolvePath(r.home), project: resolvePath(r.project), store: resolvePath(r.store), temp: resolvePath(r.temp)}
+}
+
+// resolvePath is path with its symlinks resolved, or path itself when that fails.
+func resolvePath(path string) string {
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		return resolved
+	}
+	return path
+}
+
+// refuses is the two-step test of a cited path and of an owner read path (adj
+// 1030, adj 1036): the path as written must not be refused against r, and neither
+// may its resolved symlink target against resolved, the resolved roots.
+func (r grantRoots) refuses(path string, file bool, resolved grantRoots) bool {
+	if refusedPath(path, file, r.home, r.project, r.store, r.temp) {
+		return true
+	}
+	target, err := filepath.EvalSymlinks(path)
+	return err == nil && refusedPath(target, file, resolved.home, resolved.project, resolved.store, resolved.temp)
+}
+
+// readGrantPaths checks the paths an owner answer grants read access to (adj 1274,
+// roles.answer-read-grant). A path must be absolute, or start with ../ and resolve
+// against the project root as a cited path does. It must exist, hold no newline,
+// and pass refuses. A path in the worktree or under the project's .scratch is
+// already readable, so it is dropped without an error. Any other failure is a
+// refusal that names the path as the owner wrote it.
+func readGrantPaths(paths []string, projectRoot, worktree, home, storeRoot string) ([]string, error) {
+	roots := grantRoots{home: home, project: projectRoot, store: storeRoot, temp: os.TempDir()}
+	resolved := roots.resolved()
+	var granted []string
+	for _, word := range paths {
+		if strings.Contains(word, "\n") {
+			return nil, refusef("read path %q holds a newline", word)
+		}
+		if !filepath.IsAbs(word) && !strings.HasPrefix(word, "../") {
+			return nil, refusef("read path %s is neither absolute nor a ../ path of the project", word)
+		}
+		path := filepath.Clean(word)
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(projectRoot, word)
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			if path != word {
+				return nil, refusef("read path %s does not exist (looked at %s)", word, path)
+			}
+			return nil, refusef("read path %s does not exist", word)
+		}
+		if pathUnder(worktree, path) || pathUnder(filepath.Join(projectRoot, ".scratch"), path) {
+			continue
+		}
+		if roots.refuses(path, !info.IsDir(), resolved) {
+			return nil, refusef("read path %s is refused: an owner read grant cannot cover it (adj 1030, adj 1036)", word)
+		}
+		// A granted path the daemon cannot read would stop the round that copies
+		// or reads it, so it is refused here, at the answer.
+		f, err := os.Open(path)
+		if err != nil {
+			return nil, refusef("read path %s cannot be read: %v", word, err)
+		}
+		_ = f.Close()
+		granted = append(granted, path)
+	}
+	return granted, nil
+}
+
+// CheckReadPaths checks the read paths of an owner answer with the run's project
+// path, worktree and store root (readGrantPaths). It records nothing.
+func (e *Engine) CheckReadPaths(paths []string) ([]string, error) {
+	if len(paths) == 0 {
+		return nil, nil
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+	return readGrantPaths(paths, e.proj.Path, e.run.Snapshot().Worktree, home, filepath.Dir(filepath.Dir(e.run.Dir())))
+}
+
+// ownerReadPaths returns the read paths of every question of rec that still pass
+// the check, sorted, each path once (adj 1274). A path that fails now, such as one
+// deleted or retargeted since the answer, is left out without an error, so it does
+// not stop the run.
+func (e *Engine) ownerReadPaths(rec runrec.Record) []string {
+	var paths []string
+	for _, q := range rec.Questions {
+		paths = append(paths, q.ReadPaths...)
+	}
+	slices.Sort(paths)
+	var out []string
+	for _, p := range slices.Compact(paths) {
+		if ok, err := e.CheckReadPaths([]string{p}); err == nil {
+			out = append(out, ok...)
+		}
+	}
+	return slices.Compact(out)
+}
+
+// citedOnly returns the paths of cited that the owner did not grant (adj 1274), so
+// the brief names the slice's own cited paths apart from the grants.
+func citedOnly(cited, owner []string) []string {
+	var out []string
+	for _, p := range cited {
+		if !slices.Contains(owner, p) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// withReadGrants adds the owner's read paths to the granted paths, sorted, each
+// path once (adj 1274).
+func withReadGrants(granted, owner []string) []string {
+	all := append(slices.Clone(granted), owner...)
+	slices.Sort(all)
+	return slices.Compact(all)
 }
 
 // pathUnder reports whether path is dir or inside it, by their names alone.

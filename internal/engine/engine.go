@@ -738,8 +738,10 @@ func (e *Engine) Reject(ctx context.Context, why string) error {
 }
 
 // Answer gives the owner's answer to the question a paused slice shows, and
-// resumes the role with it.
-func (e *Engine) Answer(ctx context.Context, text string) error {
+// resumes the role with it. read are the paths the owner grants read-only access
+// to for the rest of the run (adj 1274); each is checked before anything is
+// recorded.
+func (e *Engine) Answer(ctx context.Context, text string, read ...string) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	text = strings.TrimSpace(text)
@@ -750,7 +752,11 @@ func (e *Engine) Answer(ctx context.Context, text string) error {
 	if text == "" {
 		return refusef("the answer is empty")
 	}
-	if err := e.answerQuestion(ctx, text, ""); err != nil {
+	paths, err := e.CheckReadPaths(read)
+	if err != nil {
+		return err
+	}
+	if err := e.answerQuestion(ctx, text, "", paths); err != nil {
 		return err
 	}
 	applied(ctx)()
@@ -759,9 +765,9 @@ func (e *Engine) Answer(ctx context.Context, text string) error {
 
 // answerQuestion records text as the answer to the paused question and resumes the
 // role with it. by is who answered: empty for the owner, runrec.AnsweredByOrk for
-// an answer ork gave (S1899). The caller holds e.mu and has checked that the run
-// is paused on a question.
-func (e *Engine) answerQuestion(ctx context.Context, text, by string) error {
+// an answer ork gave (S1899). read are the owner's read grants of the answer (adj
+// 1274). The caller holds e.mu and has checked that the run is paused on a question.
+func (e *Engine) answerQuestion(ctx context.Context, text, by string, read []string) error {
 	rec := e.run.Snapshot()
 	err := e.run.Update(func(r *runrec.Record) {
 		for i := len(r.Questions) - 1; i >= 0; i-- {
@@ -769,6 +775,7 @@ func (e *Engine) answerQuestion(ctx context.Context, text, by string) error {
 				r.Questions[i].Answer = text
 				r.Questions[i].AnsweredAt = e.d.now()
 				r.Questions[i].AnsweredBy = by
+				r.Questions[i].ReadPaths = read
 				break
 			}
 		}

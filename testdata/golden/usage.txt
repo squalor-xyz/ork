@@ -149,9 +149,12 @@ usage: ork COMMAND [ARGS] [--json]
                               adding a note, or hold anything but open or
                               parked slices and open asks; with no clash, does
                               nothing
-  ork answer RUN TEXT [--wait]
+  ork answer RUN TEXT [--read PATH ...] [--wait]
                               answer and resume a paused role; returns once
-                              it runs, --wait waits until it rests
+                              it runs, --wait waits until it rests; --read
+                              grants read-only access to PATH (absolute, or
+                              ../ from the project root) for the rest of the
+                              run (repeat; adj 1274)
   ork dismiss RUN [--force]   clear a stopped run from Needs you; removes its
                               clean worktree and a merged branch; --force also
                               removes a worktree with uncommitted changes and

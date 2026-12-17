@@ -947,7 +947,7 @@ with `cleaned_at` because `Store.Open` uses strict keys.
 The optional `resume` (S274, *proposed*; adj 177) is an answer or retry of a
 paused run that waits for a slot under the project cap or the global cap:
 `method` (`answer` or `retry`), `text`, `rounds`, `allow` (S346, *proposed*; the
-patterns of `ork retry --allow`), `restart_chain` (S252, *proposed*), `adj`, `by`
+patterns of `ork retry --allow`), `restart_chain` (S252, *proposed*), `read` (adj 1274: the paths of `--read`), `adj`, `by`
 and `at`. An answer
 that is filed in adj is filed when it is asked for, so `adj` is then false and
 the start does not file it again. The run
@@ -1019,7 +1019,7 @@ before the finish step; an answer found there is recorded as `answer` and
 run had no ledger run, or the run already had a commit.
 The record version stays 1. Records without these fields still load; an older
 ork that does not know `scores`, `answer`, `answered_at`, `ledger_question`,
-`answered_by`, `fix_round`, `change` or `routine` refuses a `run.json` containing them because `Store.Open` uses strict keys.
+`answered_by`, `read_paths`, `fix_round`, `change` or `routine` refuses a `run.json` containing them because `Store.Open` uses strict keys.
 Landed, dismissed and superseded runs retain their findings for the run pane,
 but those findings no longer contribute to Needs you or status counts.
 
@@ -1228,7 +1228,7 @@ keys. A pre-S1731 ork likewise refuses a run.json that holds a denied command's
 `reason`.
 
 For a paused `question`, `ork answer RUN TEXT` resumes the role with the
-answer. For a `shape`, `error`, `lost` or `interrupted` pause, `ork retry RUN`
+answer; `--read PATH` also records PATH in the question's `read_paths` (adj 1274), which every later round of the run grants read-only. For a `shape`, `error`, `lost` or `interrupted` pause, `ork retry RUN`
 calls `Engine.Retry` to rerun the pending role or step (adj #101,
 `engine.pause-resume`). `lost` also means a hung role that the watchdog killed
 (S182, *proposed*); its `reason` names the role, round, limit and, when ork recorded one, the

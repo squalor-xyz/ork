@@ -61,7 +61,8 @@ func (e *Engine) routineAnswer(ctx context.Context) (bool, error) {
 	if !RoutineQuestion(e.proj, rec) {
 		return false, nil
 	}
-	if err := e.answerQuestion(ctx, routineAnswerText(rec.Pending.Ask), runrec.AnsweredByOrk); err != nil {
+	// ork's own answer grants no read path (adj 1274).
+	if err := e.answerQuestion(ctx, routineAnswerText(rec.Pending.Ask), runrec.AnsweredByOrk, nil); err != nil {
 		return false, err
 	}
 	return true, nil
