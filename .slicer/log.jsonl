@@ -19314,3 +19314,11 @@
 {"when": "2026-12-17T13:41:30Z", "item": "S2074", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-17T13:55:57Z", "item": "S2074", "action": "note", "from": "", "to": "", "note": "the spec check brief now has a Cited paths that do not exist", "by": "Jon Robbins"}
 {"when": "2026-12-17T13:55:57Z", "item": "S2074", "action": "status", "from": "started", "to": "done", "note": "the spec check brief now has a Cited paths that do not exist section that names each cited path a slice's launch would refuse (adj 1029); the new test, the full suite, vet, gofmt and adj lint pass, and slicer check exits 0.", "by": "Jon Robbins"}
+{"when": "2026-12-17T14:08:18Z", "item": "S2080", "action": "add", "from": "", "to": "open", "note": "leave out of the brief's Struct field names list any span whose slice text marks it as a new field"}
+{"when": "2026-12-17T14:08:18Z", "item": "S2080", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T14:12:22Z", "item": "S1189", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T14:12:23Z", "item": "S1189", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T14:12:23Z", "item": "S1189", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T14:12:24Z", "item": "S1189", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T14:12:24Z", "item": "S1189", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T14:12:25Z", "item": "S1189", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
