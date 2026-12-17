@@ -1,0 +1,39 @@
+{
+  "id": "S2048",
+  "title": "add `rg --files` (or a read-only file-listing form) to the allowed forms, or name `ork api outline` for listing files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-064332-f33462c0, project ainal, item S21:\n\nadd `rg --files` (or a read-only file-listing form) to the allowed forms, or name `ork api outline` for listing files\n\nEvidence: `rg --files` on three worktree directories was denied with \"requires approval\"; the Done-when allowed list has no rg entry, though the brief says to use rg when available"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

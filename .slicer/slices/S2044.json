@@ -1,0 +1,39 @@
+{
+  "id": "S2044",
+  "title": "Show `auto_answer` in the TUI settings view",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261217-051308-f051a5e3 for S1899 (discovered from S1899):\n\nShow `auto_answer` in the TUI settings view\n`ork projects show` has the row, but the settings pane does not (`internal/tui/settings.go:500-512`), while `docs/tui.md:2593` says the pane shows every setting. CONFIRMED. The pane already lacked `auto` and `slicer_check_command` before this slice, and `settings.go` is not in this slice's Files. S1442 covers `slicer_check_command`, so this can be a note there: \"Also add `auto` and `auto_answer` (S1899), in the order `ork projects show` prints them.\"\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
