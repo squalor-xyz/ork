@@ -975,6 +975,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if section := e.branchWhitespaceDriftSection(ctx, rec, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
+		if section := portedRegexSection(e.proj.Path, rec.Worktree, rootJSON, granted, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -1100,6 +1103,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.Sections = append(in.Sections, *section)
 		}
 		if section := e.branchWhitespaceDriftSection(ctx, rec, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := portedRegexSection(e.proj.Path, rec.Worktree, rootJSON, granted, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {

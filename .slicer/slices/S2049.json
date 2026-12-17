@@ -1,0 +1,39 @@
+{
+  "id": "S2049",
+  "title": "git: allow git diff --no-index against /dev/null in the worktree sandbox",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on git in ork run ork-20261217-063724-ac92dbe7, project ork, item S1139:\n\nallow git diff --no-index against /dev/null in the worktree sandbox\n\nEvidence: the path hook refused the /dev/null token as outside the worktree."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
