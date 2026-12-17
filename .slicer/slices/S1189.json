@@ -12,23 +12,23 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #943 was decided to file it:\n\nProposal: allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites\nRole: spec-check\nSpec check: s524\nProject: slicer\nItem: s524\nEvidence: `python3 -I -c \"import unittest.main as m, unittest.loader as l, inspect, sys; ...\"` was denied: \"This command requires approval\""
+      "body": "The spec check of s524 needed to verify a Python standard library claim that the spec cited, and its `python3 -I -c` command was denied. That feedback was filed (adj 943). S1187 has since added `ork api pyinspect NAME [--source] [--json]`, which prints the signature and doc, or the source, of one standard library name through a fixed program.\n\nThe spec draft and spec check briefs do not name that command. Their Helpers section names only `ork api spec` and `ork api config` as spec-role helpers (`internal/engine/brief.go`), so the role the command was built for is not told about it. The owner decided to keep this slice and name the command in those two briefs, with no allowlist change (adj 1300, `briefs.pyinspect-helper`)."
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/brief.go:511-514`\n- `internal/engine/brief_test.go:4906-4931`\n- `docs/guide.md:2049-2054`"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- TestSpecRoleBriefsNamePyInspect (in `internal/engine/brief_test.go`): the spec draft brief and the non-carve spec check brief contain the text \"Run `ork api pyinspect NAME`\". The implementer, reviewer and carve briefs do not contain it. It uses the same five cases as TestSpecRoleBriefsNameAPIConfig."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `internal/engine/brief_test.go`, add TestSpecRoleBriefsNamePyInspect after TestSpecRoleBriefsNameAPIConfig, with the same case table and `BuildBrief` setup. Run it and see the spec draft and spec check cases fail.\n2. In `BuildBrief` in `internal/engine/brief.go`, inside the existing block for `RoleSpecDraft` and non-carve `RoleSpecCheck`, after the `ork api config` sentence, append this sentence to `helpers`, with a leading space: \"Run `ork api pyinspect NAME` to check a claim about the Python standard library that a spec cites: it prints the signature and doc of one name, or its source with --source.\" Update the comment above the Helpers code, which says what spec draft and spec check also name, to include it (S1189, adj 1300).\n3. Change no allowlist, and no code under `internal/cli` or `internal/agent`. The existing `Bash(ork api *)` grant covers the command (adj 1300). The role overrides that replace the whole helpers text stay as they are.\n4. In `docs/guide.md`, in the paragraph on `ork api pyinspect` (S1187), extend its last line with: \"The spec draft and spec check briefs name it (S1189, adj 1300).\" Do not insert a bare line into the paragraph.\n5. Add the changelog entry: `slicer changelog add S1189 --text 'The spec draft and spec check briefs name ork api pyinspect, so those roles can check a Python standard library claim.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: the spec draft and spec check briefs tell the role to use the pyinspect helper for Python standard library claims, and the other briefs do not.\n\n- `go -C DIR test -run TestSpecRoleBriefsNamePyInspect ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .` prints nothing\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
