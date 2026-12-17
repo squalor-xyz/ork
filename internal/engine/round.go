@@ -848,6 +848,13 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		cited = granted
 		perm.Allow = append(slices.Clone(perm.Allow), admittedCheckLines(citedChecks, cited, rec.Worktree, perm.Allow)...)
 	}
+	// The python3 Check lines whose script the base commit holds (S1119, adj
+	// 1246). The grant is this run's only: it is not stored in the registry or
+	// the run's grants.
+	perm, err = e.checkPythonGrants(ctx, rec, r.role, string(rootJSON), perm)
+	if err != nil {
+		return fail("python3 grants", err)
+	}
 	if r.role == RoleUI {
 		// A rerun starts with no renders: an earlier attempt's files are not
 		// this attempt's views (S121, *proposed*).
@@ -1086,6 +1093,13 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if claudeVendor(implementedBy(rec)) {
 			in.Allow = append(in.Allow, admittedCheckLines(citedChecks, granted, rec.Worktree, in.Allow)...)
 		}
+		// The implementer's python3 grants (S1119, adj 1246) show in this brief as
+		// the implementer has them. Their own allowlists do not change.
+		implementerGrants, err := e.checkPythonGrants(ctx, rec, RoleImplementer, string(rootJSON), Permission{ReadOnly: implementerPerm.ReadOnly, Allow: in.Allow})
+		if err != nil {
+			return fail("implementer python3 grants", err)
+		}
+		in.Allow = implementerGrants.Allow
 	}
 	if r.role == RoleGate {
 		mergeBase, paths, err := e.branchChange(ctx, rec)

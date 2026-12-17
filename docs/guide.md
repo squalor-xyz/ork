@@ -313,7 +313,7 @@ Three more fields take repeatable flags (*proposed*, S174):
 
 The presets include git ls-files, git mv, git rm (plain and `git -C` forms)
 and non-recursive rm (adj 478), and `git -C` grep, pinned to the worktree
-(S779, adj 793). Existing stored lists keep their patterns.
+(S779, adj 793). Existing stored lists keep their patterns. An implementer or part also runs the exact `python3` command of each Check line whose script the run's base commit holds, for that run only (S1119, adj 1246).
 Run `ork projects set NAME --preset go|python` again to replace the list
 with the current preset, or add an entry with
 `--allow implementer=PATTERN` (adj 190). The approval hook checks paths and
