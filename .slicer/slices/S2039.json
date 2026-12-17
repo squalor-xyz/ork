@@ -1,0 +1,39 @@
+{
+  "id": "S2039",
+  "title": "Record a flaky-retry friction event when a landing slice row passes on its rerun",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 3 of ork run ork-20261216-221923-10ffa1b2 for S1734 (discovered from S1734):\n\nRecord a flaky-retry friction event when a landing slice row passes on its rerun\nThe project command's rerun adds `FrictionFlakyRetry` when it passes on the second run (`internal/engine/states.go:1015-1018`). A landing slice row with the same outcome only sets `flaky` on its check record (`states.go:2195-2196`), so `ork stats --friction` does not count it. `docs/state.md:684` describes `flaky-retry` as \"a check that failed and passed on the retry\", which reads as covering both. CONFIRMED by reading. The S1734 spec does not ask for the event, so it is not a fix here.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

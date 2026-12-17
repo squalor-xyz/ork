@@ -1,0 +1,39 @@
+{
+  "id": "S2042",
+  "title": "Let the claude-local hook accept a read-only reference path as a reviewer script argument",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261217-034001-658a540b for S1123 (discovered from S1123):\n\nLet the claude-local hook accept a read-only reference path as a reviewer script argument\nCONFIRMED by my probe. `internal/agent/claude/pretool.go:186-188` denies any Bash token that names a path outside the worktree and its permitted directories, unless the allowlist holds the whole command word for word. A script run with a path under the run's refs dir or a cited path is therefore denied, although the `*` entry matches it. That is the form in this slice's title (`extract.py <named reference src>`). Cloud Claude reviewers are not affected, because they run no hook (`internal/daemon/runner.go:138`). Widening the hook changes a permission boundary (adj 998, adj 1029), so it does not belong here. S1130 is open and also passes reference paths as arguments, so this may fit there.\nImportance: 1\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

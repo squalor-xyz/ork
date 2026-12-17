@@ -18939,3 +18939,28 @@
 {"when": "2026-12-17T04:50:35Z", "item": "S1929", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-17T05:01:36Z", "item": "S1929", "action": "note", "from": "", "to": "", "note": "`ork auto status` shows \"pass in progress since TIME\" for ev", "by": "Jon Robbins"}
 {"when": "2026-12-17T05:01:36Z", "item": "S1929", "action": "status", "from": "started", "to": "done", "note": "`ork auto status` shows \"pass in progress since TIME\" for every project of a running autopilot pass that has no result from that pass yet, instead of \"no pass yet\", and the marker clears when each project's result is stored.", "by": "Jon Robbins"}
+{"when": "2026-12-17T04:50:17Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T04:50:18Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T04:50:18Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T04:50:19Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T04:50:19Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T04:52:00Z", "item": "S2038", "action": "add", "from": "", "to": "open", "note": "flag `internal/engine/brief_test.go` when a slice's Files include `internal/roles/prompts/implementer.md`, because its pinned brief hashes change with the prompt"}
+{"when": "2026-12-17T04:52:00Z", "item": "S2038", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T04:52:16Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T04:52:16Z", "item": "S1899", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T04:52:50Z", "item": "S2039", "action": "add", "from": "", "to": "open", "note": "Record a flaky-retry friction event when a landing slice row passes on its rerun"}
+{"when": "2026-12-17T04:52:50Z", "item": "S2039", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T04:52:51Z", "item": "S2039", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-17T04:52:52Z", "item": "S2040", "action": "add", "from": "", "to": "open", "note": "Stop the handoff's git rev-list read from failing TestStopQueuedRunMakesNoWrites"}
+{"when": "2026-12-17T04:52:52Z", "item": "S2040", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T04:52:53Z", "item": "S2040", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-17T04:52:53Z", "item": "S2041", "action": "add", "from": "", "to": "open", "note": "Show `auto`, `slicer_check_command`, `feedback_for` and `ref_bundle` in the TUI settings pane"}
+{"when": "2026-12-17T04:52:54Z", "item": "S2041", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T04:52:54Z", "item": "S2041", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-17T04:52:55Z", "item": "S2042", "action": "add", "from": "", "to": "open", "note": "Let the claude-local hook accept a read-only reference path as a reviewer script argument"}
+{"when": "2026-12-17T04:52:56Z", "item": "S2042", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T04:52:56Z", "item": "S2042", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→2"}
+{"when": "2026-12-17T04:52:57Z", "item": "S2039", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T04:52:57Z", "item": "S2041", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T04:52:57Z", "item": "S2042", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T04:52:58Z", "item": "S2040", "action": "set", "from": "", "to": "", "note": "pass_key v1.6→v1.5"}
