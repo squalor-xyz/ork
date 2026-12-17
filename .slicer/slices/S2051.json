@@ -1,0 +1,39 @@
+{
+  "id": "S2051",
+  "title": "In \"Tests on changed templates\", list a test only when it reads the changed prompt or asserts on text the slice removes or edits, not on any common string the prompt also holds",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1160, project ork, item S1160:\n\nIn \"Tests on changed templates\", list a test only when it reads the changed prompt or asserts on text the slice removes or edits, not on any common string the prompt also holds\n\nEvidence: the S1160 brief listed well over 100 test files for `go test` and `Finding:`, while the slice only adds text to the prompts"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
