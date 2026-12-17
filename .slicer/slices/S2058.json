@@ -1,0 +1,39 @@
+{
+  "id": "S2058",
+  "title": "Follow symlinked subdirectories when looking for a ported file in a cited directory",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 2 of ork run ork-20261217-093007-7aea308d for S1165 (discovered from S1165):\n\nFollow symlinked subdirectories when looking for a ported file in a cited directory\n`filepath.WalkDir` does not follow a symlink nested inside a cited directory (`internal/engine/barerefpaths.go:143`), so a file reachable only that way is still listed as not found. The implementer disclosed this. The list is advisory and the case is rare. I did not probe it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

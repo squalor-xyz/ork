@@ -19145,3 +19145,10 @@
 {"when": "2026-12-17T09:56:59Z", "item": "S1173", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-17T09:57:32Z", "item": "S2056", "action": "add", "from": "", "to": "open", "note": "when applying a drafted spec, flag or rewrite a cited decision key that adj does not find, such as one named only in the answer to a draft question"}
 {"when": "2026-12-17T09:57:33Z", "item": "S2056", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T09:57:57Z", "item": "S2057", "action": "add", "from": "", "to": "open", "note": "Landing: wait for or commit the autopilot spec drafts on main instead of pausing on \"another item's tracking files\""}
+{"when": "2026-12-17T09:57:57Z", "item": "S2057", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T09:57:57Z", "item": "S2057", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T09:57:57Z", "item": "S2058", "action": "add", "from": "", "to": "open", "note": "Follow symlinked subdirectories when looking for a ported file in a cited directory"}
+{"when": "2026-12-17T09:57:57Z", "item": "S2058", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T09:57:58Z", "item": "S2058", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-17T09:58:00Z", "item": "S2058", "action": "set", "from": "", "to": "", "note": "pass_key"}

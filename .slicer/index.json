@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2057,
+  "next_id": 2059,
   "preamble": "",
   "passes": [
     {
@@ -92927,6 +92927,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2057",
+      "title": "Landing: wait for or commit the autopilot spec drafts on main instead of pausing on \"another item's tracking files\"",
+      "short_title": "Landing: wait for or commit the autopilot spec drafts on main instead of pausing on \"another item's tracking files\"",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1165",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2058",
+      "title": "Follow symlinked subdirectories when looking for a ported file in a cited directory",
+      "short_title": "Follow symlinked subdirectories when looking for a ported file in a cited directory",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1165",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261217-093007-7aea308d-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
