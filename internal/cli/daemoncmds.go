@@ -501,6 +501,7 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"ui_pass_skills", list(p.UIPassSkills)}, {"spec_check_rows", list(p.SpecCheckRows)},
 		{"feedback_for", list(p.FeedbackFor)}, // S1763, *proposed*
 		{"ui_pass_rows", list(p.UIPassRows)}, {"notify_command", text(p.NotifyCommand)},
+		{"reviewer_scripts", list(p.ReviewerScripts)},
 	}
 	if len(p.EnvironmentLines) == 0 {
 		rows = append(rows, [2]string{"environment_line", "unset"})
@@ -637,6 +638,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	helpCommand := fs.String("help-command", "", "the project CLI command prefix for spec-check --help; empty clears it")
 	reportArtifact := fs.String("report-artifact", "", "the artifact slug of the published relay report; empty clears it")
 	uiPassSkills := fs.String("ui-pass-skills", "", "comma-separated skills for a Claude UI pass; empty clears the list")
+	reviewerScripts := fs.String("reviewer-scripts", "", "comma-separated project scripts a claude or claude-local reviewer and gate may run as python3 -I -B; empty clears the list")
 	specCheckRows := fs.String("spec-check-rows", "", "comma-separated matrix rows the spec check runs on, in order (r16,r24); empty clears the list")
 	feedbackFor := fs.String("feedback-for", "", "comma-separated tool names whose tool feedback this project receives (slicer,some-cli); empty clears the list")
 	uiPassRows := fs.String("ui-pass-rows", "", "comma-separated matrix rows the UI pass runs on, in order (r36,r14); empty clears the list")
@@ -763,6 +765,19 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		}
 		p.UIPassSkills = &skills
 	}
+	if given["reviewer-scripts"] {
+		scripts := []string{}
+		if *reviewerScripts != "" {
+			scripts = strings.Split(*reviewerScripts, ",")
+			for i := range scripts {
+				// Preserve forbidden control characters for the shared validator.
+				if !strings.ContainsAny(scripts[i], "\x00\r\n") {
+					scripts[i] = strings.TrimSpace(scripts[i])
+				}
+			}
+		}
+		p.ReviewerScripts = &scripts
+	}
 	if given["feedback-for"] {
 		tools := []string{}
 		if *feedbackFor != "" {
@@ -875,7 +890,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --wake-refile, --bell, --mute, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --wake-refile, --bell, --mute, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --report-artifact, --ui-pass-skills, --reviewer-scripts, --spec-check-rows, --feedback-for, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --slicer-check, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --spec-ahead-buffer, --env-line, --ref-bundle, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -940,6 +955,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.UIPassSkills != nil {
 		changed = append(changed, text("ui_pass_skills", strings.Join(proj.UIPassSkills, ",")))
+	}
+	if p.ReviewerScripts != nil {
+		changed = append(changed, text("reviewer_scripts", strings.Join(proj.ReviewerScripts, ",")))
 	}
 	if p.SpecCheckRows != nil {
 		changed = append(changed, text("spec_check_rows", strings.Join(proj.SpecCheckRows, ",")))

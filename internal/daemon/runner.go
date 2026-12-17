@@ -64,6 +64,8 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		// A reviewer or gate also gets read-only git check-ignore (S1041, adj 919).
 		if req.Role == engine.RoleReviewer || req.Role == engine.RoleGate {
 			allowlist = engine.ReviewerGateReadOnlyAllowlist(req.Worktree)
+			// The project's reviewer_scripts, each as python3 -I -B (S1123, adj 1266).
+			allowlist = append(allowlist, engine.ReviewerScripts(req.Worktree, req.ReviewerScripts)...)
 		}
 		if req.Role == engine.RoleSpecCheck {
 			allowlist = append(allowlist, engine.SpecCheckHelpAllowlist(req.HelpCommand)...)

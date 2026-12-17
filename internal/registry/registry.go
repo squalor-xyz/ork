@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // Version is the projects.json version this package writes. It also reads
@@ -99,6 +100,38 @@ func ValidateUIPassSkills(skills []string) error {
 			return fmt.Errorf("ui_pass_skills: name %q is listed twice (items %d and %d)", name, first, i+1)
 		}
 		seen[name] = i + 1
+	}
+	return nil
+}
+
+// reviewerScriptForbidden holds the characters a reviewer_scripts item may not
+// hold: quotes, a backslash, a comma, brackets, braces, glob and expansion
+// characters, and shell operators. A script path must be one plain shell word.
+const reviewerScriptForbidden = "\"'\\,()[]{}*?~#!$`;&|<>"
+
+// ValidateReviewerScripts checks the reviewer_scripts list (S1123; adj 1266,
+// *proposed* name). Each item is a clean relative path that names a file inside
+// the project, with no white space, control character or character in
+// reviewerScriptForbidden, and no item is listed twice. Whether the file exists
+// is not checked. Each error starts with reviewer_scripts.
+func ValidateReviewerScripts(scripts []string) error {
+	seen := map[string]int{}
+	for i, s := range scripts {
+		n := i + 1
+		switch {
+		case strings.TrimSpace(s) == "":
+			return fmt.Errorf("reviewer_scripts: item %d must not be blank", n)
+		case strings.ContainsFunc(s, unicode.IsSpace) || strings.ContainsFunc(s, unicode.IsControl) || strings.ContainsAny(s, reviewerScriptForbidden):
+			return fmt.Errorf("reviewer_scripts: item %d %q holds a character a shell word may not hold", n, s)
+		case s == "." || !filepath.IsLocal(s):
+			return fmt.Errorf("reviewer_scripts: item %d %q must name a file inside the project", n, s)
+		case filepath.Clean(s) != s:
+			return fmt.Errorf("reviewer_scripts: item %d %q is not clean", n, s)
+		}
+		if first, ok := seen[s]; ok {
+			return fmt.Errorf("reviewer_scripts: %q is listed twice (items %d and %d)", s, first, n)
+		}
+		seen[s] = n
 	}
 	return nil
 }
@@ -375,6 +408,12 @@ type Project struct {
 	// UIPassSkills names skills a Claude UI pass is advised to load (S209, *proposed*).
 	UIPassSkills []string `json:"ui_pass_skills,omitempty"`
 
+	// ReviewerScripts names project scripts a claude or claude-local reviewer and
+	// gate may run as python3 -I -B WORKTREE/SCRIPT, with any arguments (S1123,
+	// *proposed*; adj 1266). Each item is a clean relative path inside the project.
+	// Empty means none.
+	ReviewerScripts []string `json:"reviewer_scripts,omitempty"`
+
 	// FeedbackFor names the tools whose tool feedback this project receives,
 	// as slugs (S1763, *proposed*). A tool listed here resolves to this
 	// project before the project registered under the tool's name.
@@ -592,6 +631,9 @@ func (f *File) Validate() error {
 		}
 		seen[p.Name] = true
 		if err := ValidateUIPassSkills(p.UIPassSkills); err != nil {
+			return fmt.Errorf("project %q: %w", p.Name, err)
+		}
+		if err := ValidateReviewerScripts(p.ReviewerScripts); err != nil {
 			return fmt.Errorf("project %q: %w", p.Name, err)
 		}
 		if err := ValidateSpecCheckRows(p.SpecCheckRows); err != nil {

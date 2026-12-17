@@ -21,7 +21,7 @@
                            │  budget_minutes       unset
                            │  budget_tokens        unset
                            │  worktree_pattern     unset
-                           │[2m  +29 more lines[m
+                           │[2m  +30 more lines[m
                            │  Run: adj init
                            │  [y/N] (Enter is No)
                            │  [2mEdit a field with: ork projects set NAME --FIELD VALUE[m

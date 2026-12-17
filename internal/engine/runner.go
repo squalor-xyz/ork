@@ -82,6 +82,9 @@ type Request struct {
 	ReadOnly     bool     // run in the vendor's read-only mode
 	HelpCommand  string   // project's help_command; only the spec check reads it
 	Resume       string   // a session id to resume; empty starts a fresh session
+	// ReviewerScripts are the project's reviewer_scripts (S1123, adj 1266). A
+	// claude or claude-local reviewer or gate admits each one as python3 -I -B.
+	ReviewerScripts []string
 	// OnStart is called once, with the role process's group id, as soon as
 	// the process runs. The engine records it so a restart can find the
 	// process (engine.restart).

@@ -30,6 +30,7 @@ spec_check_rows       unset
 feedback_for          unset
 ui_pass_rows          unset
 notify_command        unset
+reviewer_scripts      unset
 environment_line      unset
 ref_bundle            unset
 permission            unset

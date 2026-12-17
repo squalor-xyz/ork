@@ -813,6 +813,11 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 			return registry.Project{}, bad("%v", err)
 		}
 	}
+	if p.ReviewerScripts != nil {
+		if err := registry.ValidateReviewerScripts(*p.ReviewerScripts); err != nil {
+			return registry.Project{}, bad("%v", err)
+		}
+	}
 	var feedbackFor []string
 	if p.FeedbackFor != nil {
 		var err error
@@ -1025,6 +1030,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	}
 	if p.UIPassSkills != nil {
 		proj.UIPassSkills = append([]string(nil), (*p.UIPassSkills)...)
+	}
+	if p.ReviewerScripts != nil {
+		proj.ReviewerScripts = append([]string(nil), (*p.ReviewerScripts)...)
 	}
 	if p.FeedbackFor != nil {
 		proj.FeedbackFor = feedbackFor // nil when empty, so the file holds no `[]`

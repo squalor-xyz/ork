@@ -222,6 +222,10 @@ type BriefInput struct {
 	Tree         string // `git status --porcelain` when the round started; read only for a resumed round
 	Lead         bool   // the implementer's slot is the lead of a split run: the lead's prompt (S61, *proposed*)
 	Carve        bool   // the spec-check role carves the slice into slivers: the carve prompt and its checklist (S359, *proposed*)
+	// ReviewerScripts are the project's reviewer_scripts (S1123, adj 1266). A
+	// claude or claude-local reviewer or gate is told to run each one, and its
+	// Check lines that run one are not marked as denied.
+	ReviewerScripts []string
 	// RefsDir is the run's absolute refs dir of read-only reference copies;
 	// empty means none is staged. RefFiles are its files, relative to RefsDir
 	// and sorted. Only the implementer, reviewer and architect briefs name them
@@ -516,6 +520,13 @@ func BuildBrief(in BriefInput) (string, error) {
 	if in.Role == RoleImplementer || in.Role == RolePart || in.Role == RoleGate {
 		helpers += " Run `ork api tests [PKG...]` to count a go test run instead of reading its output: it prints the Tests: N passed, M failed line and the failed names, at most 150 lines."
 		helpers += " Run `ork api tests --ci-path [PKG...]` to see what CI sees: PATH then holds only Go, git and system basics, with no claude, codex, grok, slicer or rg."
+	}
+	// S1123 (adj 1266): a claude or claude-local reviewer or gate is told the
+	// project scripts it may run, each as the one command ReviewerScripts admits.
+	if (in.Role == RoleReviewer || in.Role == RoleGate) && (in.Vendor == "claude" || in.Vendor == "claude-local") {
+		if commands := reviewerScriptCommands(in.Worktree, in.ReviewerScripts); len(commands) > 0 {
+			helpers += " The project allows these scripts for this role: run each as one plain command, with any arguments: `" + strings.Join(commands, "`, `") + "`."
+		}
 	}
 	// S1082: LocalReadOnlyAllowlist admits the helpers for read-only Claude roles.
 	if (in.ReadOnly || readOnlyRole(in.Role)) && (in.Vendor == "claude" || in.Vendor == "claude-local") {
@@ -1365,7 +1376,7 @@ func checkCommandSections(in BriefInput) string {
 			// (S1041).
 			sandboxDenied := isRunnable && (in.Role == RoleReviewer || in.Role == RoleGate) &&
 				(in.Vendor == "claude" || in.Vendor == "claude-local") &&
-				!checkCommandRunnable(command, in.Worktree, ReviewerGateReadOnlyAllowlist(in.Worktree))
+				!checkCommandRunnable(command, in.Worktree, append(ReviewerGateReadOnlyAllowlist(in.Worktree), ReviewerScripts(in.Worktree, in.ReviewerScripts)...))
 			if in.Role == RoleReviewer || in.Role == RoleGate {
 				processTemp := in.TMPDir
 				if processTemp == "" {
