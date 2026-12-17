@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">2061 items · — 458 · done 1112 · retired 491</p>
+<p class="summary">2061 items · — 457 · done 1113 · retired 491</p>
 <h2>v1.6</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1113</td><td>grant read access to the brief&#x27;s named read-only reference (../slicer) when the slice cites it</td><td></td><td>-</td><td></td><td></td><td class="status">done</td></tr>
@@ -74,7 +74,7 @@
 <tr class="done"><td>20</td><td>S1165</td><td>name the Python reference paths (../slicer/src/slicer, ../slicer/docs) in the spec-check brief&#x27;s read-only references when a slice says &quot;Port X.py&quot;, so reading the reference does not conflict with the Workspace limit section</td><td></td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="retired"><td>21</td><td>S1166</td><td>When a slice says Port X.py, add the Python reference path to the role sandbox allowlist or list it in the brief as a read-only reference</td><td></td><td>-</td><td></td><td>Covered by cited reference paths (adj 1029, adj 1280, adj 1286); S1165 handles a bare ported name.</td><td class="status">retired</td></tr>
 <tr class="retired"><td>22</td><td>S1169</td><td>When a slice cites the Python reference repo, list it as a read-only reference in the brief so the hook allows reads</td><td></td><td>-</td><td></td><td>Covered by cited reference paths (adj 1029, adj 1280, adj 1287).</td><td class="status">retired</td></tr>
-<tr class="open"><td>23</td><td>S1170</td><td>Warn in Files resolution when a spec lists new files under a testdata dir that a golden test requires to match a generator exactly</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>23</td><td>S1170</td><td>Warn in Files resolution when a spec lists new files under a testdata dir that a golden test requires to match a generator exactly</td><td></td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>24</td><td>S1171</td><td>when a Files path changed after the spec, flag new occurrences in that commit of a string the slice&#x27;s Implement rewrites (here `docs/dashboard.md`)</td><td></td><td>-</td><td></td><td>discovered from S1099</td><td class="status">—</td></tr>
 <tr class="open"><td>25</td><td>S1172</td><td>when a slice&#x27;s diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views</td><td></td><td>-</td><td></td><td>discovered from S1099</td><td class="status">—</td></tr>
 <tr class="done"><td>26</td><td>S1173</td><td>When a slice renames a doc, have the brief&#x27;s decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable</td><td></td><td>-</td><td></td><td>discovered from S1099</td><td class="status">done</td></tr>

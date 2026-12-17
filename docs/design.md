@@ -4079,10 +4079,14 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   checkout's HEAD held at that write, from its reflog, when the HEAD being
   diffed contains that commit, and otherwise, or when the reflog does not
   reach back, the newest commit dated before the write
-  (`internal/engine/anchordrift.go`, `anchorBase`). *Proposed (S1031):*
-  when a Files path has uncommitted changes in the worktree, the Files
-  resolution section names it and says its ranges are read from the changed
-  file, while the spec's anchors count lines in the committed file.
+  (`internal/engine/anchordrift.go`, `anchorBase`). *Proposed (S1031):* when a
+  Files path has uncommitted changes in the worktree, the Files resolution
+  section names it and says its ranges are read from the changed file, while
+  the spec's anchors count lines in the committed file. *Proposed (S1170):* a
+  new Files path under a testdata directory that a test lists, in a test file
+  that calls exec.Command or exec.CommandContext, gets a Locked testdata
+  paragraph that names the path and the test and says the test may require
+  that directory to match generated output exactly (adj 1288).
 
   *Proposed (S1042):* when the Files bullet names Go symbols in backticks
   (every one since S1492, *proposed*), a full heading or the SNNN paragraph,
