@@ -466,6 +466,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	testLines := map[string][]string{}
 	promptLines := map[string][]string{}
 	seqLines := map[string][]string{}
+	callLines := map[string][]string{}
 	hashLines := map[string][]string{}
 	diffLines := map[string][]string{}
 	fieldLines := map[string][]string{}
@@ -510,6 +511,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		testLines[id] = failingTestsOutsideFiles(string(raw))
 		promptLines[id] = promptHelperFindings(root, string(raw))
 		seqLines[id] = replySequenceFindings(root, string(raw))
+		callLines[id] = callCountFindings(root, string(raw))
 		hashLines[id] = pinnedHashTestFindings(root, string(raw))
 		diffLines[id] = twoDotDiffFindings(string(raw))
 		fieldLines[id] = structFieldFindings(root, string(raw))
@@ -583,6 +585,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := replySequenceSection(seqLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := callCountSection(callLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := promptHelperSection(promptLines); s != nil {

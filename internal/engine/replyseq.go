@@ -95,22 +95,7 @@ func replySequenceFindings(root, raw string) []string {
 	if len(commands) == 0 {
 		return nil
 	}
-	listed, dirs := map[string]bool{}, map[string]bool{}
-	for _, line := range strings.Split(sliceChecklistSections(raw)["Files"], "\n") {
-		if m := filesLine.FindStringSubmatch(line); m != nil {
-			path := lineAnchor.ReplaceAllString(m[1], "")
-			if !filepath.IsLocal(path) || filepath.Ext(path) != ".go" {
-				continue
-			}
-			path = filepath.Clean(path)
-			listed[path], dirs[filepath.Dir(path)] = true, true
-		}
-	}
-	var directories []string
-	for dir := range dirs {
-		directories = append(directories, dir)
-	}
-	slices.Sort(directories)
+	listed, directories := goFilesScope(raw)
 	var findings []string
 	var helpers []replySequenceHelper
 	var unlisted []replySequenceFile
@@ -224,6 +209,28 @@ func replySequenceFindings(root, raw string) []string {
 		findings = append(findings, use.text)
 	}
 	return findings
+}
+
+// goFilesScope gives the Go paths that Files lists, cleaned, and the sorted
+// directories of those paths (S1075, S1158).
+func goFilesScope(raw string) (map[string]bool, []string) {
+	listed, dirs := map[string]bool{}, map[string]bool{}
+	for _, line := range strings.Split(sliceChecklistSections(raw)["Files"], "\n") {
+		if m := filesLine.FindStringSubmatch(line); m != nil {
+			path := lineAnchor.ReplaceAllString(m[1], "")
+			if !filepath.IsLocal(path) || filepath.Ext(path) != ".go" {
+				continue
+			}
+			path = filepath.Clean(path)
+			listed[path], dirs[filepath.Dir(path)] = true, true
+		}
+	}
+	var directories []string
+	for dir := range dirs {
+		directories = append(directories, dir)
+	}
+	slices.Sort(directories)
+	return listed, directories
 }
 
 func replySequenceString(expr ast.Expr) string {

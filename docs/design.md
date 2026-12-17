@@ -3282,6 +3282,20 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
     when Files does not list that test file
     (`internal/engine/replyseq.go`, `replySequenceFindings`). A route in a helper, a function whose name does not start with Test, also lists each other test file in its directory that Files does not list and that calls the helper by name (S1272, *proposed*). The list is advisory.
 
+    (S1158, adj 1282): the spec check brief lists under
+    `## Command call counts` each call, in a test file that Files does not list
+    and whose directory holds a Files Go path, that counts calls to
+    a git command the slice's Implement names. Implement names a command in a
+    backticked `git ...` span, as its first word after git that is not a flag
+    (skipping -C and -c with their values), or in a bare span, as the span's
+    first word, such as `merge-base BASE HEAD`. A call counts when it is the
+    argument of len, or is assigned to a name that the same function passes to
+    len. The call's subcommand is its first string literal after git, skipping
+    -C and its argument. A spread call calls("git", x...) takes one subcommand
+    from each row of a range over a composite literal x. Go helper names such
+    as e.mergeBase are not matched. The list is advisory
+    (`internal/engine/callcounts.go`, `callCountFindings`).
+
     (S1073, *proposed*): the spec check brief lists under
     `## Pinned output hashes` each test in the directory of a changed Go file
     of Files that holds a 64-character hex string literal and calls a function
