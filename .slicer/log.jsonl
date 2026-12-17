@@ -19201,3 +19201,15 @@
 {"when": "2026-12-17T11:59:36Z", "item": "S1180", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-17T12:09:28Z", "item": "S1180", "action": "note", "from": "", "to": "", "note": "Base overlays narrows an entry to its added, named and chang", "by": "Jon Robbins"}
 {"when": "2026-12-17T12:09:28Z", "item": "S1180", "action": "status", "from": "started", "to": "done", "note": "Base overlays narrows an entry to its added, named and changed tests and says how many other tests it left out; a fixture revert lists its named and changed existing tests too (adj 1294).", "by": "Jon Robbins"}
+{"when": "2026-12-17T11:36:34Z", "item": "S2057", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T11:36:34Z", "item": "S2057", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T11:36:35Z", "item": "S2057", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T11:36:35Z", "item": "S2057", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T11:36:35Z", "item": "S2057", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T11:36:36Z", "item": "S2057", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T11:39:48Z", "item": "S2064", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (deterministic-check) from spec-check i", "by": "Jon Robbins"}
+{"when": "2026-12-17T12:02:34Z", "item": "S2066", "action": "add", "from": "", "to": "open", "note": "name the spec section and bullet that gave a named test which no test file declares, not only the token"}
+{"when": "2026-12-17T12:02:34Z", "item": "S2066", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T12:07:16Z", "item": "S1176", "action": "retire", "from": "open", "to": "retired", "note": "Jon, 2026-12-17: reviewers can already run git archive from a Python script (adj 1293)."}
+{"when": "2026-12-17T12:09:00Z", "item": "S2067", "action": "add", "from": "", "to": "open", "note": "when a review has no required findings, say so in the brief so the implementer does not have to infer it from the test-gap note"}
+{"when": "2026-12-17T12:09:01Z", "item": "S2067", "action": "promote", "from": "", "to": "", "note": ""}

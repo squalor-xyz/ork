@@ -1,0 +1,39 @@
+{
+  "id": "S2067",
+  "title": "when a review has no required findings, say so in the brief so the implementer does not have to infer it from the test-gap note",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-113447-49b500bf, project ork, item S1180:\n\nwhen a review has no required findings, say so in the brief so the implementer does not have to infer it from the test-gap note\n\nEvidence: reviewer-2 section (B) said \"nothing that must change in this slice\" but still listed an uncovered-branch note, and the brief gave no separate verdict"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
