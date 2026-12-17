@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2066,
+  "next_id": 2067,
   "preamble": "",
   "passes": [
     {
@@ -93303,6 +93303,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d0e82cf7",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2066",
+      "title": "name the spec section and bullet that gave a named test which no test file declares, not only the token",
+      "short_title": "name the spec section and bullet that gave a named test which no test file declares, not only the token",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1180",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9d6da478",
         "pass": "v1.6",
         "group": "",
         "reason": "",

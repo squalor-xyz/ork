@@ -19204,3 +19204,5 @@
 {"when": "2026-12-17T11:36:35Z", "item": "S2057", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-17T11:36:36Z", "item": "S2057", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
 {"when": "2026-12-17T11:39:48Z", "item": "S2064", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (deterministic-check) from spec-check i", "by": "Jon Robbins"}
+{"when": "2026-12-17T12:02:34Z", "item": "S2066", "action": "add", "from": "", "to": "open", "note": "name the spec section and bullet that gave a named test which no test file declares, not only the token"}
+{"when": "2026-12-17T12:02:34Z", "item": "S2066", "action": "promote", "from": "", "to": "", "note": ""}
