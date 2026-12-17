@@ -1,0 +1,39 @@
+{
+  "id": "S2050",
+  "title": "allow read-only toolchain version probes in spec-check runs, or list the host's build tools in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S22, project ainal, item S22:\n\nallow read-only toolchain version probes in spec-check runs, or list the host's build tools in the brief\n\nEvidence: `cmake --version` and `g++ --version` were denied, so S22's build prerequisite could not be checked"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
