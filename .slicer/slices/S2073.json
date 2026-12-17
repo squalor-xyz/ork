@@ -1,0 +1,39 @@
+{
+  "id": "S2073",
+  "title": "allow a symlink-creating command or give the implementer a repro helper so a TMPDIR-symlink test can be reproduced without a scratch test",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-123907-c10e0c91, project ork, item S2072:\n\nallow a symlink-creating command or give the implementer a repro helper so a TMPDIR-symlink test can be reproduced without a scratch test\n\nEvidence: no allowed command makes a symlink; reproduced the macOS-only failure with a scratch test that called os.Symlink and t.Setenv(TMPDIR) on S2072"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

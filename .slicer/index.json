@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2073,
+  "next_id": 2074,
   "preamble": "",
   "passes": [
     {
@@ -93594,6 +93594,34 @@
         "urgency": 3,
         "effort": 1,
         "attempts": 1
+      }
+    },
+    {
+      "id": "S2073",
+      "title": "allow a symlink-creating command or give the implementer a repro helper so a TMPDIR-symlink test can be reproduced without a scratch test",
+      "short_title": "allow a symlink-creating command or give the implementer a repro helper so a TMPDIR-symlink test can be reproduced without a scratch test",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S2072",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6cdb1247",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
       }
     }
   ],
