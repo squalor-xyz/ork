@@ -58207,7 +58207,7 @@
       "id": "S1160",
       "title": "For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches",
       "short_title": "For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -58217,6 +58217,20 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T08:02:49Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f24cc950-d030-4bb9-9d74-6d9209c02f54",
+          "kind": "",
+          "text": "**2026-12-17** — the spec draft and spec check prompts require an external-checkout Check to print \"touches N of M files\" with M counted over all the checkout's folders and apart from the test's own glob, the reviewer prompt reports that line or \"touches unknown\", the three prompt goldens match, docs/design.md says the same, and the full suite passes.",
+          "created_at": "2026-12-17T09:10:26Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -58243,7 +58257,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

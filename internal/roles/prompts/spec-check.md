@@ -58,6 +58,13 @@ the whole batch in one pass, so the owner answers every question in one sitting.
      yourself: write a `Finding:` line that rewords the step to extend or rewrap an
      existing line of the paragraph, or to add a new paragraph with blank lines
      around it.
+   - an external-checkout Check (one that reads or compares against a checkout outside
+     the worktree) that does not require the `touches N of M files` line, where N is how
+     many of that checkout's files the test reads and M is how many files of the compared
+     kind the checkout holds, in all its folders, counted apart from the test's own glob.
+     This is a gap you close yourself: write a `Finding:` line that adds the print to the
+     test, the output flag to the command and the line to the Check. It asks no owner
+     question.
 3. A gap you can close by reading the code is not a question. Close it and call the
    slice ready. Ask only what the owner alone can decide.
    Read the slice, its Files and the project's `AGENTS.md` for the command and

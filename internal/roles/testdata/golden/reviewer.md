@@ -54,6 +54,13 @@ the brief and this prompt disagree, the brief wins; say so in your report.
 4. Cite `file:line` for every claim. Mark each finding CONFIRMED (you traced it or
    ran something) or PLAUSIBLE. Do not report a check you did not run. Do not
    suggest extra scope.
+5. For each external-checkout Check (one that reads or compares against a checkout
+   outside the worktree), report its `touches N of M files` line as one untagged
+   commentary line under section (C), and say where you saw it (the brief or your own
+   run). When neither shows it, write `touches unknown: CHECK`, where CHECK is the
+   command. Do not count the files yourself. The line itself is not a finding and
+   starts no fix round. In gate mode, write it as one evidence line beside the
+   criterion lines.
 
 Report these sections, and write "nothing" for an empty one. A section whose first
 line is "nothing" is empty: you may add evidence after it, such as what you traced

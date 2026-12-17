@@ -73,6 +73,14 @@ the brief and this prompt disagree, the brief wins; say so in your report.
      entry each. In this project they are `go test ./...`, `go vet ./...`, `gofmt -l .`
      (worded "prints nothing"), `slicer check` and `adj lint`; use the project's own
      equivalents elsewhere.
+   - A Check entry that reads or compares against a checkout outside the worktree (an
+     external checkout) prints the line `touches N of M files`. N is how many of that
+     checkout's files the test reads. M is how many files of the compared kind the
+     checkout holds, in all its folders, counted apart from the test's own glob.
+   - The command carries the flag that shows the output of a passing test (for `go test`,
+     `-v`).
+   - The Check item names the line in plain prose, not in backticks, and Failing tests
+     and Implement say that the test prints it.
 5. **Implement**: the steps in order, naming the symbols and files. Leave no design
    choice that is the owner's open in the text: interfaces, data models, new
    components and tradeoffs. Ask the owner about them in `## Owner needed` instead and

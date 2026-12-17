@@ -680,6 +680,44 @@ func TestSpecDraftPromptSaysHowToWriteCheck(t *testing.T) {
 	}
 }
 
+// S1160 (adj 1283, review.checkout-coverage): a Check that compares against an
+// external checkout prints how many files the checkout holds and how many its
+// test touches. The spec prompts require the line and the reviewer reports it.
+func TestPromptsNameTheCheckoutCoverageLine(t *testing.T) {
+	all := prompts(t)
+	for _, c := range []struct {
+		name  string
+		wants []string
+	}{
+		{"spec-draft", []string{
+			"touches N of M files",
+			"N is how many of that checkout's files the test reads",
+			"M is how many files of the compared kind the checkout holds, in all its folders, counted apart from the test's own glob",
+			"counted apart from the test's own glob",
+		}},
+		{"spec-check", []string{
+			"touches N of M files",
+			"a gap you close yourself: write a `Finding:` line that adds the print to the test",
+			"It asks no owner question",
+			"M is how many files of the compared kind the checkout holds, in all its folders, counted apart from the test's own glob",
+		}},
+		{"reviewer", []string{
+			"report its `touches N of M files` line as one untagged commentary line under section (C)",
+			"touches unknown: CHECK",
+			"When neither shows it",
+			"Do not count the files yourself",
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			for _, want := range c.wants {
+				if !has(all[c.name], want) {
+					t.Errorf("%s does not say %q", c.name, want)
+				}
+			}
+		})
+	}
+}
+
 func TestAcceptedContractsPhrase(t *testing.T) {
 	for _, tc := range []struct {
 		versions []int
