@@ -4102,7 +4102,9 @@ was already red. *Proposed (S1824):* the reviewer brief copies the implementer r
   checkout, and a moved line says when the shifted range does not hold all of
   it. *Proposed (S1157):* "the SNNN item" or "the adj NNN item" names that list
   item, found by its text, with its nested lines, and gives its current range
-  the same way.
+  the same way. *S1182, adj 1297:* a Python, JavaScript or C# bullet that names
+  a symbol in backticks, bare or dotted, gets that symbol's current range the
+  same way.
 
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost

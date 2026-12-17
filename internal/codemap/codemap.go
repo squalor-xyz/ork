@@ -229,6 +229,9 @@ var (
 	bulletNamedItem = regexp.MustCompile(`\bthe ((?:S|adj )[0-9]+) item\b`)
 	// listMarker is a Markdown list marker: its indent, then the marker (S1157).
 	listMarker = regexp.MustCompile(`^([ \t]*)([-*+]|[0-9]+[.)])([ \t]|$)`)
+	// scriptSymbol is an identifier or dotted chain of identifiers, where an
+	// identifier may hold $ (S1182).
+	scriptSymbol = regexp.MustCompile(`^[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*$`)
 )
 
 // ResolveFiles resolves a slice Files body against root. The text is at most
@@ -284,10 +287,12 @@ func NamedTarget(root, path, note string) (kind, name string, start, end int, ok
 
 // NamedTargets resolves the targets named in a Files bullet note (S1492,
 // proposed). A Go note gives each backticked identifier that names one symbol,
-// in note order and without repeats. A Markdown note is read whole and gives at
-// most one heading, paragraph or list item; a note can name a list item by its
-// SNNN or adj NNN text (S1157, proposed). Missing, outside and unsupported paths
-// give none.
+// in note order and without repeats. A Python, JavaScript or C# note gives each
+// backticked identifier or dotted chain that names one outline item: its full
+// name, such as C.run or Foo, else a unique bare name (S1182, adj 1297). A
+// Markdown note is read whole and gives at most one heading, paragraph or list
+// item; a note can name a list item by its SNNN or adj NNN text (S1157,
+// proposed). Missing, outside and unsupported paths give none.
 func NamedTargets(root, path, note string) []Target {
 	abs, _, code, _ := locate(root, path)
 	if code != 0 {
@@ -311,6 +316,20 @@ func NamedTargets(root, path, note string) []Target {
 				continue
 			}
 			it, ok := namedItem(items, span[1])
+			if !ok {
+				continue
+			}
+			if t := (Target{it.Kind, it.Name, it.Start, it.End}); !slices.Contains(out, t) {
+				out = append(out, t)
+			}
+		}
+	case ".py", ".js", ".cs":
+		items, _ := itemsOf(abs, src)
+		for _, span := range bulletSymbol.FindAllStringSubmatch(note, -1) {
+			if !scriptSymbol.MatchString(span[1]) {
+				continue
+			}
+			it, ok := namedScriptItem(items, span[1])
 			if !ok {
 				continue
 			}
@@ -566,6 +585,25 @@ func namedItem(items []item, name string) (item, bool) {
 		}
 	}
 	return match, found
+}
+
+// namedScriptItem finds the item a Python, JavaScript or C# name gives (S1182).
+// An outline name such as C.run or Foo wins when exactly one item has it.
+// Otherwise a unique bare name counts, so two items with the same outline name
+// give none too.
+func namedScriptItem(items []item, name string) (item, bool) {
+	var match item
+	count := 0
+	for _, it := range items {
+		if it.Name == name {
+			match = it
+			count++
+		}
+	}
+	if count == 1 {
+		return match, true
+	}
+	return namedItem(items, name)
 }
 
 // within reports whether the named symbol lies wholly inside the cited range,

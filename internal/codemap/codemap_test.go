@@ -94,6 +94,39 @@ func TestNamedTargets(t *testing.T) {
 	}
 }
 
+// S1182: a Python, JavaScript or C# note names symbols as a Go note does.
+func TestNamedTargetsScripts(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "a.py"), "def run():\n    pass\n\n@dec\ndef main():\n    pass\n\nclass C:\n    def run(self):\n        pass\n    def stop(self):\n        pass\n\nclass D:\n    x = 1\n    def stop(self):\n        pass\n")
+	writeFile(t, filepath.Join(root, "b.js"), "function add(a, b) {\n  return a + b;\n}\n\nconst sub = (a, b) => {\n  return a - b;\n};\n")
+	writeFile(t, filepath.Join(root, "c.cs"), "class Foo\n{\n    public Foo()\n    {\n    }\n\n    public void Bar()\n    {\n    }\n}\n")
+	writeFile(t, filepath.Join(root, "d.js"), "function $f() {\n}\n")
+	for _, tc := range []struct {
+		label, path, note string
+		want              []Target
+	}{
+		{"python decorated function", "a.py", "(`main`)", []Target{{Kind: "func", Name: "main", Start: 4, End: 6}}},
+		{"python repeat", "a.py", "(`run`, `run`)", []Target{{Kind: "func", Name: "run", Start: 1, End: 2}}},
+		{"javascript dollar name", "d.js", "(`$f`)", []Target{{Kind: "func", Name: "$f", Start: 1, End: 2}}},
+		{"python method", "a.py", "(`C.run`)", []Target{{Kind: "method", Name: "C.run", Start: 9, End: 10}}},
+		{"python top-level function", "a.py", "(`run`)", []Target{{Kind: "func", Name: "run", Start: 1, End: 2}}},
+		{"python dotted method", "a.py", "(`D.stop`)", []Target{{Kind: "method", Name: "D.stop", Start: 16, End: 17}}},
+		{"python ambiguous method", "a.py", "(`stop`)", nil},
+		{"python unknown", "a.py", "(`Missing`)", nil},
+		{"javascript functions", "b.js", "(`add`, `sub`)", []Target{{Kind: "func", Name: "add", Start: 1, End: 3}, {Kind: "func", Name: "sub", Start: 5, End: 7}}},
+		{"csharp type not constructor", "c.cs", "(`Foo`)", []Target{{Kind: "type", Name: "Foo", Start: 1, End: 10}}},
+		{"csharp bare method", "c.cs", "(`Bar`)", []Target{{Kind: "method", Name: "Foo.Bar", Start: 7, End: 9}}},
+		{"csharp dotted method", "c.cs", "(`Foo.Bar`)", []Target{{Kind: "method", Name: "Foo.Bar", Start: 7, End: 9}}},
+		{"csharp constructor", "c.cs", "(`Foo.Foo`)", []Target{{Kind: "method", Name: "Foo.Foo", Start: 3, End: 5}}},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			if got := NamedTargets(root, tc.path, tc.note); !slices.Equal(got, tc.want) {
+				t.Fatalf("targets = %+v; want %+v", got, tc.want)
+			}
+		})
+	}
+}
+
 // S1157: a Markdown note can name a list item by its SNNN or adj NNN text.
 func TestNamedTargetsListItem(t *testing.T) {
 	root := t.TempDir()
