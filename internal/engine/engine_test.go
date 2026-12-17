@@ -2672,8 +2672,9 @@ func TestStaleRenderOnlyRoundRendersAndRechecksWithoutAFixRound(t *testing.T) {
 	if got, want := h.runner.roles(), []string{"implementer-1", "reviewer-1", "gate-1"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("roles %v, want %v: no fix round", got, want)
 	}
-	if n := len(h.calls("slicer", "render")); n != 1 {
-		t.Errorf("slicer render ran %d times, want 1", n)
+	// One render from setup, one from the stale round.
+	if n := len(h.calls("slicer", "render")); n != 2 {
+		t.Errorf("slicer render ran %d times, want 2", n)
 	}
 	if len(rec.Checks) != 2 || rec.Checks[0].OK || rec.Checks[0].Log != "checks-1.log" || !rec.Checks[1].OK || rec.Checks[1].Log != "checks-render-1.log" {
 		t.Fatalf("checks: %+v", rec.Checks)
@@ -2697,8 +2698,9 @@ func TestStaleRenderOnlyRoundThatStaysStaleGoesToAFixRound(t *testing.T) {
 		}
 	})
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
-	if n := len(h.calls("slicer", "render")); n != 1 {
-		t.Errorf("slicer render ran %d times, want 1", n)
+	// One render from setup, one from the stale round.
+	if n := len(h.calls("slicer", "render")); n != 2 {
+		t.Errorf("slicer render ran %d times, want 2", n)
 	}
 	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("roles %v, want %v", got, want)
@@ -2709,9 +2711,8 @@ func TestStaleRenderOnlyRoundThatStaysStaleGoesToAFixRound(t *testing.T) {
 }
 
 // S1812: a red round that is stale renders and also has another failure keeps
-// its fix round, and runs no render.
-//
-// ork:passes-on-base
+// its fix round, and runs no render at the checks; the only render is setup's
+// (adj 1306).
 func TestStaleRenderWithAnotherFailureDoesNotRender(t *testing.T) {
 	red := CheckOutput{Output: "red\n"}
 	ok := CheckOutput{OK: true, Output: "ok\n"}
@@ -2735,8 +2736,8 @@ func TestStaleRenderWithAnotherFailureDoesNotRender(t *testing.T) {
 			if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
 				t.Errorf("role rounds %v, want %v", got, want)
 			}
-			if n := len(h.calls("slicer", "render")); n != 0 {
-				t.Errorf("slicer render ran %d times, want 0", n)
+			if n := len(h.calls("slicer", "render")); n != 1 {
+				t.Errorf("slicer render ran %d times, want 1: setup's only", n)
 			}
 		})
 	}
@@ -2746,7 +2747,7 @@ func TestStaleRenderWithAnotherFailureDoesNotRender(t *testing.T) {
 func TestStaleRenderFailureOfRenderPausesTheRound(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
-			return []clitest.Route{redThenGreenSlicerCheck(W, staleRenderJSON), renderRoute(W, 1)}
+			return []clitest.Route{redThenGreenSlicerCheck(W, staleRenderJSON), {Tool: "slicer", Args: []string{"render", "--json", "--root", W}, Seq: []clitest.Reply{{Stdout: "{}"}, {Stderr: "render broke", Exit: 1}}}}
 		}
 	})
 	rec := requireState(t, h.start(), runrec.StatePaused)
@@ -2825,6 +2826,91 @@ func TestStaleRenderCheckIsAlsoJudgedForMissingNamedTests(t *testing.T) {
 	}
 	if log := h.readReport(rec, "checks-render-1.log"); !strings.Contains(log, "Failing tests names TestNotWritten, which no _test.go file in the worktree declares.") {
 		t.Errorf("the render check's log lacks the missing test:\n%s", log)
+	}
+}
+
+// TestSetupRendersTheNewWorktreesProjectFolder checks that a new worktree gets
+// its renders from slicer render run in the project's folder of that worktree,
+// never in the main checkout (adj 1306).
+func TestSetupRendersTheNewWorktreesProjectFolder(t *testing.T) {
+	for _, subfolder := range []bool{false, true} {
+		t.Run(fmt.Sprint(subfolder), func(t *testing.T) {
+			h := launchTrackingHarness(t, subfolder)
+			e := launchTrackingSetup(t, h)
+			requireState(t, e, runrec.StateImplement)
+			want := e.Snapshot().Worktree
+			if subfolder {
+				want = filepath.Join(want, "project")
+			}
+			renders := h.calls("slicer", "render")
+			if len(renders) != 1 || !reflect.DeepEqual(renders[0], []string{"render", "--json", "--root", want}) {
+				t.Errorf("slicer render calls = %q, want one call with --root %s", renders, want)
+			}
+		})
+	}
+}
+
+// TestSetupSkipsTheRenderWhenTheProjectFolderIsMissing checks that a project
+// folder the new worktree does not hold is left to the checks: setup renders
+// nothing and does not pause (adj 1306).
+//
+// ork:passes-on-base
+func TestSetupSkipsTheRenderWhenTheProjectFolderIsMissing(t *testing.T) {
+	h := launchTrackingHarness(t, false)
+	h.proj.Path = filepath.Join(h.P, "untracked")
+	writeFile(t, filepath.Join(h.proj.Path, "x.txt"), "not committed\n")
+	e := launchTrackingSetup(t, h)
+	requireState(t, e, runrec.StateImplement)
+	if n := len(h.calls("slicer", "render")); n != 0 {
+		t.Errorf("slicer render ran %d times with no project folder in the worktree, want 0", n)
+	}
+}
+
+// TestSetupDoesNotRenderAReusedWorktree checks that setup renders nothing when
+// the worktree exists before the run: only a worktree this setup creates is
+// rendered (adj 1306).
+//
+// ork:passes-on-base
+func TestSetupDoesNotRenderAReusedWorktree(t *testing.T) {
+	h := launchTrackingHarness(t, false)
+	gitRun(t, h.P, "worktree", "add", h.W, "-b", item)
+	e := launchTrackingSetup(t, h)
+	requireState(t, e, runrec.StateImplement)
+	if n := len(h.calls("slicer", "render")); n != 0 {
+		t.Errorf("slicer render ran %d times for a reused worktree, want 0", n)
+	}
+}
+
+// TestSetupRenderFailurePausesBeforeTheRelayBegins checks that a failed render
+// pauses setup before the ledger run begins, and that a retry, which finds the
+// worktree, renders nothing and begins the run once (adj 1306).
+func TestSetupRenderFailurePausesBeforeTheRelayBegins(t *testing.T) {
+	h := launchTrackingHarness(t, false, func(o *harnessOpts) {
+		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"render"}, Prefix: true, Stderr: "render broke", Exit: 1})
+	})
+	e := launchTrackingSetup(t, h)
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateSetup || !strings.HasPrefix(rec.Pending.Reason, "slicer render: ") || strings.Contains(rec.Pending.Reason, "\n") {
+		t.Fatalf("pending: %+v", rec.Pending)
+	}
+	if _, err := os.Stat(rec.Worktree); err != nil {
+		t.Errorf("worktree does not exist after a failed render: %v", err)
+	}
+	if n := len(h.calls("slicer", "relay-run", "begin")); n != 0 {
+		t.Errorf("relay-run begin ran %d times before the render succeeded, want 0", n)
+	}
+	if err := e.run.Update(func(r *runrec.Record) { r.State, r.Pending = runrec.StateSetup, nil }); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.setup(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateImplement)
+	if n := len(h.calls("slicer", "render")); n != 1 {
+		t.Errorf("slicer render ran %d times across the retry, want 1", n)
+	}
+	if n := len(h.calls("slicer", "relay-run", "begin")); n != 1 {
+		t.Errorf("relay-run begin ran %d times, want 1", n)
 	}
 }
 

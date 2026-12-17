@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2084 items · — 467 · done 1123 · retired 494
+2084 items · — 466 · done 1124 · retired 494
 
 ## v1.6
 
@@ -561,7 +561,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 507 | [S2073](slices/S2073.md) | allow a symlink-creating command or give the implementer a repro helper so a TMPDIR-symlink test can be reproduced without a scratch test |  | - |  | discovered from S2072 | — |
 | 508 | [S2078](slices/S2078.md) | spec-ahead drafts should not mark an adj-decided feature as proposed, since the brief's Cited decisions section forbids that |  | - |  | discovered from S1182 | — |
 | 509 | [S2076](slices/S2076.md) | Slicer calls at the worktree root use the main checkout's .slicer when the project is a repo subfolder and worktrees are inside the project | M | 2 |  |  | — |
-| 510 | [S2077](slices/S2077.md) | The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders | S | 1 |  |  | — |
+| 510 | [S2077](slices/S2077.md) | The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders | S | 1 |  |  | done |
 | 511 | [S2079](slices/S2079.md) | Raise the sub-second waits for an expected event in the daemon tests |  | 1 |  | discovered from S2075 | — |
 | 512 | [S2080](slices/S2080.md) | leave out of the brief's Struct field names list any span whose slice text marks it as a new field |  | - |  | discovered from S1138 | — |
 | 513 | [S2081](slices/S2081.md) | Leave out the `ork api spec` cited-key intro when the slice cites nothing |  | 1 |  | discovered from S1184 | — |

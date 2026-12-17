@@ -19346,3 +19346,7 @@
 {"when": "2026-12-17T15:57:00Z", "item": "S2084", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T15:57:00Z", "item": "S2084", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
 {"when": "2026-12-17T15:57:01Z", "item": "S2084", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-17T16:00:27Z", "item": "S2077", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-17T16:21:11Z", "item": "S2077", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S2077):", "by": "Jon Robbins"}
+{"when": "2026-12-17T16:21:12Z", "item": "S2077", "action": "note", "from": "", "to": "", "note": "Setup renders a new worktree's roadmap renders in its projec", "by": "Jon Robbins"}
+{"when": "2026-12-17T16:21:12Z", "item": "S2077", "action": "status", "from": "started", "to": "done", "note": "Setup renders a new worktree's roadmap renders in its project folder, so they match the committed index; a failed render pauses setup before the ledger run begins.", "by": "Jon Robbins"}

@@ -276,6 +276,8 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		slicerCheckRoute(p.Path, ""),
 		clitest.Route{Tool: "slicer", Args: []string{"config"}, Prefix: true, Stdout: `{"value":"done"}`},
 		clitest.Route{Tool: "slicer", Args: []string{"check"}, Prefix: true, Stdout: `{"ok":true}`},
+		// Setup renders a worktree it creates (S2077).
+		clitest.Route{Tool: "slicer", Args: []string{"render"}, Prefix: true, Stdout: `{}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "begin"}, Prefix: true, Stdout: `{"run":{"id":"relay-1"}}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "step"}, Prefix: true, Stdout: `{"step":{"id":"1"}}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "end"}, Prefix: true, Stdout: `{}`},

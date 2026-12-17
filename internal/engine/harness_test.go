@@ -415,6 +415,8 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 		// The changelog entry folder is off by default (S332): no gate test needs an entry file.
 		with(s("config", "--json", "--root", W), `{"changelog_path":"","changelog_entries_dir":"landed-changed"}`),
 		with(s("check", "--json", "--root", W), `{"ok":true,"stale_render":[],"stale_sync":[],"problems":[],"warnings":[]}`),
+		// Setup renders a worktree it creates (S2077); a test's own render route wins.
+		with(clitest.Route{Tool: "slicer", Args: []string{"render"}, Prefix: true}, `{}`),
 		with(s("relay-run", "begin", item, "--worktree", W, "--json", "--root", W), `{"run":{"id":"run-1","items":["S04"],"state":"active"}}`),
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "step", "run-1"}, Prefix: true, Seq: stepReplies(80)},
 		with(clitest.Route{Tool: "slicer", Args: []string{"relay-run", "end", "run-1"}, Prefix: true}, `{"run":{"id":"run-1","state":"ended"}}`),

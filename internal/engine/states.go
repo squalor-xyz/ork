@@ -31,10 +31,12 @@ const excludeLine = ".worktrees/"
 
 // setup creates the worktree and the ledger run. A tracking-commit failure
 // pauses at setup before the worktree exists; a retry runs setup again.
-// Exclude and worktree failures stop the slice. Once worktree and ledger both
-// exist, it verifies the check command where the round check will run (S295,
-// *proposed*); a command that cannot run pauses the run before round 1, at
-// implement, so that a retry does not begin the ledger run again.
+// Exclude and worktree failures stop the slice. A worktree this setup creates
+// is rendered before the ledger run begins, and a failed render pauses at setup
+// (S2077, adj 1306). Once worktree and ledger both exist, it verifies the check
+// command where the round check will run (S295, *proposed*); a command that
+// cannot run pauses the run before round 1, at implement, so that a retry does
+// not begin the ledger run again.
 func (e *Engine) setup(ctx context.Context) error {
 	rec := e.run.Snapshot()
 	if err := e.ensureExclude(ctx); err != nil {
@@ -58,6 +60,10 @@ func (e *Engine) setup(ctx context.Context) error {
 		if reason := e.ffReusedWorktree(ctx, rec); reason != "" {
 			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateSetup, Reason: reason})
 		}
+	} else {
+		if reason := e.renderNewWorktree(ctx, rec); reason != "" {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateSetup, Reason: reason})
+		}
 	}
 	e.beginRelay(ctx, rec)
 	if reason := e.checkCannotRun(ctx, rec); reason != "" {
@@ -65,6 +71,22 @@ func (e *Engine) setup(ctx context.Context) error {
 	}
 	e.checkVerified = true
 	return e.run.Update(func(r *runrec.Record) { r.State = runrec.StateImplement })
+}
+
+// renderNewWorktree runs slicer render in the project's folder of a worktree
+// that setup created (S2077, adj 1306). The launch commit takes the index but
+// not the renders made from it, so the new worktree would start with stale
+// renders. It returns the pause reason, or "" when the render ran or the folder
+// cannot be named: the checks report that, as checkCannotRun leaves it to them.
+func (e *Engine) renderNewWorktree(ctx context.Context, rec runrec.Record) string {
+	dir, err := e.CheckDir(ctx, e.proj.Path, rec.Worktree)
+	if err != nil {
+		return ""
+	}
+	if err := e.d.Slicer.Render(ctx, e.wr, dir); err != nil {
+		return oneLine("slicer render: " + err.Error())
+	}
+	return ""
 }
 
 // ffReusedWorktree brings a checkout left by an earlier run up to the base

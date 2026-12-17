@@ -800,7 +800,7 @@ slice.
     written as a range (adj 462, *proposed*), and plain `Tracking edits on BASE`
     when the paths hold neither. *Proposed (S932):* it waits at most 10 seconds for the spec lock; when a spec check, spec answer or spec draft still holds it, it refuses with code `refused` and commits nothing.
   - `git -C P worktree add <worktree_pattern> -b <branch_pattern>`
-    (`git.worktrees`);
+    (`git.worktrees`). In a worktree this setup created, ork then runs `slicer render` in the project's folder, so the renders match the committed index (`launch.tracking-renders`, adj 1306; `internal/engine/states.go`, `setup`). A render error pauses setup before the ledger run. The launch commit leaves `.slicer/log.jsonl` out (`launch.tracking-log`, adj 1307);
   - `.worktrees/` is added to `info/exclude` if it is missing;
   - `slicer relay-run begin ID --worktree W` (`ledger.write`);
   - *proposed (S295):* once the worktree and the ledger run exist, ork verifies
@@ -1969,7 +1969,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   `Fix`, `Answer`, `Retry` and `Stop`.
 - **Setup order.** Add `.worktrees/` to `info/exclude` if missing, then
   `git -C P worktree add <worktree> -b <branch>` with the registry's
-  patterns (default `.worktrees/{id}` and `{id}`), then `slicer relay-run
+  patterns (default `.worktrees/{id}` and `{id}`), then, for a new worktree, `slicer render` in the project's folder (S2077), then `slicer relay-run
   begin`, then the orchestrator step. An interrupted setup can reuse an existing worktree
   when its checkout root, branch and common Git repository match the run.
 

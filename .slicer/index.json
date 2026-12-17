@@ -93870,10 +93870,39 @@
       "id": "S2077",
       "title": "The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders",
       "short_title": "The launch tracking commit takes .slicer/index.json without the roadmap render, so a new worktree starts with stale renders",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "bc849db6-814b-47ed-8dab-45cad4d88363",
+          "kind": "",
+          "text": "**2026-12-17** — Human checks at approval (S2077):\n- later: After landing and a daemon rebuild, start a run while main has another slice's uncommitted status change. A slicer check in the new worktree's project folder should report no stale renders.",
+          "created_at": "2026-12-17T16:21:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ca193fb3-28a9-4cf0-af8d-c77a711c33f3",
+          "kind": "",
+          "text": "**2026-12-17** — Setup renders a new worktree's roadmap renders in its project folder, so they match the committed index; a failed render pauses setup before the ledger run begins.",
+          "created_at": "2026-12-17T16:21:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -93891,7 +93920,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

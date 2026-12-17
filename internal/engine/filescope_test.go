@@ -340,11 +340,11 @@ func TestGateBriefScopeResolvesProjectPrefix(t *testing.T) {
 // ork:passes-on-base
 func TestGateBriefScopeKeepsTheListWhenPrefixReadFails(t *testing.T) {
 	h := filesScopeHarnessWith(t, []string{"src/a.cs"}, " M libraries/p/src/a.cs\x00", "", func(P, W string) []clitest.Route {
-		// The fifth prefix read is the scope read. The four reads before it belong to the
-		// checks that run before the gate and must succeed; the reads after it succeed too.
+		// The sixth prefix read is the scope read. The five reads before it belong to setup's
+		// render (S2077) and the checks that run before the gate, and must succeed; the reads after it succeed too.
 		ok := clitest.Reply{Stdout: "libraries/p/\n"}
 		bad := clitest.Reply{Exit: 128, Stderr: "fatal: not a git repository\n"}
-		return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Seq: []clitest.Reply{ok, ok, ok, ok, bad, ok, ok}}}
+		return []clitest.Route{{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}, Seq: []clitest.Reply{ok, ok, ok, ok, ok, bad, ok}}}
 	})
 	h.runner.script = func(req Request, n int) (Result, error) {
 		return Result{}, os.MkdirAll(filepath.Join(h.W, "libraries", "p"), 0o755)
