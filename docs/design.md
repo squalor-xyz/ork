@@ -5043,7 +5043,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `Bash(<check command>*)` when the command is set. `ork projects set --preset`
   writes the expanded list into the registry as plain patterns.
   The registry keeps the `Bash(go -C * ...)` templates until launch.
-  Broader Python forms such as `Bash(python3 *)` are left to `--allow`. (S1417, adj 1010, decided
+  Broader Python forms such as `Bash(python3 *)` are left to `--allow`. An implementer or part also gets the exact `python3` command of each Check line whose script the run's base commit holds, for that run only; a script the slice creates gets none, and the implementer may edit a granted script before it runs it (S1119, adj 1246). (S1417, adj 1010, decided
   `temp-home`:) An implementer or part round of a go-preset project also gets
   `Bash(HOME=T XDG_CONFIG_HOME=T XDG_STATE_HOME=T go -C W run ./cmd/*)`, with W
   the worktree and T the role's process TMPDIR, so it can run the project CLI

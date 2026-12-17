@@ -1377,6 +1377,11 @@ func checkCommandSections(in BriefInput) string {
 			// on that form (S526, adj 659). ork runs the stored text, so the "ork
 			// runs" group is judged on it too.
 			command := quoteRunPipe(entry.command)
+			// A Check line the allowlist holds under its DIR-substituted form (the
+			// python3 grant, S1119, adj 1246) is judged and listed as that form.
+			if sub := substituteWorktreeDir(command, in.Worktree); slices.Contains(in.Allow, "Bash("+sub+")") {
+				command = sub
+			}
 			isRunnable := checkCommandRunnable(command, in.Worktree, in.Allow)
 			// A claude or claude-local reviewer or gate runs on its read-only
 			// allowlist, so an implementer-runnable command it does not admit
