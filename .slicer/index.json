@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2081,
+  "next_id": 2082,
   "preamble": "",
   "passes": [
     {
@@ -93947,6 +93947,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2081",
+      "title": "Leave out the `ork api spec` cited-key intro when the slice cites nothing",
+      "short_title": "Leave out the `ork api spec` cited-key intro when the slice cites nothing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1184",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261217-151906-d61f1041-later-1",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

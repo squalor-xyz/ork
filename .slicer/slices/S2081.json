@@ -1,0 +1,39 @@
+{
+  "id": "S2081",
+  "title": "Leave out the `ork api spec` cited-key intro when the slice cites nothing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261217-151906-d61f1041 for S1184 (discovered from S1184):\n\nLeave out the `ork api spec` cited-key intro when the slice cites nothing\nWith no cited record, the text view prints \"Each line is an adj key or record this slice cites and its status when this command ran.\" and then no such line. The \"Not cited here\" paragraph or a Check incomplete line follows it (`internal/engine/citeddecisions.go:409`; `api-spec-dependency-uncited.txt` and `api-spec-dependency-unreadable.txt`). CONFIRMED. The output is still readable, and adj 863 decided this intro, so it is not a fix for this slice.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
