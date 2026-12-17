@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2080,
+  "next_id": 2081,
   "preamble": "",
   "passes": [
     {
@@ -93890,6 +93890,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2080",
+      "title": "leave out of the brief's Struct field names list any span whose slice text marks it as a new field",
+      "short_title": "leave out of the brief's Struct field names list any span whose slice text marks it as a new field",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1138",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d774f462",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

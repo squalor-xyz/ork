@@ -1,0 +1,39 @@
+{
+  "id": "S2080",
+  "title": "leave out of the brief's Struct field names list any span whose slice text marks it as a new field",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1138, project ork, item S1138:\n\nleave out of the brief's Struct field names list any span whose slice text marks it as a new field\n\nEvidence: all four listed spans for S1138 are fields its Implement steps add, for example step 6 \"RunAction.Read (json read, new field)\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
