@@ -1,0 +1,39 @@
+{
+  "id": "S2064",
+  "title": "List open adj records whose refs include a slice in that slice's Cited decisions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S23, project ainal, item S23:\n\nList open adj records whose refs include a slice in that slice's Cited decisions\n\nEvidence: adj 55 and adj 56 are open with Refs S23, but the S23 brief lists only adj 10, 19, 22, 54, 58, 64 and 65"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

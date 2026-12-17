@@ -1,0 +1,39 @@
+{
+  "id": "S2063",
+  "title": "list a test under Command call counts only when its setup can reach the code path the slice changes, for example a UI lineup row for a UI brief change",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1172, project ork, item S1172:\n\nlist a test under Command call counts only when its setup can reach the code path the slice changes, for example a UI lineup row for a UI brief change\n\nEvidence: all 9 tests listed for S1172 count git show calls on internal/x paths, while the new call reads only changed internal/tui Go files in a UI round, and baseoverlay_test.go, untestedcallsites_test.go and wiringrevert_test.go have no RoleUI or TestRenderTUIViews match"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

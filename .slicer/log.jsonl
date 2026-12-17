@@ -19176,3 +19176,13 @@
 {"when": "2026-12-17T10:37:54Z", "item": "S1170", "action": "status", "from": "started", "to": "done", "note": "Files resolution now adds a Locked testdata paragraph for a new testdata file that a Test function lists with os.ReadDir when its test file calls exec.Command or exec.CommandContext; go vet, gofmt and the full suite are green (7292 passed, 0 failed).", "by": "Jon Robbins"}
 {"when": "2026-12-17T10:31:46Z", "item": "S2062", "action": "add", "from": "", "to": "open", "note": "list a test under Command call counts only when its fixture can reach the call the slice adds, for example skip run-round tests when the new git show is made only by the spec check"}
 {"when": "2026-12-17T10:31:47Z", "item": "S2062", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T10:42:49Z", "item": "S2063", "action": "add", "from": "", "to": "open", "note": "list a test under Command call counts only when its setup can reach the code path the slice changes, for example a UI lineup row for a UI brief change"}
+{"when": "2026-12-17T10:42:50Z", "item": "S2063", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T10:45:37Z", "item": "S1180", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T10:45:37Z", "item": "S1180", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T10:45:38Z", "item": "S1180", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T10:45:38Z", "item": "S1180", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T10:45:39Z", "item": "S1180", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T10:45:40Z", "item": "S1180", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T10:47:03Z", "item": "S2064", "action": "add", "from": "", "to": "open", "note": "List open adj records whose refs include a slice in that slice's Cited decisions"}
+{"when": "2026-12-17T10:47:04Z", "item": "S2064", "action": "promote", "from": "", "to": "", "note": ""}
