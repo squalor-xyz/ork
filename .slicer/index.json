@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2072,
+  "next_id": 2073,
   "preamble": "",
   "passes": [
     {
@@ -93549,6 +93549,34 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2072",
+      "title": "Tests: resolve the temp dir in apiCitedFixture so TestAPIOutlineReadsCitedPathsFromEnv passes on macOS",
+      "short_title": "Tests: resolve the temp dir in apiCitedFixture so TestAPIOutlineReadsCitedPathsFromEnv passes on macOS",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1135",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.5",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
         "effort": 1,
         "attempts": 0
       }

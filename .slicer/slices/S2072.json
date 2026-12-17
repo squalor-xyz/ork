@@ -1,0 +1,39 @@
+{
+  "id": "S2072",
+  "title": "Tests: resolve the temp dir in apiCitedFixture so TestAPIOutlineReadsCitedPathsFromEnv passes on macOS",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The macOS nightly failed on 2026-12-17 (run 50049168721, commit cabbb2a8f), the only failing test of the run:\n\n`api_test.go:277: json path \"/private/var/folders/.../002/cited/ids.py\", want \"/var/folders/.../002/cited/ids.py\"`\n\nThe temp dir on macOS is under the `/var` symlink. `ork api outline --json` prints the symlink-resolved path, and the test compares it with the unresolved `t.TempDir()` path. The product behavior is unchanged. It reproduces on Linux when `TMPDIR` is a symlink. It blocks the v1.5.0 release check."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/api_test.go`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAPIOutlineReadsCitedPathsFromEnv` and `TestAPISymAndRefsReadCitedPathsFromEnv` (existing) fail when `TMPDIR` is a symlink, and pass after the change. No new test."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `apiCitedFixture` (`internal/cli/api_test.go`), pass the temp directory that holds the cited file and folder through `filepath.EvalSymlinks`, and fail the test on an error, as `internal/cli/upgrade_test.go` does. The fixture then returns resolved paths.\n2. Change no product code and no assertion.\n3. Changelog entry: one line, for example \"Tests: the cited-path api tests pass when the temp dir is a symlink, as on macOS.\""
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance: both tests pass with an ordinary temp dir and with a symlinked one, and only the test file and the changelog entry change.\n\n- `go test ./internal/cli -run 'TestAPIOutlineReadsCitedPathsFromEnv|TestAPISymAndRefsReadCitedPathsFromEnv' -count=1` exits 0.\n- `go vet ./internal/cli` exits 0.\n- `[HUMAN CHECK]` The orchestrator runs the same tests with `TMPDIR` set to a symlink, and runs the macOS nightly after landing."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
