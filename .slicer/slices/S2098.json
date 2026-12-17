@@ -1,0 +1,41 @@
+{
+  "id": "S2098",
+  "title": "Stage tool feedback in ork's state directory, triage it in one inbox, and publish accepted items with pull, add, commit and push as one step",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "L",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Owner decision adj 1315 (`feedback.staging`: stage-owner-accepts), 2026-12-17. It supersedes adj 410 and 413, and narrows adj 1110 and 414 for tool feedback.\n\nToday `FileToolFeedback` (`internal/engine/toolfeedback.go`) runs `slicer add` in the target project's main checkout on each report. The ID is taken there, but nothing publishes it unless that project's push and wake-commit are on. On 2026-12-16 and 2026-12-17 six slices filed this way (S2011, S2014-S2018) had the same IDs as different upstream slices and were re-added by hand as S2088-S2092. S1644's pull before filing did not prevent it: the reflog shows later pulls fetching without moving main, and the filing went on. `ork show` does not print the run record's `filing_warning`.\n\nThe design:\n\n1. Stage: a run saves each entry in ork's state directory with its dedupe key, source run, role, project, item and evidence, and no slice ID. It writes nothing in a repo.\n2. Triage: one inbox groups repeats. The owner accepts, merges or drops each group. A dropped key stays dropped.\n3. Publish: accepting pulls, adds the slice, commits only that and pushes, as one step. If the push is rejected, ork retries with a fresh ID. On failure the entry stays staged and the error is shown.\n\nStaging is per PC, so a repeat across PCs is only caught at publish.\n\nThe publish step must not commit half of another filing. While S2088-S2092 were committed by hand, a live run filed S2093, and the pushed index listed S2093 without its slice file until the next commit.\n\nOpen for the spec (owner calls):\n\n- Do `feature` entries move from adj questions (adj 415) into the inbox?\n- Does the safe-kinds rule (adj 411) still have a use?\n- Is the inbox a CLI command, a TUI view or both?\n- What does publish do when the target checkout is dirty, is off its base branch or has no upstream?\n- Do the 401 open tool-feedback slices go through the inbox, or stay as slices?\n- Do `later` findings and other filings use the same publish step?\n\nLikely to be split into stage, triage and publish slices at spec time."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

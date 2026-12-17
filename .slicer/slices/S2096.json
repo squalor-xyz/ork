@@ -1,0 +1,39 @@
+{
+  "id": "S2096",
+  "title": "add DOTNET_ROLL_FORWARD=Major to the .NET single-test command when the project's own check command sets it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261217-182417-12298873, project slipstream, item S19:\n\nadd DOTNET_ROLL_FORWARD=Major to the .NET single-test command when the project's own check command sets it\n\nEvidence: the recipe command aborted with \"You must install or update .NET to run this application\"; the machine has 11.0.1 and the tests target 10.0.0"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -2,7 +2,7 @@
 {
   "id": 413,
   "title": "When does ork file or ask about a tool feedback entry?",
-  "status": "decided",
+  "status": "superseded",
   "key": "feedback.when",
   "asked_by": "Jon",
   "decided_by": "Jon",
@@ -29,6 +29,7 @@
   },
   "decision": "on-report",
   "rationale": "Owner chose 'On each report (Recommended)' in an interactive question, relay session 8d711f67, 2026-11-17.",
+  "superseded_by": 1315,
   "refs": [
     "S320"
   ],
@@ -40,6 +41,11 @@
     {
       "date": "2026-11-17",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-17",
+      "event": "supersede",
+      "note": "by 1315"
     }
   ]
 }

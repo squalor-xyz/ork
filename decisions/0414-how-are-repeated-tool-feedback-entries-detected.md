@@ -29,6 +29,12 @@
   },
   "decision": "stable-key",
   "rationale": "Owner chose 'Stable key (Recommended)' in an interactive question, relay session 8d711f67, 2026-11-17.",
+  "narrowed_by": [
+    {
+      "id": 1315,
+      "scope": "the stable key is also kept in ork's staging area, and a dropped key stays dropped"
+    }
+  ],
   "refs": [
     "S320"
   ],
@@ -40,6 +46,11 @@
     {
       "date": "2026-11-17",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-17",
+      "event": "narrow",
+      "note": "by 1315: the stable key is also kept in ork's staging area, and a dropped key stays dropped"
     }
   ]
 }

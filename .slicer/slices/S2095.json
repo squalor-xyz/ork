@@ -1,0 +1,39 @@
+{
+  "id": "S2095",
+  "title": "Give .NET slices a focused test command that works when only a newer runtime is installed, for example by setting DOTNET_ROLL_FORWARD in the role environment",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261217-181038-6f5480c0, project slipstream, item S18:\n\nGive .NET slices a focused test command that works when only a newer runtime is installed, for example by setting DOTNET_ROLL_FORWARD in the role environment\n\nEvidence: dotnet test --no-build without the env prefix aborted: Framework 'Microsoft.NETCore.App', version '10.0.0' not found, only 11.0.1 installed; the brief bans env prefixes"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

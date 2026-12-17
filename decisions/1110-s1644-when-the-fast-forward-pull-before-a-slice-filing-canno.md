@@ -30,6 +30,12 @@
   },
   "decision": "file-anyway",
   "rationale": "Jon chose 'File anyway (Recommended)' for S1644 on 2026-12-09.",
+  "narrowed_by": [
+    {
+      "id": 1315,
+      "scope": "tool feedback only: it is staged, and a failed pull or push at publish leaves it staged instead of filing it anyway"
+    }
+  ],
   "refs": [
     "S1644"
   ],
@@ -41,6 +47,11 @@
     {
       "date": "2026-12-09",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-17",
+      "event": "narrow",
+      "note": "by 1315: tool feedback only: it is staged, and a failed pull or push at publish leaves it staged instead of filing it anyway"
     }
   ]
 }

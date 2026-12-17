@@ -19403,3 +19403,16 @@
 {"when": "2026-12-17T17:17:46Z", "item": "S2092", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-17T17:19:19Z", "item": "S2093", "action": "add", "from": "", "to": "open", "note": "Set DOTNET_ROLL_FORWARD=Major in the role environment when the project's Check command uses it, so the focused .NET test recipe can run"}
 {"when": "2026-12-17T17:19:19Z", "item": "S2093", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T17:30:51Z", "item": "S2094", "action": "add", "from": "", "to": "open", "note": "For C# files, `ork api outline` returns only the class and Build method, so the brief's symbol re-anchoring gives no ranges; a method-level outline for C# would help locate local functions"}
+{"when": "2026-12-17T17:30:52Z", "item": "S2094", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T18:22:46Z", "item": "S2095", "action": "add", "from": "", "to": "open", "note": "Give .NET slices a focused test command that works when only a newer runtime is installed, for example by setting DOTNET_ROLL_FORWARD in the role environment"}
+{"when": "2026-12-17T18:22:46Z", "item": "S2095", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T18:30:23Z", "item": "S2096", "action": "add", "from": "", "to": "open", "note": "add DOTNET_ROLL_FORWARD=Major to the .NET single-test command when the project's own check command sets it"}
+{"when": "2026-12-17T18:30:23Z", "item": "S2096", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T18:30:24Z", "item": "S2096", "action": "note", "from": "", "to": "", "note": "possible duplicate of S2090", "by": "Jon Robbins"}
+{"when": "2026-12-17T18:40:13Z", "item": "S2097", "action": "add", "from": "", "to": "open", "note": "run a Check row that names bare `dotnet` with the SDK path of the Environment section on PATH, or skip a `Test run:` row when the failure is an SDK-resolution exit 155, so the runner does not report the environment as a code failure"}
+{"when": "2026-12-17T18:40:13Z", "item": "S2097", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T18:47:07Z", "item": "S2098", "action": "add", "from": "", "to": "open", "note": "Stage tool feedback in ork's state directory, triage it in one inbox, and publish accepted items with pull, add, commit and push as one step"}
+{"when": "2026-12-17T18:47:08Z", "item": "S2098", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-17T18:47:19Z", "item": "S2098", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T18:47:19Z", "item": "S2098", "action": "edit", "from": "", "to": "", "note": "Why"}

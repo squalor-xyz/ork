@@ -1,0 +1,39 @@
+{
+  "id": "S2094",
+  "title": "For C# files, `ork api outline` returns only the class and Build method, so the brief's symbol re-anchoring gives no ranges; a method-level outline for C# would help locate local functions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-172226-164a7ee6, project slipstream, item S14:\n\nFor C# files, `ork api outline` returns only the class and Build method, so the brief's symbol re-anchoring gives no ranges; a method-level outline for C# would help locate local functions\n\nEvidence: `ork api outline src/Slipstream.Layout/RoadmapLayout.cs` printed `15-391 method RoadmapLayout.Build` only"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
