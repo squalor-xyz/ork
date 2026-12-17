@@ -19046,3 +19046,4 @@
 {"when": "2026-12-17T07:20:39Z", "item": "S2049", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T07:46:08Z", "item": "S2050", "action": "add", "from": "", "to": "open", "note": "allow read-only toolchain version probes in spec-check runs, or list the host's build tools in the brief"}
 {"when": "2026-12-17T07:46:08Z", "item": "S2050", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T07:48:57Z", "item": "S1161", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1156, which Jon ruled won't fix on 2026-12-11 (adj 1284)."}

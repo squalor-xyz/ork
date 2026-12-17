@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-2050 items · — 471 · done 1106 · retired 473
+2050 items · — 470 · done 1106 · retired 474
 
 ## v1.6
 
@@ -68,7 +68,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 14 | [S1157](slices/S1157.md) | the anchor-drift section should re-find the cited symbol or item text rather than only shift the line range by git diff offsets |  | - |  | discovered from S1020 | — |
 | 15 | [S1158](slices/S1158.md) | flag tests that count git calls per round (symbolic-ref, merge-base) when a slice adds a call to those commands, the same way Command reply sequences flags Seq routes |  | - |  | discovered from S1020 | — |
 | 16 | [S1160](slices/S1160.md) | For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches |  | - |  |  | — |
-| 17 | [S1161](slices/S1161.md) | let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle |  | - |  |  | — |
+| 17 | [S1161](slices/S1161.md) | let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle |  | - |  | Duplicate of S1156, which Jon ruled won't fix on 2026-12-11 (adj 1284). | retired |
 | 18 | [S1162](slices/S1162.md) | brief should say whether the Python reference checkout is a permitted read-only path for spec-check, since slices cite it |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
 | 19 | [S1163](slices/S1163.md) | name the Python reference checkout as a read-only reference in the spec-check brief when a slice cites ../slicer files, or say the role must not open them |  | - |  | Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice. | retired |
 | 20 | [S1165](slices/S1165.md) | name the Python reference paths (../slicer/src/slicer, ../slicer/docs) in the spec-check brief's read-only references when a slice says "Port X.py", so reading the reference does not conflict with the Workspace limit section |  | - |  |  | — |
