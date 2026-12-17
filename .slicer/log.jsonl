@@ -18994,3 +18994,10 @@
 {"when": "2026-12-17T06:13:14Z", "item": "S1162", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice."}
 {"when": "2026-12-17T06:13:14Z", "item": "S1163", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice."}
 {"when": "2026-12-17T06:13:14Z", "item": "S1519", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S1110 (adj 1240, adj 1278): spec-check briefs name the outside paths a slice cites as read-only. Bare or uncited file names stay ungranted; cite the full or ../ path in the slice."}
+{"when": "2026-12-17T06:23:52Z", "item": "S1139", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T06:23:52Z", "item": "S1139", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T06:23:53Z", "item": "S1139", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T06:23:53Z", "item": "S1139", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T06:23:54Z", "item": "S1139", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T06:23:54Z", "item": "S1139", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T06:28:17Z", "item": "S1148", "action": "retire", "from": "open", "to": "retired", "note": "Covered by cited reference paths (adj 1029, adj 1280): a port slice gets its Python file by citing its path."}
