@@ -59073,7 +59073,7 @@
       "id": "S1181",
       "title": "allow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK",
       "short_title": "allow a reviewer to run tests/affected.py --run --lines on the worktree so it can do part of a HUMAN CHECK",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -59083,6 +59083,34 @@
           "text": "**2026-12-17** — spec-ahead (S863, adj 857): ork drafted and applied this spec; not reviewed by the owner",
           "created_at": "2026-12-17T12:27:25Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9a255121-52d9-4a57-a101-318ee3f41f28",
+          "kind": "",
+          "text": "**2026-12-17** — Human checks at approval (S1181):\n- later: With no unfinished slicer runs, the owner sets the slicer project's reviewer scripts to include tests/affected.py, keeping any script already listed. The project's settings then show it under reviewer_scripts.\n- later: In the next slicer run that reaches a claude or claude-local reviewer or gate, the role's brief names the script command with `-I -B` and the worktree path. When the role runs it with the run and lines arguments, it is not denied and the script runs its tests. An import error or a missing-environment error means isolated mode does not work for this script.",
+          "created_at": "2026-12-17T12:51:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0f9d957e-ee9f-46a1-9c81-9eb1b76f6ae1",
+          "kind": "",
+          "text": "**2026-12-17** — docs/guide.md section 5 now shows how to let a project's claude or claude-local reviewer and gate run the slicer affected-test script with `ork projects set --reviewer-scripts`; docscheck, full suite, vet and gofmt are green.",
+          "created_at": "2026-12-17T12:51:51Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -59109,7 +59137,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

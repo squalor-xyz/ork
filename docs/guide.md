@@ -291,6 +291,8 @@ position (counted from 1); `a,,b` and `a,` report blank item 2.
 ork does not check whether a skill exists or read vendor files. With no list, the UI pass
 gets only the neutral prompt; a Codex UI pass always gets no skills line.
 
+The slicer project's affected-test selector is the example for `--reviewer-scripts` (S1181, adj 1295). The owner runs `ork projects set slicer --reviewer-scripts tests/affected.py` while slicer has no unfinished runs. The list replaces the previous list, so the command names every script to keep. A claude or claude-local reviewer or gate of a later run can then run `python3 -I -B WORKTREE/tests/affected.py --run --lines FILE:N-M`, where WORKTREE is the run's worktree. That lets it do the part of a HUMAN CHECK that needs this command. The setting admits only that form, with `-I -B` and the full worktree path.
+
 An empty value or 0 clears a field. While the project has unfinished runs the
 command is refused, except a call that sets only `--cap`, `--bell`, `--mute`,
 `--budget-minutes`, `--budget-tokens`, `--worktree-pattern`, `--branch-pattern`,
