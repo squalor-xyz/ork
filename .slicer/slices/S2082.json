@@ -1,0 +1,39 @@
+{
+  "id": "S2082",
+  "title": "have the reply-sequence advisory also follow the git commands run by a Go function that Implement names, such as CheckDir running rev-parse --show-prefix",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S2077, project ork, item S2077:\n\nhave the reply-sequence advisory also follow the git commands run by a Go function that Implement names, such as CheckDir running rev-parse --show-prefix\n\nEvidence: the S2077 brief listed relay-run begin and git worktree matches but not the Seq route at internal/engine/filescope_test.go:347, which the added CheckDir call shifts"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
