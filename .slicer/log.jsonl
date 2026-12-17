@@ -19051,3 +19051,20 @@
 {"when": "2026-12-17T07:46:08Z", "item": "S2050", "action": "add", "from": "", "to": "open", "note": "allow read-only toolchain version probes in spec-check runs, or list the host's build tools in the brief"}
 {"when": "2026-12-17T07:46:08Z", "item": "S2050", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-17T07:48:57Z", "item": "S1161", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1156, which Jon ruled won't fix on 2026-12-11 (adj 1284)."}
+{"when": "2026-12-17T08:01:06Z", "item": "S1158", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T08:01:06Z", "item": "S1158", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T08:01:07Z", "item": "S1158", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T08:01:07Z", "item": "S1158", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T08:01:08Z", "item": "S1158", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T08:01:09Z", "item": "S1158", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T08:02:46Z", "item": "S1160", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T08:02:47Z", "item": "S1160", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T08:02:47Z", "item": "S1160", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T08:02:48Z", "item": "S1160", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T08:02:48Z", "item": "S1160", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-17T08:02:49Z", "item": "S1160", "action": "note", "from": "", "to": "", "note": "spec-ahead (S863, adj 857): ork drafted and applied this spe", "by": "Jon Robbins"}
+{"when": "2026-12-17T08:08:15Z", "item": "S1119", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-17T08:08:15Z", "item": "S1119", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-17T08:08:16Z", "item": "S1119", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-17T08:08:16Z", "item": "S1119", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-17T08:08:17Z", "item": "S1119", "action": "edit", "from": "", "to": "", "note": "Check"}
