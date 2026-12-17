@@ -1,0 +1,39 @@
+{
+  "id": "S2068",
+  "title": "Skip pinned-hash findings for tests whose hash is a fixture literal and does not pin output of the listed function.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1138, project ork, item S1138:\n\nSkip pinned-hash findings for tests whose hash is a fixture literal and does not pin output of the listed function.\n\nEvidence: The S1138 brief lists TestPinnedHashTestFindings as pinning Run output, but the hash in internal/engine/pinnedhashes_test.go is the fixture string \"0123456789abcdef...\" written into test files."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
