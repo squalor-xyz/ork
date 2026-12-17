@@ -1,0 +1,39 @@
+{
+  "id": "S2086",
+  "title": "state in the spec-check brief that `slicer refs` must be spelled `slicer` even where the project's AGENTS.md says to run `slicer-go`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S29, project ainal, item S29:\n\nstate in the spec-check brief that `slicer refs` must be spelled `slicer` even where the project's AGENTS.md says to run `slicer-go`\n\nEvidence: `slicer-go refs S29 --root /home/jon/code/squalor-xyz/ainal` was denied with \"Permission for this tool use was denied. It requires approval, and this session has no approval surface\"; the brief's form `slicer refs S29 --root /home/jon/code/squalor-xyz/ainal` ran, so no read was lost"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
