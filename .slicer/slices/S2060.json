@@ -1,0 +1,39 @@
+{
+  "id": "S2060",
+  "title": "skip paths in \"Reference paths not found\" when the Failing tests section says the fixture trees are written under t.TempDir()",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1170, project ork, item S1170:\n\nskip paths in \"Reference paths not found\" when the Failing tests section says the fixture trees are written under t.TempDir()\n\nEvidence: the S1170 brief listed pkg/testdata/b.json and pkg/gen_test.go, which are test fixtures only"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

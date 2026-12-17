@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2060,
+  "next_id": 2061,
   "preamble": "",
   "passes": [
     {
@@ -93011,6 +93011,34 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2060",
+      "title": "skip paths in \"Reference paths not found\" when the Failing tests section says the fixture trees are written under t.TempDir()",
+      "short_title": "skip paths in \"Reference paths not found\" when the Failing tests section says the fixture trees are written under t.TempDir()",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1170",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-70d36266",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
