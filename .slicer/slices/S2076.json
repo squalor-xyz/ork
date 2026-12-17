@@ -1,0 +1,39 @@
+{
+  "id": "S2076",
+  "title": "spec-ahead drafts should not mark an adj-decided feature as proposed, since the brief's Cited decisions section forbids that",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261217-130227-de0a3592, project ork, item S1182:\n\nspec-ahead drafts should not mark an adj-decided feature as proposed, since the brief's Cited decisions section forbids that\n\nEvidence: S1182 Implement step 5 and the doc comment say proposed, while the Cited decisions section says a decided record (adj 1297) is not marked proposed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
