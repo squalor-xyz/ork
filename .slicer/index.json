@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 2054,
+  "next_id": 2055,
   "preamble": "",
   "passes": [
     {
@@ -71543,6 +71543,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a59d7c1d-e37f-4140-9a9d-85faf94aef20",
+          "kind": "",
+          "text": "**2026-12-17** — repeat tool feedback (friction) from spec-check in spec check of S19, S23, project ainal, no item: allow read-only `adj context` and `git -C ROOT worktree list` for spec checks. Evidence: `adj context --key-prefix eval` and `git -C /home/jon/code/squalor-xyz/ainal worktree list` were denied with \"Permission for this tool use was denied. It requires approval, and this session has no approval surface — nobody can answer a permission prompt here — so it was denied automatically.\" `adj check` and `adj show` covered the records, and readiness did not depend on the worktree list.",
+          "created_at": "2026-12-17T09:27:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -92749,6 +92763,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d39cf0e2",
+        "pass": "v1.6",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S2054",
+      "title": "have the bare reference path check skip backticked paths that are sample inputs in a slice's Failing tests",
+      "short_title": "have the bare reference path check skip backticked paths that are sample inputs in a slice's Failing tests",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1165",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-645a8f5d",
         "pass": "v1.6",
         "group": "",
         "reason": "",

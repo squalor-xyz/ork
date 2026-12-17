@@ -1,0 +1,39 @@
+{
+  "id": "S2054",
+  "title": "have the bare reference path check skip backticked paths that are sample inputs in a slice's Failing tests",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1165, project ork, item S1165:\n\nhave the bare reference path check skip backticked paths that are sample inputs in a slice's Failing tests\n\nEvidence: the brief for S1165 listed `tests/test_ids.py`, which appears only inside a \"Not flagged\" test case"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

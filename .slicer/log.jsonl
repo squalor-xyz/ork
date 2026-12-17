@@ -19109,3 +19109,6 @@
 {"when": "2026-12-17T09:02:22Z", "item": "S1493", "action": "retire", "from": "open", "to": "retired", "note": "Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240)."}
 {"when": "2026-12-17T09:02:23Z", "item": "S1509", "action": "retire", "from": "open", "to": "retired", "note": "Filed before S1487 landed (2026-12-07) and covered by it: outside paths a slice cites are granted read-only and env-prefixed Check lines are admitted (adj 1029, adj 1280). Uncited names stay ungranted (adj 1240)."}
 {"when": "2026-12-17T09:02:23Z", "item": "S1333", "action": "note", "from": "", "to": "", "note": "2026-12-17: S1135 landed the ork api outline half. Check whe", "by": "Jon Robbins"}
+{"when": "2026-12-17T09:21:24Z", "item": "S2054", "action": "add", "from": "", "to": "open", "note": "have the bare reference path check skip backticked paths that are sample inputs in a slice's Failing tests"}
+{"when": "2026-12-17T09:21:25Z", "item": "S2054", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-17T09:27:10Z", "item": "S1513", "action": "note", "from": "", "to": "", "note": "repeat tool feedback (friction) from spec-check in spec chec", "by": "Jon Robbins"}
